@@ -1,6 +1,11 @@
-import { Prisma, type CashMovementCategory } from '@prisma/client';
+import { Prisma, type CashMovementCategory, type SupplierPaymentStatus } from '@prisma/client';
 
-import type { LockedCashRegister, LockedCashShift, LockedCashShiftForClose } from '@/features/cash-registers/types/cash-registers.types';
+import type {
+  LockedCashRegister,
+  LockedCashShift,
+  LockedCashShiftForClose,
+  LockedSupplierPayment,
+} from '@/features/cash-registers/types/cash-registers.types';
 
 /**
  * Cash Locks Data
@@ -42,11 +47,11 @@ import type { LockedCashRegister, LockedCashShift, LockedCashShiftForClose } fro
  * | Close without a count (4.5) | same as close, without the withdrawal; in removals, after the employee |
  * | Correct a count (4.6) | store → shift NO KEY UPDATE → insert [shift] |
  * | Movement (4.7) | store → shift SHARE → insert [store, register, shift] |
- * | Void a movement (4.7) | store → shift SHARE → movement NO KEY UPDATE → (closed shift) adjustment [shift] |
- * | Assign a supplier payment without a contribution (4.8) | store → branch → register SHARE → insert the pending payment [store, register] |
- * | Assign a supplier payment with a contribution (4.8) | store → branch → register NO KEY UPDATE → read the register's open shift (plain read) → with a shift: shift SHARE → inserts [store, register, shift]; without one: inserts [store, register] → register (lastClosedCash += amount) |
+ * | Void a movement (4.7) | store → shift SHARE → movement NO KEY UPDATE → (the expense of a paid supplier payment) payment NO KEY UPDATE → (plain read of the payment's register `deletedAt`; archived → reject, P5) → (closed shift) adjustment [shift] |
+ * | Assign a supplier payment without a contribution (4.8) | store → (read the mode) → branch → register SHARE → insert the pending payment [store, register] |
+ * | Assign a supplier payment with a contribution (4.8) | store → (read the mode) → branch → register NO KEY UPDATE → read the register's open shift (plain read, `OPEN` only: all openings wait on the register) → with a shift: shift SHARE → inserts [store, register, shift]; without one: inserts [store, register] → register (lastClosedCash += amount) |
  * | Correct, cancel a supplier payment (4.8) | store → payment NO KEY UPDATE |
- * | Pay a supplier payment (4.8) | store → shift SHARE → payment NO KEY UPDATE → withdrawal [store, register, shift, payment] |
+ * | Pay a supplier payment (4.8) | store → (read the register's open shift, `OPEN` only) → shift SHARE → payment NO KEY UPDATE → expense [store, register, shift, payment] → update of the payment |
  * | Withdraw cash (4.17) | store → register NO KEY UPDATE → withdrawal [store, register] → register |
  * | Contribute cash (4.17) | store → branch KEY SHARE → register NO KEY UPDATE → income [store, register] → register |
  * | Off-drawer expense (4.15) | store → branch KEY SHARE (lockOpenBranchForStockData, only if branchId is given) → insert [store, branch] |
@@ -349,17 +354,29 @@ export async function lockOpenShiftOfUserData(
   };
 }
 
-/** A pending supplier payment, `FOR NO KEY UPDATE` (correcting, cancelling, paying it, 4.8). `null` when there is no such row. */
-export async function lockSupplierPaymentData(
-  tx: Prisma.TransactionClient,
-  id: string,
-): Promise<{ id: string; storeId: string; registerId: string } | null> {
-  const rows = await tx.$queryRaw<{ id: string; store_id: string; register_id: string }[]>(Prisma.sql`
-    SELECT id, store_id, register_id FROM cash_supplier_payments WHERE id = ${id}
+/**
+ * A supplier payment, `FOR NO KEY UPDATE` (correcting, cancelling, paying it,
+ * voiding its expense, 4.8). `status`, `assignedAmount` and `supplierName`
+ * come along so the services decide and log without a second read. `null`
+ * when there is no such row.
+ */
+export async function lockSupplierPaymentData(tx: Prisma.TransactionClient, id: string): Promise<LockedSupplierPayment | null> {
+  const rows = await tx.$queryRaw<
+    { id: string; store_id: string; register_id: string; status: SupplierPaymentStatus; assigned_amount: Prisma.Decimal; supplier_name: string }[]
+  >(Prisma.sql`
+    SELECT id, store_id, register_id, status, assigned_amount, supplier_name FROM cash_supplier_payments WHERE id = ${id}
     FOR NO KEY UPDATE
   `);
   if (rows.length === 0) return null;
-  return { id: rows[0].id, storeId: rows[0].store_id, registerId: rows[0].register_id };
+  const row = rows[0];
+  return {
+    id: row.id,
+    storeId: row.store_id,
+    registerId: row.register_id,
+    status: row.status,
+    assignedAmount: row.assigned_amount.toNumber(),
+    supplierName: row.supplier_name,
+  };
 }
 
 /**
@@ -370,13 +387,34 @@ export async function lockSupplierPaymentData(
 export async function lockCashMovementData(
   tx: Prisma.TransactionClient,
   id: string,
-): Promise<{ id: string; storeId: string; shiftId: string | null; category: CashMovementCategory; voidedAt: Date | null } | null> {
+): Promise<{
+  id: string;
+  storeId: string;
+  shiftId: string | null;
+  category: CashMovementCategory;
+  voidedAt: Date | null;
+  supplierPaymentId: string | null;
+} | null> {
   const rows = await tx.$queryRaw<
-    { id: string; store_id: string; shift_id: string | null; category: CashMovementCategory; voided_at: Date | null }[]
+    {
+      id: string;
+      store_id: string;
+      shift_id: string | null;
+      category: CashMovementCategory;
+      voided_at: Date | null;
+      supplier_payment_id: string | null;
+    }[]
   >(Prisma.sql`
-    SELECT id, store_id, shift_id, category, voided_at FROM cash_movements WHERE id = ${id}
+    SELECT id, store_id, shift_id, category, voided_at, supplier_payment_id FROM cash_movements WHERE id = ${id}
     FOR NO KEY UPDATE
   `);
   if (rows.length === 0) return null;
-  return { id: rows[0].id, storeId: rows[0].store_id, shiftId: rows[0].shift_id, category: rows[0].category, voidedAt: rows[0].voided_at };
+  return {
+    id: rows[0].id,
+    storeId: rows[0].store_id,
+    shiftId: rows[0].shift_id,
+    category: rows[0].category,
+    voidedAt: rows[0].voided_at,
+    supplierPaymentId: rows[0].supplier_payment_id,
+  };
 }

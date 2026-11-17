@@ -1,6 +1,9 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+
 import { requireAuth } from '@/features/auth/utils';
+import { CASH_REGISTERS_SCREEN_ROUTE_PATTERN } from '@/features/cash-registers/constants/cash-registers-routes.constants';
 import { CASH_REGISTERS_ERROR_MESSAGES, CASH_REGISTERS_SUCCESS_MESSAGES } from '@/features/cash-registers/constants/messages';
 import { getCashMovementLockTargetsData } from '@/features/cash-registers/data/cash-movement.data';
 import { voidCashMovementSchema } from '@/features/cash-registers/schemas/void-cash-movement.schema';
@@ -35,6 +38,9 @@ export async function voidCashMovementAction(data: Record<string, unknown>): Pro
       { movementId: validated.movementId, storeId: targets.storeId, shiftId: targets.shiftId, reason: validated.reason },
       actor,
     );
+
+    // Voiding the expense of a supplier payment reopens it: the screen's pending table and "reservados" line change
+    revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page');
 
     return formatSuccess(CASH_REGISTERS_SUCCESS_MESSAGES.MOVEMENT_VOIDED, result);
   });

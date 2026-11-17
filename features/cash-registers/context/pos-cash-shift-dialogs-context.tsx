@@ -3,6 +3,7 @@
 import { createContext, useCallback, useMemo, useState } from 'react';
 
 import type {
+  CashShiftPendingSupplierPaymentRow,
   PosCashShiftDialogsContextValue,
   PosCashShiftDialogsProviderProps,
 } from '@/features/cash-registers/types/cash-registers.types';
@@ -25,6 +26,9 @@ const CLOSED: PosCashShiftDialogsContextValue = {
   movementDialogType: null,
   openMovementDialog: noop,
   closeMovementDialog: noop,
+  supplierPaymentToPay: null,
+  openPaySupplierPaymentDialog: noop,
+  closePaySupplierPaymentDialog: noop,
 };
 
 export const PosCashShiftDialogsContext = createContext<PosCashShiftDialogsContextValue>(CLOSED);
@@ -33,9 +37,9 @@ export const PosCashShiftDialogsContext = createContext<PosCashShiftDialogsConte
  * POS Cash Shift Dialogs Provider
  *
  * What opens from the shift bar (spec §6.1, stage 10): the panel, the close
- * dialog and the movement dialog. Mounted by `PosCashShiftProvider`, so the
+ * dialog, the movement dialog and (stage 16) the pay-supplier-payment dialog. Mounted by `PosCashShiftProvider`, so the
  * whole POS reads one state; the overlays themselves are mounted once by the
- * POS page. Opening the close or the movement dialog closes the panel first:
+ * POS page. Opening the close, the movement or the pay dialog closes the panel first:
  * a dialog inside the panel would unmount with it (refactor-log §7), and two
  * stacked modals fight over the focus.
  */
@@ -43,6 +47,7 @@ export function PosCashShiftDialogsProvider({ children }: PosCashShiftDialogsPro
   const [isPanelOpen, setPanelOpen] = useState(false);
   const [isCloseDialogOpen, setCloseDialogOpen] = useState(false);
   const [movementDialogType, setMovementDialogType] = useState<CashMovementType | null>(null);
+  const [supplierPaymentToPay, setSupplierPaymentToPay] = useState<CashShiftPendingSupplierPaymentRow | null>(null);
 
   const openCloseDialog = useCallback(() => {
     setPanelOpen(false);
@@ -56,6 +61,12 @@ export function PosCashShiftDialogsProvider({ children }: PosCashShiftDialogsPro
   }, []);
   const closeMovementDialog = useCallback(() => setMovementDialogType(null), []);
 
+  const openPaySupplierPaymentDialog = useCallback((payment: CashShiftPendingSupplierPaymentRow) => {
+    setPanelOpen(false);
+    setSupplierPaymentToPay(payment);
+  }, []);
+  const closePaySupplierPaymentDialog = useCallback(() => setSupplierPaymentToPay(null), []);
+
   const value = useMemo<PosCashShiftDialogsContextValue>(
     () => ({
       isPanelOpen,
@@ -66,8 +77,22 @@ export function PosCashShiftDialogsProvider({ children }: PosCashShiftDialogsPro
       movementDialogType,
       openMovementDialog,
       closeMovementDialog,
+      supplierPaymentToPay,
+      openPaySupplierPaymentDialog,
+      closePaySupplierPaymentDialog,
     }),
-    [isPanelOpen, isCloseDialogOpen, openCloseDialog, closeCloseDialog, movementDialogType, openMovementDialog, closeMovementDialog],
+    [
+      isPanelOpen,
+      isCloseDialogOpen,
+      openCloseDialog,
+      closeCloseDialog,
+      movementDialogType,
+      openMovementDialog,
+      closeMovementDialog,
+      supplierPaymentToPay,
+      openPaySupplierPaymentDialog,
+      closePaySupplierPaymentDialog,
+    ],
   );
 
   return <PosCashShiftDialogsContext.Provider value={value}>{children}</PosCashShiftDialogsContext.Provider>;

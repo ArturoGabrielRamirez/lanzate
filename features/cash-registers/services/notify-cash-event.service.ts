@@ -100,6 +100,64 @@ export function notifyCashEvent(event: CashEvent): void {
         },
       });
       break;
+    case 'SUPPLIER_PAYMENT_ASSIGNED':
+      fireLog({
+        userId: event.actorUserId,
+        storeId: event.storeId,
+        action: ACTIVITY_ACTIONS.CASH_SUPPLIER_PAYMENT_ASSIGNED,
+        entityType: ENTITY_TYPES.CASH_REGISTER,
+        entityId: event.registerId,
+        metadata: {
+          supplierPaymentId: event.supplierPaymentId,
+          supplierName: event.supplierName,
+          assignedAmount: event.assignedAmount,
+          contributed: event.contributed,
+        },
+      });
+      break;
+    case 'SUPPLIER_PAYMENT_UPDATED':
+      fireLog({
+        userId: event.actorUserId,
+        storeId: event.storeId,
+        action: ACTIVITY_ACTIONS.CASH_SUPPLIER_PAYMENT_UPDATED,
+        entityType: ENTITY_TYPES.CASH_REGISTER,
+        entityId: event.registerId,
+        metadata: { supplierPaymentId: event.supplierPaymentId, before: event.before, after: event.after },
+      });
+      break;
+    case 'SUPPLIER_PAYMENT_PAID':
+      // The CASH_REGISTER_ALERT (`SUPPLIER_PAYMENT_DIFFERENCE`, only if the amount differs) goes out below, with the dispatch.
+      fireLog({
+        userId: event.actorUserId,
+        storeId: event.storeId,
+        action: ACTIVITY_ACTIONS.CASH_SUPPLIER_PAYMENT_PAID,
+        entityType: ENTITY_TYPES.CASH_REGISTER,
+        entityId: event.registerId,
+        metadata: {
+          supplierPaymentId: event.supplierPaymentId,
+          movementId: event.movementId,
+          shiftId: event.shiftId,
+          supplierName: event.supplierName,
+          assignedAmount: event.assignedAmount,
+          paidAmount: event.paidAmount,
+        },
+      });
+      break;
+    case 'SUPPLIER_PAYMENT_CANCELLED':
+      fireLog({
+        userId: event.actorUserId,
+        storeId: event.storeId,
+        action: ACTIVITY_ACTIONS.CASH_SUPPLIER_PAYMENT_CANCELLED,
+        entityType: ENTITY_TYPES.CASH_REGISTER,
+        entityId: event.registerId,
+        metadata: {
+          supplierPaymentId: event.supplierPaymentId,
+          supplierName: event.supplierName,
+          assignedAmount: event.assignedAmount,
+          reason: event.reason,
+        },
+      });
+      break;
     case 'OFFLINE_OPEN_CONFLICT':
       // The opening itself was logged with SHIFT_OPENED. The CASH_REGISTER_ALERT
       // (`OFFLINE_OPEN_CONFLICT`, stage 19) goes out below, with the dispatch.

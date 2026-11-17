@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
 import { CashMovementList } from '@/features/cash-registers/components/cash-movement-list';
+import { PendingSupplierPaymentsList } from '@/features/cash-registers/components/supplier-payments/pending-supplier-payments-list';
 import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift';
 import { usePosCashShiftDialogs } from '@/features/cash-registers/hooks/use-pos-cash-shift-dialogs';
 import { formatShiftOpenedAt } from '@/features/cash-registers/utils/format-shift-opened-at';
@@ -24,7 +25,7 @@ import { formatCurrency } from '@/features/global/utils/format-currency';
  *
  * The open shift, from a click on the bar's badge (spec §6.1): sales count,
  * movements (each with its amount), the register's pending supplier
- * payments, "Ingreso / Egreso" and "Cerrar caja". Same `SheetDrawer` pattern
+ * payments (with "Pagar", stage 16), "Ingreso / Egreso" and "Cerrar caja". Same `SheetDrawer` pattern
  * as the POS's last-orders drawer. Under a blind close the cashier sees no
  * totals — the owner and supervisors do (Q1): the server already leaves the
  * sums out of what it sends (`applyBlindVisibility`).
@@ -36,7 +37,7 @@ export function PosCashShiftPanel() {
   const t = useTranslations('store.cashRegisters.shiftPanel');
   const isMobile = useIsMobile();
   const { data, shift, refresh, status } = usePosCashShift();
-  const { isPanelOpen, setPanelOpen, openCloseDialog, openMovementDialog } = usePosCashShiftDialogs();
+  const { isPanelOpen, setPanelOpen, openCloseDialog, openMovementDialog, openPaySupplierPaymentDialog } = usePosCashShiftDialogs();
   const canRecordMovements = data?.canRecordMovements ?? false;
 
   // The freshest movements and totals every time it opens
@@ -111,17 +112,12 @@ export function PosCashShiftPanel() {
                     <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       {t('pendingSupplierPaymentsTitle')}
                     </span>
-                    <ul className="space-y-1 text-sm">
-                      {shift.pendingSupplierPayments.map((payment) => (
-                        <li key={payment.id} className="flex justify-between gap-2">
-                          <span className="min-w-0 truncate">
-                            {payment.supplierName}
-                            {payment.note && <span className="text-muted-foreground"> · {payment.note}</span>}
-                          </span>
-                          <span className="shrink-0 tabular-nums">{formatCurrency(payment.assignedAmount)}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <PendingSupplierPaymentsList
+                      payments={shift.pendingSupplierPayments}
+                      canPay={canRecordMovements && !shift.clientReferenceId}
+                      cashInRegister={shift.expected?.cash}
+                      onPay={openPaySupplierPaymentDialog}
+                    />
                   </section>
                 )}
               </div>

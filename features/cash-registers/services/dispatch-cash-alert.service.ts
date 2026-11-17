@@ -49,7 +49,8 @@ function alertSupervisors(storeId: string, actorUserId: string | null, payload: 
  * `MOVEMENTS_AFTER_REVEAL` (at close, when a standing movement was recorded
  * after the expected cash was shown), and `OFFLINE_OPEN_CONFLICT` (stage
  * 19: an opening made without connection that clashed and stayed as
- * `CONFLICT`). Without an emitter yet: `SUPPLIER_PAYMENT_DIFFERENCE` (stage 16).
+ * `CONFLICT`), and `SUPPLIER_PAYMENT_DIFFERENCE` (stage 16: a pending supplier
+ * payment paid for an amount other than the assigned one).
  */
 export async function dispatchCashAlertService(event: CashEvent): Promise<void> {
   switch (event.kind) {
@@ -171,8 +172,33 @@ export async function dispatchCashAlertService(event: CashEvent): Promise<void> 
       return;
     }
 
+    case 'SUPPLIER_PAYMENT_PAID': {
+      // Stage 16 (P4): paying a pending payment never raises LARGE_EXPENSE; it only
+      // alerts when what was paid differs from what was assigned
+      const difference = round2(event.paidAmount - event.assignedAmount);
+      if (difference === 0) return;
+
+      const context = await getCashAlertContextData(event.storeId, { shiftId: event.shiftId });
+      if (!context) return;
+
+      alertSupervisors(
+        event.storeId,
+        event.actorUserId,
+        {
+          ...basePayload('SUPPLIER_PAYMENT_DIFFERENCE', context, event.shiftId),
+          difference,
+          amount: event.paidAmount,
+          supplierName: event.supplierName,
+        },
+      );
+      return;
+    }
+
     case 'MOVEMENT_VOIDED':
     case 'REGISTER_CONTRIBUTION':
+    case 'SUPPLIER_PAYMENT_ASSIGNED':
+    case 'SUPPLIER_PAYMENT_UPDATED':
+    case 'SUPPLIER_PAYMENT_CANCELLED':
       return;
   }
 }

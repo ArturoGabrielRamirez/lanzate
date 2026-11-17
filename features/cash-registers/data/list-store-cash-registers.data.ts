@@ -1,7 +1,11 @@
 import { AccountType } from '@prisma/client';
 
 import { getStoreCashSettingsData } from '@/features/cash-registers/data/get-store-cash-settings.data';
-import type { CashRegisterSummaryRow, PlanLimitedRegister } from '@/features/cash-registers/types/cash-registers.types';
+import type {
+  CashRegisterSummaryRow,
+  CashShiftPendingSupplierPaymentRow,
+  PlanLimitedRegister,
+} from '@/features/cash-registers/types/cash-registers.types';
 import { blockedRegistersByPlan } from '@/features/cash-registers/utils/blocked-registers-by-plan';
 import { getCashRegistersPerBranchLimit } from '@/features/subscriptions/config/accountLimits.utils';
 import { prisma } from '@/lib/prisma';
@@ -53,6 +57,26 @@ export async function listStoreCashRegistersData(storeId: string, viewerIsSuperv
   }));
   const blocked = blockedRegistersByPlan(forPlanCheck, limit);
 
+  // Stage 16 (spec §4.8): one query for the whole store, only for who supervises
+  const pendingPayments = viewerIsSupervisor
+    ? await prisma.cashSupplierPayment.findMany({
+        where: { storeId, status: 'PENDING' },
+        orderBy: { createdAt: 'asc' },
+        select: { id: true, registerId: true, supplierName: true, assignedAmount: true, note: true, createdAt: true },
+      })
+    : [];
+  const pendingByRegister = new Map<string, CashShiftPendingSupplierPaymentRow[]>();
+  for (const payment of pendingPayments) {
+    const row: CashShiftPendingSupplierPaymentRow = {
+      id: payment.id,
+      supplierName: payment.supplierName,
+      assignedAmount: payment.assignedAmount.toNumber(),
+      note: payment.note,
+      createdAt: payment.createdAt,
+    };
+    pendingByRegister.set(payment.registerId, [...(pendingByRegister.get(payment.registerId) ?? []), row]);
+  }
+
   return registers.map((register) => {
     const openShift = register.shifts[0] ?? null;
     const status: CashRegisterSummaryRow['status'] = openShift ? 'IN_USE' : blocked.has(register.id) ? 'PLAN_BLOCKED' : 'FREE';
@@ -66,6 +90,7 @@ export async function listStoreCashRegistersData(storeId: string, viewerIsSuperv
       status,
       lastClosedCash: hideCash ? null : register.lastClosedCash.toNumber(),
       openShift: openShift ? { id: openShift.id, openedByUserId: openShift.openedByUserId, openedAt: openShift.openedAt } : null,
+      pendingSupplierPayments: pendingByRegister.get(register.id) ?? [],
     };
   });
 }

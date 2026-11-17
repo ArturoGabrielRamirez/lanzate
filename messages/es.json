@@ -862,7 +862,11 @@
       "storeExpenseReceiptInvalid": "La foto del comprobante no es de esta tienda. Subila de nuevo.",
       "storeExpenseDescriptionTooLong": "La descripción no puede superar los 1000 caracteres.",
       "storeExpenseNotFound": "No se encontró el gasto.",
-      "storeExpenseAlreadyVoided": "Este gasto ya está anulado."
+      "storeExpenseAlreadyVoided": "Este gasto ya está anulado.",
+      "supplierPaymentNotFound": "No se encontró el pago a proveedor.",
+      "supplierPaymentNotPending": "Este pago a proveedor ya no está pendiente: alguien lo pagó o lo canceló. Actualizá la pantalla.",
+      "supplierPaymentShiftRequired": "Para pagar tiene que haber un turno abierto en la caja de este pago.",
+      "supplierPaymentRegisterArchived": "La caja de este pago a proveedor está archivada. Corregilo con un movimiento contrario."
     },
     "store": {
       "limitReached": {
@@ -1127,7 +1131,11 @@
       "countCorrected": "Conteo corregido",
       "storeExpenseCreated": "Gasto registrado",
       "storeExpenseVoided": "Gasto anulado",
-      "offlineOperationSynced": "Operación de caja subida"
+      "offlineOperationSynced": "Operación de caja subida",
+      "supplierPaymentAssigned": "Pago a proveedor asignado",
+      "supplierPaymentUpdated": "Pago a proveedor corregido",
+      "supplierPaymentPaid": "Pago a proveedor registrado",
+      "supplierPaymentCancelled": "Pago a proveedor cancelado"
     },
     "store": {
       "created": "Tienda creada exitosamente",
@@ -1992,7 +2000,9 @@
         "renameAria": "Renombrar {name}",
         "archiveAria": "Archivar {name}",
         "viewShiftAria": "Ver el turno abierto en {name}",
-        "closeShiftAria": "Cerrar el turno abierto en {name}"
+        "closeShiftAria": "Cerrar el turno abierto en {name}",
+        "assignSupplierPaymentAria": "Asignar pago a proveedor en {name}",
+        "reserved": "{amount} reservados"
       },
       "actions": {
         "create": "Nueva caja",
@@ -2000,7 +2010,63 @@
         "archive": "Archivar",
         "withdraw": "Retirar efectivo",
         "contribute": "Aportar efectivo",
-        "closeShift": "Cerrar turno"
+        "closeShift": "Cerrar turno",
+        "assignSupplierPayment": "Asignar pago a proveedor"
+      },
+      "supplierPayments": {
+        "title": "Pagos pendientes a proveedor",
+        "empty": "No hay pagos pendientes a proveedor.",
+        "pay": "Pagar",
+        "payAria": "Pagar a {supplier}",
+        "reserved": "De los {total} en caja, {reserved} están reservados para pagos a proveedor.",
+        "table": {
+          "columns": {
+            "supplier": "Proveedor",
+            "register": "Caja",
+            "amount": "Monto",
+            "actions": "Acciones"
+          },
+          "edit": "Corregir",
+          "editAria": "Corregir el pago a {supplier}",
+          "cancel": "Cancelar",
+          "cancelAria": "Cancelar el pago a {supplier}",
+          "payAria": "Pagar a {supplier}"
+        },
+        "assignDialog": {
+          "title": "Asignar pago a proveedor",
+          "description": "Reservá plata en {register} para pagarle a un proveedor. Cualquier turno de esta caja puede pagarlo.",
+          "submit": "Asignar",
+          "supplierLabel": "Proveedor",
+          "amountLabel": "Monto asignado",
+          "noteLabel": "Nota (opcional)",
+          "notePlaceholder": "Ej.: factura 0001-00123",
+          "contributeNowLabel": "La plata entra ahora",
+          "contributeNowFree": "Sube el efectivo de la caja.",
+          "contributeNowInUse": "Queda como ingreso en el turno abierto."
+        },
+        "editDialog": {
+          "title": "Corregir pago a proveedor",
+          "description": "Cambia el proveedor, el monto o la nota. No mueve plata ni cambia de caja.",
+          "submit": "Guardar"
+        },
+        "payDialog": {
+          "title": "Pagar a {supplier}",
+          "description": "Se registra un egreso en el turno abierto de esta caja.",
+          "assignedLabel": "Asignado: {amount}",
+          "paidLabel": "Cuánto pagaste",
+          "reasonLabel": "Motivo (opcional)",
+          "reasonPlaceholder": "Ej.: pagué con la factura del mes",
+          "morePaid": "Pagás {amount} más de lo asignado. Se avisa al dueño.",
+          "lessPaid": "Sobran {amount} en la caja. Se avisa al dueño.",
+          "submit": "Pagar"
+        },
+        "cancelDialog": {
+          "title": "Cancelar pago a {supplier}",
+          "description": "El pago deja de figurar. La plata sigue en la caja: si el dueño se la lleva, registrá un \"Retiro del dueño\" o usá \"Retirar efectivo\" si la caja está libre.",
+          "reasonLabel": "Motivo",
+          "reasonPlaceholder": "Ej.: el proveedor ya cobró de otra forma",
+          "submit": "Cancelar pago"
+        }
       },
       "settings": {
         "title": "Configuración",
@@ -4746,7 +4812,7 @@
           "STALE_SHIFT": "El turno de {cashier} en {register} ({branch}) lleva abierto más de 24 horas: cerralo desde Cajas.",
           "SHIFT_AUTO_CLOSED": "{closeKind, select, AUTO_EMPLOYEE_DEACTIVATED {Se cerró sin conteo el turno de {cashier} en {register} ({branch}): dejó de ser empleado de la tienda.} AUTO_PERMISSION_REMOVED {Se cerró sin conteo el turno de {cashier} en {register} ({branch}): se le quitó el permiso de operar caja.} AUTO_STORE_CLOSED {Se cerró sin conteo el turno de {cashier} en {register} ({branch}): la tienda se cerró.} other {Se cerró sin conteo el turno de {cashier} en {register} ({branch}).}}",
           "COUNT_CORRECTED": "Se corrigió el conteo del turno de {cashier} en {register} ({branch}): {previousCount, select, none {sin conteo previo} other {antes {previousCount}}}, ahora {correctedCount}.",
-          "SUPPLIER_PAYMENT_DIFFERENCE": "Se pagó a un proveedor desde {register} ({branch}) un monto distinto del asignado.",
+          "SUPPLIER_PAYMENT_DIFFERENCE": "Se pagó a {supplier} desde {register} ({branch}): {difference} respecto de lo asignado (se pagaron {amount}), en el turno de {cashier}.",
           "MOVEMENTS_AFTER_REVEAL": "En el cierre de {register} ({branch}) hubo movimientos cargados después de ver el esperado (turno de {cashier}).",
           "OFFLINE_OPEN_CONFLICT": "Un turno abierto sin conexión en {register} ({branch}) chocó con otro turno y quedó en conflicto: revisalo en Cajas."
         }
@@ -7905,6 +7971,10 @@
       "CASH_REGISTER_WITHDRAWAL": "Efectivo retirado de la caja",
       "CASH_REGISTER_CONTRIBUTION": "Efectivo aportado a la caja",
       "CASH_SHIFT_COUNT_CORRECTED": "Conteo de turno de caja corregido",
+      "CASH_SUPPLIER_PAYMENT_ASSIGNED": "Pago a proveedor asignado",
+      "CASH_SUPPLIER_PAYMENT_UPDATED": "Pago a proveedor corregido",
+      "CASH_SUPPLIER_PAYMENT_PAID": "Pago a proveedor registrado",
+      "CASH_SUPPLIER_PAYMENT_CANCELLED": "Pago a proveedor cancelado",
       "STORE_EXPENSE_CREATED": "Gasto fuera de caja registrado",
       "STORE_EXPENSE_VOIDED": "Gasto fuera de caja anulado"
     },

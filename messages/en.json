@@ -858,7 +858,11 @@
       "storeExpenseReceiptInvalid": "The receipt photo doesn't belong to this store. Upload it again.",
       "storeExpenseDescriptionTooLong": "The description can't be longer than 1000 characters.",
       "storeExpenseNotFound": "Expense not found.",
-      "storeExpenseAlreadyVoided": "This expense is already void."
+      "storeExpenseAlreadyVoided": "This expense is already void.",
+      "supplierPaymentNotFound": "The supplier payment was not found.",
+      "supplierPaymentNotPending": "This supplier payment is no longer pending: someone paid or cancelled it. Refresh the screen.",
+      "supplierPaymentShiftRequired": "There must be an open shift on this payment's register to pay it.",
+      "supplierPaymentRegisterArchived": "This supplier payment's register is archived. Correct it with an opposite movement."
     },
     "store": {
       "limitReached": {
@@ -1123,7 +1127,11 @@
       "countCorrected": "Count corrected",
       "storeExpenseCreated": "Expense recorded",
       "storeExpenseVoided": "Expense voided",
-      "offlineOperationSynced": "Cash operation uploaded"
+      "offlineOperationSynced": "Cash operation uploaded",
+      "supplierPaymentAssigned": "Supplier payment assigned",
+      "supplierPaymentUpdated": "Supplier payment corrected",
+      "supplierPaymentPaid": "Supplier payment recorded",
+      "supplierPaymentCancelled": "Supplier payment cancelled"
     },
     "store": {
       "created": "Store created successfully",
@@ -1988,7 +1996,9 @@
         "renameAria": "Rename {name}",
         "archiveAria": "Archive {name}",
         "viewShiftAria": "View the open shift on {name}",
-        "closeShiftAria": "Close the open shift on {name}"
+        "closeShiftAria": "Close the open shift on {name}",
+        "assignSupplierPaymentAria": "Assign a supplier payment on {name}",
+        "reserved": "{amount} reserved"
       },
       "actions": {
         "create": "New register",
@@ -1996,7 +2006,63 @@
         "archive": "Archive",
         "withdraw": "Withdraw cash",
         "contribute": "Add cash",
-        "closeShift": "Close shift"
+        "closeShift": "Close shift",
+        "assignSupplierPayment": "Assign supplier payment"
+      },
+      "supplierPayments": {
+        "title": "Pending supplier payments",
+        "empty": "There are no pending supplier payments.",
+        "pay": "Pay",
+        "payAria": "Pay {supplier}",
+        "reserved": "Of the {total} in the register, {reserved} is reserved for supplier payments.",
+        "table": {
+          "columns": {
+            "supplier": "Supplier",
+            "register": "Register",
+            "amount": "Amount",
+            "actions": "Actions"
+          },
+          "edit": "Edit",
+          "editAria": "Edit the payment to {supplier}",
+          "cancel": "Cancel",
+          "cancelAria": "Cancel the payment to {supplier}",
+          "payAria": "Pay {supplier}"
+        },
+        "assignDialog": {
+          "title": "Assign supplier payment",
+          "description": "Set money aside in {register} to pay a supplier. Any shift of this register can pay it.",
+          "submit": "Assign",
+          "supplierLabel": "Supplier",
+          "amountLabel": "Assigned amount",
+          "noteLabel": "Note (optional)",
+          "notePlaceholder": "E.g.: invoice 0001-00123",
+          "contributeNowLabel": "The money goes in now",
+          "contributeNowFree": "The register's cash goes up.",
+          "contributeNowInUse": "It is recorded as income in the open shift."
+        },
+        "editDialog": {
+          "title": "Edit supplier payment",
+          "description": "Changes the supplier, the amount or the note. It does not move money or change register.",
+          "submit": "Save"
+        },
+        "payDialog": {
+          "title": "Pay {supplier}",
+          "description": "An expense is recorded in this register's open shift.",
+          "assignedLabel": "Assigned: {amount}",
+          "paidLabel": "How much you paid",
+          "reasonLabel": "Reason (optional)",
+          "reasonPlaceholder": "E.g.: paid with this month's invoice",
+          "morePaid": "You are paying {amount} more than assigned. The owner is notified.",
+          "lessPaid": "{amount} is left in the register. The owner is notified.",
+          "submit": "Pay"
+        },
+        "cancelDialog": {
+          "title": "Cancel payment to {supplier}",
+          "description": "The payment stops showing. The money stays in the register: if the owner takes it, record an \"Owner withdrawal\" or use \"Withdraw cash\" if the register is free.",
+          "reasonLabel": "Reason",
+          "reasonPlaceholder": "E.g.: the supplier was paid another way",
+          "submit": "Cancel payment"
+        }
       },
       "settings": {
         "title": "Settings",
@@ -4742,7 +4808,7 @@
           "STALE_SHIFT": "{cashier}'s shift at {register} ({branch}) has been open for more than 24 hours: close it from Cash registers.",
           "SHIFT_AUTO_CLOSED": "{closeKind, select, AUTO_EMPLOYEE_DEACTIVATED {{cashier}'s shift at {register} ({branch}) was closed without a count: they are no longer an employee of the store.} AUTO_PERMISSION_REMOVED {{cashier}'s shift at {register} ({branch}) was closed without a count: their permission to operate the cash register was removed.} AUTO_STORE_CLOSED {{cashier}'s shift at {register} ({branch}) was closed without a count: the store was closed.} other {{cashier}'s shift at {register} ({branch}) was closed without a count.}}",
           "COUNT_CORRECTED": "The count of {cashier}'s shift at {register} ({branch}) was corrected: {previousCount, select, none {no previous count} other {was {previousCount}}}, now {correctedCount}.",
-          "SUPPLIER_PAYMENT_DIFFERENCE": "A supplier was paid from {register} ({branch}) an amount different from the assigned one.",
+          "SUPPLIER_PAYMENT_DIFFERENCE": "{supplier} was paid from {register} ({branch}): {difference} against the assigned amount ({amount} paid), in {cashier}'s shift.",
           "MOVEMENTS_AFTER_REVEAL": "At the close of {register} ({branch}) there were movements recorded after seeing the expected cash ({cashier}'s shift).",
           "OFFLINE_OPEN_CONFLICT": "A shift opened offline at {register} ({branch}) clashed with another shift and is in conflict: review it in Cash registers."
         }
@@ -7899,6 +7965,10 @@
       "CASH_REGISTER_WITHDRAWAL": "Cash withdrawn from the register",
       "CASH_REGISTER_CONTRIBUTION": "Cash added to the register",
       "CASH_SHIFT_COUNT_CORRECTED": "Cash shift count corrected",
+      "CASH_SUPPLIER_PAYMENT_ASSIGNED": "Supplier payment assigned",
+      "CASH_SUPPLIER_PAYMENT_UPDATED": "Supplier payment corrected",
+      "CASH_SUPPLIER_PAYMENT_PAID": "Supplier payment recorded",
+      "CASH_SUPPLIER_PAYMENT_CANCELLED": "Supplier payment cancelled",
       "STORE_EXPENSE_CREATED": "Off-register expense recorded",
       "STORE_EXPENSE_VOIDED": "Off-register expense voided"
     },
