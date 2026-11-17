@@ -147,6 +147,64 @@ La ruta pública `/[locale]/s/[subdomain]/products/[slug]` también bajó 134 KB
     el formulario. El cambio es solo de ruta de import (es el mismo objeto), así que no debería cambiar el
     comportamiento.
 
+## Resultados del modo arreglo (candidatos 3 y 4, con precarga)
+
+**Qué se hizo:**
+- **Fix 3:**
+  - Las fases del diálogo de crear producto (método, formulario, escaneo, IA, importación y los diálogos
+    de código de barras) y el contenido del diálogo de editar producto se cargan con `next/dynamic`, solo
+    después de abrir el diálogo por primera vez.
+  - Los loaders están en `features/products/utils/preload-product-forms.ts`. El botón que abre el diálogo
+    precarga el código con `pointerenter`, `focus` o `touchstart`. Al abrir editar, la descarga arranca en
+    paralelo con el pedido del producto.
+  - `store-header-toolbar` y `product-list-container` dejan de importar por el barrel `create-form`, que
+    reexportaba los pasos.
+- **Fix 4:**
+  - Las vistas del panel de Navi (chat con Markdown, historial, conversación, cupo y conversación llena)
+    se cargan con `next/dynamic`.
+  - Los loaders están en `features/ai-assistant/utils/preload-navi-panel.utils.ts`. El disparador flotante
+    y el botón de la barra inferior precargan el chat.
+- **Problema descubierto en el camino:** un Server Component que importa un barrel convierte **cada
+  export `'use client'` del barrel** en referencia de cliente del layout. Pasaba en dos lugares, y se
+  cambiaron por imports directos:
+  - `private-shell.tsx` importaba el panel desde el barrel `ai-assistant-panel`, que trae todas las vistas.
+  - `stores/[subdomain]/layout.tsx` importaba `StoreHeaderSkeleton` desde el barrel
+    `@/features/stores/components`, que trae `stores-grid` con la tarjeta de Navi y su Markdown, el
+    formulario de crear tienda, la lista de tiendas, etc.
+
+**Medición** (snapshots `audit-after-fix3-…` y `audit-after-fix4c-…`, misma métrica que antes):
+
+| Cambio | Rutas | Por ruta |
+|---|---|---|
+| Fix 3 | 30 rutas de `/stores/[subdomain]` + `/dashboard` | −85 a −88 KB |
+| Fix 3 | lista de productos / promociones | −67 / −71 KB |
+| Fix 3 | detalle de producto y de variante (usan partes del formulario) | −33 KB |
+| Fix 4 + barrels | rutas de `/stores/[subdomain]` | −76 a −113 KB (sin Markdown) |
+| Fix 4 + barrels | login, signup, reset, `/[locale]`, `/u/[username]` | −85 KB (casi todo era el techo del 404) |
+| Fix 4 + barrels | `/dashboard` · `/stores` | **+7,7 · +11,3 KB** |
+| Fix 4 + barrels | tienda pública `/s/[subdomain]/*` (8) · `/legal` | **+5,5 · +5,7 KB** |
+
+Los aumentos son código duplicado al partir los chunks:
+- En `/dashboard` y `/stores`, `use-navi-chat`, el diálogo y el avatar quedan tanto en el chunk diferido
+  como en la tarjeta de Navi de la página, que se sigue cargando de forma sincrónica porque es visible.
+- En la tienda pública, el `select` de Radix pasa a otro chunk.
+
+No se tocó código de la tienda pública. El balance sigue siendo muy favorable, pero los aumentos quedan
+pendientes de revisar (por ejemplo, diferir también la tarjeta de Navi del dashboard por debajo del
+pliegue).
+
+**Verificación en el navegador** (next-dev-loop, tienda de prueba):
+- **Precarga:** sin interacción no se pide ningún chunk del diálogo. Al pasar el puntero por "Crear
+  producto" se descargan los del formulario, y al pasarlo por Navi los del chat (incluido `micromark`).
+- **Crear producto:** abre en la selección de método, "Continuar" lleva al formulario y "Cancelar" lo
+  cierra.
+- **Editar producto:** abre con los datos cargados.
+- **Navi:** abre el chat ("Escribí tu consulta…").
+- **`/dashboard`:** muestra la tarjeta de Navi en la página.
+- **Errores:** con la consola limpia no hubo errores, y `get_errors` y `get_compilation_issues` vinieron
+  vacíos.
+- **Sin verificar:** el drawer de Navi en el celular.
+
 ## Pasada de comunidades → min-cut
 
 Hice el análisis con razonamiento directo sobre importadores, sin correr un algoritmo de comunidades. Los
