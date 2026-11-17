@@ -1,0 +1,183 @@
+# Auditoría del bundle del cliente — 2026-11-17
+
+Skill: `next-bundle-optimizer`, **modo auditoría** (no se cambió código de la app).
+Rama: `feature/next-optimizations` · Next 16.4.6 (Turbopack).
+
+## Alcance y método
+
+- **Alcance:** toda la app (107 rutas), JS que se manda al navegador.
+- **Snapshot:** `audit-before-2026-11-17` (`next analyze --output --snapshot ...`), exportado con
+  `next analyze export` a JSONL comprimido (510.105 registros).
+- **Métrica:** bytes comprimidos **atribuidos** por el analizador a cada archivo fuente dentro de los
+  chunks `[client-fs]` de los grupos `bootstrap` y `render_dependent` de cada ruta. Cada chunk se cuenta
+  una sola vez por ruta.
+- **Qué tipo de evidencia es:** evidencia de build. No es una medición de red ni de tiempos. Para afirmar
+  ahorros reales hace falta medir en el navegador (next-dev-loop) antes y después de cada cambio.
+
+### Ojo con los totales por ruta
+
+`render_dependent` significa "puede hacer falta en el primer render **o más tarde**". En las rutas públicas
+(por ejemplo `/[locale]/login`, unos 782 KB) cerca de 370 KB corresponden a los grupos de `app/not-found.tsx`,
+que usa `PrivateShell` y por eso trae el header privado, el asistente IA, la navegación, etc. Esos grupos
+solo se cargan si se muestra un 404, así que **los totales por ruta son un techo**, no lo que el navegador
+descarga siempre. Los candidatos de abajo sí están en el camino de render de sus rutas, porque los traen
+layouts o componentes que se montan siempre.
+
+### Panorama (techo, KB comprimidos)
+
+| Grupo de rutas | Inicial (bootstrap + render_dependent) |
+|---|---|
+| `/[locale]/stores/[subdomain]/*` (33 rutas del panel de tienda) | 1.149 – 1.331 |
+| `/[locale]/dashboard` | 1.139 |
+| `/[locale]/new-sale` (POS) | 936 |
+| `/[locale]/stores` | 909 |
+| Perfil, auth y páginas públicas | 600 – 820 |
+| Tienda pública `/[locale]/s/[subdomain]/*` | 636 – 799 |
+
+Lo común a todas las rutas (bootstrap de Next + React) son 164 KB.
+
+## Candidatos (de mayor a menor impacto)
+
+### 1. `sha256` en el barrel de utils arrastra los polyfills de `crypto` de Node — ~123 KB, 35 rutas
+
+- **Fuente:** `features/global/utils/hash.ts` importa `createHash` de `node:crypto`. Lo reexporta
+  `features/global/utils/index.ts` (línea 17).
+- **Cadena (sincrónica, del grafo):** componentes cliente que importan algo del barrel →
+  `features/global/utils/index.ts <locals>` → `hash.ts` → `next/dist/compiled/crypto-browserify`
+  (+ `stream-browserify`, `util`, `buffer`).
+  - `store-basic-info-step.tsx` importa `slugify` ← create-store-form ← `store-stats.tsx` (dashboard) y `create-store-button`
+  - `basic-info-step.tsx` importa `slugify` ← formulario de producto ← `store-header-toolbar.tsx` (layout de tienda)
+  - `product-reviews.tsx` importa `formatNumber`
+- **Bytes atribuidos:** crypto-browserify 101,0 + stream-browserify 11,9 + util 9,5 ≈ **122 KB** en cada una
+  de las 35 rutas (`/dashboard`, `/stores` y las 33 de `/stores/[subdomain]`). `buffer` (6,9 KB) se queda
+  igual porque también lo trae `@supabase/storage-js`.
+- **Alcanzabilidad:** el único importador de `crypto-browserify` en el cliente es `hash.ts`, y el único
+  importador de `hash.ts` en el cliente es el barrel. Quitar la reexportación corta todos los caminos.
+- **Arreglo propuesto:** borrar `export { sha256 } ...` del barrel. El único uso (`app/api/mercadopago/route.ts`)
+  ya importa directo desde `@/features/global/utils/hash`. Opcional: agregar `import 'server-only'` en
+  `hash.ts` para que no vuelva a pasar.
+- **Riesgo:** bajo. Sin cambio visible.
+- **Comprobaciones:** typecheck; snapshot "después" que confirme que `crypto-browserify` no aparece en
+  ningún output del cliente; abrir `/dashboard` y una ruta `/stores/[subdomain]` con next-dev-loop.
+
+### 2. `zod` entra al cliente por el barrel de schemas de productos — ~28 KB, 33 rutas
+
+- **Fuente:** `options-variants-step.tsx:60` importa `simpleVariantSchema` desde `@/features/products/schemas`.
+  El barrel también exporta `scan-product.schema.ts`, el schema zod del escaneo con IA, que se usa del
+  lado servidor.
+- **Cadena:** `options-variants-step.tsx` → `features/products/schemas/index.ts <locals>` →
+  `scan-product.schema.ts` → `zod/v4`.
+- **Bytes atribuidos:** zod ≈ 27,7 KB (medido en `/dashboard`), presente en 33 rutas.
+- **Arreglo propuesto:** importar `simpleVariantSchema` directo de `@/features/products/schemas/product.schema`
+  y/o sacar `scan-product.schema` del barrel (sus usos ya importan directo).
+- **Riesgo:** bajo. Sin cambio visible. Antes de dar por hecho el ahorro hay que confirmar que ningún otro
+  componente cliente use zod.
+
+### 3. Formulario de crear producto montado en el layout de la tienda — ~22 KB + dependencias, 33 rutas
+
+- **Cadena:** `store-header-toolbar.tsx` (header de todas las rutas `/stores/[subdomain]`) →
+  `products/components/create-form/index.ts` → `create-product-form-dialog.tsx` / `create-product-form.tsx`
+  → los 5 pasos, incluido `options-variants-step.tsx` (8,7 KB solo).
+- **Bytes atribuidos:** archivos de `create-form` y `shared/product-form` ≈ 21,8 KB, más lo que solo usa
+  este formulario (parte de react-hook-form, validaciones, cámara/escáner, etc.).
+- **Arreglo propuesto:** cargar el contenido del diálogo con `next/dynamic` / `import()` recién cuando el
+  usuario lo abre. El botón se queda donde está. Mismo patrón para `create-store-form` en `/dashboard` y
+  `/stores`.
+- **Cambio de comportamiento:** el primer "Crear producto" puede tardar un instante en abrir. **Necesita
+  tu OK.** Hay que cortar los tres caminos (`store-header-toolbar`, `product-list-container`,
+  `add-product-button-gate`) para que el ahorro sea real.
+
+### 4. Asistente IA: vistas del chat + Markdown en todo el área privada — hasta ~60 KB
+
+- **Cadena:** `private-shell.tsx` (layout de `(private)`) monta `AiAssistantPanel`, que importa en forma
+  sincrónica todas las vistas (`chat-thread-view`, `conversation-*`, `quota-*`). `chat-message-list.tsx`
+  importa `react-markdown` (micromark, mdast, hast…).
+- **Bytes atribuidos en `/dashboard`:** markdown ≈ 56,7 KB; vistas del panel ≈ 6,2 KB (`features/ai-assistant`
+  completo ≈ 25 KB).
+- **Arreglo propuesto:** dejar sincrónicos el disparador (la mascota y la burbuja) y cargar las vistas del
+  chat con `import()` la primera vez que se abre el panel.
+- **Cambio de comportamiento:** la primera apertura del panel carga código. **Necesita tu OK.**
+  `react-markdown` sigue haciendo falta en las pantallas de textos legales, que lo importan por su cuenta.
+
+### 5. Enums de Prisma en el cliente — ~24 KB, 35 rutas
+
+- **Fuente:** 27 archivos del cliente importan *valores* de enums desde `@prisma/client` (por ejemplo
+  `productFields.ts`: `AttributeType, ProductStatus`; `cash-movement.schema.ts`: `CashMovementCategory,
+  CashMovementType`). Eso trae `@prisma/client/index-browser` + `@prisma/client-runtime-utils` (con Decimal.js).
+- **Bytes atribuidos:** 13,9 + 9,0 ≈ 23 KB.
+- **No es una filtración:** `index-browser` es la versión de Prisma pensada para el navegador.
+- **Arreglo posible:** constantes propias del cliente, o el generador `prisma-client` de Prisma 7 con
+  export de enums aparte. Toca muchos archivos y hay riesgo de que las constantes se desincronicen del
+  schema. **Prioridad media; conviene decidirlo aparte.**
+
+### Informativos (no propongo cambio ahora)
+
+- **framer-motion + motion-dom ≈ 75 KB en todas las rutas.** Se podría reducir con `LazyMotion` + `m`,
+  pero es un refactor amplio de animaciones.
+- **recharts ≈ 88 KB, solo en 2 rutas** (`analytics` y detalle de producto). El gráfico se ve al cargar;
+  diferirlo solo tiene sentido si está debajo del pliegue.
+- **Cliente de Supabase en el navegador ≈ 40 KB** (auth-js, realtime, storage). Hace falta para la sesión
+  y las notificaciones en tiempo real.
+- **xlsx** ya se carga en forma diferida (`analytics-csv-export.tsx`, import async).
+- **`app/not-found.tsx` con `PrivateShell`:** infla el techo de todas las rutas públicas. Solo afecta a
+  quien ve un 404, así que no es prioritario.
+
+## Resultados del modo arreglo (candidatos 1 y 2)
+
+Para cada fix se comparó un snapshot "después" contra el anterior, con el mismo alcance (todas las rutas)
+y la misma métrica.
+
+| Fix | Snapshot | Rutas que bajan | Por ruta | Rutas que empeoran | Patrón aún en el cliente |
+|---|---|---|---|---|---|
+| 1 · `sha256` fuera del barrel de utils | `audit-after-fix1-2026-11-17` | 35 | −127 a −134 KB | 0 | `crypto-browserify`/`stream-browserify`/`util`: 0 KB |
+| 2 · import directo de `simpleVariantSchema` | `audit-after-fix2-2026-11-17` | 33 | −28,2 KB | 0 | `zod`: 0 KB |
+
+La ruta pública `/[locale]/s/[subdomain]/products/[slug]` también bajó 134 KB con el fix 1, por
+`product-reviews.tsx`.
+
+**Verificación:**
+- **Build y tests:** `tsc --noEmit` sin errores y `get_compilation_issues` vacío. 65 de 68 archivos de
+  tests relacionados pasan; los 3 de media que fallan también fallan sin estos cambios.
+- **Navegador** (next-dev-loop: `agent-browser` + `/_next/mcp`):
+  - `/es/dashboard` y `/es/stores/<tienda>/products` cargan sin errores del servidor ni de la consola.
+  - En el formulario de crear producto, el slug se genera desde el nombre (`slugify`).
+  - El paso de opciones, que usa `simpleVariantSchema`, valida y guarda un producto simple físico de
+    principio a fin.
+  - El caso de precio inválido no quedó probado en el navegador: con `fill ""` no se disparó el cambio en
+    el formulario. El cambio es solo de ruta de import (es el mismo objeto), así que no debería cambiar el
+    comportamiento.
+
+## Pasada de comunidades → min-cut
+
+Hice el análisis con razonamiento directo sobre importadores, sin correr un algoritmo de comunidades. Los
+cuatro objetivos (polyfills de crypto, zod, formulario de producto, vistas del asistente IA) son regiones
+con nombre claro, y sus caminos desde las raíces se explican con 1 a 3 aristas de importación, listadas
+arriba. Un clustering completo no agregaba objetivos nuevos al nivel de este reporte. Si después se busca
+exprimir más, queda pendiente correrlo sobre el grafo de `/stores/[subdomain]`.
+
+## Escaneo de dependencias del cliente
+
+| Fuente + importador cliente | Identidad emitida | Rutas | KB comp. | Disposición + evidencia |
+|---|---|---|---|---|
+| `features/global/utils/hash.ts` (`node:crypto`) ← barrel `features/global/utils` | `hash.ts [app-client]` + `crypto-browserify` | 35 | ~123 | **suprimido (tamaño, no filtración)**: función pura sin secretos; se ataca en el candidato 1 |
+| `features/sales/data/pending-orders-queue.data.ts` | `[app-client]`, no emitido como miembro | 0 | 0,5 | **suprimido**: tiene `'use client'`, es la cola offline en IndexedDB del POS |
+| `features/sales/data/pending-cash-shift-operations.data.ts` | `[app-client]`, no emitido | 0 | 0,4 | **suprimido**: misma cola offline (etapa 19) |
+| `features/global/utils/action-wrapper.ts` (importa `@prisma/client`) | `[app-client]`, no emitido | 0 | 0 | **suprimido**: el tree-shaking lo elimina; no hay contenido en el output |
+| `fire-log.ts` → `insert-activity-log.data.ts` → prisma | ausente del output cliente | 0 | 0 | **suprimido**: no aparece entre los módulos del cliente |
+| `@prisma/client/index-browser` ← 27 archivos (enums) | `.prisma/client/index-browser.js` | 35 | 23 | **suprimido**: build de navegador intencional (solo enums); se ataca por tamaño en el candidato 5 |
+| 212 referencias de Server Actions (`features/*/actions/data:<hash>`) | stubs `data:` generados | hasta 82 | 0 | **suprimido**: stubs de solo referencia, con 0 bytes atribuidos y sin contenido de implementación |
+| `next/dist/server/request-meta.js [client]` | no emitido | 0 | 0 | **suprimido**: interno del framework |
+
+## Posibles filtraciones de código solo-servidor
+
+No se encontraron. Ningún módulo de `data/`, `services/`, `lib/prisma`, drivers (`pg`), SDKs de servidor
+(`mercadopago`, `resend`, `svix`, IA) ni secretos aparece con contenido en un output del cliente.
+
+## Brechas de evidencia y cobertura
+
+- **Cobertura de outputs:** 195 `exact`, 33 `not_a_chunk`, 1 `unsupported`. Rutas: `entries` y `groups`
+  `exact` en las 107.
+- **Server Actions:** no mapeé uno por uno cada id `data:<hash>` a su acción fuente. Como todos tienen 0
+  bytes atribuidos, no puede haber contenido de implementación en el cliente. Queda abierto solo el mapeo
+  nominal.
+- **Tiempos de carga y transferencia real:** no medidos. Los ahorros son bytes atribuidos en el build.
