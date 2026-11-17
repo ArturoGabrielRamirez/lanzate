@@ -7,6 +7,7 @@ import { STALE_CASH_SHIFT_AFTER_MS } from '@/features/cash-registers/constants/c
 import { getCashRegistersScreenData } from '@/features/cash-registers/data/get-cash-registers-screen.data';
 import { listCashShiftCashiersData } from '@/features/cash-registers/data/list-cash-shift-cashiers.data';
 import { listStaleCashShiftsData } from '@/features/cash-registers/data/list-stale-cash-shifts.data';
+import { listUnclosedConflictCashShiftsData } from '@/features/cash-registers/data/list-unclosed-conflict-cash-shifts.data';
 import { getCashActorContext } from '@/features/cash-registers/services/get-cash-actor-context.service';
 import type { CashRegistersPageProps } from '@/features/cash-registers/types/cash-registers.types';
 import { canSeeCashRegistersScreen } from '@/features/cash-registers/utils/can-see-cash-registers-screen';
@@ -35,6 +36,10 @@ export async function generateMetadata(): Promise<Metadata> {
  * Stage 13: supervisors (the owner included) also get the shifts open for
  * more than 24 h and the cashiers of the history filter; nobody else reads
  * them.
+ *
+ * Stage 19 (Horacio's decision (a)): supervisors also get the unclosed
+ * `CONFLICT` shifts, in their own card. A stale one shows only there, not
+ * twice.
  */
 export default async function CashRegistersPage({ params }: CashRegistersPageProps) {
   const { subdomain } = await params;
@@ -49,11 +54,14 @@ export default async function CashRegistersPage({ params }: CashRegistersPagePro
   const actor = getCashActorContext(accessContext);
   const canConfigure = accessContext.isOwner || accessContext.permissions.can_manage_branches === true;
 
-  const [{ settings, branches, registers }, staleShifts, cashiers] = await Promise.all([
+  const [{ settings, branches, registers }, staleAndConflictShifts, conflictShifts, cashiers] = await Promise.all([
     getCashRegistersScreenData(storeId, actor.isSupervisor),
     actor.isSupervisor ? listStaleCashShiftsData(storeId, STALE_CASH_SHIFT_AFTER_MS) : Promise.resolve([]),
+    actor.isSupervisor ? listUnclosedConflictCashShiftsData(storeId) : Promise.resolve([]),
     actor.isSupervisor ? listCashShiftCashiersData(storeId) : Promise.resolve([]),
   ]);
+  const conflictIds = new Set(conflictShifts.map((shift) => shift.id));
+  const staleShifts = staleAndConflictShifts.filter((shift) => !conflictIds.has(shift.id));
 
   return (
     <CashRegistersPageContent
@@ -65,6 +73,7 @@ export default async function CashRegistersPage({ params }: CashRegistersPagePro
       canSupervise={actor.isSupervisor}
       subdomain={subdomain}
       staleShifts={staleShifts}
+      conflictShifts={conflictShifts}
       cashiers={cashiers}
     />
   );

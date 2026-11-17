@@ -47,9 +47,9 @@ function alertSupervisors(storeId: string, actorUserId: string | null, payload: 
  * `LARGE_EXPENSE` (an expense at or above the store's threshold),
  * `LATE_ADJUSTMENT`, `SHIFT_AUTO_CLOSED`, `COUNT_CORRECTED` and
  * `MOVEMENTS_AFTER_REVEAL` (at close, when a standing movement was recorded
- * after the expected cash was shown). Without an emitter yet:
- * `SUPPLIER_PAYMENT_DIFFERENCE` (stage 16) and `OFFLINE_OPEN_CONFLICT`
- * (stage 19).
+ * after the expected cash was shown), and `OFFLINE_OPEN_CONFLICT` (stage
+ * 19: an opening made without connection that clashed and stayed as
+ * `CONFLICT`). Without an emitter yet: `SUPPLIER_PAYMENT_DIFFERENCE` (stage 16).
  */
 export async function dispatchCashAlertService(event: CashEvent): Promise<void> {
   switch (event.kind) {
@@ -159,6 +159,15 @@ export async function dispatchCashAlertService(event: CashEvent): Promise<void> 
           correctedCountedCash: event.correctedCountedCash,
         },
       );
+      return;
+    }
+
+    case 'OFFLINE_OPEN_CONFLICT': {
+      // Stage 19 (P2 (a)): an offline opening clashed with another shift and stayed apart
+      const context = await getCashAlertContextData(event.storeId, { shiftId: event.shiftId });
+      if (!context) return;
+
+      alertSupervisors(event.storeId, event.actorUserId, basePayload('OFFLINE_OPEN_CONFLICT', context, event.shiftId));
       return;
     }
 

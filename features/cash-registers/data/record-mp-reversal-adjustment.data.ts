@@ -1,8 +1,10 @@
 import { Prisma } from '@prisma/client';
 
 import { lockCashShiftData } from '@/features/cash-registers/data/cash-locks.data';
+import { withConflictClosedAtData } from '@/features/cash-registers/data/close-cash-shift.data';
 import type { RecordMpReversalAdjustmentResult } from '@/features/cash-registers/types/cash-registers.types';
 import { buildMpReversalRows } from '@/features/cash-registers/utils/build-shift-adjustment-rows';
+import { isCashShiftStillOpen } from '@/features/cash-registers/utils/is-cash-shift-still-open';
 
 const NOTHING_WRITTEN: RecordMpReversalAdjustmentResult = { wrote: false, shiftId: null };
 
@@ -52,8 +54,11 @@ export async function recordMpReversalAdjustmentData(
   const payment = refund.payment;
   if (!payment?.cashShiftId) return NOTHING_WRITTEN;
 
-  const shift = await lockCashShiftData(tx, payment.cashShiftId, 'SHARE');
-  if (!shift || shift.status !== 'CLOSED') return NOTHING_WRITTEN;
+  const locked = await lockCashShiftData(tx, payment.cashShiftId, 'SHARE');
+  const shift = locked ? await withConflictClosedAtData(tx, locked) : null;
+  // Stage 19 (Horacio's decision 3): a `CONFLICT` shift already closed gets the
+  // adjustment like a `CLOSED` one; an unclosed one, like an open one, nothing
+  if (!shift || isCashShiftStillOpen(shift)) return NOTHING_WRITTEN;
 
   const [row] = buildMpReversalRows(
     { method: payment.method, customKey: payment.customKey },

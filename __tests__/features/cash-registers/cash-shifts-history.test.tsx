@@ -125,6 +125,22 @@ describe('CashShiftsHistory: rows', () => {
     expect(links.some((link) => link.getAttribute('href')?.endsWith('/stores/lo-de-mauri/operations/cash-registers/shifts/shift-1'))).toBe(true);
     expect(links.some((link) => link.getAttribute('href')?.endsWith('/stores/lo-de-mauri/operations/cash-registers/shifts/shift-2'))).toBe(true);
   });
+
+  // Stage 19 (review 2, finding 2): a closed "choque sin conexión" is in the history with its own badge
+  it('a closed conflict shift carries the "Choque" badge; the others do not', async () => {
+    listImpl = async () => ({
+      hasError: false,
+      message: '',
+      payload: { total: 2, rows: [row({ id: 'conflict', registerName: 'Caja 3', isConflict: true }), row({ id: 'normal', registerName: 'Caja 4' })] },
+    });
+    const view = await renderHistory();
+    await waitFor(() => expect(view.getByText('Caja 3 · Centro')).toBeTruthy());
+
+    expect(view.getAllByText(t.conflict)).toHaveLength(1);
+    const badgeRow = view.getByText(t.conflict).closest('[class*="grid"]') ?? view.getByText(t.conflict).parentElement?.parentElement;
+    expect(badgeRow?.textContent).toContain('Caja 3');
+    expect(badgeRow?.textContent).not.toContain('Caja 4');
+  });
 });
 
 describe('CashShiftsHistory: filters and empty states', () => {

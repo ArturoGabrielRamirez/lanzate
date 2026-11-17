@@ -11,6 +11,8 @@
  * - "Ver turno" / "Cerrar turno" on a register in use, only for a supervisor
  *   and only on a register in use; "Cerrar turno" opens the foreign close
  *   dialog, which reads that shift by id.
+ * Stage 19 (Horacio's decision (a)): the card of unclosed "choque sin
+ * conexión" shifts, only for a supervisor, with "Cerrar turno" (the foreign close).
  */
 
 import { cleanup, fireEvent, waitFor } from '@testing-library/react';
@@ -229,6 +231,7 @@ async function renderScreen(props: {
   canConfigure?: boolean;
   registers?: CashRegisterScreenRow[];
   staleShifts?: StaleCashShiftRow[];
+  conflictShifts?: StaleCashShiftRow[];
 }) {
   const { CashRegistersPageContent } = await import('@/features/cash-registers/components/admin/cash-registers-page-content');
   return render(
@@ -241,6 +244,7 @@ async function renderScreen(props: {
       canSupervise={props.canSupervise}
       subdomain="tienda"
       staleShifts={props.staleShifts ?? []}
+      conflictShifts={props.conflictShifts}
       cashiers={[{ userId: 'user-1', name: 'Ana' }]}
     />,
   );
@@ -358,5 +362,40 @@ describe('stage 13: "Ver turno" and "Cerrar turno" on a register in use', () => 
 
     await waitFor(() => expect(view.getByText(tCash.closeShiftDialog.loading)).toBeTruthy());
     expect(getCashShiftForCloseAction).toHaveBeenCalledWith('shift-1');
+  });
+});
+
+describe('stage 19: the card of unclosed conflict shifts (decision (a))', () => {
+  const CONFLICTS: StaleCashShiftRow[] = [
+    { id: 'conflict-1', registerName: 'Caja 2', branchName: 'Centro', cashierName: 'Ana', openedAt: new Date('2026-11-15T09:00:00Z') },
+  ];
+
+  it('a supervisor sees each conflict shift, with its detail link', async () => {
+    const view = await renderScreen({ canSupervise: true, conflictShifts: CONFLICTS });
+    expect(view.getByText(tCash.conflictShifts.title)).toBeTruthy();
+    expect(view.getByText(tCash.conflictShifts.description)).toBeTruthy();
+    expect(view.getByText('Caja 2 · Centro')).toBeTruthy();
+    expect(view.getByText(/^Ana · desde/)).toBeTruthy();
+    expect(view.getByText('1 turno')).toBeTruthy();
+    const hrefs = (view.getAllByRole('link') as HTMLAnchorElement[]).map((link) => link.getAttribute('href'));
+    expect(hrefs).toEqual(expect.arrayContaining([expect.stringMatching(/\/shifts\/conflict-1$/)]));
+  });
+
+  it('nothing when there are none (and nothing when the prop is not passed)', async () => {
+    const view = await renderScreen({ canSupervise: true });
+    expect(view.queryByText(tCash.conflictShifts.title)).toBeNull();
+  });
+
+  it('whoever does not supervise never sees it', async () => {
+    const view = await renderScreen({ canSupervise: false, canConfigure: true, conflictShifts: CONFLICTS });
+    expect(view.queryByText(tCash.conflictShifts.title)).toBeNull();
+  });
+
+  it('"Cerrar turno" opens the foreign close for that conflict shift', async () => {
+    const view = await renderScreen({ canSupervise: true, conflictShifts: CONFLICTS });
+    fireEvent.click(view.getByRole('button', { name: 'Cerrar el turno en conflicto de Caja 2' }));
+
+    await waitFor(() => expect(view.getByText(tCash.closeShiftDialog.loading)).toBeTruthy());
+    expect(getCashShiftForCloseAction).toHaveBeenCalledWith('conflict-1');
   });
 });

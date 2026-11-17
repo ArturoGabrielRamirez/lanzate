@@ -694,18 +694,20 @@ Estado: hecha (2026-11-15, `2863fc22c`+`7872f2623`). Prueba manual aprobada por 
 
 ## Etapa 19. Turnos sin conexión
 
-Estado: pendiente
+Estado: hecha (2026-11-15, `a1be60da0`+`5bf65dec5`). Prueba manual aprobada por Horacio. Rama `feature/cash-offline-shifts`, sin PR todavía. Antes: lista para QA manual (2026-11-15; `reviews/stage-19-tests-1.md`: LISTO, 22 casos nuevos de base y 6 archivos de unitarios nuevos o ampliados, los dos tests rotos a propósito actualizados, regresión de cajas y ventas en verde; antes `reviews/stage-19-code-review-3.md`: LISTO, quedan 2 menores anotados en `HALLAZGOS.md`; rama `feature/cash-offline-shifts` desde `dev` v0.107.17). Decisiones de Horacio al arrancar: en 4.16 del spec. Lo que cambió al implementar: spec, "Lo que cambió al implementar", etapa 19.
 
 **Depende de:** 10 y 15.
 
 **Objetivo:** abrir y cerrar turnos sin conexión, con la regla del choque (4.16, P2 (a)).
 
 **Tareas**
-- [ ] `features/sales/data/pending-orders-queue.data.ts`, `types/offline-queue.types.ts`, `hooks/use-offline-order-sync.ts`: operaciones de turno en la cola, subidas antes que las ventas.
-- [ ] `features/cash-registers/services/open-cash-shift.service.ts`, `close-cash-shift.service.ts`: `clientReferenceId`, idempotencia y estado `CONFLICT`, con el mismo orden de bloqueos.
-- [ ] Traducción de `clientReferenceId` a id de turno en `resolvePaymentCashShift`.
-- [ ] Panel de la cola: operaciones de turno pendientes.
-- [ ] Aviso `OFFLINE_OPEN_CONFLICT`.
+- [x] `features/sales/data/pending-orders-queue.data.ts`, `types/offline-queue.types.ts`, `hooks/use-offline-order-sync.ts`: operaciones de turno en la cola, subidas antes que las ventas.
+- [x] `features/cash-registers/services/open-cash-shift.service.ts`, `close-cash-shift.service.ts`: `clientReferenceId`, idempotencia y estado `CONFLICT`, con el mismo orden de bloqueos.
+- [x] Traducción de `clientReferenceId` a id de turno en `resolvePaymentCashShift`.
+- [x] Panel de la cola: operaciones de turno pendientes.
+- [x] Aviso `OFFLINE_OPEN_CONFLICT`.
+- [x] Corrección de la revisión 1 (2026-11-15): cerrar desde Cajas un `CONFLICT` sin cerrar (decisión (a) de Horacio, con la carrera del cierre encolado); el POS oculta el turno con un cierre en la cola; hallazgos 1 y 2; menores 4, 5, 6 y 9. Menores 3, 7 y 8 a `HALLAZGOS.md`.
+- [x] Corrección de la revisión 2 (2026-11-15): confirmar con conexión el turno local (hallazgo 1); `CONFLICT` cerrado en historial y balance (hallazgo 2); la apertura espera el cierre anterior y el diálogo avisa (hallazgo 3); cierre `closedElsewhere` en revisión (hallazgo 4, opción (b) de Horacio); menores 5, 6 y 7.
 
 **Criterio de terminado:** se puede abrir, vender y cerrar sin conexión; al volver, todo queda en su turno; un choque
 queda como dice P2 (a).

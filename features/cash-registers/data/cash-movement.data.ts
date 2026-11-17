@@ -56,11 +56,38 @@ export async function createCashMovementData(
       supplierName: input.supplierName,
       createdByUserId: input.createdByUserId,
       recordedAfterReveal: input.recordedAfterReveal,
+      ...(input.createdAt ? { createdAt: input.createdAt } : {}),
     },
     select: { id: true, type: true, category: true, amount: true, reason: true, createdAt: true, createdByUserId: true, voidedAt: true },
   });
 
   return { ...movement, amount: movement.amount.toNumber() };
+}
+
+/**
+ * A movement already recorded from the same offline operation (stage 19,
+ * spec §4.16): same shift, cashier, device time, type, category and amount.
+ * `cash_movements` has no reference column, and the schema does not change
+ * in this stage, so this is what makes a retried upload idempotent. Read
+ * under the shift's SHARE lock the caller holds; two uploads of the same
+ * movement at once are kept apart by the queue's lock between tabs.
+ */
+export async function findOfflineCashMovementDuplicateData(
+  tx: Prisma.TransactionClient,
+  input: Pick<CreateCashMovementDataInput, 'shiftId' | 'createdByUserId' | 'type' | 'category' | 'amount'> & { createdAt: Date },
+): Promise<CashShiftMovementRow | null> {
+  const movement = await tx.cashMovement.findFirst({
+    where: {
+      shiftId: input.shiftId,
+      createdByUserId: input.createdByUserId,
+      createdAt: input.createdAt,
+      type: input.type,
+      category: input.category,
+      amount: input.amount,
+    },
+    select: { id: true, type: true, category: true, amount: true, reason: true, createdAt: true, createdByUserId: true, voidedAt: true },
+  });
+  return movement ? { ...movement, amount: movement.amount.toNumber() } : null;
 }
 
 /** Marks the movement voided (spec §4.7 "Anular"). Takes NO lock: the caller already holds it `FOR NO KEY UPDATE`. */

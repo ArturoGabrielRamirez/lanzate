@@ -1126,7 +1126,8 @@
       "shiftsFetched": "Turnos obtenidos",
       "countCorrected": "Conteo corregido",
       "storeExpenseCreated": "Gasto registrado",
-      "storeExpenseVoided": "Gasto anulado"
+      "storeExpenseVoided": "Gasto anulado",
+      "offlineOperationSynced": "Operación de caja subida"
     },
     "store": {
       "created": "Tienda creada exitosamente",
@@ -2082,13 +2083,27 @@
         "reasonPlaceholder": "Ej: faltaba el cambio del día anterior",
         "differenceNotice": "Queda registrada una diferencia de {amount} y se avisa al dueño.",
         "submit": "Abrir caja",
-        "done": "Caja abierta"
+        "done": "Caja abierta",
+        "queued": "Sin conexión: la caja quedó abierta en este dispositivo y se registra sola al volver la conexión.",
+        "queueFailed": "No se pudo guardar la apertura en este dispositivo. Probá de nuevo.",
+        "offlineNotice": "Sin conexión: se muestran las cajas que este dispositivo vio por última vez. Si alguien ya la abrió, al volver la conexión tu turno queda como choque y se avisa al dueño.",
+        "previousClosePending": "Tu cierre anterior todavía se está subiendo. Esperá unos segundos y vas a poder abrir otra caja. Sin conexión, la apertura se guarda y sube después del cierre.",
+        "previousCloseInReview": "Tu cierre anterior quedó en revisión en la lista de pendientes. Reintentalo o quitalo antes de abrir otra caja."
       },
       "requiredState": {
         "title": "Para vender, abrí una caja",
         "description": "Esta tienda pide un turno de caja abierto para vender.",
         "noPermission": "Esta tienda pide un turno de caja abierto para vender y no tenés permiso para abrir una caja. Pedíselo al dueño.",
         "openRegister": "Abrir caja"
+      },
+      "offline": {
+        "queueFailed": "No se pudo guardar en este dispositivo. Probá de nuevo.",
+        "movementQueued": "Sin conexión: el movimiento quedó guardado en este dispositivo y se registra solo al volver la conexión.",
+        "openConflict": "Tu caja abierta sin conexión chocó con otro turno: quedó registrada aparte y se avisó al dueño. Seguí vendiendo y cerrala como siempre.",
+        "openNotApplied": "La apertura sin conexión no se registró (la tienda ya no usa cajas o se quitó de la cola). Las ventas siguen sin caja.",
+        "closeSuperseded": "Tu cierre de caja no se registró: otra persona ya había cerrado ese turno. Tu conteo fue {counted} (retiro {withdrawal}). Avisale a tu supervisor.",
+        "localShiftClosed": "Tu turno de este dispositivo ya está cerrado: lo cerró otra persona desde Cajas o el cierre automático. Abrí una caja para seguir.",
+        "movementNoAnswer": "No hubo respuesta del servidor y no sabemos si el movimiento se registró. Revisá la lista de movimientos antes de cargarlo de nuevo."
       },
       "categories": {
         "SUPPLIER_PAYMENT": "Pago a proveedor",
@@ -2212,7 +2227,13 @@
           "finish": "Listo",
           "printReceipt": "Imprimir ticket"
         },
-        "loading": "Cargando el turno…"
+        "loading": "Cargando el turno…",
+        "offline": {
+          "notice": "Sin conexión: no se puede mostrar lo esperado. El cierre se registra al volver la conexión y, si hay diferencia, se avisa al dueño.",
+          "queued": "El cierre de {register} quedó guardado en este dispositivo y se registra solo al volver la conexión.",
+          "pendingNotice": "Hay ventas o movimientos de este turno que todavía se están subiendo: el cierre se registra después de ellos, y lo esperado se calcula entonces. Si hay diferencia, se avisa al dueño.",
+          "pendingQueued": "El cierre de {register} quedó guardado en este dispositivo y se registra solo después de las ventas y movimientos pendientes."
+        }
       },
       "receipt": {
         "toolbarTitle": "Cierre de caja · {register}",
@@ -2269,6 +2290,16 @@
         "close": "Cerrar turno",
         "closeAria": "Cerrar el turno de {register}"
       },
+      "conflictShifts": {
+        "title": "Turnos en conflicto sin cerrar",
+        "count": "{count, plural, one {# turno} other {# turnos}}",
+        "description": "Estas cajas se abrieron sin conexión y chocaron con otro turno. Si el cierre del dispositivo no llega, cerralos desde acá. Si el dispositivo sigue usando ese turno, lo que cargue después del cierre queda como venta tardía o en revisión en su lista de pendientes.",
+        "shiftLine": "{register} · {branch}",
+        "shiftMeta": "{cashier} · desde {date}",
+        "unknownCashier": "Cajero no disponible",
+        "close": "Cerrar turno",
+        "closeAria": "Cerrar el turno en conflicto de {register}"
+      },
       "history": {
         "columns": {
           "shift": "Turno",
@@ -2285,6 +2316,7 @@
         "unknownCashier": "Cajero no disponible",
         "corrected": "Conteo corregido",
         "autoClosed": "Cerrado sin conteo",
+        "conflict": "Choque",
         "filters": {
           "allBranches": "Todas las sucursales",
           "allRegisters": "Todas las cajas",
@@ -2342,6 +2374,7 @@
           "PAYMENT_METHOD_CHANGED": "Cambio de método de pago",
           "PAYMENT_VOIDED": "Pago anulado",
           "LATE_OFFLINE_SALE": "Venta sin conexión que llegó después del cierre",
+          "LATE_OFFLINE_MOVEMENT": "Movimiento sin conexión que llegó después del cierre",
           "MP_REVERSAL": "Reembolso o contracargo de Mercado Pago",
           "MOVEMENT_VOIDED": "Movimiento anulado"
         },
@@ -3247,6 +3280,8 @@
         "queuedNoServer": "No hubo respuesta del servidor. La venta quedó guardada en este dispositivo y se subirá sola.",
         "bannerPending": "{count, plural, one {# venta sin subir} other {# ventas sin subir}} — se suben solas al volver la conexión.",
         "bannerReview": "{count, plural, one {# venta sin subir} other {# ventas sin subir}} — hay ventas que necesitan revisión.",
+        "bannerPendingItems": "{count, plural, one {# operación sin subir} other {# operaciones sin subir}} — se suben solas al volver la conexión.",
+        "bannerReviewItems": "{count, plural, one {# operación sin subir} other {# operaciones sin subir}} — hay operaciones que necesitan revisión.",
         "bannerOpen": "Ver",
         "title": "Ventas sin subir",
         "close": "Cerrar",
@@ -3300,7 +3335,20 @@
           "stockShort": "{product}: {count, plural, one {faltaba # unidad} other {faltaban # unidades}} en el sistema al subir la venta. Se registró igual porque la mercadería ya había salido; revisá el stock.",
           "reservationsUncovered": "{product}: {count, plural, one {# unidad estaba apartada} other {# unidades estaban apartadas}} por {orders}. Se usaron para esta venta, así que a esos pedidos les falta mercadería."
         },
-        "listIconTooltip": "Cobrada sin conexión, con avisos. Abrí la orden para verlos."
+        "listIconTooltip": "Cobrada sin conexión, con avisos. Abrí la orden para verlos.",
+        "cashShiftOperations": {
+          "title": "Operaciones de caja",
+          "open": "Apertura de {register} ({branch})",
+          "close": "Cierre de caja: contado {amount}",
+          "income": "Ingreso de {amount}",
+          "expense": "Egreso de {amount}",
+          "errorUnknown": "El servidor no la aceptó.",
+          "closeSuperseded": "No se registró: otra persona ya había cerrado este turno. Tu conteo fue {counted} (retiro {withdrawal}). Avisale a tu supervisor y después quitalo de la lista.",
+          "remove": "Quitar",
+          "removeTitle": "¿Quitar esta operación?",
+          "removeDescription": "{operation}. No se registró en el servidor y se borra de este dispositivo.",
+          "removeConfirm": "Quitar"
+        }
       },
       "stock": {
         "alertTitle": "Avisos de stock de esta venta",
@@ -4693,7 +4741,7 @@
           "unknownCashier": "un cajero sin nombre",
           "CLOSE_DIFFERENCE": "Cierre con diferencia de {difference} en {register} ({branch}), turno de {cashier}. Revisalo en Cajas.",
           "OPENING_DIFFERENCE": "{register} ({branch}) se abrió con una diferencia de {difference} respecto de lo que quedó en el cierre anterior (turno de {cashier}).",
-          "LATE_ADJUSTMENT": "{adjustmentKind, select, PAYMENT_METHOD_CHANGED {Se cambió el método de un pago} PAYMENT_VOIDED {Se anuló un pago} LATE_OFFLINE_SALE {Llegó una venta sin conexión} MP_REVERSAL {Mercado Pago devolvió o contracargó un pago} MOVEMENT_VOIDED {Se anuló un movimiento} other {Se ajustó el turno}} de un turno ya cerrado de {register} ({branch}), de {cashier}.",
+          "LATE_ADJUSTMENT": "{adjustmentKind, select, PAYMENT_METHOD_CHANGED {Se cambió el método de un pago} PAYMENT_VOIDED {Se anuló un pago} LATE_OFFLINE_SALE {Llegó una venta sin conexión} LATE_OFFLINE_MOVEMENT {Llegó un movimiento de caja sin conexión} MP_REVERSAL {Mercado Pago devolvió o contracargó un pago} MOVEMENT_VOIDED {Se anuló un movimiento} other {Se ajustó el turno}} de un turno ya cerrado de {register} ({branch}), de {cashier}.",
           "LARGE_EXPENSE": "Egreso de {amount} en {register} ({branch}), por encima del umbral de la tienda.",
           "STALE_SHIFT": "El turno de {cashier} en {register} ({branch}) lleva abierto más de 24 horas: cerralo desde Cajas.",
           "SHIFT_AUTO_CLOSED": "{closeKind, select, AUTO_EMPLOYEE_DEACTIVATED {Se cerró sin conteo el turno de {cashier} en {register} ({branch}): dejó de ser empleado de la tienda.} AUTO_PERMISSION_REMOVED {Se cerró sin conteo el turno de {cashier} en {register} ({branch}): se le quitó el permiso de operar caja.} AUTO_STORE_CLOSED {Se cerró sin conteo el turno de {cashier} en {register} ({branch}): la tienda se cerró.} other {Se cerró sin conteo el turno de {cashier} en {register} ({branch}).}}",

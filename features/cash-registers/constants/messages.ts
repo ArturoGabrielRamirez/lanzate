@@ -137,4 +137,6 @@ export const CASH_REGISTERS_SUCCESS_MESSAGES = {
   COUNT_CORRECTED: 'success.cashRegisters.countCorrected',
   STORE_EXPENSE_CREATED: 'success.cashRegisters.storeExpenseCreated',
   STORE_EXPENSE_VOIDED: 'success.cashRegisters.storeExpenseVoided',
+  /** Stage 19: a shift operation queued without connection reached the server (applied or not). */
+  OFFLINE_OPERATION_SYNCED: 'success.cashRegisters.offlineOperationSynced',
 } as const;

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { VoidCashMovementDialog } from '@/features/cash-registers/components/void-cash-movement-dialog';
+import { LOCAL_CASH_MOVEMENT_ID_PREFIX } from '@/features/cash-registers/constants/cash-registers.constants';
 import type { CashMovementListProps, CashShiftMovementRow } from '@/features/cash-registers/types/cash-registers.types';
 import { formatShiftOpenedAt } from '@/features/cash-registers/utils/format-shift-opened-at';
 import { Badge } from '@/features/global/components/badge/badge';
@@ -11,9 +12,13 @@ import { Button } from '@/features/global/components/button/button';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { cn } from '@/features/shadcn/utils/cn';
 
-/** The closing withdrawal is corrected with a count correction, never voided (spec §4.7). */
+/**
+ * The closing withdrawal is corrected with a count correction, never voided
+ * (spec §4.7). A movement still waiting in the offline queue (stage 19) has
+ * no server row to void yet.
+ */
 function isVoidable(movement: CashShiftMovementRow): boolean {
-  return !movement.voidedAt && movement.category !== 'CLOSING_WITHDRAWAL';
+  return !movement.voidedAt && movement.category !== 'CLOSING_WITHDRAWAL' && !movement.id.startsWith(LOCAL_CASH_MOVEMENT_ID_PREFIX);
 }
 
 /**

@@ -17,6 +17,113 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-15 · etapa 19 · menor · `features/cash-registers/utils/queue-offline-cash-shift-operation.ts` (`getQueuedCashShiftCloseState`: "se está subiendo" cuando el cierre espera una apertura en revisión)
+
+**Qué:** el cierre de un turno local (abierto sin conexión) espera a su apertura aunque esté en revisión (`isWaitingOnCashShift`), y queda `pending` sin intentarse. `getQueuedCashShiftCloseState` solo mira el estado del cierre, así que el diálogo de apertura dice "Tu cierre anterior todavía se está subiendo. Esperá unos segundos…" y, con conexión, no deja abrir, aunque lo que frena es la apertura vieja en revisión, que solo destraba el cajero (reintentar o quitar). No pierde datos: el panel de la cola muestra la apertura en revisión.
+**Por qué no bloquea / qué se decidió:** caso raro (apertura sin conexión rechazada y cierre de ese turno encima); el texto confunde pero no deja la app en mal estado.
+**Propuesta:** que `getQueuedCashShiftCloseState` responda `review` también cuando la apertura del turno del cierre (`ref:<clientReferenceId>`) está en la cola en revisión.
+**Estado:** abierto.
+**Fuente:** reviews/stage-19-code-review-3.md, hallazgo 1.
+
+## 2026-11-15 · etapa 19 · menor · `features/cash-registers/components/pos/open-cash-shift-dialog.tsx` (primer vistazo a la cola)
+
+**Qué:** `queuedClose` arranca en `none` hasta que termina la primera lectura de IndexedDB. Un envío en línea en ese instante, con un cierre anterior en la cola, recibe `SHIFT_ALREADY_OPEN` como antes de la corrección (con el turno oculto).
+**Por qué no bloquea / qué se decidió:** la ventana es de milisegundos (la lista de cajas tarda más que la lectura) y no escribe nada: el diálogo muestra el error y recarga.
+**Propuesta:** un estado inicial "mirando" que deshabilite "Abrir" hasta la primera lectura.
+**Estado:** abierto.
+**Fuente:** reviews/stage-19-code-review-3.md, hallazgo 2.
+
+## 2026-11-15 · etapa 19 · importante · `features/cash-registers/hooks/use-my-cash-shift.ts` (el dispositivo sigue usando un `CONFLICT` ya cerrado)
+
+**Qué:** con la opción (a), un supervisor puede cerrar desde Cajas el turno `CONFLICT` que un dispositivo sigue usando como turno local. El dispositivo no se enteraba (el turno local siempre ganaba): sus ventas llegaban como tardías, sus movimientos posteriores al cierre iban a revisión y su cierre llegaba como `closedElsewhere`.
+**Por qué no bloquea / qué se decidió:** se corrige en la misma etapa.
+**Estado:** resuelto en la etapa 19 (corrección de la revisión 2, 2026-11-15): con conexión, cada carga del turno manda el `clientReferenceId` del turno local (`getMyCashShiftAction(storeId, ref)`) y la respuesta dice si ese turno del usuario ya está cerrado (`localShiftClosed`, `isOwnCashShiftClosedByReferenceData`). Si lo está, `mergeWithDevice` lo descarta, el POS avisa (`offline.localShiftClosed`) y pide abrir una caja. La tarjeta de conflictos de Cajas suma la advertencia. Sin conexión no se puede confirmar: el turno local sigue hasta la próxima carga con conexión (al abrir el panel de caja, el diálogo de cierre, "Actualizar" o al recargar).
+**Fuente:** reviews/stage-19-code-review-2.md, hallazgo 1.
+
+## 2026-11-15 · etapa 19 · importante · `features/cash-registers/data/list-cash-shifts.data.ts`, `data/balance/get-balance-shift-differences.data.ts` (`CONFLICT` cerrado fuera del historial y del balance)
+
+**Qué:** las dos lecturas filtraban `status: 'CLOSED'`; un `CONFLICT` cerrado no aparecía en ningún lado (ni su diferencia en "Diferencia al cierre"), y el aviso `CLOSE_DIFFERENCE` mandaba a revisarlo en Cajas.
+**Por qué no bloquea / qué se decidió:** se corrige en la misma etapa.
+**Estado:** resuelto en la etapa 19 (corrección de la revisión 2): las dos usan `status in CLOSED_CASH_SHIFT_STATUSES` (`CLOSED`, `CONFLICT`) con `closedAt` no nulo, el mismo filtro, así que los números coinciden. El historial marca la fila con un `Badge` "Choque" (`history.conflict`). El filtro de cajeros del historial ya leía todos los turnos de la tienda; el detalle ya trataba un `CONFLICT` cerrado como cerrado.
+**Fuente:** reviews/stage-19-code-review-2.md, hallazgo 2.
+
+## 2026-11-15 · etapa 19 · importante · `features/sales/utils/plan-offline-sync.ts` (apertura que sube antes que el cierre anterior)
+
+**Qué:** una apertura nunca esperaba. Si el cierre anterior del mismo cajero seguía en la cola (esperando una venta o reintentando), la apertura nueva encontraba el turno viejo `OPEN` y quedaba `CONFLICT` sin choque real, con aviso al dueño. Con conexión, la apertura en línea recibía `SHIFT_ALREADY_OPEN` con el turno oculto.
+**Por qué no bloquea / qué se decidió:** se corrige en la misma etapa. Elegido: **avisar en el diálogo**, no encolar siempre la apertura, porque con conexión la lista de cajas del servidor muestra la caja del turno viejo como ocupada hasta que el cierre sube.
+**Estado:** resuelto en la etapa 19 (corrección de la revisión 2): `isWaitingOnCashShift` hace esperar a una apertura detrás de todo cierre del mismo cajero y tienda que siga en el dispositivo, no esté en revisión y sea anterior. El diálogo de apertura mira la cola (`getQueuedCashShiftCloseState`): con un cierre subiendo avisa "Tu cierre anterior todavía se está subiendo" y, con conexión, no abre hasta que suba (vuelve a mirar cada 3 s y recarga las cajas cuando sube); sin conexión, encola la apertura, que espera al cierre. Con el cierre en revisión no deja abrir hasta que el cajero lo reintente o lo quite. **Queda una ventana:** si el cierre pasa a revisión después de encolada la apertura, la apertura deja de esperarlo y puede quedar como choque falso (aceptado: el cierre en revisión ya necesita al cajero).
+**Fuente:** reviews/stage-19-code-review-2.md, hallazgo 3.
+
+## 2026-11-15 · etapa 19 · menor · `features/cash-registers/context/pos-cash-shift-context.tsx` (`closedElsewhere` solo como aviso en memoria)
+
+**Qué:** el conteo y el retiro de un cierre encolado que encontraba el turno ya cerrado por otra persona solo quedaban en un `toast`; se perdían al recargar.
+**Por qué no bloquea / qué se decidió:** ✅ Horacio, 2026-11-15: opción (b), sin cambios en el servidor ni en el historial de actividad.
+**Estado:** resuelto en la etapa 19 (corrección de la revisión 2): el cierre queda en la cola en `requires_review` con un error propio (`CASH_SHIFT_CLOSE_SUPERSEDED_ERROR`); el panel muestra "No se registró: otra persona ya había cerrado este turno. Tu conteo fue X (retiro Y)…", solo con "Quitar". En revisión no frena nada, no oculta el turno (`listQueuedCashShiftCloseKeys` lo saltea) ni frena la apertura en el diálogo. El `toast` sigue, ya sin quedar fijo.
+**Fuente:** reviews/stage-19-code-review-2.md, hallazgo 4.
+
+## 2026-11-15 · etapa 19 · menor · `features/cash-registers/services/create-cash-movement.service.ts` (movimiento sin conexión: duplicado, relojes, etiqueta)
+
+**Qué:** (1) el duplicado se buscaba después de decidir si el movimiento era tardío, así que uno ya grabado cuyo turno se cerró después iba a revisión; (2) el movimiento tardío salía con `recordedAfterReveal: true` si el turno se había revelado; (3) `createdAt` es la hora del dispositivo y el `closedAt` de un cierre en línea la del servidor.
+**Por qué no bloquea / qué se decidió:** (1) y (2) se corrigen; (3) queda como riesgo.
+**Estado:** (1) y (2) resueltos en la etapa 19 (corrección de la revisión 2): el duplicado se busca antes y el tardío se graba con `recordedAfterReveal: false`. (3) aceptado así (riesgo anotado en 4.16): con el reloj del dispositivo adelantado, un movimiento hecho antes del cierre de un supervisor puede quedar "después" y va a revisión; no se pierde plata, el cajero lo ve en la cola.
+**Fuente:** reviews/stage-19-code-review-2.md, hallazgo 5.
+
+## 2026-11-15 · etapa 19 · menor · `features/cash-registers/components/admin/cash-shift-detail.tsx`, `messages/*.json` (nombre del movimiento tardío y texto del aviso)
+
+**Qué:** el detalle distinguía el movimiento tardío por `!orderId` (una regla no escrita) y el aviso `LATE_ADJUSTMENT` de toda venta tardía pasó a decir "una venta sin conexión o un movimiento de caja".
+**Por qué no bloquea / qué se decidió:** se corrige en la misma etapa.
+**Estado:** resuelto en la etapa 19 (corrección de la revisión 2): el detalle trae `cashMovementId` y lo usa; el aviso del movimiento tardío manda `adjustmentKind: 'LATE_OFFLINE_MOVEMENT'` (`LATE_OFFLINE_MOVEMENT_ALERT_KIND`, sin migración: es texto libre del payload) con su propia rama en el texto, y el de las ventas tardías volvió al de `dev`.
+**Fuente:** reviews/stage-19-code-review-2.md, hallazgo 6.
+
+## 2026-11-15 · etapa 19 · menor · `features/cash-registers/services/correct-cash-shift-count.service.ts` ("Corregir conteo" de un `CONFLICT` cerrado)
+
+**Qué:** el servicio rechazaba corregir el conteo de un `CONFLICT` cerrado (`SHIFT_NOT_CLOSED`) y el detalle escondía el botón; con el hallazgo 2 ese turno entra al historial y al balance como cualquier otro.
+**Por qué no bloquea / qué se decidió:** se corrige en la misma etapa.
+**Estado:** resuelto en la etapa 19 (corrección de la revisión 2): el servicio lee `closedAt` con `withConflictClosedAtData` después del mismo bloqueo del turno (tienda → turno `NO KEY UPDATE`, sin consultas nuevas para un `CLOSED`) y decide con `isCashShiftClosed`; el botón del detalle depende de `isClosed`.
+**Fuente:** reviews/stage-19-code-review-2.md, hallazgo 7.
+
+## 2026-11-15 · etapa 19 · menor · `features/cash-registers/components/admin/cash-shift-detail.tsx:64` (detalle de un `CONFLICT` cerrado)
+
+**Qué:** `isClosed = detail.status === 'CLOSED'`. Un turno `CONFLICT` ya cerrado (conserva su estado) se muestra en el detalle como si siguiera abierto: sin la tarjeta de ajustes posteriores ni lo demás que depende de `isClosed`. Ahora un `CONFLICT` cerrado puede tener ajustes (MP, decisión 3; venta o movimiento tardío).
+**Por qué no bloquea / qué se decidió:** visto en la corrección de la revisión 1 de la etapa 19, fuera de lo que pedía el informe. Solo pasa en tiendas con la bandera y con choques sin conexión. Propuesta: usar `isCashShiftClosed` (`utils/is-cash-shift-still-open.ts`) con `closedAt` del detalle.
+**Estado:** resuelto en la etapa 19 (2026-11-15, misma corrección, a pedido del coordinador): `isClosed = isCashShiftClosed(detail)`. "Corregir conteo" sigue solo para `CLOSED`, porque `correctCashShiftCountService` rechaza un `CONFLICT` cerrado (`SHIFT_NOT_CLOSED`); corregir el conteo de un `CONFLICT` cerrado queda sin resolver. Actualización (corrección de la revisión 2): "Corregir conteo" también para un `CONFLICT` cerrado (ver la entrada de arriba, hallazgo 7).
+**Fuente:** corrección de `reviews/stage-19-code-review-1.md` (implementador).
+
+## 2026-11-15 · etapa 19 · menor · `features/cash-registers/services/void-cash-movement.service.ts:51-52` (anular un movimiento de un `CONFLICT`)
+
+**Qué:** anular un movimiento rechaza cualquier turno que no sea `OPEN` o `CLOSED` ("A CONFLICT shift never has movements"). Desde la etapa 19 un turno `CONFLICT` sí tiene movimientos (los del dispositivo que chocó, P2 (a)), así que no se pueden anular ni con el turno sin cerrar ni cerrado.
+**Por qué no bloquea / qué se decidió:** visto en la misma corrección, fuera de lo que pedía el informe. En el POS, los movimientos de un turno local (`local:`) ya no muestran "Anular"; desde el detalle del turno, un supervisor recibe `CASH_SHIFT_NOT_OPEN`. Propuesta: tratar un `CONFLICT` sin cerrar como `OPEN` y uno cerrado como `CLOSED` (`isCashShiftStillOpen` + `withConflictClosedAtData`).
+**Estado:** resuelto en la etapa 19 (2026-11-15, misma corrección, a pedido del coordinador): `voidCashMovementService` lee `closedAt` de un `CONFLICT` con `withConflictClosedAtData` bajo el `SHARE` del turno (mismo orden de bloqueos) y decide con `isCashShiftStillOpen`: sin cerrar, como `OPEN`; cerrado, como `CLOSED` (solo supervisor, con ajuste `MOVEMENT_VOIDED`).
+**Fuente:** corrección de `reviews/stage-19-code-review-1.md` (implementador).
+
+## 2026-11-15 · etapa 19 · menor · `features/sales/hooks/use-offline-order-sync.ts:320` ("Quitar" una operación de caja)
+
+**Qué:** "Quitar" una operación de turno en revisión la borra del dispositivo sin dejar nada en el servidor. Descartar una venta, en cambio, pasa por `discardOfflineSaleAction`, que lo anota en el historial de actividad. Quitar un movimiento o un cierre es plata que se movió y no queda registrada en ningún lado.
+**Por qué no bloquea / qué se decidió:** no se corrige en esta etapa (coordinador, 2026-11-15). Solo en tiendas con la bandera, y solo lo que el cajero decide quitar a mano después de que el servidor lo rechazó. Propuesta: anotar el descarte en el historial, como las ventas.
+**Estado:** aceptado así por ahora.
+**Fuente:** reviews/stage-19-code-review-1.md, hallazgo 8.
+
+## 2026-11-15 · etapa 19 · menor · `features/cash-registers/data/cash-movement.data.ts:75` (idempotencia del movimiento sin `navigator.locks`)
+
+**Qué:** la idempotencia del movimiento sin conexión depende del lock entre pestañas. Sin `navigator.locks` (Safari < 15.4), dos pestañas pueden subir el mismo movimiento a la vez: las dos tienen el turno en `SHARE`, ninguna ve el duplicado y las dos insertan.
+**Por qué no bloquea / qué se decidió:** no se corrige en esta etapa (coordinador, 2026-11-15). Hace falta un navegador viejo, dos pestañas del POS abiertas y la misma ronda a la vez. Propuesta: un `pg_advisory_xact_lock` sobre `shiftId + createdAt` antes de buscar el duplicado.
+**Estado:** aceptado así por ahora.
+**Fuente:** reviews/stage-19-code-review-1.md, hallazgo 7.
+
+## 2026-11-15 · etapa 19 · menor · `features/sales/data/pending-orders-queue.data.ts` (pestaña con el código viejo)
+
+**Qué:** una pestaña que quedó abierta con el código anterior al despliegue lee las filas nuevas (`kind: 'cash-shift-operation'`) con su `listPendingOrders` sin filtro: las cuenta como ventas en el cartel, su drawer revienta al abrirse (`order.orderData.expectedTotal`) y las intenta subir como venta; la excepción las deja `failed` con espera, y eso demora la subida en la pestaña nueva según `nextRetryAt`.
+**Por qué no bloquea / qué se decidió:** no se corrige en esta etapa (coordinador, 2026-11-15); queda como riesgo en el spec (4.16). Solo en tiendas con la bandera, en el mismo dispositivo y con las dos pestañas abiertas; no escribe nada malo en el servidor y se resuelve recargando la pestaña vieja. Propuesta si se quiere evitar del todo: una base IndexedDB aparte (otro nombre, versión 1) con el mismo lock entre pestañas.
+**Estado:** aceptado así (riesgo anotado).
+**Fuente:** reviews/stage-19-code-review-1.md, hallazgo 3.
+
+## 2026-11-13 · etapa 8b · menor · pendiente para la etapa 19 · `features/cash-registers/data/record-mp-reversal-adjustment.data.ts` (turno `CONFLICT`)
+
+**Qué:** el helper de `MP_REVERSAL` solo escribía el ajuste si el turno estaba `CLOSED`; un reembolso de MP de un pago de un turno `CONFLICT` ya cerrado no dejaba ajuste (estaba anotado en "Lo que cambió al implementar", etapa 8b, no acá).
+**Por qué no bloquea / qué se decidió:** nada escribía `CONFLICT` hasta la etapa 19. Decidido 2026-11-15 (Horacio, spec 4.16): deja su ajuste igual que un turno `CLOSED`.
+**Estado:** resuelto en la etapa 19 (2026-11-15): el helper escribe si el turno no sigue abierto (`isCashShiftStillOpen`: un `CONFLICT` con `closedAt` cuenta como cerrado; `closedAt` lo lee `withConflictClosedAtData`, solo para un `CONFLICT`).
+**Fuente:** spec, "Lo que cambió al implementar", etapa 8b; decisión 3 de Horacio al arrancar la etapa 19.
+
 ## 2026-11-15 · etapa 18 · menor · `features/cash-registers/utils/is-store-receipt-url.ts:28-33`
 
 **Qué:** una barra codificada (`.../receipts/<storeId>/..%2F<otra>%2Fx.jpg`) pasa la validación de la URL del comprobante, porque `new URL` no decodifica `%2F`.
@@ -140,7 +247,7 @@ Formato de cada entrada:
 
 **Qué:** `hasOpenCashShiftsData` y `getBranchCashBlockersData` miran solo `status = OPEN`. Un turno `CONFLICT` no frena el archivado de la sucursal ni el cierre de la tienda.
 **Por qué no bloquea:** nada escribe `CONFLICT` hasta la etapa 19.
-**Estado:** abierto, para la etapa 19.
+**Estado:** resuelto en la etapa 19 (2026-11-15): `hasOpenCashShiftsData`, `getBranchCashBlockersData` y `listOpenCashShiftsOfStoreData` usan `STILL_OPEN_CASH_SHIFT_WHERE` (`OPEN`, o `CONFLICT` sin `closedAt`), y `autoCloseCashShiftService` cierra también un `CONFLICT` sin cerrar (sin tocar `lastClosedCash`). Decidido el mismo día por Horacio (spec 4.16).
 **Fuente:** `reviews/stage-14b-code-review-1.md`, hallazgo 9.
 
 ## 2026-11-13 · etapa 14b · menor · pendiente para la etapa 15 · aviso del cierre automático de tienda
@@ -462,7 +569,7 @@ Formato de cada entrada:
 
 **Qué:** un POS que **arranca** sin conexión nunca pudo leer el turno (`getMyCashShiftAction` falla en la primera carga y el hook responde "sin cajas"), así que encola las ventas con `cashShiftId: null`. Al subir, el servidor las deja "sin caja" (o con el aviso `CASH_SHIFT_MISSING` en "Obligatorio" para quien no es dueño), aunque la persona tuviera un turno abierto. Si la conexión se corta **después** de cargar el turno, no pasa: el hook conserva el último turno conocido y la venta se encola con ese id.
 **Por qué no bloquea / qué se decidió:** decisión de Horacio al arrancar la etapa 9: no se resuelve ahora. La etapa 19 (turnos sin conexión) tiene que decidir cómo conoce el POS su turno sin conexión (por ejemplo, guardarlo en el dispositivo al cargarlo).
-**Estado:** abierto, para la etapa 19.
+**Estado:** resuelto en la etapa 19 (2026-11-15): `useMyCashShift` guarda cada carga con turno en el dispositivo (`pos-cash-shift-device-storage.ts`, `pos:cashShift:<userId>:<storeId>`) y, si la primera carga falla, sigue con esa copia; se borra cuando el POS queda sin turno (al cerrar). Decidido el mismo día por Horacio (spec 4.16).
 **Fuente:** decisión 3 del coordinador para la etapa 9.
 
 ## 2026-11-12 · etapa 9 · menor · `__tests__/features/sales/pos-screen-pricing.test.ts:77-91`

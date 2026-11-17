@@ -1,4 +1,5 @@
 import type {
+  CashShiftByClientReference,
   CreateCashShiftInput,
   CreatedCashShift,
   LastClosedShiftRow,
@@ -45,7 +46,28 @@ export async function createCashShiftData(tx: Prisma.TransactionClient, input: C
       openingDifferenceReason: input.openingDifferenceReason,
       previousShiftId: input.previousShiftId,
       clientReferenceId: input.clientReferenceId,
+      ...(input.status ? { status: input.status } : {}),
+      ...(input.openedAt ? { openedAt: input.openedAt } : {}),
     },
     select: { id: true, openedAt: true },
+  });
+}
+
+/**
+ * The shift recorded with this `clientReferenceId` at this store (stage 19,
+ * spec §4.16), read without a lock: the reference is set once, at the
+ * insert, and `[storeId, clientReferenceId]` is unique. It makes a repeated
+ * offline opening idempotent and translates the reference of a shift opened
+ * without connection into its id (sales, movements and the close of that
+ * shift). The caller locks the shift afterwards if it needs to.
+ */
+export async function findCashShiftByClientReferenceData(
+  tx: Prisma.TransactionClient,
+  storeId: string,
+  clientReferenceId: string,
+): Promise<CashShiftByClientReference | null> {
+  return tx.cashShift.findUnique({
+    where: { storeId_clientReferenceId: { storeId, clientReferenceId } },
+    select: { id: true, storeId: true, branchId: true, registerId: true, status: true, closedAt: true },
   });
 }

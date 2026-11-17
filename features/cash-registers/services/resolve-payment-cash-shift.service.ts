@@ -1,9 +1,12 @@
 import { CASH_REGISTERS_ERROR_MESSAGES } from '@/features/cash-registers/constants/messages';
 import { lockCashShiftData, lockOpenShiftOfUserData } from '@/features/cash-registers/data/cash-locks.data';
+import { withConflictClosedAtData } from '@/features/cash-registers/data/close-cash-shift.data';
+import { findCashShiftByClientReferenceData } from '@/features/cash-registers/data/open-cash-shift.data';
 import type {
   ResolvePaymentCashShiftInput,
   ResolvePaymentCashShiftResult,
 } from '@/features/cash-registers/types/cash-registers.types';
+import { isCashShiftStillOpen } from '@/features/cash-registers/utils/is-cash-shift-still-open';
 
 const NO_SHIFT: ResolvePaymentCashShiftResult = { shiftId: null, shiftStatus: null, warnings: [] };
 
@@ -69,17 +72,35 @@ export async function resolvePaymentCashShift(input: ResolvePaymentCashShiftInpu
   return NO_SHIFT;
 }
 
-/** The offline rows of the table: never throws, the sale is already done. */
+/**
+ * The offline rows of the table: never throws, the sale is already done.
+ *
+ * Stage 19 (spec §4.16): a shift the device opened without connection comes
+ * as its `clientReferenceId` and is translated here (a plain read: the
+ * reference never changes), before the same SHARE lock. Its opening is
+ * uploaded before its sales, so a reference the server does not know means
+ * the opening was not recorded: `CASH_SHIFT_UNKNOWN`, like an unknown id. A
+ * `CONFLICT` shift ("choque sin conexión", P2 (a)) takes its device's sales:
+ * still unclosed it counts as open (its close will count them); closed, as
+ * `CLOSED` (the caller writes the late adjustment).
+ */
 async function resolveOffline(input: ResolvePaymentCashShiftInput): Promise<ResolvePaymentCashShiftResult> {
   const { tx, storeId, actorUserId, actor, settings, offline } = input;
-  const expectedShiftId = offline?.expectedShiftId ?? null;
+  const clientReferenceId = offline?.expectedShiftClientReferenceId ?? null;
+  let expectedShiftId = offline?.expectedShiftId ?? null;
+
+  if (!expectedShiftId && clientReferenceId) {
+    expectedShiftId = (await findCashShiftByClientReferenceData(tx, storeId, clientReferenceId))?.id ?? null;
+    if (!expectedShiftId) return { shiftId: null, shiftStatus: null, warnings: [{ code: 'CASH_SHIFT_UNKNOWN' }] };
+  }
 
   if (expectedShiftId) {
-    const shift = await lockCashShiftData(tx, expectedShiftId, 'SHARE');
+    const locked = await lockCashShiftData(tx, expectedShiftId, 'SHARE');
+    const shift = locked ? await withConflictClosedAtData(tx, locked) : null;
     // The shift of this person at this store, open or already closed, even if it is
     // another branch than the sale's: the money went into that drawer (§8)
-    if (shift && shift.storeId === storeId && shift.openedByUserId === actorUserId && shift.status !== 'CONFLICT') {
-      return { shiftId: shift.id, shiftStatus: shift.status, warnings: [] };
+    if (shift && shift.storeId === storeId && shift.openedByUserId === actorUserId) {
+      return { shiftId: shift.id, shiftStatus: isCashShiftStillOpen(shift) ? 'OPEN' : 'CLOSED', warnings: [] };
     }
     return { shiftId: null, shiftStatus: null, warnings: [{ code: 'CASH_SHIFT_UNKNOWN' }] };
   }

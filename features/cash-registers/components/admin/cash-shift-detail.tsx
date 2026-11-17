@@ -12,6 +12,7 @@ import type {
 } from '@/features/cash-registers/types/cash-registers.types';
 import { formatShiftOpenedAt } from '@/features/cash-registers/utils/format-shift-opened-at';
 import { formatSignedCash } from '@/features/cash-registers/utils/format-signed-cash';
+import { isCashShiftClosed } from '@/features/cash-registers/utils/is-cash-shift-still-open';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
@@ -61,7 +62,8 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
   const router = useRouter();
   const [isCorrecting, setCorrecting] = useState(false);
 
-  const isClosed = detail.status === 'CLOSED';
+  // Stage 19: a closed `CONFLICT` keeps its status; `closedAt` tells it is closed
+  const isClosed = isCashShiftClosed(detail);
   const { closingDifference, adjustmentsTotal, explainedDifference, effectiveCountedCash } = detail.difference;
   const latestCorrection = detail.corrections.at(-1) ?? null;
   const showFirstCount =
@@ -262,7 +264,12 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
               {detail.adjustments.map((adjustment) => (
                 <li key={adjustment.id} className="flex items-start justify-between gap-3 py-2">
                   <div className="flex min-w-0 flex-col">
-                    <span className="text-sm font-medium">{t(`adjustmentKinds.${adjustment.kind}`)}</span>
+                    <span className="text-sm font-medium">
+                      {/* Stage 19: a late offline movement shares the kind of a late sale; it points at its movement */}
+                      {adjustment.kind === 'LATE_OFFLINE_SALE' && adjustment.cashMovementId
+                        ? t('adjustmentKinds.LATE_OFFLINE_MOVEMENT')
+                        : t(`adjustmentKinds.${adjustment.kind}`)}
+                    </span>
                     <span className="text-xs text-muted-foreground">
                       {methodName(adjustment.method, adjustment.methodLabel)}
                       {adjustment.orderSaleNumber !== null && ` · ${t('orderNumber', { number: adjustment.orderSaleNumber })}`}
@@ -317,6 +324,7 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
         </div>
         {isClosed && (
           <div className="flex items-center gap-2">
+            {/* Stage 19: a closed `CONFLICT` shift is corrected like a `CLOSED` one */}
             {canSupervise && (
               <Button size="sm" variant="outline" startIcon={<PencilLine className="size-3.5" />} onClick={() => setCorrecting(true)}>
                 {t('correctCount')}

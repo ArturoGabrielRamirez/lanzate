@@ -77,7 +77,12 @@ export function PosCheckoutFormContent({
   const { selectedStore } = useSelectedStore()
   const { selectedBranch } = useSelectedBranch()
   // The shift the sale goes to (cash registers §4.9); null outside the flag or in "Sin cajas"
-  const { cashShiftId, refresh: refreshCashShift, requestOpenDialog: requestOpenCashShiftDialog } = usePosCashShift()
+  const {
+    cashShiftId,
+    cashShiftClientReferenceId,
+    refresh: refreshCashShift,
+    requestOpenDialog: requestOpenCashShiftDialog,
+  } = usePosCashShift()
   const [orderNumber, setOrderNumber] = useState<number | null>(null)
   const [showDeliveryError, setShowDeliveryError] = useState(false)
   const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[] | null>(null)
@@ -321,6 +326,9 @@ export function PosCheckoutFormContent({
     // Always an id or null, never absent (an absent id is not compared, stage 7):
     // set before queueSale so an offline sale keeps the shift it was made under
     orderData.cashShiftId = cashShiftId
+    // Cash registers stage 19: a shift that exists only on this device travels
+    // as its reference (the server translates it when the sale is uploaded)
+    if (cashShiftClientReferenceId) orderData.cashShiftClientReferenceId = cashShiftClientReferenceId
 
     /**
      * Saves the sale (already charged at the counter) on this device so the queue
@@ -358,7 +366,9 @@ export function PosCheckoutFormContent({
     submittingRef.current = true
     setIsSubmitting(true)
 
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    // Without connection, or (cash registers stage 19) with a shift that exists
+    // only on this device: the sale goes through the queue, after its shift's opening
+    if ((typeof navigator !== 'undefined' && !navigator.onLine) || cashShiftClientReferenceId) {
       try {
         await queueSale('store.sales.pos.checkoutQueued')
       } finally {
@@ -453,7 +463,7 @@ export function PosCheckoutFormContent({
   }, [
     values, cartItems, stockCartItems, storeId, branchId, clientReferenceId, orderTotal, surchargeTotal, branchPaymentMethods, pricing, confirmedExpiredIds,
     isDeliveryValid, setIsSubmitting, setValues, closeDialog, reset, onSuccess, t, effectiveFulfillmentType, pickupBranchId,
-    cashShiftId, refreshCashShift, requestOpenCashShiftDialog,
+    cashShiftId, cashShiftClientReferenceId, refreshCashShift, requestOpenCashShiftDialog,
   ])
 
   // Enter — open confirm view, but not when an interactive element or dropdown has focus.

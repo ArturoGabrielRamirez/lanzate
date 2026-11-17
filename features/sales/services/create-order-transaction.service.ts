@@ -532,7 +532,12 @@ export async function createOrderTransaction({
         hasCash: paymentResult.payments.some((p) => p.method === 'CASH'),
         branchId,
         ...(moment.offline
-          ? { offline: { expectedShiftId: orderInput.cashShiftId ?? null } }
+          ? {
+              offline: {
+                expectedShiftId: orderInput.cashShiftId ?? null,
+                expectedShiftClientReferenceId: orderInput.cashShiftClientReferenceId ?? null,
+              },
+            }
           : { expectedShiftId: orderInput.cashShiftId }),
       })
       warnings.push(...cashShift.warnings)

@@ -8,6 +8,7 @@ import type {
   CashRegisterMode,
   CashShiftAdjustmentKind,
   CashShiftCloseKind,
+  CashShiftStatus,
   OrderChannel,
   OrderPaymentMethod,
   OrderPaymentTxnStatus,
@@ -234,6 +235,16 @@ export type VisibleCashShiftSummary = Omit<CashShiftSummary, 'expected' | 'colle
   movementsTotal?: { income: number; expense: number };
   /** Blind cashier only (in place of `expected.otherMethods`): the shift's non-cash methods, no amounts. */
   paidMethods?: ShiftPaidMethod[];
+  /**
+   * Stage 19: set only on a shift that exists on this device and not yet as a
+   * normal open shift on the server (opened without connection, or its upload
+   * answered CONFLICT). `shiftId` is then empty: the POS queues everything of
+   * this shift (sales, movements, close) with this reference, and the server
+   * translates it (spec §4.16).
+   */
+  clientReferenceId?: string;
+  /** Stage 19: the upload of this device-local shift answered CONFLICT ("choque sin conexión"). */
+  offlineConflict?: boolean;
 };
 
 export interface GetMyCashShiftResult {
@@ -257,6 +268,13 @@ export interface GetMyCashShiftResult {
    * POS blocks everyone else, supervisors included (stage 9).
    */
   isOwner: boolean;
+  /**
+   * Stage 19 correction (review 2, finding 1): only when the POS asked about
+   * its device-local shift (`clientReferenceId`): whether that shift is
+   * already closed on the server. The POS then drops it and asks to open a
+   * register.
+   */
+  localShiftClosed?: boolean;
 }
 
 /** One cash register, locked (`cash-locks.data.ts`). */
@@ -277,6 +295,14 @@ export interface LockedCashShift {
   registerId: string;
   status: 'OPEN' | 'CLOSED' | 'CONFLICT';
   openedByUserId: string;
+  /**
+   * Stage 19: a `CONFLICT` shift keeps its status after its close, so
+   * `closedAt` is what tells an unclosed one (it blocks archiving and accepts
+   * the device's sales and movements) from a closed one (it gets late
+   * adjustments). The locks do not read it (their queries are unchanged);
+   * `withConflictClosedAtData` fills it for a `CONFLICT` shift only.
+   */
+  closedAt?: Date | null;
 }
 
 /**
@@ -439,6 +465,8 @@ export interface CreateCashMovementDataInput {
   supplierName: string | null;
   createdByUserId: string;
   recordedAfterReveal: boolean;
+  /** Stage 19: the device time of a movement recorded without connection; the server's `now()` otherwise. */
+  createdAt?: Date;
 }
 
 export interface VoidCashMovementInput {
@@ -465,6 +493,10 @@ export interface CreateCashShiftInput {
   openingDifferenceReason: string | null;
   previousShiftId: string | null;
   clientReferenceId: string | null;
+  /** Stage 19: `CONFLICT` for an offline opening that lost (P2 (a)); `OPEN` otherwise (the column default). */
+  status?: 'OPEN' | 'CONFLICT';
+  /** Stage 19: the device time of an offline opening; the server's `now()` otherwise. */
+  openedAt?: Date;
 }
 
 export interface CreatedCashShift {
@@ -482,7 +514,8 @@ export type CashEvent =
   | CashRegisterContributionEvent
   | CashLateAdjustmentEvent
   | CashShiftAutoClosedEvent
-  | CashShiftCountCorrectedEvent;
+  | CashShiftCountCorrectedEvent
+  | CashOfflineOpenConflictEvent;
 
 /**
  * A shift closed without a count by a lifecycle path (spec §4.12, §4.13
@@ -681,6 +714,8 @@ export interface CashRegistersPageContentProps extends CashRegistersScreenData, 
   subdomain: string;
   /** Stage 13, supervisors only (empty otherwise): open shifts past 24 h (spec §4.13, S11). */
   staleShifts: StaleCashShiftRow[];
+  /** Stage 19, supervisors only (empty otherwise): unclosed `CONFLICT` shifts (Horacio's decision (a)). */
+  conflictShifts?: StaleCashShiftRow[];
   /** Stage 13, supervisors only (empty otherwise): the history's cashier filter. */
   cashiers: CashShiftCashierOption[];
 }
@@ -763,8 +798,12 @@ export interface ResolvePaymentCashShiftInput {
   hasCash: boolean;
   /** POS: the sale's branch. */
   branchId?: string;
-  /** Offline replay: what the device queued (`null` = it had no shift). */
-  offline?: { expectedShiftId: string | null };
+  /**
+   * Offline replay: what the device queued (`null` = it had no shift). Stage
+   * 19: a shift the device opened without connection travels as its
+   * `clientReferenceId`, translated here to the shift's id (spec §4.16).
+   */
+  offline?: { expectedShiftId: string | null; expectedShiftClientReferenceId?: string | null };
   /**
    * POS online: what the screen thinks is open. `undefined` = the screen
    * doesn't say (nothing is compared), `null` = the screen thinks there is none.
@@ -852,7 +891,12 @@ export interface CashLateAdjustmentEvent {
   /** null: Mercado Pago / the system (stage 8b). */
   actorUserId: string | null;
   shiftId: string;
-  adjustmentKind: CashShiftAdjustmentKind;
+  /**
+   * Stage 19 (review 2, minor 6): a late offline movement is written as
+   * `LATE_OFFLINE_SALE` (no kind of its own without a migration), but its
+   * alert says what it is (`LATE_OFFLINE_MOVEMENT_ALERT_KIND`).
+   */
+  adjustmentKind: CashShiftAdjustmentKind | 'LATE_OFFLINE_MOVEMENT';
   orderId: string | null;
 }
 
@@ -889,6 +933,23 @@ export interface UseMyCashShiftResult {
    * or when a newer request superseded it.
    */
   refresh: () => Promise<GetMyCashShiftResult | null>;
+  /**
+   * Stage 19 (spec §4.16): puts a device-local shift in place (opened without
+   * connection, or answered CONFLICT), or drops it with `null` (closed, not
+   * applied, removed from the queue). Kept on the device per store and user;
+   * while it exists it wins over what the server answers. Optional so
+   * hand-built states keep compiling.
+   */
+  setLocalShift?: (shift: VisibleCashShiftSummary | null) => void;
+}
+
+/** Options of `useMyCashShift`. */
+export interface UseMyCashShiftOptions {
+  /**
+   * Stage 19 correction (review 2, finding 1): a load with connection found
+   * the device-local shift already closed on the server and dropped it.
+   */
+  onLocalShiftClosed?: () => void;
 }
 
 /** What the POS reads about its cash shift (`PosCashShiftProvider`, mounted once by the POS page). */
@@ -915,6 +976,13 @@ export interface PosCashShiftContextValue extends UseMyCashShiftResult {
    * is unknown and the server's toast already said what happened.
    */
   requestOpenDialog: (fresh?: GetMyCashShiftResult | null) => void;
+  /**
+   * Stage 19: the `clientReferenceId` of a device-local shift (then
+   * `cashShiftId` is null). The POS queues every sale, movement and close of
+   * that shift with it, also with connection, and the server translates it
+   * (spec §4.16). Optional so hand-built values keep compiling; absent = none.
+   */
+  cashShiftClientReferenceId?: string | null;
 }
 
 export interface PosCashShiftProviderProps {
@@ -1009,11 +1077,15 @@ export interface CloseCashShiftSnapshot {
   shiftId: string;
   registerName: string;
   branchName: string;
+  /** Stage 19: the reference of a device-local shift (its `shiftId` is empty). */
+  clientReferenceId?: string;
 }
 
 export interface UseCloseCashShiftOptions {
   /** The shift is not open anymore (closed elsewhere): the dialog closes. */
   onShiftGone: () => void;
+  /** Stage 19: the store, for a close queued without connection. Without it the close never queues. */
+  storeId?: string;
 }
 
 export interface UseCloseCashShiftResult {
@@ -1037,6 +1109,19 @@ export interface UseCloseCashShiftResult {
   closeTolerance: number;
   /** What the server answered after closing (step 5). */
   result: CloseCashShiftResult | null;
+  /**
+   * Stage 19 (spec §4.16): the close goes without connection — no reveal and
+   * no expected on screen (step 3 is skipped), and it is queued.
+   */
+  offlineClose?: boolean;
+  /** Stage 19: the close was queued (step 5 says so; there is no server answer yet). */
+  queuedOffline?: boolean;
+  /**
+   * Stage 19 correction (review 1, finding 1): the close goes through the
+   * queue, with connection, because sales or movements of this shift are
+   * still waiting there; it is uploaded after them. Only changes the notices.
+   */
+  queuedBehindPending?: boolean;
   isPending: boolean;
   /** Step 2 → 3: validates the count; a blind cashier reveals the expected here. */
   goToResult: () => void;
@@ -1307,6 +1392,11 @@ export interface CashShiftHistoryRow {
   cashierName: string | null;
   openedAt: Date;
   closedAt: Date;
+  /**
+   * Stage 19 (review 2, finding 2): a closed "choque sin conexión"
+   * (`CONFLICT`). Optional so hand-built rows keep compiling; absent = no.
+   */
+  isConflict?: boolean;
   closeKind: CashShiftCloseKind | null;
   closingExpectedCash: number | null;
   difference: ExplainedDifference;
@@ -1345,6 +1435,12 @@ export interface CashShiftAdjustmentDetailRow {
   amount: number;
   orderId: string | null;
   orderSaleNumber: number | null;
+  /**
+   * Stage 19: the movement the adjustment is about (a voided movement, or a
+   * late offline movement: `LATE_OFFLINE_SALE` with a movement). Optional so
+   * hand-built rows keep compiling; absent = none.
+   */
+  cashMovementId?: string | null;
   reason: string | null;
   /** null: Mercado Pago / the system, or an anonymized user. */
   actorName: string | null;
@@ -1446,6 +1542,9 @@ export interface StaleShiftsCardProps {
   onCloseShift: (shiftId: string) => void;
 }
 
+/** Stage 19: the unclosed `CONFLICT` shifts card, same shape as the stale one. */
+export type ConflictShiftsCardProps = StaleShiftsCardProps;
+
 export interface CashShiftsHistoryProps {
   storeId: string;
   subdomain: string;
@@ -1470,6 +1569,13 @@ export interface CloseCashShiftSource {
   data: GetMyCashShiftResult | null;
   shift: VisibleCashShiftSummary | null;
   refresh: () => Promise<GetMyCashShiftResult | null>;
+  /**
+   * Stage 19: the POS's own shift. Only there a close can go without
+   * connection (the queue is uploaded by the POS); `setLocalShift(null)`
+   * drops the shift from the device once its close is queued.
+   */
+  isPos?: boolean;
+  setLocalShift?: (shift: VisibleCashShiftSummary | null) => void;
 }
 
 export type ForeignCashShiftForCloseStatus = 'loading' | 'ready' | 'error';
@@ -2019,4 +2125,165 @@ export interface VoidStoreExpenseDialogProps {
 
 export interface VoidStoreExpenseFormValues {
   reason: string;
+}
+
+// --- Stage 19: shifts without connection (spec §4.16) ---
+
+/**
+ * Which shift a queued close or movement is about: the server id when the
+ * device knew it, or the `clientReferenceId` of a shift the device opened
+ * without connection (the server translates it).
+ */
+export interface OfflineCashShiftRef {
+  shiftId: string | null;
+  clientReferenceId: string | null;
+}
+
+/** A shift opened without connection, waiting in the POS queue. */
+export interface OfflineCashShiftOpenOperation {
+  kind: 'open';
+  storeId: string;
+  branchId: string;
+  registerId: string;
+  /** For the queue panel and the device-local shift; never trusted by the server. */
+  registerName: string;
+  branchName: string;
+  countedCash: number;
+  differenceReason?: string;
+  /** Idempotency key of the opening (`CashShift.clientReferenceId`, unique per store). */
+  clientReferenceId: string;
+  /** Device time of the opening (ISO). */
+  occurredAt: string;
+}
+
+/** A close made without connection (no reveal, no expected on screen). */
+export interface OfflineCashShiftCloseOperation {
+  kind: 'close';
+  storeId: string;
+  shift: OfflineCashShiftRef;
+  countedCash: number;
+  declared?: CloseCashShiftDeclaredLine[];
+  differenceReason?: string;
+  withdrawal: number;
+  /** Device time of the close (ISO). */
+  occurredAt: string;
+}
+
+/** A movement recorded without connection. */
+export interface OfflineCashMovementOperation {
+  kind: 'movement';
+  storeId: string;
+  shift: OfflineCashShiftRef;
+  type: CashMovementType;
+  category: CashMovementCategory;
+  amount: number;
+  reason: string;
+  supplierName?: string;
+  /** Device time of the movement (ISO); with the shift, the cashier, type, category and amount it makes a retry idempotent. */
+  occurredAt: string;
+}
+
+export type OfflineCashShiftOperation =
+  | OfflineCashShiftOpenOperation
+  | OfflineCashShiftCloseOperation
+  | OfflineCashMovementOperation;
+
+/**
+ * Stage 19 correction (review 2, finding 3): a close of this user still in
+ * the store's queue, for the open dialog (`getQueuedCashShiftCloseState`).
+ */
+export type QueuedCashShiftCloseState = 'none' | 'pending' | 'review';
+
+/**
+ * What the server did with a queued shift operation. `applied: false` = it
+ * does not apply and the queue drops it without an error: the store is in
+ * "Sin cajas", or the shift it refers to was never recorded (spec §4.16).
+ */
+export interface OfflineCashShiftOperationResult {
+  applied: boolean;
+  shiftId: string | null;
+  /** The shift is a "choque sin conexión" (`CONFLICT`, P2 (a)). */
+  conflict: boolean;
+  /**
+   * Stage 19 correction (a close only): the shift had already been closed by
+   * someone else (a supervisor from the cash-registers screen, or the
+   * automatic close), so this close wrote nothing. The POS tells the cashier
+   * which count was not recorded instead of dropping it in silence: the
+   * close stays in the queue in review until the cashier removes it (review
+   * 2, finding 4, option (b)).
+   */
+  closedElsewhere?: boolean;
+}
+
+/** A shift's times and who closed it, read under the lock the caller holds (stage 19 correction). */
+export interface CashShiftCloseInfo {
+  openedAt: Date;
+  closedAt: Date | null;
+  closedByUserId: string | null;
+}
+
+/**
+ * How a close leaves a still-open shift (stage 19 correction,
+ * `getCashShiftCloseOutcome`): a `CONFLICT` keeps its status and never had
+ * the register, so its close does not set the register's `lastClosedCash`.
+ */
+export interface CashShiftCloseOutcome {
+  status: CashShiftStatus;
+  isConflict: boolean;
+  setsRegisterLastClosedCash: boolean;
+}
+
+/** A still-open shift locked for its close: `closedAt` is read for a `CONFLICT` one (`lockCashShiftToCloseData`). */
+export type LockedCashShiftToClose = LockedCashShiftForClose & { closedAt?: Date | null };
+
+/** A shift found by its `clientReferenceId` (`findCashShiftByClientReferenceData`). */
+export interface CashShiftByClientReference {
+  id: string;
+  storeId: string;
+  branchId: string;
+  registerId: string;
+  status: 'OPEN' | 'CLOSED' | 'CONFLICT';
+  closedAt: Date | null;
+}
+
+/** The offline open's own extra inputs: the device time and the mandatory reference. */
+export interface OpenOfflineCashShiftInput extends Omit<OpenCashShiftInput, 'clientReferenceId'> {
+  clientReferenceId: string;
+  openedAt: Date;
+}
+
+export interface CloseOfflineCashShiftInput {
+  storeId: string;
+  shiftId: string;
+  registerId: string;
+  countedCash: number;
+  declared?: CloseCashShiftDeclaredLine[];
+  differenceReason?: string;
+  withdrawal: number;
+  closedAt: Date;
+}
+
+export interface CreateOfflineCashMovementInput {
+  storeId: string;
+  shiftId: string;
+  type: CashMovementType;
+  category: CashMovementCategory;
+  amount: number;
+  reason: string;
+  supplierName?: string;
+  createdAt: Date;
+}
+
+/** An offline-opening conflict (spec §4.16, P2 (a)): the owner and supervisors get `OFFLINE_OPEN_CONFLICT`. */
+export interface CashOfflineOpenConflictEvent {
+  kind: 'OFFLINE_OPEN_CONFLICT';
+  storeId: string;
+  actorUserId: string;
+  shiftId: string;
+}
+
+/** What the POS keeps on the device per store and user (stage 19, Horacio's decision 1). */
+export interface PosCashShiftDeviceRecord {
+  savedAt: string;
+  data: GetMyCashShiftResult;
 }

@@ -230,6 +230,13 @@ export interface PosOrderInput {
   cashShiftId?: string | null;
 
   /**
+   * Cash registers stage 19 (spec §4.16): the shift the device opened without
+   * connection, as its `clientReferenceId` (it has no server id yet). Only
+   * read on an offline replay, where the server translates it to the shift.
+   */
+  cashShiftClientReferenceId?: string | null;
+
+  /**
    * Order notes — free-text instructions from the cashier
    * Maps to Order.notes
    */

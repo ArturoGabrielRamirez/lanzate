@@ -1,3 +1,5 @@
+import { STILL_OPEN_CASH_SHIFT_WHERE } from '@/features/cash-registers/constants/cash-registers.constants';
+
 import type { Prisma } from '@prisma/client';
 
 /**
@@ -19,9 +21,14 @@ export async function countActiveCashRegistersData(tx: Prisma.TransactionClient,
   return tx.cashRegister.count({ where: { branchId, deletedAt: null } });
 }
 
-/** Whether this register has an open shift — spec §4.2 "Rechaza con turno abierto". */
+/**
+ * Whether this register has an open shift — spec §4.2 "Rechaza con turno
+ * abierto". Stage 19: an unclosed `CONFLICT` counts too
+ * (`STILL_OPEN_CASH_SHIFT_WHERE`): its close writes the withdrawal on this
+ * register.
+ */
 export async function cashRegisterHasOpenShiftData(tx: Prisma.TransactionClient, registerId: string): Promise<boolean> {
-  const shift = await tx.cashShift.findFirst({ where: { registerId, status: 'OPEN' }, select: { id: true } });
+  const shift = await tx.cashShift.findFirst({ where: { registerId, ...STILL_OPEN_CASH_SHIFT_WHERE }, select: { id: true } });
   return shift !== null;
 }
 

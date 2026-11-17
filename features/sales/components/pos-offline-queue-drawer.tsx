@@ -19,6 +19,7 @@ import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { discardOfflineSaleAction } from '@/features/sales/actions/discard-offline-sale.action'
+import { PosOfflineCashShiftOperations } from '@/features/sales/components/pos-offline-cash-shift-operations'
 import type { PosOfflineQueueDrawerProps } from '@/features/sales/types/components'
 import type { PendingOrder } from '@/features/sales/types/offline-queue.types'
 import { syncErrorMessageKey } from '@/features/sales/utils/sync-error-message-key'
@@ -98,7 +99,10 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
                 </p>
               )}
 
-              {queue.orders.length === 0 && (
+              {/* Cash registers stage 19: shift operations made without connection */}
+              <PosOfflineCashShiftOperations queue={queue} />
+
+              {queue.orders.length === 0 && (queue.cashShiftOperations?.length ?? 0) === 0 && (
                 <p className="text-sm text-muted-foreground py-8 text-center">{t('empty')}</p>
               )}
 

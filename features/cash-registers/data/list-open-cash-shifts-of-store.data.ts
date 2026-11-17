@@ -1,5 +1,4 @@
-import { CashShiftStatus } from '@prisma/client';
-
+import { STILL_OPEN_CASH_SHIFT_WHERE } from '@/features/cash-registers/constants/cash-registers.constants';
 import type { OpenCashShiftOfStore } from '@/features/cash-registers/types/cash-registers.types';
 import { prisma } from '@/lib/prisma';
 
@@ -12,7 +11,8 @@ import { prisma } from '@/lib/prisma';
  */
 export async function listOpenCashShiftsOfStoreData(storeId: string): Promise<OpenCashShiftOfStore[]> {
   const shifts = await prisma.cashShift.findMany({
-    where: { storeId, status: CashShiftStatus.OPEN },
+    // Stage 19 (Horacio's decision 2): an unclosed `CONFLICT` shift is closed too
+    where: { storeId, ...STILL_OPEN_CASH_SHIFT_WHERE },
     select: { id: true, openedByUserId: true },
     orderBy: { openedAt: 'asc' },
   });

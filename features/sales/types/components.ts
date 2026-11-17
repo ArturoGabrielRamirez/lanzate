@@ -167,6 +167,11 @@ export interface PosOfflineQueueBannerProps {
   onOpen: () => void
 }
 
+/** Cash registers stage 19: the shift operations of the queue panel. */
+export interface PosOfflineCashShiftOperationsProps {
+  queue: import('@/features/sales/types/offline-queue.types').OfflineQueueState
+}
+
 export interface PosOfflineQueueDrawerProps {
   queue: import('@/features/sales/types/offline-queue.types').OfflineQueueState
   storeId: string | null
