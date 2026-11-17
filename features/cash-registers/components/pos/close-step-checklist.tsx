@@ -6,10 +6,11 @@ import { useState } from 'react';
 
 import { CashMovementList } from '@/features/cash-registers/components/cash-movement-list';
 import { CashMovementDialog } from '@/features/cash-registers/components/pos/cash-movement-dialog';
+import { PaySupplierPaymentDialog } from '@/features/cash-registers/components/supplier-payments/pay-supplier-payment-dialog';
+import { PendingSupplierPaymentsList } from '@/features/cash-registers/components/supplier-payments/pending-supplier-payments-list';
 import { useCloseCashShiftSource } from '@/features/cash-registers/hooks/use-close-cash-shift-source';
-import type { CloseStepChecklistProps } from '@/features/cash-registers/types/cash-registers.types';
+import type { CashShiftPendingSupplierPaymentRow, CloseStepChecklistProps } from '@/features/cash-registers/types/cash-registers.types';
 import { Button } from '@/features/global/components/button/button';
-import { formatCurrency } from '@/features/global/utils/format-currency';
 
 import type { CashMovementType } from '@prisma/client';
 
@@ -17,12 +18,16 @@ import type { CashMovementType } from '@prisma/client';
  * Close step 1: "¿Registraste todos los pagos y gastos de este turno?"
  * (spec §6.1). Lists the shift's movements and the register's pending
  * supplier payments, with a shortcut to record what is missing: the movement
- * dialog opens nested over the close dialog, which keeps its place.
+ * dialog opens nested over the close dialog, which keeps its place. "Pagar"
+ * (stage 16) opens the pay dialog the same way, only in the POS and on a
+ * server shift: closing someone else's shift or a `CONFLICT` one from the
+ * cash-registers screen must not pay into another cashier's shift.
  */
 export function CloseStepChecklist({ storeId, shift, canRecordMovements }: CloseStepChecklistProps) {
   const t = useTranslations('store.cashRegisters.closeShiftDialog.checklist');
-  const { refresh } = useCloseCashShiftSource();
+  const { refresh, isPos } = useCloseCashShiftSource();
   const [movementType, setMovementType] = useState<CashMovementType | null>(null);
+  const [paymentToPay, setPaymentToPay] = useState<CashShiftPendingSupplierPaymentRow | null>(null);
 
   return (
     <div className="space-y-4">
@@ -54,14 +59,11 @@ export function CloseStepChecklist({ storeId, shift, canRecordMovements }: Close
       {shift.pendingSupplierPayments.length > 0 && (
         <section className="space-y-1" aria-label={t('pendingSupplierPaymentsTitle')}>
           <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('pendingSupplierPaymentsTitle')}</span>
-          <ul className="space-y-0.5 text-sm">
-            {shift.pendingSupplierPayments.map((payment) => (
-              <li key={payment.id} className="flex justify-between gap-2">
-                <span className="truncate">{payment.supplierName}</span>
-                <span className="tabular-nums">{formatCurrency(payment.assignedAmount)}</span>
-              </li>
-            ))}
-          </ul>
+          <PendingSupplierPaymentsList
+            payments={shift.pendingSupplierPayments}
+            canPay={canRecordMovements && !!isPos && !shift.clientReferenceId}
+            onPay={setPaymentToPay}
+          />
         </section>
       )}
 
@@ -72,6 +74,15 @@ export function CloseStepChecklist({ storeId, shift, canRecordMovements }: Close
           initialType={movementType}
           nested
           onOpenChange={(open) => { if (!open) setMovementType(null); }}
+          onDone={() => void refresh()}
+        />
+      )}
+
+      {paymentToPay && (
+        <PaySupplierPaymentDialog
+          payment={paymentToPay}
+          nested
+          onOpenChange={(open) => { if (!open) setPaymentToPay(null); }}
           onDone={() => void refresh()}
         />
       )}

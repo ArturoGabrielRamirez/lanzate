@@ -1,6 +1,6 @@
 'use client';
 
-import { Archive, Banknote, BanknoteArrowDown, BanknoteArrowUp, Lock, Pencil } from 'lucide-react';
+import { Archive, Banknote, BanknoteArrowDown, BanknoteArrowUp, Lock, Pencil, ReceiptText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -25,6 +25,9 @@ import { formatCurrency } from '@/features/global/utils/format-currency';
  * - supervisor: "Retirar efectivo" on a register without a shift that has cash
  *   (also when blocked by the plan, and in any store mode), and "Aportar
  *   efectivo" on a free register while the store mode isn't "Sin cajas" (§4.17);
+ * - supervisor, stage 16: "Asignar pago a proveedor" while the store mode isn't
+ *   "Sin cajas" and the register isn't blocked by the plan (spec §4.8), and the
+ *   "reservados" line when the register has pending supplier payments;
  * - `can_manage_branches`: rename and archive;
  * - supervisor, on a register in use (stage 13): see the open shift's detail
  *   and close it, whoever's it is (spec §6.3).
@@ -39,6 +42,7 @@ export function CashRegisterRow({
   onArchive,
   onMoveCash,
   onCloseShift,
+  onAssignSupplierPayment,
   subdomain,
 }: CashRegisterRowProps) {
   const t = useTranslations('store.cashRegisters');
@@ -52,6 +56,13 @@ export function CashRegisterRow({
   const hasNoShift = register.status !== 'IN_USE';
   const canWithdraw = canSupervise && hasNoShift && (register.lastClosedCash ?? 0) > 0;
   const canContribute = canSupervise && register.status === 'FREE' && mode !== 'DISABLED';
+  const canAssignSupplierPayment = canSupervise && mode !== 'DISABLED' && register.status !== 'PLAN_BLOCKED';
+  const reservedLabel =
+    register.pendingSupplierPayments.length > 0
+      ? t('row.reserved', {
+          amount: formatCurrency(Math.round(register.pendingSupplierPayments.reduce((sum, payment) => sum + payment.assignedAmount, 0) * 100) / 100),
+        })
+      : null;
   const openShiftId = canSupervise && register.status === 'IN_USE' ? (register.openShift?.id ?? null) : null;
 
   return (
@@ -73,6 +84,7 @@ export function CashRegisterRow({
                 {cashierLabel} · {sinceLabel}
               </span>
             )}
+            {reservedLabel && <span className="block truncate text-xs text-muted-foreground">{reservedLabel}</span>}
           </>
         }
       />
@@ -139,6 +151,17 @@ export function CashRegisterRow({
               tooltip={t('actions.contribute')}
             >
               <BanknoteArrowUp className="size-3.5" />
+            </Button>
+          )}
+          {canAssignSupplierPayment && (
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              onClick={() => onAssignSupplierPayment(register)}
+              aria-label={t('row.assignSupplierPaymentAria', { name: register.name })}
+              tooltip={t('actions.assignSupplierPayment')}
+            >
+              <ReceiptText className="size-3.5" />
             </Button>
           )}
           {canConfigure && (

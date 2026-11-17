@@ -71,6 +71,7 @@ export default async function CashRegistersPage({ params }: CashRegistersPagePro
       registers={registers}
       canConfigure={canConfigure}
       canSupervise={actor.isSupervisor}
+      canRecordMovements={actor.canRecordMovements}
       subdomain={subdomain}
       staleShifts={staleShifts}
       conflictShifts={conflictShifts}

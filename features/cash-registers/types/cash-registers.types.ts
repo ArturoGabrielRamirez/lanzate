@@ -14,6 +14,7 @@ import type {
   OrderPaymentTxnStatus,
   Prisma,
   RefundCashSource,
+  SupplierPaymentStatus,
 } from '@prisma/client';
 import type { UseFormReturn } from 'react-hook-form';
 
@@ -465,6 +466,8 @@ export interface CreateCashMovementDataInput {
   supplierName: string | null;
   createdByUserId: string;
   recordedAfterReveal: boolean;
+  /** Stage 16: the pending supplier payment this expense pays (unique); `null` or absent for every other movement. */
+  supplierPaymentId?: string | null;
   /** Stage 19: the device time of a movement recorded without connection; the server's `now()` otherwise. */
   createdAt?: Date;
 }
@@ -515,7 +518,11 @@ export type CashEvent =
   | CashLateAdjustmentEvent
   | CashShiftAutoClosedEvent
   | CashShiftCountCorrectedEvent
-  | CashOfflineOpenConflictEvent;
+  | CashOfflineOpenConflictEvent
+  | CashSupplierPaymentAssignedEvent
+  | CashSupplierPaymentUpdatedEvent
+  | CashSupplierPaymentPaidEvent
+  | CashSupplierPaymentCancelledEvent;
 
 /**
  * A shift closed without a count by a lifecycle path (spec §4.12, §4.13
@@ -591,6 +598,134 @@ export interface CashRegisterContributionEvent {
   amount: number;
 }
 
+// --- Stage 16: pending supplier payments (spec §4.8) ---
+
+export interface AssignSupplierPaymentInput {
+  storeId: string;
+  registerId: string;
+  /** The register's branch, read without a lock by the action (`getCashRegisterLockTargetsData`) — immutable. */
+  branchId: string;
+  supplierName: string;
+  assignedAmount: number;
+  note: string | null;
+  /** Also puts the assigned money into the register now (an `OWNER_CONTRIBUTION`). */
+  contributeNow: boolean;
+}
+
+export interface AssignSupplierPaymentResult {
+  supplierPaymentId: string;
+}
+
+export interface UpdateSupplierPaymentInput {
+  storeId: string;
+  supplierPaymentId: string;
+  supplierName: string;
+  assignedAmount: number;
+  note: string | null;
+}
+
+export interface UpdateSupplierPaymentResult {
+  supplierPaymentId: string;
+}
+
+export interface PaySupplierPaymentInput {
+  storeId: string;
+  supplierPaymentId: string;
+  /** The payment's register, read without a lock by the action (`getSupplierPaymentLockTargetsData`) — immutable. */
+  registerId: string;
+  paidAmount: number;
+  /** Optional: empty means `SUPPLIER_PAYMENT_PAID_REASON`. */
+  reason: string | null;
+}
+
+export interface PaySupplierPaymentResult {
+  supplierPaymentId: string;
+  movementId: string;
+  shiftId: string;
+}
+
+export interface CancelSupplierPaymentInput {
+  storeId: string;
+  supplierPaymentId: string;
+  reason: string;
+}
+
+export interface CancelSupplierPaymentResult {
+  supplierPaymentId: string;
+}
+
+/** A supplier payment, locked (`cash-locks.data.ts`). */
+export interface LockedSupplierPayment {
+  id: string;
+  storeId: string;
+  registerId: string;
+  status: SupplierPaymentStatus;
+  assignedAmount: number;
+  supplierName: string;
+}
+
+/** A supplier payment's store, register and branch ids, read without a lock — all immutable once created (spec §4.8). */
+export interface SupplierPaymentLockTargets {
+  storeId: string;
+  registerId: string;
+  branchId: string;
+}
+
+export interface CreateSupplierPaymentDataInput {
+  storeId: string;
+  registerId: string;
+  supplierName: string;
+  assignedAmount: number;
+  note: string | null;
+  createdByUserId: string;
+}
+
+export interface CashSupplierPaymentAssignedEvent {
+  kind: 'SUPPLIER_PAYMENT_ASSIGNED';
+  storeId: string;
+  actorUserId: string;
+  registerId: string;
+  supplierPaymentId: string;
+  supplierName: string;
+  assignedAmount: number;
+  /** The money went into the register with the assignment. */
+  contributed: boolean;
+}
+
+export interface CashSupplierPaymentUpdatedEvent {
+  kind: 'SUPPLIER_PAYMENT_UPDATED';
+  storeId: string;
+  actorUserId: string;
+  registerId: string;
+  supplierPaymentId: string;
+  before: { supplierName: string; assignedAmount: number };
+  after: { supplierName: string; assignedAmount: number };
+}
+
+export interface CashSupplierPaymentPaidEvent {
+  kind: 'SUPPLIER_PAYMENT_PAID';
+  storeId: string;
+  actorUserId: string;
+  shiftId: string;
+  registerId: string;
+  supplierPaymentId: string;
+  movementId: string;
+  supplierName: string;
+  assignedAmount: number;
+  paidAmount: number;
+}
+
+export interface CashSupplierPaymentCancelledEvent {
+  kind: 'SUPPLIER_PAYMENT_CANCELLED';
+  storeId: string;
+  actorUserId: string;
+  registerId: string;
+  supplierPaymentId: string;
+  supplierName: string;
+  assignedAmount: number;
+  reason: string;
+}
+
 // --- Stage 5: store settings, register lifecycle, between-shifts movements (spec §4.1, §4.2, §4.17) ---
 
 export interface UpdateStoreCashSettingsInput {
@@ -641,6 +776,8 @@ export interface CashRegisterSummaryRow {
   lastClosedCash: number | null;
   /** Only set when `status` is `IN_USE`. `id` (stage 13): the shift detail link and closing someone else's shift. */
   openShift: { id: string; openedByUserId: string; openedAt: Date } | null;
+  /** Stage 16: the register's `PENDING` supplier payments; always `[]` unless the viewer is a supervisor (spec §4.8). */
+  pendingSupplierPayments: CashShiftPendingSupplierPaymentRow[];
 }
 
 /** "Retirar efectivo" / "Aportar efectivo" on a free register, between shifts (spec §4.17). */
@@ -706,6 +843,8 @@ export interface CashRegistersScreenPermissions {
   canConfigure: boolean;
   /** `can_supervise_cash_registers` or the owner: withdraw and contribute cash. */
   canSupervise: boolean;
+  /** Stage 16: `can_record_cash_movements` or the owner: "Pagar" in the pending supplier payments table. */
+  canRecordMovements: boolean;
 }
 
 export interface CashRegistersPageContentProps extends CashRegistersScreenData, CashRegistersScreenPermissions {
@@ -722,7 +861,7 @@ export interface CashRegistersPageContentProps extends CashRegistersScreenData, 
 
 export type RegisterCashBetweenShiftsDialogMode = 'withdraw' | 'contribute';
 
-export interface CashRegisterRowProps extends CashRegistersScreenPermissions {
+export interface CashRegisterRowProps extends Omit<CashRegistersScreenPermissions, 'canRecordMovements'> {
   register: CashRegisterScreenRow;
   /** The store's effective mode: "Aportar efectivo" is hidden in DISABLED (spec §4.17). */
   mode: CashRegisterMode;
@@ -731,6 +870,8 @@ export interface CashRegisterRowProps extends CashRegistersScreenPermissions {
   onMoveCash: (register: CashRegisterScreenRow, mode: RegisterCashBetweenShiftsDialogMode) => void;
   /** Stage 13, supervisor: close the register's open shift, whoever's it is (spec §6.3). */
   onCloseShift: (register: CashRegisterScreenRow) => void;
+  /** Stage 16, supervisor: assign a supplier payment on this register (spec §4.8). */
+  onAssignSupplierPayment: (register: CashRegisterScreenRow) => void;
   /** Stage 13: the store's subdomain, for the open shift's detail link. */
   subdomain: string;
 }
@@ -1043,6 +1184,11 @@ export interface PosCashShiftDialogsContextValue {
   /** Closes the panel and opens the movement dialog. */
   openMovementDialog: (type: CashMovementType) => void;
   closeMovementDialog: () => void;
+  /** Stage 16: the pending supplier payment the pay dialog is open for; null = closed. */
+  supplierPaymentToPay: CashShiftPendingSupplierPaymentRow | null;
+  /** Closes the panel and opens the pay dialog for this payment. */
+  openPaySupplierPaymentDialog: (payment: CashShiftPendingSupplierPaymentRow) => void;
+  closePaySupplierPaymentDialog: () => void;
 }
 
 export interface PosCashShiftDialogsProviderProps {
@@ -1194,6 +1340,70 @@ export interface CashSupplierNameFieldProps {
   name: string;
   label: string;
   placeholder?: string;
+}
+
+// --- Stage 16: supplier payments components (spec §4.8, §6.1, §6.3) ---
+
+export interface PendingSupplierPaymentsListProps {
+  payments: CashShiftPendingSupplierPaymentRow[];
+  /** Shows "Pagar" on each row. */
+  canPay: boolean;
+  onPay: (payment: CashShiftPendingSupplierPaymentRow) => void;
+  /** The expected cash of the open shift, when the viewer sees it: enables the "reservados" line. */
+  cashInRegister?: number;
+}
+
+export interface PaySupplierPaymentDialogProps {
+  payment: CashShiftPendingSupplierPaymentRow;
+  /** Opened from inside another drawer-mobile dialog (the close dialog's checklist). */
+  nested?: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** After the server paid it: the caller reloads. */
+  onDone: () => void;
+}
+
+export interface PaySupplierPaymentFormValues {
+  paidAmount: number | null;
+  reason: string;
+}
+
+/** Assign on a register, or correct a pending payment. */
+export type SupplierPaymentFormDialogTarget =
+  | { kind: 'assign'; register: CashRegisterScreenRow }
+  | { kind: 'edit'; payment: CashShiftPendingSupplierPaymentRow };
+
+export interface SupplierPaymentFormDialogProps {
+  storeId: string;
+  target: SupplierPaymentFormDialogTarget;
+  onOpenChange: (open: boolean) => void;
+  onDone: () => void;
+}
+
+export interface SupplierPaymentFormValues {
+  supplierName: string;
+  assignedAmount: number | null;
+  note: string;
+  contributeNow: boolean;
+}
+
+export interface CancelSupplierPaymentDialogProps {
+  payment: CashShiftPendingSupplierPaymentRow;
+  onOpenChange: (open: boolean) => void;
+  onDone: () => void;
+}
+
+export interface CancelSupplierPaymentFormValues {
+  reason: string;
+}
+
+export interface SupplierPaymentsTableProps {
+  /** The registers of one branch, each with its pending payments. */
+  registers: CashRegisterScreenRow[];
+  /** "Pagar" also needs the register `IN_USE`. */
+  canRecordMovements: boolean;
+  onEdit: (payment: CashShiftPendingSupplierPaymentRow) => void;
+  onCancel: (payment: CashShiftPendingSupplierPaymentRow) => void;
+  onPay: (payment: CashShiftPendingSupplierPaymentRow) => void;
 }
 
 export interface CashMovementListProps {

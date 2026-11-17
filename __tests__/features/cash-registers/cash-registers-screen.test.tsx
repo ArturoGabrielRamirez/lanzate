@@ -85,6 +85,7 @@ function register(overrides: Partial<CashRegisterScreenRow> = {}): CashRegisterS
     status: 'FREE',
     lastClosedCash: 1200,
     openShift: null,
+    pendingSupplierPayments: [],
     cashierName: null,
     ...overrides,
   };
@@ -103,6 +104,7 @@ describe('cash-registers screen permissions and row states', () => {
         registers={[register()]}
         canConfigure={false}
         canSupervise
+        canRecordMovements={false}
         subdomain="tienda"
         staleShifts={[]}
         cashiers={[]}
@@ -131,6 +133,7 @@ describe('cash-registers screen permissions and row states', () => {
         registers={[register()]}
         canConfigure
         canSupervise={false}
+        canRecordMovements={false}
         subdomain="tienda"
         staleShifts={[]}
         cashiers={[]}
@@ -157,6 +160,7 @@ describe('cash-registers screen permissions and row states', () => {
         onArchive={() => {}}
         onMoveCash={() => {}}
         onCloseShift={() => {}}
+        onAssignSupplierPayment={() => {}}
         subdomain="tienda"
       />,
     );
@@ -177,6 +181,7 @@ describe('cash-registers screen permissions and row states', () => {
         onArchive={() => {}}
         onMoveCash={() => {}}
         onCloseShift={() => {}}
+        onAssignSupplierPayment={() => {}}
         subdomain="tienda"
       />,
     );
@@ -203,6 +208,7 @@ describe('cash-registers screen permissions and row states', () => {
         onArchive={() => {}}
         onMoveCash={() => {}}
         onCloseShift={() => {}}
+        onAssignSupplierPayment={() => {}}
         subdomain="tienda"
       />,
     );
@@ -242,6 +248,7 @@ async function renderScreen(props: {
       registers={props.registers ?? [register()]}
       canConfigure={props.canConfigure ?? false}
       canSupervise={props.canSupervise}
+      canRecordMovements={false}
       subdomain="tienda"
       staleShifts={props.staleShifts ?? []}
       conflictShifts={props.conflictShifts}
@@ -262,6 +269,7 @@ async function renderRow(row: CashRegisterScreenRow, canSupervise: boolean, onCl
       onArchive={() => {}}
       onMoveCash={() => {}}
       onCloseShift={onCloseShift}
+      onAssignSupplierPayment={() => {}}
       subdomain="tienda"
     />,
   );

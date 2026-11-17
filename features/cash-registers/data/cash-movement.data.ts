@@ -56,6 +56,7 @@ export async function createCashMovementData(
       supplierName: input.supplierName,
       createdByUserId: input.createdByUserId,
       recordedAfterReveal: input.recordedAfterReveal,
+      supplierPaymentId: input.supplierPaymentId ?? null,
       ...(input.createdAt ? { createdAt: input.createdAt } : {}),
     },
     select: { id: true, type: true, category: true, amount: true, reason: true, createdAt: true, createdByUserId: true, voidedAt: true },
@@ -88,6 +89,18 @@ export async function findOfflineCashMovementDuplicateData(
     select: { id: true, type: true, category: true, amount: true, reason: true, createdAt: true, createdByUserId: true, voidedAt: true },
   });
   return movement ? { ...movement, amount: movement.amount.toNumber() } : null;
+}
+
+/**
+ * Unlinks a voided movement from the supplier payment it paid (spec §4.8, P2),
+ * so the payment can be paid again (`supplier_payment_id` is unique). Takes NO
+ * lock of its own: the caller holds the movement `FOR NO KEY UPDATE`. It changes
+ * a column with a unique index: Postgres takes `FOR UPDATE` on this
+ * `cash_movements` row; no foreign key points at `cash_movements`, so it
+ * collides with nobody (spec 4.0).
+ */
+export async function unlinkCashMovementSupplierPaymentData(tx: Prisma.TransactionClient, movementId: string): Promise<void> {
+  await tx.cashMovement.update({ where: { id: movementId }, data: { supplierPaymentId: null }, select: { id: true } });
 }
 
 /** Marks the movement voided (spec §4.7 "Anular"). Takes NO lock: the caller already holds it `FOR NO KEY UPDATE`. */

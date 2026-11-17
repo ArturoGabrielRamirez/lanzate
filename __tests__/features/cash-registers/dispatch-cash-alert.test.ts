@@ -15,12 +15,17 @@
  * - `MOVEMENTS_AFTER_REVEAL`: once per close, only with standing movements;
  * - `MOVEMENT_VOIDED` and `REGISTER_CONTRIBUTION` do not alert;
  * - the close sends the receipt mail and a failing mail does not throw;
- * - `notifyCashEvent` does not throw (or leave a rejection) when the dispatch fails.
+ * - `notifyCashEvent` does not throw (or leave a rejection) when the dispatch fails;
+ * - stage 16 (supplier payments): `SUPPLIER_PAYMENT_PAID` alerts only when the paid
+ *   amount differs from the assigned one, with the difference and the supplier,
+ *   never to the actor and never as `LARGE_EXPENSE`; assigned, corrected and
+ *   cancelled do not alert; `notifyCashEvent` logs the four new activity actions.
  */
 
 import { beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
 
 import type { CashAlertContext, CashEvent } from '@/features/cash-registers/types/cash-registers.types';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 
 const STORE = 'store-1';
 const ACTOR = 'user-actor';
@@ -464,5 +469,248 @@ describe('notifyCashEvent: the dispatch never breaks the caller', () => {
 
     notifyCashEvent({ kind: 'SHIFT_CLOSED', storeId: STORE, actorUserId: ACTOR, shiftId: SHIFT, difference: 0 });
     expect(finished).toBe(false);
+  });
+});
+
+describe('SUPPLIER_PAYMENT_PAID (stage 16, spec §4.8, P4): alerts only when the amount differs', () => {
+  const paid = (paidAmount: number, assignedAmount = 90000): CashEvent => ({
+    kind: 'SUPPLIER_PAYMENT_PAID',
+    storeId: STORE,
+    actorUserId: ACTOR,
+    shiftId: SHIFT,
+    registerId: 'register-1',
+    supplierPaymentId: 'payment-1',
+    movementId: 'movement-1',
+    supplierName: 'Arcor',
+    assignedAmount,
+    paidAmount,
+  });
+
+  it('the same amount does not alert and does not even read the context', async () => {
+    await dispatchCashAlertService(paid(90000));
+    expect(alertKinds()).toEqual([]);
+    expect(fireNotificationTo).not.toHaveBeenCalled();
+    expect(getCashAlertContextData).not.toHaveBeenCalled();
+  });
+
+  it('an amount equal up to float noise does not alert', async () => {
+    await dispatchCashAlertService(paid(0.1 + 0.2, 0.3));
+    expect(alertKinds()).toEqual([]);
+  });
+
+  it('more than assigned alerts with the positive difference, the amount paid and the supplier', async () => {
+    await dispatchCashAlertService(paid(92000));
+
+    expect(alertKinds()).toEqual(['SUPPLIER_PAYMENT_DIFFERENCE']);
+    expect(fireNotification.mock.calls[0][0].payload).toMatchObject({
+      kind: 'SUPPLIER_PAYMENT_DIFFERENCE',
+      shiftId: SHIFT,
+      difference: 2000,
+      amount: 92000,
+      supplierName: 'Arcor',
+      registerName: 'Caja 1',
+      branchName: 'Centro',
+      cashierName: 'Ana',
+    });
+    expect(getCashAlertContextData).toHaveBeenCalledWith(STORE, { shiftId: SHIFT });
+  });
+
+  it('less than assigned alerts with the negative difference', async () => {
+    await dispatchCashAlertService(paid(88500.5));
+    expect(fireNotification.mock.calls[0][0].payload).toMatchObject({ difference: -1499.5, amount: 88500.5 });
+  });
+
+  it('a one-cent difference alerts (rounded to two decimals, not swallowed)', async () => {
+    await dispatchCashAlertService(paid(90000.01));
+    expect(alertKinds()).toEqual(['SUPPLIER_PAYMENT_DIFFERENCE']);
+    expect((fireNotification.mock.calls[0][0].payload as { difference: number }).difference).toBe(0.01);
+  });
+
+  it('goes to the owner and the supervisors by permission, never to the actor', async () => {
+    await dispatchCashAlertService(paid(92000));
+
+    const params = fireNotification.mock.calls[0][0];
+    expect(params.storeId).toBe(STORE);
+    expect(params.type).toBe('CASH_REGISTER_ALERT');
+    expect(params.permission).toBe('can_supervise_cash_registers');
+    expect(params.excludeUserId).toBe(ACTOR);
+    expect(fireNotificationTo).not.toHaveBeenCalled();
+  });
+
+  it('never raises LARGE_EXPENSE, however large the amount and whatever the threshold', async () => {
+    // The threshold is 5000: paying 92000 would be a large expense if it were a plain movement
+    await dispatchCashAlertService(paid(92000));
+    await dispatchCashAlertService(paid(90000));
+    expect(alertKinds()).toEqual(['SUPPLIER_PAYMENT_DIFFERENCE']);
+    expect(alertKinds()).not.toContain('LARGE_EXPENSE');
+  });
+
+  it('nothing goes out when the shift is not of the store (context null)', async () => {
+    currentContext = null;
+    await dispatchCashAlertService(paid(92000));
+    expect(fireNotification).not.toHaveBeenCalled();
+  });
+
+  it('assigned, corrected and cancelled do not alert and read nothing', async () => {
+    await dispatchCashAlertService({
+      kind: 'SUPPLIER_PAYMENT_ASSIGNED',
+      storeId: STORE,
+      actorUserId: ACTOR,
+      registerId: 'register-1',
+      supplierPaymentId: 'payment-1',
+      supplierName: 'Arcor',
+      assignedAmount: 1_000_000,
+      contributed: true,
+    });
+    await dispatchCashAlertService({
+      kind: 'SUPPLIER_PAYMENT_UPDATED',
+      storeId: STORE,
+      actorUserId: ACTOR,
+      registerId: 'register-1',
+      supplierPaymentId: 'payment-1',
+      before: { supplierName: 'Arcor', assignedAmount: 1 },
+      after: { supplierName: 'Arcor', assignedAmount: 1_000_000 },
+    });
+    await dispatchCashAlertService({
+      kind: 'SUPPLIER_PAYMENT_CANCELLED',
+      storeId: STORE,
+      actorUserId: ACTOR,
+      registerId: 'register-1',
+      supplierPaymentId: 'payment-1',
+      supplierName: 'Arcor',
+      assignedAmount: 1_000_000,
+      reason: 'Duplicado',
+    });
+
+    expect(fireNotification).not.toHaveBeenCalled();
+    expect(fireNotificationTo).not.toHaveBeenCalled();
+    expect(getCashAlertContextData).not.toHaveBeenCalled();
+  });
+});
+
+describe('notifyCashEvent: the four supplier payment events go to the activity log (stage 16)', () => {
+  const REGISTER = 'register-1';
+  const PAYMENT = 'payment-1';
+
+  const assigned: CashEvent = {
+    kind: 'SUPPLIER_PAYMENT_ASSIGNED',
+    storeId: STORE,
+    actorUserId: ACTOR,
+    registerId: REGISTER,
+    supplierPaymentId: PAYMENT,
+    supplierName: 'Arcor',
+    assignedAmount: 90000,
+    contributed: true,
+  };
+  const updated: CashEvent = {
+    kind: 'SUPPLIER_PAYMENT_UPDATED',
+    storeId: STORE,
+    actorUserId: ACTOR,
+    registerId: REGISTER,
+    supplierPaymentId: PAYMENT,
+    before: { supplierName: 'Arcor', assignedAmount: 90000 },
+    after: { supplierName: 'Arcor', assignedAmount: 91000 },
+  };
+  const paid: CashEvent = {
+    kind: 'SUPPLIER_PAYMENT_PAID',
+    storeId: STORE,
+    actorUserId: ACTOR,
+    shiftId: SHIFT,
+    registerId: REGISTER,
+    supplierPaymentId: PAYMENT,
+    movementId: 'movement-1',
+    supplierName: 'Arcor',
+    assignedAmount: 90000,
+    paidAmount: 92000,
+  };
+  const cancelled: CashEvent = {
+    kind: 'SUPPLIER_PAYMENT_CANCELLED',
+    storeId: STORE,
+    actorUserId: ACTOR,
+    registerId: REGISTER,
+    supplierPaymentId: PAYMENT,
+    supplierName: 'Arcor',
+    assignedAmount: 90000,
+    reason: 'Duplicado',
+  };
+
+  it('ASSIGNED: one log entry of the register, with supplier, amount and whether it contributed', () => {
+    notifyCashEvent(assigned);
+
+    expect(fireLog).toHaveBeenCalledTimes(1);
+    expect(fireLog.mock.calls[0][0]).toEqual({
+      userId: ACTOR,
+      storeId: STORE,
+      action: ACTIVITY_ACTIONS.CASH_SUPPLIER_PAYMENT_ASSIGNED,
+      entityType: ENTITY_TYPES.CASH_REGISTER,
+      entityId: REGISTER,
+      metadata: { supplierPaymentId: PAYMENT, supplierName: 'Arcor', assignedAmount: 90000, contributed: true },
+    });
+  });
+
+  it('UPDATED: the log keeps the before and the after', () => {
+    notifyCashEvent(updated);
+
+    expect(fireLog.mock.calls[0][0]).toMatchObject({
+      action: ACTIVITY_ACTIONS.CASH_SUPPLIER_PAYMENT_UPDATED,
+      entityType: ENTITY_TYPES.CASH_REGISTER,
+      entityId: REGISTER,
+      metadata: {
+        supplierPaymentId: PAYMENT,
+        before: { supplierName: 'Arcor', assignedAmount: 90000 },
+        after: { supplierName: 'Arcor', assignedAmount: 91000 },
+      },
+    });
+  });
+
+  it('PAID: the log carries both amounts, the movement and the shift', () => {
+    notifyCashEvent(paid);
+
+    expect(fireLog.mock.calls[0][0]).toMatchObject({
+      action: ACTIVITY_ACTIONS.CASH_SUPPLIER_PAYMENT_PAID,
+      entityId: REGISTER,
+      metadata: { supplierPaymentId: PAYMENT, movementId: 'movement-1', shiftId: SHIFT, supplierName: 'Arcor', assignedAmount: 90000, paidAmount: 92000 },
+    });
+  });
+
+  it('CANCELLED: the log carries the reason', () => {
+    notifyCashEvent(cancelled);
+
+    expect(fireLog.mock.calls[0][0]).toMatchObject({
+      action: ACTIVITY_ACTIONS.CASH_SUPPLIER_PAYMENT_CANCELLED,
+      metadata: { supplierPaymentId: PAYMENT, supplierName: 'Arcor', assignedAmount: 90000, reason: 'Duplicado' },
+    });
+  });
+
+  it('the four actions are different and are the four new constants', () => {
+    for (const event of [assigned, updated, paid, cancelled]) notifyCashEvent(event);
+
+    const actions = fireLog.mock.calls.map((call) => call[0].action);
+    expect(actions).toEqual([
+      'CASH_SUPPLIER_PAYMENT_ASSIGNED',
+      'CASH_SUPPLIER_PAYMENT_UPDATED',
+      'CASH_SUPPLIER_PAYMENT_PAID',
+      'CASH_SUPPLIER_PAYMENT_CANCELLED',
+    ]);
+  });
+
+  it('never throws, for any of them, even when the dispatch of the paid one fails', async () => {
+    const errorSpy = spyOn(console, 'error').mockImplementation(() => {});
+    getCashAlertContextData.mockImplementationOnce(async () => {
+      throw new Error('db down');
+    });
+
+    for (const event of [assigned, updated, cancelled, paid]) expect(() => notifyCashEvent(event)).not.toThrow();
+    await flush();
+
+    expect(fireLog).toHaveBeenCalledTimes(4);
+    expect(String(errorSpy.mock.calls[0][0])).toContain('[notifyCashEvent] Alert error');
+    errorSpy.mockRestore();
+  });
+
+  it('a paid event with a different amount reaches the alert through notifyCashEvent', async () => {
+    notifyCashEvent(paid);
+    await flush();
+    expect(alertKinds()).toEqual(['SUPPLIER_PAYMENT_DIFFERENCE']);
   });
 });

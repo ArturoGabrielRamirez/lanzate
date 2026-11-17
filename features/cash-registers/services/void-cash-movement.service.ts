@@ -1,10 +1,16 @@
-import { CashMovementCategory } from '@prisma/client';
+import { CashMovementCategory, SupplierPaymentStatus } from '@prisma/client';
 
 import { CASH_REGISTERS_ERROR_MESSAGES } from '@/features/cash-registers/constants/messages';
-import { lockCashMovementData, lockCashShiftData, lockStoreForCashData } from '@/features/cash-registers/data/cash-locks.data';
-import { voidCashMovementData } from '@/features/cash-registers/data/cash-movement.data';
+import {
+  lockCashMovementData,
+  lockCashShiftData,
+  lockStoreForCashData,
+  lockSupplierPaymentData,
+} from '@/features/cash-registers/data/cash-locks.data';
+import { unlinkCashMovementSupplierPaymentData, voidCashMovementData } from '@/features/cash-registers/data/cash-movement.data';
 import { withConflictClosedAtData } from '@/features/cash-registers/data/close-cash-shift.data';
 import { createCashShiftAdjustmentsData } from '@/features/cash-registers/data/create-cash-shift-adjustments.data';
+import { isCashRegisterArchivedData, reopenSupplierPaymentData } from '@/features/cash-registers/data/supplier-payment.data';
 import { notifyCashEvent } from '@/features/cash-registers/services/notify-cash-event.service';
 import type { CashShiftActor, CashShiftMovementRow, VoidCashMovementInput } from '@/features/cash-registers/types/cash-registers.types';
 import { buildMovementVoidRows } from '@/features/cash-registers/utils/build-shift-adjustment-rows';
@@ -16,7 +22,14 @@ import { prisma } from '@/lib/prisma';
  * Void Cash Movement Service
  *
  * Spec §4.7 "Anular". Lock order: store KEY SHARE → shift SHARE → movement
- * NO KEY UPDATE → (closed shift) adjustment [shift].
+ * NO KEY UPDATE → (the expense of a paid supplier payment) payment NO KEY
+ * UPDATE → (plain read of the payment's register `deletedAt`: archived →
+ * `SUPPLIER_PAYMENT_REGISTER_ARCHIVED`, rejected before anything is written,
+ * P5) → void → (closed shift) adjustment [shift].
+ *
+ * - Stage 16 (P2): the expense of a paid supplier payment (`supplierPaymentId`)
+ *   can be voided: the payment goes back to `PENDING` (paid amount and resolver
+ *   cleared) and the voided movement is unlinked, in the same transaction.
  *
  * - OPEN shift: "el cajero del turno (o dueño o supervisor)"; the cashier
  *   also needs `canRecordMovements` (§7).
@@ -72,7 +85,21 @@ export async function voidCashMovementService(input: VoidCashMovementInput, acto
 
     shiftId = movement.shiftId;
 
+    // Stage 16 (P2, P5): the expense of a paid supplier payment takes the payment
+    // NO KEY UPDATE; if its register is archived nobody could pay or cancel the
+    // reopened payment, so the voiding is rejected BEFORE anything is written
+    const supplierPayment = movement.supplierPaymentId ? await lockSupplierPaymentData(tx, movement.supplierPaymentId) : null;
+    if (supplierPayment && (await isCashRegisterArchivedData(tx, supplierPayment.registerId))) {
+      throw new Error(CASH_REGISTERS_ERROR_MESSAGES.SUPPLIER_PAYMENT_REGISTER_ARCHIVED);
+    }
+
     const voided = await voidCashMovementData(tx, input.movementId, { voidedByUserId: actor.userId, voidReason: input.reason });
+
+    if (supplierPayment) {
+      // The payment goes back to PENDING and the voided movement is unlinked (the link is unique: a second payment would fail)
+      if (supplierPayment.status === SupplierPaymentStatus.PAID) await reopenSupplierPaymentData(tx, supplierPayment.id);
+      await unlinkCashMovementSupplierPaymentData(tx, input.movementId);
+    }
 
     if (closed) {
       await createCashShiftAdjustmentsData(tx, {

@@ -26,5 +26,6 @@ export function formatCashRegisterAlertMessage(
     closeKind: String(payload.closeKind ?? 'other'),
     previousCount: payload.previousCountedCash == null ? 'none' : formatCurrency(payload.previousCountedCash),
     correctedCount: formatCurrency(Number(payload.correctedCountedCash ?? 0)),
+    supplier: payload.supplierName ?? '?',
   });
 }

@@ -115,6 +115,14 @@ export const CASH_REGISTERS_ERROR_MESSAGES = {
   STORE_EXPENSE_NOT_FOUND: 'errors.cashRegisters.storeExpenseNotFound',
   /** Voiding an off-drawer expense that is already void (spec §4.15). */
   STORE_EXPENSE_ALREADY_VOIDED: 'errors.cashRegisters.storeExpenseAlreadyVoided',
+  /** No supplier payment with this id in this store (spec §4.8, stage 16). */
+  SUPPLIER_PAYMENT_NOT_FOUND: 'errors.cashRegisters.supplierPaymentNotFound',
+  /** Correcting, cancelling or paying a supplier payment that is not `PENDING` anymore (spec §4.8). */
+  SUPPLIER_PAYMENT_NOT_PENDING: 'errors.cashRegisters.supplierPaymentNotPending',
+  /** Paying a supplier payment when its register has no `OPEN` shift (spec §4.8, P1). */
+  SUPPLIER_PAYMENT_SHIFT_REQUIRED: 'errors.cashRegisters.supplierPaymentShiftRequired',
+  /** Voiding the expense of a paid supplier payment whose register is archived (spec §4.8, P5). */
+  SUPPLIER_PAYMENT_REGISTER_ARCHIVED: 'errors.cashRegisters.supplierPaymentRegisterArchived',
 } as const;
 
 export const CASH_REGISTERS_SUCCESS_MESSAGES = {
@@ -139,4 +147,8 @@ export const CASH_REGISTERS_SUCCESS_MESSAGES = {
   STORE_EXPENSE_VOIDED: 'success.cashRegisters.storeExpenseVoided',
   /** Stage 19: a shift operation queued without connection reached the server (applied or not). */
   OFFLINE_OPERATION_SYNCED: 'success.cashRegisters.offlineOperationSynced',
+  SUPPLIER_PAYMENT_ASSIGNED: 'success.cashRegisters.supplierPaymentAssigned',
+  SUPPLIER_PAYMENT_UPDATED: 'success.cashRegisters.supplierPaymentUpdated',
+  SUPPLIER_PAYMENT_PAID: 'success.cashRegisters.supplierPaymentPaid',
+  SUPPLIER_PAYMENT_CANCELLED: 'success.cashRegisters.supplierPaymentCancelled',
 } as const;

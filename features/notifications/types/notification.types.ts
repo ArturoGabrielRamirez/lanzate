@@ -99,6 +99,8 @@ export interface CashRegisterAlertPayload {
   closeKind?: string;
   previousCountedCash?: number | null;
   correctedCountedCash?: number;
+  /** `SUPPLIER_PAYMENT_DIFFERENCE` */
+  supplierName?: string;
 }
 
 export interface NotificationItem {

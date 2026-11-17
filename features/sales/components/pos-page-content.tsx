@@ -12,6 +12,7 @@ import { OpenCashShiftDialog } from '@/features/cash-registers/components/pos/op
 import { PosCashShiftBar } from '@/features/cash-registers/components/pos/pos-cash-shift-bar'
 import { PosCashShiftPanel } from '@/features/cash-registers/components/pos/pos-cash-shift-panel'
 import { PosCashShiftRequiredState } from '@/features/cash-registers/components/pos/pos-cash-shift-required-state'
+import { PaySupplierPaymentDialog } from '@/features/cash-registers/components/supplier-payments/pay-supplier-payment-dialog'
 import { PosCashShiftProvider } from '@/features/cash-registers/context/pos-cash-shift-context'
 import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift'
 import { usePosCashShiftDialogs } from '@/features/cash-registers/hooks/use-pos-cash-shift-dialogs'
@@ -84,10 +85,13 @@ function PosPageContentInner() {
     shift: cashShift,
   } = usePosCashShift()
   const {
+    isPanelOpen: isCashShiftPanelOpen,
     isCloseDialogOpen: isCloseCashShiftDialogOpen,
     closeCloseDialog: closeCloseCashShiftDialog,
     movementDialogType: cashMovementDialogType,
     closeMovementDialog: closeCashMovementDialog,
+    supplierPaymentToPay,
+    closePaySupplierPaymentDialog,
   } = usePosCashShiftDialogs()
   const { isOpen: isCheckoutOpen, openDialog, setValues, values: checkoutValues } = usePosCheckoutContext()
   const storeId = selectedStore?.id
@@ -291,7 +295,14 @@ function PosPageContentInner() {
 
   useKeyboardShortcuts({
     isInPos: true,
-    disabled: isCheckoutOpen,
+    // Any cash dialog open (typing in one must not fire a one-letter shortcut)
+    disabled:
+      isCheckoutOpen ||
+      isOpenCashShiftDialogOpen ||
+      isCloseCashShiftDialogOpen ||
+      cashMovementDialogType !== null ||
+      supplierPaymentToPay !== null ||
+      isCashShiftPanelOpen,
     hasGridSelection: selectedSearchIndex !== null,
     hasCartItems: cartItems.length > 0,
     hasSearchResults: variantResults.length > 0,
@@ -614,6 +625,14 @@ function PosPageContentInner() {
           shiftId={cashShift.shiftId}
           initialType={cashMovementDialogType}
           onOpenChange={(open) => { if (!open) closeCashMovementDialog() }}
+          onDone={() => void refreshCashShift()}
+        />
+      )}
+
+      {supplierPaymentToPay && (
+        <PaySupplierPaymentDialog
+          payment={supplierPaymentToPay}
+          onOpenChange={(open) => { if (!open) closePaySupplierPaymentDialog() }}
           onDone={() => void refreshCashShift()}
         />
       )}

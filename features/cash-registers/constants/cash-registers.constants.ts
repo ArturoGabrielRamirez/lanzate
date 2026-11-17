@@ -19,6 +19,13 @@ export const DEFAULT_MAIN_REGISTER_NAME = 'Caja principal';
 export const CLOSING_WITHDRAWAL_REASON = 'Retiro de cierre';
 
 /**
+ * Stored `reason` of the `EXPENSE / SUPPLIER_PAYMENT` movement that paying a
+ * pending supplier payment writes when the person typed no reason (spec §4.8).
+ * System-generated data, like `CLOSING_WITHDRAWAL_REASON`.
+ */
+export const SUPPLIER_PAYMENT_PAID_REASON = 'Pago a proveedor con plata asignada';
+
+/**
  * Upper bound for counts and for amounts that come out of sums (opening and
  * closing counts, declared totals, closing withdrawal, count correction,
  * "Retirar efectivo", "Aportar efectivo"). Fits Decimal(14, 2), the type of
@@ -36,9 +43,9 @@ export const STALE_CASH_SHIFT_AFTER_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The `payload.kind` values of a `CASH_REGISTER_ALERT` notification (spec
- * §4.13). `SUPPLIER_PAYMENT_DIFFERENCE` (stage 16) only has its text here:
- * its emitter belongs to that stage. `OFFLINE_OPEN_CONFLICT` is emitted by
- * the offline opening since stage 19.
+ * §4.13). `SUPPLIER_PAYMENT_DIFFERENCE` is emitted since stage 16, from the
+ * `SUPPLIER_PAYMENT_PAID` event. `OFFLINE_OPEN_CONFLICT` is emitted by the
+ * offline opening since stage 19.
  */
 export const CASH_ALERT_KINDS: readonly CashAlertKind[] = [
   'CLOSE_DIFFERENCE',

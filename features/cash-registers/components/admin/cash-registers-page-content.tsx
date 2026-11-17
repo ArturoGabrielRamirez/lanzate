@@ -15,6 +15,10 @@ import { CloseForeignCashShiftDialog } from '@/features/cash-registers/component
 import { ConflictShiftsCard } from '@/features/cash-registers/components/admin/conflict-shifts-card';
 import { RegisterCashBetweenShiftsDialog } from '@/features/cash-registers/components/admin/register-cash-between-shifts-dialog';
 import { StaleShiftsCard } from '@/features/cash-registers/components/admin/stale-shifts-card';
+import { CancelSupplierPaymentDialog } from '@/features/cash-registers/components/supplier-payments/cancel-supplier-payment-dialog';
+import { PaySupplierPaymentDialog } from '@/features/cash-registers/components/supplier-payments/pay-supplier-payment-dialog';
+import { SupplierPaymentFormDialog } from '@/features/cash-registers/components/supplier-payments/supplier-payment-form-dialog';
+import { SupplierPaymentsTable } from '@/features/cash-registers/components/supplier-payments/supplier-payments-table';
 import {
   CASH_REGISTER_MODE_BADGE_VARIANTS,
   CASH_REGISTERS_SCREEN_TAB_TRIGGER_CLASS,
@@ -22,9 +26,11 @@ import {
 } from '@/features/cash-registers/constants/cash-registers-table.constants';
 import type {
   CashRegisterFormDialogTarget,
+  CashShiftPendingSupplierPaymentRow,
   CashRegisterScreenRow,
   CashRegistersPageContentProps,
   RegisterCashBetweenShiftsDialogMode,
+  SupplierPaymentFormDialogTarget,
 } from '@/features/cash-registers/types/cash-registers.types';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
@@ -53,6 +59,10 @@ import { useRouter } from '@/i18n/navigation';
  * Stage 19 (Horacio's decision (a)), for the owner and supervisors: the card
  * of unclosed "choque sin conexión" shifts, each with "Cerrar turno" (the
  * same close dialog).
+ *
+ * Stage 16 (spec §4.8), for supervisors: "Asignar pago a proveedor" on each
+ * register and, under a branch's registers, the table of its pending supplier
+ * payments (correct, cancel, and pay on a register in use).
  */
 export function CashRegistersPageContent({
   storeId,
@@ -61,6 +71,7 @@ export function CashRegistersPageContent({
   registers,
   canConfigure,
   canSupervise,
+  canRecordMovements,
   subdomain,
   staleShifts,
   conflictShifts = [],
@@ -76,6 +87,10 @@ export function CashRegistersPageContent({
   const [archiveTarget, setArchiveTarget] = useState<CashRegisterScreenRow | null>(null);
   // The shift being closed from this screen (someone else's, stage 13)
   const [closeShiftId, setCloseShiftId] = useState<string | null>(null);
+  // Stage 16: assign / correct, cancel and pay a pending supplier payment
+  const [supplierFormTarget, setSupplierFormTarget] = useState<SupplierPaymentFormDialogTarget | null>(null);
+  const [paymentToCancel, setPaymentToCancel] = useState<CashShiftPendingSupplierPaymentRow | null>(null);
+  const [paymentToPay, setPaymentToPay] = useState<CashShiftPendingSupplierPaymentRow | null>(null);
 
   const refresh = () => router.refresh();
 
@@ -148,11 +163,22 @@ export function CashRegistersPageContent({
                         onArchive={setArchiveTarget}
                         onMoveCash={(target, mode) => setCashTarget({ register: target, mode })}
                         onCloseShift={(target) => setCloseShiftId(target.openShift?.id ?? null)}
+                        onAssignSupplierPayment={(target) => setSupplierFormTarget({ kind: 'assign', register: target })}
                         subdomain={subdomain}
                       />
                     ))}
                   </div>
                 </IndustrialTableShell>
+              )}
+
+              {canSupervise && branchRegisters.some((register) => register.pendingSupplierPayments.length > 0) && (
+                <SupplierPaymentsTable
+                  registers={branchRegisters}
+                  canRecordMovements={canRecordMovements}
+                  onEdit={(payment) => setSupplierFormTarget({ kind: 'edit', payment })}
+                  onCancel={setPaymentToCancel}
+                  onPay={setPaymentToPay}
+                />
               )}
             </section>
           );
@@ -217,6 +243,34 @@ export function CashRegistersPageContent({
           mode={cashTarget.mode}
           register={cashTarget.register}
           onOpenChange={(open) => { if (!open) setCashTarget(null); }}
+          onDone={refresh}
+        />
+      )}
+
+      {supplierFormTarget && (
+        <SupplierPaymentFormDialog
+          key={supplierFormTarget.kind === 'assign' ? `assign-${supplierFormTarget.register.id}` : `edit-${supplierFormTarget.payment.id}`}
+          storeId={storeId}
+          target={supplierFormTarget}
+          onOpenChange={(open) => { if (!open) setSupplierFormTarget(null); }}
+          onDone={refresh}
+        />
+      )}
+
+      {paymentToCancel && (
+        <CancelSupplierPaymentDialog
+          key={paymentToCancel.id}
+          payment={paymentToCancel}
+          onOpenChange={(open) => { if (!open) setPaymentToCancel(null); }}
+          onDone={refresh}
+        />
+      )}
+
+      {paymentToPay && (
+        <PaySupplierPaymentDialog
+          key={paymentToPay.id}
+          payment={paymentToPay}
+          onOpenChange={(open) => { if (!open) setPaymentToPay(null); }}
           onDone={refresh}
         />
       )}
