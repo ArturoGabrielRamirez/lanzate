@@ -243,6 +243,51 @@ todos en todas las páginas, así que el barrel no traía casi nada de más.
 - Tests: 62 de 65 archivos relacionados pasan. Los 3 que fallan (`analytics-top-products`,
   `login-form.integration`, `signup-form.integration`) también fallan sin estos cambios.
 
+## Medición real: build de producción de `dev` vs. esta rama
+
+Hasta acá todos los números eran bytes atribuidos en el build. Para cerrar la etapa se midieron cargas
+reales.
+
+**Builds:**
+- **base:** `dev` @ `4f073a0cb`, con Next 16.3.5 y sin ningún cambio.
+- **rama:** `feature/next-optimizations` @ `ee82e5110`.
+
+Cada uno se compiló con `next build` en su propio `git worktree` y se sirvió con `next start` (puertos
+3101 y 3102), contra la misma base de datos.
+
+**Condiciones:**
+- Chromium headless de Playwright con la sesión de la tienda de prueba; `/login` sin sesión.
+- Throttling de celular estilo Lighthouse: 150 ms de RTT, 1,6 Mbps de bajada, 750 Kbps de subida y CPU
+  4× más lenta.
+- Caché del navegador desactivada en cada carga, y una pasada de calentamiento del servidor antes de
+  medir.
+- Mediana de 3 cargas por ruta y build (7 en `/login` y `/profile/account`).
+
+**Métricas:**
+- **JS:** bytes transferidos de scripts (resource timing).
+- **TBT:** suma de lo que pasa de 50 ms en cada tarea larga desde el FCP hasta 4 s después de `load`.
+- **load:** `loadEventEnd`.
+
+| Ruta | JS base → rama | FCP | LCP | TBT | load |
+|---|---|---|---|---|---|
+| `/login` | 445 → **370 KB** (−17 %) | 1792 → 1768 ms | 5412 → 5164 ms | 707 → 700 ms | 3679 → **3331 ms** (−9 %) |
+| `/dashboard` | 959 → **706 KB** (−26 %) | 2180 → 2244 ms | 8328 → **6256 ms** (−25 %) | 1852 → **1201 ms** (−35 %) | 6395 → **5035 ms** (−21 %) |
+| `/stores/<tienda>/orders` | 918 → **588 KB** (−36 %) | 2564 → 2368 ms | 3132 → 2848 ms | 2024 → **1361 ms** (−33 %) | 6848 → **4996 ms** (−27 %) |
+| `/stores/<tienda>/products` | 908 → **561 KB** (−38 %) | 2564 → 2420 ms | 2968 → 2968 ms | 2328 → **1842 ms** (−21 %) | 6805 → **5057 ms** (−26 %) |
+| `/profile/account` | 582 → **409 KB** (−30 %) | 2300 → 2280 ms | 2300 → 2400 ms | 831 → 773 ms | 4812 → **3878 ms** (−19 %) |
+
+**Lectura:**
+- **JS y carga completa:** el JS bajó entre 17 % y 38 %, y la página termina de cargar entre 0,35 y
+  1,9 s antes en un celular simulado.
+- **Interactividad:** en el panel (dashboard y tienda), el tiempo que el hilo principal pasa bloqueado
+  baja entre 21 % y 35 %, porque hay menos JS para parsear y ejecutar. Esa es la ganancia que más se
+  siente al usar la app.
+- **Lo que no se mueve:** FCP casi no cambia, y LCP solo mejora en el dashboard. Esas métricas dependen
+  sobre todo del HTML y de los datos del servidor, que es lo que ataca la etapa 2 (Cache Components),
+  no el tamaño del JS.
+- **Ruido:** el TBT varía bastante entre corridas. En `/profile/account`, con 3 corridas salía
+  354 → 757 ms; con 7 quedó 831 → 773 ms.
+
 ## Pasada de comunidades → min-cut
 
 Hice el análisis con razonamiento directo sobre importadores, sin correr un algoritmo de comunidades. Los
