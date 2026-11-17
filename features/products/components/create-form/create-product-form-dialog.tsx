@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -8,20 +9,14 @@ import {
   Dialog,
   DialogTrigger,
 } from "@/features/global/components/dialog/dialog";
-import { BarcodeManualEntryDialog } from "@/features/global/components/media/camera/barcode-manual-entry-dialog";
-import { BarcodeScannerDialog } from "@/features/global/components/media/camera/barcode-scanner-dialog";
 import { useDiscardUnsavedMediaOnClose } from "@/features/global/hooks/media/use-discard-unsaved-media-on-close";
 import type { MediaItem } from "@/features/global/types/media.types";
-import { ProductImportContent } from "@/features/product-import/components/product-import-content";
 import { lookupBarcodeAction } from "@/features/products/actions/lookup-barcode.action";
-import { useCreateProductContext } from "@/features/products/components";
-import { AiCreateProductContent } from "@/features/products/components/create-form/ai-create-product-content";
-import { CreateProductFormContent } from "@/features/products/components/create-form/create-product-form-content";
-import { CreateProductMethodSelectionContent } from "@/features/products/components/create-form/create-product-method-selection-content";
-import { ScanProductContent } from "@/features/products/components/create-form/scan-product-content";
+import { CreateProductDialogLoading } from "@/features/products/components/create-form/create-product-dialog-loading";
 import {
   CREATE_PRODUCT_INITIAL_VALUES,
 } from "@/features/products/constants/create-product-form";
+import { useCreateProductContext } from "@/features/products/hooks";
 import type {
   CreateProductFormDialogProps,
   CreateProductMethod,
@@ -31,6 +26,49 @@ import type {
 import type { ScanProductResult } from "@/features/products/types/scan-product.types";
 import { generateVariantCombinations } from "@/features/products/utils/generate-variant-combinations";
 import { getUnsavedProductImageUrls } from "@/features/products/utils/get-unsaved-product-image-urls";
+import {
+  loadAiCreateProductContent,
+  loadBarcodeManualEntryDialog,
+  loadBarcodeScannerDialog,
+  loadCreateProductFormContent,
+  loadMethodSelectionContent,
+  loadProductImportContent,
+  loadScanProductContent,
+  preloadCreateProductDialog,
+} from "@/features/products/utils/preload-product-forms";
+
+// Every phase is loaded on demand: this dialog is mounted by the store header on every store page,
+// and its contents (the 4-step form, scan/AI/import flows) used to ship with all of them.
+const loading = () => <CreateProductDialogLoading />;
+const CreateProductMethodSelectionContent = dynamic(
+  () => loadMethodSelectionContent().then((m) => m.CreateProductMethodSelectionContent),
+  { ssr: false, loading }
+);
+const ScanProductContent = dynamic(
+  () => loadScanProductContent().then((m) => m.ScanProductContent),
+  { ssr: false, loading }
+);
+const AiCreateProductContent = dynamic(
+  () => loadAiCreateProductContent().then((m) => m.AiCreateProductContent),
+  { ssr: false, loading }
+);
+const ProductImportContent = dynamic(
+  () => loadProductImportContent().then((m) => m.ProductImportContent),
+  { ssr: false, loading }
+);
+const CreateProductFormContent = dynamic(
+  () => loadCreateProductFormContent().then((m) => m.CreateProductFormContent),
+  { ssr: false, loading }
+);
+// Nested dialogs: nothing to show while they load (they open over the method screen)
+const BarcodeScannerDialog = dynamic(
+  () => loadBarcodeScannerDialog().then((m) => m.BarcodeScannerDialog),
+  { ssr: false }
+);
+const BarcodeManualEntryDialog = dynamic(
+  () => loadBarcodeManualEntryDialog().then((m) => m.BarcodeManualEntryDialog),
+  { ssr: false }
+);
 
 /**
  * CreateProductFormDialog - Dialog wrapper for the product creation form
@@ -56,6 +94,11 @@ export function CreateProductFormDialog({
   const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
   const [barcodeManualOpen, setBarcodeManualOpen] = useState(false);
   const t = useTranslations("products.create.methodSelection");
+
+  // The phases are only mounted once the dialog has been opened (so closing keeps its exit
+  // animation). Before that nothing of them is rendered, and their code is never requested.
+  const [hasOpened, setHasOpened] = useState(isOpen);
+  if (isOpen && !hasOpened) setHasOpened(true);
 
   // Images are uploaded as soon as they are chosen: if the dialog is closed without creating the
   // product they are deleted, and the draft forgets them (it is kept for when the dialog reopens)
@@ -197,9 +240,18 @@ export function CreateProductFormDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange} responsive="drawer-mobile">
-      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+      {trigger && (
+        <DialogTrigger
+          asChild
+          onPointerEnter={preloadCreateProductDialog}
+          onFocus={preloadCreateProductDialog}
+          onTouchStart={preloadCreateProductDialog}
+        >
+          {trigger}
+        </DialogTrigger>
+      )}
 
-      {phase === "method" && (
+      {hasOpened && phase === "method" && (
         <CreateProductMethodSelectionContent
           onContinue={handleMethodContinue}
           onCancel={handleCancel}
@@ -241,23 +293,27 @@ export function CreateProductFormDialog({
 
       {/* nested — these open from inside this dialog's own drawer-mobile; vaul's
           NestedRoot makes the outer drawer scale back instead of both closing. */}
-      <BarcodeScannerDialog
-        open={barcodeScannerOpen}
-        onOpenChange={setBarcodeScannerOpen}
-        onScan={handleBarcodeCode}
-        onManualEntry={() => {
-          setBarcodeScannerOpen(false);
-          setBarcodeManualOpen(true);
-        }}
-        onGoBack={() => setBarcodeScannerOpen(false)}
-        nested
-      />
-      <BarcodeManualEntryDialog
-        open={barcodeManualOpen}
-        onOpenChange={setBarcodeManualOpen}
-        onSubmit={handleBarcodeCode}
-        nested
-      />
+      {hasOpened && (
+        <>
+          <BarcodeScannerDialog
+            open={barcodeScannerOpen}
+            onOpenChange={setBarcodeScannerOpen}
+            onScan={handleBarcodeCode}
+            onManualEntry={() => {
+              setBarcodeScannerOpen(false);
+              setBarcodeManualOpen(true);
+            }}
+            onGoBack={() => setBarcodeScannerOpen(false)}
+            nested
+          />
+          <BarcodeManualEntryDialog
+            open={barcodeManualOpen}
+            onOpenChange={setBarcodeManualOpen}
+            onSubmit={handleBarcodeCode}
+            nested
+          />
+        </>
+      )}
     </Dialog>
   );
 }

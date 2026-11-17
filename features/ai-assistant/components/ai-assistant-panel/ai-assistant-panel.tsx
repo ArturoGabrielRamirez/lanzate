@@ -17,6 +17,7 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -24,11 +25,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { NaviMismatchBanner } from '@/features/ai-assistant/components/ai-assistant-panel/navi-mismatch-banner';
 import { NaviStoreSelector } from '@/features/ai-assistant/components/ai-assistant-panel/navi-store-selector';
 import { PanelHeaderContent } from '@/features/ai-assistant/components/ai-assistant-panel/panel-header-content';
-import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
-import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
-import { ConversationListView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-list-view';
-import { ConversationReadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-read-view';
-import { QuotaExhaustedView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/quota-exhausted-view';
+import { PanelViewLoading } from '@/features/ai-assistant/components/ai-assistant-panel/panel-view-loading';
 import { NaviBubble } from '@/features/ai-assistant/components/lanzatito-bubble/navi-bubble';
 import { NaviStorePicker } from '@/features/ai-assistant/components/lanzatito-chat-card/navi-store-picker';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
@@ -40,6 +37,14 @@ import { useNaviPanel } from '@/features/ai-assistant/hooks/use-navi-panel';
 import { useNaviStores } from '@/features/ai-assistant/hooks/use-navi-stores';
 import type { AiAssistantPanelProps, MascotState, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
 import { readChosenNaviStoreId, saveChosenNaviStoreId } from '@/features/ai-assistant/utils/navi-store-choice.utils';
+import {
+  loadChatThreadView,
+  loadConversationFullView,
+  loadConversationListView,
+  loadConversationReadView,
+  loadQuotaExhaustedView,
+  preloadNaviPanel,
+} from '@/features/ai-assistant/utils/preload-navi-panel.utils';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import {
   Drawer,
@@ -48,6 +53,15 @@ import {
   DrawerTitle,
 } from '@/features/shadcn/components/ui/drawer';
 import { cn } from '@/features/shadcn/utils/cn';
+
+// The views only render while the panel is open, so they are loaded on demand: this panel is mounted
+// on every private page, and the chat thread brings the whole Markdown renderer with it.
+const loading = () => <PanelViewLoading />;
+const ChatThreadView = dynamic(() => loadChatThreadView().then((m) => m.ChatThreadView), { ssr: false, loading });
+const ConversationListView = dynamic(() => loadConversationListView().then((m) => m.ConversationListView), { ssr: false, loading });
+const ConversationReadView = dynamic(() => loadConversationReadView().then((m) => m.ConversationReadView), { ssr: false, loading });
+const ConversationFullView = dynamic(() => loadConversationFullView().then((m) => m.ConversationFullView), { ssr: false, loading });
+const QuotaExhaustedView = dynamic(() => loadQuotaExhaustedView().then((m) => m.QuotaExhaustedView), { ssr: false, loading });
 
 export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssistantPanelProps) {
   const t = useTranslations('aiAssistant');
@@ -212,7 +226,8 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
         <button
           type="button"
           onClick={() => { wakeUp(); toggle(); }}
-          onMouseEnter={wakeUp}
+          onMouseEnter={() => { wakeUp(); preloadNaviPanel(); }}
+          onFocus={preloadNaviPanel}
           aria-label={isOpen ? t('closePanel') : t('title')}
           aria-expanded={isOpen}
           data-testid="ai-panel-trigger"

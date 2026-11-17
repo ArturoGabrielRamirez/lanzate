@@ -3,14 +3,12 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
-import {
-  AnalyticsChannelBreakdown,
-  AnalyticsCsvExport,
-  AnalyticsFilters,
-  AnalyticsKpiCards,
-  AnalyticsSalesChart,
-  AnalyticsTopProducts,
-} from '@/features/analytics/components';
+import { AnalyticsChannelBreakdown } from '@/features/analytics/components/analytics-channel-breakdown';
+import { AnalyticsCsvExport } from '@/features/analytics/components/analytics-csv-export';
+import { AnalyticsFilters } from '@/features/analytics/components/analytics-filters';
+import { AnalyticsKpiCards } from '@/features/analytics/components/analytics-kpi-cards';
+import { AnalyticsSalesChart } from '@/features/analytics/components/analytics-sales-chart';
+import { AnalyticsTopProducts } from '@/features/analytics/components/analytics-top-products';
 import { getAnalyticsChannelBreakdownData } from '@/features/analytics/data/get-analytics-channel-breakdown.data';
 import { getAnalyticsChartData } from '@/features/analytics/data/get-analytics-chart.data';
 import { getAnalyticsKpisData } from '@/features/analytics/data/get-analytics-kpis.data';

@@ -2,7 +2,8 @@ import { type Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import resetPasswordImage from "@/features/auth/assets/reset-password-pana.svg";
-import { AuthCard, PasswordResetRequestForm } from "@/features/auth/components";
+import { AuthCard } from "@/features/auth/components/AuthCard";
+import { PasswordResetRequestForm } from "@/features/auth/components/PasswordResetRequestForm";
 import { Text } from "@/features/global/components/typography/text/text";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { Exhibit } from "@/features/landing/components/industrial/exhibit";

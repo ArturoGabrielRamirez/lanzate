@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getCurrentUserAction } from "@/features/auth/actions/get-current-user.action";
-import { ConnectedAccountsContent } from "@/features/auth/components";
+import { ConnectedAccountsContent } from "@/features/auth/components/ConnectedAccountsContent";
 import {
   BaseCard,
   BaseCardContent,

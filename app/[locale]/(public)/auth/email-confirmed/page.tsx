@@ -1,4 +1,4 @@
-import { EmailConfirmedHandler } from "@/features/auth/components";
+import { EmailConfirmedHandler } from "@/features/auth/components/EmailConfirmedHandler";
 import { StatusPageShell } from "@/features/landing/components/industrial/status-page-shell";
 
 export const dynamic = 'force-dynamic';

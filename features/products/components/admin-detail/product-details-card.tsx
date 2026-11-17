@@ -26,7 +26,7 @@ import { DetailsSection } from "@/features/global/components/details-card/detail
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { ProductExpiryToggle } from "@/features/products/components/admin-detail/product-expiry-toggle";
 import { VariantStockAdjust } from "@/features/products/components/admin-detail/variant-stock-adjust";
-import { EditProductForm } from "@/features/products/components/edit-form";
+import { EditProductForm } from "@/features/products/components/edit-form/edit-product-form";
 import {
   PRODUCT_CARD_ROW_MESSAGES,
   INVENTORY_STATUS_MESSAGES,

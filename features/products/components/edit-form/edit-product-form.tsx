@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useEffect, useCallback, useState } from "react";
 import { toast } from "sonner";
@@ -7,7 +8,6 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTrigger } from "@/features/global/components/dialog/dialog";
 import { useOpenAtStep } from "@/features/global/hooks/use-open-at-step";
 import { getProductForEditAction } from "@/features/products/actions/get-product-for-edit.action";
-import { EditProductFormContent } from "@/features/products/components/edit-form/edit-product-form-content";
 import { EditProductLoadingSkeleton } from "@/features/products/components/edit-form/edit-product-loading-skeleton";
 import {
   EditProductProvider,
@@ -17,6 +17,18 @@ import {
 import { CREATE_PRODUCT_TOTAL_STEPS, PRODUCT_ERROR_MESSAGES } from "@/features/products/constants";
 import type { EditFormState, EditProductFormProps, ProductForEdit } from "@/features/products/types/edit-product-form.types";
 import { mapProductToFormState } from "@/features/products/utils/map-product-to-form-state";
+import {
+  loadEditProductFormContent,
+  preloadEditProductDialog,
+} from "@/features/products/utils/preload-product-forms";
+
+// Loaded on demand: the store header mounts this dialog on every store page, and the form (the same
+// steps as the create form) used to ship with all of them. Opening starts the download in parallel
+// with the product fetch, and the trigger preloads it on hover/focus/touch.
+const EditProductFormContent = dynamic(
+  () => loadEditProductFormContent().then((m) => m.EditProductFormContent),
+  { ssr: false, loading: () => <EditProductLoadingSkeleton /> }
+);
 
 /**
  * EditProductForm
@@ -58,6 +70,7 @@ export function EditProductForm({
   // Synchronous — DialogTrigger handles the event, fetch runs in useEffect
   const handleOpen = useCallback(() => {
     if (state.isOpen || state.isLoading) return;
+    preloadEditProductDialog();
     setState({ isOpen: true, isLoading: true, initialValues: undefined });
   }, [state.isOpen, state.isLoading]);
 
@@ -109,7 +122,13 @@ export function EditProductForm({
       responsive="drawer-mobile"
     >
       {trigger && (
-        <DialogTrigger asChild onClick={handleOpen}>
+        <DialogTrigger
+          asChild
+          onClick={handleOpen}
+          onPointerEnter={preloadEditProductDialog}
+          onFocus={preloadEditProductDialog}
+          onTouchStart={preloadEditProductDialog}
+        >
           {trigger}
         </DialogTrigger>
       )}

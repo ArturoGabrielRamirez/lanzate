@@ -2,7 +2,11 @@ import { type Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import loginImage from "@/features/auth/assets/login-pana.svg";
-import { AuthCard, FacebookAuthButton, GoogleAuthButton, LoginForm, LoginPageMessage } from "@/features/auth/components";
+import { AuthCard } from "@/features/auth/components/AuthCard";
+import { FacebookAuthButton } from "@/features/auth/components/FacebookAuthButton";
+import { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
+import { LoginForm } from "@/features/auth/components/LoginForm";
+import { LoginPageMessage } from "@/features/auth/components/LoginPageMessage";
 import type { LoginPageProps } from "@/features/auth/types";
 import { safeAuthRedirectValue } from "@/features/auth/utils/resolve-auth-redirect";
 import { Text } from "@/features/global/components/typography/text/text";

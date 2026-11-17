@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { NaviMascot } from "@/features/ai-assistant/components/lanzatito-mascot/navi-mascot";
 import { useNaviPanel } from "@/features/ai-assistant/hooks/use-navi-panel";
+import { preloadNaviPanel } from "@/features/ai-assistant/utils/preload-navi-panel.utils";
 import { BottomNavItem } from "@/features/global/components/bottom-nav/bottom-nav-item";
 import { BottomNavPanel } from "@/features/global/components/bottom-nav/bottom-nav-panel";
 import { BOTTOM_NAV_BAR_SPRING } from "@/features/global/constants/ui.constants";
@@ -103,6 +104,8 @@ export function BottomNavBar() {
         <button
           id={ONBOARDING_IDS.naviBottomNav}
           onClick={() => { setActivePanel(null); toggleNavi(); }}
+          onTouchStart={preloadNaviPanel}
+          onPointerEnter={preloadNaviPanel}
           aria-label={isNaviOpen ? t("closePanel") : t("title")}
           aria-expanded={isNaviOpen}
           className="flex-1 h-full flex items-center justify-center cursor-pointer"
