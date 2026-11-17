@@ -334,6 +334,36 @@ Formato de cada entrada:
 **Estado:** abierto. Los `*.integration.test.ts` corren contra la base real (ver memoria de la base compartida), así que parte puede ser de datos. Conviene una rama aparte para ponerlos al día.
 **Fuente:** verificación final de la 14b, 2026-11-14.
 
+## 2026-11-17 · etapa 16 · menor · textos · el diálogo de pagar promete un aviso que no llega si paga el dueño
+
+**Qué:** `store.cashRegisters.supplierPayments.payDialog.morePaid` y `lessPaid` dicen "Se avisa al dueño" cuando el monto pagado difiere del asignado. Si quien paga es el propio dueño, el aviso nunca le llega (un aviso no va a quien hace la acción), así que el texto promete algo que no pasa. Cuando paga un cajero o un supervisor, es verdadero.
+**Qué proponer:** "Queda registrada la diferencia", o no mostrar la frase al dueño. Va con la pasada de tono de textos.
+**Estado:** abierto.
+**Fuente:** `reviews/stage-16-tests-1.md`, hallazgo 1; visto en el diálogo durante `reviews/stage-16-manual-1.md`.
+
+## 2026-11-17 · etapa 16 (hallado en la prueba manual) · menor · POS · el cartelito "Actualizar" se abre solo al abrir el panel del turno
+
+**Qué:** cada vez que se abre el panel del turno (el costado derecho del POS), aparece abierto el cartelito "Actualizar" sobre el botón de actualizar. Es el botón que recibe el foco inicial al abrirse el panel, y el tooltip se muestra con el foco. Ya se veía en las capturas de la etapa 14b, así que no es de la etapa 16. Lo vio Arturo.
+**Qué proponer:** que el foco inicial del panel vaya al panel o al botón de cerrar (o que el tooltip no se abra por foco programático). Va con la auditoría de interfaz de cajas.
+**Estado:** abierto.
+**Fuente:** QA manual de la etapa 16, 2026-11-17.
+
+## 2026-11-17 · etapa 16 (hallado en la prueba manual) · menor · Historial de actividad · los pagos a proveedor se ven sin montos
+
+**Qué:** el Historial de la tienda registra "Pago a proveedor asignado", "corregido" y los demás con el usuario y la hora, pero al expandir una fila solo muestra "CAJA" y el identificador de la caja. No muestra los montos ni el antes y el después de una corrección.
+**Por qué no bloquea:** `fireLog` guarda el evento con la entidad, igual que los demás eventos de cajas; los tests prueban lo que se guarda.
+**Qué proponer:** mostrar el nombre de la caja y los montos relevantes en el detalle, para todos los eventos de cajas, en una rama de Historial.
+**Estado:** abierto.
+**Fuente:** QA manual de la etapa 16, 2026-11-17.
+
+## 2026-11-17 · etapa 16 · menor · convenciones · `hasAtMostTwoDecimals` copiada por octava vez
+
+**Qué:** la función `hasAtMostTwoDecimals` está copiada en `features/cash-registers/schemas/supplier-payment.schema.ts:7` y en `cash-movement.schema.ts:12`, más seis archivos más. Es el patrón del repo: cada esquema trae su copia.
+**Por qué no bloquea:** no cambia el comportamiento.
+**Qué proponer:** moverla a `utils/` (o a `features/global/utils/`) en la pasada de convenciones (`refactor/conventions-audit`).
+**Estado:** abierto.
+**Fuente:** `reviews/stage-16-code-review-1.md`, hallazgo 2.
+
 ## 2026-11-15 · etapa 15 (hallado en la prueba manual) · menor · `messages/*.json` · texto del aviso `OPENING_DIFFERENCE` ambiguo
 
 **Qué:** el aviso de apertura con diferencia dice "Caja principal (Sucursal Principal) se abrió con una diferencia de -$ 750,00 respecto de lo que quedó en el cierre anterior (turno de altsu9ou1i9kn)". El nombre entre paréntesis es el de quien abre ahora (el cajero C), pero se puede leer como el cajero del turno anterior.
