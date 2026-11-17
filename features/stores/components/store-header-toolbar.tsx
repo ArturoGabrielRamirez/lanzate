@@ -24,7 +24,7 @@ import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { deleteProductBySubdomainAction } from "@/features/products/actions/delete-product-by-subdomain.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
 import { getVariantAdminDetailAction } from "@/features/products/actions/get-variant-admin-detail.action";
-import { CreateProductForm } from "@/features/products/components/create-form";
+import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
 import { EditProductForm } from "@/features/products/components/edit-form/edit-product-form";
 import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
