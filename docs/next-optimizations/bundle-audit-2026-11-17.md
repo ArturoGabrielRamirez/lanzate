@@ -205,6 +205,44 @@ pliegue).
   vacíos.
 - **Sin verificar:** el drawer de Navi en el celular.
 
+## Barrels importados desde Server Components (barrido completo)
+
+Un script recorrió `app/`, `features/` y `lib/` buscando archivos sin `'use client'` que importan un
+`index.ts` que reexporta componentes `'use client'`. Encontró 71 imports en 60 archivos. Se descartaron:
+- los barrels que exportan un solo componente cliente (es el que se usa);
+- los barrels que se importan entre sí;
+- la tienda pública (`app/[locale]/s/`), que `AGENTS.md` pide no tocar.
+
+Quedaron 21 imports en 18 archivos.
+
+**Aplicados** (15 archivos, snapshot `audit-barrels-nolayout-2026-11-17`): páginas de auth (`login`,
+`signup`, `reset-password`, `reset-password/update`, `account-removed`, `auth/email-confirmed`), perfil
+(`profile`, `account`, `email`, `password`, `billing`, layout de perfil), `analytics`, `history` y
+`product-details-card`. Ninguna ruta empeoró, y en total bajan unos 1.300 KB:
+
+| Rutas | Por ruta |
+|---|---|
+| `auth/email-confirmed` · `profile/account` · `account-removed` | −160 · −152 · −104 KB |
+| `login` · `signup` · `reset-password` · `profile/password` · `profile/email` | −72 a −77 KB |
+| detalle de producto · `profile` | −47 · −26 KB |
+| tienda pública (8 rutas, sin tocar su código) | −19 KB |
+| `reset-password/update` · `profile/billing` · `/dashboard` | −13,5 · −7,5 · −5,7 KB |
+
+**Probados y descartados:** los imports por barrel de `private-shell.tsx` (`layout/components`,
+`keyboard-shortcuts`, `bottom-nav`), de `private-header-nav.tsx` y de `StoreHeaderWrapper` en el layout de
+tienda. Con ellos, 47 rutas privadas subían ~11 KB porque `next/image` y el popover de Radix quedaban
+duplicados en dos chunks, mientras que sin ellos ninguna empeora. Esos componentes del layout se usan casi
+todos en todas las páginas, así que el barrel no traía casi nada de más.
+
+**Verificación:** `tsc` sin errores.
+- Con sesión: `/profile`, `account`, `email`, `password`, `billing`, `analytics`, `history` y `products`
+  de la tienda de prueba cargan sin errores de consola.
+- Sin sesión: `login` (muestra sus campos y los botones de Google y Facebook), `signup`,
+  `reset-password`, `reset-password/update`, `auth/email-confirmed` y `account-removed` cargan sin
+  errores. `account-removed` redirige al login con un mensaje.
+- Tests: 62 de 65 archivos relacionados pasan. Los 3 que fallan (`analytics-top-products`,
+  `login-form.integration`, `signup-form.integration`) también fallan sin estos cambios.
+
 ## Pasada de comunidades → min-cut
 
 Hice el análisis con razonamiento directo sobre importadores, sin correr un algoritmo de comunidades. Los
