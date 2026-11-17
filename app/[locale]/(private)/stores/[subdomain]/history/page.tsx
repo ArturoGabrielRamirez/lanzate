@@ -2,11 +2,9 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
-import {
-  ActivityLogFetcher,
-  ActivityLogSkeleton,
-} from '@/features/activity-log/components';
+import { ActivityLogFetcher } from '@/features/activity-log/components/activity-log-fetcher';
 import { ActivityLogFilters } from '@/features/activity-log/components/activity-log-filters';
+import { ActivityLogSkeleton } from '@/features/activity-log/components/activity-log-skeleton';
 import type { HistoryPageProps } from '@/features/activity-log/types';
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';

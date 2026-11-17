@@ -3,8 +3,8 @@ import { getTranslations } from "next-intl/server";
 
 import { getCurrentUserAction } from "@/features/auth/actions/get-current-user.action";
 import { getUserSubscriptionStatusAction } from "@/features/billing/actions";
-import { MembershipSummaryCard } from "@/features/billing/components";
-import { PublicProfileSettingsSection } from "@/features/user-profile/components";
+import { MembershipSummaryCard } from "@/features/billing/components/membership-summary-card";
+import { PublicProfileSettingsSection } from "@/features/user-profile/components/public-profile-settings-section";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.profile.page");

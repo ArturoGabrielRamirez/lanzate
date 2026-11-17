@@ -2,9 +2,13 @@ import { Suspense } from 'react'
 
 import { Container } from '@/features/global/components/container'
 import type { PrivateLayoutProps } from '@/features/layout/types'
-import { ProfileHeaderBar, ProfileHeaderSkeleton, ProfileTopNav, ProfileSideNav, ProfileBottomNavRegistrar } from '@/features/profile/components'
+import { ProfileBottomNavRegistrar } from '@/features/profile/components/profile-bottom-nav-registrar'
+import { ProfileHeaderBar } from '@/features/profile/components/profile-header-bar'
+import { ProfileHeaderSkeleton } from '@/features/profile/components/profile-header-skeleton'
 import { ProfileKeyboardShortcutsProvider } from '@/features/profile/components/profile-keyboard-shortcuts-provider'
 import { ProfilePageBlueprintFrame } from '@/features/profile/components/profile-page-blueprint-frame'
+import { ProfileSideNav } from '@/features/profile/components/profile-side-nav'
+import { ProfileTopNav } from '@/features/profile/components/profile-top-nav'
 
 /**
  * Profile Layout
