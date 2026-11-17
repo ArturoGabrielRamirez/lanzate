@@ -694,7 +694,7 @@ Estado: hecha (2026-11-15, `2863fc22c`+`7872f2623`). Prueba manual aprobada por 
 
 ## Etapa 19. Turnos sin conexión
 
-Estado: hecha (2026-11-15, `a1be60da0`+`5bf65dec5`). Prueba manual aprobada por Horacio. Rama `feature/cash-offline-shifts`, sin PR todavía. Antes: lista para QA manual (2026-11-15; `reviews/stage-19-tests-1.md`: LISTO, 22 casos nuevos de base y 6 archivos de unitarios nuevos o ampliados, los dos tests rotos a propósito actualizados, regresión de cajas y ventas en verde; antes `reviews/stage-19-code-review-3.md`: LISTO, quedan 2 menores anotados en `HALLAZGOS.md`; rama `feature/cash-offline-shifts` desde `dev` v0.107.17). Decisiones de Horacio al arrancar: en 4.16 del spec. Lo que cambió al implementar: spec, "Lo que cambió al implementar", etapa 19.
+Estado: hecha (2026-11-15, `a1be60da0`+`5bf65dec5`). Prueba manual aprobada por Horacio. PR #548 mergeado a `dev` por Horacio (`5c951a7de`); bump `v0.107.19` y tag publicados. Antes: lista para QA manual (2026-11-15; `reviews/stage-19-tests-1.md`: LISTO, 22 casos nuevos de base y 6 archivos de unitarios nuevos o ampliados, los dos tests rotos a propósito actualizados, regresión de cajas y ventas en verde; antes `reviews/stage-19-code-review-3.md`: LISTO, quedan 2 menores anotados en `HALLAZGOS.md`; rama `feature/cash-offline-shifts` desde `dev` v0.107.17). Decisiones de Horacio al arrancar: en 4.16 del spec. Lo que cambió al implementar: spec, "Lo que cambió al implementar", etapa 19.
 
 **Depende de:** 10 y 15.
 
