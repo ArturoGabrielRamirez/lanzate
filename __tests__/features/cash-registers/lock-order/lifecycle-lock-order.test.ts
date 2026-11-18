@@ -17,16 +17,16 @@
  *
  * Etapa 14b (spec §4.12): archivar sucursal, transferir la principal y
  * archivar, cerrar tienda y cierre automático.
- * - Archivar sucursal (y transferir la principal y archivar): tienda KEY SHARE
+ * - Archivar sucursal (y transferir la principal y archivar): SET LOCAL → tienda KEY SHARE
  *   (T26) → ramas FOR UPDATE → pedidos abiertos → lecturas simples de turno
  *   abierto, efectivo y pagos a proveedor (S7) → ... → UPDATE de las cajas de
  *   la sucursal. Sin la bandera de cajas no se lee nada de caja, pero las cajas
  *   se archivan igual.
- * - Cerrar tienda: tienda FOR UPDATE como hasta ahora → lecturas simples de
+ * - Cerrar tienda: SET LOCAL → tienda FOR UPDATE como hasta ahora → lecturas simples de
  *   turnos y cajas, sin ningún bloqueo de caja ni de turno.
  * - Cierre automático: primero una transacción por turno abierto (SET LOCAL →
  *   tienda KEY SHARE → caja → turno → cierre sin conteo), después la de la
- *   tienda (FOR UPDATE) que relee los turnos abiertos.
+ *   tienda (SET LOCAL → FOR UPDATE) que relee los turnos abiertos.
  * Ninguna consulta toma `cash_registers`, `cash_shifts` ni `cash_supplier_payments` FOR UPDATE.
  *
  * Con una transacción falsa que anota cada consulta (mismo estilo que
@@ -621,6 +621,7 @@ const BRANCH_ERRORS = {
 
 /** Archiving a branch with no stock and no resolution: from the store lock to the archive of the registers. */
 const ARCHIVE_BRANCH_SEQUENCE = [
+  LOCK_TIMEOUT,
   STORE_LOCK,
   BRANCH_LOCK,
   'branch.findMany',
@@ -654,6 +655,7 @@ const CLOSE_STORE_BODY = [
 
 /** The abandoned-store cron's own transaction for a store inside the flag. */
 const CRON_STORE_TRANSACTION = [
+  LOCK_TIMEOUT,
   STORE_FOR_UPDATE,
   'store.findUnique',
   'cashShift.findFirst',
@@ -676,7 +678,8 @@ describe('archivar sucursal: orden de bloqueos', () => {
     await deleteBranchService(BRANCH_ID, FLAG_STORE_ID, OWNER_ID);
 
     expect(calls).toEqual(ARCHIVE_BRANCH_SEQUENCE);
-    expect(calls.indexOf(STORE_LOCK)).toBe(0);
+    expect(calls.indexOf(LOCK_TIMEOUT)).toBe(0);
+    expect(calls.indexOf(STORE_LOCK)).toBe(1);
     expect(calls.indexOf(STORE_LOCK)).toBeLessThan(calls.indexOf(BRANCH_LOCK));
   });
 
@@ -691,7 +694,7 @@ describe('archivar sucursal: orden de bloqueos', () => {
   it('con transferencia de stock a otra sucursal se bloquean las dos ramas, ordenadas, después de la tienda', async () => {
     await deleteBranchService(BRANCH_ID, FLAG_STORE_ID, OWNER_ID, { type: 'transfer', destinationBranchId: BRANCH_2_ID });
 
-    expect(calls.slice(0, 3)).toEqual([STORE_LOCK, BRANCH_LOCK, BRANCH_LOCK]);
+    expect(calls.slice(0, 4)).toEqual([LOCK_TIMEOUT, STORE_LOCK, BRANCH_LOCK, BRANCH_LOCK]);
   });
 
   it('con turno abierto: rechaza hasOpenCashShifts después de las tres lecturas, sin archivar la rama ni las cajas', async () => {
@@ -700,7 +703,7 @@ describe('archivar sucursal: orden de bloqueos', () => {
     const error = await rejectionOf(deleteBranchService(BRANCH_ID, FLAG_STORE_ID, OWNER_ID));
 
     expect(error).toBe(BRANCH_ERRORS.openShifts);
-    expect(calls).toEqual([STORE_LOCK, BRANCH_LOCK, 'branch.findMany', 'order.count', ...BRANCH_CASH_READS]);
+    expect(calls).toEqual([LOCK_TIMEOUT, STORE_LOCK, BRANCH_LOCK, 'branch.findMany', 'order.count', ...BRANCH_CASH_READS]);
   });
 
   it('con efectivo (sin turno): rechaza hasCashInRegisters; con pagos pendientes solos: hasSupplierPayments', async () => {
@@ -735,6 +738,7 @@ describe('transferir la principal y archivar: orden de bloqueos', () => {
     await transferMainAndDeleteBranchService(BRANCH_ID, BRANCH_2_ID, FLAG_STORE_ID, OWNER_ID);
 
     expect(calls).toEqual([
+      LOCK_TIMEOUT,
       STORE_LOCK,
       BRANCH_LOCK,
       BRANCH_LOCK,
@@ -756,7 +760,7 @@ describe('transferir la principal y archivar: orden de bloqueos', () => {
     const error = await rejectionOf(transferMainAndDeleteBranchService(BRANCH_ID, BRANCH_2_ID, FLAG_STORE_ID, OWNER_ID));
 
     expect(error).toBe(BRANCH_ERRORS.openShifts);
-    expect(calls).toEqual([STORE_LOCK, BRANCH_LOCK, BRANCH_LOCK, 'branch.findMany', 'order.count', ...BRANCH_CASH_READS]);
+    expect(calls).toEqual([LOCK_TIMEOUT, STORE_LOCK, BRANCH_LOCK, BRANCH_LOCK, 'branch.findMany', 'order.count', ...BRANCH_CASH_READS]);
   });
 
   it('con efectivo o con pagos pendientes: el mismo rechazo que archivar una sucursal común', async () => {
@@ -779,7 +783,7 @@ describe('transferir la principal y archivar: orden de bloqueos', () => {
 
     expect(BRANCH_CASH_READS.some((read) => calls.includes(read))).toBe(false);
     expect(calls[calls.length - 1]).toBe('cashRegister.updateMany');
-    expect(calls[0]).toBe(STORE_LOCK);
+    expect(calls.slice(0, 2)).toEqual([LOCK_TIMEOUT, STORE_LOCK]);
   });
 });
 
@@ -787,7 +791,7 @@ describe('cerrar tienda: orden de bloqueos', () => {
   it('tienda FOR UPDATE primero (como hoy) → solo lecturas simples de turnos y cajas; ningún bloqueo de caja ni KEY SHARE', async () => {
     await deleteStoreService(FLAG_STORE_ID, OWNER_ID);
 
-    expect(calls).toEqual([STORE_FOR_UPDATE, ...CLOSE_STORE_BODY]);
+    expect(calls).toEqual([LOCK_TIMEOUT, STORE_FOR_UPDATE, ...CLOSE_STORE_BODY]);
     expect(calls.some((call) => call.startsWith('$queryRaw'))).toBe(false);
     expect(calls.some((call) => call.includes('KEY SHARE'))).toBe(false);
   });
@@ -798,7 +802,7 @@ describe('cerrar tienda: orden de bloqueos', () => {
     const error = await rejectionOf(deleteStoreService(FLAG_STORE_ID, OWNER_ID));
 
     expect(error).toBe('errors.store.hasOpenCashShifts');
-    expect(calls).toEqual([STORE_FOR_UPDATE, 'store.findUnique', 'order.count', 'cashShift.findFirst']);
+    expect(calls).toEqual([LOCK_TIMEOUT, STORE_FOR_UPDATE, 'store.findUnique', 'order.count', 'cashShift.findFirst']);
   });
 
   it('sin turnos: cierra y devuelve el efectivo que queda en las cajas y los pagos pendientes (no bloquean)', async () => {
@@ -823,6 +827,7 @@ describe('cerrar tienda: orden de bloqueos', () => {
     const result = await deleteStoreService(STORE_ID, OWNER_ID);
 
     expect(calls).toEqual([
+      LOCK_TIMEOUT,
       STORE_FOR_UPDATE,
       'store.findUnique',
       'order.count',
@@ -961,6 +966,7 @@ describe('cierre automático de tiendas abandonadas: orden de bloqueos', () => {
     expect(outside).not.toContain('cashShift.findMany');
     expect(calls).toEqual([
       '--tx-begin--',
+      LOCK_TIMEOUT,
       STORE_FOR_UPDATE,
       'store.findUnique',
       'productBatch.findMany',
