@@ -9,6 +9,7 @@
 import { CashRegisterMode, Prisma } from '@prisma/client';
 import { describe, it, expect } from 'bun:test';
 
+import { PREVIEW_STORE_ID_FOR_TESTS } from '@/__tests__/helpers/cash-release-flag';
 import { getStoreCashSettingsData } from '@/features/cash-registers/data/get-store-cash-settings.data';
 
 import type { Prisma as PrismaNS } from '@prisma/client';
@@ -34,7 +35,7 @@ function fakeDb(row: {
 }
 
 const STORE_OUTSIDE_FLAG = 'some-real-store-id';
-const STORE_IN_PREVIEW = 'cmva86xjc001hbsj6uowcj0t2'; // lo-de-mauri
+const STORE_IN_PREVIEW = PREVIEW_STORE_ID_FOR_TESTS;
 
 describe('getStoreCashSettingsData — flag off', () => {
   it('returns DISABLED for a store outside the preview list even when the row says OPTIONAL', async () => {

@@ -11,6 +11,7 @@
 import { StoreEmployeeRole } from '@prisma/client';
 import { describe, it, expect, mock, afterEach } from 'bun:test';
 
+import { PREVIEW_STORE_ID_FOR_TESTS } from '@/__tests__/helpers/cash-release-flag';
 import { render, screen, fireEvent, waitFor, cleanup } from '@/__tests__/helpers/render-with-intl';
 import type { StoreEmployeeWithUser } from '@/features/employees/types/employee.types';
 
@@ -25,7 +26,7 @@ const { EditEmployeeDialog } = await import('@/features/employees/components/edi
 
 // Preview store id from CASH_REGISTERS_PREVIEW_STORE_IDS (cash registers available while
 // CASH_REGISTERS_RELEASED is false, spec §4.18).
-const AVAILABLE_STORE_ID = 'cmva86xjc001hbsj6uowcj0t2';
+const AVAILABLE_STORE_ID = PREVIEW_STORE_ID_FOR_TESTS;
 const UNAVAILABLE_STORE_ID = 'store-without-cash-registers';
 
 afterEach(() => {

@@ -219,7 +219,7 @@ Formato de cada entrada:
 
 **Qué:** las dos acciones ahora archivan las cajas de la sucursal y no revalidan la pantalla de Cajas (`CASH_REGISTERS_SCREEN_ROUTE_PATTERN`). La pantalla puede mostrar la sucursal archivada hasta que alguien recargue.
 **Qué se decidió:** va en esta etapa (decisión del coordinador, igual que en la 14a): `revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page')` al lado del `revalidatePath` existente, sin condición.
-**Estado:** abierto, devuelto al implementador.
+**Estado:** RESUELTO (verificado el 2026-11-18): las dos acciones hacen `revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page')` (`delete-branch.action.ts:96`, `transfer-main-and-delete-branch.action.ts:90`).
 **Fuente:** `reviews/stage-14b-code-review-1.md`, hallazgo 1.
 
 ## 2026-11-13 · etapa 14b · menor · `features/cash-registers/services/auto-close-store-cash-shifts.service.ts:29`
@@ -377,7 +377,7 @@ Formato de cada entrada:
 **Qué:** en el paso 3 del cierre de caja ("Motivo de la diferencia"), al escribir una `q` no entra en el texto y se abre el selector "Cambiar tienda" (atajo `Q`). En la captura 110 el motivo quedó "No se **ue** paso". Pasa con las demás letras de atajos del POS (`B`, `S`, `L`, `W`, `F`, `H`). El motivo se guarda con letras perdidas sin que el cajero lo note. Lo vio Arturo.
 **Causa probable (leída en el código, sin probar el navegador):** `useKeyboardShortcuts` (`features/global/hooks/use-keyboard-shortcuts.ts`) apaga los atajos con la bandera `disabled`, y el POS solo la prende cuando está abierto el checkout (`features/sales/components/pos-page-content.tsx:294`: `disabled: isCheckoutOpen`). Los diálogos de cajas de las etapas 9 y 10 (abrir turno, cerrar, movimientos) no la prenden. Además, la guarda `enableOnFormTags: false` debería evitar el disparo dentro de un `textarea`, y acá no alcanzó: falta ver por qué (el campo del diálogo, o el foco).
 **Qué proponer:** que `disabled` incluya el estado abierto de los diálogos de cajas, y revisar por qué la guarda de campos de formulario no frenó la `q` en ese textarea. Con un test de componente que escriba cada letra de atajo en el motivo y compruebe que el texto queda completo. Es de la etapa 10, que es de Horacio: avisarle.
-**Estado:** abierto.
+**Estado:** RESUELTO en la etapa 16 (PR #550, `v0.107.20`): el POS apaga los atajos con cualquier diálogo de cajas abierto (`pos-page-content.tsx`), con test `pos-page-content-shortcuts.test.tsx`; confirmado en la prueba manual del paso 4 de la 16.
 **Fuente:** QA manual de la etapa 15, 2026-11-15 (captura 110).
 
 ## 2026-11-15 · etapa 15 (hallado en la prueba manual) · menor · etapa 9 (cajas, POS) · skeletons de la barra de arriba del POS: no coinciden con lo que se carga

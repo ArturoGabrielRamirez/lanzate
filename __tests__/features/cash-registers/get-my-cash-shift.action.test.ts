@@ -19,7 +19,9 @@
 import { Prisma } from '@prisma/client'
 import { beforeEach, describe, expect, it, mock } from 'bun:test'
 
-const STORE_ID = 'cmva86xjc001hbsj6uowcj0t2' // inside the release flag (lo-de-mauri)
+import { PREVIEW_STORE_ID_FOR_TESTS } from '@/__tests__/helpers/cash-release-flag'
+
+const STORE_ID = PREVIEW_STORE_ID_FOR_TESTS // inside the release flag (lo-de-mauri)
 
 let isOwner = false
 let permissions: Record<string, boolean> = {}

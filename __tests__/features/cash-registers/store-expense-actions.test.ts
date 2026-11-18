@@ -17,9 +17,10 @@
 
 import { afterEach, beforeEach, describe, expect, it, mock, setSystemTime } from 'bun:test';
 
+import { PREVIEW_STORE_ID_FOR_TESTS } from '@/__tests__/helpers/cash-release-flag';
 import { CASH_REGISTERS_ERROR_MESSAGES } from '@/features/cash-registers/constants/messages';
 
-const STORE_ID = 'cmva86xjc001hbsj6uowcj0t2'; // inside the release flag (lo-de-mauri)
+const STORE_ID = PREVIEW_STORE_ID_FOR_TESTS; // inside the release flag (lo-de-mauri)
 const OTHER_STORE_ID = 'other-store';
 const SUPABASE = 'https://abcref.supabase.co';
 

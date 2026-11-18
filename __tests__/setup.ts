@@ -4,7 +4,10 @@ if (process.env.PRISMA_DIRECT_URL) {
   process.env.PRISMA_DATABASE_URL = process.env.PRISMA_DIRECT_URL;
 }
 
+import { mock } from 'bun:test';
 import { Window } from 'happy-dom';
+
+import { RELEASE_FLAG_FOR_TESTS } from '@/__tests__/helpers/cash-release-flag';
 
 // Create a new Window instance
 const window = new Window({
@@ -72,3 +75,7 @@ const { configure } = await import('@testing-library/react');
 
 // Configure testing library
 configure({ testIdAttribute: 'data-testid' });
+
+// The cash registers release flag reads the same in every test, whatever the real constant says
+// (see helpers/cash-release-flag.ts). Tests that need it on mock the module again.
+mock.module('@/features/cash-registers/constants/cash-registers-release.constants', () => RELEASE_FLAG_FOR_TESTS);
