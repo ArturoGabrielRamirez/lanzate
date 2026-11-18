@@ -7,6 +7,7 @@
 
 import { describe, it, expect, mock } from 'bun:test';
 
+import { PREVIEW_STORE_ID_FOR_TESTS } from '@/__tests__/helpers/cash-release-flag';
 import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
 
 describe('isCashRegistersAvailable — flag off (current state)', () => {
@@ -16,7 +17,7 @@ describe('isCashRegistersAvailable — flag off (current state)', () => {
 
   it('is true for a store in the preview list', () => {
     // From features/cash-registers/constants/cash-registers-release.constants.ts
-    expect(isCashRegistersAvailable('cmva86xjc001hbsj6uowcj0t2')).toBe(true);
+    expect(isCashRegistersAvailable(PREVIEW_STORE_ID_FOR_TESTS)).toBe(true);
   });
 });
 

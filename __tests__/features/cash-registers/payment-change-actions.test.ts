@@ -16,6 +16,7 @@
 import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, mock } from 'bun:test';
 
+import { PREVIEW_STORE_ID_FOR_TESTS } from '@/__tests__/helpers/cash-release-flag';
 import { mockBarrelExports } from '@/__tests__/helpers/mock-barrel-exports';
 
 type Permissions = Record<string, boolean>;
@@ -27,7 +28,7 @@ let localAmount = 200;
 let openShiftSummary: { expected: { cash: number } } | null = null;
 let settingsMode: 'DISABLED' | 'OPTIONAL' | 'REQUIRED' = 'OPTIONAL';
 
-const STORE_ID = 'cmva86xjc001hbsj6uowcj0t2'; // inside the release flag (lo-de-mauri)
+const STORE_ID = PREVIEW_STORE_ID_FOR_TESTS; // inside the release flag (lo-de-mauri)
 
 mock.module('next/cache', () => ({ revalidatePath: () => {}, revalidateTag: () => {} }));
 mock.module('@/features/auth/utils', () => ({

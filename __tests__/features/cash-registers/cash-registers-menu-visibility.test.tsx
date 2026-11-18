@@ -1,6 +1,7 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 
+import { PREVIEW_STORE_ID_FOR_TESTS } from '@/__tests__/helpers/cash-release-flag';
 import { render } from '@/__tests__/helpers/render-with-intl';
 import type { SidebarAccessContext, StoreEmployeePermissions } from '@/features/employees/types/employee.types';
 
@@ -27,7 +28,7 @@ mock.module('@/features/global/hooks/use-bottom-nav', () => ({
   useBottomNav: () => ({ setActivePanel: mock() }),
 }));
 
-const previewStoreId = 'cmva86xjc001hbsj6uowcj0t2';
+const previewStoreId = PREVIEW_STORE_ID_FOR_TESTS;
 
 afterEach(cleanup);
 
