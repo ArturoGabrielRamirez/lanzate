@@ -60,6 +60,10 @@ export async function transferMainAndDeleteBranchService(
     // re-checking the invariants against tx-scoped reads closes the TOCTOU
     // window a separate pre-transaction read would leave open.
     await prisma.$transaction(async (tx) => {
+        // The pooler in front of the database ignores the connection-level lock_timeout of
+        // lib/prisma.ts (measured 2026-11-18: it reads 0), so each transaction sets its own (cajas spec §4.0).
+        await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`;
+
         // T26 (cajas spec §4.0, §4.12): the store KEY SHARE goes first, before any
         // branch — the abandoned-store cron holds the store FOR UPDATE and then
         // archives its branches, so taking the branch first could cross with it.

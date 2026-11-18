@@ -49,7 +49,7 @@ import { prisma } from '@/lib/prisma';
  *   Lock order of that spec's §4.0: store KEY SHARE (T26) → branches FOR
  *   UPDATE → … → registers NO KEY UPDATE. The transaction uses
  *   STOCK_TRANSACTION_OPTIONS so the wait for the store row (up to the 10 s
- *   lock_timeout of lib/prisma.ts) isn't cut by Prisma's default 5 s.
+ *   `SET LOCAL lock_timeout` of its first statement) isn't cut by Prisma's default 5 s.
  *
  * Locks the branch row (FOR UPDATE) before the open-orders check — without
  * it, a new POS sale could be created at this branch in the instant between
@@ -74,6 +74,10 @@ export async function deleteBranchService(
     // re-checking the invariants against tx-scoped reads closes the TOCTOU
     // window a separate pre-transaction read would leave open.
     await prisma.$transaction(async (tx) => {
+        // The pooler in front of the database ignores the connection-level lock_timeout of
+        // lib/prisma.ts (measured 2026-11-18: it reads 0), so each transaction sets its own (cajas spec §4.0).
+        await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`;
+
         // T26 (cajas spec §4.0, §4.12): the store KEY SHARE goes first, before any
         // branch — the abandoned-store cron holds the store FOR UPDATE and then
         // archives its branches, so taking the branch first could cross with it.

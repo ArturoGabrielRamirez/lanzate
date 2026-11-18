@@ -109,6 +109,10 @@ export async function deleteStoreService(
   // store that's about to become permanently unreachable (see
   // docs/store-delete.md §Hallazgos #57).
   await prisma.$transaction(async (tx) => {
+    // The pooler ignores the connection-level lock_timeout of lib/prisma.ts (it reads 0), so this
+    // transaction sets its own (cajas spec §4.0).
+    await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`;
+
     await tx.$executeRaw(Prisma.sql`SELECT 1 FROM "stores" WHERE "id" = ${storeId} FOR UPDATE`);
 
     const current = await tx.store.findUnique({ where: { id: storeId }, select: { deletedAt: true } });
