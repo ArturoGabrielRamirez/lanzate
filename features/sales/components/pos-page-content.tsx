@@ -10,6 +10,7 @@ import { CashMovementDialog } from '@/features/cash-registers/components/pos/cas
 import { CloseCashShiftDialog } from '@/features/cash-registers/components/pos/close-cash-shift-dialog'
 import { OpenCashShiftDialog } from '@/features/cash-registers/components/pos/open-cash-shift-dialog'
 import { PosCashShiftBar } from '@/features/cash-registers/components/pos/pos-cash-shift-bar'
+import { PosCashShiftGatePending } from '@/features/cash-registers/components/pos/pos-cash-shift-gate-pending'
 import { PosCashShiftPanel } from '@/features/cash-registers/components/pos/pos-cash-shift-panel'
 import { PosCashShiftRequiredState } from '@/features/cash-registers/components/pos/pos-cash-shift-required-state'
 import { PaySupplierPaymentDialog } from '@/features/cash-registers/components/supplier-payments/pay-supplier-payment-dialog'
@@ -78,6 +79,7 @@ function PosPageContentInner() {
   const { selectedBranch, setSelectedBranch } = useSelectedBranch()
   const {
     isSaleBlocked,
+    isSaleGatePending,
     isOpenDialogOpen: isOpenCashShiftDialogOpen,
     setOpenDialogOpen: setOpenCashShiftDialogOpen,
     requestOpenDialog: requestOpenCashShiftDialog,
@@ -259,6 +261,8 @@ function PosPageContentInner() {
   const handleCheckout = useCallback(() => {
     if (!storeId || !branchId) return
     if (cartItems.length === 0) return
+    // The shift is still loading in an "Obligatorio" store: wait for the answer
+    if (isSaleGatePending) return
     // "Obligatorio" without a shift: the server would reject the sale — open the register first
     // (only with "Operar caja"; anyone else is told why)
     if (isSaleBlocked) {
@@ -281,7 +285,7 @@ function PosPageContentInner() {
     void pricing.refresh().then((fresh) => {
       if (fresh) setValues({ payments: resyncSinglePaymentRow(payments, total, fresh.totals.total) })
     })
-  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, pricing, setValues, openDialog, checkoutValues.payments, isSaleBlocked, requestOpenCashShiftDialog])
+  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, pricing, setValues, openDialog, checkoutValues.payments, isSaleBlocked, isSaleGatePending, requestOpenCashShiftDialog])
 
   // A shift was just opened: sell from its branch (and remember it), then reload the shift
   const handleCashShiftOpened = useCallback((result: OpenCashShiftResult) => {
@@ -448,6 +452,8 @@ function PosPageContentInner() {
       )}
       {isSaleBlocked ? (
         <PosCashShiftRequiredState />
+      ) : isSaleGatePending ? (
+        <PosCashShiftGatePending />
       ) : (
         <div className="grid grid-cols-1 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
           <div className="hidden lg:flex flex-col gap-4 min-h-0 lg:max-h-[calc(100dvh-8rem)]">

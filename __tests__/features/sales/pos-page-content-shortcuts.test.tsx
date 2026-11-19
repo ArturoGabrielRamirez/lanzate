@@ -47,6 +47,7 @@ const refreshCashShift = mock(async () => null)
 mock.module('@/features/cash-registers/hooks/use-pos-cash-shift', () => ({
   usePosCashShift: () => ({
     isSaleBlocked: false,
+    isSaleGatePending: false,
     isOpenDialogOpen,
     setOpenDialogOpen: () => {},
     requestOpenDialog: () => {},

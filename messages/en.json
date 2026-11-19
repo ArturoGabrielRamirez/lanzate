@@ -2159,7 +2159,8 @@
         "title": "To sell, open a register",
         "description": "This store requires an open register shift to sell.",
         "noPermission": "This store requires an open register shift to sell and you're not allowed to open a register. Ask the owner.",
-        "openRegister": "Open register"
+        "openRegister": "Open register",
+        "checking": "Checking your register…"
       },
       "offline": {
         "queueFailed": "It could not be saved on this device. Try again.",

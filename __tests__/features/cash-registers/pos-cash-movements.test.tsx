@@ -106,6 +106,7 @@ function ctxValue(data: GetMyCashShiftResult | null, overrides: Partial<PosCashS
     shift,
     cashShiftId: shift?.shiftId ?? null,
     isSaleBlocked: false,
+    isSaleGatePending: false,
     isOpenDialogOpen: false,
     setOpenDialogOpen: mock(() => {}),
     requestOpenDialog: mock(() => {}),

@@ -116,6 +116,7 @@ function ctxValue(setLocalShift: (shift: VisibleCashShiftSummary | null) => void
     shift: null,
     cashShiftId: null,
     isSaleBlocked: true,
+    isSaleGatePending: false,
     isOpenDialogOpen: true,
     setOpenDialogOpen: mock(() => {}),
     requestOpenDialog: mock(() => {}),

@@ -3,7 +3,7 @@
 import { Check, ChevronDown, Store } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { useEffect, useOptimistic, useState, useTransition } from 'react'
+import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react'
 
 import { Avatar } from '@/features/global/components/avatar/avatar'
 import { Button } from '@/features/global/components/button/button'
@@ -12,6 +12,8 @@ import { Typography } from '@/features/global/components/typography/typography/t
 import { getPosStoresAction } from '@/features/sales/actions'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosStore } from '@/features/sales/types'
+import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
+import { pickPosStore, readRememberedPosStoreId, rememberPosStoreId } from '@/features/sales/utils/pos-store-memory'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -39,23 +41,36 @@ export function PosStoreSelector() {
   const [isPending, startTransition] = useTransition()
   const [optimisticSelected] = useOptimistic<PosStore | null>(selectedStore)
   const [open, setOpen] = useState(false)
+  const [ownerId, setOwnerId] = useState<string | null>(null)
+  // Read once on mount: the store this screen already had (fullscreen remount)
+  const selectedStoreIdRef = useRef(selectedStore?.id ?? null)
 
   useEffect(() => {
     startTransition(async () => {
-      const result = await getPosStoresAction()
+      const [result, userId] = await Promise.all([getPosStoresAction(), getQueueOwnerId()])
+      setOwnerId(userId)
 
       if (!result.hasError && result.payload) {
         setStores(result.payload)
 
-        if (result.payload.length > 0) {
-          setSelectedStore(result.payload[0])
-        }
+        const preferred = pickPosStore({
+          stores: result.payload,
+          currentStoreId: selectedStoreIdRef.current,
+          rememberedStoreId: readRememberedPosStoreId(userId),
+        })
+        if (preferred) setSelectedStore(preferred)
       }
 
       setIsLoadingStore(false)
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Remember every store the POS ends up in (picked here, or confirmed after
+  // the "vaciar carrito" dialog), so the next visit opens on it
+  useEffect(() => {
+    if (selectedStore) rememberPosStoreId(ownerId, selectedStore.id)
+  }, [ownerId, selectedStore])
 
   useEffect(() => {
     const handler = () => setOpen(true)

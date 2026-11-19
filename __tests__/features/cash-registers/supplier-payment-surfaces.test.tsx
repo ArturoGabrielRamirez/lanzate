@@ -282,6 +282,7 @@ function ctxValue(data: GetMyCashShiftResult): PosCashShiftContextValue {
     shift: data.shift,
     cashShiftId: data.shift?.shiftId ?? null,
     isSaleBlocked: false,
+    isSaleGatePending: false,
     isOpenDialogOpen: false,
     setOpenDialogOpen: mock(() => {}),
     requestOpenDialog: mock(() => {}),

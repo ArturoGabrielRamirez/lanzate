@@ -1106,6 +1106,12 @@ export interface PosCashShiftContextValue extends UseMyCashShiftResult {
   cashShiftId: string | null;
   /** `REQUIRED`, no shift, not the owner: the POS cannot sell (the server would reject it). */
   isSaleBlocked: boolean;
+  /**
+   * The shift is still loading and this store was last seen in `REQUIRED`
+   * (`isCashShiftSaleGatePending`): the POS waits instead of showing the sale
+   * screen it might have to take back.
+   */
+  isSaleGatePending: boolean;
   isOpenDialogOpen: boolean;
   setOpenDialogOpen: (open: boolean) => void;
   /**
@@ -1159,6 +1165,10 @@ export interface OpenCashShiftFormValues {
 }
 
 export interface PosCashShiftRequiredStateProps {
+  className?: string;
+}
+
+export interface PosCashShiftGatePendingProps {
   className?: string;
 }
 
