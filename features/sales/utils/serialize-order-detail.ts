@@ -10,6 +10,11 @@ function toNum(d: unknown): number {
   return Number(d);
 }
 
+/** Like toNum, but a missing value stays null (an unknown snapshot is not 0). */
+function toNullableNum(d: unknown): number | null {
+  return d === null || d === undefined ? null : toNum(d);
+}
+
 export function serializeOrderDetail(order: RawOrder) {
   return {
     ...order,
@@ -34,6 +39,10 @@ export function serializeOrderDetail(order: RawOrder) {
       lineDiscount: toNum(item.lineDiscount),
       lineTax: toNum(item.lineTax),
       lineTotal: toNum(item.lineTotal),
+      // Prisma Decimals can't cross to a client component (they arrive as an
+      // object, with a console error): every Decimal of the line goes out as a number
+      costSnapshot: toNullableNum(item.costSnapshot),
+      taxRateSnapshot: toNullableNum(item.taxRateSnapshot),
     })),
     payments: order.payments.map((payment) => ({
       ...payment,

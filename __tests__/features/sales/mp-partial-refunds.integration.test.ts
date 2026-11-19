@@ -273,7 +273,7 @@ describe('processMpRefundService — no answer from MercadoPago', () => {
     ).toBe(ORDER_ERROR_MESSAGES.MP_REFUND_IN_PROGRESS)
     expect(
       await rejectionOf(createOrderRefundService({ orderId, amount: new Prisma.Decimal(70), actorUserId: userId, reason: 'cash' })),
-    ).toBe('REFUND_EXCEEDS_REFUNDABLE_BALANCE')
+    ).toBe(ORDER_ERROR_MESSAGES.REFUND_EXCEEDS_REFUNDABLE_BALANCE)
 
     // Later, a new attempt finishes the old one (its amount, its key)
     await prisma.orderRefund.update({ where: { id: pending.id }, data: { createdAt: new Date(Date.now() - 3 * 60 * 1000) } })

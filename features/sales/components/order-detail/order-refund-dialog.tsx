@@ -475,7 +475,14 @@ export function OrderRefundDialog({
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent
         size={refundLines.length > 0 ? 'md' : 'sm'}
-        className={hasMpWithId ? 'border-[#009EE3]/25 bg-[#009EE3]/5 dark:bg-[#009EE3]/10' : undefined}
+        // The Mercado Pago tint goes on as a background image over the dialog's
+        // opaque bg-card: a translucent bg color would replace it and let the
+        // page behind show through (stage 20 manual test)
+        className={
+          hasMpWithId
+            ? 'border-[#009EE3]/25 bg-linear-to-b from-[#009EE3]/5 to-[#009EE3]/5 dark:from-[#009EE3]/10 dark:to-[#009EE3]/10'
+            : undefined
+        }
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

@@ -349,6 +349,6 @@ describe('after the sale', () => {
       await rejectionOf(
         createOrderRefundService({ orderId: sale.orderId, amount: new Prisma.Decimal(1500), actorUserId: userId, items: [] }),
       ),
-    ).toBe('REFUND_EXCEEDS_REFUNDABLE_BALANCE')
+    ).toBe(ORDER_ERROR_MESSAGES.REFUND_EXCEEDS_REFUNDABLE_BALANCE)
   })
 })
