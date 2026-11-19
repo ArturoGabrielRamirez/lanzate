@@ -86,6 +86,7 @@ function shiftCtx(shift: GetMyCashShiftResult['shift']): PosCashShiftContextValu
     shift,
     cashShiftId: shift?.shiftId ?? null,
     isSaleBlocked: false,
+    isSaleGatePending: false,
     isOpenDialogOpen: false,
     setOpenDialogOpen: () => {},
     requestOpenDialog: () => {},

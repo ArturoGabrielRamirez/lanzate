@@ -92,6 +92,7 @@ function ctxValue(
     shift,
     cashShiftId: shift?.shiftId ?? null,
     isSaleBlocked: !!data && data.settings.mode === 'REQUIRED' && !data.shift && !data.isOwner,
+    isSaleGatePending: false,
     isOpenDialogOpen: false,
     setOpenDialogOpen: mock(() => {}),
     requestOpenDialog: mock(() => {}),

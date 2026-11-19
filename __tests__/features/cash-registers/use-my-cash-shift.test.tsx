@@ -324,4 +324,80 @@ describe('PosCashShiftProvider', () => {
     act(() => { ctx.current?.requestOpenDialog(null) })
     expect(ctx.current?.isOpenDialogOpen).toBe(true)
   })
+
+  /**
+   * Stage 20 manual test: in "Obligatorio" the POS showed the whole sale
+   * screen for a few seconds before "Para vender, abrí una caja". The
+   * provider remembers the last mode per store and, while the shift loads in
+   * a store last seen in "Obligatorio", answers isSaleGatePending.
+   */
+  describe('waiting in a store last seen in "Obligatorio"', () => {
+    const MODE_KEY = `pos:cashMode:${FLAG_STORE}`
+    // The answer stays pending until the test releases it
+    let release: (result: ActionResult) => void = () => {}
+    function holdAnswer() {
+      actionImpl = () => new Promise<ActionResult>((resolve) => { release = resolve })
+    }
+
+    beforeEach(() => {
+      window.localStorage.clear()
+    })
+
+    it('waits while loading, then shows the blocked state', async () => {
+      window.localStorage.setItem(MODE_KEY, 'REQUIRED')
+      holdAnswer()
+      const ctx = await renderProvider(FLAG_STORE)
+      await waitFor(() => expect(getMyCashShiftAction).toHaveBeenCalled())
+
+      expect(ctx.current?.status).toBe('loading')
+      expect(ctx.current?.isSaleGatePending).toBe(true)
+      expect(ctx.current?.isSaleBlocked).toBe(false)
+
+      await act(async () => { release(ok(answer({ settings: { mode: 'REQUIRED', blindClose: false } }))) })
+      await waitFor(() => expect(ctx.current?.isSaleBlocked).toBe(true))
+      expect(ctx.current?.isSaleGatePending).toBe(false)
+    })
+
+    it('stops waiting when the store is no longer "Obligatorio", and remembers the new mode', async () => {
+      window.localStorage.setItem(MODE_KEY, 'REQUIRED')
+      holdAnswer()
+      const ctx = await renderProvider(FLAG_STORE)
+      await waitFor(() => expect(ctx.current?.isSaleGatePending).toBe(true))
+
+      await act(async () => { release(ok(answer())) })
+      await waitFor(() => expect(ctx.current?.status).toBe('ready'))
+      expect(ctx.current?.isSaleGatePending).toBe(false)
+      expect(ctx.current?.isSaleBlocked).toBe(false)
+      expect(window.localStorage.getItem(MODE_KEY)).toBe('OPTIONAL')
+    })
+
+    it('does not wait in a store never seen, or last seen in another mode', async () => {
+      holdAnswer()
+      const unseen = await renderProvider(FLAG_STORE)
+      await waitFor(() => expect(getMyCashShiftAction).toHaveBeenCalled())
+      expect(unseen.current?.status).toBe('loading')
+      expect(unseen.current?.isSaleGatePending).toBe(false)
+      cleanup()
+
+      window.localStorage.setItem(MODE_KEY, 'DISABLED')
+      holdAnswer()
+      const disabled = await renderProvider(FLAG_STORE)
+      await waitFor(() => expect(disabled.current?.status).toBe('loading'))
+      expect(disabled.current?.isSaleGatePending).toBe(false)
+    })
+
+    it('remembers "Obligatorio" from an answer, for the next visit', async () => {
+      actionImpl = async () => ok(answer({ settings: { mode: 'REQUIRED', blindClose: false }, isOwner: true }))
+      const ctx = await renderProvider(FLAG_STORE)
+      await waitFor(() => expect(ctx.current?.status).toBe('ready'))
+      expect(window.localStorage.getItem(MODE_KEY)).toBe('REQUIRED')
+    })
+
+    it('outside the flag never waits', async () => {
+      window.localStorage.setItem('pos:cashMode:real-store', 'REQUIRED')
+      const ctx = await renderProvider('real-store')
+      expect(ctx.current?.status).toBe('unavailable')
+      expect(ctx.current?.isSaleGatePending).toBe(false)
+    })
+  })
 })

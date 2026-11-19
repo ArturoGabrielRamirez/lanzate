@@ -254,6 +254,7 @@ describe('useCloseCashShiftSource', () => {
       shift,
       cashShiftId: shiftId,
       isSaleBlocked: false,
+      isSaleGatePending: false,
       isOpenDialogOpen: false,
       setOpenDialogOpen: () => {},
       requestOpenDialog: () => {},

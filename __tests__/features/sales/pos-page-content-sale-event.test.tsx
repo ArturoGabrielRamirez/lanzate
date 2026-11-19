@@ -54,6 +54,7 @@ let shift: { shiftId: string } | null = null
 mock.module('@/features/cash-registers/hooks/use-pos-cash-shift', () => ({
   usePosCashShift: () => ({
     isSaleBlocked: false,
+    isSaleGatePending: false,
     isOpenDialogOpen: false,
     setOpenDialogOpen: () => {},
     requestOpenDialog: () => {},
