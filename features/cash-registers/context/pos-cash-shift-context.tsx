@@ -12,6 +12,8 @@ import type {
   PosCashShiftProviderProps,
 } from '@/features/cash-registers/types/cash-registers.types';
 import { isCashShiftSaleBlocked } from '@/features/cash-registers/utils/is-cash-shift-sale-blocked';
+import { isCashShiftSaleGatePending } from '@/features/cash-registers/utils/is-cash-shift-sale-gate-pending';
+import { readRememberedPosCashMode, rememberPosCashMode } from '@/features/cash-registers/utils/pos-cash-mode-memory';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { POS_CASH_SHIFT_OPERATION_SYNCED_EVENT } from '@/features/sales/constants/offline-queue';
 import type { CashShiftOperationSyncedDetail } from '@/features/sales/types/offline-queue.types';
@@ -39,6 +41,15 @@ export function PosCashShiftProvider({ storeId, children }: PosCashShiftProvider
   }, [tOffline]);
   const { status, data, refresh, setLocalShift } = useMyCashShift(storeId, { onLocalShiftClosed });
   const [isOpenDialogOpen, setOpenDialogOpen] = useState(false);
+
+  // The last mode seen for this store (stage 20 manual test): read when the
+  // store changes — the store comes from the selector, so this never runs on
+  // the server — and kept up to date with every answer
+  const rememberedMode = useMemo(() => readRememberedPosCashMode(storeId), [storeId]);
+  const answeredMode = data?.settings.mode ?? null;
+  useEffect(() => {
+    if (storeId && answeredMode) rememberPosCashMode(storeId, answeredMode);
+  }, [storeId, answeredMode]);
 
   // Stage 19 (spec §4.16): what the queue says about a shift opened on this
   // device without connection. Recorded as a normal open shift: the
@@ -115,11 +126,12 @@ export function PosCashShiftProvider({ storeId, children }: PosCashShiftProvider
       cashShiftId: clientReferenceId ? null : (shift?.shiftId ?? null),
       cashShiftClientReferenceId: clientReferenceId,
       isSaleBlocked: isCashShiftSaleBlocked(data),
+      isSaleGatePending: isCashShiftSaleGatePending(status, rememberedMode),
       isOpenDialogOpen,
       setOpenDialogOpen,
       requestOpenDialog,
     };
-  }, [status, data, refresh, setLocalShift, isOpenDialogOpen, requestOpenDialog]);
+  }, [status, data, refresh, setLocalShift, isOpenDialogOpen, requestOpenDialog, rememberedMode]);
 
   return (
     <PosCashShiftContext.Provider value={value}>

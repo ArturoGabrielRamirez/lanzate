@@ -206,6 +206,16 @@ export interface PickPosBranchInput {
   rememberedBranchId?: string | null
 }
 
+/** What `pickPosStore` chooses from (the store the POS opens in). */
+export interface PickPosStoreInput {
+  /** The person's POS stores, as the selector loaded them */
+  stores: PosStore[]
+  /** Store already selected on this screen (the selector remounts in fullscreen) */
+  currentStoreId?: string | null
+  /** Store remembered in localStorage for this person */
+  rememberedStoreId?: string | null
+}
+
 export interface SelectedBranchContextType {
   selectedBranch: PosBranch | null
   setSelectedBranch: (branch: PosBranch | null) => void

@@ -2160,7 +2160,8 @@
         "title": "Para vender, abrí una caja",
         "description": "Esta tienda pide un turno de caja abierto para vender.",
         "noPermission": "Esta tienda pide un turno de caja abierto para vender y no tenés permiso para abrir una caja. Pedíselo al dueño.",
-        "openRegister": "Abrir caja"
+        "openRegister": "Abrir caja",
+        "checking": "Revisando tu caja…"
       },
       "offline": {
         "queueFailed": "No se pudo guardar en este dispositivo. Probá de nuevo.",
