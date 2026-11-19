@@ -747,7 +747,7 @@ queda como dice P2 (a).
 
 ## Etapa 20. Encendido
 
-Estado: PR de encendido en borrador (`feature/cash-release`); no se mergea hasta limpiar `lo-de-mauri` y acordar la fecha
+Estado: hecha (2026-11-19). PR #553 mergeado a `dev` por Arturo después de que Horacio confirmara `lo-de-mauri` limpia; bump `v0.108.0` y tag publicados. Falta solo la prueba en una tienda real (ver "Prueba manual")
 
 **Depende de:** 1 a 19 (con 8a, 8b, 14a y 14b), todas `hechas`.
 
@@ -755,7 +755,7 @@ Estado: PR de encendido en borrador (`feature/cash-release`); no se mergea hasta
 
 **Tareas**
 - [x] **(Hecha el 2026-11-18 y 19, sin fallos de cajas)** Prueba manual completa en la tienda de prueba, de punta a punta, en los tres modos, con dueño, supervisor y cajero. La lista ya está escrita: `reviews/stage-20-manual-checklist.md` (63 pasos, agrupados por modo y rol). Falta hacerla.
-- [ ] En cada tienda que se vaya a sacar de la lista de prueba: cerrar sus turnos, retirar el efectivo de sus cajas con "Retirar efectivo" y resolver o cancelar sus pagos pendientes a proveedor (spec, sección 8). Fuera de la bandera esas acciones se rechazan y las reglas de S7 le impedirían archivar sus sucursales.
+- [x] **(Hecho el 2026-11-19, confirmado por Horacio)** En cada tienda que se vaya a sacar de la lista de prueba: cerrar sus turnos, retirar el efectivo de sus cajas con "Retirar efectivo" y resolver o cancelar sus pagos pendientes a proveedor (spec, sección 8). Fuera de la bandera esas acciones se rechazan y las reglas de S7 le impedirían archivar sus sucursales.
 - [x] **(Hecho el 2026-11-18)** confirmar una vez, contra la conexión real de producción, que el `lock_timeout` de 10 s se aplica detrás del pooler de Supabase (`PRISMA_DATABASE_URL` es un pooler en modo transacción; `lib/prisma.ts` lo pasa como opción de arranque, que un pooler puede ignorar). Cajas no depende de eso porque cada transacción hace `SET LOCAL`, pero conviene saberlo (ver `HALLAZGOS.md`, 2026-11-15). Resultado: el pooler ignora la opción de arranque (`lock_timeout` = 0); `SET LOCAL` sí vale. Corregido en `fix/store-lifecycle-lock-timeout` (ver `HALLAZGOS.md`).
 - [x] **(Hecho en el PR de encendido, sin mergear)** `features/cash-registers/constants/cash-registers-release.constants.ts`: `CASH_REGISTERS_RELEASED = true`; vaciar `CASH_REGISTERS_PREVIEW_STORE_IDS`. (La preparación en `feature/cash-release-prep` dejó los tests de unidad y de base de datos independientes del valor real: `__tests__/setup.ts` fija la bandera, ver `__tests__/helpers/cash-release-flag.ts`. El test de `isCashRegistersAvailable` con la bandera prendida ya existía.)
 - [x] **(Hecho el 2026-11-19)** Avisar a Arturo (cambia lo que ven todas las tiendas: entrada "Cajas", casillas de permisos, botón "Balance").
