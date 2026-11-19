@@ -38,6 +38,7 @@ import { createCashMovementService } from '@/features/cash-registers/services/cr
 import { openCashShiftService } from '@/features/cash-registers/services/open-cash-shift.service';
 import { voidCashMovementService } from '@/features/cash-registers/services/void-cash-movement.service';
 import type { CashActorContext, CashShiftActor } from '@/features/cash-registers/types/cash-registers.types';
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages';
 import { cancelOrderService } from '@/features/sales/services/cancel-order.service';
 import { changeOrderPaymentMethodService } from '@/features/sales/services/change-order-payment-method.service';
 import { createOrderRefundService } from '@/features/sales/services/create-order-refund.service';
@@ -576,7 +577,7 @@ describe('reembolso local', () => {
     await openShift(register1Id, employeeIds.cashier);
     const { orderId } = await createPosOrderService(employeeIds.cashier, sale(), cashierCash);
 
-    expect(await errorOf(refund(employeeIds.cashier, orderId, 5000, 'CASH_DRAWER', cashierCash))).toBe('REFUND_EXCEEDS_REFUNDABLE_BALANCE');
+    expect(await errorOf(refund(employeeIds.cashier, orderId, 5000, 'CASH_DRAWER', cashierCash))).toBe(ORDER_ERROR_MESSAGES.REFUND_EXCEEDS_REFUNDABLE_BALANCE);
 
     expect(await refundsOf(orderId)).toHaveLength(0);
   });
