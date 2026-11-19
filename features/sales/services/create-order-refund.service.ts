@@ -4,6 +4,7 @@ import { resolveRefundCashSource } from '@/features/cash-registers/services/reso
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { createOrderRefundItemsData } from '@/features/sales/data/create-order-refund-items.data'
 import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
 import { getOrderForRefundData } from '@/features/sales/data/get-order-for-refund.data'
@@ -43,7 +44,7 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
   // Prisma.Decimal#isPositive() treats zero as positive (sign !== -1), so it's
   // not the right check here — use an explicit `<= 0` comparison instead.
   if (amount.lessThanOrEqualTo(0)) {
-    throw new Error('REFUND_AMOUNT_MUST_BE_POSITIVE')
+    throw new Error(ORDER_ERROR_MESSAGES.REFUND_AMOUNT_MUST_BE_POSITIVE)
   }
 
   return prisma.$transaction(async (tx) => {
@@ -55,7 +56,7 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
     await lockOrderForUpdateData(tx, orderId)
 
     const order = await getOrderForRefundData(tx, orderId)
-    if (!order) throw new Error('Order not found')
+    if (!order) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
 
     const refundCash = await resolveRefundCashSource({ tx, storeId: order.storeId, actorUserId, actor: cashActor, cashSource })
 
@@ -77,7 +78,7 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
     const refundableBalance = order.paidTotal.sub(alreadyRefunded)
 
     if (amount.greaterThan(refundableBalance)) {
-      throw new Error('REFUND_EXCEEDS_REFUNDABLE_BALANCE')
+      throw new Error(ORDER_ERROR_MESSAGES.REFUND_EXCEEDS_REFUNDABLE_BALANCE)
     }
 
     // The lines and units the customer gives back (audit A1): each must belong

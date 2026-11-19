@@ -68,11 +68,16 @@ export function OrderDetailActionsCard({
     cashContext,
   );
 
+  // The R shortcut opens the dialog only when the button is shown: without
+  // "Procesar reembolsos" the server rejects the refund (stage 20 manual test),
+  // and with nothing left there is nothing to give back
+  const isRefundOffered = canRefund && canProcessRefunds;
   useEffect(() => {
+    if (!isRefundOffered) return;
     const handler = () => setIsRefundOpen(true);
     document.addEventListener("order-detail:refund", handler);
     return () => document.removeEventListener("order-detail:refund", handler);
-  }, []);
+  }, [isRefundOffered]);
 
   useEffect(() => {
     const handler = () => window.open(printUrl, "_blank", "noopener,noreferrer");
@@ -139,7 +144,7 @@ export function OrderDetailActionsCard({
             </div>
           ))}
         {/* Shown while there's balance left, so a sale can be returned in several visits (audit A1) */}
-        {canRefund && (
+        {isRefundOffered && (
           <>
             <Button
               variant="secondary"

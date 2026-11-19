@@ -56,7 +56,7 @@ export async function cancelOrderService(input: CancelOrderInput) {
       })
 
       if (!order) {
-        throw new Error('Order not found')
+        throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
       }
 
       if (order.lifecycleStatus === 'CANCELLED') {
@@ -64,7 +64,7 @@ export async function cancelOrderService(input: CancelOrderInput) {
       }
 
       if (order.lifecycleStatus === 'COMPLETED') {
-        throw new Error('CANNOT_CANCEL_COMPLETED_ORDER')
+        throw new Error(ORDER_ERROR_MESSAGES.CANNOT_CANCEL_COMPLETED_ORDER)
       }
 
       // What was already picked up or delivered left the store (D7): handed
