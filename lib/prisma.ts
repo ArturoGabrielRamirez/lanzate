@@ -12,7 +12,13 @@ const pool = globalForPrisma.pool ?? new Pool({
   connectionString: process.env.PRISMA_DATABASE_URL,
   // Fail fast if pool is exhausted (prevents indefinite hangs on connection wait)
   connectionTimeoutMillis: 10000,
-  // Set per-connection lock timeout so hung lock waits fail fast
+  // Startup lock timeout. Only applies to direct connections: the Supabase
+  // pooler behind PRISMA_DATABASE_URL drops startup options, so in production
+  // lock_timeout is 0 (no limit; measured 2026-11-18). Transactions that need
+  // a limit must run `SET LOCAL lock_timeout = '10s'` themselves (cash
+  // registers and store lifecycle services do). A role-level default
+  // (ALTER ROLE ... SET lock_timeout) is planned for after the cash registers
+  // release — see agent-os/specs/2026-11-10-cajas/HALLAZGOS.md (pooler entry).
   options: '-c lock_timeout=10000ms',
 })
 
