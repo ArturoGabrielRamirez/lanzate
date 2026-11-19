@@ -135,7 +135,7 @@ describe('listCashShiftsAction (historial)', () => {
   it('a cashier without "Supervisar cajas" is rejected and nothing is read', async () => {
     const result = await listCashShiftsAction({ storeId: STORE_ID });
     expect(result.hasError).toBe(true);
-    expect(result.message).toBe(STORE_ERROR_MESSAGES.NOT_FOUND);
+    expect(result.message).toBe(STORE_ERROR_MESSAGES.NO_PERMISSION);
     expect(listCashShiftsService).not.toHaveBeenCalled();
   });
 
