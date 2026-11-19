@@ -82,6 +82,7 @@ export async function checkStoreAccess(
  * @param storeId - The store's ID (actions typically carry storeId, not subdomain)
  * @param userId - The authenticated user's database ID
  * @param requiredPermission - Optional permission key; employees lacking it are rejected
+ *   with `errors.store.noPermission` (strangers get `errors.store.notFound`)
  */
 export async function requireStoreAccessForAction(
   storeId: string,
@@ -121,8 +122,11 @@ function assertActionAccess(
     throw new Error(STORE_ERROR_MESSAGES.DISABLED);
   }
 
+  // The person belongs to the store (it was found): say what is missing
+  // instead of "Tienda no encontrada" (stage 20 manual test). Strangers still
+  // get NOT_FOUND above, so nothing is revealed to them.
   if (requiredPermission && !accessContext.isOwner && !accessContext.permissions[requiredPermission]) {
-    throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
+    throw new Error(STORE_ERROR_MESSAGES.NO_PERMISSION);
   }
 
   return accessContext;

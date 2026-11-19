@@ -878,6 +878,7 @@
       "subdomainReserved": "Este subdominio está reservado y no se puede usar. Por favor elegí uno diferente.",
       "notAuthenticated": "Debés iniciar sesion para continuar",
       "notFound": "Tienda no encontrada",
+      "noPermission": "No tenés permiso para hacer esto en esta tienda. Pedíselo al dueño.",
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
       "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
@@ -3370,6 +3371,7 @@
           "insufficientStock": "No hay stock suficiente para cargarla. Ajustá el stock y reintentá, o descartala.",
           "notAvailable": "Algún producto ya no existe o no está disponible.",
           "storeUnavailable": "La tienda o la sucursal no está disponible para vender.",
+          "noPermission": "No tenés permiso para vender en esta tienda. Pedíselo al dueño y reintentá, o descartala.",
           "invalidData": "El servidor rechazó los datos de la venta.",
           "unknown": "El servidor rechazó la venta."
         },

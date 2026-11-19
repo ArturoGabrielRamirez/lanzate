@@ -874,6 +874,7 @@
       "subdomainReserved": "This subdomain is reserved and cannot be used. Please choose a different one.",
       "notAuthenticated": "You must be logged in to continue",
       "notFound": "Store not found",
+      "noPermission": "You don't have permission to do this in this store. Ask the owner.",
       "subdomainRequired": "Subdomain is required",
       "storeIdRequired": "Store ID is required",
       "disabled": "This store is disabled. Contact the owner for more information.",
@@ -3361,6 +3362,7 @@
           "insufficientStock": "Not enough stock to record it. Adjust stock and retry, or discard it.",
           "notAvailable": "Some product no longer exists or is not available.",
           "storeUnavailable": "The store or branch is not available for sales.",
+          "noPermission": "You don't have permission to sell in this store. Ask the owner and retry, or discard it.",
           "invalidData": "The server rejected the sale data.",
           "unknown": "The server rejected the sale."
         },
