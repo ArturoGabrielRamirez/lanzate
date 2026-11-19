@@ -21,7 +21,8 @@ Formato de cada entrada:
 
 **Qué:** al refrescar el POS en modo "Obligatorio" sin turno (cajero), durante unos segundos aparece el POS completo (buscador, carrito, últimas ventas) con huecos grises donde van "Sin turno / Abrir caja", y recién después cambia al cartel "Para vender, abrí una caja".
 **Por qué no bloquea:** el servidor rechaza igual la venta ("Abrí tu caja antes de vender."); es solo de interfaz. Es el mismo problema que el hallazgo de los skeletons de la barra del POS.
-**Estado:** abierto (agrupar con la auditoría de skeletons).
+**Causa:** `isCashShiftSaleBlocked` da "no bloqueado" mientras el turno carga (`data` null), así que el POS dibuja la pantalla de venta hasta que llega la respuesta. La copia del turno que guarda el dispositivo (etapa 19) no sirve para decidir: se borra cuando no hay turno, que es justo el caso bloqueado.
+**Estado:** RESUELTO el 2026-11-19 en `fix/pos-store-memory-and-required-loading`; prueba manual aprobada por Horacio el mismo día. El provider recuerda el último modo de cada tienda (`pos:cashMode:<storeId>`, `pos-cash-mode-memory.ts`) y, mientras el turno carga en una tienda vista por última vez en "Obligatorio", el área de venta muestra un `Spinner` ("Revisando tu caja…") y "Cobrar" espera (`isSaleGatePending`). Las tiendas en "Sin cajas", "Opcional" o nunca vistas muestran la pantalla de venta enseguida, como antes. La primera visita a una tienda en "Obligatorio" desde un dispositivo todavía puede mostrar el parpadeo (no hay modo recordado). El escáner no se frena durante la espera: avisaría "Abrí una caja" también a quien sí puede vender. Los skeletons de la barra del POS siguen abiertos aparte.
 **Fuente:** `reviews/stage-20-manual-checklist.md` (prueba manual completa, 2026-11-18 y 19).
 
 ## 2026-11-19 · etapa 20 (prueba manual) · menor · dueña sin turno en "Obligatorio": no se vio un aviso explícito
@@ -40,7 +41,8 @@ Formato de cada entrada:
 ## 2026-11-18 · etapa 20 (prueba manual) · menor · el POS siempre abre en "Lo de Mauri"
 
 **Qué:** el POS no recuerda la última tienda elegida y abre en "Lo de Mauri" (tienda real de Horacio en la base compartida); hay que cambiar a mano. Riesgo de tocar datos reales al probar. Además "Lo de Mauri" está en un modo con cajas ("Sin turno / Abrir caja"): antes de encender hay que dejarla en "Sin cajas" y limpiarla.
-**Estado:** abierto.
+**Causa:** `PosStoreSelector` elegía siempre `payload[0]`, de una consulta sin `orderBy` (`find-user-pos-stores.data.ts`), y no recordaba nada. Además, al pasar a pantalla completa el selector se vuelve a montar y volvía a elegir la primera tienda.
+**Estado:** RESUELTO el 2026-11-19 en `fix/pos-store-memory-and-required-loading`; prueba manual aprobada por Horacio el mismo día. `pickPosStore` (`pos-store-memory.ts`, misma idea que la sucursal de R-12) elige la tienda que ya está en pantalla, después la recordada por persona (`pos:lastStore:<userId>`) y si no, la primera; las tiendas vienen ordenadas por nombre. Se recuerda cada tienda en la que queda el POS, también la confirmada después de "vaciar carrito". La limpieza de "Lo de Mauri" la hizo Horacio el 2026-11-19.
 **Fuente:** `reviews/stage-20-manual-checklist.md` (prueba manual completa, 2026-11-18 y 19).
 
 ## 2026-11-15 · etapa 19 · menor · `features/cash-registers/utils/queue-offline-cash-shift-operation.ts` (`getQueuedCashShiftCloseState`: "se está subiendo" cuando el cierre espera una apertura en revisión)
