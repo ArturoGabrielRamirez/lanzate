@@ -139,4 +139,77 @@ Para cada tienda que salga de la lista de prueba (hoy `lo-de-mauri`):
 
 ## Resultado
 
-Se completa al hacer la prueba: fecha, quién la hizo, pasos ✅ / ❌, hallazgos enviados a `HALLAZGOS.md`.
+Prueba hecha el 2026-11-18 en `test`, con la bandera en `true` solo en la copia local (revertir al terminar). Dueña manejada por Claude desde Chrome; cajero (`alt.su-9ou1i9kn@yopmail.com`) manejado por Arturo en una ventana privada. **En curso** (se completa al terminar).
+
+| Paso | Resultado | Nota |
+|---|---|---|
+| A1 | ✅ | "Cajas" aparece; modo "Sin cajas" |
+| A2 | ✅ | POS sin "Sin turno"; venta #0025 ($1.900, efectivo). La red no se distingue por URL (todo es POST a `/new-sale`) |
+| A3 | ✅ parcial | El pago no muestra nada de cajas. Cancelar con seña y reembolsar: ➖ (tests de la 8a) |
+| A5 | ✅ | Las tres casillas aparecen (se probó en "Editar empleado"; "Invitar empleado" estaba deshabilitado por el plan) |
+| A6 | ✅ | Botón "Balance" en Analíticas |
+| B1, B2, B3 | ✅ | "Opcional" guardado; abrir contando lo mismo no pide motivo; selector de sucursal con candado |
+| B5, B9 | ✅ | Ingreso $5.000 y egreso $1.000, el esperado dio $4.000; anular deja tachado con motivo |
+| B6 | ✅ | Con cierre ciego el cajero no ve el esperado hasta contar; −$100 con tolerancia $0 pide motivo |
+| B8 | ✅ | Retirar $900: quedaron $4.000; al abrir "En el cierre anterior quedaron $4.000,00" |
+| B19 | ✅ | La dueña ve el esperado desde el principio |
+| E1 | ✅ | Aviso "Cierre con diferencia de -$100,00" en la campanita de la dueña (el mail no se revisó) |
+| B4 | ✅ parcial | La venta #26 quedó en el turno del cajero (esperado $4.900 = 4.000 + 1.900 − 1.000). La parte sin conexión: ➖ (corte de internet involuntario al cargar un egreso: avisó "No hubo respuesta del servidor y no sabemos si el movimiento se registró" y no se duplicó) |
+
+| B2 (la otra mitad) | ✅ | Contando $480 o $48.000 con $4.800 quedados: pide motivo y muestra la diferencia en vivo (−$4.320 / +$43.200); contando $4.800 no pide nada |
+| B11 | ✅ | Con el permiso "Procesar reembolsos" activado al cajero, el reembolso de $500 "Efectivo de la caja" se registró; el esperado bajó de $4.800 a $4.300; el turno muestra "Reembolsado $500" |
+| B13 | ✅ parcial | El aviso "El monto supera el efectivo que debería haber en tu caja. Podés confirmar igual." aparece; "confirmar igual" no se pudo comprobar porque la orden #26 ($1.900, ya con $500 devueltos) no admite más; cubierto por los tests de la etapa 11 |
+| B7/B6 (cajero, +$500) | ✅ | Contar $500 de más con tolerancia $0 también pide motivo ("conte de mas"), y el turno queda con diferencia +$500 |
+
+| D1 | ✅ | Supervisor (`arturogabrielramirez`): ve Cajas con el modo en solo lectura, sin botones de configurar ni de crear/editar/archivar cajas; ve el Historial |
+| D3 | ✅ | "Corregir conteo" $4.800 → $4.700: el detalle muestra original y corregido, la diferencia al cierre sigue en −$100 y la explicada pasa a −$200; el historial marca "Conteo corregido" |
+| E (corrección, reembolso, cierre +$500) | ✅ | La dueña recibió: "Se corrigió el conteo del turno… antes $4.800,00, ahora $4.700,00", "Cierre con diferencia de +$500,00…" y "Se procesó un reembolso del pedido #26…" |
+
+| D6 | ✅ | Supervisor cambió el método de la orden #26 (turno cerrado de 20:36): el diálogo avisa "Este pago es de un turno ya cerrado. Se registra como ajuste del turno de altsu9ou1i9kn del 18/11, 20:36" y exige motivo (Confirmar deshabilitado sin él); la orden queda con Transferencia $1.900 y el Efectivo $1.900 "CANCELADO"; el historial muestra Ajustes posteriores −$1.900 y diferencia explicada +$1.700 (esperado 4.900 − 1.900 = 3.000; contado corregido 4.700) |
+| E4 | ✅ | Aviso a la dueña: "Se cambió el método de un pago de un turno ya cerrado de Caja principal…" |
+| A3 (orden sin turno) | ✅ | En la orden #25 ("Sin caja") el diálogo de "Cambiar método" no muestra aviso de turno ni pide motivo |
+
+| G1, G2 | ✅ | Balance (12/11 al 18/11) cierra con los turnos: En cajas $2.900 (Transferencia $1.900 = la #26 cambiada; Efectivo $1.000), Sin caja $1.900, devoluciones $500, retiro de cierre $900; las diferencias del 18/11 del cajero suman +$400 al cierre, −$1.900 de ajustes, +$2.200 explicada; el egreso anulado no cuenta |
+| G3 | ✅ | "Resultado" −$1.600 = ventas 4.800 − reembolsos 500 − costo 4.800 − gastos del local 1.100; pago a proveedor y retiros aparte, con aclaración ("no es un gasto"); avisa de costos estimados |
+| G5 | ✅ | Gasto fuera de caja "Gastos del local" $300.000, toda la tienda: aparece restando (resultado −$301.600); anulado con motivo vuelve a −$1.600 y queda tachado. Sin foto (no se subió comprobante) |
+| G4 | ➖ | Exportar CSV: no se descargó (descarga de archivo, la hace Arturo si quiere) |
+
+| B10 | ✅ | Con Horacio como cajero (turno abierto, venta #27): el cajero B (`altsu9ou1i9kn`) ve el pago "Caja principal · turno de Horacio…" **sin** "Cambiar método" ni "Anular"; el supervisor (`arturogabrielramirez`) **sí** ve "Cambiar método" |
+| D2 | ✅ | El supervisor cerró el turno de Horacio desde Cajas ("Cerrar turno", candado): vio "Debería haber $6.700,00" desde el principio, contó $6.700 ("Da exacto"); el detalle dice "Cerró: arturogabrielramirez"; la caja quedó Libre con $6.700. El supervisor ve en la fila solo ver turno, cerrar turno y comprobante |
+
+| F1 | ✅ | Dueña: asignó $90.000 a Arcor con "La plata entra ahora" en la caja libre: la caja pasó a $96.700 con "$90.000 reservados" y el pendiente en la tabla |
+| F2 | ✅ | Horacio (cajero del turno): abrió contando $96.700 y pagó Arcor por $92.000 con "qw era mas la cuenta" (texto completo); aparece el egreso; el detalle del turno muestra el aporte del dueño de $90.000 "entre turnos" y la apertura $96.700 |
+| D4 | ✅ | Horacio recontó (4.500 → 4.700) pero **tiene "Supervisar cajas"**, así que ve el esperado antes de contar y el detalle muestra solo el final (correcto: no hay conteo ciego que guardar). Con el cajero sin supervisar (`altsu9ou1i9kn`, turno 19/11 12:13 a 12:20): contó 4.500 a ciegas, vio esperado 4.700 y diferencia −200, volvió, recontó 4.700 y cerró; el detalle muestra "Contado $4.700,00" con **"Primer conteo: $4.500,00"** debajo. Una vez revelado el esperado, el servidor guarda el primer conteo y no lo pisa; salir del diálogo y empezar de nuevo no lo borra |
+
+| C1, C3 | ✅ | "Obligatorio" guardado ("Sin un turno abierto solo vende el dueño…"). La dueña sin turno vendió la #0028 ($1.900 en efectivo); no se vio un aviso explícito antes de cobrar, solo el indicador amarillo "Sin turno" (confirmar con Horacio si debe haber uno) |
+| C2 | ✅ | El cajero sin turno no puede vender: cartel rojo "Abrí tu caja antes de vender." y se abre "Abrir caja"; sin el diálogo la pantalla dice "Para vender, abrí una caja. Esta tienda pide un turno de caja abierto para vender." |
+
+**Hallazgo menor:** al refrescar el POS en "Obligatorio" sin turno, durante unos segundos se ve el POS completo (buscador, carrito, últimas ventas) con huecos grises donde van "Sin turno / Abrir caja", y recién después cambia al cartel "abrí una caja". El servidor igual rechaza la venta; es solo de interfaz (el mismo problema de los skeletons de la barra del POS).
+
+| F3 | ✅ | Pendiente de Quilmes ($10.000, sin aporte: el efectivo no subió) cancelado con motivo: "Pago a proveedor cancelado", sin reservados |
+| F4 | ✅ | Con Quilmes vivo: el panel y el paso 1 del cierre lo listan; el ticket de cierre (`/cash-shifts/<id>/print`) dice "Pagos pendientes a proveedor: Quilmes $10.000,00"; con la caja retirada ($0) "Archivar" se rechaza con "Resolvé o cancelá los pagos pendientes a proveedor de esta caja antes de archivarla." |
+| F5 | ✅ | "Sin cajas": la fila de la caja pierde aportar, retirar y asignar pago a proveedor (quedan editar y archivar) |
+| B18 | ✅ | Ticket de cierre: cajero, apertura/cierre, efectivo inicial, ventas por método, esperado/contado/diferencia/retiro/quedó y pendientes de proveedor |
+
+## Cierre de la prueba (2026-11-19)
+
+**Resultado: LISTO para encender.** Ningún paso falló por cajas. Se probaron a mano en `test` (con la bandera en `true` solo en la copia local) los tres modos (Sin cajas, Opcional, Obligatorio) con dueña, supervisor, cajero A, cajero B (Horacio) y la base compartida: A1 a A3, A5, A6, B1 a B6, B8 a B11, B18, B19, C1 a C3, D1 a D4, D6, E1, E4, F1 a F5, G1 a G3 y G5.
+
+**No se probaron a mano** (cubiertos por tests y por las pruebas manuales de las etapas 14a, 14b, 15 y 16, que ya se hicieron): A4 (reembolso por Mercado Pago), B7, B12 a B17 salvo lo anotado, C4 (tarjeta en "Obligatorio"), D5, D7, D8, E2, E3, E5 (turno de más de 24 h, necesita un día de espera), G4 (exportar CSV, descarga de archivo), H1 a H5 (la 14a y la 14b ya lo hicieron; cerrar una tienda no se hace en una tienda de prueba que se reutiliza), I1 e I2 (sin conexión y dos dispositivos), J (la tienda `test` no está en la lista de prueba: con la bandera en `true` se comporta como una tienda real, que es lo que cubrieron A1 a A6).
+
+**Antes de encender** (no son pasos de prueba):
+1. Revertir lo temporal: la bandera local y el permiso "Procesar reembolsos" del cajero `altsu9ou1i9kn`.
+2. Limpiar `lo-de-mauri` (Horacio): hoy está en un modo con cajas ("Sin turno / Abrir caja"): dejarla en "Sin cajas", cerrar turnos, retirar efectivo, resolver pendientes.
+3. Hallazgos para Horacio (zona de ventas e interfaz, no bloquean): errores de Decimal en el detalle de la orden, texto crudo `REFUND_EXCEEDS_REFUNDABLE_BALANCE`, diálogo "Reembolsar" translúcido, el POS que abre siempre en "Lo de Mauri", el POS completo que se ve unos segundos antes de saber si hay turno en "Obligatorio", y si la dueña sin turno en "Obligatorio" debe ver un aviso explícito.
+
+**Hallazgo menor (sin explicar):** la primera vez que el supervisor abrió la orden #26 no aparecía "Cambiar método"; después de recargar (Ctrl+Shift+R) apareció. Por el código debía verse (tiene "Modificar y cancelar órdenes" y "Supervisar cajas", y el dueño lo ve). Puede ser una página abierta antes de que cambiaran sus permisos; mirar si vuelve a pasar.
+
+**Para revertir al terminar:** "Procesar reembolsos" del cajero (`altsu9ou1i9kn`) se activó solo para esta prueba (2026-11-18); volver a dejarlo apagado. Y la bandera local en `false`.
+
+**Hallazgos de esta prueba**
+- El POS siempre abre en "Lo de Mauri" (tienda real de Horacio, no recuerda la última tienda elegida) y hay que cambiar a mano; riesgo de tocar datos reales en la base compartida.
+- "Lo de Mauri" está en un modo con cajas ("Sin turno / Abrir caja"): hay que dejarla en "Sin cajas" y limpiarla antes de encender.
+- **Detalle de la orden, errores de consola** (Next 16.3.5): "Only plain objects can be passed to Client Components from Server Components. Decimal objects are not supported", en `OrderDetailItemsFetcher` → `OrderDetailItemsList`, por `costSnapshot` y `taxRateSnapshot` (Decimal de Prisma). No es de cajas (esos campos son de ventas); aparece como "2 Issues" en el panel de desarrollo. Falta confirmar si en el build de producción también falla. Zona de ventas (Horacio).
+- **Reembolsar sin el permiso "Procesar reembolsos"** (cajero de prueba, que no lo tiene): la pantalla le muestra el botón y el diálogo, y al confirmar responde "Tienda no encontrada" (`requireStoreAccessForAction` devuelve NOT_FOUND cuando falta un permiso). Mensaje engañoso y botón que no debería ofrecerse; no es de cajas (el permiso ya existía).
+- **Diálogo "Reembolsar" con el fondo translúcido:** el contenido de la página de atrás se ve a través y el cuadro parece cortado a la derecha (los demás diálogos, como "Cerrar caja" y "Registrar movimiento", son opacos). Usa `Dialog` global con `responsive="drawer-mobile"` (`order-refund-dialog.tsx:475`); el archivo lo tocó la etapa 11 (opción "De dónde sale el dinero"). Falta ver si es del diálogo o del componente global.
+- **Código de error crudo en un cartel:** reembolsar más de lo que le queda a la orden muestra `REFUND_EXCEEDS_REFUNDABLE_BALANCE` tal cual (`create-order-refund.service.ts:80` lanza el código y no tiene traducción en `messages`). Ventas, no cajas.

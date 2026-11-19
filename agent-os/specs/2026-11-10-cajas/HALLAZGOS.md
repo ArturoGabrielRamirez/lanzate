@@ -17,6 +17,32 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-19 · etapa 20 (prueba manual) · menor · POS en "Obligatorio": se ve el POS completo unos segundos antes de saber si hay turno
+
+**Qué:** al refrescar el POS en modo "Obligatorio" sin turno (cajero), durante unos segundos aparece el POS completo (buscador, carrito, últimas ventas) con huecos grises donde van "Sin turno / Abrir caja", y recién después cambia al cartel "Para vender, abrí una caja".
+**Por qué no bloquea:** el servidor rechaza igual la venta ("Abrí tu caja antes de vender."); es solo de interfaz. Es el mismo problema que el hallazgo de los skeletons de la barra del POS.
+**Estado:** abierto (agrupar con la auditoría de skeletons).
+**Fuente:** `reviews/stage-20-manual-checklist.md` (prueba manual completa, 2026-11-18 y 19).
+
+## 2026-11-19 · etapa 20 (prueba manual) · menor · dueña sin turno en "Obligatorio": no se vio un aviso explícito
+
+**Qué:** la dueña, sin turno y en "Obligatorio", vendió la #0028 sin ningún aviso antes de cobrar (solo el indicador amarillo "Sin turno" de la barra). La regla dice "avisa pero vende".
+**Qué hacer:** confirmar con Horacio si el indicador alcanza o si debe haber un aviso al cobrar.
+**Estado:** abierto.
+**Fuente:** `reviews/stage-20-manual-checklist.md` (prueba manual completa, 2026-11-18 y 19).
+
+## 2026-11-18 · etapa 20 (prueba manual) · menor · ventas: errores y textos del detalle de la orden y del reembolso (no son de cajas)
+
+**Qué:** (1) consola: "Only plain objects can be passed to Client Components from Server Components. Decimal objects are not supported" en `OrderDetailItemsFetcher` → `OrderDetailItemsList` (`costSnapshot` y `taxRateSnapshot`, Decimal de Prisma; Next 16.3.5); falta confirmar si falla también en el build de producción. (2) Reembolsar más de lo que le queda a la orden muestra el código `REFUND_EXCEEDS_REFUNDABLE_BALANCE` sin traducir (`create-order-refund.service.ts:80`; falta la clave en `messages`). (3) El diálogo "Reembolsar" tiene el fondo translúcido y se ve el contenido de atrás (`order-refund-dialog.tsx:475`, `Dialog` global con `responsive="drawer-mobile"`; los demás diálogos son opacos). (4) Un empleado sin "Procesar reembolsos" ve el botón y, al confirmar, recibe "Tienda no encontrada" (`requireStoreAccessForAction` devuelve NOT_FOUND cuando falta un permiso).
+**Estado:** abierto, para Horacio (zona de ventas).
+**Fuente:** `reviews/stage-20-manual-checklist.md` (prueba manual completa, 2026-11-18 y 19).
+
+## 2026-11-18 · etapa 20 (prueba manual) · menor · el POS siempre abre en "Lo de Mauri"
+
+**Qué:** el POS no recuerda la última tienda elegida y abre en "Lo de Mauri" (tienda real de Horacio en la base compartida); hay que cambiar a mano. Riesgo de tocar datos reales al probar. Además "Lo de Mauri" está en un modo con cajas ("Sin turno / Abrir caja"): antes de encender hay que dejarla en "Sin cajas" y limpiarla.
+**Estado:** abierto.
+**Fuente:** `reviews/stage-20-manual-checklist.md` (prueba manual completa, 2026-11-18 y 19).
+
 ## 2026-11-15 · etapa 19 · menor · `features/cash-registers/utils/queue-offline-cash-shift-operation.ts` (`getQueuedCashShiftCloseState`: "se está subiendo" cuando el cierre espera una apertura en revisión)
 
 **Qué:** el cierre de un turno local (abierto sin conexión) espera a su apertura aunque esté en revisión (`isWaitingOnCashShift`), y queda `pending` sin intentarse. `getQueuedCashShiftCloseState` solo mira el estado del cierre, así que el diálogo de apertura dice "Tu cierre anterior todavía se está subiendo. Esperá unos segundos…" y, con conexión, no deja abrir, aunque lo que frena es la apertura vieja en revisión, que solo destraba el cajero (reintentar o quitar). No pierde datos: el panel de la cola muestra la apertura en revisión.
