@@ -250,12 +250,12 @@ export interface CreateProductFormContentProps {
 /**
  * Available creation methods for a product
  */
-export type CreateProductMethod = "barcode" | "scan" | "ai" | "manual";
+export type CreateProductMethod = "barcode" | "scan" | "ai" | "import" | "manual";
 
 /**
  * Phases of the product creation dialog flow
  */
-export type CreateProductDialogPhase = "method" | "scan" | "ai" | "form";
+export type CreateProductDialogPhase = "method" | "scan" | "ai" | "import" | "form";
 
 /**
  * Props for CreateProductMethodSelectionContent component

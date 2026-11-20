@@ -14,8 +14,11 @@ import { formatCurrency } from '@/features/global/utils/format-currency';
 import { safeTranslate, translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { voidOrderPaymentAction } from '@/features/sales/actions/void-order-payment.action';
 import { ChangePaymentMethodDialog } from '@/features/sales/components/order-detail/change-payment-method-dialog';
+import { VoidPaymentReasonDialog } from '@/features/sales/components/order-detail/void-payment-reason-dialog';
+import { ORDER_DETAIL_NO_CASH_CONTEXT } from '@/features/sales/constants/order-detail-cash.constants';
 import type { PaymentCardRowProps } from '@/features/sales/types/order-detail.types';
 import { isProviderBackedMpPayment } from '@/features/sales/utils/mp-payment-kind';
+import { getPaymentShiftAccess, showsCashRegisters } from '@/features/sales/utils/order-detail-cash';
 import { paymentMethodIcon, paymentStatusVariant } from '@/features/sales/utils/payment-display';
 import { getCashTendered, getMetaNumber, getMetaString } from '@/features/sales/utils/payment-metadata.utils';
 import { fmtReceiptAmount } from '@/features/sales/utils/receipt-format';
@@ -29,6 +32,7 @@ export function PaymentCardRow({
   branchPaymentMethods,
   canUpdateOrders,
   canProcessRefunds,
+  cashContext = ORDER_DETAIL_NO_CASH_CONTEXT,
 }: Omit<PaymentCardRowProps, 'isMobile'>) {
   const t = useTranslations('orders');
   const tGlobal = useTranslations();
@@ -40,20 +44,40 @@ export function PaymentCardRow({
     ? new Date(payment.paidAt).toLocaleDateString('es-AR')
     : null;
 
+  // Cash registers R6 (§4.9, §6.2): a payment of someone else's open shift, or
+  // of a closed one, only for whoever the server lets change it; a closed
+  // shift also asks for a reason. A payment without a shift goes on as before
+  const shiftAccess = getPaymentShiftAccess(payment.cashShiftId, cashContext);
+
   // Each action shows only with its permission (point 13): the server checks it too.
   // A real Mercado Pago payment goes back through a refund; one typed in by hand
   // can be changed or voided like a transfer (sales-bajo-mp-payment-change.md)
   const canChange =
     canUpdateOrders &&
+    shiftAccess.allowed &&
     payment.status === 'CAPTURED' &&
     !isProviderBackedMpPayment(payment) &&
     orderLifecycleStatus !== 'CANCELLED';
 
   const canVoid =
     canProcessRefunds &&
+    shiftAccess.allowed &&
     payment.status === 'CAPTURED' &&
     !isProviderBackedMpPayment(payment) &&
     !['CANCELLED', 'COMPLETED'].includes(orderLifecycleStatus);
+
+  // The payment's register line ("Caja principal · turno de Ana" / "Sin caja"),
+  // only with cash registers on and only on a captured payment (§6.2)
+  const paymentShift = payment.cashShiftId ? cashContext.paymentShifts[payment.cashShiftId] : undefined;
+  const cashLine = !showsCashRegisters(cashContext) || payment.status !== 'CAPTURED'
+    ? null
+    : !payment.cashShiftId
+      ? t('detail.cash.noShift')
+      : paymentShift
+        ? paymentShift.cashierName
+          ? t('detail.cash.paymentShift', { register: paymentShift.registerName, cashier: paymentShift.cashierName })
+          : t('detail.cash.paymentShiftNoCashier', { register: paymentShift.registerName })
+        : null;
 
   // Metadata snapshot fields stored at order creation or payment time
   const aliasSnapshot = getMetaString(payment.metadata, 'aliasSnapshot');
@@ -107,6 +131,9 @@ export function PaymentCardRow({
                 <span className="text-xs font-mono text-muted-foreground">
                   {paidDate}
                 </span>
+              )}
+              {cashLine && (
+                <span className="text-xs text-muted-foreground">{cashLine}</span>
               )}
               {payment.provider && (
                 <span className="text-xs text-muted-foreground">
@@ -213,7 +240,17 @@ export function PaymentCardRow({
         />
       </BaseCard>
 
-      {canVoid && (
+      {canVoid && shiftAccess.closedShift && (
+        <VoidPaymentReasonDialog
+          orderId={orderId}
+          paymentId={payment.id}
+          closedShift={shiftAccess.closedShift}
+          open={voidOpen}
+          onOpenChange={setVoidOpen}
+        />
+      )}
+
+      {canVoid && !shiftAccess.closedShift && (
         <ConfirmDialog
           open={voidOpen}
           onOpenChange={setVoidOpen}
@@ -234,6 +271,7 @@ export function PaymentCardRow({
           open={changeOpen}
           onOpenChange={setChangeOpen}
           branchPaymentMethods={branchPaymentMethods}
+          closedShift={shiftAccess.closedShift}
         />
       )}
 

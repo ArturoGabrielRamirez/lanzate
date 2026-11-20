@@ -69,6 +69,7 @@ vi.mock('@/features/global/data/insert-activity-log.data', () => ({
   insertActivityLog: vi.fn().mockResolvedValue(undefined),
 }));
 
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages';
 import { createOrderRefundService } from '@/features/sales/services/create-order-refund.service';
 
 const ORDER_ID = 'order-001';
@@ -129,7 +130,7 @@ describe('createOrderRefundService — refunding a cancelled order (hallazgo 6)'
         amount: new Prisma.Decimal(50), // only 10 left refundable (100 - 90)
         actorUserId: 'user-1',
       })
-    ).rejects.toThrow('REFUND_EXCEEDS_REFUNDABLE_BALANCE');
+    ).rejects.toThrow(ORDER_ERROR_MESSAGES.REFUND_EXCEEDS_REFUNDABLE_BALANCE);
 
     expect(mockCreateOrderRefundData).not.toHaveBeenCalled();
   });
@@ -165,7 +166,7 @@ describe('createOrderRefundService — server-side amount validation (final audi
         amount: new Prisma.Decimal(0),
         actorUserId: 'user-1',
       })
-    ).rejects.toThrow('REFUND_AMOUNT_MUST_BE_POSITIVE');
+    ).rejects.toThrow(ORDER_ERROR_MESSAGES.REFUND_AMOUNT_MUST_BE_POSITIVE);
 
     expect(mockGetOrderForRefundData).not.toHaveBeenCalled();
     expect(mockCreateOrderRefundData).not.toHaveBeenCalled();
@@ -180,7 +181,7 @@ describe('createOrderRefundService — server-side amount validation (final audi
         amount: new Prisma.Decimal(-50),
         actorUserId: 'user-1',
       })
-    ).rejects.toThrow('REFUND_AMOUNT_MUST_BE_POSITIVE')
+    ).rejects.toThrow(ORDER_ERROR_MESSAGES.REFUND_AMOUNT_MUST_BE_POSITIVE)
 
     expect(mockCreateOrderRefundData).not.toHaveBeenCalled();
   });

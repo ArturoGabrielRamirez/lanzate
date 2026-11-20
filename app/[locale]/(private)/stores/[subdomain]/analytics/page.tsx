@@ -1,15 +1,14 @@
+import { Scale } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
-import {
-  AnalyticsChannelBreakdown,
-  AnalyticsCsvExport,
-  AnalyticsFilters,
-  AnalyticsKpiCards,
-  AnalyticsSalesChart,
-  AnalyticsTopProducts,
-} from '@/features/analytics/components';
+import { AnalyticsChannelBreakdown } from '@/features/analytics/components/analytics-channel-breakdown';
+import { AnalyticsCsvExport } from '@/features/analytics/components/analytics-csv-export';
+import { AnalyticsFilters } from '@/features/analytics/components/analytics-filters';
+import { AnalyticsKpiCards } from '@/features/analytics/components/analytics-kpi-cards';
+import { AnalyticsSalesChart } from '@/features/analytics/components/analytics-sales-chart';
+import { AnalyticsTopProducts } from '@/features/analytics/components/analytics-top-products';
 import { getAnalyticsChannelBreakdownData } from '@/features/analytics/data/get-analytics-channel-breakdown.data';
 import { getAnalyticsChartData } from '@/features/analytics/data/get-analytics-chart.data';
 import { getAnalyticsKpisData } from '@/features/analytics/data/get-analytics-kpis.data';
@@ -18,10 +17,14 @@ import type { AnalyticsPageProps } from '@/features/analytics/types';
 import { computePeriodDates } from '@/features/analytics/utils/compute-period-dates';
 import { resolveChartGranularity } from '@/features/analytics/utils/resolve-chart-granularity';
 import { requireAuth } from '@/features/auth/utils';
+import { balanceHref } from '@/features/cash-registers/utils/balance-href';
+import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
+import { Button } from '@/features/global/components/button/button';
 import { ContainerInner } from '@/features/global/components/container';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import { getStoreBranchesData } from '@/features/stores/data/get-store-branches.data';
+import { Link } from '@/i18n/navigation';
 
 import type { Metadata } from 'next';
 
@@ -69,6 +72,8 @@ export default async function AnalyticsPage({ params, searchParams }: AnalyticsP
   const branchId = typeof resolvedSearchParams.branchId === 'string' ? resolvedSearchParams.branchId : '';
 
   const storeIdValue = accessContext.store.id;
+  const showBalance = isCashRegistersAvailable(storeIdValue);
+  const t = await getTranslations('store.analytics');
 
   const { from, to, priorFrom, priorTo } = computePeriodDates(period, dateFrom || undefined, dateTo || undefined);
   const granularity = resolveChartGranularity(period, dateFrom || undefined, dateTo || undefined);
@@ -114,12 +119,23 @@ export default async function AnalyticsPage({ params, searchParams }: AnalyticsP
       <AnalyticsFilters
         branches={serializedBranches}
         action={
-          <AnalyticsCsvExport
-            kpis={kpis}
-            chartData={chartData}
-            subdomain={subdomain}
-            period={period}
-          />
+          <div className="flex items-center gap-2">
+            {/* Cash registers stage 17: the balance, only for a store with the release flag (spec §4.18) */}
+            {showBalance && (
+              <Button asChild variant="outline" size="sm" className="gap-1.5">
+                <Link href={balanceHref(subdomain)}>
+                  <Scale className="size-3.5" aria-hidden="true" />
+                  {t('balance.openButton')}
+                </Link>
+              </Button>
+            )}
+            <AnalyticsCsvExport
+              kpis={kpis}
+              chartData={chartData}
+              subdomain={subdomain}
+              period={period}
+            />
+          </div>
         }
       />
 

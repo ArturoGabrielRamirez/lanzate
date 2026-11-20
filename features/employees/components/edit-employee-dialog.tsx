@@ -16,8 +16,9 @@ import { useTransition } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
 import { editEmployeeAction } from '@/features/employees/actions/edit-employee.action';
-import { PERMISSION_KEYS, PERMISSION_LABELS } from '@/features/employees/constants';
+import { CASH_PERMISSION_KEYS, PERMISSION_KEYS, PERMISSION_LABELS } from '@/features/employees/constants';
 import { editEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import { StoreEmployeeRole } from '@/features/employees/types';
 import type {
@@ -40,6 +41,8 @@ import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
+
+const CASH_PERMISSION_KEY_SET = new Set<string>(CASH_PERMISSION_KEYS);
 
 export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: EditEmployeeDialogProps) {
   const t = useTranslations();
@@ -80,13 +83,17 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
 
   const tEmp = useTranslations('store.employees.editDialog');
 
-  const permissionKeys = PERMISSION_KEYS as Array<keyof StoreEmployeePermissions>;
-  const permissionValues = useWatch({ control, name: permissionKeys });
+  const cashRegistersAvailable = isCashRegistersAvailable(employee.storeId);
+  const allPermissionKeys = PERMISSION_KEYS as Array<keyof StoreEmployeePermissions>;
+  const visiblePermissionKeys = cashRegistersAvailable
+    ? allPermissionKeys
+    : allPermissionKeys.filter((key) => !CASH_PERMISSION_KEY_SET.has(key));
+  const permissionValues = useWatch({ control, name: visiblePermissionKeys });
   const allChecked = permissionValues.every(Boolean);
 
   function toggleAll() {
     const next = !allChecked;
-    permissionKeys.forEach((key) => setValue(key, next));
+    visiblePermissionKeys.forEach((key) => setValue(key, next));
   }
 
   return (
@@ -121,7 +128,7 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
               </Button>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {PERMISSION_KEYS.map((key) => (
+              {visiblePermissionKeys.map((key) => (
                 <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
               ))}
             </div>
@@ -146,7 +153,7 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
               label={tEmp('salaryLabel')}
               prefix="$"
               min={0}
-              step={1000}
+              step={1}
             />
           </div>
 

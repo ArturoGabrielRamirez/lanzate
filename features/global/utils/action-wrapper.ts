@@ -9,12 +9,14 @@
 import { Prisma } from "@prisma/client";
 import { ValidationError } from "yup";
 
+import { CASH_REGISTERS_ERROR_MESSAGES } from "@/features/cash-registers/constants/messages";
 import {
   GLOBAL_ERROR_MESSAGES,
   GLOBAL_PRISMA_MESSAGES,
 } from "@/features/global/constants";
 import { type ActionFunction, type ServerResponse } from "@/features/global/types";
 import { formatError } from "@/features/global/utils/format-response";
+import { isLockTimeoutError } from "@/features/global/utils/lock-timeout-error";
 import { isUniqueViolationOn, uniqueViolationFields } from "@/features/global/utils/unique-violation";
 import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants/messages";
 
@@ -27,6 +29,7 @@ import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants/messages";
  *
  * Handles the following error types:
  * - Yup ValidationError: Returns first validation error message
+ * - A row-lock wait that timed out (Postgres 55P03): Returns `errors.cashRegisters.busy` ("try again in a few seconds")
  * - Prisma PrismaClientKnownRequestError: Converts database errors to user-friendly messages
  * - Generic Error: Returns error message
  * - Unknown: Returns generic fallback message
@@ -62,6 +65,16 @@ export async function actionWrapper<T = unknown>(
       return formatError(
         error.errors[0] || GLOBAL_ERROR_MESSAGES.VALIDATION_FAILED,
       );
+    }
+
+    // A row-lock wait that outlasted `lock_timeout` (Postgres 55P03): someone
+    // else is writing the same store, employee, branch, register or shift.
+    // Checked before the Prisma branches because it does not always arrive as
+    // a PrismaClientKnownRequestError (see isLockTimeoutError) — and when it
+    // does (P2010), the generic "operation failed" says nothing about retrying.
+    // agent-os/specs/2026-11-10-cajas/spec.md §4.0.
+    if (isLockTimeoutError(error)) {
+      return formatError(CASH_REGISTERS_ERROR_MESSAGES.BUSY);
     }
 
     // Handle Prisma database errors
@@ -122,6 +135,13 @@ function normalizePrismaError(error: Prisma.PrismaClientKnownRequestError): {
       // column, `store_id` (agent-os/audits/sales-bajo-sku-per-store.md)
       if (isUniqueViolationOn(error, ["storeId", "sku"])) {
         return { key: PRODUCT_ERROR_MESSAGES.VARIANT_SKU_EXISTS };
+      }
+      // One open shift per person per store (cash_shifts_one_open_per_user_idx,
+      // agent-os/specs/2026-11-10-cajas/spec.md §3.4, §4.3): backstops two
+      // openings of the same person racing on different registers, which
+      // nothing else serializes.
+      if (isUniqueViolationOn(error, ["storeId", "openedByUserId"])) {
+        return { key: CASH_REGISTERS_ERROR_MESSAGES.SHIFT_ALREADY_OPEN };
       }
       // Unique constraint violation
       const field = uniqueViolationFields(error)?.[0] || "field";

@@ -57,7 +57,9 @@ import { InitialStockBranchField } from "@/features/products/components/create-f
 import { AttributeNameCombobox } from "@/features/products/components/create-form/steps/attribute-name-combobox";
 import { DIMENSION_UNIT_OPTIONS, WEIGHT_UNIT_OPTIONS } from "@/features/products/constants/physical-units.constants";
 import { useCreateProductContext } from "@/features/products/hooks";
-import { simpleVariantSchema } from "@/features/products/schemas";
+// Direct import, not the schemas barrel: the barrel also re-exports the zod scan-product schema,
+// which would pull zod (~28 KB) into every store page that mounts this form.
+import { simpleVariantSchema } from "@/features/products/schemas/product.schema";
 import type { InitialBatchFormData } from "@/features/products/types";
 import type {
   CreateProductOption,

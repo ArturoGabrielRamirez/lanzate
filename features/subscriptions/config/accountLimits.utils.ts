@@ -106,6 +106,25 @@ export function hasReachedEmployeesPerStoreLimit(
 }
 
 /**
+ * Get the active cash registers limit per branch for an account type
+ */
+export function getCashRegistersPerBranchLimit(accountType: AccountType): number {
+  return ACCOUNT_LIMITS[accountType].cashRegistersPerBranch;
+}
+
+/**
+ * Check if a branch has reached its active cash registers limit for an
+ * account type (the store owner's plan)
+ */
+export function hasReachedCashRegistersPerBranchLimit(
+  accountType: AccountType,
+  currentActiveRegisterCount: number
+): boolean {
+  const limit = getCashRegistersPerBranchLimit(accountType);
+  return currentActiveRegisterCount >= limit;
+}
+
+/**
  * Get AI calls limit per month for an account type
  */
 export function getAiCallsPerMonthLimit(accountType: AccountType): number {

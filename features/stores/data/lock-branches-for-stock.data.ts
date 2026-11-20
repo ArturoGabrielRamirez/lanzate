@@ -42,6 +42,10 @@ import type { PrismaTransactionClient } from '@/features/global/types';
  *
  * Re-taking a lock the transaction already holds doesn't wait, so a path can
  * call this more than once (createBatchService, then lockBatchStockRowData).
+ *
+ * Cash registers (agent-os/specs/2026-11-10-cajas/spec.md §4.0) have their
+ * OWN lock order, documented in `features/cash-registers/data/cash-locks.data.ts`,
+ * which reuses `lockOpenBranchForStockData` below for the branch step.
  */
 export async function lockBranchesForStockData(
   tx: PrismaTransactionClient,

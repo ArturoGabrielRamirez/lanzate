@@ -46,7 +46,8 @@ export async function deleteStoreAction(storeId: string) {
 
     const { dbUser } = await requireAuth();
 
-    const { subdomain, name, unresolvedBatchItems } = await deleteStoreService(storeId, dbUser.id);
+    const { subdomain, name, unresolvedBatchItems, cashLeftInRegisters, pendingSupplierPaymentIds } =
+      await deleteStoreService(storeId, dbUser.id);
 
     // Fire-and-forget: log store deletion activity — never block the main response.
     // When the store closes with batches still on hold (PENDING_CREDIT) or batch
@@ -56,13 +57,22 @@ export async function deleteStoreAction(storeId: string) {
     const hasUnresolvedBatchItems =
       unresolvedBatchItems.pendingHoldBatchIds.length > 0 || unresolvedBatchItems.pendingAdjustmentIds.length > 0;
 
+    // Same for the cash registers (cajas spec §4.12, Q3): closing does not ask to
+    // withdraw the cash left in the registers nor to resolve the pending supplier
+    // payments — they are written down here, the last place anyone can see them.
+    const metadata: Record<string, unknown> = {
+      ...(hasUnresolvedBatchItems ? unresolvedBatchItems : {}),
+      ...(cashLeftInRegisters?.length ? { cashLeftInRegisters } : {}),
+      ...(pendingSupplierPaymentIds?.length ? { pendingSupplierPaymentIds } : {}),
+    };
+
     fireLog({
       userId: dbUser.id,
       storeId: storeId,
       action: ACTIVITY_ACTIONS.STORE_DELETED,
       entityType: ENTITY_TYPES.STORE,
       entityId: storeId,
-      ...(hasUnresolvedBatchItems ? { metadata: unresolvedBatchItems } : {}),
+      ...(Object.keys(metadata).length > 0 ? { metadata } : {}),
     });
 
     // Fire-and-forget: written confirmation of the closure — the dashboard

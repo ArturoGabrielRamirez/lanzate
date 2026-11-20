@@ -807,6 +807,67 @@
     }
   },
   "errors": {
+    "required": "Este campo es obligatorio.",
+    "cashRegisters": {
+      "notAuthenticated": "Debés iniciar sesión para continuar",
+      "disabled": "Esta tienda no tiene cajas activadas.",
+      "forbidden": "No tenés permiso para operar esta caja.",
+      "registerUnavailable": "Esta caja no está disponible.",
+      "registerInUse": "Esta caja ya tiene un turno abierto.",
+      "withdrawalRegisterInUse": "Cerrá el turno y retirá al cerrar.",
+      "contributionRegisterInUse": "Hay un turno abierto en esta caja: registrá el ingreso en ese turno.",
+      "shiftAlreadyOpen": "Ya tenés un turno abierto en esta tienda.",
+      "openingReasonRequired": "El monto contado no coincide con el esperado: contá el motivo de la diferencia.",
+      "amountInvalid": "Ingresá un monto válido, con hasta dos decimales.",
+      "reasonTooLong": "El motivo no puede superar los 500 caracteres.",
+      "invalidReference": "Referencia inválida.",
+      "busy": "Hay otra operación en curso. Probá de nuevo en unos segundos.",
+      "shiftNotFound": "No se encontró el turno.",
+      "shiftNotOpen": "Este turno ya no está abierto.",
+      "revealRequired": "Contá el efectivo antes de ver el esperado.",
+      "closeReasonRequired": "La diferencia supera la tolerancia: explicá el motivo.",
+      "withdrawalExceedsCount": "El retiro no puede superar lo contado.",
+      "movementCategoryInvalid": "Elegí una categoría válida para este tipo de movimiento.",
+      "supplierNameRequired": "Ingresá el nombre del proveedor.",
+      "movementNotFound": "No se encontró el movimiento.",
+      "movementAlreadyVoided": "Este movimiento ya está anulado.",
+      "movementNotVoidable": "Este movimiento no se puede anular.",
+      "notAvailable": "Las cajas todavía no están disponibles para esta tienda.",
+      "modeInvalid": "Elegí un modo de cajas válido.",
+      "settingsOpenShifts": "Hay turnos abiertos en esta tienda: cerralos antes de pasar a \"Sin cajas\".",
+      "registerNameInvalid": "Ingresá un nombre de 1 a 60 caracteres.",
+      "nameTaken": "Ya existe una caja con ese nombre en esta sucursal. Elegí uno diferente.",
+      "limitReached": {
+        "free": "Alcanzaste el límite de 1 caja activa por sucursal para tu cuenta GRATUITA. Actualizá a PRO para hasta 5 cajas por sucursal.",
+        "pro": "Alcanzaste el límite de 5 cajas activas por sucursal para tu cuenta PRO. Actualizá a ENTERPRISE para hasta 20 cajas por sucursal.",
+        "exceeded": "Alcanzaste el límite de cajas por sucursal de tu plan."
+      },
+      "registerHasOpenShift": "Esta caja tiene un turno abierto: cerralo antes de archivarla.",
+      "registerHasCash": "Esta caja tiene {amount}. Retiralo con \"Retirar efectivo\" antes de archivarla.",
+      "registerHasSupplierPayments": "Resolvé o cancelá los pagos pendientes a proveedor de esta caja antes de archivarla.",
+      "registerLast": "No podés archivar la última caja activa de esta sucursal.",
+      "withdrawalExceedsAvailableCash": "El retiro no puede superar el efectivo que quedó en la caja.",
+      "shiftRequired": "Abrí tu caja antes de vender.",
+      "shiftRequiredForCash": "Necesitás un turno de caja abierto para cobrar o devolver efectivo.",
+      "shiftOtherBranch": "Tu turno de caja está abierto en otra sucursal. Vendé desde la sucursal de tu caja.",
+      "shiftChanged": "Tu turno de caja cambió mientras vendías. Revisá el estado de la caja y volvé a intentar.",
+      "shiftPaymentLocked": "Este pago es del turno abierto de otra persona. Solo su cajero o un supervisor puede cambiarlo.",
+      "shiftClosedPaymentLocked": "Este pago es de un turno ya cerrado. Solo el dueño o un supervisor puede cambiarlo.",
+      "adjustmentReasonRequired": "Contá el motivo del cambio: el turno ya está cerrado.",
+      "refundCashSourceRequired": "Elegí de dónde sale el dinero: de la caja o fuera de la caja.",
+      "shiftNotClosed": "Solo se puede corregir el conteo de un turno cerrado.",
+      "storeExpenseCategoryInvalid": "Elegí una categoría de gasto válida.",
+      "storeExpenseDateInvalid": "Elegí una fecha válida.",
+      "storeExpenseDateFuture": "La fecha del gasto no puede ser posterior a hoy.",
+      "storeExpenseReceiptInvalid": "La foto del comprobante no es de esta tienda. Subila de nuevo.",
+      "storeExpenseDescriptionTooLong": "La descripción no puede superar los 1000 caracteres.",
+      "storeExpenseNotFound": "No se encontró el gasto.",
+      "storeExpenseAlreadyVoided": "Este gasto ya está anulado.",
+      "supplierPaymentNotFound": "No se encontró el pago a proveedor.",
+      "supplierPaymentNotPending": "Este pago a proveedor ya no está pendiente: alguien lo pagó o lo canceló. Actualizá la pantalla.",
+      "supplierPaymentShiftRequired": "Para pagar tiene que haber un turno abierto en la caja de este pago.",
+      "supplierPaymentRegisterArchived": "La caja de este pago a proveedor está archivada. Corregilo con un movimiento contrario."
+    },
     "store": {
       "limitReached": {
         "free": "Has alcanzado el maximo de 1 tienda para tu cuenta GRATUITA. Actualiza a PRO para hasta 3 tiendas.",
@@ -817,12 +878,14 @@
       "subdomainReserved": "Este subdominio está reservado y no se puede usar. Por favor elegí uno diferente.",
       "notAuthenticated": "Debés iniciar sesion para continuar",
       "notFound": "Tienda no encontrada",
+      "noPermission": "No tenés permiso para hacer esto en esta tienda. Pedíselo al dueño.",
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
       "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
       "closed": "Esta tienda fue cerrada y ya no puede modificarse.",
       "alreadyClosed": "Esta tienda ya está cerrada.",
       "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
+      "hasOpenCashShifts": "Esta tienda tiene turnos de caja abiertos. Antes de cerrar la tienda, cerralos desde el POS (cada cajero el suyo) o desde Operaciones › Cajas (dueño y supervisores).",
       "ownerPendingDeletion": "No podés cerrar esta tienda mientras tu cuenta tenga un borrado pendiente. Cancelá el borrado en Mi cuenta > Zona de peligro para poder cerrarla.",
       "invalidCheckoutMode": "Ese modo de cobro no está disponible.",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
@@ -846,6 +909,9 @@
       "invalidStockResolutionType": "La resolución de stock elegida no es válida.",
       "invalidDestinationBranch": "La sucursal destino no es válida.",
       "hasOpenOrders": "Esta sucursal tiene pedidos en curso. Esperá a que se completen o cancelen antes de archivarla.",
+      "hasOpenCashShifts": "Esta sucursal tiene turnos de caja abiertos. Antes de archivarla, cerralos desde el POS (cada cajero el suyo) o desde Operaciones › Cajas (dueño y supervisores).",
+      "hasCashInRegisters": "Las cajas de esta sucursal todavía tienen efectivo. Retiralo con \"Retirar efectivo\", en Cajas, antes de archivarla.",
+      "hasSupplierPayments": "Las cajas de esta sucursal tienen pagos pendientes a proveedor. Resolvelos o cancelalos antes de archivarla.",
       "newMainSameAsCurrent": "La nueva sucursal principal debe ser distinta de la sucursal que se está archivando.",
       "ownerPendingDeletion": "No se pueden crear ni archivar sucursales mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
     },
@@ -922,6 +988,9 @@
       "mpRefundPartialNotSupported": "Este cobro no admite devolución parcial. Devolvé el total o hacelo desde el panel de Mercado Pago.",
       "mpRefundExceedsBalance": "El monto supera lo que queda por devolver de este pago.",
       "mpRefundAmountMustBePositive": "El monto a devolver tiene que ser mayor a cero.",
+      "refundExceedsRefundableBalance": "El monto supera lo que queda por devolver de esta orden.",
+      "refundAmountMustBePositive": "El monto a devolver tiene que ser mayor a cero.",
+      "cannotCancelCompletedOrder": "Una orden completada no se puede cancelar.",
       "refundNotAssignable": "Esta devolución no es una hecha desde el panel de Mercado Pago.",
       "refundItemsAlreadyAssigned": "A esta devolución ya se le marcaron los productos.",
       "mpNotConnected": "La tienda no tiene Mercado Pago conectado",
@@ -998,6 +1067,7 @@
       "invitationAlreadyProcessed": "La invitación ya fue procesada",
       "invitationExpired": "La invitación ha expirado",
       "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
+      "alreadyMember": "Ya sos parte del equipo de esta tienda. Pedile al dueño que cambie tus permisos desde Empleados.",
       "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta.",
       "ownerPendingDeletion": "No se pueden invitar ni incorporar nuevos empleados mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
     },
@@ -1045,6 +1115,32 @@
     }
   },
   "success": {
+    "cashRegisters": {
+      "shiftOpened": "Turno abierto",
+      "registersFetched": "Cajas obtenidas exitosamente",
+      "shiftFetched": "Turno obtenido exitosamente",
+      "shiftRevealed": "Conteo registrado",
+      "shiftClosed": "Turno cerrado",
+      "movementCreated": "Movimiento registrado",
+      "movementVoided": "Movimiento anulado",
+      "supplierNamesFetched": "Proveedores obtenidos",
+      "settingsUpdated": "Ajustes de caja actualizados",
+      "registerCreated": "Caja creada",
+      "registerRenamed": "Caja renombrada",
+      "registerArchived": "Caja archivada",
+      "cashWithdrawn": "Efectivo retirado",
+      "cashContributed": "Efectivo aportado",
+      "refundCashChecked": "Control de efectivo listo",
+      "shiftsFetched": "Turnos obtenidos",
+      "countCorrected": "Conteo corregido",
+      "storeExpenseCreated": "Gasto registrado",
+      "storeExpenseVoided": "Gasto anulado",
+      "offlineOperationSynced": "Operación de caja subida",
+      "supplierPaymentAssigned": "Pago a proveedor asignado",
+      "supplierPaymentUpdated": "Pago a proveedor corregido",
+      "supplierPaymentPaid": "Pago a proveedor registrado",
+      "supplierPaymentCancelled": "Pago a proveedor cancelado"
+    },
     "store": {
       "created": "Tienda creada exitosamente",
       "deleted": "Tienda eliminada exitosamente",
@@ -1705,6 +1801,12 @@
         "lastBranchDescription": "No se puede borrar la única sucursal de la tienda.",
         "hasOpenOrdersTitle": "Hay pedidos en curso",
         "hasOpenOrdersDescription": "Esta sucursal tiene pedidos en curso (sin completar). Esperá a que se completen o cancelen antes de archivarla.",
+        "loadingTitle": "Revisando la sucursal",
+        "cashBlockersTitle": "Hay cajas sin resolver",
+        "cashBlockersDescription": "Antes de archivar esta sucursal, resolvé lo siguiente:",
+        "cashBlockerOpenShifts": "Hay turnos de caja abiertos. Cerralos desde el POS (cada cajero el suyo) o desde Operaciones › Cajas (dueño y supervisores).",
+        "cashBlockerCash": "Quedó efectivo en las cajas. Retiralo con \"Retirar efectivo\", en Cajas.",
+        "cashBlockerSupplierPayments": "Hay pagos pendientes a proveedor. Resolvelos o cancelalos.",
         "close": "Cerrar",
         "chooseMainTitle": "Transferir sucursal principal",
         "chooseMainDescription": "\"{branchName}\" es la sucursal principal. Seleccioná qué otra sucursal va a ser la nueva principal antes de continuar.",
@@ -1866,6 +1968,497 @@
         }
       }
     },
+    "cashRegisters": {
+      "columns": {
+        "register": "Caja",
+        "status": "Estado",
+        "cash": "Efectivo que quedó",
+        "cashier": "Cajero",
+        "actions": "Acciones"
+      },
+      "status": {
+        "FREE": "Libre",
+        "IN_USE": "En uso",
+        "PLAN_BLOCKED": "Bloqueada por el plan"
+      },
+      "modes": {
+        "DISABLED": {
+          "label": "Sin cajas",
+          "description": "La tienda no usa cajas: el punto de venta funciona como siempre y ningún cobro queda en un turno."
+        },
+        "OPTIONAL": {
+          "label": "Opcional",
+          "description": "Se puede abrir un turno de caja. Sin turno, el punto de venta avisa pero deja vender."
+        },
+        "REQUIRED": {
+          "label": "Obligatorio",
+          "description": "Sin un turno abierto solo vende el dueño. Los empleados tienen que abrir una caja para vender."
+        }
+      },
+      "row": {
+        "cashHidden": "—",
+        "unknownCashier": "Cajero no disponible",
+        "since": "desde {date}",
+        "withdrawAria": "Retirar efectivo de {name}",
+        "contributeAria": "Aportar efectivo a {name}",
+        "renameAria": "Renombrar {name}",
+        "archiveAria": "Archivar {name}",
+        "viewShiftAria": "Ver el turno abierto en {name}",
+        "closeShiftAria": "Cerrar el turno abierto en {name}",
+        "assignSupplierPaymentAria": "Asignar pago a proveedor en {name}",
+        "reserved": "{amount} reservados"
+      },
+      "actions": {
+        "create": "Nueva caja",
+        "rename": "Renombrar",
+        "archive": "Archivar",
+        "withdraw": "Retirar efectivo",
+        "contribute": "Aportar efectivo",
+        "closeShift": "Cerrar turno",
+        "assignSupplierPayment": "Asignar pago a proveedor"
+      },
+      "supplierPayments": {
+        "title": "Pagos pendientes a proveedor",
+        "empty": "No hay pagos pendientes a proveedor.",
+        "pay": "Pagar",
+        "payAria": "Pagar a {supplier}",
+        "reserved": "De los {total} en caja, {reserved} están reservados para pagos a proveedor.",
+        "table": {
+          "columns": {
+            "supplier": "Proveedor",
+            "register": "Caja",
+            "amount": "Monto",
+            "actions": "Acciones"
+          },
+          "edit": "Corregir",
+          "editAria": "Corregir el pago a {supplier}",
+          "cancel": "Cancelar",
+          "cancelAria": "Cancelar el pago a {supplier}",
+          "payAria": "Pagar a {supplier}"
+        },
+        "assignDialog": {
+          "title": "Asignar pago a proveedor",
+          "description": "Reservá plata en {register} para pagarle a un proveedor. Cualquier turno de esta caja puede pagarlo.",
+          "submit": "Asignar",
+          "supplierLabel": "Proveedor",
+          "amountLabel": "Monto asignado",
+          "noteLabel": "Nota (opcional)",
+          "notePlaceholder": "Ej.: factura 0001-00123",
+          "contributeNowLabel": "La plata entra ahora",
+          "contributeNowFree": "Sube el efectivo de la caja.",
+          "contributeNowInUse": "Queda como ingreso en el turno abierto."
+        },
+        "editDialog": {
+          "title": "Corregir pago a proveedor",
+          "description": "Cambia el proveedor, el monto o la nota. No mueve plata ni cambia de caja.",
+          "submit": "Guardar"
+        },
+        "payDialog": {
+          "title": "Pagar a {supplier}",
+          "description": "Se registra un egreso en el turno abierto de esta caja.",
+          "assignedLabel": "Asignado: {amount}",
+          "paidLabel": "Cuánto pagaste",
+          "reasonLabel": "Motivo (opcional)",
+          "reasonPlaceholder": "Ej.: pagué con la factura del mes",
+          "morePaid": "Pagás {amount} más de lo asignado. Se avisa al dueño.",
+          "lessPaid": "Sobran {amount} en la caja. Se avisa al dueño.",
+          "submit": "Pagar"
+        },
+        "cancelDialog": {
+          "title": "Cancelar pago a {supplier}",
+          "description": "El pago deja de figurar. La plata sigue en la caja: si el dueño se la lleva, registrá un \"Retiro del dueño\" o usá \"Retirar efectivo\" si la caja está libre.",
+          "reasonLabel": "Motivo",
+          "reasonPlaceholder": "Ej.: el proveedor ya cobró de otra forma",
+          "submit": "Cancelar pago"
+        }
+      },
+      "settings": {
+        "title": "Configuración",
+        "description": "Cómo usa las cajas esta tienda. Los cambios valen para todas las sucursales.",
+        "modeLabel": "Modo de cajas",
+        "toleranceLabel": "Tolerancia al cerrar",
+        "toleranceDescription": "Diferencia entre lo contado y lo esperado que se acepta sin pedir motivo ni avisar.",
+        "thresholdLabel": "Avisar egresos desde",
+        "thresholdDescription": "Un egreso de este monto o más le avisa al dueño. Dejalo vacío para no avisar.",
+        "thresholdPlaceholder": "Sin aviso",
+        "blindCloseLabel": "Cierre ciego",
+        "blindCloseDescription": "El cajero cuenta el efectivo sin ver cuánto debería haber. El dueño y quienes supervisan cajas lo ven siempre.",
+        "save": "Guardar",
+        "saved": "Ajustes de caja actualizados"
+      },
+      "formDialog": {
+        "createTitle": "Nueva caja",
+        "renameTitle": "Renombrar caja",
+        "createDescription": "Sumá otra caja a la sucursal, por ejemplo un segundo mostrador.",
+        "renameDescription": "Elegí el nuevo nombre de {name}.",
+        "branchLabel": "Sucursal",
+        "nameLabel": "Nombre",
+        "namePlaceholder": "Ej: Mostrador 2",
+        "createSubmit": "Crear caja",
+        "renameSubmit": "Guardar",
+        "created": "Caja creada",
+        "renamed": "Caja renombrada"
+      },
+      "cashDialog": {
+        "cashInRegister": "En la caja quedaron {amount}.",
+        "reasonLabel": "Motivo",
+        "withdraw": {
+          "title": "Retirar efectivo",
+          "description": "Sacá efectivo de {name} sin abrir un turno. Queda registrado como retiro del dueño.",
+          "amountLabel": "Cuánto retirás",
+          "reasonPlaceholder": "Ej: depósito en el banco",
+          "submit": "Retirar",
+          "done": "Efectivo retirado"
+        },
+        "contribute": {
+          "title": "Aportar efectivo",
+          "description": "Dejá efectivo en {name} sin abrir un turno. Queda registrado como aporte del dueño.",
+          "amountLabel": "Cuánto aportás",
+          "reasonPlaceholder": "Ej: cambio para mañana",
+          "submit": "Aportar",
+          "done": "Efectivo aportado"
+        }
+      },
+      "archiveDialog": {
+        "title": "Archivar caja",
+        "description": "{name} deja de aparecer para abrir turnos. Su historial se conserva.",
+        "confirm": "Archivar",
+        "done": "Caja archivada"
+      },
+      "posBar": {
+        "withShift": "{register} · desde {openedAt}",
+        "shiftTooltip": "Turno abierto en {register} ({branch})",
+        "openPanel": "Ver el turno de {register}",
+        "noShift": "Sin turno",
+        "openRegister": "Abrir caja",
+        "loadError": "No se pudo cargar la caja",
+        "retry": "Reintentar"
+      },
+      "openShiftDialog": {
+        "title": "Abrir caja",
+        "description": "Contá el efectivo que hay en la caja antes de empezar a vender.",
+        "branchLabel": "Sucursal",
+        "registerLabel": "Caja",
+        "loadingRegisters": "Cargando cajas…",
+        "registersError": "No se pudieron cargar las cajas.",
+        "branchesError": "No se pudieron cargar las sucursales.",
+        "retry": "Reintentar",
+        "noFreeRegisters": "No hay cajas libres en esta sucursal.",
+        "unavailableRegistersLabel": "Cajas que no se pueden abrir",
+        "registerInUse": "{name}: en uso por otro turno",
+        "registerPlanBlocked": "{name}: bloqueada por tu plan",
+        "lastClosedCash": "En el cierre anterior quedaron {amount}.",
+        "countedLabel": "Contaste",
+        "reasonLabel": "Motivo de la diferencia",
+        "reasonPlaceholder": "Ej: faltaba el cambio del día anterior",
+        "differenceNotice": "Queda registrada una diferencia de {amount} y se avisa al dueño.",
+        "submit": "Abrir caja",
+        "done": "Caja abierta",
+        "queued": "Sin conexión: la caja quedó abierta en este dispositivo y se registra sola al volver la conexión.",
+        "queueFailed": "No se pudo guardar la apertura en este dispositivo. Probá de nuevo.",
+        "offlineNotice": "Sin conexión: se muestran las cajas que este dispositivo vio por última vez. Si alguien ya la abrió, al volver la conexión tu turno queda como choque y se avisa al dueño.",
+        "previousClosePending": "Tu cierre anterior todavía se está subiendo. Esperá unos segundos y vas a poder abrir otra caja. Sin conexión, la apertura se guarda y sube después del cierre.",
+        "previousCloseInReview": "Tu cierre anterior quedó en revisión en la lista de pendientes. Reintentalo o quitalo antes de abrir otra caja."
+      },
+      "requiredState": {
+        "title": "Para vender, abrí una caja",
+        "description": "Esta tienda pide un turno de caja abierto para vender.",
+        "noPermission": "Esta tienda pide un turno de caja abierto para vender y no tenés permiso para abrir una caja. Pedíselo al dueño.",
+        "openRegister": "Abrir caja",
+        "checking": "Revisando tu caja…"
+      },
+      "offline": {
+        "queueFailed": "No se pudo guardar en este dispositivo. Probá de nuevo.",
+        "movementQueued": "Sin conexión: el movimiento quedó guardado en este dispositivo y se registra solo al volver la conexión.",
+        "openConflict": "Tu caja abierta sin conexión chocó con otro turno: quedó registrada aparte y se avisó al dueño. Seguí vendiendo y cerrala como siempre.",
+        "openNotApplied": "La apertura sin conexión no se registró (la tienda ya no usa cajas o se quitó de la cola). Las ventas siguen sin caja.",
+        "closeSuperseded": "Tu cierre de caja no se registró: otra persona ya había cerrado ese turno. Tu conteo fue {counted} (retiro {withdrawal}). Avisale a tu supervisor.",
+        "localShiftClosed": "Tu turno de este dispositivo ya está cerrado: lo cerró otra persona desde Cajas o el cierre automático. Abrí una caja para seguir.",
+        "movementNoAnswer": "No hubo respuesta del servidor y no sabemos si el movimiento se registró. Revisá la lista de movimientos antes de cargarlo de nuevo."
+      },
+      "categories": {
+        "SUPPLIER_PAYMENT": "Pago a proveedor",
+        "STORE_EXPENSE": "Gastos del local",
+        "SALARY_ADVANCE": "Adelanto de sueldo",
+        "OWNER_WITHDRAWAL": "Retiro del dueño",
+        "CLOSING_WITHDRAWAL": "Retiro de cierre",
+        "OTHER_EXPENSE": "Otro egreso",
+        "CHANGE_FUND": "Ingreso de cambio",
+        "OWNER_CONTRIBUTION": "Aporte del dueño",
+        "SUPPLIER_REFUND": "Devolución de proveedor",
+        "OTHER_INCOME": "Otro ingreso"
+      },
+      "movementTypes": {
+        "INCOME": "Ingreso",
+        "EXPENSE": "Egreso"
+      },
+      "movementList": {
+        "aria": "Movimientos del turno",
+        "empty": "Todavía no hay movimientos en este turno.",
+        "voided": "Anulado",
+        "voidReason": "Anulado: {reason}",
+        "recordedAfterReveal": "Registrado al cierre",
+        "recordedAfterRevealTooltip": "Se cargó después de ver el esperado del cierre.",
+        "void": "Anular",
+        "voidAria": "Anular {category}"
+      },
+      "voidMovementDialog": {
+        "title": "Anular movimiento",
+        "description": "{category} de {amount}. Deja de contar en la caja y queda tachado, con el motivo.",
+        "reasonLabel": "Motivo",
+        "reasonPlaceholder": "Ej: lo cargué dos veces",
+        "submit": "Anular",
+        "done": "Movimiento anulado"
+      },
+      "movementDialog": {
+        "title": "Registrar movimiento",
+        "description": "Plata que entra o sale de la caja durante el turno, sin una venta.",
+        "typeLabel": "Tipo de movimiento",
+        "categoryLabel": "Categoría",
+        "categoryPlaceholder": "Elegí una categoría",
+        "amountLabel": "Monto",
+        "supplierLabel": "Proveedor",
+        "supplierPlaceholder": "Ej: Distribuidora Sur",
+        "supplierSuggestions": "Proveedores usados antes",
+        "reasonLabel": "Motivo",
+        "reasonPlaceholder": "Ej: compra de bolsas",
+        "submit": "Registrar",
+        "done": "Movimiento registrado"
+      },
+      "shiftPanel": {
+        "title": "Turno de caja",
+        "heading": "{register} · {branch}",
+        "openedAt": "Abierto desde {date}",
+        "refresh": "Actualizar",
+        "close": "Cerrar panel",
+        "noShift": "No tenés un turno abierto.",
+        "salesCount": "Ventas del turno",
+        "expectedCash": "Efectivo esperado",
+        "incomeTotal": "Ingresos",
+        "expenseTotal": "Egresos",
+        "movementsTitle": "Movimientos",
+        "pendingSupplierPaymentsTitle": "Pagos pendientes a proveedor",
+        "income": "Ingreso",
+        "expense": "Egreso",
+        "closeRegister": "Cerrar caja"
+      },
+      "closeShiftDialog": {
+        "title": "Cerrar caja",
+        "description": "{register} · {branch}. Paso {step} de {total}.",
+        "back": "Volver",
+        "next": "Siguiente",
+        "checklist": {
+          "question": "¿Registraste todos los pagos y gastos de este turno? Si falta alguno, cargalo antes de contar.",
+          "movementsTitle": "Movimientos del turno",
+          "income": "Ingreso",
+          "expense": "Egreso",
+          "pendingSupplierPaymentsTitle": "Pagos pendientes a proveedor",
+          "confirm": "Sí, contar la caja"
+        },
+        "count": {
+          "expectedLive": "Debería haber {amount} en efectivo.",
+          "expectedUnknown": "No se pudo leer el efectivo esperado.",
+          "blindHint": "Contá el efectivo de la caja. El esperado lo ves en el paso siguiente, después de contar.",
+          "countedLabel": "Efectivo contado",
+          "differenceNone": "Da exacto.",
+          "differenceLive": "Diferencia: {amount}",
+          "declaredTitle": "Otros medios de pago",
+          "declaredHint": "Opcional: lo que dice el posnet, el banco o el comprobante de cada uno.",
+          "mpVerified": "verificado por MP: {amount}",
+          "mpVerifiedBlind": "verificado por MP",
+          "mpUnverifiedLabel": "{method} (sin verificar)",
+          "declaredExpected": "Esperado: {amount}",
+          "reveal": "Ver diferencia"
+        },
+        "result": {
+          "expected": "Esperado",
+          "counted": "Contado",
+          "difference": "Diferencia",
+          "reasonLabel": "Motivo de la diferencia",
+          "reasonPlaceholder": "Ej: di mal un vuelto",
+          "reasonNotice": "La diferencia supera la tolerancia de {tolerance}: queda registrada y se avisa al dueño.",
+          "exact": "La caja da exacto.",
+          "withinTolerance": "La diferencia está dentro de la tolerancia de la tienda."
+        },
+        "withdrawal": {
+          "counted": "Contaste {amount}.",
+          "withdrawalLabel": "Cuánto retirás",
+          "withdrawalHint": "Lo que te llevás de la caja al cerrar. Dejalo en 0 para no retirar nada.",
+          "leftInRegister": "Quedan en la caja {amount}.",
+          "exceedsCount": "No podés retirar más de lo que contaste.",
+          "submit": "Cerrar caja"
+        },
+        "done": {
+          "title": "Turno cerrado en {register}",
+          "expected": "Esperado",
+          "counted": "Contado",
+          "difference": "Diferencia",
+          "withdrawal": "Retirado",
+          "leftInRegister": "Quedó en la caja",
+          "finish": "Listo",
+          "printReceipt": "Imprimir ticket"
+        },
+        "loading": "Cargando el turno…",
+        "offline": {
+          "notice": "Sin conexión: no se puede mostrar lo esperado. El cierre se registra al volver la conexión y, si hay diferencia, se avisa al dueño.",
+          "queued": "El cierre de {register} quedó guardado en este dispositivo y se registra solo al volver la conexión.",
+          "pendingNotice": "Hay ventas o movimientos de este turno que todavía se están subiendo: el cierre se registra después de ellos, y lo esperado se calcula entonces. Si hay diferencia, se avisa al dueño.",
+          "pendingQueued": "El cierre de {register} quedó guardado en este dispositivo y se registra solo después de las ventas y movimientos pendientes."
+        }
+      },
+      "receipt": {
+        "toolbarTitle": "Cierre de caja · {register}",
+        "title": "Cierre de caja",
+        "branchAndRegister": "{branch} · {register}",
+        "cashier": "Cajero",
+        "unknownPerson": "Sin nombre",
+        "openedAt": "Apertura",
+        "closedAt": "Cierre",
+        "closedBy": "Cerró",
+        "closeKind": {
+          "AUTO_EMPLOYEE_DEACTIVATED": "Cerrado sin conteo: la persona dejó de ser empleada de la tienda.",
+          "AUTO_PERMISSION_REMOVED": "Cerrado sin conteo: se le quitó el permiso \"Operar caja\".",
+          "AUTO_STORE_CLOSED": "Cerrado sin conteo: la tienda se cerró."
+        },
+        "openingCash": "Efectivo inicial",
+        "methodsTitle": "Ventas y cobros por método",
+        "noMethods": "No hubo cobros en este turno.",
+        "method": "Método",
+        "collected": "Cobrado",
+        "refunded": "Reembolsado",
+        "expected": "Esperado",
+        "declared": "Declarado",
+        "mpVerified": "{method} (verificado por MP)",
+        "cashRefunds": "Reembolsos en efectivo",
+        "movementsTitle": "Movimientos por categoría",
+        "noMovements": "No hubo movimientos en este turno.",
+        "movementLine": "{type} · {category} ({count, plural, one {# movimiento} other {# movimientos}})",
+        "cashTitle": "Efectivo",
+        "expectedCash": "Esperado",
+        "countedCash": "Contado",
+        "notCounted": "Sin conteo",
+        "difference": "Diferencia",
+        "differenceReason": "Motivo",
+        "withdrawal": "Retiro",
+        "leftInRegister": "Quedó en la caja",
+        "pendingSupplierPaymentsTitle": "Pagos pendientes a proveedor",
+        "noPendingSupplierPayments": "No hay pagos pendientes a proveedor en esta caja."
+      },
+      "noBranches": "Esta tienda no tiene sucursales activas.",
+      "noRegisters": "Esta sucursal no tiene cajas activas.",
+      "branchSectionAria": "Cajas de {name}",
+      "tabs": {
+        "registers": "Cajas",
+        "history": "Historial de turnos"
+      },
+      "staleShifts": {
+        "title": "Turnos abiertos hace más de 24 h",
+        "count": "{count, plural, one {# turno} other {# turnos}}",
+        "description": "Estos turnos siguen abiertos desde hace más de un día. Revisalos y cerralos si ya no se usan.",
+        "shiftLine": "{register} · {branch}",
+        "shiftMeta": "{cashier} · desde {date}",
+        "unknownCashier": "Cajero no disponible",
+        "close": "Cerrar turno",
+        "closeAria": "Cerrar el turno de {register}"
+      },
+      "conflictShifts": {
+        "title": "Turnos en conflicto sin cerrar",
+        "count": "{count, plural, one {# turno} other {# turnos}}",
+        "description": "Estas cajas se abrieron sin conexión y chocaron con otro turno. Si el cierre del dispositivo no llega, cerralos desde acá. Si el dispositivo sigue usando ese turno, lo que cargue después del cierre queda como venta tardía o en revisión en su lista de pendientes.",
+        "shiftLine": "{register} · {branch}",
+        "shiftMeta": "{cashier} · desde {date}",
+        "unknownCashier": "Cajero no disponible",
+        "close": "Cerrar turno",
+        "closeAria": "Cerrar el turno en conflicto de {register}"
+      },
+      "history": {
+        "columns": {
+          "shift": "Turno",
+          "closedAt": "Cierre",
+          "closingDifference": "Diferencia al cierre",
+          "adjustments": "Ajustes posteriores",
+          "explainedDifference": "Diferencia explicada",
+          "actions": "Acciones"
+        },
+        "shiftTitle": "{register} · {branch}",
+        "shiftMeta": "{cashier} · abrió {date}",
+        "explainedShort": "Diferencia explicada: {amount}",
+        "notCounted": "Sin conteo",
+        "unknownCashier": "Cajero no disponible",
+        "corrected": "Conteo corregido",
+        "autoClosed": "Cerrado sin conteo",
+        "conflict": "Choque",
+        "filters": {
+          "allBranches": "Todas las sucursales",
+          "allRegisters": "Todas las cajas",
+          "allCashiers": "Todos los cajeros",
+          "from": "Desde",
+          "to": "Hasta",
+          "clear": "Limpiar filtros"
+        },
+        "loadError": "No se pudo cargar el historial de turnos.",
+        "empty": "Todavía no hay turnos cerrados.",
+        "emptyFiltered": "No hay turnos cerrados con estos filtros."
+      },
+      "correctCountDialog": {
+        "title": "Corregir conteo",
+        "description": "Cargá cuánto efectivo había en realidad al cerrar. El conteo original no se borra: queda a la vista junto con cada corrección.",
+        "current": "Conteo vigente: {amount}.",
+        "currentNotCounted": "Este turno se cerró sin conteo.",
+        "amountLabel": "Efectivo contado corregido",
+        "reasonLabel": "Motivo",
+        "reasonPlaceholder": "Ej: se contó mal un fajo de billetes",
+        "submit": "Guardar corrección",
+        "done": "Conteo corregido"
+      },
+      "shiftDetail": {
+        "pageTitle": "Detalle del turno",
+        "headerTitle": "Turno de {register} · {date}",
+        "heading": "{register} · {branch}",
+        "shiftTitle": "Turno",
+        "status": {
+          "OPEN": "Abierto",
+          "CLOSED": "Cerrado",
+          "CONFLICT": "En conflicto"
+        },
+        "openingTitle": "Apertura",
+        "openingExpected": "Esperado al abrir",
+        "openingCounted": "Contado al abrir",
+        "openingDifference": "Diferencia al abrir",
+        "closeTitle": "Cierre",
+        "closingDifference": "Diferencia al cierre",
+        "adjustmentsTotal": "Ajustes posteriores",
+        "explainedDifference": "Diferencia explicada",
+        "firstCount": "Primer conteo: {amount}",
+        "correctedCount": "Contado corregido",
+        "movementsTitle": "Movimientos",
+        "paymentsTitle": "Pagos del turno",
+        "noPayments": "No hubo pagos en este turno.",
+        "paymentLine": "Venta #{number} · {method}",
+        "viewOrder": "Ver la venta #{number}",
+        "betweenShiftsTitle": "Movimientos entre turnos",
+        "betweenShiftsDescription": "Retiros y aportes con la caja libre, entre el cierre anterior y esta apertura.",
+        "noBetweenShifts": "No hubo movimientos entre turnos.",
+        "adjustmentsTitle": "Ajustes posteriores",
+        "noAdjustments": "Este turno no tiene ajustes posteriores.",
+        "adjustmentKinds": {
+          "PAYMENT_METHOD_CHANGED": "Cambio de método de pago",
+          "PAYMENT_VOIDED": "Pago anulado",
+          "LATE_OFFLINE_SALE": "Venta sin conexión que llegó después del cierre",
+          "LATE_OFFLINE_MOVEMENT": "Movimiento sin conexión que llegó después del cierre",
+          "MP_REVERSAL": "Reembolso o contracargo de Mercado Pago",
+          "MOVEMENT_VOIDED": "Movimiento anulado"
+        },
+        "orderNumber": "Venta #{number}",
+        "adjustmentInformational": "informativo, no cambia el efectivo",
+        "system": "Sistema",
+        "correctionsTitle": "Correcciones de conteo",
+        "noCorrections": "El conteo no se corrigió.",
+        "correctionLine": "{previous} → {corrected}",
+        "correctCount": "Corregir conteo",
+        "print": "Imprimir"
+      }
+    },
     "sidebar": {
       "myStore": "Mi tienda",
       "navigation": "Navegación",
@@ -1896,6 +2489,7 @@
       "inventory": "Inventario",
       "branches": "Sucursales",
       "employees": "Empleados",
+      "cashRegisters": "Cajas",
       "suppliers": "Proveedores",
       "supplierOrders": "Órds. proveedor",
       "purchaseOrders": "Órdenes a Proveedor",
@@ -1949,6 +2543,7 @@
       "operations": "Operaciones",
       "categories": "Categorías",
       "branches": "Sucursales",
+      "cashRegisters": "Cajas",
       "suppliers": "Proveedores",
       "supplierOrders": "Órdenes de proveedor",
       "settings": "Configuración",
@@ -2050,6 +2645,7 @@
       "categories": "Categorías",
       "expiry": "Vencimiento",
       "employees": "Empleados",
+      "cashRegisters": "Cajas",
       "suppliers": "Proveedores",
       "purchaseOrders": "Órdenes de compra"
     },
@@ -2493,6 +3089,7 @@
         "searchResultsIdleDescription": "Acá se van a ver los resultados de tu búsqueda.",
         "outOfStock": "Sin stock",
         "barcodeNotFound": "Código de barras no encontrado",
+        "scanBlockedByCashShift": "Abrí una caja para vender: el producto escaneado no se agregó.",
         "viewMore": "Ver más →",
         "topProductsPlaceholderTitle": "Productos destacados",
         "topProductsPlaceholderDescription": "Próximamente vas a ver los productos más vendidos.",
@@ -2518,6 +3115,7 @@
         "selectBranch": "Elegir sucursal",
         "changeBranch": "Cambiar sucursal",
         "mainBranch": "Principal",
+        "branchLockedByShift": "Fija por tu turno en {register}. Cerrá el turno para cambiar.",
         "createStore": "Crear tienda",
         "changeStore": "Cambiar tienda",
         "checkoutLoading": "Creando venta...",
@@ -2730,6 +3328,7 @@
           "title": "Últimas ventas",
           "refresh": "Actualizar",
           "empty": "No hay ventas hoy",
+          "emptyShift": "Todavía no hay ventas en este turno",
           "noMethod": "Sin método",
           "openButton": "Últimas ventas",
           "close": "Cerrar",
@@ -2752,6 +3351,8 @@
         "queuedNoServer": "No hubo respuesta del servidor. La venta quedó guardada en este dispositivo y se subirá sola.",
         "bannerPending": "{count, plural, one {# venta sin subir} other {# ventas sin subir}} — se suben solas al volver la conexión.",
         "bannerReview": "{count, plural, one {# venta sin subir} other {# ventas sin subir}} — hay ventas que necesitan revisión.",
+        "bannerPendingItems": "{count, plural, one {# operación sin subir} other {# operaciones sin subir}} — se suben solas al volver la conexión.",
+        "bannerReviewItems": "{count, plural, one {# operación sin subir} other {# operaciones sin subir}} — hay operaciones que necesitan revisión.",
         "bannerOpen": "Ver",
         "title": "Ventas sin subir",
         "close": "Cerrar",
@@ -2770,6 +3371,7 @@
           "insufficientStock": "No hay stock suficiente para cargarla. Ajustá el stock y reintentá, o descartala.",
           "notAvailable": "Algún producto ya no existe o no está disponible.",
           "storeUnavailable": "La tienda o la sucursal no está disponible para vender.",
+          "noPermission": "No tenés permiso para vender en esta tienda. Pedíselo al dueño y reintentá, o descartala.",
           "invalidData": "El servidor rechazó los datos de la venta.",
           "unknown": "El servidor rechazó la venta."
         },
@@ -2800,10 +3402,25 @@
           "clockAhead": "El reloj de la caja estaba adelantado (marcaba {queuedAt}): la venta quedó con la hora en que se subió y con los precios de ese momento.",
           "payLaterNotEnabled": "Se guardó como \"pagar después\", que la tienda tiene apagado.",
           "reservationWithoutDeposit": "Se reservó sin seña aunque la tienda tiene apagado \"pagar después\".",
+          "cashShiftUnknown": "La venta se hizo con un turno de caja que el sistema no reconoce (o que es de otra persona): quedó sin caja.",
+          "cashShiftMissing": "La venta se hizo sin turno de caja abierto en una tienda que lo exige: quedó sin caja.",
           "stockShort": "{product}: {count, plural, one {faltaba # unidad} other {faltaban # unidades}} en el sistema al subir la venta. Se registró igual porque la mercadería ya había salido; revisá el stock.",
           "reservationsUncovered": "{product}: {count, plural, one {# unidad estaba apartada} other {# unidades estaban apartadas}} por {orders}. Se usaron para esta venta, así que a esos pedidos les falta mercadería."
         },
-        "listIconTooltip": "Cobrada sin conexión, con avisos. Abrí la orden para verlos."
+        "listIconTooltip": "Cobrada sin conexión, con avisos. Abrí la orden para verlos.",
+        "cashShiftOperations": {
+          "title": "Operaciones de caja",
+          "open": "Apertura de {register} ({branch})",
+          "close": "Cierre de caja: contado {amount}",
+          "income": "Ingreso de {amount}",
+          "expense": "Egreso de {amount}",
+          "errorUnknown": "El servidor no la aceptó.",
+          "closeSuperseded": "No se registró: otra persona ya había cerrado este turno. Tu conteo fue {counted} (retiro {withdrawal}). Avisale a tu supervisor y después quitalo de la lista.",
+          "remove": "Quitar",
+          "removeTitle": "¿Quitar esta operación?",
+          "removeDescription": "{operation}. No se registró en el servidor y se borra de este dispositivo.",
+          "removeConfirm": "Quitar"
+        }
       },
       "stock": {
         "alertTitle": "Avisos de stock de esta venta",
@@ -3013,6 +3630,178 @@
         "positive": "Suba",
         "negative": "Baja",
         "neutral": "Sin cambio"
+      },
+      "balance": {
+        "pageTitle": "Balance general",
+        "pageDescription": "Flujo de caja y resultado de la tienda.",
+        "openButton": "Balance",
+        "backToAnalytics": "Analíticas",
+        "period": "Del {from} al {to}",
+        "rangeCapped": "El período se acotó a {days} días: el balance empieza el {from}.",
+        "empty": "No hubo cobros, devoluciones, movimientos ni ventas en este período.",
+        "loadError": "No se pudo cargar el balance.",
+        "unknownCashier": "Sin nombre",
+        "views": {
+          "aria": "Vista del balance",
+          "flow": "Flujo de caja",
+          "result": "Resultado"
+        },
+        "costs": {
+          "with": "Con costos y gastos",
+          "without": "Sin costos ni gastos"
+        },
+        "filters": {
+          "from": "Desde",
+          "to": "Hasta",
+          "allBranches": "Todas las sucursales",
+          "allRegisters": "Todas las cajas",
+          "allCashiers": "Todos los cajeros",
+          "archivedRegister": "{name} (archivada)",
+          "unknownCashier": "Sin nombre",
+          "clear": "Limpiar filtros",
+          "loading": "Actualizando el balance"
+        },
+        "export": {
+          "button": "Exportar CSV",
+          "fileName": "balance-{subdomain}-{from}-{to}.csv"
+        },
+        "groups": {
+          "REGISTER": "En cajas",
+          "NO_REGISTER": "Sin caja",
+          "ONLINE": "Cobros online"
+        },
+        "mediums": {
+          "DRAWER": "Efectivo de la caja",
+          "OUTSIDE": "Fuera de la caja",
+          "MERCADOPAGO": "Mercado Pago",
+          "UNKNOWN": "Sin dato"
+        },
+        "collected": {
+          "title": "Cobrado por método",
+          "byDayTitle": "Cobrado por día",
+          "total": "Total cobrado",
+          "empty": "No hubo cobros en este período.",
+          "count": "{count, plural, one {# cobro} other {# cobros}}"
+        },
+        "refunds": {
+          "title": "Devoluciones",
+          "total": "Total devuelto",
+          "empty": "No hubo devoluciones en este período.",
+          "count": "{count, plural, one {# devolución} other {# devoluciones}}"
+        },
+        "movements": {
+          "title": "Movimientos de caja",
+          "incomes": "Ingresos",
+          "expenses": "Egresos",
+          "empty": "No hubo movimientos de caja en este período.",
+          "count": "{count, plural, one {# movimiento} other {# movimientos}}",
+          "betweenShiftsWithdrawal": "Retirar efectivo (caja libre)",
+          "betweenShiftsContribution": "Aportar efectivo (caja libre)"
+        },
+        "differences": {
+          "title": "Diferencias por día de cierre",
+          "empty": "No se cerró ningún turno en este período.",
+          "rowTitle": "{day} · {register} · {branch}",
+          "rowMeta": "{cashier} · {count, plural, one {# turno} other {# turnos}}",
+          "unknownCashier": "Sin nombre",
+          "explainedShort": "Explicada: {amount}",
+          "uncounted": "{count, plural, one {# sin conteo} other {# sin conteo}}",
+          "corrected": "{count, plural, one {# corrección} other {# correcciones}}",
+          "columns": {
+            "shift": "Día, caja y cajero",
+            "closingDifference": "Diferencia al cierre",
+            "adjustments": "Ajustes posteriores",
+            "explainedDifference": "Diferencia explicada"
+          }
+        },
+        "storeExpenses": {
+          "title": "Gastos fuera de caja",
+          "total": "Total",
+          "empty": "No hubo gastos fuera de caja en este período.",
+          "hiddenByScope": "Los gastos fuera de caja no son de ninguna caja ni cajero: se ven sin esos filtros.",
+          "count": "{count, plural, one {# gasto} other {# gastos}}",
+          "newButton": "Nuevo gasto",
+          "listTitle": "Detalle de gastos fuera de caja",
+          "wholeStore": "Toda la tienda",
+          "receipt": "Ver comprobante",
+          "receiptAlt": "Comprobante del gasto: {reason}",
+          "voided": "Anulado",
+          "voidReason": "Motivo de la anulación: {reason}",
+          "void": "Anular",
+          "voidAria": "Anular el gasto {reason}",
+          "dialog": {
+            "title": "Nuevo gasto fuera de caja",
+            "description": "Un gasto que se pagó sin sacar plata de ninguna caja, como el alquiler por transferencia. Entra en el resultado según su categoría.",
+            "branchLabel": "Sucursal",
+            "categoryLabel": "Categoría",
+            "categoryPlaceholder": "Elegí una categoría",
+            "amountLabel": "Monto",
+            "spentAtLabel": "Fecha del gasto",
+            "spentAtDescription": "El día en que cuenta en el balance.",
+            "reasonLabel": "Motivo",
+            "reasonPlaceholder": "Ej: alquiler de noviembre",
+            "descriptionLabel": "Descripción (opcional)",
+            "descriptionPlaceholder": "Más detalle, si hace falta",
+            "receiptLabel": "Foto del comprobante (opcional)",
+            "receiptUploading": "Esperá a que termine de subirse la foto.",
+            "submit": "Registrar gasto",
+            "done": "Gasto registrado"
+          },
+          "voidDialog": {
+            "title": "Anular gasto",
+            "description": "{category} por {amount}. Deja de restar en el resultado y queda en la lista como anulado.",
+            "reasonLabel": "Motivo",
+            "reasonPlaceholder": "¿Por qué se anula?",
+            "submit": "Anular gasto",
+            "done": "Gasto anulado"
+          }
+        },
+        "result": {
+          "title": "Resultado",
+          "titleWithCosts": "Resultado con costos y gastos",
+          "titleWithoutCosts": "Resultado sin costos ni gastos",
+          "total": "Resultado",
+          "lines": {
+            "NET_SALES": "Ventas sin impuestos",
+            "REFUNDS": "Reembolsos",
+            "COST_OF_GOODS": "Costo de lo vendido",
+            "expenseDrawer": "{category} (de caja)",
+            "expenseOutside": "{category} (fuera de caja)"
+          },
+          "estimatedCosts": "Incluye costos estimados: hay productos vendidos sin costo cargado.",
+          "mpFees": "Las comisiones de Mercado Pago todavía no se descuentan.",
+          "basis": "Ventas, reembolsos y costo son los de las órdenes completadas creadas en el período, como en Analíticas.",
+          "scopeIgnored": "El resultado no se filtra por caja ni por cajero: es el de la tienda o la sucursal elegida.",
+          "info": {
+            "title": "Información (no resta)",
+            "empty": "No hubo pagos a proveedor ni retiros en este período.",
+            "lineDrawer": "{category} (de caja)",
+            "lineOutside": "{category} (fuera de caja)",
+            "lineBetweenShifts": "Retirar efectivo (caja libre)",
+            "notes": {
+              "INFO_ALREADY_IN_COST": "Ya está en el costo de lo vendido",
+              "INFO_CASH_OUT": "Es plata que sale de la caja, no un gasto"
+            }
+          }
+        },
+        "csv": {
+          "group": "Grupo",
+          "method": "Método",
+          "amount": "Monto",
+          "count": "Cantidad",
+          "day": "Día",
+          "total": "Total",
+          "medium": "Medio",
+          "type": "Tipo",
+          "category": "Categoría",
+          "branch": "Sucursal",
+          "register": "Caja",
+          "cashier": "Cajero",
+          "shifts": "Turnos",
+          "corrections": "Correcciones",
+          "concept": "Concepto",
+          "note": "Aclaración"
+        }
       }
     },
     "saleEvents": {
@@ -4011,6 +4800,7 @@
         "ORDER_CANCELLED": "Se canceló el pedido #{orderNumber} en {storeName}",
         "REFUND_PROCESSED": "Se procesó un reembolso del pedido #{orderNumber} en {storeName}",
         "PRODUCT_CREATED": "Se creó el producto {productName} en {storeName}",
+        "PRODUCTS_IMPORTED": "Se {count, plural, one {importó # producto} other {importaron # productos}} en {storeName}. Quedaron en borrador: revisalos y activalos",
         "BATCH_ADJUSTMENT_SUBMITTED": "Hay un ajuste de lote pendiente de aprobar en {storeName}",
         "ORDER_EXPIRED_UNITS": "El pedido #{orderNumber} se pagó e incluye unidades vencidas ({products}): revisalo antes de entregar",
         "ORDER_OFFLINE_WARNINGS": "La venta #{orderNumber} se cobró sin conexión y llegó con {count, plural, one {# diferencia} other {# diferencias}} (precios, pago o stock): revisala",
@@ -4018,7 +4808,20 @@
         "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}",
         "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {El pedido #{orderNumber} de {storeName} se pagó dos veces por Mercado Pago: devolvé uno de los pagos} AMOUNT_MISMATCH {El pago de Mercado Pago del pedido #{orderNumber} de {storeName} no coincide con el total: revisalo} CURRENCY_MISMATCH {Un pago de Mercado Pago del pedido #{orderNumber} de {storeName} llegó en otra moneda y no se registró} PAID_AFTER_CANCEL {Se pagó por Mercado Pago el pedido #{orderNumber} de {storeName}, que ya estaba cancelado: devolvelo o reactivalo} OVERPAID {El pedido #{orderNumber} de {storeName} quedó cobrado de más por Mercado Pago: devolvé la diferencia} other {Revisá el pago de Mercado Pago del pedido #{orderNumber} de {storeName}}}",
         "ORDER_PAID": "Se pagó el pedido #{orderNumber} en {storeName}",
-        "ORPHAN_POS_PAYMENT": "Entró un pago de Mercado Pago de {amount} por QR de la caja en {storeName}, sin venta registrada (pago #{mpPaymentId})"
+        "ORPHAN_POS_PAYMENT": "Entró un pago de Mercado Pago de {amount} por QR de la caja en {storeName}, sin venta registrada (pago #{mpPaymentId})",
+        "CASH_REGISTER_ALERT": {
+          "unknownCashier": "un cajero sin nombre",
+          "CLOSE_DIFFERENCE": "Cierre con diferencia de {difference} en {register} ({branch}), turno de {cashier}. Revisalo en Cajas.",
+          "OPENING_DIFFERENCE": "{register} ({branch}) se abrió con una diferencia de {difference} respecto de lo que quedó en el cierre anterior (turno de {cashier}).",
+          "LATE_ADJUSTMENT": "{adjustmentKind, select, PAYMENT_METHOD_CHANGED {Se cambió el método de un pago} PAYMENT_VOIDED {Se anuló un pago} LATE_OFFLINE_SALE {Llegó una venta sin conexión} LATE_OFFLINE_MOVEMENT {Llegó un movimiento de caja sin conexión} MP_REVERSAL {Mercado Pago devolvió o contracargó un pago} MOVEMENT_VOIDED {Se anuló un movimiento} other {Se ajustó el turno}} de un turno ya cerrado de {register} ({branch}), de {cashier}.",
+          "LARGE_EXPENSE": "Egreso de {amount} en {register} ({branch}), por encima del umbral de la tienda.",
+          "STALE_SHIFT": "El turno de {cashier} en {register} ({branch}) lleva abierto más de 24 horas: cerralo desde Cajas.",
+          "SHIFT_AUTO_CLOSED": "{closeKind, select, AUTO_EMPLOYEE_DEACTIVATED {Se cerró sin conteo el turno de {cashier} en {register} ({branch}): dejó de ser empleado de la tienda.} AUTO_PERMISSION_REMOVED {Se cerró sin conteo el turno de {cashier} en {register} ({branch}): se le quitó el permiso de operar caja.} AUTO_STORE_CLOSED {Se cerró sin conteo el turno de {cashier} en {register} ({branch}): la tienda se cerró.} other {Se cerró sin conteo el turno de {cashier} en {register} ({branch}).}}",
+          "COUNT_CORRECTED": "Se corrigió el conteo del turno de {cashier} en {register} ({branch}): {previousCount, select, none {sin conteo previo} other {antes {previousCount}}}, ahora {correctedCount}.",
+          "SUPPLIER_PAYMENT_DIFFERENCE": "Se pagó a {supplier} desde {register} ({branch}): {difference} respecto de lo asignado (se pagaron {amount}), en el turno de {cashier}.",
+          "MOVEMENTS_AFTER_REVEAL": "En el cierre de {register} ({branch}) hubo movimientos cargados después de ver el esperado (turno de {cashier}).",
+          "OFFLINE_OPEN_CONFLICT": "Un turno abierto sin conexión en {register} ({branch}) chocó con otro turno y quedó en conflicto: revisalo en Cajas."
+        }
       }
     },
     "inlineEdit": {
@@ -4376,6 +5179,15 @@
         "mpId": "N° op. MP",
         "viewDetail": "Ver detalle"
       },
+      "cash": {
+        "noShift": "Sin caja",
+        "paymentShift": "{register} · turno de {cashier}",
+        "paymentShiftNoCashier": "{register}",
+        "counterCashBlocked": "Efectivo no disponible: abrí una caja para cobrar en efectivo.",
+        "closedShiftAdjustment": "Este pago es de un turno ya cerrado. Se registra como ajuste del turno de {cashier} del {date}.",
+        "closedShiftAdjustmentNoCashier": "Este pago es de un turno ya cerrado. Se registra como ajuste del turno de {register} del {date}.",
+        "adjustmentReasonLabel": "Motivo"
+      },
       "cancel": {
         "description": "Cancelar la orden no se puede deshacer. Seleccioná cómo manejar el inventario.",
         "reasonLabel": "Motivo (opcional)",
@@ -4448,6 +5260,16 @@
         "extend": "Extender reserva"
       }
     },
+    "refund": {
+      "cashSource": {
+        "label": "¿De dónde sale el dinero?",
+        "CASH_DRAWER": "Efectivo de la caja",
+        "OUTSIDE_DRAWER": "Fuera de la caja (transferencia u otro)",
+        "noShift": "Abrí una caja para devolver efectivo.",
+        "ownerNoShift": "Queda sin caja.",
+        "exceedsExpected": "El monto supera el efectivo que debería haber en tu caja. Podés confirmar igual."
+      }
+    },
     "paymentMethod": {
       "CASH": "Efectivo",
       "CARD": "Tarjeta",
@@ -4484,6 +5306,151 @@
       "EXPIRED": "Vencido",
       "REVOKED": "Revocado",
       "COMPLETED": "Completado"
+    }
+  },
+  "productImport": {
+    "errors": {
+      "chunkInvalid": "El archivo tiene datos que no se pueden importar. Revisalo y probá de nuevo.",
+      "summaryInvalid": "No se pudo registrar el resumen de la importación."
+    },
+    "success": {
+      "chunk": "Productos importados",
+      "context": "Datos de la tienda cargados",
+      "finish": "Importación terminada"
+    },
+    "ui": {
+      "title": "Importar productos desde un archivo",
+      "description": "Cargá muchos productos de una vez desde un archivo CSV. Quedan como borrador para que los revises antes de publicarlos.",
+      "previewDescription": "Revisá qué se va a crear. Nada se guarda hasta que apretás Importar.",
+      "goBack": "Volver",
+      "cancel": "Cancelar",
+      "close": "Cerrar",
+      "chooseAnother": "Elegir otro archivo",
+      "chooseFile": "Elegir archivo",
+      "reading": "Leyendo el archivo…",
+      "dropLabel": "Elegí un archivo CSV",
+      "dropHint": "o arrastralo hasta acá. Hasta {max} productos por archivo.",
+      "excelHint": "¿Tenés un Excel o una hoja de Google? Guardalo como CSV (en Excel: Guardar como; en Google Sheets: Archivo, Descargar, Valores separados por comas) y subilo acá.",
+      "downloadTemplate": "Descargar plantilla de ejemplo",
+      "loadingStore": "Cargando los datos de tu tienda…",
+      "contextError": "No pudimos cargar los datos de la tienda. Cerrá esta ventana y probá de nuevo.",
+      "planRemaining": "Tu plan permite {count, plural, one {# producto más} other {# productos más}} en esta tienda ({current} de {limit}).",
+      "planFull": "Tu plan ya no permite más productos en esta tienda (límite: {limit}).",
+      "fileProblems": {
+        "EXCEL_NOT_SUPPORTED": "Ese es un archivo de Excel. Guardalo como CSV (Guardar como, CSV) y subilo de nuevo.",
+        "NOT_A_CSV": "Solo se pueden importar archivos CSV.",
+        "TOO_BIG": "El archivo es demasiado pesado (máximo 8 MB).",
+        "UNREADABLE": "No pudimos leer el archivo."
+      },
+      "rejected": {
+        "EMPTY_FILE": "El archivo está vacío o solo tiene los encabezados.",
+        "TOO_MANY_ROWS": "El archivo tiene {rows} filas y el máximo es {max}. Dividilo en partes.",
+        "MISSING_COLUMNS": "Faltan columnas obligatorias: {columns}. Revisá los encabezados o descargá la plantilla."
+      },
+      "statProducts": "Productos",
+      "statVariants": "Variantes",
+      "statErrors": "Filas con error",
+      "statWarnings": "Avisos",
+      "statCreated": "Creados",
+      "statSkipped": "Omitidos",
+      "statFailed": "Con error",
+      "tableName": "Producto",
+      "tableVariants": "Variantes",
+      "tablePrice": "Precio",
+      "tableStock": "Stock",
+      "rowSummary": "{variants, plural, one {# variante} other {# variantes}} · {price} · stock {stock}",
+      "platformTiendanube": "Archivo de Tienda Nube",
+      "platformTiendanubeHint": "El stock vacío se importa como ilimitado, igual que en Tienda Nube.",
+      "stockUnlimited": "Ilimitado",
+      "stockPlusUnlimited": "{count} + ilimitado",
+      "ignoredTitle": "Columnas que no se importan",
+      "ignoredPromotional": "El precio promocional no se importa: en Lanzate los precios especiales se manejan con campañas.",
+      "tiendanubeHint": "También podés subir el archivo de carga masiva de Tienda Nube tal como lo descargás.",
+      "skuSingle": "SKU {sku}",
+      "skuSingleGenerated": "SKU {sku} (generado)",
+      "skuGeneratedCount": "{count, plural, one {# SKU generado} other {# SKU generados}}",
+      "moreProducts": "y {count, plural, one {# producto más} other {# productos más}}",
+      "draftNote": "Los productos se crean como borrador.",
+      "draftNoteBranch": "Los productos se crean como borrador y el stock se carga en {branch}.",
+      "exceedsPlan": "El archivo trae {count} productos y tu plan permite {remaining} más. Se importan los primeros y el resto queda en el informe.",
+      "nothingToImport": "Ninguna fila se puede importar. Corregí el archivo y probá de nuevo.",
+      "issuesTitle": "Filas que no se importan",
+      "warningsTitle": "Para revisar",
+      "failuresTitle": "Productos que no se crearon",
+      "lineBadge": "Línea {line}",
+      "moreIssues": "y {count} más en el informe",
+      "downloadReport": "Descargar informe",
+      "import": "Importar {count, plural, one {# producto} other {# productos}}",
+      "importingTitle": "Importando productos…",
+      "progress": "{processed} de {total} productos",
+      "keepOpen": "No cierres esta ventana hasta que termine.",
+      "stopping": "Deteniendo… termina la tanda en curso.",
+      "stop": "Detener",
+      "doneTitle": "Importación terminada",
+      "stoppedTitle": "Importación detenida",
+      "stoppedNote": "Se detuvo antes de terminar. Lo creado hasta ahora se conserva; los productos que faltan no se importaron.",
+      "runError": "La importación se interrumpió por un error. Lo creado hasta ahora se conserva.",
+      "createdTitle": "{count, plural, one {Se creó # producto} other {Se crearon # productos}}",
+      "draftNotice": "Quedaron en borrador: todavía no se ven en tu tienda. Revisalos y activalos.",
+      "activateAll": "Activar todos",
+      "activatedLabel": "{count, plural, one {Activado} other {Activados}}",
+      "activatedNotice": "Ya están activos: se ven en tu tienda.",
+      "activated": "{count, plural, one {# producto activado} other {# productos activados}}",
+      "activateError": "No se pudieron activar los productos. Probá de nuevo.",
+      "bannerMessage": "{count, plural, one {Importaste # producto en borrador} other {Importaste # productos en borrador}}",
+      "bannerDescription": "Todavía no se ven en tu tienda. Revisalos o activalos todos de una vez.",
+      "bannerClose": "Cerrar el aviso"
+    },
+    "issues": {
+      "NAME_REQUIRED": "Falta el nombre",
+      "FIELD_REQUIRED": "Falta {field}",
+      "FIELD_INVALID": "{field} no es válido",
+      "FIELD_TOO_LONG": "{field} es demasiado largo",
+      "OPTION_NAME_MISSING": "Falta el nombre de la opción",
+      "OPTION_VALUE_MISSING": "Falta el valor de la opción",
+      "DUPLICATE_VARIANT": "Esa combinación de opciones está repetida",
+      "SKU_DUPLICATED_IN_FILE": "El SKU está repetido en el archivo",
+      "SKU_EXISTS": "Ya existe un producto con ese SKU",
+      "SKU_ADJUSTED": "El SKU se ajustó al formato de la tienda",
+      "NAME_EXISTS": "Ya tenés un producto con ese nombre",
+      "DUPLICATE_NAME_IN_FILE": "El nombre está repetido en el archivo"
+    },
+    "failures": {
+      "PLAN_LIMIT": "Superaría el límite de productos de tu plan",
+      "ATTRIBUTE_LIMIT": "Tiene más opciones de las que permite tu plan",
+      "SKU_EXISTS": "Ya existe un producto con ese SKU",
+      "BRANCH_NOT_FOUND": "La sucursal elegida ya no está disponible",
+      "INVALID": "Tiene datos que no son válidos",
+      "FAILED": "No se pudo crear por un error inesperado"
+    },
+    "fields": {
+      "name": "El nombre",
+      "description": "La descripción",
+      "brand": "La marca",
+      "price": "El precio",
+      "cost": "El costo",
+      "sku": "El SKU",
+      "barcode": "El código de barras",
+      "stock": "El stock",
+      "weight": "El peso",
+      "width": "El ancho",
+      "height": "El alto",
+      "depth": "La profundidad",
+      "optionName1": "El nombre de la opción 1",
+      "optionName2": "El nombre de la opción 2",
+      "optionName3": "El nombre de la opción 3",
+      "optionValue1": "El valor de la opción 1",
+      "optionValue2": "El valor de la opción 2",
+      "optionValue3": "El valor de la opción 3"
+    },
+    "report": {
+      "line": "Línea",
+      "kind": "Tipo",
+      "product": "Producto",
+      "detail": "Detalle",
+      "error": "Error",
+      "warning": "Aviso",
+      "failure": "No creado"
     }
   },
   "products": {
@@ -5019,6 +5986,8 @@
         "scanDescription": "Tomá una foto y reconocemos los datos automáticamente.",
         "aiLabel": "Crear con IA",
         "aiDescription": "Describí tu producto y la IA completa el formulario por vos.",
+        "importLabel": "Importar desde archivo",
+        "importDescription": "Cargá muchos productos de una vez desde un archivo CSV.",
         "manualLabel": "Ingresar manualmente",
         "manualDescription": "Completá el formulario con todos los detalles de tu producto.",
         "cancel": "Cancelar",
@@ -6971,6 +7940,7 @@
       "PRODUCT_DELETED": "Producto eliminado",
       "PRODUCT_AI_CREATED": "Producto creado con IA",
       "PRODUCT_BULK_UPDATED": "Productos actualizados en lote",
+      "PRODUCT_IMPORTED": "Productos importados desde un archivo",
       "VARIANT_UPDATED": "Variante actualizada",
       "VARIANT_DELETED": "Variante eliminada",
       "INVENTORY_UPDATED": "Inventario actualizado",
@@ -6995,7 +7965,24 @@
       "EMPLOYEE_ACCEPTED": "Invitación aceptada",
       "EMPLOYEE_CANCELLED": "Invitación cancelada",
       "EMPLOYEE_UPDATED": "Empleado actualizado",
-      "EMPLOYEE_REMOVED": "Empleado removido"
+      "EMPLOYEE_REMOVED": "Empleado removido",
+      "CASH_SHIFT_OPENED": "Turno de caja abierto",
+      "CASH_SHIFT_CLOSED": "Turno de caja cerrado",
+      "CASH_MOVEMENT_CREATED": "Movimiento de caja registrado",
+      "CASH_MOVEMENT_VOIDED": "Movimiento de caja anulado",
+      "CASH_SETTINGS_UPDATED": "Ajustes de cajas actualizados",
+      "CASH_REGISTER_CREATED": "Caja creada",
+      "CASH_REGISTER_RENAMED": "Caja renombrada",
+      "CASH_REGISTER_ARCHIVED": "Caja archivada",
+      "CASH_REGISTER_WITHDRAWAL": "Efectivo retirado de la caja",
+      "CASH_REGISTER_CONTRIBUTION": "Efectivo aportado a la caja",
+      "CASH_SHIFT_COUNT_CORRECTED": "Conteo de turno de caja corregido",
+      "CASH_SUPPLIER_PAYMENT_ASSIGNED": "Pago a proveedor asignado",
+      "CASH_SUPPLIER_PAYMENT_UPDATED": "Pago a proveedor corregido",
+      "CASH_SUPPLIER_PAYMENT_PAID": "Pago a proveedor registrado",
+      "CASH_SUPPLIER_PAYMENT_CANCELLED": "Pago a proveedor cancelado",
+      "STORE_EXPENSE_CREATED": "Gasto fuera de caja registrado",
+      "STORE_EXPENSE_VOIDED": "Gasto fuera de caja anulado"
     },
     "details": {
       "orderCreatedViaPos": "Orden creada desde el POS",
@@ -7018,6 +8005,7 @@
       "bulk_activate": "{count, plural, one {# producto activado} other {# productos activados}}",
       "bulk_draft": "{count, plural, one {# producto pasado a borrador} other {# productos pasados a borrador}}",
       "bulk_status": "{count, plural, one {Estado cambiado en # producto} other {Estado cambiado en # productos}}",
+      "product_imported": "{count, plural, one {# producto importado desde un archivo} other {# productos importados desde un archivo}}",
       "byNavi": "Hecho por Navi",
       "subscriptionCheckout": "Plan elegido: {plan}",
       "fieldsChanged": "Cambió: {fields}"
@@ -7067,7 +8055,10 @@
       "can_manage_employees": "permiso de empleados",
       "can_manage_branches": "permiso de sucursales",
       "can_manage_store": "permiso de la tienda",
-      "can_manage_promotions": "permiso de promociones"
+      "can_manage_promotions": "permiso de promociones",
+      "can_operate_cash_register": "permiso para operar caja",
+      "can_record_cash_movements": "permiso de movimientos de caja",
+      "can_supervise_cash_registers": "permiso para supervisar cajas"
     },
     "entityTypes": {
       "USER": "Usuario",
@@ -7080,7 +8071,10 @@
       "MEDIA": "Multimedia",
       "REVIEW": "Reseña",
       "ORDER": "Orden",
-      "EMPLOYEE": "Empleado"
+      "EMPLOYEE": "Empleado",
+      "CASH_SHIFT": "Turno de caja",
+      "CASH_REGISTER": "Caja",
+      "STORE_EXPENSE": "Gasto fuera de caja"
     }
   },
   "product": {

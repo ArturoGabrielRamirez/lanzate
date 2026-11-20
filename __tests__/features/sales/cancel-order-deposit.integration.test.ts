@@ -189,7 +189,7 @@ describe('deciding needs can_process_refunds too, not just can_update_orders', (
 
     const error = await rejectionOf(requireStoreAccessForAction(storeId, cashierId, 'can_process_refunds'))
 
-    expect(error).toBe(STORE_ERROR_MESSAGES.NOT_FOUND)
+    expect(error).toBe(STORE_ERROR_MESSAGES.NO_PERMISSION)
     expect((await prisma.order.findUniqueOrThrow({ where: { id: order.orderId } })).lifecycleStatus).toBe('OPEN')
   })
 

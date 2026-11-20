@@ -85,6 +85,30 @@ export const changeOrderPaymentMethodSchema = yup.object({
     .string()
     .required('errors.required')
     .test('changeable-or-custom', 'errors.required', (value) => isManualOrCustomKey(value, CHANGEABLE_PAYMENT_METHOD_VALUES)),
+  // Mandatory (checked on the server) only when the payment belongs to an
+  // already closed shift (cash registers §4.9): whether it applies depends on
+  // server data the form doesn't have, so it's optional here.
+  reason: yup.string().trim().max(500).optional(),
+});
+
+/**
+ * The change-payment-method dialog for a payment of an already closed shift
+ * (cash registers R6, §4.9): the same, with the reason mandatory. The server
+ * checks it again (`ADJUSTMENT_REASON_REQUIRED`).
+ */
+export const changeOrderPaymentMethodWithReasonSchema = changeOrderPaymentMethodSchema.shape({
+  reason: yup.string().trim().max(500, 'errors.cashRegisters.reasonTooLong').required('errors.required'),
+});
+
+/**
+ * Void Order Payment Reason Schema
+ *
+ * Voiding a payment of an already closed shift (cash registers R6, §4.9): the
+ * reason is mandatory, and the server checks it again. A payment without a
+ * shift, or of an open one, is voided with a plain confirmation, as before.
+ */
+export const voidOrderPaymentReasonSchema = yup.object({
+  reason: yup.string().trim().max(500, 'errors.cashRegisters.reasonTooLong').required('errors.required'),
 });
 
 /**

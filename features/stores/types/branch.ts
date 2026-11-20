@@ -5,6 +5,7 @@
  * Data layer input types are in types/data.ts.
  */
 
+import type { BranchCashBlockers } from '@/features/cash-registers/types/cash-registers.types';
 import type { WeekDayKey } from '@/features/stores/constants/create-branch-form';
 
 import type { Branch } from '@prisma/client';
@@ -90,3 +91,12 @@ export type SerializedBranch = Omit<Branch, 'deliveryFlatRate' | 'deliveryFreeAb
 export type BranchStockResolutionInput =
     | { type: 'transfer'; destinationBranchId: string }
     | { type: 'discard' };
+
+/**
+ * One line of the cash blockers the delete-branch dialog lists: the flag on `BranchCashBlockers` that turns it on
+ * and the `store.branches.deleteFlow` message that explains it.
+ */
+export interface BranchCashBlockerItem {
+    key: keyof Pick<BranchCashBlockers, 'hasOpenShifts' | 'hasCashInRegisters' | 'hasPendingSupplierPayments'>;
+    messageKey: 'cashBlockerOpenShifts' | 'cashBlockerCash' | 'cashBlockerSupplierPayments';
+}

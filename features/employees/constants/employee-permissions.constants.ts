@@ -13,9 +13,20 @@ export const PERMISSION_LABELS: Record<string, string> = {
   can_manage_branches: 'Gestionar sucursales',
   can_manage_store: 'Configuración general de tienda',
   can_manage_promotions: 'Gestionar campañas y promociones',
+  // Cash registers (agent-os/specs/2026-11-10-cajas)
+  can_operate_cash_register: 'Operar caja',
+  can_record_cash_movements: 'Movimientos de caja',
+  can_supervise_cash_registers: 'Supervisar cajas',
 };
 
 export const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS);
+
+/** The three cash-register permissions, hidden in the dialogs when the store doesn't have cash registers (spec §4.18). */
+export const CASH_PERMISSION_KEYS = [
+  'can_operate_cash_register',
+  'can_record_cash_movements',
+  'can_supervise_cash_registers',
+] as const;
 
 export const ROLE_LABELS: Record<string, string> = {
   MANAGER: 'Encargado',

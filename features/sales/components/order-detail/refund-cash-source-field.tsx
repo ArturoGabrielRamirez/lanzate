@@ -1,0 +1,59 @@
+'use client';
+
+import { AlertTriangle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+
+import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group';
+import { useRefundCashCheck } from '@/features/sales/hooks/use-refund-cash-check';
+import type { RefundCashSourceFieldProps } from '@/features/sales/types/order-detail.types';
+import { isCashDrawerSourceDisabled } from '@/features/sales/utils/order-detail-cash';
+
+import type { RefundCashSource } from '@prisma/client';
+
+/**
+ * Refund Cash Source Field
+ *
+ * Where the money of a local refund (or of the deposit given back when
+ * cancelling) comes from (cash registers §6.2, §4.10): "Efectivo de la caja"
+ * or "Fuera de la caja". Without an open shift the drawer is disabled with
+ * its explanation, except for the owner, who refunds "sin caja". From the
+ * drawer of an open shift, the R4 warning shows in yellow when the amount is
+ * more than the cash expected; it never blocks. The caller only renders it
+ * with cash registers on.
+ */
+export function RefundCashSourceField({ orderId, cashContext, value, onValueChange, amount, source }: RefundCashSourceFieldProps) {
+  const t = useTranslations('orders.refund.cashSource');
+  const drawerDisabled = isCashDrawerSourceDisabled(cashContext);
+  const exceedsExpected = useRefundCashCheck({
+    orderId,
+    amount,
+    enabled: value === 'CASH_DRAWER' && cashContext.openShift !== null,
+    source,
+  });
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-sm font-medium">{t('label')}</p>
+      <ToggleGroup<RefundCashSource>
+        aria-label={t('label')}
+        className="w-full [&>button]:flex-1"
+        value={value}
+        onValueChange={onValueChange}
+        options={[
+          { value: 'CASH_DRAWER', label: t('CASH_DRAWER'), disabled: drawerDisabled },
+          { value: 'OUTSIDE_DRAWER', label: t('OUTSIDE_DRAWER') },
+        ]}
+      />
+      {drawerDisabled && <p className="text-xs text-muted-foreground">{t('noShift')}</p>}
+      {!drawerDisabled && cashContext.openShift === null && value === 'CASH_DRAWER' && (
+        <p className="text-xs text-muted-foreground">{t('ownerNoShift')}</p>
+      )}
+      {exceedsExpected && (
+        <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <p className="text-sm text-amber-800 dark:text-amber-300">{t('exceedsExpected')}</p>
+        </div>
+      )}
+    </div>
+  );
+}

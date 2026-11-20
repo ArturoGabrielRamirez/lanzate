@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { requireAuth } from '@/features/auth/utils';
 import { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
 import { ContainerInner } from '@/features/global/components/container';
+import { ImportedDraftsBanner } from '@/features/product-import/components/imported-drafts-banner';
 import { ProductFilters } from '@/features/products/components/product-filters';
 import { ProductListFetcher } from '@/features/products/components/product-list-fetcher';
 import { ProductListSkeleton } from '@/features/products/components/product-list-skeleton';
@@ -74,6 +75,7 @@ export default async function ProductListPage({
 
   return (
     <ContainerInner className='grow flex flex-col gap-4'>
+      <ImportedDraftsBanner storeId={storeId} canActivate={canEdit} />
       <ProductFilters
         storeId={storeId}
         accountType={accountType}

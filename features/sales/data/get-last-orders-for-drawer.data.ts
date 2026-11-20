@@ -1,13 +1,22 @@
+import type { PosOrdersScope } from '@/features/cash-registers/types/cash-registers.types'
 import type { PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
+import { buildPosOrdersWhere, startOfArgentineToday } from '@/features/sales/utils/build-pos-orders-where'
 import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 import { prisma } from '@/lib/prisma'
 
-export async function getLastOrdersForDrawerData(storeId: string): Promise<PosLastOrderDrawerRow[]> {
-  const startOfToday = new Date()
-  startOfToday.setHours(0, 0, 0, 0)
-
+/**
+ * The POS's "Últimas ventas" drawer (cash registers §6.1, S1, R-11): up to 15
+ * orders of the scope the server decided (`getPosOrdersScopeData`). Without a
+ * shift, today's orders of the whole store, counted from Argentina's
+ * midnight; with one, the shift's sales. Each sale with its own amount and
+ * never a sum, so a blind close shows nothing it should not.
+ */
+export async function getLastOrdersForDrawerData(
+  storeId: string,
+  scope: PosOrdersScope = { kind: 'store' },
+): Promise<PosLastOrderDrawerRow[]> {
   const orders = await prisma.order.findMany({
-    where: { storeId, createdAt: { gte: startOfToday } },
+    where: buildPosOrdersWhere(storeId, scope, startOfArgentineToday()),
     orderBy: { createdAt: 'desc' },
     take: 15,
     select: {

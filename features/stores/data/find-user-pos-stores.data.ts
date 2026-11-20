@@ -49,6 +49,9 @@ export async function findUserPosStoresData(userId: string) {
       },
       mpConnection: { select: { status: true } },
     },
+    // A fixed order: the selector lists them like this, and with nothing
+    // remembered the POS opens on the first one (pickPosStore)
+    orderBy: { name: 'asc' },
   })
 
   return stores

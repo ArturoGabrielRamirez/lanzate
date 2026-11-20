@@ -167,7 +167,8 @@ describe('deleteStoreService - closing', () => {
   it('locks the store row, checks the guards and then closes everything in the same transaction', async () => {
     await deleteStoreService('store-id-123', 'user-id-456');
 
-    expect(tx.$executeRaw).toHaveBeenCalledTimes(1);
+    // SET LOCAL lock_timeout (the pooler ignores the connection-level one) and then the row lock
+    expect(tx.$executeRaw).toHaveBeenCalledTimes(2);
     expect(calls.slice(0, 7)).toEqual([
       'hasOpenOrders',
       'ownerPendingDeletion',

@@ -45,6 +45,8 @@ export const BRANCH_PAYMENT_METHODS_SUCCESS_MESSAGES = {
 export const STORE_ERROR_MESSAGES = {
   NOT_AUTHENTICATED: 'errors.store.notAuthenticated',
   NOT_FOUND: 'errors.store.notFound',
+  /** Part of the store, but without the permission the action asks for. */
+  NO_PERMISSION: 'errors.store.noPermission',
   DISABLED: 'errors.store.disabled',
   CLOSED: 'errors.store.closed',
   SUBDOMAIN_REQUIRED: 'errors.store.subdomainRequired',
@@ -59,6 +61,8 @@ export const STORE_ERROR_MESSAGES = {
   ALREADY_CLOSED: 'errors.store.alreadyClosed',
   HAS_OPEN_ORDERS: 'errors.store.hasOpenOrders',
   OWNER_PENDING_DELETION: 'errors.store.ownerPendingDeletion',
+  /** Closing a store that still has open cash shifts (cajas spec §4.12). */
+  HAS_OPEN_CASH_SHIFTS: 'errors.store.hasOpenCashShifts',
 } as const;
 
 export const BRANCH_ERROR_MESSAGES = {
@@ -80,6 +84,12 @@ export const BRANCH_ERROR_MESSAGES = {
   HAS_OPEN_ORDERS: 'errors.branch.hasOpenOrders',
   NEW_MAIN_SAME_AS_CURRENT: 'errors.branch.newMainSameAsCurrent',
   OWNER_PENDING_DELETION: 'errors.branch.ownerPendingDeletion',
+  /** Archiving a branch with an open cash shift (cajas spec §4.12, S7). */
+  HAS_OPEN_CASH_SHIFTS: 'errors.branch.hasOpenCashShifts',
+  /** Archiving a branch with cash left in one of its registers — withdraw it first (S7). */
+  HAS_CASH_IN_REGISTERS: 'errors.branch.hasCashInRegisters',
+  /** Archiving a branch with `PENDING` supplier payments on its registers (S7). */
+  HAS_SUPPLIER_PAYMENTS: 'errors.branch.hasSupplierPayments',
 } as const;
 
 export const BRANCH_PAYMENT_METHODS_ERROR_MESSAGES = {

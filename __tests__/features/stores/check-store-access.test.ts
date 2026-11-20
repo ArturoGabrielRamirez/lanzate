@@ -23,7 +23,8 @@ mock.module('next/navigation', () => ({
   },
 }));
 
-const { checkStoreAccess } = await import('@/features/stores/services/require-store-access.service');
+const { checkStoreAccess, requireStoreAccessForAction, requireStoreAccessForActionBySubdomain } = await import('@/features/stores/services/require-store-access.service');
+const { STORE_ERROR_MESSAGES } = await import('@/features/stores/constants/messages');
 
 function makeContext(overrides: Record<string, unknown> = {}) {
   return {
@@ -67,4 +68,48 @@ describe('checkStoreAccess', () => {
     const result = await checkStoreAccess('kiosco', 'u1', 'can_manage_branches');
     expect(result.hasPermission).toBe(true);
   });
+});
+
+/**
+ * The action guards (stage 20 manual test): an employee without the permission
+ * an action asks for got "Tienda no encontrada". Now strangers keep NOT_FOUND
+ * (nothing is revealed) and a member without the permission gets NO_PERMISSION.
+ */
+describe('requireStoreAccessForAction / requireStoreAccessForActionBySubdomain', () => {
+  beforeEach(() => {
+    accessContext = null;
+  });
+
+  for (const guard of ['byId', 'bySubdomain'] as const) {
+    const call = (permission?: 'can_manage_branches') =>
+      guard === 'byId'
+        ? requireStoreAccessForAction('s1', 'u1', permission)
+        : requireStoreAccessForActionBySubdomain('kiosco', 'u1', permission);
+
+    describe(guard, () => {
+      it('rejects someone who is not part of the store with NOT_FOUND', async () => {
+        await expect(call('can_manage_branches')).rejects.toThrow(STORE_ERROR_MESSAGES.NOT_FOUND);
+      });
+
+      it('rejects an employee without the permission with NO_PERMISSION', async () => {
+        accessContext = makeContext();
+        await expect(call('can_manage_branches')).rejects.toThrow(STORE_ERROR_MESSAGES.NO_PERMISSION);
+      });
+
+      it('lets an employee with the permission through', async () => {
+        accessContext = makeContext({ permissions: { can_manage_branches: true } });
+        await expect(call('can_manage_branches')).resolves.toMatchObject({ isOwner: false });
+      });
+
+      it('lets the owner through without the permission flag', async () => {
+        accessContext = makeContext({ isOwner: true });
+        await expect(call('can_manage_branches')).resolves.toMatchObject({ isOwner: true });
+      });
+
+      it('keeps DISABLED ahead of the permission for an employee of a disabled store', async () => {
+        accessContext = makeContext({ store: { id: 's1', name: 'Kiosco', deletedAt: null, isEnabled: false, ownerId: 'o1' } });
+        await expect(call('can_manage_branches')).rejects.toThrow(STORE_ERROR_MESSAGES.DISABLED);
+      });
+    });
+  }
 });

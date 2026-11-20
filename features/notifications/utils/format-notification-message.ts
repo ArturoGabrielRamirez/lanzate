@@ -1,4 +1,5 @@
 import { formatCurrency } from '@/features/global/utils/format-currency';
+import { formatCashRegisterAlertMessage } from '@/features/notifications/utils/format-cash-register-alert-message';
 
 import type { NotificationType } from '@prisma/client';
 import type { useTranslations } from 'next-intl';
@@ -30,6 +31,8 @@ export function formatNotificationMessage(
       return t('REFUND_PROCESSED', { orderNumber: String(payload.orderNumber ?? '?'), storeName: String(payload.storeName ?? '?') });
     case 'PRODUCT_CREATED':
       return t('PRODUCT_CREATED', { productName: String(payload.productName ?? '?'), storeName: String(payload.storeName ?? '?') });
+    case 'PRODUCTS_IMPORTED':
+      return t('PRODUCTS_IMPORTED', { count: Number(payload.count ?? 0), storeName: String(payload.storeName ?? '?') });
     case 'BATCH_ADJUSTMENT_SUBMITTED':
       return t('BATCH_ADJUSTMENT_SUBMITTED', { storeName: String(payload.storeName ?? '?') });
     case 'BATCH_ADJUSTMENT_APPROVED':
@@ -54,6 +57,8 @@ export function formatNotificationMessage(
         mpPaymentId: String(payload.mpPaymentId ?? '?'),
         storeName: String(payload.storeName ?? '?'),
       });
+    case 'CASH_REGISTER_ALERT':
+      return formatCashRegisterAlertMessage(payload, t) ?? type;
     default:
       return type;
   }

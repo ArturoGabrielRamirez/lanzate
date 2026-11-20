@@ -110,9 +110,9 @@ function PosLastOrderRow({ order, subdomain }: { order: PosLastOrder; subdomain:
   )
 }
 
-function PosLastOrders({ storeId, subdomain, onViewMore }: PosLastOrdersProps) {
+function PosLastOrders({ storeId, subdomain, onViewMore, cashShiftId = null }: PosLastOrdersProps) {
   const t = useTranslations('store.sales.pos')
-  const { lastOrders, isPending, refresh } = usePosLastOrders(storeId || null)
+  const { lastOrders, isPending, refresh } = usePosLastOrders(storeId || null, cashShiftId)
 
   return (
     <IndustrialCard
@@ -147,7 +147,8 @@ function PosLastOrders({ storeId, subdomain, onViewMore }: PosLastOrdersProps) {
       className="w-full"
       contentClassName="p-3"
     >
-      {isPending ? (
+      {/* Skeletons only on the first load: the reload after each sale keeps the rows (the icon spins) */}
+      {isPending && lastOrders.length === 0 ? (
         <div className="flex flex-col">
           {Array(POS_LAST_ORDERS_COUNT).fill(null).map((_, i) => (
             <OrderRowSkeleton key={i} />

@@ -36,6 +36,7 @@ export function AddPaymentDialog({
   onSuccess,
   branchPaymentMethods,
   lockAmount = false,
+  cashBlocked = false,
 }: AddPaymentDialogProps) {
   const t = useTranslations("orders");
   const tGlobal = useTranslations();
@@ -82,7 +83,7 @@ export function AddPaymentDialog({
   // One option per method — each custom "Otro" method by its key — and only
   // the in-person ones: Mercado Pago goes through its QR or link, and the
   // server rejects it here (sales-bajo-custom-method-surcharge.md, O1)
-  const paymentMethods =
+  const availableMethods =
     branchPaymentMethods && branchPaymentMethods.length > 0
       ? branchPaymentMethods
           .filter((m) => m.isEnabled && (MANUAL_PAYMENT_METHOD_VALUES as readonly string[]).includes(m.method))
@@ -94,6 +95,11 @@ export function AddPaymentDialog({
           label: t(`paymentMethod.${method}`),
           value: method,
         }));
+  // Cash registers (P3 (b), §6.2): an employee without an open shift in
+  // "Obligatorio" can't take cash here — the server rejects it — so "Efectivo"
+  // is left out and explained (SelectField has no disabled options)
+  const paymentMethods = cashBlocked ? availableMethods.filter((m) => m.value !== "CASH") : availableMethods;
+  const defaultMethod = cashBlocked ? (paymentMethods[0]?.value ?? "") : "CASH";
 
   /** The form's method key → what the payment carries (a custom method: OTHER + its key). */
   const toPayment = (data: AddOrderPaymentFormValues) => {
@@ -141,7 +147,7 @@ export function AddPaymentDialog({
           contentButton={t("detail.actions.confirmPayment")}
           defaultValues={{
             amount: pendingAmount > 0 ? pendingAmount : 0,
-            method: "CASH",
+            method: defaultMethod,
             reference: "",
           }}
         >
@@ -159,6 +165,7 @@ export function AddPaymentDialog({
               name="method"
               label={t("detail.paymentMethod")}
               options={paymentMethods}
+              description={cashBlocked ? t("detail.cash.counterCashBlocked") : undefined}
               isRequired
             />
             <InputField

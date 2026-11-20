@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
 
+import { recordMpReversalAdjustmentData } from '@/features/cash-registers/data/record-mp-reversal-adjustment.data'
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
 import type { RecordMpRefundsInput, RecordMpRefundsResult } from '@/features/sales/types/webhook.types'
@@ -23,6 +24,11 @@ const fromCents = (cents: number) => new Prisma.Decimal(cents).div(100)
  *    itemize (a chargeback, a payment without the `refunds` list) as one row
  *    without an id.
  *
+ * Every row that becomes SUCCEEDED here (step 1 and each one of step 2) also
+ * goes through recordMpReversalAdjustmentData (cash registers, spec 4.11): one
+ * MP_REVERSAL adjustment when its payment belongs to a closed shift, none
+ * otherwise. The shifts that got one come back in `reversalShiftIds`.
+ *
  * The total check in step 2 is what keeps older rows — recorded before refunds
  * had ids — from being counted again.
  */
@@ -43,6 +49,11 @@ export async function recordMpRefundsData(
 
   // ── 1. Close our own refunds MP already made ───────────────────────────────
   let closedPending = false
+  const reversalShiftIds = new Set<string>()
+  const addReversal = async (orderRefundId: string) => {
+    const reversal = await recordMpReversalAdjustmentData(tx, orderRefundId)
+    if (reversal.wrote && reversal.shiftId) reversalShiftIds.add(reversal.shiftId)
+  }
   for (const pending of rows.filter((r) => r.status === 'PENDING' && r.idempotencyKey)) {
     const index = unmatched.findIndex((r) => r.amount != null && toCents(r.amount) === toCents(pending.amount))
     if (index === -1) continue
@@ -58,6 +69,7 @@ export async function recordMpRefundsData(
       },
     })
     closedPending = true
+    await addReversal(pending.id)
   }
 
   // ── 2. Record what's still missing ─────────────────────────────────────────
@@ -70,7 +82,7 @@ export async function recordMpRefundsData(
   const reason =
     mpStatus === 'charged_back' ? 'MercadoPago chargeback (reported via webhook)' : 'MercadoPago refund (reported via webhook)'
   const record = async (cents: number, mpRefundId: string | null) => {
-    await createOrderRefundData(tx, {
+    const created = await createOrderRefundData(tx, {
       orderId,
       orderPaymentId,
       amount: fromCents(cents),
@@ -79,6 +91,7 @@ export async function recordMpRefundsData(
       mpRefundId,
       metadata: { source: 'mp_webhook', mpRefundedTotal: mpReversedCents / 100, ...(mpRefundId ? { mpRefundId } : {}) },
     })
+    await addReversal(created.id)
     missingCents -= cents
     recordedCents += cents
   }
@@ -91,5 +104,5 @@ export async function recordMpRefundsData(
   }
   if (missingCents > 0) await record(missingCents, null)
 
-  return { closedPending, recordedCents }
+  return { closedPending, recordedCents, reversalShiftIds: [...reversalShiftIds] }
 }

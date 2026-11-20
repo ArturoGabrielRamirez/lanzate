@@ -273,7 +273,7 @@ describe('processMpRefundService — no answer from MercadoPago', () => {
     ).toBe(ORDER_ERROR_MESSAGES.MP_REFUND_IN_PROGRESS)
     expect(
       await rejectionOf(createOrderRefundService({ orderId, amount: new Prisma.Decimal(70), actorUserId: userId, reason: 'cash' })),
-    ).toBe('REFUND_EXCEEDS_REFUNDABLE_BALANCE')
+    ).toBe(ORDER_ERROR_MESSAGES.REFUND_EXCEEDS_REFUNDABLE_BALANCE)
 
     // Later, a new attempt finishes the old one (its amount, its key)
     await prisma.orderRefund.update({ where: { id: pending.id }, data: { createdAt: new Date(Date.now() - 3 * 60 * 1000) } })
@@ -314,7 +314,8 @@ describe('recordMpRefundsData — the webhook side', () => {
     const mpRefundId = ++nextMpRefundId
     const result = await webhookReports(orderId, paymentId, { refundedCents: 4000, refunds: [{ id: mpRefundId, amount: 40, status: 'approved' }] })
 
-    expect(result).toEqual({ closedPending: true, recordedCents: 0 })
+    // The test store has no shifts, so no MP_REVERSAL adjustment was written (stage 8b)
+    expect(result).toEqual({ closedPending: true, recordedCents: 0, reversalShiftIds: [] })
     const refunds = await refundsOf(orderId)
     expect(refunds).toHaveLength(1)
     expect(refunds[0].status).toBe('SUCCEEDED')

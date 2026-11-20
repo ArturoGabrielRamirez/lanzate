@@ -2,6 +2,9 @@
 
 import { Prisma } from '@prisma/client'
 
+import { getStoreCashSettingsData } from '@/features/cash-registers/data/get-store-cash-settings.data'
+import { resolvePaymentCashShift } from '@/features/cash-registers/services/resolve-payment-cash-shift.service'
+import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { fireLog } from '@/features/global/utils/fire-log'
@@ -38,6 +41,12 @@ import { prisma } from '@/lib/prisma'
  *   (validatePosPayments) — paidTotal never exceeds the total;
  * - each method adds its surcharge on what it covers, and the order's surcharge
  *   is recalculated with the methods really used (point 14).
+ *
+ * Cash registers (§4.9): after the order is locked, `resolvePaymentCashShift`
+ * ('COUNTER') links the payments to the collector's open shift; cash without a
+ * shift is rejected only in `REQUIRED` for an employee (P3 (b)), and "sin caja"
+ * otherwise. Only for a store inside the release flag, and only when the caller
+ * passes `cashActor`.
  *
  * Accepts an optional `reference` field (e.g. transaction ID) persisted into
  * OrderPayment.metadata for display in order detail.
@@ -77,6 +86,10 @@ export async function addOrderPaymentService(
   let recorded = 0
 
   await prisma.$transaction(async (tx) => {
+    // The shift taken below can wait on a close in progress: bound it (cajas spec
+    // §4.0), like the POS sale does
+    await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`
+
     // Serializes concurrent payments on the same order: the second one waits
     // here and then sees the balance the first one left
     await tx.$executeRaw(Prisma.sql`SELECT 1 FROM orders WHERE id = ${orderId} FOR UPDATE`)
@@ -107,6 +120,23 @@ export async function addOrderPaymentService(
     const validated = labelCustomPayments(checked, context.branchMethods)
     recorded = validated.length
 
+    // The collector's shift, right after the order lock and before anything is
+    // written (cajas spec §4.0: order → shift SHARE → payments)
+    let cashShiftId: string | null = null
+    if (input.cashActor && isCashRegistersAvailable(storeId)) {
+      const cashSettings = await getStoreCashSettingsData(tx, storeId)
+      const cashShift = await resolvePaymentCashShift({
+        tx,
+        storeId,
+        actorUserId: userId,
+        actor: input.cashActor,
+        settings: cashSettings,
+        channel: 'COUNTER',
+        hasCash: validated.some((p) => p.method === 'CASH'),
+      })
+      cashShiftId = cashShift.shiftId
+    }
+
     // The order's surcharge follows the methods really used (decision 3) —
     // updated before the payments so their status is computed on the new total
     await refreshOrderSurchargeData({ tx, orderId, actorUserId: userId, newPayments: validated })
@@ -123,6 +153,7 @@ export async function addOrderPaymentService(
       createdByUserId: userId,
       askBeforeExpired: notHandedOver > 0,
       confirmExpiredVariantIds: input.confirmExpiredVariantIds,
+      cashShiftId,
     })
     const updated = await tx.order.findUnique({
       where: { id: orderId },

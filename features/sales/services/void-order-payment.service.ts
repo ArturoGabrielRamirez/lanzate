@@ -1,11 +1,12 @@
 'use server'
 
+import { notifyCashEvent } from '@/features/cash-registers/services/notify-cash-event.service'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { fireLog } from '@/features/global/utils/fire-log'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { voidOrderPaymentData } from '@/features/sales/data/void-order-payment.data'
-import type { VoidOrderPaymentInput } from '@/features/sales/types/order-management.types'
+import type { VoidOrderPaymentServiceInput } from '@/features/sales/types/order-management.types'
 import { prisma } from '@/lib/prisma'
 
 /**
@@ -20,13 +21,17 @@ import { prisma } from '@/lib/prisma'
  *
  * The order is locked first (in voidOrderPaymentData), like charging,
  * cancelling, refunding and handing over (M4).
+ *
+ * Cash registers (§4.9): a payment of a shift follows R6 (see
+ * voidOrderPaymentData); when the shift was already closed, the adjustment is
+ * written there and announced here after the commit (`LATE_ADJUSTMENT`).
  */
 export async function voidOrderPaymentService(
   userId: string,
   storeId: string,
-  input: VoidOrderPaymentInput
+  input: VoidOrderPaymentServiceInput
 ): Promise<{ orderId: string; paymentStatus: string }> {
-  const { orderId, paymentId } = input
+  const { orderId, paymentId, reason, cashActor } = input
 
   const order = await prisma.order.findFirst({
     where: { id: orderId, storeId },
@@ -35,12 +40,21 @@ export async function voidOrderPaymentService(
 
   if (!order) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
 
-  let newPaymentStatus: string
+  const { newPaymentStatus, lateAdjustmentShiftId } = await prisma.$transaction(
+    (tx) => voidOrderPaymentData({ tx, orderId, paymentId, actorUserId: userId, cashActor, reason }),
+    STOCK_TRANSACTION_OPTIONS
+  )
 
-  await prisma.$transaction(async (tx) => {
-    const result = await voidOrderPaymentData({ tx, orderId, paymentId, actorUserId: userId })
-    newPaymentStatus = result.newPaymentStatus
-  }, STOCK_TRANSACTION_OPTIONS)
+  if (lateAdjustmentShiftId) {
+    notifyCashEvent({
+      kind: 'LATE_ADJUSTMENT',
+      storeId: order.storeId,
+      actorUserId: userId,
+      shiftId: lateAdjustmentShiftId,
+      adjustmentKind: 'PAYMENT_VOIDED',
+      orderId,
+    })
+  }
 
   fireLog({
     userId,
@@ -52,5 +66,5 @@ export async function voidOrderPaymentService(
     detail: { key: 'paymentVoided' },
   })
 
-  return { orderId, paymentStatus: newPaymentStatus! }
+  return { orderId, paymentStatus: newPaymentStatus }
 }

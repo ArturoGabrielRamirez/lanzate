@@ -1,0 +1,281 @@
+/**
+ * POS page: the one-letter shortcuts with any cash dialog open (cash registers
+ * stage 16, tasks.md "pos-page-content"; closes the finding of HALLAZGOS.md
+ * about typing in a cash dialog firing a POS shortcut)
+ *
+ * The REAL `useKeyboardShortcuts` (react-hotkeys-hook) and the REAL pay dialog:
+ * every other child of the page is a stub. "Q" opens the store selector and "W"
+ * the branch selector, and both `preventDefault` (the letter is never typed)
+ * when the shortcuts are on. So:
+ * - control: with no dialog open, "q" and "w" ARE prevented;
+ * - with the cash panel, the open dialog, the close dialog, the movement dialog
+ *   or the pay-supplier-payment dialog open, they are NOT (shortcuts off);
+ * - typing "que" and "www" in the reason of the pay dialog, key by key as a
+ *   browser does it (a prevented keydown types nothing), leaves the whole text.
+ */
+
+import { cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, mock, setDefaultTimeout } from 'bun:test'
+import { createContext, type ReactNode } from 'react'
+
+import { mockBarrelExports } from '@/__tests__/helpers/mock-barrel-exports'
+import { render } from '@/__tests__/helpers/render-with-intl'
+import type { CashShiftPendingSupplierPaymentRow } from '@/features/cash-registers/types/cash-registers.types'
+
+setDefaultTimeout(30000)
+
+function Null() {
+  return null
+}
+function Pass({ children }: { children?: ReactNode }) {
+  return <>{children}</>
+}
+
+// --- What the cash hooks answer, per test ---
+interface DialogsState {
+  isPanelOpen: boolean
+  isCloseDialogOpen: boolean
+  movementDialogType: 'INCOME' | 'EXPENSE' | null
+  supplierPaymentToPay: CashShiftPendingSupplierPaymentRow | null
+}
+const CLOSED_DIALOGS: DialogsState = { isPanelOpen: false, isCloseDialogOpen: false, movementDialogType: null, supplierPaymentToPay: null }
+let dialogsState: DialogsState = CLOSED_DIALOGS
+let isOpenDialogOpen = false
+const closePaySupplierPaymentDialog = mock(() => {})
+const refreshCashShift = mock(async () => null)
+
+mock.module('@/features/cash-registers/hooks/use-pos-cash-shift', () => ({
+  usePosCashShift: () => ({
+    isSaleBlocked: false,
+    isSaleGatePending: false,
+    isOpenDialogOpen,
+    setOpenDialogOpen: () => {},
+    requestOpenDialog: () => {},
+    refresh: refreshCashShift,
+    shift: null,
+  }),
+}))
+mock.module('@/features/cash-registers/hooks/use-pos-cash-shift-dialogs', () => ({
+  usePosCashShiftDialogs: () => ({
+    ...dialogsState,
+    closeCloseDialog: () => {},
+    closeMovementDialog: () => {},
+    closePaySupplierPaymentDialog,
+  }),
+}))
+mock.module('@/features/cash-registers/context/pos-cash-shift-context', () => ({
+  PosCashShiftContext: createContext(null),
+  PosCashShiftProvider: Pass,
+}))
+
+// The pay dialog is real; its action and the toasts are not
+const paySupplierPaymentAction = mock(async (input: Record<string, unknown>) => {
+  void input
+  return { hasError: false, message: '', payload: null }
+})
+mock.module('@/features/cash-registers/actions/pay-supplier-payment.action', () => ({ paySupplierPaymentAction }))
+mock.module('sonner', () => ({ toast: { error: () => {}, success: () => {}, warning: () => {} } }))
+mock.module('@/features/sales/components/checkout-form/pos-checkout-form-dialog', () => ({ PosCheckoutFormDialog: Null }))
+mock.module('@/features/sales/components/pos-last-orders', () => ({ PosLastOrders: Null }))
+mock.module('@/features/sales/components/pos-last-orders-drawer', () => ({ PosLastOrdersDrawer: Null }))
+
+// --- Stubs for everything else on the page (as in pos-page-content-sale-event.test.tsx) ---
+mock.module('@/features/cash-registers/components/pos/cash-movement-dialog', () => ({ CashMovementDialog: Null }))
+mock.module('@/features/cash-registers/components/pos/close-cash-shift-dialog', () => ({ CloseCashShiftDialog: Null }))
+mock.module('@/features/cash-registers/components/pos/open-cash-shift-dialog', () => ({ OpenCashShiftDialog: Null }))
+mock.module('@/features/cash-registers/components/pos/pos-cash-shift-bar', () => ({ PosCashShiftBar: Null }))
+mock.module('@/features/cash-registers/components/pos/pos-cash-shift-panel', () => ({ PosCashShiftPanel: Null }))
+mock.module('@/features/cash-registers/components/pos/pos-cash-shift-required-state', () => ({ PosCashShiftRequiredState: Null }))
+mock.module('@/features/global/components/container', () =>
+  mockBarrelExports('features/global/components/container/index.ts', { Container: Pass, ContainerOuter: Pass, ContainerInner: Pass }),
+)
+mock.module('@/features/global/components/industrial-card', () =>
+  mockBarrelExports('features/global/components/industrial-card/index.ts', { IndustrialCard: Pass }),
+)
+mock.module('@/features/global/components/dialog/confirm-dialog', () => ({ ConfirmDialog: Null }))
+mock.module('@/features/global/components/spinner/spinner', () => ({ Spinner: Null }))
+mock.module('@/features/landing/components/industrial/blueprint-frame', () => ({ BlueprintFrame: Pass }))
+mock.module('@/features/sales/actions/get-pos-stock-availability.action', () => ({
+  getPosStockAvailabilityAction: async () => ({ hasError: true, message: '', payload: null }),
+}))
+mock.module('@/features/sales/components/checkout-form/pos-checkout-provider', () => ({
+  PosCheckoutProvider: Pass,
+  usePosCheckoutContext: () => ({
+    isOpen: false,
+    openDialog: () => {},
+    setValues: () => {},
+    values: { payments: [], fulfillmentType: 'PICKUP' },
+  }),
+}))
+for (const [path, name] of [
+  ['pos-branch-selector', 'PosBranchSelector'],
+  ['pos-cart-items', 'PosCartItems'],
+  ['pos-checkout-footer', 'PosCheckoutFooter'],
+  ['pos-empty-state', 'PosEmptyState'],
+  ['pos-header', 'PosHeader'],
+  ['pos-header-indicators', 'PosHeaderIndicators'],
+  ['pos-hide-bottom-nav', 'PosHideBottomNav'],
+  ['pos-offline-queue-banner', 'PosOfflineQueueBanner'],
+  ['pos-offline-queue-drawer', 'PosOfflineQueueDrawer'],
+  ['pos-sale-number', 'PosSaleNumber'],
+  ['pos-scan-fab', 'PosScanFab'],
+  ['pos-search-results', 'PosSearchResults'],
+  ['pos-store-selector', 'PosStoreSelector'],
+  ['pos-top-products', 'PosTopProducts'],
+] as const) {
+  mock.module(`@/features/sales/components/${path}`, () => ({ [name]: Null }))
+}
+mock.module('@/features/sales/hooks/use-fullscreen', () => ({ useFullscreen: () => ({ isFullscreen: false, toggle: () => {} }) }))
+mock.module('@/features/sales/hooks/use-offline-order-sync', () => ({
+  useOfflineOrderSync: () => ({ orders: [], waitingOtherOwner: 0, retryNow: async () => {}, removeLocal: async () => {} }),
+}))
+mock.module('@/features/sales/hooks/use-pos-barcode-handler', () => ({
+  usePosBarcodeHandler: () => ({ isScanning: false, handleScan: () => {}, scanInputRef: { current: null } }),
+}))
+mock.module('@/features/sales/hooks/use-pos-branches', () => ({
+  usePosBranchesState: () => ({ branches: [], status: 'ready', reload: () => {} }),
+}))
+mock.module('@/features/sales/hooks/use-pos-cart', () => ({
+  usePosCart: () => ({
+    cartItems: [],
+    setCartItems: () => {},
+    handleIncrease: () => {},
+    handleDecrease: () => {},
+    handleRemove: () => {},
+    handleAddToCart: () => {},
+  }),
+}))
+mock.module('@/features/sales/hooks/use-pos-cart-pricing', () => ({
+  usePosCartPricing: () => ({ totals: { total: 0 }, isEstimated: false, refresh: async () => null }),
+}))
+mock.module('@/features/sales/hooks/use-pos-product-search', () => ({
+  usePosProductSearch: () => ({ query: '', setQuery: () => {}, results: [], prices: {}, stock: {}, isPending: false }),
+}))
+mock.module('@/features/sales/hooks/use-pos-sale-number', () => ({
+  usePosSaleNumber: () => ({ nextSaleNumber: 1, refresh: () => {} }),
+}))
+mock.module('@/features/sales/hooks/use-pos-zustand-sync', () => ({ usePosZustandSync: () => {} }))
+mock.module('@/features/sales/hooks/use-selected-branch', () => ({
+  useSelectedBranch: () => ({ selectedBranch: { id: 'branch-1' }, setSelectedBranch: () => {} }),
+}))
+mock.module('@/features/sales/hooks/use-selected-store', () => ({
+  useSelectedStore: () => ({ selectedStore: { id: 'store-1', subdomain: 'tienda', taxRate: 0 }, setSelectedStore: () => {} }),
+}))
+mock.module('@/features/sales/utils/get-queue-owner-id', () => ({ getQueueOwnerId: async () => 'user-1' }))
+mock.module('@/features/shadcn/hooks/use-mobile', () => ({ useIsMobile: () => false }))
+mock.module('@/features/stores/actions/get-store-checkout-settings.action', () => ({
+  getStoreCheckoutSettingsAction: async () => ({ hasError: true, message: '', payload: null }),
+}))
+
+const PAYMENT: CashShiftPendingSupplierPaymentRow = {
+  id: 'payment-1',
+  supplierName: 'Arcor',
+  assignedAmount: 90000,
+  note: null,
+  createdAt: new Date('2026-11-17T12:00:00Z'),
+}
+
+async function renderPage() {
+  const { PosPageContentBody } = await import('@/features/sales/components/pos-page-content')
+  return render(<PosPageContentBody />)
+}
+
+/** Presses a key as a browser would: true when nobody called `preventDefault` (the letter gets typed). */
+function press(target: Element, letter: string): boolean {
+  return fireEvent.keyDown(target, { key: letter, code: letter === ' ' ? 'Space' : `Key${letter.toUpperCase()}` })
+}
+
+/** Types text into a field key by key; a prevented keydown types nothing. */
+function type(field: HTMLTextAreaElement, text: string) {
+  for (const letter of text) {
+    if (press(field, letter)) fireEvent.change(field, { target: { value: field.value + letter } })
+  }
+}
+
+beforeEach(() => {
+  dialogsState = CLOSED_DIALOGS
+  isOpenDialogOpen = false
+  closePaySupplierPaymentDialog.mockClear()
+  refreshCashShift.mockClear()
+  paySupplierPaymentAction.mockClear()
+})
+
+afterEach(cleanup)
+
+describe('PosPageContent: the one-letter shortcuts', () => {
+  it('control: with no cash dialog open, "q" and "w" are shortcuts (the keydown is prevented)', async () => {
+    await renderPage()
+
+    expect(press(document.body, 'q')).toBe(false)
+    expect(press(document.body, 'w')).toBe(false)
+  })
+
+  const OPEN_CASES: Array<[string, () => void]> = [
+    ['the shift panel', () => { dialogsState = { ...CLOSED_DIALOGS, isPanelOpen: true } }],
+    ['the open-shift dialog', () => { isOpenDialogOpen = true }],
+    ['the close-shift dialog', () => { dialogsState = { ...CLOSED_DIALOGS, isCloseDialogOpen: true } }],
+    ['the income / expense dialog', () => { dialogsState = { ...CLOSED_DIALOGS, movementDialogType: 'EXPENSE' } }],
+    ['the pay-supplier-payment dialog', () => { dialogsState = { ...CLOSED_DIALOGS, supplierPaymentToPay: PAYMENT } }],
+  ]
+
+  for (const [name, open] of OPEN_CASES) {
+    it(`with ${name} open the shortcuts are off: "q" and "w" are typed, not intercepted`, async () => {
+      open()
+      await renderPage()
+
+      expect(press(document.body, 'q')).toBe(true)
+      expect(press(document.body, 'w')).toBe(true)
+    })
+  }
+})
+
+describe('PosPageContent: the pay-supplier-payment dialog', () => {
+  it('is mounted only while a payment is to be paid', async () => {
+    const closed = await renderPage()
+    expect(closed.queryByLabelText(/^Cuánto pagaste/)).toBeNull()
+    cleanup()
+
+    dialogsState = { ...CLOSED_DIALOGS, supplierPaymentToPay: PAYMENT }
+    const open = await renderPage()
+    await waitFor(() => expect(open.getByLabelText(/^Cuánto pagaste/)).toBeTruthy())
+    expect(open.getByText('Pagar a Arcor')).toBeTruthy()
+  })
+
+  it('typing "que" and "www" in the reason leaves the whole text (no shortcut eats a letter)', async () => {
+    dialogsState = { ...CLOSED_DIALOGS, supplierPaymentToPay: PAYMENT }
+    const view = await renderPage()
+    const reason = await waitFor(() => view.getByLabelText(/^Motivo/) as HTMLTextAreaElement)
+
+    type(reason, 'que')
+    expect(reason.value).toBe('que')
+    type(reason, ' www')
+    expect(reason.value).toBe('que www')
+
+    // The same text goes through to the action untouched
+    fireEvent.click(view.getByRole('button', { name: 'Pagar' }))
+    await waitFor(() => expect(paySupplierPaymentAction).toHaveBeenCalledTimes(1))
+    expect(paySupplierPaymentAction.mock.calls[0][0]).toMatchObject({ supplierPaymentId: 'payment-1', reason: 'que www' })
+  })
+
+  it('control: the same typing WITHOUT any dialog open loses the "q" and the "w" (the keydown is prevented)', async () => {
+    await renderPage()
+    const outside = document.createElement('textarea')
+    document.body.appendChild(outside)
+
+    type(outside, 'que www')
+
+    expect(outside.value).toBe('ue ')
+    outside.remove()
+  })
+
+  it('paying clears the payment to pay (closes the dialog) and reloads the shift', async () => {
+    dialogsState = { ...CLOSED_DIALOGS, supplierPaymentToPay: PAYMENT }
+    const view = await renderPage()
+    await waitFor(() => view.getByLabelText(/^Cuánto pagaste/))
+
+    fireEvent.click(view.getByRole('button', { name: 'Pagar' }))
+
+    await waitFor(() => expect(closePaySupplierPaymentDialog).toHaveBeenCalled())
+    expect(refreshCashShift).toHaveBeenCalled()
+  })
+})

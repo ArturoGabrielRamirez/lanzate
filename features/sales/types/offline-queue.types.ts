@@ -11,6 +11,10 @@
  * - Conflict resolution for failed syncs
  */
 
+import type {
+  OfflineCashShiftOperation,
+  OfflineCashShiftOperationResult,
+} from '@/features/cash-registers/types/cash-registers.types';
 import type { PosOrderInput } from '@/features/sales/types/order-creation.types';
 
 /**
@@ -230,7 +234,46 @@ export interface OfflineQueueState {
   retryNow: (id: string) => Promise<void>
   /** Remove a sale from the device after the server authorized and logged the discard. */
   removeLocal: (id: string) => Promise<void>
+  /**
+   * Cash registers stage 19: shift operations (open, close, movement) of the
+   * current cashier and store still on this device. Optional so hand-built
+   * states keep compiling; absent = none.
+   */
+  cashShiftOperations?: PendingCashShiftOperation[]
+  /** Retry one shift operation now (also takes it out of review). */
+  retryCashShiftOperationNow?: (id: string) => Promise<void>
+  /** Remove a shift operation in review from the device (nothing was recorded on the server). */
+  removeCashShiftOperation?: (id: string) => Promise<void>
 }
+
+/**
+ * Cash registers stage 19 (spec §4.16): a shift operation made without
+ * connection, kept in the same IndexedDB store as the queued sales and
+ * uploaded by the same sync, under the same lock between tabs. `kind` tells
+ * it apart from a sale (a sale has no `kind`), so the store and its version
+ * do not change and a POS without cash registers never sees one.
+ */
+export interface PendingCashShiftOperation {
+  kind: 'cash-shift-operation'
+  /** Queue key; for an opening, its `clientReferenceId`. */
+  id: string
+  operation: OfflineCashShiftOperation
+  /** Supabase auth user id of who made it — synced only while that user is logged in. */
+  userId: string
+  storeId: string
+  metadata: QueuedOrderMetadata
+}
+
+/** Window event detail after a queued shift operation reached the server (stage 19). */
+export interface CashShiftOperationSyncedDetail {
+  operation: OfflineCashShiftOperation
+  result: OfflineCashShiftOperationResult
+}
+
+/** One item of a sync round: a queued sale or a queued shift operation. */
+export type OfflineSyncItem =
+  | { type: 'sale'; item: PendingOrder }
+  | { type: 'cash-shift-operation'; item: PendingCashShiftOperation }
 
 /** What the cashier is discarding — logged so the sale can be recreated by hand. */
 export interface DiscardOfflineSaleInput {

@@ -31,6 +31,9 @@ const EMPLOYEE_PERMISSIONS_SELECT = {
   can_manage_branches: true,
   can_manage_store: true,
   can_manage_promotions: true,
+  can_operate_cash_register: true,
+  can_record_cash_movements: true,
+  can_supervise_cash_registers: true,
 } as const;
 
 function resolveAccessContext(

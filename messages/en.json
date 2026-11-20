@@ -803,6 +803,67 @@
     }
   },
   "errors": {
+    "required": "This field is required.",
+    "cashRegisters": {
+      "notAuthenticated": "You need to log in to continue",
+      "disabled": "This store doesn't have cash registers turned on.",
+      "forbidden": "You don't have permission to operate this register.",
+      "registerUnavailable": "This register isn't available.",
+      "registerInUse": "This register already has an open shift.",
+      "withdrawalRegisterInUse": "Close the shift and withdraw when closing it.",
+      "contributionRegisterInUse": "This register has an open shift: record the deposit in that shift instead.",
+      "shiftAlreadyOpen": "You already have an open shift at this store.",
+      "openingReasonRequired": "The counted amount doesn't match the expected one: say why it's different.",
+      "amountInvalid": "Enter a valid amount, with up to two decimals.",
+      "reasonTooLong": "The reason can't be longer than 500 characters.",
+      "invalidReference": "Invalid reference.",
+      "busy": "Another operation is in progress. Try again in a few seconds.",
+      "shiftNotFound": "Shift not found.",
+      "shiftNotOpen": "This shift isn't open anymore.",
+      "revealRequired": "Count the cash before seeing the expected amount.",
+      "closeReasonRequired": "The difference is over the tolerance: say why.",
+      "withdrawalExceedsCount": "The withdrawal can't be more than what was counted.",
+      "movementCategoryInvalid": "Choose a valid category for this movement type.",
+      "supplierNameRequired": "Enter the supplier's name.",
+      "movementNotFound": "Movement not found.",
+      "movementAlreadyVoided": "This movement is already void.",
+      "movementNotVoidable": "This movement can't be voided.",
+      "notAvailable": "Cash registers aren't available for this store yet.",
+      "modeInvalid": "Choose a valid cash-registers mode.",
+      "settingsOpenShifts": "There are open shifts at this store: close them before switching to \"No cash registers\".",
+      "registerNameInvalid": "Enter a name from 1 to 60 characters.",
+      "nameTaken": "There's already a register with that name at this branch. Choose a different one.",
+      "limitReached": {
+        "free": "You have reached the limit of 1 active register per branch for your FREE account. Upgrade to PRO for up to 5 registers per branch.",
+        "pro": "You have reached the limit of 5 active registers per branch for your PRO account. Upgrade to ENTERPRISE for up to 20 registers per branch.",
+        "exceeded": "You have reached your plan's registers-per-branch limit."
+      },
+      "registerHasOpenShift": "This register has an open shift: close it before archiving.",
+      "registerHasCash": "This register has {amount}. Withdraw it with \"Withdraw cash\" before archiving it.",
+      "registerHasSupplierPayments": "Resolve or cancel this register's pending supplier payments before archiving it.",
+      "registerLast": "You can't archive the last active register of this branch.",
+      "withdrawalExceedsAvailableCash": "The withdrawal can't be more than the cash left in the register.",
+      "shiftRequired": "Open your register before selling.",
+      "shiftRequiredForCash": "You need an open register shift to take or give back cash.",
+      "shiftOtherBranch": "Your register shift is open at another branch. Sell from your register's branch.",
+      "shiftChanged": "Your register shift changed while you were selling. Check the register's state and try again.",
+      "shiftPaymentLocked": "This payment belongs to another person's open shift. Only that cashier or a supervisor can change it.",
+      "shiftClosedPaymentLocked": "This payment belongs to a closed shift. Only the owner or a supervisor can change it.",
+      "adjustmentReasonRequired": "Enter the reason for the change: the shift is already closed.",
+      "refundCashSourceRequired": "Choose where the money comes from: the register or outside the register.",
+      "shiftNotClosed": "Only a closed shift's count can be corrected.",
+      "storeExpenseCategoryInvalid": "Choose a valid expense category.",
+      "storeExpenseDateInvalid": "Choose a valid date.",
+      "storeExpenseDateFuture": "The expense date can't be later than today.",
+      "storeExpenseReceiptInvalid": "The receipt photo doesn't belong to this store. Upload it again.",
+      "storeExpenseDescriptionTooLong": "The description can't be longer than 1000 characters.",
+      "storeExpenseNotFound": "Expense not found.",
+      "storeExpenseAlreadyVoided": "This expense is already void.",
+      "supplierPaymentNotFound": "The supplier payment was not found.",
+      "supplierPaymentNotPending": "This supplier payment is no longer pending: someone paid or cancelled it. Refresh the screen.",
+      "supplierPaymentShiftRequired": "There must be an open shift on this payment's register to pay it.",
+      "supplierPaymentRegisterArchived": "This supplier payment's register is archived. Correct it with an opposite movement."
+    },
     "store": {
       "limitReached": {
         "free": "You have reached the maximum of 1 store for your FREE account. Upgrade to PRO for up to 3 stores.",
@@ -813,12 +874,14 @@
       "subdomainReserved": "This subdomain is reserved and cannot be used. Please choose a different one.",
       "notAuthenticated": "You must be logged in to continue",
       "notFound": "Store not found",
+      "noPermission": "You don't have permission to do this in this store. Ask the owner.",
       "subdomainRequired": "Subdomain is required",
       "storeIdRequired": "Store ID is required",
       "disabled": "This store is disabled. Contact the owner for more information.",
       "closed": "This store has been closed and can no longer be modified.",
       "alreadyClosed": "This store is already closed.",
       "hasOpenOrders": "This store has orders in progress. Wait for them to complete or cancel before closing it.",
+      "hasOpenCashShifts": "This store has open cash shifts. Before closing the store, close them from the POS (each cashier their own) or from Operations › Cash registers (owner and supervisors).",
       "ownerPendingDeletion": "You can't close this store while your account has a pending deletion. Cancel the deletion in My Account > Danger Zone to be able to close it.",
       "invalidCheckoutMode": "That checkout mode is not available.",
       "genericError": "An error occurred. Please try again."
@@ -842,6 +905,9 @@
       "invalidStockResolutionType": "The chosen stock resolution is not valid.",
       "invalidDestinationBranch": "The destination branch is not valid.",
       "hasOpenOrders": "This branch has orders in progress. Wait for them to complete or cancel before archiving it.",
+      "hasOpenCashShifts": "This branch has open cash shifts. Before archiving it, close them from the POS (each cashier their own) or from Operations › Cash registers (owner and supervisors).",
+      "hasCashInRegisters": "This branch's registers still have cash. Withdraw it with \"Withdraw cash\", in Cash registers, before archiving it.",
+      "hasSupplierPayments": "This branch's registers have pending supplier payments. Resolve or cancel them before archiving it.",
       "newMainSameAsCurrent": "The new main branch must be different from the branch being archived.",
       "ownerPendingDeletion": "Branches can't be created or archived while there's a pending account deletion — yours or the store owner's."
     },
@@ -918,6 +984,9 @@
       "mpRefundPartialNotSupported": "This payment doesn't support partial refunds. Refund the full amount or use the Mercado Pago panel.",
       "mpRefundExceedsBalance": "The amount is more than what's left to refund of this payment.",
       "mpRefundAmountMustBePositive": "The refund amount must be greater than zero.",
+      "refundExceedsRefundableBalance": "The amount is more than what's left to refund on this order.",
+      "refundAmountMustBePositive": "The refund amount must be greater than zero.",
+      "cannotCancelCompletedOrder": "A completed order can't be cancelled.",
       "refundNotAssignable": "This refund wasn't made from the Mercado Pago panel.",
       "refundItemsAlreadyAssigned": "The products for this refund were already marked.",
       "mpNotConnected": "The store has no Mercado Pago account connected",
@@ -1024,6 +1093,7 @@
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
+      "alreadyMember": "You're already part of this store's team. Ask the owner to change your permissions from Employees.",
       "emailMismatch": "This invitation was sent to a different email address. Sign in with the correct account.",
       "invitationAlreadyProcessed": "The invitation has already been processed",
       "invitationExpired": "The invitation has expired",
@@ -1041,6 +1111,32 @@
     }
   },
   "success": {
+    "cashRegisters": {
+      "shiftOpened": "Shift opened",
+      "registersFetched": "Registers fetched successfully",
+      "shiftFetched": "Shift fetched successfully",
+      "shiftRevealed": "Count recorded",
+      "shiftClosed": "Shift closed",
+      "movementCreated": "Movement recorded",
+      "movementVoided": "Movement voided",
+      "supplierNamesFetched": "Suppliers fetched",
+      "settingsUpdated": "Cash register settings updated",
+      "registerCreated": "Register created",
+      "registerRenamed": "Register renamed",
+      "registerArchived": "Register archived",
+      "cashWithdrawn": "Cash withdrawn",
+      "cashContributed": "Cash contributed",
+      "refundCashChecked": "Cash check done",
+      "shiftsFetched": "Shifts fetched",
+      "countCorrected": "Count corrected",
+      "storeExpenseCreated": "Expense recorded",
+      "storeExpenseVoided": "Expense voided",
+      "offlineOperationSynced": "Cash operation uploaded",
+      "supplierPaymentAssigned": "Supplier payment assigned",
+      "supplierPaymentUpdated": "Supplier payment corrected",
+      "supplierPaymentPaid": "Supplier payment recorded",
+      "supplierPaymentCancelled": "Supplier payment cancelled"
+    },
     "store": {
       "created": "Store created successfully",
       "deleted": "Store deleted successfully",
@@ -1701,6 +1797,12 @@
         "lastBranchDescription": "Cannot delete the only branch of the store.",
         "hasOpenOrdersTitle": "There are orders in progress",
         "hasOpenOrdersDescription": "This branch has orders still in progress (not completed). Wait for them to complete or cancel before archiving it.",
+        "loadingTitle": "Checking the branch",
+        "cashBlockersTitle": "Cash registers need attention",
+        "cashBlockersDescription": "Before archiving this branch, resolve the following:",
+        "cashBlockerOpenShifts": "There are open cash shifts. Close them from the POS (each cashier their own) or from Operations › Cash registers (owner and supervisors).",
+        "cashBlockerCash": "There is cash left in the registers. Withdraw it with \"Withdraw cash\", in Cash registers.",
+        "cashBlockerSupplierPayments": "There are pending supplier payments. Resolve or cancel them.",
         "close": "Close",
         "chooseMainTitle": "Transfer main branch",
         "chooseMainDescription": "\"{branchName}\" is the main branch. Select which branch should become the new main before continuing.",
@@ -1862,6 +1964,497 @@
         }
       }
     },
+    "cashRegisters": {
+      "columns": {
+        "register": "Register",
+        "status": "Status",
+        "cash": "Cash left inside",
+        "cashier": "Cashier",
+        "actions": "Actions"
+      },
+      "status": {
+        "FREE": "Free",
+        "IN_USE": "In use",
+        "PLAN_BLOCKED": "Blocked by the plan"
+      },
+      "modes": {
+        "DISABLED": {
+          "label": "No registers",
+          "description": "The store doesn't use cash registers: the point of sale works as always and no payment belongs to a shift."
+        },
+        "OPTIONAL": {
+          "label": "Optional",
+          "description": "A cash shift can be opened. Without one, the point of sale warns but still sells."
+        },
+        "REQUIRED": {
+          "label": "Required",
+          "description": "Without an open shift only the owner sells. Employees must open a register to sell."
+        }
+      },
+      "row": {
+        "cashHidden": "—",
+        "unknownCashier": "Cashier not available",
+        "since": "since {date}",
+        "withdrawAria": "Withdraw cash from {name}",
+        "contributeAria": "Add cash to {name}",
+        "renameAria": "Rename {name}",
+        "archiveAria": "Archive {name}",
+        "viewShiftAria": "View the open shift on {name}",
+        "closeShiftAria": "Close the open shift on {name}",
+        "assignSupplierPaymentAria": "Assign a supplier payment on {name}",
+        "reserved": "{amount} reserved"
+      },
+      "actions": {
+        "create": "New register",
+        "rename": "Rename",
+        "archive": "Archive",
+        "withdraw": "Withdraw cash",
+        "contribute": "Add cash",
+        "closeShift": "Close shift",
+        "assignSupplierPayment": "Assign supplier payment"
+      },
+      "supplierPayments": {
+        "title": "Pending supplier payments",
+        "empty": "There are no pending supplier payments.",
+        "pay": "Pay",
+        "payAria": "Pay {supplier}",
+        "reserved": "Of the {total} in the register, {reserved} is reserved for supplier payments.",
+        "table": {
+          "columns": {
+            "supplier": "Supplier",
+            "register": "Register",
+            "amount": "Amount",
+            "actions": "Actions"
+          },
+          "edit": "Edit",
+          "editAria": "Edit the payment to {supplier}",
+          "cancel": "Cancel",
+          "cancelAria": "Cancel the payment to {supplier}",
+          "payAria": "Pay {supplier}"
+        },
+        "assignDialog": {
+          "title": "Assign supplier payment",
+          "description": "Set money aside in {register} to pay a supplier. Any shift of this register can pay it.",
+          "submit": "Assign",
+          "supplierLabel": "Supplier",
+          "amountLabel": "Assigned amount",
+          "noteLabel": "Note (optional)",
+          "notePlaceholder": "E.g.: invoice 0001-00123",
+          "contributeNowLabel": "The money goes in now",
+          "contributeNowFree": "The register's cash goes up.",
+          "contributeNowInUse": "It is recorded as income in the open shift."
+        },
+        "editDialog": {
+          "title": "Edit supplier payment",
+          "description": "Changes the supplier, the amount or the note. It does not move money or change register.",
+          "submit": "Save"
+        },
+        "payDialog": {
+          "title": "Pay {supplier}",
+          "description": "An expense is recorded in this register's open shift.",
+          "assignedLabel": "Assigned: {amount}",
+          "paidLabel": "How much you paid",
+          "reasonLabel": "Reason (optional)",
+          "reasonPlaceholder": "E.g.: paid with this month's invoice",
+          "morePaid": "You are paying {amount} more than assigned. The owner is notified.",
+          "lessPaid": "{amount} is left in the register. The owner is notified.",
+          "submit": "Pay"
+        },
+        "cancelDialog": {
+          "title": "Cancel payment to {supplier}",
+          "description": "The payment stops showing. The money stays in the register: if the owner takes it, record an \"Owner withdrawal\" or use \"Withdraw cash\" if the register is free.",
+          "reasonLabel": "Reason",
+          "reasonPlaceholder": "E.g.: the supplier was paid another way",
+          "submit": "Cancel payment"
+        }
+      },
+      "settings": {
+        "title": "Settings",
+        "description": "How this store uses cash registers. Changes apply to every branch.",
+        "modeLabel": "Cash register mode",
+        "toleranceLabel": "Closing tolerance",
+        "toleranceDescription": "Difference between the counted and the expected cash accepted without a reason or an alert.",
+        "thresholdLabel": "Alert on expenses from",
+        "thresholdDescription": "An expense of this amount or more notifies the owner. Leave it empty for no alert.",
+        "thresholdPlaceholder": "No alert",
+        "blindCloseLabel": "Blind close",
+        "blindCloseDescription": "The cashier counts the cash without seeing how much there should be. The owner and register supervisors always see it.",
+        "save": "Save",
+        "saved": "Cash settings updated"
+      },
+      "formDialog": {
+        "createTitle": "New register",
+        "renameTitle": "Rename register",
+        "createDescription": "Add another register to the branch, for example a second counter.",
+        "renameDescription": "Pick the new name of {name}.",
+        "branchLabel": "Branch",
+        "nameLabel": "Name",
+        "namePlaceholder": "E.g. Counter 2",
+        "createSubmit": "Create register",
+        "renameSubmit": "Save",
+        "created": "Register created",
+        "renamed": "Register renamed"
+      },
+      "cashDialog": {
+        "cashInRegister": "The register has {amount} left inside.",
+        "reasonLabel": "Reason",
+        "withdraw": {
+          "title": "Withdraw cash",
+          "description": "Take cash out of {name} without opening a shift. It is recorded as an owner's withdrawal.",
+          "amountLabel": "How much you withdraw",
+          "reasonPlaceholder": "E.g. bank deposit",
+          "submit": "Withdraw",
+          "done": "Cash withdrawn"
+        },
+        "contribute": {
+          "title": "Add cash",
+          "description": "Leave cash in {name} without opening a shift. It is recorded as an owner's contribution.",
+          "amountLabel": "How much you add",
+          "reasonPlaceholder": "E.g. change for tomorrow",
+          "submit": "Add",
+          "done": "Cash added"
+        }
+      },
+      "archiveDialog": {
+        "title": "Archive register",
+        "description": "{name} will no longer be offered to open shifts. Its history is kept.",
+        "confirm": "Archive",
+        "done": "Register archived"
+      },
+      "posBar": {
+        "withShift": "{register} · since {openedAt}",
+        "shiftTooltip": "Shift open at {register} ({branch})",
+        "openPanel": "View the {register} shift",
+        "noShift": "No shift",
+        "openRegister": "Open register",
+        "loadError": "Couldn't load the register",
+        "retry": "Retry"
+      },
+      "openShiftDialog": {
+        "title": "Open register",
+        "description": "Count the cash in the register before you start selling.",
+        "branchLabel": "Branch",
+        "registerLabel": "Register",
+        "loadingRegisters": "Loading registers…",
+        "registersError": "Couldn't load the registers.",
+        "branchesError": "Couldn't load the branches.",
+        "retry": "Retry",
+        "noFreeRegisters": "There are no free registers at this branch.",
+        "unavailableRegistersLabel": "Registers that can't be opened",
+        "registerInUse": "{name}: in use by another shift",
+        "registerPlanBlocked": "{name}: blocked by your plan",
+        "lastClosedCash": "{amount} was left at the last close.",
+        "countedLabel": "You counted",
+        "reasonLabel": "Reason for the difference",
+        "reasonPlaceholder": "E.g. the change from yesterday was missing",
+        "differenceNotice": "A difference of {amount} is recorded and the owner is notified.",
+        "submit": "Open register",
+        "done": "Register opened",
+        "queued": "Offline: the register is open on this device and gets recorded by itself when the connection is back.",
+        "queueFailed": "The opening could not be saved on this device. Try again.",
+        "offlineNotice": "Offline: showing the registers this device saw last. If someone already opened it, your shift becomes a clash when the connection is back and the owner is told.",
+        "previousClosePending": "Your previous close is still uploading. Wait a few seconds and you will be able to open another register. Offline, the opening is saved and uploads after the close.",
+        "previousCloseInReview": "Your previous close is in review in the pending list. Retry it or remove it before opening another register."
+      },
+      "requiredState": {
+        "title": "To sell, open a register",
+        "description": "This store requires an open register shift to sell.",
+        "noPermission": "This store requires an open register shift to sell and you're not allowed to open a register. Ask the owner.",
+        "openRegister": "Open register",
+        "checking": "Checking your register…"
+      },
+      "offline": {
+        "queueFailed": "It could not be saved on this device. Try again.",
+        "movementQueued": "Offline: the movement is saved on this device and gets recorded by itself when the connection is back.",
+        "openConflict": "Your register opened offline clashed with another shift: it was recorded apart and the owner was told. Keep selling and close it as usual.",
+        "openNotApplied": "The offline opening was not recorded (the store no longer uses registers, or it was removed from the queue). Sales stay without a register.",
+        "closeSuperseded": "Your register close was not recorded: someone else had already closed that shift. Your count was {counted} (withdrawal {withdrawal}). Let your supervisor know.",
+        "localShiftClosed": "This device's shift is already closed: someone else closed it from Registers, or the automatic close did. Open a register to go on.",
+        "movementNoAnswer": "The server did not answer and we do not know whether the movement was recorded. Check the movement list before entering it again."
+      },
+      "categories": {
+        "SUPPLIER_PAYMENT": "Supplier payment",
+        "STORE_EXPENSE": "Store expenses",
+        "SALARY_ADVANCE": "Salary advance",
+        "OWNER_WITHDRAWAL": "Owner withdrawal",
+        "CLOSING_WITHDRAWAL": "Closing withdrawal",
+        "OTHER_EXPENSE": "Other expense",
+        "CHANGE_FUND": "Change fund",
+        "OWNER_CONTRIBUTION": "Owner contribution",
+        "SUPPLIER_REFUND": "Supplier refund",
+        "OTHER_INCOME": "Other income"
+      },
+      "movementTypes": {
+        "INCOME": "Income",
+        "EXPENSE": "Expense"
+      },
+      "movementList": {
+        "aria": "Shift movements",
+        "empty": "No movements in this shift yet.",
+        "voided": "Voided",
+        "voidReason": "Voided: {reason}",
+        "recordedAfterReveal": "Recorded at close",
+        "recordedAfterRevealTooltip": "Recorded after seeing the expected cash at close.",
+        "void": "Void",
+        "voidAria": "Void {category}"
+      },
+      "voidMovementDialog": {
+        "title": "Void movement",
+        "description": "{category} of {amount}. It stops counting in the register and stays struck through, with the reason.",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "E.g. I entered it twice",
+        "submit": "Void",
+        "done": "Movement voided"
+      },
+      "movementDialog": {
+        "title": "Record movement",
+        "description": "Money that comes in or goes out of the register during the shift, without a sale.",
+        "typeLabel": "Movement type",
+        "categoryLabel": "Category",
+        "categoryPlaceholder": "Pick a category",
+        "amountLabel": "Amount",
+        "supplierLabel": "Supplier",
+        "supplierPlaceholder": "E.g. Southern Distributors",
+        "supplierSuggestions": "Suppliers used before",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "E.g. bought bags",
+        "submit": "Record",
+        "done": "Movement recorded"
+      },
+      "shiftPanel": {
+        "title": "Cash shift",
+        "heading": "{register} · {branch}",
+        "openedAt": "Open since {date}",
+        "refresh": "Refresh",
+        "close": "Close panel",
+        "noShift": "You have no open shift.",
+        "salesCount": "Sales in this shift",
+        "expectedCash": "Expected cash",
+        "incomeTotal": "Income",
+        "expenseTotal": "Expenses",
+        "movementsTitle": "Movements",
+        "pendingSupplierPaymentsTitle": "Pending supplier payments",
+        "income": "Income",
+        "expense": "Expense",
+        "closeRegister": "Close register"
+      },
+      "closeShiftDialog": {
+        "title": "Close register",
+        "description": "{register} · {branch}. Step {step} of {total}.",
+        "back": "Back",
+        "next": "Next",
+        "checklist": {
+          "question": "Did you record every payment and expense of this shift? If one is missing, record it before counting.",
+          "movementsTitle": "Shift movements",
+          "income": "Income",
+          "expense": "Expense",
+          "pendingSupplierPaymentsTitle": "Pending supplier payments",
+          "confirm": "Yes, count the register"
+        },
+        "count": {
+          "expectedLive": "There should be {amount} in cash.",
+          "expectedUnknown": "The expected cash could not be read.",
+          "blindHint": "Count the cash in the register. You will see the expected amount in the next step, after counting.",
+          "countedLabel": "Counted cash",
+          "differenceNone": "It matches exactly.",
+          "differenceLive": "Difference: {amount}",
+          "declaredTitle": "Other payment methods",
+          "declaredHint": "Optional: what the card terminal, the bank or the receipt says for each one.",
+          "mpVerified": "verified by MP: {amount}",
+          "mpVerifiedBlind": "verified by MP",
+          "mpUnverifiedLabel": "{method} (not verified)",
+          "declaredExpected": "Expected: {amount}",
+          "reveal": "See difference"
+        },
+        "result": {
+          "expected": "Expected",
+          "counted": "Counted",
+          "difference": "Difference",
+          "reasonLabel": "Reason for the difference",
+          "reasonPlaceholder": "E.g. I gave the wrong change",
+          "reasonNotice": "The difference is over the {tolerance} tolerance: it is recorded and the owner is notified.",
+          "exact": "The register matches exactly.",
+          "withinTolerance": "The difference is within the store's tolerance."
+        },
+        "withdrawal": {
+          "counted": "You counted {amount}.",
+          "withdrawalLabel": "How much you take out",
+          "withdrawalHint": "What you take from the register when closing. Leave it at 0 to take nothing.",
+          "leftInRegister": "{amount} stays in the register.",
+          "exceedsCount": "You can't take out more than you counted.",
+          "submit": "Close register"
+        },
+        "done": {
+          "title": "Shift closed on {register}",
+          "expected": "Expected",
+          "counted": "Counted",
+          "difference": "Difference",
+          "withdrawal": "Taken out",
+          "leftInRegister": "Left in the register",
+          "finish": "Done",
+          "printReceipt": "Print ticket"
+        },
+        "loading": "Loading the shift…",
+        "offline": {
+          "notice": "Offline: the expected amount cannot be shown. The close is recorded when the connection is back and, if there is a difference, the owner is told.",
+          "queued": "The close of {register} is saved on this device and gets recorded by itself when the connection is back.",
+          "pendingNotice": "Sales or movements of this shift are still being uploaded: the close is recorded after them, and the expected amount is computed then. If there is a difference, the owner is told.",
+          "pendingQueued": "The close of {register} is saved on this device and gets recorded by itself after the pending sales and movements."
+        }
+      },
+      "receipt": {
+        "toolbarTitle": "Register close · {register}",
+        "title": "Register close",
+        "branchAndRegister": "{branch} · {register}",
+        "cashier": "Cashier",
+        "unknownPerson": "No name",
+        "openedAt": "Opened",
+        "closedAt": "Closed",
+        "closedBy": "Closed by",
+        "closeKind": {
+          "AUTO_EMPLOYEE_DEACTIVATED": "Closed without a count: the person is no longer an employee of the store.",
+          "AUTO_PERMISSION_REMOVED": "Closed without a count: the \"Operate register\" permission was removed.",
+          "AUTO_STORE_CLOSED": "Closed without a count: the store was closed."
+        },
+        "openingCash": "Opening cash",
+        "methodsTitle": "Sales and payments by method",
+        "noMethods": "No payments in this shift.",
+        "method": "Method",
+        "collected": "Collected",
+        "refunded": "Refunded",
+        "expected": "Expected",
+        "declared": "Declared",
+        "mpVerified": "{method} (verified by MP)",
+        "cashRefunds": "Cash refunds",
+        "movementsTitle": "Movements by category",
+        "noMovements": "No movements in this shift.",
+        "movementLine": "{type} · {category} ({count, plural, one {# movement} other {# movements}})",
+        "cashTitle": "Cash",
+        "expectedCash": "Expected",
+        "countedCash": "Counted",
+        "notCounted": "Not counted",
+        "difference": "Difference",
+        "differenceReason": "Reason",
+        "withdrawal": "Taken out",
+        "leftInRegister": "Left in the register",
+        "pendingSupplierPaymentsTitle": "Pending supplier payments",
+        "noPendingSupplierPayments": "No pending supplier payments on this register."
+      },
+      "noBranches": "This store has no active branches.",
+      "noRegisters": "This branch has no active registers.",
+      "branchSectionAria": "Registers of {name}",
+      "tabs": {
+        "registers": "Registers",
+        "history": "Shift history"
+      },
+      "staleShifts": {
+        "title": "Shifts open for more than 24 h",
+        "count": "{count, plural, one {# shift} other {# shifts}}",
+        "description": "These shifts have been open for more than a day. Check them and close them if they are no longer in use.",
+        "shiftLine": "{register} · {branch}",
+        "shiftMeta": "{cashier} · since {date}",
+        "unknownCashier": "Cashier not available",
+        "close": "Close shift",
+        "closeAria": "Close the shift on {register}"
+      },
+      "conflictShifts": {
+        "title": "Unclosed conflict shifts",
+        "count": "{count, plural, one {# shift} other {# shifts}}",
+        "description": "These registers were opened offline and clashed with another shift. If the device's close does not arrive, close them from here. If the device keeps using that shift, what it enters after the close becomes a late sale or goes to review in its pending list.",
+        "shiftLine": "{register} · {branch}",
+        "shiftMeta": "{cashier} · since {date}",
+        "unknownCashier": "Cashier not available",
+        "close": "Close shift",
+        "closeAria": "Close the conflict shift on {register}"
+      },
+      "history": {
+        "columns": {
+          "shift": "Shift",
+          "closedAt": "Closed",
+          "closingDifference": "Difference at close",
+          "adjustments": "Later adjustments",
+          "explainedDifference": "Explained difference",
+          "actions": "Actions"
+        },
+        "shiftTitle": "{register} · {branch}",
+        "shiftMeta": "{cashier} · opened {date}",
+        "explainedShort": "Explained difference: {amount}",
+        "notCounted": "Not counted",
+        "unknownCashier": "Cashier not available",
+        "corrected": "Count corrected",
+        "autoClosed": "Closed without a count",
+        "conflict": "Clash",
+        "filters": {
+          "allBranches": "All branches",
+          "allRegisters": "All registers",
+          "allCashiers": "All cashiers",
+          "from": "From",
+          "to": "To",
+          "clear": "Clear filters"
+        },
+        "loadError": "The shift history could not be loaded.",
+        "empty": "There are no closed shifts yet.",
+        "emptyFiltered": "No closed shifts match these filters."
+      },
+      "correctCountDialog": {
+        "title": "Correct count",
+        "description": "Enter how much cash there really was at the close. The original count is not erased: it stays visible next to every correction.",
+        "current": "Count in force: {amount}.",
+        "currentNotCounted": "This shift was closed without a count.",
+        "amountLabel": "Corrected cash count",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "E.g. a bundle of bills was miscounted",
+        "submit": "Save correction",
+        "done": "Count corrected"
+      },
+      "shiftDetail": {
+        "pageTitle": "Shift detail",
+        "headerTitle": "Shift on {register} · {date}",
+        "heading": "{register} · {branch}",
+        "shiftTitle": "Shift",
+        "status": {
+          "OPEN": "Open",
+          "CLOSED": "Closed",
+          "CONFLICT": "In conflict"
+        },
+        "openingTitle": "Opening",
+        "openingExpected": "Expected at opening",
+        "openingCounted": "Counted at opening",
+        "openingDifference": "Difference at opening",
+        "closeTitle": "Close",
+        "closingDifference": "Difference at close",
+        "adjustmentsTotal": "Later adjustments",
+        "explainedDifference": "Explained difference",
+        "firstCount": "First count: {amount}",
+        "correctedCount": "Corrected count",
+        "movementsTitle": "Movements",
+        "paymentsTitle": "Shift payments",
+        "noPayments": "There were no payments in this shift.",
+        "paymentLine": "Sale #{number} · {method}",
+        "viewOrder": "View sale #{number}",
+        "betweenShiftsTitle": "Movements between shifts",
+        "betweenShiftsDescription": "Withdrawals and contributions on the free register, between the previous close and this opening.",
+        "noBetweenShifts": "There were no movements between shifts.",
+        "adjustmentsTitle": "Later adjustments",
+        "noAdjustments": "This shift has no later adjustments.",
+        "adjustmentKinds": {
+          "PAYMENT_METHOD_CHANGED": "Payment method changed",
+          "PAYMENT_VOIDED": "Payment voided",
+          "LATE_OFFLINE_SALE": "Offline sale that arrived after the close",
+          "LATE_OFFLINE_MOVEMENT": "Offline movement that arrived after the close",
+          "MP_REVERSAL": "Mercado Pago refund or chargeback",
+          "MOVEMENT_VOIDED": "Movement voided"
+        },
+        "orderNumber": "Sale #{number}",
+        "adjustmentInformational": "informational, does not change the cash",
+        "system": "System",
+        "correctionsTitle": "Count corrections",
+        "noCorrections": "The count was not corrected.",
+        "correctionLine": "{previous} → {corrected}",
+        "correctCount": "Correct count",
+        "print": "Print"
+      }
+    },
     "sidebar": {
       "myStore": "My Store",
       "navigation": "Navigation",
@@ -1893,6 +2486,7 @@
       "inventory": "Inventory",
       "branches": "Branches",
       "employees": "Employees",
+      "cashRegisters": "Cash registers",
       "suppliers": "Suppliers",
       "supplierOrders": "Suppl. orders",
       "purchaseOrders": "Purchase Orders",
@@ -1940,6 +2534,7 @@
       "operations": "Operations",
       "categories": "Categories",
       "branches": "Branches",
+      "cashRegisters": "Cash registers",
       "suppliers": "Suppliers",
       "supplierOrders": "Supplier orders",
       "settings": "Settings",
@@ -2041,6 +2636,7 @@
       "categories": "Categories",
       "expiry": "Expiry",
       "employees": "Employees",
+      "cashRegisters": "Cash registers",
       "suppliers": "Suppliers",
       "purchaseOrders": "Purchase Orders"
     },
@@ -2484,6 +3080,7 @@
         "searchResultsIdleDescription": "Your search results will appear here.",
         "outOfStock": "Out of stock",
         "barcodeNotFound": "Barcode not found",
+        "scanBlockedByCashShift": "Open a register to sell: the scanned item wasn't added.",
         "viewMore": "See more →",
         "topProductsPlaceholderTitle": "Top products",
         "topProductsPlaceholderDescription": "Coming soon: your best-selling products.",
@@ -2509,6 +3106,7 @@
         "selectBranch": "Select branch",
         "changeBranch": "Change branch",
         "mainBranch": "Main",
+        "branchLockedByShift": "Fixed by your shift at {register}. Close the shift to change it.",
         "createStore": "Create store",
         "changeStore": "Change store",
         "checkoutLoading": "Creating order...",
@@ -2721,6 +3319,7 @@
           "title": "Today's sales",
           "refresh": "Refresh",
           "empty": "No sales today",
+          "emptyShift": "No sales in this shift yet",
           "noMethod": "No method",
           "openButton": "Today's sales",
           "close": "Close",
@@ -2743,6 +3342,8 @@
         "queuedNoServer": "The server did not respond. The sale was saved on this device and will upload automatically.",
         "bannerPending": "{count, plural, one {# sale not uploaded} other {# sales not uploaded}} — they upload automatically when the connection is back.",
         "bannerReview": "{count, plural, one {# sale not uploaded} other {# sales not uploaded}} — some need review.",
+        "bannerPendingItems": "{count, plural, one {# operation not uploaded} other {# operations not uploaded}} — they upload by themselves when the connection is back.",
+        "bannerReviewItems": "{count, plural, one {# operation not uploaded} other {# operations not uploaded}} — some need review.",
         "bannerOpen": "View",
         "title": "Sales not uploaded",
         "close": "Close",
@@ -2761,6 +3362,7 @@
           "insufficientStock": "Not enough stock to record it. Adjust stock and retry, or discard it.",
           "notAvailable": "Some product no longer exists or is not available.",
           "storeUnavailable": "The store or branch is not available for sales.",
+          "noPermission": "You don't have permission to sell in this store. Ask the owner and retry, or discard it.",
           "invalidData": "The server rejected the sale data.",
           "unknown": "The server rejected the sale."
         },
@@ -2791,10 +3393,25 @@
           "clockAhead": "The till's clock was ahead (it showed {queuedAt}): the sale was dated when it was uploaded, with the prices of that moment.",
           "payLaterNotEnabled": "Saved as \"pay later\", which the store has turned off.",
           "reservationWithoutDeposit": "Reserved without a deposit although the store has \"pay later\" turned off.",
+          "cashShiftUnknown": "The sale was made with a register shift the system doesn't recognize (or that belongs to someone else): it was left without a register.",
+          "cashShiftMissing": "The sale was made with no open register shift in a store that requires one: it was left without a register.",
           "stockShort": "{product}: the system was missing {count, plural, one {# unit} other {# units}} when the sale was uploaded. It was recorded anyway because the goods had already left; check the stock.",
           "reservationsUncovered": "{product}: {count, plural, one {# unit was} other {# units were}} set aside for {orders}. They were used for this sale, so those orders are missing goods."
         },
-        "listIconTooltip": "Charged offline, with warnings. Open the order to see them."
+        "listIconTooltip": "Charged offline, with warnings. Open the order to see them.",
+        "cashShiftOperations": {
+          "title": "Register operations",
+          "open": "Opening of {register} ({branch})",
+          "close": "Register close: counted {amount}",
+          "income": "Income of {amount}",
+          "expense": "Expense of {amount}",
+          "errorUnknown": "The server did not accept it.",
+          "closeSuperseded": "Not recorded: someone else had already closed this shift. Your count was {counted} (withdrawal {withdrawal}). Let your supervisor know, then remove it from the list.",
+          "remove": "Remove",
+          "removeTitle": "Remove this operation?",
+          "removeDescription": "{operation}. It was not recorded on the server and is deleted from this device.",
+          "removeConfirm": "Remove"
+        }
       },
       "stock": {
         "alertTitle": "Stock notes for this sale",
@@ -3004,6 +3621,178 @@
         "positive": "Up",
         "negative": "Down",
         "neutral": "No change"
+      },
+      "balance": {
+        "pageTitle": "General balance",
+        "pageDescription": "The store's cash flow and result.",
+        "openButton": "Balance",
+        "backToAnalytics": "Analytics",
+        "period": "From {from} to {to}",
+        "rangeCapped": "The period was capped at {days} days: the balance starts on {from}.",
+        "empty": "There were no payments, refunds, movements or sales in this period.",
+        "loadError": "The balance could not be loaded.",
+        "unknownCashier": "No name",
+        "views": {
+          "aria": "Balance view",
+          "flow": "Cash flow",
+          "result": "Result"
+        },
+        "costs": {
+          "with": "With costs and expenses",
+          "without": "Without costs or expenses"
+        },
+        "filters": {
+          "from": "From",
+          "to": "To",
+          "allBranches": "All branches",
+          "allRegisters": "All registers",
+          "allCashiers": "All cashiers",
+          "archivedRegister": "{name} (archived)",
+          "unknownCashier": "No name",
+          "clear": "Clear filters",
+          "loading": "Updating the balance"
+        },
+        "export": {
+          "button": "Export CSV",
+          "fileName": "balance-{subdomain}-{from}-{to}.csv"
+        },
+        "groups": {
+          "REGISTER": "In registers",
+          "NO_REGISTER": "No register",
+          "ONLINE": "Online payments"
+        },
+        "mediums": {
+          "DRAWER": "Cash from the register",
+          "OUTSIDE": "Outside the register",
+          "MERCADOPAGO": "Mercado Pago",
+          "UNKNOWN": "No data"
+        },
+        "collected": {
+          "title": "Collected by method",
+          "byDayTitle": "Collected by day",
+          "total": "Total collected",
+          "empty": "There were no payments in this period.",
+          "count": "{count, plural, one {# payment} other {# payments}}"
+        },
+        "refunds": {
+          "title": "Refunds",
+          "total": "Total refunded",
+          "empty": "There were no refunds in this period.",
+          "count": "{count, plural, one {# refund} other {# refunds}}"
+        },
+        "movements": {
+          "title": "Cash movements",
+          "incomes": "Incomes",
+          "expenses": "Expenses",
+          "empty": "There were no cash movements in this period.",
+          "count": "{count, plural, one {# movement} other {# movements}}",
+          "betweenShiftsWithdrawal": "Withdraw cash (free register)",
+          "betweenShiftsContribution": "Add cash (free register)"
+        },
+        "differences": {
+          "title": "Differences by closing day",
+          "empty": "No shift was closed in this period.",
+          "rowTitle": "{day} · {register} · {branch}",
+          "rowMeta": "{cashier} · {count, plural, one {# shift} other {# shifts}}",
+          "unknownCashier": "No name",
+          "explainedShort": "Explained: {amount}",
+          "uncounted": "{count, plural, one {# not counted} other {# not counted}}",
+          "corrected": "{count, plural, one {# correction} other {# corrections}}",
+          "columns": {
+            "shift": "Day, register and cashier",
+            "closingDifference": "Difference at close",
+            "adjustments": "Later adjustments",
+            "explainedDifference": "Explained difference"
+          }
+        },
+        "storeExpenses": {
+          "title": "Off-register expenses",
+          "total": "Total",
+          "empty": "There were no off-register expenses in this period.",
+          "hiddenByScope": "Off-register expenses belong to no register or cashier: they show without those filters.",
+          "count": "{count, plural, one {# expense} other {# expenses}}",
+          "newButton": "New expense",
+          "listTitle": "Off-register expenses in detail",
+          "wholeStore": "Whole store",
+          "receipt": "View receipt",
+          "receiptAlt": "Expense receipt: {reason}",
+          "voided": "Void",
+          "voidReason": "Void reason: {reason}",
+          "void": "Void",
+          "voidAria": "Void the expense {reason}",
+          "dialog": {
+            "title": "New off-register expense",
+            "description": "An expense paid without taking money from any register, like rent paid by bank transfer. It counts in the result according to its category.",
+            "branchLabel": "Branch",
+            "categoryLabel": "Category",
+            "categoryPlaceholder": "Choose a category",
+            "amountLabel": "Amount",
+            "spentAtLabel": "Expense date",
+            "spentAtDescription": "The day it counts in the balance.",
+            "reasonLabel": "Reason",
+            "reasonPlaceholder": "E.g.: November rent",
+            "descriptionLabel": "Description (optional)",
+            "descriptionPlaceholder": "More detail, if needed",
+            "receiptLabel": "Receipt photo (optional)",
+            "receiptUploading": "Wait for the photo to finish uploading.",
+            "submit": "Record expense",
+            "done": "Expense recorded"
+          },
+          "voidDialog": {
+            "title": "Void expense",
+            "description": "{category} for {amount}. It stops subtracting in the result and stays in the list as void.",
+            "reasonLabel": "Reason",
+            "reasonPlaceholder": "Why is it voided?",
+            "submit": "Void expense",
+            "done": "Expense voided"
+          }
+        },
+        "result": {
+          "title": "Result",
+          "titleWithCosts": "Result with costs and expenses",
+          "titleWithoutCosts": "Result without costs or expenses",
+          "total": "Result",
+          "lines": {
+            "NET_SALES": "Sales without taxes",
+            "REFUNDS": "Refunds",
+            "COST_OF_GOODS": "Cost of goods sold",
+            "expenseDrawer": "{category} (from a register)",
+            "expenseOutside": "{category} (off-register)"
+          },
+          "estimatedCosts": "Includes estimated costs: some products were sold without a cost.",
+          "mpFees": "Mercado Pago fees are not deducted yet.",
+          "basis": "Sales, refunds and cost come from the completed orders created in the period, as in Analytics.",
+          "scopeIgnored": "The result is not filtered by register or cashier: it is the store's or the chosen branch's.",
+          "info": {
+            "title": "Information (not deducted)",
+            "empty": "There were no supplier payments or withdrawals in this period.",
+            "lineDrawer": "{category} (from a register)",
+            "lineOutside": "{category} (off-register)",
+            "lineBetweenShifts": "Withdraw cash (free register)",
+            "notes": {
+              "INFO_ALREADY_IN_COST": "Already in the cost of goods sold",
+              "INFO_CASH_OUT": "Money leaving the register, not an expense"
+            }
+          }
+        },
+        "csv": {
+          "group": "Group",
+          "method": "Method",
+          "amount": "Amount",
+          "count": "Count",
+          "day": "Day",
+          "total": "Total",
+          "medium": "Medium",
+          "type": "Type",
+          "category": "Category",
+          "branch": "Branch",
+          "register": "Register",
+          "cashier": "Cashier",
+          "shifts": "Shifts",
+          "corrections": "Corrections",
+          "concept": "Concept",
+          "note": "Note"
+        }
       }
     },
     "saleEvents": {
@@ -4007,6 +4796,7 @@
         "ORDER_CANCELLED": "Order #{orderNumber} was cancelled at {storeName}",
         "REFUND_PROCESSED": "A refund was processed for order #{orderNumber} at {storeName}",
         "PRODUCT_CREATED": "Product {productName} was created at {storeName}",
+        "PRODUCTS_IMPORTED": "{count, plural, one {# product was imported} other {# products were imported}} at {storeName}. They are drafts: review and activate them",
         "BATCH_ADJUSTMENT_SUBMITTED": "A batch adjustment is pending approval at {storeName}",
         "ORDER_EXPIRED_UNITS": "Order #{orderNumber} was paid and includes expired units ({products}): check it before handing it over",
         "ORDER_OFFLINE_WARNINGS": "Sale #{orderNumber} was charged offline and arrived with {count, plural, one {# difference} other {# differences}} (prices, payment or stock): review it",
@@ -4014,7 +4804,20 @@
         "BATCH_ADJUSTMENT_APPROVED": "Your batch adjustment was approved at {storeName}",
         "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {Order #{orderNumber} at {storeName} was paid twice via Mercado Pago: refund one of the payments} AMOUNT_MISMATCH {The Mercado Pago payment of order #{orderNumber} at {storeName} doesn't match the total: review it} CURRENCY_MISMATCH {A Mercado Pago payment of order #{orderNumber} at {storeName} came in another currency and wasn't recorded} PAID_AFTER_CANCEL {Order #{orderNumber} at {storeName} was paid via Mercado Pago after it was cancelled: refund it or reopen it} OVERPAID {Order #{orderNumber} at {storeName} was overcharged via Mercado Pago: refund the difference} other {Review the Mercado Pago payment of order #{orderNumber} at {storeName}}}",
         "ORDER_PAID": "Order #{orderNumber} was paid at {storeName}",
-        "ORPHAN_POS_PAYMENT": "A MercadoPago payment of {amount} came in through the POS QR at {storeName} with no sale on record (payment #{mpPaymentId})"
+        "ORPHAN_POS_PAYMENT": "A MercadoPago payment of {amount} came in through the POS QR at {storeName} with no sale on record (payment #{mpPaymentId})",
+        "CASH_REGISTER_ALERT": {
+          "unknownCashier": "an unnamed cashier",
+          "CLOSE_DIFFERENCE": "Shift closed with a difference of {difference} at {register} ({branch}), {cashier}'s shift. Review it in Cash registers.",
+          "OPENING_DIFFERENCE": "{register} ({branch}) was opened with a difference of {difference} from what was left at the previous close ({cashier}'s shift).",
+          "LATE_ADJUSTMENT": "{adjustmentKind, select, PAYMENT_METHOD_CHANGED {A payment's method was changed} PAYMENT_VOIDED {A payment was voided} LATE_OFFLINE_SALE {An offline sale arrived} LATE_OFFLINE_MOVEMENT {An offline cash movement arrived} MP_REVERSAL {Mercado Pago refunded or charged back a payment} MOVEMENT_VOIDED {A movement was voided} other {The shift was adjusted}} on an already closed shift of {register} ({branch}), {cashier}'s.",
+          "LARGE_EXPENSE": "Expense of {amount} at {register} ({branch}), above the store's threshold.",
+          "STALE_SHIFT": "{cashier}'s shift at {register} ({branch}) has been open for more than 24 hours: close it from Cash registers.",
+          "SHIFT_AUTO_CLOSED": "{closeKind, select, AUTO_EMPLOYEE_DEACTIVATED {{cashier}'s shift at {register} ({branch}) was closed without a count: they are no longer an employee of the store.} AUTO_PERMISSION_REMOVED {{cashier}'s shift at {register} ({branch}) was closed without a count: their permission to operate the cash register was removed.} AUTO_STORE_CLOSED {{cashier}'s shift at {register} ({branch}) was closed without a count: the store was closed.} other {{cashier}'s shift at {register} ({branch}) was closed without a count.}}",
+          "COUNT_CORRECTED": "The count of {cashier}'s shift at {register} ({branch}) was corrected: {previousCount, select, none {no previous count} other {was {previousCount}}}, now {correctedCount}.",
+          "SUPPLIER_PAYMENT_DIFFERENCE": "{supplier} was paid from {register} ({branch}): {difference} against the assigned amount ({amount} paid), in {cashier}'s shift.",
+          "MOVEMENTS_AFTER_REVEAL": "At the close of {register} ({branch}) there were movements recorded after seeing the expected cash ({cashier}'s shift).",
+          "OFFLINE_OPEN_CONFLICT": "A shift opened offline at {register} ({branch}) clashed with another shift and is in conflict: review it in Cash registers."
+        }
       }
     },
     "inlineEdit": {
@@ -4364,6 +5167,15 @@
       "aliasMpUsed": "MP Alias",
       "linkUsed": "Link",
       "referenceUsed": "Ref.",
+      "cash": {
+        "noShift": "No register",
+        "paymentShift": "{register} · {cashier}'s shift",
+        "paymentShiftNoCashier": "{register}",
+        "counterCashBlocked": "Cash unavailable: open a register to take cash.",
+        "closedShiftAdjustment": "This payment belongs to a closed shift. It is recorded as an adjustment to {cashier}'s shift of {date}.",
+        "closedShiftAdjustmentNoCashier": "This payment belongs to a closed shift. It is recorded as an adjustment to the {register} shift of {date}.",
+        "adjustmentReasonLabel": "Reason"
+      },
       "cancel": {
         "description": "Cancelling the order cannot be undone. Select how to handle the inventory.",
         "reasonLabel": "Reason (optional)",
@@ -4438,6 +5250,16 @@
         "extend": "Extend reservation"
       }
     },
+    "refund": {
+      "cashSource": {
+        "label": "Where does the money come from?",
+        "CASH_DRAWER": "Cash from the register",
+        "OUTSIDE_DRAWER": "Outside the register (transfer or other)",
+        "noShift": "Open a register to give back cash.",
+        "ownerNoShift": "Not linked to any register.",
+        "exceedsExpected": "The amount is more than the cash your register should have. You can still confirm."
+      }
+    },
     "paymentMethod": {
       "CASH": "Cash",
       "CARD": "Card",
@@ -4474,6 +5296,151 @@
       "EXPIRED": "Expired",
       "REVOKED": "Revoked",
       "COMPLETED": "Completed"
+    }
+  },
+  "productImport": {
+    "errors": {
+      "chunkInvalid": "The file has data that cannot be imported. Check it and try again.",
+      "summaryInvalid": "The import summary could not be saved."
+    },
+    "success": {
+      "chunk": "Products imported",
+      "context": "Store data loaded",
+      "finish": "Import finished"
+    },
+    "ui": {
+      "title": "Import products from a file",
+      "description": "Load many products at once from a CSV file. They are created as drafts so you can review them before publishing.",
+      "previewDescription": "Review what will be created. Nothing is saved until you press Import.",
+      "goBack": "Back",
+      "cancel": "Cancel",
+      "close": "Close",
+      "chooseAnother": "Choose another file",
+      "chooseFile": "Choose file",
+      "reading": "Reading the file…",
+      "dropLabel": "Choose a CSV file",
+      "dropHint": "or drag it here. Up to {max} products per file.",
+      "excelHint": "Have an Excel or a Google Sheet? Save it as CSV (Excel: Save as; Google Sheets: File, Download, Comma-separated values) and upload it here.",
+      "downloadTemplate": "Download an example template",
+      "loadingStore": "Loading your store's data…",
+      "contextError": "We could not load the store's data. Close this window and try again.",
+      "planRemaining": "Your plan allows {count, plural, one {# more product} other {# more products}} in this store ({current} of {limit}).",
+      "planFull": "Your plan no longer allows more products in this store (limit: {limit}).",
+      "fileProblems": {
+        "EXCEL_NOT_SUPPORTED": "That is an Excel file. Save it as CSV (Save as, CSV) and upload it again.",
+        "NOT_A_CSV": "Only CSV files can be imported.",
+        "TOO_BIG": "The file is too large (8 MB maximum).",
+        "UNREADABLE": "We could not read the file."
+      },
+      "rejected": {
+        "EMPTY_FILE": "The file is empty or only has the headers.",
+        "TOO_MANY_ROWS": "The file has {rows} rows and the maximum is {max}. Split it into parts.",
+        "MISSING_COLUMNS": "Required columns are missing: {columns}. Check the headers or download the template."
+      },
+      "statProducts": "Products",
+      "statVariants": "Variants",
+      "statErrors": "Rows with errors",
+      "statWarnings": "Warnings",
+      "statCreated": "Created",
+      "statSkipped": "Skipped",
+      "statFailed": "Failed",
+      "tableName": "Product",
+      "tableVariants": "Variants",
+      "tablePrice": "Price",
+      "tableStock": "Stock",
+      "rowSummary": "{variants, plural, one {# variant} other {# variants}} · {price} · stock {stock}",
+      "platformTiendanube": "Tienda Nube file",
+      "platformTiendanubeHint": "An empty stock is imported as unlimited, the same as in Tienda Nube.",
+      "stockUnlimited": "Unlimited",
+      "stockPlusUnlimited": "{count} + unlimited",
+      "ignoredTitle": "Columns that are not imported",
+      "ignoredPromotional": "The promotional price is not imported: in Lanzate special prices are handled with campaigns.",
+      "tiendanubeHint": "You can also upload Tienda Nube's bulk-upload file just as you download it.",
+      "skuSingle": "SKU {sku}",
+      "skuSingleGenerated": "SKU {sku} (generated)",
+      "skuGeneratedCount": "{count, plural, one {# SKU generated} other {# SKUs generated}}",
+      "moreProducts": "and {count, plural, one {# more product} other {# more products}}",
+      "draftNote": "Products are created as drafts.",
+      "draftNoteBranch": "Products are created as drafts and the stock is loaded at {branch}.",
+      "exceedsPlan": "The file has {count} products and your plan allows {remaining} more. The first ones are imported and the rest go in the report.",
+      "nothingToImport": "No row can be imported. Fix the file and try again.",
+      "issuesTitle": "Rows that are not imported",
+      "warningsTitle": "To review",
+      "failuresTitle": "Products that were not created",
+      "lineBadge": "Line {line}",
+      "moreIssues": "and {count} more in the report",
+      "downloadReport": "Download report",
+      "import": "Import {count, plural, one {# product} other {# products}}",
+      "importingTitle": "Importing products…",
+      "progress": "{processed} of {total} products",
+      "keepOpen": "Do not close this window until it finishes.",
+      "stopping": "Stopping… the current batch will finish.",
+      "stop": "Stop",
+      "doneTitle": "Import finished",
+      "stoppedTitle": "Import stopped",
+      "stoppedNote": "It stopped before finishing. What was created is kept; the remaining products were not imported.",
+      "runError": "The import was interrupted by an error. What was created so far is kept.",
+      "createdTitle": "{count, plural, one {# product was created} other {# products were created}}",
+      "draftNotice": "They are drafts: they do not show in your store yet. Review and activate them.",
+      "activateAll": "Activate all",
+      "activatedLabel": "{count, plural, one {Activated} other {Activated}}",
+      "activatedNotice": "They are active now: they show in your store.",
+      "activated": "{count, plural, one {# product activated} other {# products activated}}",
+      "activateError": "The products could not be activated. Try again.",
+      "bannerMessage": "{count, plural, one {You imported # product as a draft} other {You imported # products as drafts}}",
+      "bannerDescription": "They do not show in your store yet. Review them or activate them all at once.",
+      "bannerClose": "Close the notice"
+    },
+    "issues": {
+      "NAME_REQUIRED": "The name is missing",
+      "FIELD_REQUIRED": "{field} is missing",
+      "FIELD_INVALID": "{field} is not valid",
+      "FIELD_TOO_LONG": "{field} is too long",
+      "OPTION_NAME_MISSING": "The option name is missing",
+      "OPTION_VALUE_MISSING": "The option value is missing",
+      "DUPLICATE_VARIANT": "That combination of options is repeated",
+      "SKU_DUPLICATED_IN_FILE": "The SKU is repeated in the file",
+      "SKU_EXISTS": "A product with that SKU already exists",
+      "SKU_ADJUSTED": "The SKU was adjusted to the store's format",
+      "NAME_EXISTS": "You already have a product with that name",
+      "DUPLICATE_NAME_IN_FILE": "The name is repeated in the file"
+    },
+    "failures": {
+      "PLAN_LIMIT": "It would exceed your plan's product limit",
+      "ATTRIBUTE_LIMIT": "It has more options than your plan allows",
+      "SKU_EXISTS": "A product with that SKU already exists",
+      "BRANCH_NOT_FOUND": "The chosen branch is no longer available",
+      "INVALID": "It has data that is not valid",
+      "FAILED": "It could not be created because of an unexpected error"
+    },
+    "fields": {
+      "name": "The name",
+      "description": "The description",
+      "brand": "The brand",
+      "price": "The price",
+      "cost": "The cost",
+      "sku": "The SKU",
+      "barcode": "The barcode",
+      "stock": "The stock",
+      "weight": "The weight",
+      "width": "The width",
+      "height": "The height",
+      "depth": "The depth",
+      "optionName1": "The name of option 1",
+      "optionName2": "The name of option 2",
+      "optionName3": "The name of option 3",
+      "optionValue1": "The value of option 1",
+      "optionValue2": "The value of option 2",
+      "optionValue3": "The value of option 3"
+    },
+    "report": {
+      "line": "Line",
+      "kind": "Type",
+      "product": "Product",
+      "detail": "Detail",
+      "error": "Error",
+      "warning": "Warning",
+      "failure": "Not created"
     }
   },
   "products": {
@@ -5009,6 +5976,8 @@
         "scanDescription": "Take a photo and we'll recognize the data automatically.",
         "aiLabel": "Create with AI",
         "aiDescription": "Describe your product and AI fills in the form for you.",
+        "importLabel": "Import from a file",
+        "importDescription": "Load many products at once from a CSV file.",
         "manualLabel": "Enter manually",
         "manualDescription": "Fill in the form with all your product details.",
         "cancel": "Cancel",
@@ -6965,6 +7934,7 @@
       "PRODUCT_DELETED": "Product deleted",
       "PRODUCT_AI_CREATED": "Product created by AI",
       "PRODUCT_BULK_UPDATED": "Products bulk updated",
+      "PRODUCT_IMPORTED": "Products imported from a file",
       "VARIANT_UPDATED": "Variant updated",
       "VARIANT_DELETED": "Variant deleted",
       "INVENTORY_UPDATED": "Inventory updated",
@@ -6989,7 +7959,24 @@
       "EMPLOYEE_ACCEPTED": "Invitation accepted",
       "EMPLOYEE_CANCELLED": "Invitation cancelled",
       "EMPLOYEE_UPDATED": "Employee updated",
-      "EMPLOYEE_REMOVED": "Employee removed"
+      "EMPLOYEE_REMOVED": "Employee removed",
+      "CASH_SHIFT_OPENED": "Cash shift opened",
+      "CASH_SHIFT_CLOSED": "Cash shift closed",
+      "CASH_MOVEMENT_CREATED": "Cash movement recorded",
+      "CASH_MOVEMENT_VOIDED": "Cash movement voided",
+      "CASH_SETTINGS_UPDATED": "Cash register settings updated",
+      "CASH_REGISTER_CREATED": "Cash register created",
+      "CASH_REGISTER_RENAMED": "Cash register renamed",
+      "CASH_REGISTER_ARCHIVED": "Cash register archived",
+      "CASH_REGISTER_WITHDRAWAL": "Cash withdrawn from the register",
+      "CASH_REGISTER_CONTRIBUTION": "Cash added to the register",
+      "CASH_SHIFT_COUNT_CORRECTED": "Cash shift count corrected",
+      "CASH_SUPPLIER_PAYMENT_ASSIGNED": "Supplier payment assigned",
+      "CASH_SUPPLIER_PAYMENT_UPDATED": "Supplier payment corrected",
+      "CASH_SUPPLIER_PAYMENT_PAID": "Supplier payment recorded",
+      "CASH_SUPPLIER_PAYMENT_CANCELLED": "Supplier payment cancelled",
+      "STORE_EXPENSE_CREATED": "Off-register expense recorded",
+      "STORE_EXPENSE_VOIDED": "Off-register expense voided"
     },
     "details": {
       "orderCreatedViaPos": "Order created via POS",
@@ -7012,6 +7999,7 @@
       "bulk_activate": "{count, plural, one {# product activated} other {# products activated}}",
       "bulk_draft": "{count, plural, one {# product moved to draft} other {# products moved to draft}}",
       "bulk_status": "{count, plural, one {Status changed on # product} other {Status changed on # products}}",
+      "product_imported": "{count, plural, one {# product imported from a file} other {# products imported from a file}}",
       "byNavi": "Done by Navi",
       "subscriptionCheckout": "Chosen plan: {plan}",
       "fieldsChanged": "Changed: {fields}"
@@ -7061,7 +8049,10 @@
       "can_manage_employees": "employees permission",
       "can_manage_branches": "branches permission",
       "can_manage_store": "store permission",
-      "can_manage_promotions": "promotions permission"
+      "can_manage_promotions": "promotions permission",
+      "can_operate_cash_register": "operate cash register permission",
+      "can_record_cash_movements": "cash movements permission",
+      "can_supervise_cash_registers": "supervise cash registers permission"
     },
     "entityTypes": {
       "USER": "User",
@@ -7074,7 +8065,10 @@
       "MEDIA": "Media",
       "REVIEW": "Review",
       "ORDER": "Order",
-      "EMPLOYEE": "Employee"
+      "EMPLOYEE": "Employee",
+      "CASH_SHIFT": "Cash shift",
+      "CASH_REGISTER": "Cash register",
+      "STORE_EXPENSE": "Off-register expense"
     }
   },
   "product": {

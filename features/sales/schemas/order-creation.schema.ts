@@ -182,5 +182,11 @@ export const posOrderSchema = yup.object({
 
   // Surcharges the screen added — compared, never charged (point 14).
   expectedSurchargeTotal: yup.number().min(0).optional(),
+
+  // The shift the screen thinks is open (cash registers §4.9): compared, never trusted.
+  cashShiftId: yup.string().nullable().optional(),
+
+  // A shift opened offline, by its client reference (cash registers stage 19): read only on a replay.
+  cashShiftClientReferenceId: yup.string().max(64).nullable().optional(),
 });
 

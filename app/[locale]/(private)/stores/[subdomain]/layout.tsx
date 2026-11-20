@@ -7,10 +7,13 @@ import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw'
 import { StoreHeaderWrapper } from '@/features/layout/components'
 import type { AppLayoutPropsWithParams, LocaleSubdomainParams } from '@/features/layout/types'
 import { getStoreLayoutDataAction } from '@/features/stores/actions/get-store-layout-data.action'
-import { StoreHeaderSkeleton } from '@/features/stores/components'
 /* import { StoreAdminSidebar } from '@/features/stores/components/store-admin-sidebar'
  */import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bottom-nav-registrar'
 import { StoreHeaderBar } from '@/features/stores/components/store-header-bar'
+// Direct file, not the stores components barrel: from this Server Component every 'use client' export
+// of the barrel (stores grid with the Navi chat card, create-store form, stores list...) would become
+// a client reference of every store page
+import { StoreHeaderSkeleton } from '@/features/stores/components/store-header-skeleton'
 import { StoreKeyboardShortcutsProvider } from '@/features/stores/components/store-keyboard-shortcuts-provider'
 import { StorePageBlueprintFrame } from '@/features/stores/components/store-page-blueprint-frame'
 import { StoreSideNav } from '@/features/stores/components/store-side-nav'
@@ -98,7 +101,7 @@ export default async function StoreSubdomainLayout({
   return (
     <>
       <StoreKeyboardShortcutsProvider subdomain={subdomain} />
-      <StoreBottomNavRegistrar subdomain={subdomain} storeId={storeId} />
+      <StoreBottomNavRegistrar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} />
       <StoreSidebarLayout
         initialCollapsed={sidebarCollapsed}
         header={
@@ -114,7 +117,7 @@ export default async function StoreSubdomainLayout({
         }
       >
         {/* <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} /> */}
-        <StoreSideNav subdomain={subdomain} accessContext={sidebarAccessContext} />
+        <StoreSideNav subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} />
         <StorePageBlueprintFrame subdomain={subdomain}>
           {children}
         </StorePageBlueprintFrame>

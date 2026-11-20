@@ -3,6 +3,12 @@ import type { BadgeVariant } from '@/features/global/types/badge.types';
 export const POS_TOP_PRODUCTS_GRID_SIZE = 4
 export const POS_LAST_ORDERS_COUNT = 3
 /**
+ * Window event fired after the POS finishes a sale (charged online, queued
+ * offline, or uploaded from the offline queue): the "últimas ventas" widget
+ * and drawer reload (R-11, cash registers stage 12).
+ */
+export const POS_SALE_COMPLETED_EVENT = 'pos:sale-completed'
+/**
  * Keys captured by the Keyboard Lock API when POS enters fullscreen.
  * Prevents browser shortcuts (new tab, print, refresh, etc.) from firing.
  * Chrome/Edge only — feature-detected at call time; degrades silently elsewhere.

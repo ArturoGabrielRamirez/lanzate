@@ -1,6 +1,7 @@
 import { type Prisma } from '@prisma/client'
 import { type z } from 'zod'
 
+import type { CashActorContext } from '@/features/cash-registers/types/cash-registers.types'
 import { type fulfillmentUpdateSchema } from '@/features/sales/schemas/fulfillment-validation.schema'
 import {
   type addOrderPaymentSchema,
@@ -12,9 +13,10 @@ import {
   type refundOrderSchema,
   type returnToStoreSchema,
   type undoOrderHandoverSchema,
+  type voidOrderPaymentReasonSchema,
 } from '@/features/sales/schemas/order-management.schema'
 
-import type { DeliveryStatus, DigitalStatus, FulfillmentStatus, FulfillmentType, PickupStatus } from '@prisma/client'
+import type { DeliveryStatus, DigitalStatus, FulfillmentStatus, FulfillmentType, PickupStatus, RefundCashSource } from '@prisma/client'
 import type * as yup from 'yup'
 
 // ─── Shared primitives ────────────────────────────────────────────────────────
@@ -77,9 +79,13 @@ export interface CancelOrderInput {
   /**
    * What to do with money charged in person, if any is left to decide on (the
    * "seña al cancelar" bajo) — recomputed and required under the lock when it
-   * applies, regardless of what the caller passes here.
+   * applies, regardless of what the caller passes here. `cashSource`: where the
+   * refunded deposit comes from (cash registers §4.10) — required when the
+   * store's mode is not DISABLED, ignored otherwise.
    */
-  depositDecision?: { choice: 'REFUND' } | { choice: 'KEEP'; reason: string }
+  depositDecision?: { choice: 'REFUND'; cashSource?: RefundCashSource | null } | { choice: 'KEEP'; reason: string }
+  /** What the canceller may do with cash registers (§4.10). Absent (the system, tests) = refund as before. */
+  cashActor?: CashActorContext
 }
 
 // ─── Refund order ─────────────────────────────────────────────────────────────
@@ -93,6 +99,10 @@ export interface CreateOrderRefundDataInput {
   /** MercadoPago's refund id, when the refund is one at MP (A1-MP). */
   mpRefundId?: string | null
   metadata?: Prisma.InputJsonValue
+  /** Local refunds with cash registers on: where the money came from (cash registers §4.10). */
+  cashSource?: RefundCashSource | null
+  /** The refunder's shift, when the money leaves the drawer (cash registers §4.10). */
+  cashShiftId?: string | null
 }
 
 /** One order line the customer gives back, and how many of its units. */
@@ -133,12 +143,18 @@ export interface CreateOrderRefundInput {
   returnToStock?: boolean
   /** Branch the returned units go back to when the sale's branch is archived (M12). */
   returnBranchId?: string | null
+  /** Where the money comes from (cash registers §4.10): required when the store's mode is not DISABLED, ignored otherwise. */
+  cashSource?: RefundCashSource | null
+  /** What the refunder may do with cash registers. Absent = refund as before, not linked to any shift. */
+  cashActor?: CashActorContext
 }
 
 export interface CreateOrderRefundActionInput {
   orderId: string
   amount: number
   reason?: string
+  /** Where the money comes from (cash registers §4.10): required when the store's mode is not DISABLED. */
+  cashSource?: RefundCashSource
   /** Lines and units the customer gives back. Empty or missing: a money-only refund. */
   items?: OrderRefundItemSelection[]
   /** Send the returned units back to stock. Defaults to false. */
@@ -260,6 +276,14 @@ export type ChangeablePaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | '
 export interface VoidOrderPaymentInput {
   orderId: string
   paymentId: string
+  /** Mandatory when the payment belongs to an already closed shift (cash registers §4.9). */
+  reason?: string
+}
+
+/** What the service takes: the action's input plus what the server derived (never from the client). */
+export interface VoidOrderPaymentServiceInput extends VoidOrderPaymentInput {
+  /** What the actor may do with cash registers (R6). Absent = only the shift's own cashier. */
+  cashActor?: CashActorContext
 }
 
 export interface ChangeOrderPaymentMethodInput {
@@ -268,6 +292,14 @@ export interface ChangeOrderPaymentMethodInput {
   newMethod: ChangeablePaymentMethod
   /** The custom "Otro" method to change to — only with newMethod OTHER (sales-bajo-custom-method-surcharge.md). */
   newCustomKey?: string
+  /** Mandatory when the payment belongs to an already closed shift (cash registers §4.9). */
+  reason?: string
+}
+
+/** What the service takes: the action's input plus what the server derived (never from the client). */
+export interface ChangeOrderPaymentMethodServiceInput extends ChangeOrderPaymentMethodInput {
+  /** What the actor may do with cash registers (R6). Absent = only the shift's own cashier. */
+  cashActor?: CashActorContext
 }
 
 export interface ChangeOrderPaymentMethodResult {
@@ -286,6 +318,7 @@ export type ChangeOrderPaymentMethodFormValues = yup.InferType<typeof changeOrde
 export type CancelOrderFormValues = yup.InferType<typeof cancelOrderSchema>
 export type ReturnToStoreFormValues = yup.InferType<typeof returnToStoreSchema>
 export type UndoOrderHandoverFormValues = yup.InferType<typeof undoOrderHandoverSchema>
+export type VoidOrderPaymentReasonFormValues = yup.InferType<typeof voidOrderPaymentReasonSchema>
 
 /** What sending the download email did (sales-digital-delivery-plan.md, fases 3 y 6). */
 export type DigitalDownloadEmailOutcome = 'SENT' | 'NO_EMAIL' | 'NOTHING_TO_SEND' | 'FAILED'

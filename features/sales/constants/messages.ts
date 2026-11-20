@@ -102,6 +102,9 @@ export const ORDER_ERROR_MESSAGES = {
   MP_REFUND_PARTIAL_NOT_SUPPORTED: 'errors.order.mpRefundPartialNotSupported',
   MP_REFUND_EXCEEDS_BALANCE: 'errors.order.mpRefundExceedsBalance',
   MP_REFUND_AMOUNT_MUST_BE_POSITIVE: 'errors.order.mpRefundAmountMustBePositive',
+  REFUND_EXCEEDS_REFUNDABLE_BALANCE: 'errors.order.refundExceedsRefundableBalance',
+  REFUND_AMOUNT_MUST_BE_POSITIVE: 'errors.order.refundAmountMustBePositive',
+  CANNOT_CANCEL_COMPLETED_ORDER: 'errors.order.cannotCancelCompletedOrder',
   REFUND_NOT_ASSIGNABLE: 'errors.order.refundNotAssignable',
   REFUND_ITEMS_ALREADY_ASSIGNED: 'errors.order.refundItemsAlreadyAssigned',
 } as const

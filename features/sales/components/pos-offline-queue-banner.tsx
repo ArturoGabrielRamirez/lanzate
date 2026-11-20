@@ -17,10 +17,14 @@ import { cn } from '@/features/shadcn/utils/cn'
  */
 export function PosOfflineQueueBanner({ queue, onOpen }: PosOfflineQueueBannerProps) {
   const t = useTranslations('store.sales.offline')
-  const count = queue.orders.length + queue.waitingOtherOwner
+  // Cash registers stage 19: shift operations made without connection count too
+  const operations = queue.cashShiftOperations ?? []
+  const count = queue.orders.length + queue.waitingOtherOwner + operations.length
   if (count === 0) return null
 
-  const needsReview = queue.orders.some((o) => o.metadata.status === 'requires_review')
+  const needsReview =
+    queue.orders.some((o) => o.metadata.status === 'requires_review') ||
+    operations.some((o) => o.metadata.status === 'requires_review')
 
   return (
     <div
@@ -34,7 +38,9 @@ export function PosOfflineQueueBanner({ queue, onOpen }: PosOfflineQueueBannerPr
     >
       <span className="flex items-center gap-2">
         <CloudUpload className="size-4 shrink-0" />
-        {needsReview ? t('bannerReview', { count }) : t('bannerPending', { count })}
+        {operations.length > 0
+          ? t(needsReview ? 'bannerReviewItems' : 'bannerPendingItems', { count })
+          : needsReview ? t('bannerReview', { count }) : t('bannerPending', { count })}
       </span>
       <Button type="button" variant="link" size="xs" onClick={onOpen} className="h-auto p-0 text-current!">
         {t('bannerOpen')}

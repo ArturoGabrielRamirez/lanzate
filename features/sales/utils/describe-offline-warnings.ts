@@ -57,6 +57,10 @@ export function describeOfflineWarnings(warnings: OfflineSaleWarning[]): Offline
         return { key: 'payLaterNotEnabled', values: {} }
       case 'RESERVATION_WITHOUT_DEPOSIT':
         return { key: 'reservationWithoutDeposit', values: {} }
+      case 'CASH_SHIFT_UNKNOWN':
+        return { key: 'cashShiftUnknown', values: {} }
+      case 'CASH_SHIFT_MISSING':
+        return { key: 'cashShiftMissing', values: {} }
     }
   })
 }

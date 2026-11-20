@@ -134,7 +134,7 @@ describe('createOrderRefundService — concurrent refunds', () => {
     const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected')
     expect(fulfilled).toHaveLength(1)
     expect(rejected).toHaveLength(1)
-    expect((rejected[0].reason as Error).message).toBe('REFUND_EXCEEDS_REFUNDABLE_BALANCE')
+    expect((rejected[0].reason as Error).message).toBe(ORDER_ERROR_MESSAGES.REFUND_EXCEEDS_REFUNDABLE_BALANCE)
 
     const refunds = await succeededRefunds(orderId)
     expect(refunds).toHaveLength(1)

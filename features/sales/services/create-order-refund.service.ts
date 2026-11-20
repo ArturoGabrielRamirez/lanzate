@@ -1,8 +1,10 @@
 'use server'
 
+import { resolveRefundCashSource } from '@/features/cash-registers/services/resolve-refund-cash-source.service'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { createOrderRefundItemsData } from '@/features/sales/data/create-order-refund-items.data'
 import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
 import { getOrderForRefundData } from '@/features/sales/data/get-order-for-refund.data'
@@ -19,8 +21,17 @@ import { resolveRefundItems } from '@/features/sales/utils/resolve-refund-items'
 import { toRefundableOrderLines } from '@/features/sales/utils/to-refundable-order-lines'
 import { prisma } from '@/lib/prisma'
 
+/**
+ * Cash registers (§4.10): with the store's mode not DISABLED, a local refund
+ * says where the money comes from (`cashSource`). From the drawer
+ * (`CASH_DRAWER`) it leaves the refunder's open shift; an employee without one
+ * is rejected, the owner refunds "sin caja". Outside the drawer it belongs to
+ * no shift. The shift is resolved right after the order lock (order → shift
+ * SHARE → refund) and before anything is written. Mercado Pago refunds never
+ * come through here.
+ */
 export async function createOrderRefundService(input: CreateOrderRefundInput) {
-  const { orderId, amount, reason, actorUserId, items = [], returnToStock = false, returnBranchId = null } = input
+  const { orderId, amount, reason, actorUserId, items = [], returnToStock = false, returnBranchId = null, cashSource, cashActor } = input
 
   // Server-side guard, independent of the client-only yup validation on
   // refundOrderSchema (`.positive()`) — that schema only runs in the dialog's
@@ -33,7 +44,7 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
   // Prisma.Decimal#isPositive() treats zero as positive (sign !== -1), so it's
   // not the right check here — use an explicit `<= 0` comparison instead.
   if (amount.lessThanOrEqualTo(0)) {
-    throw new Error('REFUND_AMOUNT_MUST_BE_POSITIVE')
+    throw new Error(ORDER_ERROR_MESSAGES.REFUND_AMOUNT_MUST_BE_POSITIVE)
   }
 
   return prisma.$transaction(async (tx) => {
@@ -45,7 +56,9 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
     await lockOrderForUpdateData(tx, orderId)
 
     const order = await getOrderForRefundData(tx, orderId)
-    if (!order) throw new Error('Order not found')
+    if (!order) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
+
+    const refundCash = await resolveRefundCashSource({ tx, storeId: order.storeId, actorUserId, actor: cashActor, cashSource })
 
     // A sale of a branch archived since needs to know where its units go back (M12)
     await assertRefundReturnBranchData(tx, { orderId, storeId: order.storeId, returnBranchId, returnToStock: returnToStock && items.length > 0 })
@@ -65,7 +78,7 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
     const refundableBalance = order.paidTotal.sub(alreadyRefunded)
 
     if (amount.greaterThan(refundableBalance)) {
-      throw new Error('REFUND_EXCEEDS_REFUNDABLE_BALANCE')
+      throw new Error(ORDER_ERROR_MESSAGES.REFUND_EXCEEDS_REFUNDABLE_BALANCE)
     }
 
     // The lines and units the customer gives back (audit A1): each must belong
@@ -83,6 +96,9 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
       amount,
       currency: order.currency,
       reason,
+      // Both null with cash registers off: the row stays as before
+      cashSource: refundCash.cashSource,
+      cashShiftId: refundCash.cashShiftId,
     })
 
     await createOrderRefundItemsData(tx, createdRefund.id, refundItems, returnToStock)

@@ -18,6 +18,12 @@ export interface SubNavLabels {
   categories: string
   branches: string
   employees: string
+  /**
+   * "Cajas" (operations). Optional: `getSubNavButtons` only builds that entry
+   * when the label is passed, so a caller that doesn't know about cash
+   * registers (the unused `StoreAdminSidebar`) never shows it unfiltered.
+   */
+  cashRegisters?: string
   suppliers: string
   supplierOrders: string
   expiry: string

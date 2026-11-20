@@ -1,12 +1,13 @@
 import { AccountType } from '@prisma/client';
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 
+import { expectRejection } from '@/__tests__/helpers/expect-rejection';
 import { createBranchService } from '@/features/stores/services/create-branch.service';
+import { ACCOUNT_LIMITS } from '@/features/subscriptions/config';
 import { prisma } from '@/lib/prisma';
 
 const testUserIds = {
   free: 'test-branch-limit-free-user-id',
-  other: 'test-branch-limit-other-user-id',
 };
 
 beforeAll(async () => {
@@ -35,15 +36,6 @@ beforeAll(async () => {
     },
   });
 
-  await prisma.user.create({
-    data: {
-      id: testUserIds.other,
-      email: 'branchlimit-other@test.com',
-      username: 'branchlimitother',
-      supabaseId: 'supabase-branchlimit-other',
-      subscription: { create: { accountType: AccountType.FREE } },
-    },
-  });
 });
 
 afterAll(async () => {
@@ -63,8 +55,11 @@ afterAll(async () => {
   });
 });
 
-describe('Branch limits (FREE: 3 per store, including main)', () => {
-  it('should allow up to 2 additional branches beyond main', async () => {
+// The limit comes from the plan config, so a change of plan limits never leaves this test stale
+const FREE_BRANCH_LIMIT = ACCOUNT_LIMITS.FREE.branchesPerStore;
+
+describe(`Branch limits (FREE: ${FREE_BRANCH_LIMIT} per store, including main)`, () => {
+  it('should allow branches up to the limit and refuse the next one', async () => {
     const store = await prisma.store.create({
       data: {
         name: 'Branch Limit Store',
@@ -83,47 +78,33 @@ describe('Branch limits (FREE: 3 per store, including main)', () => {
 
     const branchDefaults = { email: null, phone: null, address: null, supportsDelivery: true, supportsPickup: true, deliveryFlatRate: null, deliveryFreeAbove: null };
 
-    await createBranchService(
-      { name: 'Branch 2', storeId: store.id, isMain: false, ...branchDefaults },
-      testUserIds.free,
-      testUserIds.free
-    );
-
-    await createBranchService(
-      { name: 'Branch 3', storeId: store.id, isMain: false, ...branchDefaults },
-      testUserIds.free,
-      testUserIds.free
-    );
+    // The main branch counts: the others go up to the limit
+    for (let position = 2; position <= FREE_BRANCH_LIMIT; position += 1) {
+      await createBranchService(
+        { name: `Branch ${position}`, storeId: store.id, isMain: false, ...branchDefaults },
+        testUserIds.free,
+        testUserIds.free
+      );
+    }
 
     const count = await prisma.branch.count({ where: { storeId: store.id } });
-    expect(count).toBe(3);
+    expect(count).toBe(FREE_BRANCH_LIMIT);
 
-    await expect(
-      createBranchService(
-        { name: 'Branch 4', storeId: store.id, isMain: false, ...branchDefaults },
-        testUserIds.free,
-        testUserIds.free
-      )
-    ).rejects.toThrow('errors.branch.limitReached.free');
+    await expectRejection(
+      () =>
+        createBranchService(
+          { name: 'One too many', storeId: store.id, isMain: false, ...branchDefaults },
+          testUserIds.free,
+          testUserIds.free
+        ),
+      'errors.branch.limitReached.free'
+    );
+
+    // The refused branch was not created
+    expect(await prisma.branch.count({ where: { storeId: store.id } })).toBe(FREE_BRANCH_LIMIT);
   });
 
-  it('should prevent creating a branch for a store not owned by the user', async () => {
-    const otherStore = await prisma.store.create({
-      data: {
-        name: 'Other Store',
-        subdomain: `branch-limit-store-${testUserIds.other}`,
-        ownerId: testUserIds.other,
-      },
-    });
-
-    const branchDefaults2 = { email: null, phone: null, address: null, supportsDelivery: true, supportsPickup: true, deliveryFlatRate: null, deliveryFreeAbove: null };
-
-    await expect(
-      createBranchService(
-        { name: 'Invalid Branch', storeId: otherStore.id, isMain: false, ...branchDefaults2 },
-        testUserIds.free,
-        testUserIds.free
-      )
-    ).rejects.toThrow('errors.store.notFound');
-  });
+  // "A branch for a store the user does not own is refused" used to be asserted here, at the service. That check
+  // moved to the action: createBranchAction calls requireStoreAccessForAction(storeId, userId, 'can_manage_branches')
+  // and gives the service the store's owner, whose plan sets the limit. The service trusts its caller.
 });

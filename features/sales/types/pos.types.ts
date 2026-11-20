@@ -156,6 +156,8 @@ export interface PosLastOrdersProps {
   storeId: string
   subdomain: string
   onViewMore: () => void
+  /** The POS's open shift, only to reload when it changes (the server decides the scope). */
+  cashShiftId?: string | null
 }
 
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'
@@ -176,8 +178,42 @@ export interface SelectedStoreContextType {
 export interface UsePosBarcodeHandlerParams {
   storeId: string | undefined
   isCheckoutOpen: boolean
+  /** "Obligatorio" without a shift (cash registers §6.1): a scan only warns, the cart is hidden */
+  isSaleBlocked?: boolean
   setCartItems: Dispatch<SetStateAction<CartItem[]>>
   setQuery: (query: string) => void
+}
+
+/** Whether the store's active branches finished loading (`usePosBranchesState`). */
+export type PosBranchesStatus = 'idle' | 'loading' | 'ready' | 'error'
+
+export interface UsePosBranchesStateResult {
+  branches: PosBranch[]
+  status: PosBranchesStatus
+  /** Loads the branches again (after an `error`). */
+  reload: () => void
+}
+
+/** What `pickPosBranch` chooses from (cash registers spec §6.1). */
+export interface PickPosBranchInput {
+  /** The store's active branches, as the selector loaded them */
+  branches: PosBranch[]
+  /** Branch of the person's open shift: the POS is pinned to it */
+  shiftBranchId?: string | null
+  /** Branch already selected on this screen */
+  currentBranchId?: string | null
+  /** Branch remembered in localStorage for this person and store */
+  rememberedBranchId?: string | null
+}
+
+/** What `pickPosStore` chooses from (the store the POS opens in). */
+export interface PickPosStoreInput {
+  /** The person's POS stores, as the selector loaded them */
+  stores: PosStore[]
+  /** Store already selected on this screen (the selector remounts in fullscreen) */
+  currentStoreId?: string | null
+  /** Store remembered in localStorage for this person */
+  rememberedStoreId?: string | null
 }
 
 export interface SelectedBranchContextType {

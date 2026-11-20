@@ -30,6 +30,18 @@
  * Called only by the /api/stores/close-abandoned cron endpoint — never
  * directly by a user-facing action.
  *
+ * Cash registers (agent-os/specs/2026-11-10-cajas/spec.md §4.0, §4.12, T16),
+ * only for a store inside the cash-registers release flag:
+ * - BEFORE the store's transaction, closes every open shift without a count
+ *   (AUTO_STORE_CLOSED), one transaction per shift (store KEY SHARE →
+ *   register → shift). Never with the store held FOR UPDATE: whoever holds
+ *   it must not wait for a register or a shift.
+ * - Inside the store's transaction, after the FOR UPDATE, re-reads: if a
+ *   shift is still open (someone opened one meanwhile, or a close failed),
+ *   that store is NOT closed on this run and the next run retries it.
+ * - Attaches the cash left in the registers and the pending supplier
+ *   payments to the STORE_DELETED log entry, as the self-service close does.
+ *
  * Also attaches, to that same STORE_DELETED log entry, any ProductBatch on
  * hold (holdStatus: 'PENDING_CREDIT') or BatchAdjustment still PENDING at
  * the moment of closing — purely for visibility, not blocked on. There is
@@ -49,6 +61,11 @@
 
 import { Prisma } from '@prisma/client';
 
+import { getStoreCashLeftoversData } from '@/features/cash-registers/data/get-store-cash-leftovers.data';
+import { hasOpenCashShiftsData } from '@/features/cash-registers/data/has-open-cash-shifts.data';
+import { autoCloseStoreCashShiftsService } from '@/features/cash-registers/services/auto-close-store-cash-shifts.service';
+import type { StoreCashLeftovers } from '@/features/cash-registers/types/cash-registers.types';
+import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
 import { cancelPendingStoreInvitationsByStoreData } from '@/features/employees/data/cancel-store-invitations.data';
 import { deactivateStoreEmployeesByStoreData } from '@/features/employees/data/deactivate-store-employees.data';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
@@ -73,6 +90,12 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
   for (const store of candidates) {
     let unresolvedBatchItems: UnresolvedBatchItems = { pendingHoldBatchIds: [], pendingAdjustmentIds: [] };
     let strandedOpenOrders: StrandedOpenOrders = { openOrderIds: [], activeReservationIds: [] };
+    let cashLeftovers: Partial<StoreCashLeftovers> = {};
+
+    // T16: no owner is left to close the open shifts, so they close without a
+    // count — each in its own transaction, before this store's FOR UPDATE below.
+    const hasCashRegisters = isCashRegistersAvailable(store.id);
+    if (hasCashRegisters) await autoCloseStoreCashShiftsService(store.id, store.ownerId);
 
     // Lock the store row before re-checking inside the transaction — a
     // plain tx-scoped read does NOT close the TOCTOU window under Postgres'
@@ -80,10 +103,18 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
     // deletedAt=null before either run commits). Same pattern as
     // deleteStoreService (docs/store-delete.md §Hallazgos #57).
     const didClose = await prisma.$transaction(async (tx) => {
+      // The pooler ignores the connection-level lock_timeout of lib/prisma.ts (it reads 0), so this
+      // transaction sets its own (cajas spec §4.0).
+      await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`;
+
       await tx.$executeRaw(Prisma.sql`SELECT 1 FROM "stores" WHERE "id" = ${store.id} FOR UPDATE`);
 
       const current = await tx.store.findUnique({ where: { id: store.id }, select: { deletedAt: true } });
       if (!current || current.deletedAt) return false;
+
+      // T16: a shift opened (or left open by a failed close) since the closes
+      // above — plain read, no lock. This store waits for the next run.
+      if (hasCashRegisters && (await hasOpenCashShiftsData(tx, store.id))) return false;
 
       // Captured before closing, purely for visibility (docs/inventory-store-close.md
       // hallazgo 1) — nothing below resolves these, they're reported, not blocked on.
@@ -94,6 +125,9 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
       // request (and never resolved during the 30-day grace period) closes with the
       // store, stranding its ACTIVE reservations too. Captured, not blocked on.
       strandedOpenOrders = await getStrandedOpenOrdersAtStoreData(store.id, tx);
+
+      // Cash left in the registers and pending supplier payments (Q3): captured, not blocked on.
+      if (hasCashRegisters) cashLeftovers = await getStoreCashLeftoversData(tx, store.id);
 
       await deleteStoreData(store.id, tx);
       await archiveStoreBranchesData(store.id, tx);
@@ -114,9 +148,13 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
       unresolvedBatchItems.pendingHoldBatchIds.length > 0 || unresolvedBatchItems.pendingAdjustmentIds.length > 0;
     const hasStrandedOpenOrders = strandedOpenOrders.openOrderIds.length > 0;
 
-    const metadata: Record<string, string[]> = {
+    const metadata: Record<string, unknown> = {
       ...(hasUnresolvedBatchItems ? unresolvedBatchItems : {}),
       ...(hasStrandedOpenOrders ? strandedOpenOrders : {}),
+      ...(cashLeftovers.cashLeftInRegisters?.length ? { cashLeftInRegisters: cashLeftovers.cashLeftInRegisters } : {}),
+      ...(cashLeftovers.pendingSupplierPaymentIds?.length
+        ? { pendingSupplierPaymentIds: cashLeftovers.pendingSupplierPaymentIds }
+        : {}),
     };
 
     insertActivityLog({

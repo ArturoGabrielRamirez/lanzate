@@ -1,3 +1,7 @@
+import { archiveBranchCashRegistersData } from '@/features/cash-registers/data/archive-branch-cash-registers.data';
+import { lockStoreForCashData } from '@/features/cash-registers/data/cash-locks.data';
+import { assertBranchHasNoCashBlockersService } from '@/features/cash-registers/services/branch-cash-blockers.service';
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { getStoreBranchesData } from '@/features/stores/data';
 import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
@@ -39,6 +43,13 @@ import { prisma } from '@/lib/prisma';
  *   if the ACTOR (not the owner) has their own pending deletion — the route
  *   gate for that is page-render-only, not a Server Action guarantee. See
  *   docs/account-store-branch-lifecycle.md §3.2 and §7 (#14).
+ * - Blocks archiving while the branch has an open cash shift, cash left in a
+ *   register or a pending supplier payment, and archives the branch's cash
+ *   registers with it (agent-os/specs/2026-11-10-cajas/spec.md §4.12, S7).
+ *   Lock order of that spec's §4.0: store KEY SHARE (T26) → branches FOR
+ *   UPDATE → … → registers NO KEY UPDATE. The transaction uses
+ *   STOCK_TRANSACTION_OPTIONS so the wait for the store row (up to the 10 s
+ *   `SET LOCAL lock_timeout` of its first statement) isn't cut by Prisma's default 5 s.
  *
  * Locks the branch row (FOR UPDATE) before the open-orders check — without
  * it, a new POS sale could be created at this branch in the instant between
@@ -63,6 +74,15 @@ export async function deleteBranchService(
     // re-checking the invariants against tx-scoped reads closes the TOCTOU
     // window a separate pre-transaction read would leave open.
     await prisma.$transaction(async (tx) => {
+        // The pooler in front of the database ignores the connection-level lock_timeout of
+        // lib/prisma.ts (measured 2026-11-18: it reads 0), so each transaction sets its own (cajas spec §4.0).
+        await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`;
+
+        // T26 (cajas spec §4.0, §4.12): the store KEY SHARE goes first, before any
+        // branch — the abandoned-store cron holds the store FOR UPDATE and then
+        // archives its branches, so taking the branch first could cross with it.
+        await lockStoreForCashData(tx, storeId);
+
         const idsToLock = stockResolution?.type === 'transfer'
             ? [branchId, stockResolution.destinationBranchId]
             : [branchId];
@@ -78,6 +98,11 @@ export async function deleteBranchService(
         if (await hasOpenOrdersAtBranchData(branchId, tx)) {
             throw new Error(BRANCH_ERROR_MESSAGES.HAS_OPEN_ORDERS);
         }
+
+        // S7: open shifts, cash left in a register, pending supplier payments.
+        // Plain reads behind the branch's FOR UPDATE; nothing is read for a
+        // store outside the cash-registers release flag.
+        await assertBranchHasNoCashBlockersService(tx, storeId, branchId);
 
         if (await isStoreOwnerPendingDeletionData(storeId, actorUserId, tx)) {
             throw new Error(BRANCH_ERROR_MESSAGES.OWNER_PENDING_DELETION);
@@ -116,5 +141,9 @@ export async function deleteBranchService(
             tx,
             hasStock && stockResolution?.type === 'transfer' ? stockResolution.destinationBranchId : null,
         );
-    });
+
+        // The registers follow their branch (cajas spec §4.12): NO KEY UPDATE
+        // through the UPDATE itself, never FOR UPDATE on cash_registers.
+        await archiveBranchCashRegistersData(tx, branchId);
+    }, STOCK_TRANSACTION_OPTIONS);
 }

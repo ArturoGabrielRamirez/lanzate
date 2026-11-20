@@ -4,6 +4,7 @@ import { ArrowLeft, BookOpen, CircleHelp, PanelLeftClose, PanelLeftOpen, Setting
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { canSeeCashRegistersScreen } from "@/features/cash-registers/utils/can-see-cash-registers-screen";
 import type { SidebarAccessContext, StoreEmployeePermissions } from "@/features/employees/types/employee.types";
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
@@ -42,7 +43,7 @@ function canSeeSection(
 
 const HELP_SEGMENTS = ["support", "docs", "feedback"];
 
-export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
+export function StoreSideNav({ subdomain, storeId, accessContext }: StoreSideNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations("store.sidebar");
@@ -61,6 +62,7 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
     categories: t("categories"),
     branches: t("branches"),
     employees: t("employees"),
+    cashRegisters: t("cashRegisters"),
     suppliers: t("suppliers"),
     supplierOrders: t("supplierOrders"),
     expiry: t("expiry"),
@@ -89,10 +91,15 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
 
   const sectionItems = segment === 'operations' || segment === ''
     ? opsSourceItems
-        .filter((_: NavBtn, idx: number) => {
+        .filter((item: NavBtn, idx: number) => {
           if (idx === 0) return true;
           if (idx === 1) return canSeeSection(accessContext, ["can_manage_branches"]);
           if (idx === 2) return canSeeSection(accessContext, ["can_manage_employees"]);
+          // "Cajas" is matched by href, not by index: release flag + owner,
+          // can_manage_branches or can_supervise_cash_registers.
+          if (item.href === `${storeBase}/operations/cash-registers`) {
+            return canSeeCashRegistersScreen(storeId, accessContext);
+          }
           return true;
         })
         .map((item: NavBtn, mapIdx: number) => {

@@ -39,6 +39,9 @@ export type StoreEmployeePermissions = Pick<
   | 'can_manage_store'
   | 'can_manage_promotions'
   | 'can_approve_batch_adjustments'
+  | 'can_operate_cash_register'
+  | 'can_record_cash_movements'
+  | 'can_supervise_cash_registers'
 >;
 
 /** Values held by the edit-employee form (permissions + role + HR fields). */
@@ -90,6 +93,9 @@ export interface InviteEmployeePayload {
   can_manage_branches: boolean;
   can_manage_store: boolean;
   can_manage_promotions: boolean;
+  can_operate_cash_register: boolean;
+  can_record_cash_movements: boolean;
+  can_supervise_cash_registers: boolean;
 }
 
 export interface EditEmployeePayload {
@@ -106,6 +112,9 @@ export interface EditEmployeePayload {
   can_manage_branches: boolean;
   can_manage_store: boolean;
   can_manage_promotions: boolean;
+  can_operate_cash_register: boolean;
+  can_record_cash_movements: boolean;
+  can_supervise_cash_registers: boolean;
   position?: string;
   department?: string;
   salary?: number | null;

@@ -340,6 +340,6 @@ describe('voiding first, refunding after (already worked — stays fixed)', () =
       createOrderRefundService({ orderId: order.orderId, amount: new Prisma.Decimal(600), actorUserId: userId, reason: 'intento' }),
     )
 
-    expect(error).toBe('REFUND_EXCEEDS_REFUNDABLE_BALANCE')
+    expect(error).toBe(ORDER_ERROR_MESSAGES.REFUND_EXCEEDS_REFUNDABLE_BALANCE)
   })
 })

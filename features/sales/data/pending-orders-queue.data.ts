@@ -6,10 +6,26 @@ import {
   OFFLINE_QUEUE_STORE_NAME,
 } from '@/features/sales/constants/offline-queue'
 import type {
+  PendingCashShiftOperation,
   PendingOrder,
   QueueStats,
   SyncStatus,
 } from '@/features/sales/types/offline-queue.types'
+
+/** A record of the store that is a cash shift operation (stage 19), not a sale. */
+function isCashShiftOperationRecord(record: unknown): record is PendingCashShiftOperation {
+  return typeof record === 'object' && record !== null && (record as { kind?: unknown }).kind === 'cash-shift-operation'
+}
+
+async function listAllRecords(): Promise<unknown[]> {
+  return withStore('readonly', async (store) => {
+    const request = store.getAll()
+    return await new Promise<unknown[]>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result as unknown[])
+      request.onerror = () => reject(request.error)
+    })
+  })
+}
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -52,14 +68,10 @@ export async function enqueuePendingOrder(order: PendingOrder): Promise<void> {
   })
 }
 
+/** The queued sales. Cash shift operations (stage 19) share the store and are left out. */
 export async function listPendingOrders(): Promise<PendingOrder[]> {
-  return withStore('readonly', async (store) => {
-    const request = store.getAll()
-    return await new Promise<PendingOrder[]>((resolve, reject) => {
-      request.onsuccess = () => resolve(request.result as PendingOrder[])
-      request.onerror = () => reject(request.error)
-    })
-  })
+  const records = await listAllRecords()
+  return records.filter((record) => !isCashShiftOperationRecord(record)) as PendingOrder[]
 }
 
 export async function updatePendingOrder(
