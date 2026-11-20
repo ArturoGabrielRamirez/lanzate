@@ -45,6 +45,8 @@ export const BRANCH_PAYMENT_METHODS_SUCCESS_MESSAGES = {
 export const STORE_ERROR_MESSAGES = {
   NOT_AUTHENTICATED: 'errors.store.notAuthenticated',
   NOT_FOUND: 'errors.store.notFound',
+  /** Part of the store, but without the permission the action asks for. */
+  NO_PERMISSION: 'errors.store.noPermission',
   DISABLED: 'errors.store.disabled',
   CLOSED: 'errors.store.closed',
   SUBDOMAIN_REQUIRED: 'errors.store.subdomainRequired',

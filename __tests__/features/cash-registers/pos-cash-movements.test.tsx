@@ -30,6 +30,7 @@ import type {
 } from '@/features/cash-registers/types/cash-registers.types'
 import type { ServerResponse } from '@/features/global/types/action-wrapper.types'
 import { formatCurrency } from '@/features/global/utils/format-currency'
+import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages'
 import messages from '@/messages/es.json'
 
 import type { CashMovementType } from '@prisma/client'
@@ -267,6 +268,15 @@ describe('CashMovementDialog', () => {
 
   it('FORBIDDEN: reloads and stays open', async () => {
     createImpl = async () => ({ hasError: true, message: CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN, payload: null })
+    const { view, onDone, onOpenChange } = await renderDialog('INCOME')
+    await fillAndSubmit(view, 'CHANGE_FUND')
+    await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1))
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  // Without "Registrar movimientos" the store guard answers first (stage 20 manual test)
+  it('NO_PERMISSION from the store guard: reloads and stays open, like FORBIDDEN', async () => {
+    createImpl = async () => ({ hasError: true, message: STORE_ERROR_MESSAGES.NO_PERMISSION, payload: null })
     const { view, onDone, onOpenChange } = await renderDialog('INCOME')
     await fillAndSubmit(view, 'CHANGE_FUND')
     await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1))

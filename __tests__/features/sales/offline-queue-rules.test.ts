@@ -159,6 +159,9 @@ describe('syncErrorMessageKey', () => {
     expect(classifySyncError({ kind: 'response', message: ORDER_ERROR_MESSAGES.INSUFFICIENT_STOCK })).toBe('review')
     expect(syncErrorMessageKey('errors.order.notFound')).toBe('notAvailable')
     expect(syncErrorMessageKey('errors.store.notFound')).toBe('storeUnavailable')
+    // A cashier who lost the permission to sell is told so, and the sale waits for review
+    expect(syncErrorMessageKey('errors.store.noPermission')).toBe('noPermission')
+    expect(classifySyncError({ kind: 'response', message: 'errors.store.noPermission' })).toBe('review')
     expect(syncErrorMessageKey('errors.order.itemsMin')).toBe('invalidData')
     expect(syncErrorMessageKey('boom')).toBe('unknown')
     expect(syncErrorMessageKey(null)).toBeNull()

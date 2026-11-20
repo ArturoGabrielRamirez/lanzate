@@ -40,6 +40,7 @@ import { SelectField } from '@/features/global/components/form/select-field';
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { ORDER_MAX_TOTAL } from '@/features/sales/constants/pos-order';
+import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 
 import type { CashMovementCategory, CashMovementType } from '@prisma/client';
 
@@ -170,9 +171,13 @@ export function CashMovementDialog({ storeId, shiftId, initialType, nested = fal
 
       if (result.hasError) {
         toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
-        // The POS is stale (shift closed elsewhere, permission taken away): reload it
+        // The POS is stale (shift closed elsewhere, permission taken away): reload it.
+        // Without "Registrar movimientos" the action's store guard answers
+        // NO_PERMISSION before the service's FORBIDDEN: both mean the same here
         const shiftGone = SHIFT_GONE_ERRORS.includes(result.message);
-        if (shiftGone || result.message === CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN) onDone();
+        const permissionGone =
+          result.message === CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN || result.message === STORE_ERROR_MESSAGES.NO_PERMISSION;
+        if (shiftGone || permissionGone) onDone();
         if (shiftGone) onOpenChange(false);
         return;
       }
