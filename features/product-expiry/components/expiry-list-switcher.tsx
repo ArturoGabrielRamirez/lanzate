@@ -97,26 +97,26 @@ export function ExpiryListSwitcher({
               isPending={isPending}
             />
           </div>
-          <ToggleGroup
-            aria-label={t('listView.label')}
-            size="field"
-            value={view}
-            onValueChange={handleViewChange}
-            options={[
-              {
-                value: EXPIRY_LIST_VIEWS.TRACKED,
-                label: t('listView.tracked', { count: trackedProducts.length }),
-              },
-              {
-                value: EXPIRY_LIST_VIEWS.UNTRACKED,
-                label: t('listView.untracked', { count: untrackedCount }),
-              },
-            ]}
-          />
+          <RecentReportsDialog subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} pendingCount={pendingCount} />
           <ActiveFiltersBadge count={search.trim() ? 1 : 0} onClear={handleClear} isPending={isPending} />
         </div>
 
-        <RecentReportsDialog subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} pendingCount={pendingCount} />
+        <ToggleGroup
+          aria-label={t('listView.label')}
+          size="field"
+          value={view}
+          onValueChange={handleViewChange}
+          options={[
+            {
+              value: EXPIRY_LIST_VIEWS.TRACKED,
+              label: t('listView.tracked', { count: trackedProducts.length }),
+            },
+            {
+              value: EXPIRY_LIST_VIEWS.UNTRACKED,
+              label: t('listView.untracked', { count: untrackedCount }),
+            },
+          ]}
+        />
       </div>
 
       {isUntracked ? (
