@@ -4,7 +4,8 @@
  * Covers:
  * - Analíticas: the period, its custom dates and the branch are inside the Filters dialog;
  *   "Actualizar" and the page's actions stay on the row; a period other than the default
- *   (30 days) or a branch count as active filters
+ *   (30 days) or a branch count as active filters; the active period is written next to
+ *   the Filters button (a preset by name, a custom range by its days)
  * - Balance: days, branch, register and cashier are inside the dialog; the ones set in the
  *   URL count
  */
@@ -49,6 +50,34 @@ describe('AnalyticsFilters', () => {
     expect(screen.getByLabelText('Desde')).toBeTruthy()
     expect(screen.getByLabelText('Hasta')).toBeTruthy()
     expect(screen.getByRole('button', { name: /Norte/ })).toBeTruthy()
+  })
+})
+
+describe('AnalyticsFilters — active period next to the button', () => {
+  const periodText = () => screen.getByTestId('analytics-active-period').textContent
+
+  it('names the default period and a preset from the URL', () => {
+    render(<AnalyticsFilters branches={branches} />)
+    expect(periodText()).toBe('Últimos 30 días')
+    cleanup()
+
+    render(<AnalyticsFilters branches={branches} />, { nuqs: { searchParams: { period: '7d' } } })
+    expect(periodText()).toBe('Últimos 7 días')
+  })
+
+  it('writes a custom range by its days, and "Personalizado" with no days', () => {
+    render(<AnalyticsFilters branches={branches} />, {
+      nuqs: { searchParams: { period: 'custom', dateFrom: '2026-11-01', dateTo: '2026-11-20' } },
+    })
+    expect(periodText()).toBe('01/11/2026 – 20/11/2026')
+    cleanup()
+
+    render(<AnalyticsFilters branches={branches} />, { nuqs: { searchParams: { period: 'custom', dateFrom: '2026-11-01' } } })
+    expect(periodText()).toBe('Desde el 01/11/2026')
+    cleanup()
+
+    render(<AnalyticsFilters branches={branches} />, { nuqs: { searchParams: { period: 'custom' } } })
+    expect(periodText()).toBe('Personalizado')
   })
 })
 

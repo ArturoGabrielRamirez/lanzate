@@ -3571,7 +3571,9 @@
         "all": "Todo el tiempo",
         "custom": "Personalizado",
         "dateFrom": "Desde",
-        "dateTo": "Hasta"
+        "dateTo": "Hasta",
+        "since": "Desde el {date}",
+        "until": "Hasta el {date}"
       },
       "kpi": {
         "revenue": "Ingresos Totales",

@@ -18,6 +18,12 @@ import { cn } from '@/features/shadcn/utils/cn';
 /** Period the dashboard opens with when the URL has none. */
 const DEFAULT_PERIOD = '30d';
 
+/** `YYYY-MM-DD` of a date input as `DD/MM/YYYY`, without going through a Date (no time zone shift). */
+function formatDay(day: string): string {
+  const [year, month, date] = day.split('-');
+  return year && month && date ? `${date}/${month}/${year}` : day;
+}
+
 /**
  * Analytics Filters
  *
@@ -25,6 +31,7 @@ const DEFAULT_PERIOD = '30d';
  * Updates trigger a server re-fetch (shallow: false) so the page re-renders with new data.
  *
  * The period (with its custom dates) and the branch live in the Filters dialog, with
+ * the active period written next to its button (the dialog hides it) and
  * ActiveFiltersBadge counting the ones that differ from the default; "Actualizar" and
  * the page's actions (`action`: balance, export) stay on the row.
  *
@@ -101,6 +108,16 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
     }
   };
 
+  // Custom range: its days ("desde 01/11/2026" while only one is set); "Personalizado" with none
+  const activePeriodLabel =
+    params.period === 'custom' && (params.dateFrom || params.dateTo)
+      ? params.dateFrom && params.dateTo
+        ? `${formatDay(params.dateFrom)} – ${formatDay(params.dateTo)}`
+        : params.dateFrom
+          ? t('period.since', { date: formatDay(params.dateFrom) })
+          : t('period.until', { date: formatDay(params.dateTo) })
+      : periodLabel(params.period);
+
   return (
     <div className="flex items-center gap-2">
       <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending}>
@@ -153,6 +170,9 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
           </FiltersDialogField>
         )}
       </FiltersDialog>
+      <span data-testid="analytics-active-period" className="min-w-0 truncate font-mono text-xs text-muted-foreground">
+        {activePeriodLabel}
+      </span>
       <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
 
       {/* Refresh button — outline variant matches Export Excel for visual consistency */}
