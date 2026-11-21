@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
+import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import type { SelectFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
@@ -74,7 +75,7 @@ export function SelectField({
         <SelectTrigger
           id={fieldId}
           aria-label={hideLabel ? label : undefined}
-          className={cn("bg-background", isInvalid && "border-destructive")}
+          className={cn("bg-background", FIELD_RADIUS_CLASSNAME, isInvalid && "border-destructive")}
         >
           <SelectValue placeholder={placeholder ?? t('global.form.selectPlaceholder')} />
         </SelectTrigger>

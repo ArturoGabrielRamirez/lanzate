@@ -182,7 +182,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                   value={localSearch}
                   inputMode="search"
                   onChange={(e) => setLocalSearch(e.currentTarget.value)}
-                  className="bg-card! backdrop-blur-xs rounded-[4px]"
+                  className="bg-card! backdrop-blur-xs"
                   inputClassName="text-xs md:text-xs"
                   startIcon={
                     <Search
@@ -307,7 +307,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                         onChange={(e) =>
                           void setParams({ dateFrom: e.currentTarget.value, page: 1 })
                         }
-                        className="h-9 text-[11px] rounded-[4px]"
+                        className="h-9 text-[11px]"
                       />
                     </div>
 
@@ -325,7 +325,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                         onChange={(e) =>
                           void setParams({ dateTo: e.currentTarget.value, page: 1 })
                         }
-                        className="h-9 text-[11px] rounded-[4px]"
+                        className="h-9 text-[11px]"
                       />
                     </div>
                   </div>

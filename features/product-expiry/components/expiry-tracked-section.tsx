@@ -551,7 +551,7 @@ export function ExpiryTrackedSection({
             value={search}
             inputMode="search"
             onChange={(e) => setSearch(e.currentTarget.value)}
-            className="bg-card! backdrop-blur-xs rounded-[4px]"
+            className="bg-card! backdrop-blur-xs"
             inputClassName="text-xs md:text-xs"
             startIcon={<Search className="h-4 w-4 text-muted-foreground" />}
             endIcon={

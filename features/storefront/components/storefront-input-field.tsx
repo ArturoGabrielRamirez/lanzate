@@ -19,7 +19,8 @@ export function StorefrontInputField({ className, ...props }: InputFieldProps) {
     <InputField
       {...props}
       className={cn(
-        'bg-[var(--sf-bg)] border-[color-mix(in_srgb,var(--sf-text)_20%,transparent)]',
+        // rounded-md: the storefront keeps its own radius, apart from the app's FIELD_RADIUS_CLASSNAME
+        'rounded-md bg-[var(--sf-bg)] border-[color-mix(in_srgb,var(--sf-text)_20%,transparent)]',
         className
       )}
     />

@@ -144,7 +144,7 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                 value={localSearch}
                 inputMode="search"
                 onChange={(e) => setLocalSearch(e.currentTarget.value)}
-                className="bg-card! backdrop-blur-xs rounded-[4px]"
+                className="bg-card! backdrop-blur-xs"
                 inputClassName="text-xs md:text-xs"
                 startIcon={
                   <Search
