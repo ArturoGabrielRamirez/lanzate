@@ -10,7 +10,7 @@ export interface StoreSidebarLayoutProps {
   initialCollapsed: boolean
   /**
    * Sticky store header, rendered right before the grid inside the same provider
-   * so StoreTopNav can follow the sidebar width (it draws the sheets' top corner
+   * so StoreTopNav (SectionTopNav) can follow the sidebar width (it draws the sheets' top corner
    * marks on its bottom rule).
    */
   header?: ReactNode

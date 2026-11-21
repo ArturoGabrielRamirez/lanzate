@@ -112,7 +112,7 @@ export default async function StoreSubdomainLayout({
               </Suspense>
             </StoreHeaderWrapper>
 
-            <StoreTopNav subdomain={subdomain} notificationsData={filteredNotifications} accessContext={sidebarAccessContext} />
+            <StoreTopNav subdomain={subdomain} accessContext={sidebarAccessContext} />
           </div>
         }
       >

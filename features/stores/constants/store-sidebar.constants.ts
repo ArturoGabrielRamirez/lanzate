@@ -26,27 +26,9 @@ export const STORE_SIDEBAR_HOTKEY_LABEL = 'Ctrl+B'
 export const STORE_SIDEBAR_ID = 'store-side-nav'
 
 /**
- * Grid of the store layout (sidebar column + content column).
- *
- * The sidebar column is a plain length held in `--store-sidebar-w`, never `fr`:
- * the browser can only interpolate `grid-template-columns` track by track
- * between lengths, so `fr` ↔ `rem` would jump instead of animating.
- * The expanded widths mirror the old `3fr_8fr` / `2fr_8fr` / `250px_1fr` columns
- * at each breakpoint's container width.
+ * The grid and the expanded / collapsed column widths are shared with the
+ * profile layout: see `@/features/global/constants/section-layout.constants`.
  */
-export const STORE_SIDEBAR_GRID_CLASSNAME =
-  'min-h-0 grid grow grid-cols-1 lg:grid-cols-[var(--store-sidebar-w)_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-200 lg:ease-out motion-reduce:transition-none'
-
-export const STORE_SIDEBAR_EXPANDED_WIDTH_CLASSNAME =
-  'lg:[--store-sidebar-w:17.5rem] xl:[--store-sidebar-w:16rem] 2xl:[--store-sidebar-w:250px]'
-
-/**
- * Icon rail: the BlueprintFrame's own gutter (px-4 on both sides, same in its
- * tag/rev bar and in the rows) + the `size="sm"` icon box (size-7) + the sheet's
- * 1px left border (its right border is dropped, see StoreSideNav). The icons and
- * the toggle stay exactly where they were while the column shrinks around them.
- */
-export const STORE_SIDEBAR_COLLAPSED_WIDTH_CLASSNAME = 'lg:[--store-sidebar-w:calc(3.75rem_+_1px)]'
 
 /**
  * Sidebar toggle in the sheet's tag/rev bar: as wide as the rows' icon box

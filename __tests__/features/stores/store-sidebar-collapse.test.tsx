@@ -13,13 +13,15 @@
 import { act, fireEvent, render, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
+import {
+  SECTION_SIDEBAR_COLLAPSED_WIDTH_CLASSNAME,
+  SECTION_SIDEBAR_EXPANDED_WIDTH_CLASSNAME,
+} from '@/features/global/constants/section-layout.constants'
 import { modalDepth } from '@/features/global/stores/modal-depth'
 import { StoreSideNav } from '@/features/stores/components/store-side-nav'
 import { StoreSidebarLayout } from '@/features/stores/components/store-sidebar-layout'
 import {
-  STORE_SIDEBAR_COLLAPSED_WIDTH_CLASSNAME,
   STORE_SIDEBAR_COOKIE_NAME,
-  STORE_SIDEBAR_EXPANDED_WIDTH_CLASSNAME,
   STORE_SIDEBAR_ID,
 } from '@/features/stores/constants/store-sidebar.constants'
 import { useStoreSidebar } from '@/features/stores/hooks/use-store-sidebar'
@@ -97,7 +99,7 @@ describe('StoreSidebarLayout — collapse to icon rail', () => {
     expect(getAside(container).getAttribute('data-collapsed')).toBe('false')
     expect(getToggle(container).getAttribute('aria-expanded')).toBe('true')
     expect(getToggle(container).getAttribute('aria-label')).toBe('collapse')
-    expect(hasAllClasses(getGrid(container), STORE_SIDEBAR_EXPANDED_WIDTH_CLASSNAME)).toBe(true)
+    expect(hasAllClasses(getGrid(container), SECTION_SIDEBAR_EXPANDED_WIDTH_CLASSNAME)).toBe(true)
   })
 
   /** The server-read state is used on the first render (no expanded flash). */
@@ -107,7 +109,7 @@ describe('StoreSidebarLayout — collapse to icon rail', () => {
     expect(getAside(container).getAttribute('data-collapsed')).toBe('true')
     expect(getToggle(container).getAttribute('aria-expanded')).toBe('false')
     expect(getToggle(container).getAttribute('aria-label')).toBe('expand')
-    expect(hasAllClasses(getGrid(container), STORE_SIDEBAR_COLLAPSED_WIDTH_CLASSNAME)).toBe(true)
+    expect(hasAllClasses(getGrid(container), SECTION_SIDEBAR_COLLAPSED_WIDTH_CLASSNAME)).toBe(true)
   })
 
   /** Clicking the toggle collapses the column and persists the choice. */
@@ -117,7 +119,7 @@ describe('StoreSidebarLayout — collapse to icon rail', () => {
     fireEvent.click(getToggle(container))
 
     expect(getAside(container).getAttribute('data-collapsed')).toBe('true')
-    expect(hasAllClasses(getGrid(container), STORE_SIDEBAR_COLLAPSED_WIDTH_CLASSNAME)).toBe(true)
+    expect(hasAllClasses(getGrid(container), SECTION_SIDEBAR_COLLAPSED_WIDTH_CLASSNAME)).toBe(true)
     expect(document.cookie).toContain(`${STORE_SIDEBAR_COOKIE_NAME}=true`)
 
     fireEvent.click(getToggle(container))

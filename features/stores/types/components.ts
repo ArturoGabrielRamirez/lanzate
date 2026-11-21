@@ -5,6 +5,7 @@
  */
 
 
+import type { SectionTopNavItem } from '@/features/global/types/section-top-nav.types';
 import type { SerializedBranch } from '@/features/stores/types/branch';
 import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
 import type { BranchWithPaymentMethods } from '@/features/stores/types/branch-payment-methods.types';
@@ -314,12 +315,9 @@ export interface BranchSetupChecklistShellProps {
     children: React.ReactNode;
 }
 
-export interface TopNavItem {
-    key: string;
-    label: string;
-    href: string;
-    active: boolean;
-    shortcut: string;
+/** A store tab before the permission filter: `visible` says whether this person can see the section. */
+export interface StoreTopNavItem extends SectionTopNavItem {
+    visible: boolean;
 }
 
 export interface StoreNotifierButtonProps {
@@ -330,7 +328,6 @@ export interface StoreNotifierButtonProps {
 
 export interface StoreTopNavProps {
     subdomain: string;
-    notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
     accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
 }
 
