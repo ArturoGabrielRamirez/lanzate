@@ -4835,6 +4835,15 @@
     },
     "detailsCard": {
       "noDescription": "No description"
+    },
+    "filtersDialog": {
+      "button": "Filters",
+      "buttonAria": "Open filters",
+      "title": "Filters",
+      "none": "No active filters",
+      "active": "{count, plural, one {# active filter} other {# active filters}}",
+      "clear": "Clear filters",
+      "apply": "Apply"
     }
   },
   "layout": {

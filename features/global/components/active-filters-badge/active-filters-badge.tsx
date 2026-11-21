@@ -7,7 +7,9 @@ import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import { Spinner } from "@/features/global/components/spinner/spinner";
 import { ACTIVE_FILTERS_SLOT_CLASSNAME } from "@/features/global/constants/active-filters.constants";
+import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import type { ActiveFiltersBadgeProps } from "@/features/global/types/active-filters-badge.types";
+import { cn } from "@/features/shadcn/utils/cn";
 
 /**
  * The one marker of a filter bar: how many filters are on, a button to clear
@@ -31,7 +33,8 @@ export function ActiveFiltersBadge({ count, onClear, isPending = false }: Active
         statusDot={false}
         aria-live="polite"
         aria-busy={isPending || undefined}
-        className="h-9 shrink-0 gap-2 animate-in fade-in duration-200"
+        // Same radius as the other controls of the row (the Badge is square elsewhere)
+        className={cn("h-9 shrink-0 gap-2 animate-in fade-in duration-200", FIELD_RADIUS_CLASSNAME)}
       >
         {isPending ? (
           <Spinner size="sm" className="size-3" />

@@ -3,7 +3,8 @@ import * as React from "react";
 
 import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { Spinner } from "@/features/global/components/spinner/spinner";
-import { type ButtonProps } from "@/features/global/types/button.types";
+import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
+import { type ButtonProps, type ButtonSize } from "@/features/global/types/button.types";
 import { buttonVariants } from "@/features/shadcn/components/ui/button";
 import {
   Tooltip,
@@ -12,6 +13,12 @@ import {
   TooltipTrigger,
 } from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
+
+/** Filter-row sizes take the height of their shadcn twin and add the field radius. */
+const FIELD_SIZES: Partial<Record<ButtonSize, "lg" | "icon-lg">> = {
+  field: "lg",
+  "icon-field": "icon-lg",
+};
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -90,7 +97,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       return classes.join(" ");
     };
 
-    const baseClasses = buttonVariants({ variant, size, className: undefined });
+    const fieldSize = size ? FIELD_SIZES[size] : undefined;
+    const baseClasses = buttonVariants({
+      variant,
+      size: fieldSize ?? (size as Exclude<ButtonSize, "field" | "icon-field"> | null | undefined),
+      className: undefined,
+    });
     const variantClasses = getVariantClasses();
 
     const isDisabled = isLoading || disabled;
@@ -102,6 +114,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         className={cn(
           baseClasses,
+          fieldSize && FIELD_RADIUS_CLASSNAME,
           "cursor-pointer",
           "[transition:transform_100ms_ease] active:scale-[0.9]",
           className,

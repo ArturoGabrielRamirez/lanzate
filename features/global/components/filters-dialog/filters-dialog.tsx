@@ -1,0 +1,125 @@
+'use client';
+
+import { Filter } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+
+import { Badge } from '@/features/global/components/badge/badge';
+import { Button } from '@/features/global/components/button/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/features/global/components/dialog/dialog';
+import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
+import { Typography } from '@/features/global/components/typography/typography/typography';
+import { modalDepth } from '@/features/global/stores/modal-depth';
+import type { FiltersDialogFieldProps, FiltersDialogProps } from '@/features/global/types/filters-dialog.types';
+
+/**
+ * The "Filters" button of a filter row and the dialog it opens (a bottom drawer on
+ * mobile). The button shows how many filters are on; the dialog lists the filters
+ * passed as children (one FiltersDialogField each) and ends with "Clear filters" and
+ * "Apply" (filters apply as they change, "Apply" only closes).
+ *
+ * Goes right after the SearchField of the row, before ActiveFiltersBadge. While it is
+ * open, the list's keyboard shortcuts are blocked (modalDepth).
+ */
+export function FiltersDialog({
+  count,
+  onClear,
+  isPending = false,
+  open: controlledOpen,
+  onOpenChange,
+  shortcutLetter,
+  children,
+}: FiltersDialogProps) {
+  const t = useTranslations('global.filtersDialog');
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
+
+  // Block list navigation shortcuts while the dialog is open
+  useEffect(() => {
+    if (!open) return;
+    modalDepth.push();
+    return () => {
+      modalDepth.pop();
+    };
+  }, [open]);
+
+  const handleClear = () => {
+    onClear();
+    setOpen(false);
+  };
+
+  const trigger = (
+    <DialogTrigger asChild>
+      <Button variant="outline" size="field" className="relative gap-2" aria-label={t('buttonAria')}>
+        <Filter className="size-4" />
+        <span className="text-xs font-medium max-md:hidden">{t('button')}</span>
+        {count > 0 && (
+          <Badge
+            shape="circle"
+            size="sm"
+            variant="default"
+            aria-hidden="true"
+            className="absolute -right-1.5 -top-1.5 h-4 w-4 text-[10px]"
+          >
+            {count}
+          </Badge>
+        )}
+      </Button>
+    </DialogTrigger>
+  );
+
+  return (
+    <Dialog responsive="drawer-mobile" open={open} onOpenChange={setOpen}>
+      {shortcutLetter ? <WithShortcut letter={shortcutLetter}>{trigger}</WithShortcut> : trigger}
+
+      <DialogContent size="sm" className="pb-4" aria-describedby={undefined}>
+        <DialogHeader className="p-0">
+          <DialogTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground md:px-0 md:py-0">
+            <span className="font-semibold text-foreground">{t('title')}</span>
+            <span className="text-xs text-muted-foreground">
+              {count > 0 ? t('active', { count }) : t('none')}
+            </span>
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="flex flex-col gap-3 px-4 md:px-0">{children}</div>
+
+        <DialogFooter className="px-4 md:px-0">
+          <Button variant="outline" size="field" onClick={handleClear} disabled={count === 0 || isPending}>
+            {t('clear')}
+          </Button>
+          <DialogClose asChild>
+            <Button size="field" disabled={isPending}>
+              {t('apply')}
+            </Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** One filter inside FiltersDialog: its label and its control, full width. */
+export function FiltersDialogField({ label, children }: FiltersDialogFieldProps) {
+  return (
+    <div className="flex flex-col gap-1.5 md:[&>button]:w-full">
+      <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
+        {label}
+      </Typography>
+      {children}
+    </div>
+  );
+}

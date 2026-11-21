@@ -4839,6 +4839,15 @@
     },
     "detailsCard": {
       "noDescription": "Sin descripción"
+    },
+    "filtersDialog": {
+      "button": "Filtros",
+      "buttonAria": "Abrir filtros",
+      "title": "Filtros",
+      "none": "Sin filtros activos",
+      "active": "{count, plural, one {# filtro activo} other {# filtros activos}}",
+      "clear": "Limpiar filtros",
+      "apply": "Aplicar"
     }
   },
   "layout": {

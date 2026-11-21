@@ -31,7 +31,7 @@ function ToggleGroup<TValue extends string>({
                         onClick={() => {
                             if (!selected) onValueChange(option.value)
                         }}
-                        className={toggleGroupItemVariants({ selected, size })}
+                        className={cn(toggleGroupItemVariants({ selected, size }))}
                     >
                         {selected && <span aria-hidden="true" className="size-1.5 shrink-0 bg-current" />}
                         {option.icon}
