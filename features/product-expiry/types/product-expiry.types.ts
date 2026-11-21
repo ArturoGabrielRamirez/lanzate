@@ -447,6 +447,8 @@ export interface GetBatchAdjustmentsByStoreFilters {
   branchId?: string;
   /** Scopes the list to a single batch's full history — "Ver historial de este lote" from batch-row-actions.tsx. */
   batchId?: string;
+  /** Text of the reports page's search box: matches the product name or the batch code. */
+  search?: string;
   page?: number;
   pageSize?: number;
 }

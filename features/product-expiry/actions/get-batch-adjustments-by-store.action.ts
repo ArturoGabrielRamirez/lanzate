@@ -37,6 +37,7 @@ export async function getBatchAdjustmentsByStoreAction(
     const type = (searchParams?.type as string) || undefined;
     const branchId = (searchParams?.branchId as string) || undefined;
     const batchId = (searchParams?.batchId as string) || undefined;
+    const search = (searchParams?.search as string) || undefined;
     const page = parseInt((searchParams?.page as string) || '1', 10);
     const pageSize = parseInt((searchParams?.pageSize as string) || '', 10);
 
@@ -47,6 +48,7 @@ export async function getBatchAdjustmentsByStoreAction(
         type: type as BatchAdjustmentType | undefined,
         branchId,
         batchId,
+        search,
         page: isNaN(page) ? 1 : page,
         pageSize: isNaN(pageSize) ? undefined : pageSize,
       },

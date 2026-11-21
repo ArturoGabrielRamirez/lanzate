@@ -23,13 +23,22 @@ export async function getBatchAdjustmentsByStoreData({
   storeId,
   filters = {},
 }: GetBatchAdjustmentsByStoreParams): Promise<GetBatchAdjustmentsByStoreResult> {
-  const { status, type, branchId, batchId, page = 1, pageSize = BATCH_ADJUSTMENT_PAGE_SIZE } = filters;
+  const { status, type, branchId, batchId, search, page = 1, pageSize = BATCH_ADJUSTMENT_PAGE_SIZE } = filters;
+  const query = search?.trim();
   const skip = (page - 1) * pageSize;
 
   const where = {
     batch: {
       storeId,
       ...(branchId ? { branchId } : {}),
+      ...(query
+        ? {
+            OR: [
+              { product: { name: { contains: query, mode: 'insensitive' as const } } },
+              { batchCode: { contains: query, mode: 'insensitive' as const } },
+            ],
+          }
+        : {}),
     },
     ...(status ? { status } : {}),
     ...(type ? { type } : {}),

@@ -18,11 +18,6 @@ export interface ExpiryPendingReportsNoticeProps {
   canApprove: boolean;
 }
 
-export interface ExpiryReportsIntroProps {
-  subdomain: string;
-  canApprove: boolean;
-}
-
 export interface RecentReportsDialogProps {
   subdomain: string;
   isOwnerOrAdmin: boolean;
