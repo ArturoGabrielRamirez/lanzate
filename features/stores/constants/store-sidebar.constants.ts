@@ -34,8 +34,12 @@ export const STORE_SIDEBAR_ID = 'store-side-nav'
  * Sidebar toggle in the sheet's tag/rev bar: as wide as the rows' icon box
  * (w-7) so it lines up with the icons on the rail, and only h-4 so it fits the
  * bar's text line without making the bar taller than the content sheet's.
+ * No background in any state: the ghost variant paints `bg-muted` on hover and
+ * while `aria-expanded` is true (always, with the sidebar open), which drew a
+ * box inside the thin tag/rev bar. Only the icon color reacts.
  */
-export const STORE_SIDEBAR_TOGGLE_CLASSNAME = 'h-4 w-7 text-muted-foreground'
+export const STORE_SIDEBAR_TOGGLE_CLASSNAME =
+  'h-4 w-7 text-muted-foreground hover:bg-transparent dark:hover:bg-transparent aria-expanded:bg-transparent hover:text-foreground'
 
 /**
  * Nav rows keep at least this width while the column shrinks, so their labels
