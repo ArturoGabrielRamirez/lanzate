@@ -7,7 +7,7 @@
 
 import type { PrismaTransactionClient } from '@/features/global/types';
 
-import type { Prisma, SaleEvent, SaleEventDiscountType, SaleEventProduct, SaleEventScope } from '@prisma/client';
+import type { Prisma, SaleEvent, SaleEventDiscountType, SaleEventProduct, SaleEventScope, SaleEventStatus } from '@prisma/client';
 import type { ReactNode } from 'react';
 
 
@@ -16,6 +16,8 @@ export type SelectOption = { id: string; name: string; price?: number };
 export interface GetSaleEventsResult {
   events: SaleEventWithProducts[];
   expiredEventIds: Set<string>;
+  /** Events matching the filters across every page. */
+  total: number;
 }
 
 export interface FlyerRateLimitEntry {
@@ -201,10 +203,18 @@ export type SaleEventDisplayStatus =
 
 // ─── Component Prop Types ────────────────────────────────────────────────────
 
-export interface SaleEventRowActionsProps {
-  event: SaleEventWithProducts;
-  storeId: string;
-  subdomain: string;
+/** What a campaign row can do, derived from its display status (useSaleEventRowActions). */
+export interface SaleEventRowActionsState {
+  displayStatus: SaleEventDisplayStatus;
+  canEdit: boolean;
+  canGenerateFlyer: boolean;
+  canPause: boolean;
+  canResume: boolean;
+  canArchive: boolean;
+  isPending: boolean;
+  pause: () => void;
+  resume: () => void;
+  archive: () => void;
 }
 
 export interface SaleEventStatusChipProps {
@@ -308,12 +318,24 @@ export interface SaleEventFormProps {
   initialSelectedProducts?: SelectedProductDetail[];
 }
 
-export interface SaleEventsTableProps {
-  events: SaleEventWithProducts[];
+/** One campaign row of the admin list. */
+export interface SaleEventCardRowProps {
+  event: SaleEventWithProducts;
   storeId: string;
   subdomain: string;
-  /** Set of event IDs that have at least one expired product batch. */
-  expiredEventIds: Set<string>;
+  /** At least one targeted product or variant has an expired batch in stock. */
+  hasExpiredProducts: boolean;
+  /** Row picked with the arrow keys: shows the E and ↵ shortcut badges. */
+  isSelected?: boolean;
+}
+
+/** Campaigns list URL, already validated (see parseSaleEventListParams). */
+export interface ParsedSaleEventListParams {
+  search?: string;
+  status?: SaleEventStatus;
+  sort?: SaleEventSort;
+  page: number;
+  pageSize: number;
 }
 
 export interface SaleEventListFetcherProps {
@@ -323,7 +345,10 @@ export interface SaleEventListFetcherProps {
 }
 
 export interface SaleEventListContainerProps {
+  /** Events of the current page. */
   events: SaleEventWithProducts[];
+  /** Events matching the filters across every page. */
+  total: number;
   storeId: string;
   subdomain: string;
   hasFilters?: boolean;

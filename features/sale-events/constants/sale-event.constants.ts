@@ -81,11 +81,21 @@ export const FLYER_RATE_LIMIT_WINDOW_MS = 60 * 1000;
 /** Display statuses that allow flyer generation */
 export const FLYER_ALLOWED_DISPLAY_STATUSES = new Set(['RUNNING', 'SCHEDULED', 'PAUSED']);
 
-/** Number of columns of SaleEventsTable (name, discount, scope, status, start, end, actions); its skeleton draws as many. */
-export const SALE_EVENTS_TABLE_COLUMNS = 7;
+/**
+ * Grid template shared by the campaigns table header, rows and skeleton:
+ * campaign | discount | scope | status | dates | actions.
+ */
+export const SALE_EVENT_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1.2fr_1.5fr_1fr_1.3fr_200px]';
+
+/** Number of columns of the campaigns table; its skeleton draws as many. */
+export const SALE_EVENT_LIST_COLUMNS = 6;
 
 /** Placeholder rows the campaigns skeleton draws while the list loads. */
-export const SALE_EVENT_SKELETON_ROWS = 4;
+export const SALE_EVENT_SKELETON_ROWS = 5;
+
+/** Pagination of the campaigns list (`?page=` and `?pageSize=`). */
+export const SALE_EVENT_DEFAULT_PAGE = 1;
+export const SALE_EVENT_DEFAULT_PAGE_SIZE = 10;
 
 /**
  * Sort orders of the campaigns list (`?sort=`): newest first (the default), the ones that start

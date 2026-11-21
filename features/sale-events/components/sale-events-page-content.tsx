@@ -19,7 +19,7 @@ export function SaleEventsPageContent({
   const t = useTranslations('store.saleEvents');
 
   return (
-    <div className="flex flex-col gap-6 grow">
+    <div className="flex flex-col gap-4 grow">
       <div className="flex items-center justify-between gap-2">
         <SaleEventFilters className="flex-1" />
         <Button

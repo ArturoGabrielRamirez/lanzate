@@ -3814,7 +3814,11 @@
         "expiredProductsWarning": "Esta campaña incluye productos con stock vencido",
         "expiredProductsLink": "Ver vencimientos",
         "targetsMore": "y {count} más",
-        "combinable": "Combinable"
+        "combinable": "Combinable",
+        "campaign": "Campaña",
+        "dates": "Vigencia",
+        "moreActions": "Más acciones",
+        "viewDetail": "Ver detalle"
       },
       "actions": {
         "edit": "Editar",

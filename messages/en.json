@@ -3805,7 +3805,11 @@
         "expiredProductsWarning": "This campaign includes products with expired stock",
         "expiredProductsLink": "View expiry records",
         "targetsMore": "and {count} more",
-        "combinable": "Combinable"
+        "combinable": "Combinable",
+        "campaign": "Campaign",
+        "dates": "Dates",
+        "moreActions": "More actions",
+        "viewDetail": "View details"
       },
       "actions": {
         "edit": "Edit",

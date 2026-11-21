@@ -5,11 +5,11 @@
  *
  * Filter controls for the sale events list.
  * Uses nuqs for URL state — debounced search, and status and sort order in the
- * Filters dialog — and shows the shared ActiveFiltersBadge at the right end of the row.
+ * Filters dialog; every change goes back to the first page — and shows the shared ActiveFiltersBadge at the right end of the row.
  */
 
 import { useTranslations } from 'next-intl';
-import { parseAsString, useQueryStates } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useState, useTransition } from 'react';
 
 import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
@@ -17,7 +17,7 @@ import { FiltersDialog, FiltersDialogField } from '@/features/global/components/
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { SearchField } from '@/features/global/components/search-field/search-field';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
-import { SALE_EVENT_DEFAULT_SORT } from '@/features/sale-events/constants';
+import { SALE_EVENT_DEFAULT_PAGE, SALE_EVENT_DEFAULT_SORT } from '@/features/sale-events/constants';
 import type { SaleEventFiltersProps } from '@/features/sale-events/types';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -30,6 +30,7 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
       search: parseAsString.withDefault(''),
       status: parseAsString.withDefault(''),
       sort: parseAsString.withDefault(SALE_EVENT_DEFAULT_SORT),
+      page: parseAsInteger.withDefault(SALE_EVENT_DEFAULT_PAGE),
     },
     { shallow: false },
   );
@@ -46,7 +47,7 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
     const timer = setTimeout(() => {
       if (localSearch !== params.search) {
         startTransition(() => {
-          void setParams({ search: localSearch });
+          void setParams({ search: localSearch, page: SALE_EVENT_DEFAULT_PAGE });
         });
       }
     }, DEBOUNCE_SEARCH);
@@ -56,13 +57,13 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
 
   const handleStatusChange = (newStatus: string) => {
     startTransition(() => {
-      void setParams({ status: newStatus });
+      void setParams({ status: newStatus, page: SALE_EVENT_DEFAULT_PAGE });
     });
   };
 
   const handleSortChange = (newSort: string) => {
     startTransition(() => {
-      void setParams({ sort: newSort });
+      void setParams({ sort: newSort, page: SALE_EVENT_DEFAULT_PAGE });
     });
   };
 
@@ -75,7 +76,7 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
   const handleClearFilters = () => {
     setLocalSearch('');
     startTransition(() => {
-      void setParams({ search: '', status: '', sort: SALE_EVENT_DEFAULT_SORT });
+      void setParams({ search: '', status: '', sort: SALE_EVENT_DEFAULT_SORT, page: SALE_EVENT_DEFAULT_PAGE });
     });
   };
 
