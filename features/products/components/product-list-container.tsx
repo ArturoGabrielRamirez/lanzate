@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { Package } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import React, { useState, useTransition } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
@@ -14,7 +14,6 @@ import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-na
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
 import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
-import { ProductCardDefault } from "@/features/products/components/product-card-default";
 import { ProductCardRow } from "@/features/products/components/product-card-row";
 import { ProductListColumnHeader } from "@/features/products/components/product-list-column-header";
 import { ProductPagination } from "@/features/products/components/product-pagination";
@@ -72,8 +71,6 @@ export function ProductListContainer({
     { shallow: false },
   );
 
-  // Layout is written by ProductFilters (shallow), we only read here
-  const [layout] = useQueryState("layout", parseAsString.withDefault("row"));
 
   const handleToggleSelect = (productId: string) => {
     setSelectedProducts((prev) => {
@@ -180,7 +177,7 @@ export function ProductListContainer({
               ) : null
             }
           />
-        ) : layout === "row" ? (
+        ) : (
           <IndustrialTableShell>
             <ProductListColumnHeader />
             <motion.div
@@ -218,31 +215,6 @@ export function ProductListContainer({
               </AnimatePresence>
             </motion.div>
           </IndustrialTableShell>
-        ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              {products.map((product, index) => (
-                <motion.div
-                  key={product.id}
-                  ref={selectedIndex === index ? (selectedRowRef as React.RefObject<HTMLDivElement>) : undefined}
-                  data-kb-selected={selectedIndex === index ? "true" : undefined}
-                  variants={itemVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  layout
-                  className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
-                >
-                  <ProductCardDefault product={product} subdomain={subdomain} />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
         )}
       </div>
       <ProductPagination

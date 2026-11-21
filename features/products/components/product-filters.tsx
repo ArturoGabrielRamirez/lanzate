@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import {
   parseAsInteger,
   parseAsString,
-  useQueryState,
   useQueryStates,
 } from "nuqs";
 import { useState, useEffect, useTransition, useOptimistic } from "react";
@@ -22,10 +21,8 @@ import {
   DialogTrigger,
 } from "@/features/global/components/dialog/dialog";
 import { InputField } from "@/features/global/components/form";
-import { ListLayoutToggle } from "@/features/global/components/list-layout-toggle/list-layout-toggle";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
-import type { ListLayout } from "@/features/global/types/list-layout.types";
 import { AddProductButtonGate } from "@/features/products/components/add-product-button-gate";
 import { ProductSortSelect } from "@/features/products/components/product-sort-select";
 import { ProductStatusSelect } from "@/features/products/components/product-status-select";
@@ -58,23 +55,11 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
     { shallow: false },
   );
 
-  // Layout — shallow: true (no server navigation, pure UI preference)
-  const [layout, setLayoutParam] = useQueryState(
-    "layout",
-    parseAsString.withDefault("row"),
-  );
 
   const [localSearch, setLocalSearch] = useState(params.search);
   const [optimisticSort, setOptimisticSort] = useOptimistic(params.sort);
   const [optimisticStatus, setOptimisticStatus] = useOptimistic(params.status);
 
-  // Default to grid on mobile on first mount
-  useEffect(() => {
-    if (window.innerWidth < 768) {
-      void setLayoutParam("grid");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Sync local search with URL (browser back/forward)
   useEffect(() => {
@@ -121,9 +106,6 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
     setIsMobileFiltersOpen(false);
   };
 
-  const handleLayoutChange = (newLayout: ListLayout) => {
-    void setLayoutParam(newLayout);
-  };
 
   const activeFiltersCount = [
     params.search !== "",
@@ -175,12 +157,6 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
               />
             </div>
 
-            <ListLayoutToggle
-              layout={layout as ListLayout}
-              onLayoutChange={handleLayoutChange}
-              switchToGridLabel={t("products.filters.switchToGrid")}
-              switchToRowLabel={t("products.filters.switchToRow")}
-            />
 
             <Dialog
               responsive="drawer-mobile"

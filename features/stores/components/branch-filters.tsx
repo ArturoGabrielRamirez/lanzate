@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronDown, Filter, LayoutGrid, LayoutList, Search, X } from "lucide-react";
+import { ChevronDown, Filter, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
@@ -49,11 +49,6 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
         { shallow: false },
     );
 
-    // Layout — shallow: true (no server navigation, pure UI preference)
-    const [layout, setLayoutParam] = useQueryState(
-        "layout",
-        parseAsString.withDefault("row"),
-    );
 
     const [localSearch, setLocalSearch] = useState(params.search);
     const [optimisticSort, setOptimisticSort] = useOptimistic(params.sort);
@@ -139,19 +134,6 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                             />
                         </div>
 
-                        <Button
-                            variant="outline"
-                            size="icon-lg"
-                            className="shrink-0 p-0"
-                            aria-label={layout === "row" ? t("switchToGrid") : t("switchToRow")}
-                            onClick={() => void setLayoutParam(layout === "row" ? "grid" : "row")}
-                        >
-                            {layout === "row" ? (
-                                <LayoutList className="h-4 w-4" />
-                            ) : (
-                                <LayoutGrid className="h-4 w-4" />
-                            )}
-                        </Button>
 
                         <Dialog responsive="drawer-mobile" open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
                             <DialogTrigger asChild>

@@ -2604,8 +2604,6 @@
       "badgeFiltered": "Filtered",
       "badgeTotal": "Total",
       "badgeLoading": "Loading",
-      "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view",
       "addBranch": "New branch"
     },
     "branchSort": {
@@ -4944,8 +4942,6 @@
       "filtered": "Filtered",
       "total": "Total",
       "loading": "Loading",
-      "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view",
       "statusLabel": "Status",
       "statusAll": "All statuses",
       "paymentStatusAll": "All payment statuses",
@@ -6190,9 +6186,7 @@
       "filterClearShort": "Clear",
       "filtered": "Filtered",
       "total": "Total",
-      "loading": "Loading",
-      "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view"
+      "loading": "Loading"
     },
     "table": {
       "columns": {
@@ -7915,8 +7909,6 @@
       "searchLabel": "Search activity",
       "searchPlaceholder": "Search activity...",
       "searchClearAria": "Clear search",
-      "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view",
       "filterButton": "Filters",
       "filterButtonAria": "Open filters",
       "filterTitle": "Filters",

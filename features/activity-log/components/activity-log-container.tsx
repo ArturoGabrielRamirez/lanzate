@@ -5,13 +5,10 @@ import { ClockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   parseAsInteger,
-  parseAsString,
-  useQueryState,
   useQueryStates,
 } from "nuqs";
 import { useTransition } from "react";
 
-import { ActivityLogCardDefault } from "@/features/activity-log/components/activity-log-card-default";
 import { ActivityLogCardRow } from "@/features/activity-log/components/activity-log-card-row";
 import { ActivityLogColumnHeader } from "@/features/activity-log/components/activity-log-column-header";
 import { ACTIVITY_LOG_DEFAULTS } from "@/features/activity-log/constants";
@@ -54,7 +51,6 @@ export function ActivityLogContainer({
 }: ActivityLogContainerProps) {
   const t = useTranslations("activityLog");
   const [isPending, startTransition] = useTransition();
-  const [layout] = useQueryState("layout", parseAsString.withDefault("row"));
 
   const [searchParams, setSearchParams] = useQueryStates(
     {
@@ -94,7 +90,7 @@ export function ActivityLogContainer({
             title={t("emptyTitle")}
             description={t("emptyDescription")}
           />
-        ) : layout === "row" ? (
+        ) : (
           <IndustrialTableShell>
             <ActivityLogColumnHeader />
             <motion.div
@@ -119,28 +115,6 @@ export function ActivityLogContainer({
               </AnimatePresence>
             </motion.div>
           </IndustrialTableShell>
-        ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              {entries.map((entry) => (
-                <motion.div
-                  key={entry.id}
-                  variants={itemVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  layout
-                >
-                  <ActivityLogCardDefault entry={entry} subdomain={subdomain} />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
         )}
       </div>
 

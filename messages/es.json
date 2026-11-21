@@ -2613,8 +2613,6 @@
       "badgeFiltered": "Filtrado",
       "badgeTotal": "Total",
       "badgeLoading": "Cargando",
-      "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista",
       "addBranch": "Nueva sucursal"
     },
     "branchSort": {
@@ -4948,8 +4946,6 @@
       "filtered": "Filtrado",
       "total": "Total",
       "loading": "Cargando",
-      "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista",
       "statusLabel": "Estado",
       "statusAll": "Todos los estados",
       "paymentStatusAll": "Todos los estados de pago",
@@ -6200,9 +6196,7 @@
       "filterClearShort": "Limpiar",
       "filtered": "Filtrado",
       "total": "Total",
-      "loading": "Cargando",
-      "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista"
+      "loading": "Cargando"
     },
     "table": {
       "columns": {
@@ -7921,8 +7915,6 @@
       "searchLabel": "Buscar actividad",
       "searchPlaceholder": "Buscar actividad...",
       "searchClearAria": "Limpiar búsqueda",
-      "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista",
       "filterButton": "Filtros",
       "filterButtonAria": "Abrir filtros",
       "filterTitle": "Filtros",

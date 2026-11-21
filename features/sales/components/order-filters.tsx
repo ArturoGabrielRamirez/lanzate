@@ -2,7 +2,7 @@
 
 import { Filter, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
@@ -18,12 +18,10 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { InputField } from '@/features/global/components/form';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
-import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { modalDepth } from '@/features/global/stores/modal-depth';
-import type { ListLayout } from '@/features/global/types/list-layout.types';
 import {
   ORDER_CHANNEL_FILTER_OPTIONS,
   ORDER_DEFAULT_SORT,
@@ -54,22 +52,10 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
     { shallow: false },
   );
 
-  // Layout — shallow: true (no server navigation, pure UI preference)
-  const [layout, setLayoutParam] = useQueryState(
-    'layout',
-    parseAsString.withDefault('row'),
-  );
 
   const [localSearch, setLocalSearch] = useState(params.search);
   const [optimisticStatus, setOptimisticStatus] = useOptimistic(params.lifecycleStatus);
 
-  // Default to grid on mobile on first mount
-  useEffect(() => {
-    if (window.innerWidth < 768) {
-      void setLayoutParam('grid');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Sync local search with URL (browser back/forward)
   useEffect(() => {
@@ -128,9 +114,6 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
     setIsMobileFiltersOpen(false);
   };
 
-  const handleLayoutChange = (newLayout: ListLayout) => {
-    void setLayoutParam(newLayout);
-  };
 
   const activeFiltersCount = [
     params.search !== '',
@@ -210,12 +193,6 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
               </WithShortcut>
             </div>
 
-            <ListLayoutToggle
-              layout={layout as ListLayout}
-              onLayoutChange={handleLayoutChange}
-              switchToGridLabel={t('orders.filters.switchToGrid')}
-              switchToRowLabel={t('orders.filters.switchToRow')}
-            />
 
             {/* Filters popup — bottom drawer on mobile, centered dialog on desktop */}
             <WithShortcut letter="F">

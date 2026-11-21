@@ -28,11 +28,6 @@ export interface OrderCardRowProps {
   isSelected?: boolean;
 }
 
-export interface OrderCardDefaultProps {
-  order: OrderListItem;
-  subdomain: string;
-}
-
 export interface OrdersPageProps {
   params: Promise<{ subdomain: string; locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;

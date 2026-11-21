@@ -2,7 +2,7 @@
 
 import { Filter, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
 import { ACTIVITY_LOG_DEFAULTS } from '@/features/activity-log/constants';
@@ -18,7 +18,6 @@ import {
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
 import { InputField } from '@/features/global/components/form';
-import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
@@ -60,20 +59,8 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
     { shallow: false },
   );
 
-  const [layout, setLayoutParam] = useQueryState(
-    'layout',
-    parseAsString.withDefault('row'),
-  );
-
   const [localSearch, setLocalSearch] = useState(params.search);
   const [optimisticEntityType, setOptimisticEntityType] = useOptimistic(params.entityType);
-
-  useEffect(() => {
-    if (window.innerWidth < 768) {
-      void setLayoutParam('grid');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     setLocalSearch(params.search);
@@ -170,12 +157,6 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                 }
               />
             </div>
-            <ListLayoutToggle
-              layout={layout as 'row' | 'grid'}
-              onLayoutChange={(l) => void setLayoutParam(l)}
-              switchToGridLabel={t('switchToGrid')}
-              switchToRowLabel={t('switchToRow')}
-            />
 
             {/* Filters popup — bottom drawer on mobile, centered dialog on desktop */}
             <Dialog responsive="drawer-mobile" open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
