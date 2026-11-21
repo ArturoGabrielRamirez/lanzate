@@ -230,10 +230,7 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
             </Dialog>
           </div>
 
-          {/* Desktop only: on mobile the filters button already shows the count */}
-          <div className="hidden md:flex">
-            <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
-          </div>
+          <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
         </div>
       </div>
     </div>

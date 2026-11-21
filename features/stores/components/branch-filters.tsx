@@ -183,10 +183,7 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                         </Dialog>
                     </div>
 
-                    {/* Desktop only: on mobile the filters button already shows the count */}
-                    <div className="hidden md:flex">
-                      <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
-                    </div>
+                    <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
                 </div>
 
                 {/* Right: create branch (desktop) */}
