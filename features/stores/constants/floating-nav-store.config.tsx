@@ -8,10 +8,12 @@ import {
   ShoppingCart01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { History } from "lucide-react";
 
 
 import type { SidebarAccessContext } from "@/features/employees/types/employee.types";
 import type { FloatingNavConfig, FloatingNavOption } from "@/features/global/types/floating-nav.types";
+import type { NavBtn } from "@/features/global/types/sidebar-nav.types";
 import { LAYOUT_NEW_SALE_ROUTE } from "@/features/layout/constants/routes";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
 import type { StoreFloatingNavLabels } from "@/features/stores/types/sidebar.types";
@@ -46,12 +48,16 @@ interface SectionSpec {
 
 /**
  * The toolbar inside a store: Mi tienda · Productos · Pedidos · Venta ·
- * Historial · Analíticas · Configuración (Navi is appended by the toolbar).
+ * Analíticas · Configuración (Navi is appended by the toolbar).
  *
  * Each section shows only when the person can see it (same rules as the
  * desktop tabs). A section with two or more side-nav links opens them in a
  * panel; one with fewer goes straight to its page. Venta (the POS, always
  * highlighted) sits in the middle of whatever is visible.
+ *
+ * Historial isn't an option of its own: it's the first link of the
+ * Configuración panel. Someone who can see the history but not the settings
+ * gets it back as an option, so they never lose it.
  */
 export function buildStoreFloatingNavConfig({
   storeBase,
@@ -63,6 +69,8 @@ export function buildStoreFloatingNavConfig({
   accessContext,
 }: BuildStoreFloatingNavConfigParams): FloatingNavConfig {
   const currentSection = getStoreSectionForSegment(segment);
+  const canSeeSettings = canSeeStoreSection(accessContext, "settings");
+  const historyInSettings = canSeeSettings && canSeeStoreSection(accessContext, "history");
 
   const specs: SectionSpec[] = [
     { section: "operations", label: labels.myStore, icon: <HugeiconsIcon icon={Home01Icon} />, href: storeBase },
@@ -79,11 +87,12 @@ export function buildStoreFloatingNavConfig({
   ];
 
   const sectionOptions: FloatingNavOption[] = specs
-    .filter(({ section }) => canSeeStoreSection(accessContext, section))
+    .filter(({ section }) => canSeeStoreSection(accessContext, section) && !(section === "history" && historyInSettings))
     .map(({ section, label, icon, href }) => {
       const id = `store-${section}`;
-      const active = currentSection === section;
-      const links = getStoreSectionNavItems({
+      const holdsHistory = section === "settings" && historyInSettings;
+      const active = currentSection === section || (holdsHistory && currentSection === "history");
+      const sectionLinks = getStoreSectionNavItems({
         storeBase,
         section,
         segment,
@@ -93,6 +102,17 @@ export function buildStoreFloatingNavConfig({
         storeId,
         accessContext,
       });
+      const links: NavBtn[] = holdsHistory
+        ? [
+            {
+              label: labels.history,
+              icon: <History className="size-4.5" />,
+              href: `${storeBase}/history`,
+              active: currentSection === "history",
+            },
+            ...sectionLinks,
+          ]
+        : sectionLinks;
 
       if (links.length < 2) {
         return { kind: "link", id, label, icon, href: links[0]?.href ?? href, active };

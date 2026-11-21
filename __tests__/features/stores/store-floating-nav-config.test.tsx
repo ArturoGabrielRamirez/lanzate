@@ -2,7 +2,7 @@
  * Store floating toolbar (mobile nav) and the shared section links
  *
  * Inside a store the toolbar lists the sections the person can see (same rules as the desktop tabs),
- * with Venta (the POS) highlighted in the middle. A section with two or more side-nav links opens
+ * with Venta (the POS) highlighted in the middle, and Historial inside the Configuración panel. A section with two or more side-nav links opens
  * them in a panel; one with fewer goes straight to its page. The panel links come from the same
  * getStoreSectionNavItems the desktop side nav uses, so both filter the same way ("Cajas" and
  * "Balance" behind the release flag, Danger Zone owner-only, employee "Inicio" at the store root).
@@ -60,7 +60,6 @@ describe('buildStoreFloatingNavConfig', () => {
       'store-products',
       'store-orders',
       'new-sale',
-      'store-history',
       'store-analytics',
       'store-settings',
     ]);
@@ -81,7 +80,20 @@ describe('buildStoreFloatingNavConfig', () => {
     expect(menuLabels(option(options, 'store-analytics'))).toEqual(['analyticsOverview', 'balance']);
     expect(menuLabels(option(options, 'store-settings'))).toContain('danger');
     expect(option(options, 'store-orders').kind).toBe('link');
-    expect(option(options, 'store-history').kind).toBe('link');
+  });
+
+  it('puts "Historial" first in the "Configuración" panel instead of as an option of its own', () => {
+    const { options } = build('/history', owner);
+
+    expect(options.some((o) => o.id === 'store-history')).toBe(false);
+    const settings = option(options, 'store-settings');
+    expect(menuLabels(settings)[0]).toBe('history');
+    if (settings.kind !== 'menu') throw new Error('expected a menu');
+    const history = settings.entries[0];
+    expect(history.kind === 'link' && history.href).toBe(`${storeBase}/history`);
+    // On /history, "Configuración" and its "Historial" link are the active ones.
+    expect(options.filter((o) => o.active).map((o) => o.id)).toEqual(['store-settings']);
+    expect(settings.entries.filter((e) => e.active).map((e) => e.label)).toEqual(['history']);
   });
 
   it('turns "Analíticas" into a direct link when the balance is behind the release flag', () => {
@@ -96,6 +108,7 @@ describe('buildStoreFloatingNavConfig', () => {
   it('shows an employee only what their permissions allow, with "Inicio" at the store root', () => {
     const { options } = build('', employee({ can_create_orders: true }));
 
+    // No "Configuración" to hold it, so "Historial" stays an option of its own.
     expect(options.map((o) => o.id)).toEqual(['store-operations', 'store-orders', 'new-sale', 'store-history']);
     // "Mi tienda" keeps Inicio, Proveedores and Órds. proveedor: two or more links, still a panel.
     const myStore = option(options, 'store-operations');
