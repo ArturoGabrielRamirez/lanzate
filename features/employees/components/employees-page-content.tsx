@@ -17,6 +17,7 @@ import { EmployeesTable } from '@/features/employees/components/employees-table'
 import { InviteEmployeeButtonGate } from '@/features/employees/components/invite-employee-button-gate';
 import { PendingInvitationsTable } from '@/features/employees/components/pending-invitations-table';
 import type { EmployeesPageContentProps } from '@/features/employees/types';
+import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { SearchField } from '@/features/global/components/search-field/search-field';
 
@@ -56,6 +57,8 @@ export function EmployeesPageContent({
             clearLabel={t('clearSearch')}
           />
         </div>
+        {/* Filters on the client (same trim as filteredEmployees): no loading state */}
+        <ActiveFiltersBadge count={search.trim() ? 1 : 0} onClear={() => setSearch('')} />
         <InviteEmployeeButtonGate
           storeId={storeId}
           subdomain={subdomain}

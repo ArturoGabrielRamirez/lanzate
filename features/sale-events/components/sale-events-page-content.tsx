@@ -23,6 +23,7 @@ export function SaleEventsPageContent({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SaleEventFilters className="flex-1" />
         <Button
+          size="lg"
           startIcon={<Plus className="size-4" />}
           onClick={() => setCreateOpen(true)}
           className="shrink-0"
