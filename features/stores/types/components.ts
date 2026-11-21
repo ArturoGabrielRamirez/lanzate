@@ -14,7 +14,6 @@ import type { PosCheckoutSettingsRow, PosPermissionsSettingsRow, PosDisplaySetti
 import type { ProductWithRelations, SerializedStore, SerializedVariant } from '@/features/stores/types/store';
 
 import type { AccountType, ProductReview, SurchargeType } from '@prisma/client';
-import type { LucideIcon } from 'lucide-react';
 import type React from 'react';
 
 export type { SerializedVariant };
@@ -329,6 +328,11 @@ export interface StoreNotifierButtonProps {
 export interface StoreTopNavProps {
     subdomain: string;
     accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
+}
+
+export interface StorePageBlueprintFrameProps {
+    subdomain: string;
+    children: React.ReactNode;
 }
 
 export interface StoreSideNavProps {

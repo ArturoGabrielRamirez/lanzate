@@ -3,14 +3,9 @@
 import { useTranslations } from "next-intl";
 
 import { SectionTopNav } from "@/features/global/components/section-top-nav/section-top-nav";
-import {
-  SECTION_SIDEBAR_COLLAPSED_WIDTH_CLASSNAME,
-  SECTION_SIDEBAR_EXPANDED_WIDTH_CLASSNAME,
-} from "@/features/global/constants/section-layout.constants";
 import type { SectionTopNavItem } from "@/features/global/types/section-top-nav.types";
 import { ONBOARDING_IDS } from "@/features/onboarding/constants/onboarding-ids";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
-import { useStoreSidebar } from "@/features/stores/hooks/use-store-sidebar";
 import type { StoreTopNavItem, StoreTopNavProps } from "@/features/stores/types/components";
 import { canSeeStoreSection } from "@/features/stores/utils/store-section-nav";
 import { usePathname } from "@/i18n/navigation";
@@ -18,7 +13,6 @@ import { usePathname } from "@/i18n/navigation";
 export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
   const pathname = usePathname();
   const t = useTranslations("store.sidebar");
-  const { collapsed } = useStoreSidebar();
 
   const storeBase = pathname.split(`/stores/${subdomain}`)[0] + `/stores/${subdomain}`;
   const afterBase = pathname.split(`/stores/${subdomain}`)[1] ?? "";
@@ -85,10 +79,5 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
     .filter((item) => item.visible)
     .map(({ key, label, href, active, shortcut }) => ({ key, label, href, active, shortcut, id: onboardingIdByKey[key] }));
 
-  return (
-    <SectionTopNav
-      items={items}
-      sidebarWidthClassName={collapsed ? SECTION_SIDEBAR_COLLAPSED_WIDTH_CLASSNAME : SECTION_SIDEBAR_EXPANDED_WIDTH_CLASSNAME}
-    />
-  );
+  return <SectionTopNav items={items} />;
 }

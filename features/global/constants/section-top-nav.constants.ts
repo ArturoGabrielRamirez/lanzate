@@ -28,9 +28,6 @@ export const SECTION_TOP_NAV_CORNER_MARK_END_CLASS = "right-0 w-3";
 /** Both arms of the seam: the sidebar sheet's top-right mark and the content sheet's top-left one. */
 export const SECTION_TOP_NAV_CORNER_MARK_SEAM_CLASS =
   "left-[calc(var(--section-sidebar-w)_-_11px)] w-[23px] transition-[left] duration-200 ease-out motion-reduce:transition-none";
-/** Only the content sheet's arm of the seam, for a sidebar that isn't a sheet (no corner marks of its own). */
-export const SECTION_TOP_NAV_CORNER_MARK_SEAM_CONTENT_CLASS =
-  "left-[var(--section-sidebar-w)] w-3 transition-[left] duration-200 ease-out motion-reduce:transition-none";
 export const SECTION_TOP_NAV_TAB_CLASS = "shrink-0 whitespace-nowrap border px-3 py-3 text-sm font-medium transition-colors";
 export const SECTION_TOP_NAV_TAB_ACTIVE_CLASS = "border-primary text-primary";
 export const SECTION_TOP_NAV_TAB_INACTIVE_CLASS = "border-transparent text-muted-foreground hover:text-foreground";

@@ -4681,7 +4681,7 @@
       "hookMisuseBottomNav": "useBottomNav debe usarse dentro de un BottomNavProvider",
       "hookMisusePrivateHeader": "usePrivateHeader debe usarse dentro de un PrivateHeaderProvider",
       "hookMisuseStorePageHeader": "useStorePageHeaderOverride debe usarse dentro de un StorePageBlueprintFrame",
-      "hookMisuseStoreSidebar": "useStoreSidebar debe usarse dentro de un StoreSidebarLayout"
+      "hookMisuseSectionSidebar": "useSectionSidebar debe usarse dentro de un SectionSidebarLayout"
     },
     "prisma": {
       "uniqueConstraint": "Ya existe un registro con este {field}",
@@ -6481,7 +6481,9 @@
       "dangerZone": "Zona de peligro",
       "settings": "Configuración",
       "myOrders": "Mis pedidos",
-      "myAccount": "Mi cuenta"
+      "myAccount": "Mi cuenta",
+      "expand": "Expandir menú",
+      "collapse": "Contraer menú"
     },
     "pageHeader": {
       "profile": "Perfil",
@@ -7499,7 +7501,8 @@
       "email": "Cambiar email",
       "password": "Cambiar contraseña",
       "billingPlan": "Mi plan",
-      "billingHistory": "Historial de pagos"
+      "billingHistory": "Historial de pagos",
+      "toggleSidebar": "Contraer o expandir el menú lateral"
     },
     "store": {
       "back": "Volver a tiendas",

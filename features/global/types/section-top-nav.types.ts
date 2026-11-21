@@ -13,17 +13,6 @@ export interface SectionTopNavItem {
 
 export interface SectionTopNavProps {
   items: SectionTopNavItem[]
-  /**
-   * Class that sets `--section-sidebar-w` on the bar (the same width class the
-   * layout grid uses), so the seam corner mark follows the sidebar column.
-   */
-  sidebarWidthClassName: string
-  /**
-   * Whether the sidebar column is a BlueprintFrame sheet with corner marks of its
-   * own. When false, the bar skips the left-edge mark and the sidebar's arm of the
-   * seam, and only redraws the content sheet's marks. Defaults to true.
-   */
-  sidebarMarks?: boolean
   /** Optional content at the right end of the bar. */
   actions?: ReactNode
 }

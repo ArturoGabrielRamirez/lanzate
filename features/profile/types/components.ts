@@ -4,6 +4,8 @@
 
 import type { UserWithStores } from '@/features/auth/types';
 
+import type { ReactNode } from 'react';
+
 export type { NavBtn } from '@/features/global/types/sidebar-nav.types';
 
 export interface ProfileBottomNavLabels {
@@ -25,4 +27,8 @@ export interface ProfileHeaderVisualProps {
 
 export interface SecurityPageProps {
   params: Promise<{ locale: string }>;
+}
+
+export interface ProfilePageBlueprintFrameProps {
+  children: ReactNode;
 }

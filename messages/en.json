@@ -4677,7 +4677,7 @@
       "hookMisuseBottomNav": "useBottomNav must be used within a BottomNavProvider",
       "hookMisusePrivateHeader": "usePrivateHeader must be used within a PrivateHeaderProvider",
       "hookMisuseStorePageHeader": "useStorePageHeaderOverride must be used within a StorePageBlueprintFrame",
-      "hookMisuseStoreSidebar": "useStoreSidebar must be used within a StoreSidebarLayout"
+      "hookMisuseSectionSidebar": "useSectionSidebar must be used within a SectionSidebarLayout"
     },
     "prisma": {
       "uniqueConstraint": "A record with this {field} already exists",
@@ -6471,7 +6471,9 @@
       "dangerZone": "Danger Zone",
       "settings": "Settings",
       "myOrders": "My orders",
-      "myAccount": "My account"
+      "myAccount": "My account",
+      "expand": "Expand menu",
+      "collapse": "Collapse menu"
     },
     "pageHeader": {
       "profile": "Profile",
@@ -7489,7 +7491,8 @@
       "email": "Change Email",
       "password": "Change Password",
       "billingPlan": "My Plan",
-      "billingHistory": "Payment History"
+      "billingHistory": "Payment History",
+      "toggleSidebar": "Collapse or expand the side menu"
     },
     "store": {
       "back": "Back to stores",

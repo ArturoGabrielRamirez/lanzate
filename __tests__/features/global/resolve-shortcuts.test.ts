@@ -4,8 +4,8 @@
  * Verifies that product list, order list, and operations sub-list URLs
  * return the new granular hint arrays, and that existing paths are unaffected.
  *
- * Every store route also gets the store sidebar hint (Ctrl+B) inserted right
- * before the trailing H hint; routes outside a store never get it.
+ * Every store and profile route also gets the sidebar hint (Ctrl+B) inserted
+ * right before the trailing H hint (or at the end); other routes never get it.
  */
 
 import { describe, it, expect } from 'bun:test'
@@ -17,7 +17,11 @@ import {
   orderDetailShortcuts,
   orderListShortcuts,
   productListShortcuts,
-  STORE_SIDEBAR_HINT,
+  profileBillingShortcuts,
+  profileDefaultShortcuts,
+  profileMainShortcuts,
+  profileSecurityShortcuts,
+  SECTION_SIDEBAR_HINT,
   storeNavShortcuts,
   storeOperationsShortcuts,
   storeSettingsShortcuts,
@@ -33,7 +37,7 @@ const pos = {
 }
 
 const withoutSidebarHint = (shortcuts: ShortcutEntry[] | null) =>
-  shortcuts?.filter((s) => s !== STORE_SIDEBAR_HINT)
+  shortcuts?.filter((s) => s !== SECTION_SIDEBAR_HINT)
 
 describe('resolveShortcuts routing', () => {
   it('products path returns productListShortcuts', () => {
@@ -72,14 +76,31 @@ describe('resolveShortcuts — store sidebar hint', () => {
     const result = resolveShortcuts(path, pos) ?? []
 
     expect(result).toHaveLength(group.length + 1)
-    expect(result[result.length - 2]).toBe(STORE_SIDEBAR_HINT)
+    expect(result[result.length - 2]).toBe(SECTION_SIDEBAR_HINT)
     expect(result[result.length - 1]?.keys).toEqual(['H'])
-    expect(group).not.toContain(STORE_SIDEBAR_HINT)
+    expect(group).not.toContain(SECTION_SIDEBAR_HINT)
   })
 
   /** Outside a store there is no sidebar to collapse. */
   it('does not add the hint outside a store', () => {
     expect(resolveShortcuts('/dashboard', pos)).toBe(dashboardShortcuts)
     expect(resolveShortcuts('/stores', pos)).toBe(storesListShortcuts)
+  })
+})
+
+describe('resolveShortcuts — profile sidebar hint', () => {
+  /** The profile sidebar collapses too, so each profile group gets the hint once, without mutating it. */
+  it.each([
+    ['/profile', profileMainShortcuts],
+    ['/profile/password', profileSecurityShortcuts],
+    ['/profile/billing', profileBillingShortcuts],
+    ['/profile/settings', profileDefaultShortcuts],
+  ])('adds Ctrl+B on %s', (path, group) => {
+    const result = resolveShortcuts(path, pos) ?? []
+
+    expect(result).toHaveLength(group.length + 1)
+    expect(result.filter((s) => s === SECTION_SIDEBAR_HINT)).toHaveLength(1)
+    expect(withoutSidebarHint(result)).toEqual(group)
+    expect(group).not.toContain(SECTION_SIDEBAR_HINT)
   })
 })

@@ -43,15 +43,15 @@ function employeeAccess(
 }
 
 async function renderDesktopNav(storeId: string, accessContext: SidebarAccessContext) {
-  const [{ StoreSideNav }, { StoreSidebarLayout }] = await Promise.all([
+  const [{ StoreSideNav }, { SectionSidebarLayout }] = await Promise.all([
     import('@/features/stores/components/store-side-nav'),
-    import('@/features/stores/components/store-sidebar-layout'),
+    import('@/features/global/components/section-sidebar-layout/section-sidebar-layout'),
   ]);
 
   return render(
-    <StoreSidebarLayout initialCollapsed={false}>
+    <SectionSidebarLayout initialCollapsed={false}>
       <StoreSideNav subdomain="tienda" storeId={storeId} accessContext={accessContext} />
-    </StoreSidebarLayout>,
+    </SectionSidebarLayout>,
     { pathname: '/stores/tienda/operations' },
   );
 }

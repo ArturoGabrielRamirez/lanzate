@@ -1,10 +1,8 @@
+import { cookies } from 'next/headers'
 import { Suspense } from 'react'
 
-import { Container } from '@/features/global/components/container'
-import {
-  SECTION_SIDEBAR_EXPANDED_WIDTH_CLASSNAME,
-  SECTION_SIDEBAR_GRID_CLASSNAME,
-} from '@/features/global/constants/section-layout.constants'
+import { SectionSidebarLayout } from '@/features/global/components/section-sidebar-layout/section-sidebar-layout'
+import { SECTION_SIDEBAR_COOKIE_NAME } from '@/features/global/constants/section-layout.constants'
 import type { PrivateLayoutProps } from '@/features/layout/types'
 import { ProfileHeaderBar } from '@/features/profile/components/profile-header-bar'
 import { ProfileHeaderSkeleton } from '@/features/profile/components/profile-header-skeleton'
@@ -12,42 +10,42 @@ import { ProfileKeyboardShortcutsProvider } from '@/features/profile/components/
 import { ProfilePageBlueprintFrame } from '@/features/profile/components/profile-page-blueprint-frame'
 import { ProfileSideNav } from '@/features/profile/components/profile-side-nav'
 import { ProfileTopNav } from '@/features/profile/components/profile-top-nav'
-import { cn } from '@/features/shadcn/utils/cn'
 
 /**
  * Profile Layout
  *
- * Wraps all profile sub-routes with a persistent layout, mirroring
- * StoreSubdomainLayout's structure:
+ * Same shell as StoreSubdomainLayout (SectionSidebarLayout):
  * - Sticky header: ProfileHeaderBar + ProfileTopNav (horizontal tabs, the shared SectionTopNav)
- * - Left: ProfileSideNav (sub-options for the active section, always visible)
+ * - Left: ProfileSideNav (sub-options for the active section), collapsible to an
+ *   icon rail with Ctrl/⌘+B. The state is the same cookie the store uses, read
+ *   here so the first paint already has the right width
  * - Mobile: no toolbar override — the default floating toolbar's Perfil menu
  *   (DefaultFloatingNavRegistrar) holds these same sections and links
  * - Right: page content (children)
  */
-export default function ProfileLayout({ children }: PrivateLayoutProps) {
+export default async function ProfileLayout({ children }: PrivateLayoutProps) {
+  const cookieStore = await cookies()
+  const sidebarCollapsed = cookieStore.get(SECTION_SIDEBAR_COOKIE_NAME)?.value === 'true'
+
   return (
     <>
       <ProfileKeyboardShortcutsProvider />
-      <div className="sticky top-0 z-30 bg-background/20 backdrop-blur-sm">
-        <Suspense fallback={<ProfileHeaderSkeleton />}>
-          <ProfileHeaderBar />
-        </Suspense>
-        <ProfileTopNav />
-      </div>
-      {/* Same grid and seam as the store layout (StoreSidebarLayout), at the fixed
-          expanded width. lg:-mt-px: the sheets' top border slides under
-          ProfileTopNav's bottom rule, so both read as one line. */}
-      <Container
-        as="section"
-        innerClassName={cn(SECTION_SIDEBAR_GRID_CLASSNAME, SECTION_SIDEBAR_EXPANDED_WIDTH_CLASSNAME)}
-        className="grow flex z-20 px-0 lg:-mt-px"
+      <SectionSidebarLayout
+        initialCollapsed={sidebarCollapsed}
+        header={
+          <div className="sticky top-0 z-30 bg-background/20 backdrop-blur-sm">
+            <Suspense fallback={<ProfileHeaderSkeleton />}>
+              <ProfileHeaderBar />
+            </Suspense>
+            <ProfileTopNav />
+          </div>
+        }
       >
         <ProfileSideNav />
         <ProfilePageBlueprintFrame>
           {children}
         </ProfilePageBlueprintFrame>
-      </Container>
+      </SectionSidebarLayout>
     </>
   )
 }

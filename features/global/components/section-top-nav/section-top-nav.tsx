@@ -1,3 +1,5 @@
+"use client";
+
 import { Container } from "@/features/global/components/container";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import {
@@ -5,13 +7,13 @@ import {
   SECTION_TOP_NAV_CORNER_MARK_CLASS,
   SECTION_TOP_NAV_CORNER_MARK_END_CLASS,
   SECTION_TOP_NAV_CORNER_MARK_SEAM_CLASS,
-  SECTION_TOP_NAV_CORNER_MARK_SEAM_CONTENT_CLASS,
   SECTION_TOP_NAV_CORNER_MARK_START_CLASS,
   SECTION_TOP_NAV_INNER_CLASS,
   SECTION_TOP_NAV_TAB_ACTIVE_CLASS,
   SECTION_TOP_NAV_TAB_CLASS,
   SECTION_TOP_NAV_TAB_INACTIVE_CLASS,
 } from "@/features/global/constants/section-top-nav.constants";
+import { useSectionSidebar } from "@/features/global/hooks/use-section-sidebar";
 import type { SectionTopNavProps } from "@/features/global/types/section-top-nav.types";
 import { cn } from "@/features/shadcn/utils/cn";
 import { Link } from "@/i18n/navigation";
@@ -20,25 +22,24 @@ import { Link } from "@/i18n/navigation";
  * Horizontal tabs under a section header (store admin, profile). Purely visual:
  * each section builds its own items (routes, permissions, active state) and
  * passes them in, so a style change here reaches every section at once.
+ * Must render inside SectionSidebarLayout (its `header` slot): the seam corner
+ * mark follows the sidebar width from that layout's context.
  */
-export function SectionTopNav({ items, sidebarWidthClassName, sidebarMarks = true, actions }: SectionTopNavProps) {
+export function SectionTopNav({ items, actions }: SectionTopNavProps) {
+  const { sidebarWidthClassName } = useSectionSidebar();
+
   return (
     <div className={SECTION_TOP_NAV_BAR_CLASS}>
       <Container innerClassName={cn(SECTION_TOP_NAV_INNER_CLASS, sidebarWidthClassName)} className="px-0">
-        {sidebarMarks && (
-          <span
-            aria-hidden="true"
-            data-corner-mark="start"
-            className={cn(SECTION_TOP_NAV_CORNER_MARK_CLASS, SECTION_TOP_NAV_CORNER_MARK_START_CLASS)}
-          />
-        )}
         <span
           aria-hidden="true"
-          data-corner-mark={sidebarMarks ? "seam" : "seam-content"}
-          className={cn(
-            SECTION_TOP_NAV_CORNER_MARK_CLASS,
-            sidebarMarks ? SECTION_TOP_NAV_CORNER_MARK_SEAM_CLASS : SECTION_TOP_NAV_CORNER_MARK_SEAM_CONTENT_CLASS,
-          )}
+          data-corner-mark="start"
+          className={cn(SECTION_TOP_NAV_CORNER_MARK_CLASS, SECTION_TOP_NAV_CORNER_MARK_START_CLASS)}
+        />
+        <span
+          aria-hidden="true"
+          data-corner-mark="seam"
+          className={cn(SECTION_TOP_NAV_CORNER_MARK_CLASS, SECTION_TOP_NAV_CORNER_MARK_SEAM_CLASS)}
         />
         <span
           aria-hidden="true"
