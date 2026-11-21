@@ -4346,23 +4346,22 @@
       "pageTitle": "Employees",
       "activeCount": "{count, plural, one {# active employee} other {# active employees}}",
       "inviteButton": "Invite employee",
-      "activeSectionTitle": "Active employees",
-      "pendingSectionTitle": "Pending invitations",
       "searchLabel": "Search employees",
       "searchPlaceholder": "Search by name or email...",
       "clearSearch": "Clear search",
-      "noResultsFiltered": "No employees match your search.",
+      "noResultsFiltered": "No employee matches the search or filters.",
       "columns": {
         "employee": "Employee",
         "role": "Role",
         "status": "Status",
-        "hiredAt": "Hire date",
+        "hiredAt": "Date",
         "actions": "Actions",
         "active": "Active",
         "inactive": "Inactive",
-        "email": "Email",
-        "sent": "Sent",
-        "expires": "Expires"
+        "pending": "Pending",
+        "invitation": "Invitation sent",
+        "sentOn": "Sent on {date}",
+        "expiresOn": "Expires on {date}"
       },
       "editDialog": {
         "title": "Edit employee",
@@ -4428,8 +4427,18 @@
         "decliningPending": "Declining…",
         "decline": "Decline"
       },
-      "noActiveEmployees": "No active employees in this store.",
-      "noPendingInvitations": "No pending invitations."
+      "noActiveEmployees": "There are no employees or invitations in this store yet.",
+      "filters": {
+        "roleLabel": "Role",
+        "roleAll": "All roles",
+        "roleManager": "Manager",
+        "roleEmployee": "Employee",
+        "statusLabel": "Status",
+        "statusAll": "All statuses",
+        "statusActive": "Active",
+        "statusInactive": "Inactive",
+        "statusPending": "Pending invitation"
+      }
     },
     "appearance": {
       "themeCard": {

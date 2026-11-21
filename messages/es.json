@@ -4350,23 +4350,22 @@
       "pageTitle": "Empleados",
       "activeCount": "{count, plural, one {# empleado activo} other {# empleados activos}}",
       "inviteButton": "Invitar empleado",
-      "activeSectionTitle": "Empleados activos",
-      "pendingSectionTitle": "Invitaciones pendientes",
       "searchLabel": "Buscar empleados",
       "searchPlaceholder": "Buscar por nombre o email...",
       "clearSearch": "Limpiar búsqueda",
-      "noResultsFiltered": "Ningún empleado coincide con la búsqueda.",
+      "noResultsFiltered": "Ningún empleado coincide con la búsqueda o los filtros.",
       "columns": {
         "employee": "Empleado",
         "role": "Rol",
         "status": "Estado",
-        "hiredAt": "Fecha de ingreso",
+        "hiredAt": "Fecha",
         "actions": "Acciones",
         "active": "Activo",
         "inactive": "Inactivo",
-        "email": "Email",
-        "sent": "Enviada",
-        "expires": "Vence"
+        "pending": "Pendiente",
+        "invitation": "Invitación enviada",
+        "sentOn": "Enviada el {date}",
+        "expiresOn": "Vence el {date}"
       },
       "editDialog": {
         "title": "Editar empleado",
@@ -4432,8 +4431,18 @@
         "decliningPending": "Rechazando…",
         "decline": "Rechazar"
       },
-      "noActiveEmployees": "No hay empleados activos en esta tienda.",
-      "noPendingInvitations": "No hay invitaciones pendientes."
+      "noActiveEmployees": "Todavía no hay empleados ni invitaciones en esta tienda.",
+      "filters": {
+        "roleLabel": "Rol",
+        "roleAll": "Todos los roles",
+        "roleManager": "Encargado",
+        "roleEmployee": "Empleado",
+        "statusLabel": "Estado",
+        "statusAll": "Todos los estados",
+        "statusActive": "Activos",
+        "statusInactive": "Inactivos",
+        "statusPending": "Invitación pendiente"
+      }
     },
     "appearance": {
       "themeCard": {

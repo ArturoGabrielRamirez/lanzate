@@ -1,9 +1,10 @@
 "use client";
 
 import { Mail } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { InvitationRowActions } from "@/features/employees/components/invitation-row-actions";
-import { INVITATION_ROW_GRID_CLASSNAME, ROLE_LABELS } from "@/features/employees/constants";
+import { EMPLOYEE_ROW_GRID_CLASSNAME, ROLE_BADGE_VARIANTS, ROLE_LABELS } from "@/features/employees/constants";
 import type { InvitationCardRowProps } from "@/features/employees/types";
 import { Avatar } from "@/features/global/components/avatar/avatar";
 import { Badge } from "@/features/global/components/badge/badge";
@@ -22,9 +23,15 @@ function formatDate(date: Date): string {
   });
 }
 
+/**
+ * A pending invitation in the employees list: same columns as an employee row, with
+ * "Pendiente" as its status and the sent and expiry dates in the date column.
+ */
 export function InvitationCardRow({ invitation, subdomain }: InvitationCardRowProps) {
+  const t = useTranslations("store.employees.columns");
+
   return (
-    <IndustrialTableRow gridClassName={INVITATION_ROW_GRID_CLASSNAME}>
+    <IndustrialTableRow gridClassName={EMPLOYEE_ROW_GRID_CLASSNAME}>
       <BaseCardHeader
         icon={
           <Avatar size="sm" alt={invitation.email} shape="circle">
@@ -32,20 +39,24 @@ export function InvitationCardRow({ invitation, subdomain }: InvitationCardRowPr
           </Avatar>
         }
         title={<span className="text-sm font-medium truncate">{invitation.email}</span>}
+        description={<span className="text-xs text-muted-foreground">{t("invitation")}</span>}
       />
 
       <BaseCardContent className="hidden items-center justify-center md:flex">
-        <Badge size="sm" variant="outline">
+        <Badge size="sm" variant={ROLE_BADGE_VARIANTS[invitation.role]}>
           {ROLE_LABELS[invitation.role] ?? invitation.role}
         </Badge>
       </BaseCardContent>
 
-      <BaseCardContent className="hidden xl:flex items-center justify-center">
-        <span className="text-xs text-muted-foreground">{formatDate(invitation.createdAt)}</span>
+      <BaseCardContent className="hidden items-center justify-center md:flex">
+        <Badge size="sm" variant="warning">
+          {t("pending")}
+        </Badge>
       </BaseCardContent>
 
-      <BaseCardContent className="hidden xl:flex items-center justify-center">
-        <span className="text-xs text-muted-foreground">{formatDate(invitation.expiresAt)}</span>
+      <BaseCardContent className="hidden xl:flex flex-col justify-center gap-0.5">
+        <span className="text-xs text-muted-foreground">{t("sentOn", { date: formatDate(invitation.createdAt) })}</span>
+        <span className="text-xs text-muted-foreground">{t("expiresOn", { date: formatDate(invitation.expiresAt) })}</span>
       </BaseCardContent>
 
       <BaseCardFooter align="center">

@@ -124,18 +124,27 @@ export type UserStoreItem = SerializedStore & {
   role: 'OWNER' | 'EMPLOYEE';
 };
 
+/** One row of the employees list: an employee of the store or a pending invitation. */
+export type EmployeeListRow =
+  | { kind: 'employee'; employee: StoreEmployeeWithUser }
+  | { kind: 'invitation'; invitation: StoreInvitationWithInviter };
+
+/** Status filter of the employees list: '' = all. */
+export type EmployeeListStatusFilter = '' | 'active' | 'inactive' | 'pending';
+
+export interface EmployeeListFilters {
+  search?: string;
+  /** '' = every role. */
+  role?: StoreEmployeeRole | '';
+  status?: EmployeeListStatusFilter;
+}
+
 export interface EmployeesTableProps {
-  employees: StoreEmployeeWithUser[];
-  storeId: string;
+  /** Employees and pending invitations, already filtered. */
+  rows: EmployeeListRow[];
   subdomain: string;
   isOwner: boolean;
   currentUserId: string;
-}
-
-export interface PendingInvitationsTableProps {
-  invitations: StoreInvitationWithInviter[];
-  storeId: string;
-  subdomain: string;
 }
 
 export interface InviteEmployeeDialogProps {
