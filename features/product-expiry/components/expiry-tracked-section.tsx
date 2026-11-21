@@ -4,6 +4,7 @@ import { AlertTriangle, Bell, BellOff, CheckCircle, MoreHorizontal, Package, Pen
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 
+import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import {
@@ -542,14 +543,20 @@ export function ExpiryTrackedSection({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3 flex-wrap justify-between">
-        <div className="w-full max-w-xs">
-          <SearchField
-            label={t('searchLabel')}
-            placeholder={t('searchPlaceholder')}
-            value={search}
-            onValueChange={setSearch}
-            clearLabel={t('clearSearch')}
-          />
+        <div className="flex w-full max-w-md items-center gap-2 sm:w-auto">
+          <div className="w-full max-w-xs">
+            <SearchField
+              label={t('searchLabel')}
+              placeholder={t('searchPlaceholder')}
+              value={search}
+              onValueChange={setSearch}
+              clearLabel={t('clearSearch')}
+            />
+          </div>
+          {/* The search filters on the client, so there is no loading state */}
+          <div className="hidden md:flex">
+            <ActiveFiltersBadge count={search ? 1 : 0} onClear={() => setSearch('')} />
+          </div>
         </div>
 
         <RecentReportsDialog subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} pendingCount={pendingCount} />

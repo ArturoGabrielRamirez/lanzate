@@ -2609,10 +2609,7 @@
       "sortBy": "Ordenar por",
       "clearFilters": "Limpiar filtros",
       "done": "Listo",
-      "clear": "Limpiar",
-      "badgeFiltered": "Filtrado",
       "badgeTotal": "Total",
-      "badgeLoading": "Cargando",
       "addBranch": "Nueva sucursal"
     },
     "branchSort": {
@@ -4061,7 +4058,7 @@
         "viewClaimApproved": "Ver reclamo al proveedor",
         "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
-                "viewBatchHistory": "Ver historial de este lote"
+        "viewBatchHistory": "Ver historial de este lote"
       },
       "pendingNotice": {
         "canApprove": "{count, plural, one {Hay # reporte esperando tu aprobación.} other {Hay # reportes esperando tu aprobación.}}",
@@ -4722,6 +4719,12 @@
       "imageProcessFailed": "Error al procesar la imagen",
       "imageLoadFailed": "Error al cargar la imagen"
     },
+    "activeFilters": {
+      "count": "{count, plural, one {# filtro activo} other {# filtros activos}}",
+      "clear": "Limpiar",
+      "clearAria": "Limpiar todos los filtros",
+      "loading": "Actualizando"
+    },
     "filterButtons": {
       "ariaLabel": "Filtrá por {paramName}"
     },
@@ -4939,13 +4942,10 @@
       "filterCloseAria": "Cerrar filtros",
       "filterNone": "Sin filtros activos",
       "filterClear": "Limpiar filtros",
-      "filterClearShort": "Limpiar",
       "filterApply": "Aplicar",
       "activeFilter": "{count} filtro activo",
       "activeFilters": "{count} filtros activos",
-      "filtered": "Filtrado",
       "total": "Total",
-      "loading": "Cargando",
       "statusLabel": "Estado",
       "statusAll": "Todos los estados",
       "paymentStatusAll": "Todos los estados de pago",
@@ -6193,10 +6193,7 @@
       "sortLabel": "Orden",
       "activeFilter": "{count} filtro activo",
       "activeFilters": "{count} filtros activos",
-      "filterClearShort": "Limpiar",
-      "filtered": "Filtrado",
-      "total": "Total",
-      "loading": "Cargando"
+      "total": "Total"
     },
     "table": {
       "columns": {
@@ -7922,11 +7919,7 @@
       "activeFilter": "{count} filtro activo",
       "activeFilters": "{count} filtros activos",
       "filterClear": "Limpiar filtros",
-      "filterClearShort": "Limpiar",
       "filterApply": "Listo",
-      "filtered": "Filtrado",
-      "total": "Total",
-      "loading": "Cargando",
       "typeLabel": "Tipo",
       "allTypes": "Todos los tipos",
       "dateFromLabel": "Desde",

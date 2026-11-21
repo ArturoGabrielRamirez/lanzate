@@ -1,11 +1,11 @@
 'use client';
 
-import { Filter, X } from 'lucide-react';
+import { Filter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
-import { Badge } from '@/features/global/components/badge/badge';
+import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
@@ -294,56 +294,12 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                 </DialogContent>
               </Dialog>
             </WithShortcut>
+
+            {/* Desktop only: on mobile the filters button already shows the count */}
+            <div className="hidden md:flex">
+              <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
+            </div>
         </div>
-      </div>
-
-      {/* Desktop: active filter badge + status indicator */}
-      <div className="hidden md:flex items-center gap-2">
-        {hasActiveFilters && (
-          <Badge
-            variant="secondary"
-            className="flex gap-1.5 px-2.5 py-1 font-medium bg-primary/10 text-primary border-primary/20 animate-in fade-in zoom-in-95 duration-300 h-8"
-          >
-            <Filter className="h-3 w-3" />
-            <span className="hidden sm:inline whitespace-nowrap">
-              {activeFiltersCount === 1
-                ? t('orders.filters.activeFilter', { count: activeFiltersCount })
-                : t('orders.filters.activeFilters', { count: activeFiltersCount })}
-            </span>
-            <span className="sm:hidden">{activeFiltersCount}</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleClearFilters}
-              className="h-auto px-1 py-0.5 ml-1 hover:bg-primary/20 rounded text-xs"
-              aria-label={t('orders.filters.filterClear')}
-            >
-              <X className="h-3 w-3 mr-1" />
-              {t('orders.filters.filterClearShort')}
-            </Button>
-          </Badge>
-        )}
-
-        {(hasActiveFilters || isPending) && (
-          <div className="flex items-center gap-2 px-1">
-            {hasActiveFilters && !isPending && (
-              <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
-                <Typography as="span" variant="eyebrow-sm" weight="bold" className="text-primary">
-                  {t('orders.filters.filtered')}
-                </Typography>
-              </div>
-            )}
-
-            {isPending && (
-              <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
-                <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
-                <Typography as="span" variant="eyebrow-sm" weight="bold" className="text-primary">
-                  {t('orders.filters.loading')}
-                </Typography>
-              </div>
-            )}
-          </div>
-        )}
       </div>
     </div>
   );
