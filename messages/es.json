@@ -2508,7 +2508,9 @@
       "expiryReports": "Reportes de lotes",
       "guide": "Guía",
       "collapse": "Contraer menú",
-      "expand": "Expandir menú"
+      "expand": "Expandir menú",
+      "analyticsOverview": "Resumen",
+      "balance": "Balance"
     },
     "notifications": {
       "title": "Notificaciones",

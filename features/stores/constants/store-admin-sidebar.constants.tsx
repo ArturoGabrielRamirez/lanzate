@@ -17,6 +17,7 @@ import {
   Package,
   PackagePlus,
   Palette,
+  Scale,
   ScrollText,
   Settings2,
   ShoppingCart,
@@ -202,6 +203,33 @@ export function getSubNavButtons(
           active: subsegment === 'purchase-orders',
           shortcut: ['U'],
         },
+      ]
+    case 'analytics':
+      // Built only when the caller passes the labels (like "Cajas"): the unused
+      // StoreAdminSidebar doesn't, so it never shows them. "Balance" is behind
+      // the cash-registers release flag + can_view_reports: callers filter it
+      // by href (see canSeeBalance), never by index.
+      return [
+        ...(labels.analyticsOverview
+          ? [
+              {
+                icon: <BarChart2 className="size-4.5" />,
+                label: labels.analyticsOverview,
+                href: `${storeBase}/analytics`,
+                active: subsegment === '',
+              },
+            ]
+          : []),
+        ...(labels.balance
+          ? [
+              {
+                icon: <Scale className="size-4.5" />,
+                label: labels.balance,
+                href: `${storeBase}/analytics/balance`,
+                active: subsegment === 'balance',
+              },
+            ]
+          : []),
       ]
     case 'settings':
       return [

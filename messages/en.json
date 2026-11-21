@@ -2504,7 +2504,9 @@
       "expiryReports": "Batch reports",
       "guide": "Guide",
       "collapse": "Collapse menu",
-      "expand": "Expand menu"
+      "expand": "Expand menu",
+      "analyticsOverview": "Overview",
+      "balance": "Balance"
     },
     "notifications": {
       "title": "Notifications",

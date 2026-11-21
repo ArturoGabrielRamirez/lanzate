@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 
-import type { SidebarAccessContext, StoreEmployeePermissions } from "@/features/employees/types/employee.types";
 import { Container } from "@/features/global/components/container";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { ONBOARDING_IDS } from "@/features/onboarding/constants/onboarding-ids";
@@ -25,15 +24,8 @@ import {
 } from "@/features/stores/constants/store-top-nav.constants";
 import { useStoreSidebar } from "@/features/stores/hooks/use-store-sidebar";
 import type { StoreTopNavProps, TopNavItem } from "@/features/stores/types/components";
+import { canSeeStoreSection } from "@/features/stores/utils/store-section-nav";
 import { Link, usePathname } from "@/i18n/navigation";
-
-function canSeeTab(
-  accessContext: SidebarAccessContext | undefined,
-  permissions: (keyof StoreEmployeePermissions)[],
-): boolean {
-  if (!accessContext || accessContext.isOwner) return true;
-  return permissions.some((p) => accessContext.permissions[p]);
-}
 
 export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
   const pathname = usePathname();
@@ -59,7 +51,7 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
       href: `${storeBase}/products`,
       active: segment === "products",
       shortcut: "2",
-      visible: canSeeTab(accessContext, ["can_create_products", "can_update_products", "can_manage_stock"]),
+      visible: canSeeStoreSection(accessContext, "products"),
     },
     {
       key: "orders",
@@ -67,7 +59,7 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
       href: `${storeBase}/orders`,
       active: segment === "orders",
       shortcut: "3",
-      visible: canSeeTab(accessContext, ["can_create_orders", "can_update_orders", "can_process_refunds"]),
+      visible: canSeeStoreSection(accessContext, "orders"),
     },
     {
       key: "history",
@@ -75,7 +67,7 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
       href: `${storeBase}/history`,
       active: segment === "history",
       shortcut: "4",
-      visible: canSeeTab(accessContext, ["can_create_orders", "can_update_orders", "can_process_refunds", "can_view_reports"]),
+      visible: canSeeStoreSection(accessContext, "history"),
     },
     {
       key: "analytics",
@@ -83,7 +75,7 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
       href: `${storeBase}/analytics`,
       active: segment === "analytics",
       shortcut: "5",
-      visible: canSeeTab(accessContext, ["can_view_reports"]),
+      visible: canSeeStoreSection(accessContext, "analytics"),
     },
     {
       key: "settings",
@@ -91,7 +83,7 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
       href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
       active: segment === "settings",
       shortcut: "6",
-      visible: canSeeTab(accessContext, ["can_manage_store"]),
+      visible: canSeeStoreSection(accessContext, "settings"),
     },
   ];
 
