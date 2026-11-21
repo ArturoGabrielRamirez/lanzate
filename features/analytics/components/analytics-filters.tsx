@@ -6,27 +6,27 @@ import { useTranslations } from 'next-intl';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 
-import {
-  ANALYTICS_ALL_BRANCHES_VALUE,
-  ANALYTICS_PERIOD_PRESETS,
-} from '@/features/analytics/constants/analytics-chart.constants';
+import { ANALYTICS_PERIOD_PRESETS } from '@/features/analytics/constants/analytics-chart.constants';
 import type { AnalyticsFiltersProps, AnalyticsPeriodPreset } from '@/features/analytics/types';
+import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
 import { Button } from '@/features/global/components/button/button';
-import { Input } from '@/features/shadcn/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/features/shadcn/components/ui/select';
+import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
+import { InputField } from '@/features/global/components/form';
+import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { cn } from '@/features/shadcn/utils/cn';
+
+/** Period the dashboard opens with when the URL has none. */
+const DEFAULT_PERIOD = '30d';
 
 /**
  * Analytics Filters
  *
  * Client component that owns all URL state (via nuqs) for the analytics dashboard.
  * Updates trigger a server re-fetch (shallow: false) so the page re-renders with new data.
+ *
+ * The period (with its custom dates) and the branch live in the Filters dialog, with
+ * ActiveFiltersBadge counting the ones that differ from the default; "Actualizar" and
+ * the page's actions (`action`: balance, export) stay on the row.
  *
  * Props:
  * - branches: list of branches to populate the branch dropdown
@@ -38,7 +38,7 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
 
   const [params, setParams] = useQueryStates(
     {
-      period: parseAsString.withDefault('30d'),
+      period: parseAsString.withDefault(DEFAULT_PERIOD),
       dateFrom: parseAsString.withDefault(''),
       dateTo: parseAsString.withDefault(''),
       branchId: parseAsString.withDefault(''),
@@ -52,7 +52,9 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
     });
   };
 
-  const handlePeriodChange = (preset: AnalyticsPeriodPreset) => {
+  const handlePeriodChange = (value: string) => {
+    const preset = ANALYTICS_PERIOD_PRESETS.find((option) => option === value) as AnalyticsPeriodPreset | undefined;
+    if (!preset) return;
     startTransition(() => {
       if (preset !== 'custom') {
         // Clear custom date range when switching to a preset
@@ -77,11 +79,17 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
 
   const handleBranchChange = (value: string) => {
     startTransition(() => {
-      void setParams({ branchId: value === ANALYTICS_ALL_BRANCHES_VALUE ? '' : value });
+      void setParams({ branchId: value });
     });
   };
 
-  const branchSelectValue = params.branchId === '' ? ANALYTICS_ALL_BRANCHES_VALUE : params.branchId;
+  const activeFiltersCount = [params.period !== DEFAULT_PERIOD, params.branchId !== ''].filter(Boolean).length;
+
+  const handleClearFilters = () => {
+    startTransition(() => {
+      void setParams({ period: DEFAULT_PERIOD, dateFrom: '', dateTo: '', branchId: '' });
+    });
+  };
 
   const periodLabel = (preset: string): string => {
     const key = preset as AnalyticsPeriodPreset;
@@ -93,83 +101,65 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
     }
   };
 
-  const dateInputClass =
-    'h-9 w-32 px-2 text-[11px] shrink-0';
-
   return (
     <div className="flex items-center gap-2">
-      {/* Period preset buttons + custom date pickers — all scrollable together */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-1 min-w-0">
-        {ANALYTICS_PERIOD_PRESETS.map((preset) => (
-          <Button
-            key={preset}
-            type="button"
-            variant={params.period === preset ? 'default' : 'outline'}
-            size="lg"
-            onClick={() => handlePeriodChange(preset)}
-            disabled={isPending}
-            className={cn(
-              'shrink-0 text-xs',
-              params.period === preset && 'pointer-events-none',
-            )}
-            aria-pressed={params.period === preset}
-          >
-            {periodLabel(preset)}
-          </Button>
-        ))}
-
-        {/* Date pickers immediately after the chips — no layout shift, no extra row */}
+      <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending}>
+        <FiltersDialogField label={t('filters.period')}>
+          <OptionSelect
+            value={params.period}
+            onChange={handlePeriodChange}
+            options={ANALYTICS_PERIOD_PRESETS.map((preset) => ({ value: preset, label: periodLabel(preset) }))}
+          />
+        </FiltersDialogField>
         {params.period === 'custom' && (
           <>
-            <Input
-              type="date"
-              value={params.dateFrom}
-              onChange={(e) => handleDateFromChange(e.target.value)}
-              disabled={isPending}
-              aria-label={t('period.dateFrom')}
-              className={dateInputClass}
-            />
-            <span className="text-xs text-muted-foreground shrink-0">—</span>
-            <Input
-              type="date"
-              value={params.dateTo}
-              onChange={(e) => handleDateToChange(e.target.value)}
-              disabled={isPending}
-              aria-label={t('period.dateTo')}
-              className={dateInputClass}
-            />
+            <FiltersDialogField label={t('period.dateFrom')}>
+              <InputField
+                label={t('period.dateFrom')}
+                placeholder=""
+                hideLabel
+                type="date"
+                value={params.dateFrom}
+                max={params.dateTo || undefined}
+                onChange={(e) => handleDateFromChange(e.currentTarget.value)}
+                disabled={isPending}
+              />
+            </FiltersDialogField>
+            <FiltersDialogField label={t('period.dateTo')}>
+              <InputField
+                label={t('period.dateTo')}
+                placeholder=""
+                hideLabel
+                type="date"
+                value={params.dateTo}
+                min={params.dateFrom || undefined}
+                onChange={(e) => handleDateToChange(e.currentTarget.value)}
+                disabled={isPending}
+              />
+            </FiltersDialogField>
           </>
         )}
-      </div>
-
-      {/* Branch filter */}
-      {branches.length > 0 && (
-        <Select
-          value={branchSelectValue}
-          onValueChange={handleBranchChange}
-          disabled={isPending}
-        >
-          <SelectTrigger className="text-[11px] w-36 shrink-0">
-            <SelectValue placeholder={t('filters.allBranches')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANALYTICS_ALL_BRANCHES_VALUE}>
-              {t('filters.allBranches')}
-            </SelectItem>
-            {branches.map((branch) => (
-              <SelectItem key={branch.id} value={branch.id}>
-                {branch.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
+        {branches.length > 0 && (
+          <FiltersDialogField label={t('filters.branch')}>
+            <OptionSelect
+              value={params.branchId}
+              onChange={handleBranchChange}
+              disabled={isPending}
+              options={[
+                { value: '', label: t('filters.allBranches') },
+                ...branches.map((branch) => ({ value: branch.id, label: branch.name })),
+              ]}
+            />
+          </FiltersDialogField>
+        )}
+      </FiltersDialog>
+      <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
 
       {/* Refresh button — outline variant matches Export Excel for visual consistency */}
       <Button
         type="button"
         variant="outline"
-        size="lg"
+        size="field"
         onClick={handleRefresh}
         disabled={isPending}
         aria-label={t('filters.refreshAria')}

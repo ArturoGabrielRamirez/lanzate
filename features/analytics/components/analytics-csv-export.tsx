@@ -76,7 +76,7 @@ export function AnalyticsCsvExport({ kpis, chartData, subdomain, period }: Analy
     <Button
       type="button"
       variant="outline"
-      size="lg"
+      size="field"
       onClick={handleExport}
       className="gap-1.5"
       aria-label={t('export.button')}

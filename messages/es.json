@@ -2394,7 +2394,9 @@
           "allCashiers": "Todos los cajeros",
           "from": "Desde",
           "to": "Hasta",
-          "clear": "Limpiar filtros"
+          "branchLabel": "Sucursal",
+          "registerLabel": "Caja",
+          "cashierLabel": "Cajero"
         },
         "loadError": "No se pudo cargar el historial de turnos.",
         "empty": "Todavía no hay turnos cerrados.",
@@ -3645,8 +3647,9 @@
           "allCashiers": "Todos los cajeros",
           "archivedRegister": "{name} (archivada)",
           "unknownCashier": "Sin nombre",
-          "clear": "Limpiar filtros",
-          "loading": "Actualizando el balance"
+          "branchLabel": "Sucursal",
+          "registerLabel": "Caja",
+          "cashierLabel": "Cajero"
         },
         "export": {
           "button": "Exportar CSV",

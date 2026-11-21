@@ -17,15 +17,15 @@ import type {
   CashShiftsHistoryProps,
   ListCashShiftsFilters,
 } from '@/features/cash-registers/types/cash-registers.types';
-import { Button } from '@/features/global/components/button/button';
+import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { ErrorState } from '@/features/global/components/error-state/error-state';
+import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
+import { InputField } from '@/features/global/components/form';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
 import { ListSkeleton } from '@/features/global/components/list-skeleton/list-skeleton';
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
-import { Typography } from '@/features/global/components/typography/typography/typography';
-import { Input } from '@/features/shadcn/components/ui/input';
 
 /** The "all" option of each select filter. */
 const ALL = '';
@@ -43,8 +43,9 @@ const EMPTY_FILTERS: Required<ListCashShiftsFilters> = {
  *
  * "Historial de turnos" of the cash-registers screen, for the owner and
  * supervisors: the store's closed shifts, newest close first, filtered by
- * branch, register, cashier and closing days (Argentine days). Each row links
- * to the shift detail.
+ * branch, register, cashier and closing days (Argentine days), all inside the
+ * Filters dialog, with ActiveFiltersBadge to clear them. Each row links to the
+ * shift detail.
  *
  * Reads with `listCashShiftsAction` on every filter or page change; an answer
  * that arrives after a newer request is dropped, and a failed request (also a
@@ -97,51 +98,53 @@ export function CashShiftsHistory({ storeId, subdomain, branches, registers, cas
     ...cashiers.map((cashier) => ({ value: cashier.userId, label: cashier.name ?? t('unknownCashier') })),
   ];
 
-  const hasFilters = Object.values(filters).some((value) => value !== ALL);
+  const activeFiltersCount = Object.values(filters).filter((value) => value !== ALL).length;
+  const hasFilters = activeFiltersCount > 0;
+  const clearFilters = () => updateFilter(EMPTY_FILTERS);
   const isFirstLoad = result === null && !hasError;
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
-        <OptionSelect
-          value={filters.branchId ?? ALL}
-          // A register of another branch would leave the list empty: drop it
-          onChange={(value) => updateFilter({ branchId: value, registerId: ALL })}
-          options={branchOptions}
-        />
-        <OptionSelect value={filters.registerId ?? ALL} onChange={(value) => updateFilter({ registerId: value })} options={registerOptions} />
-        <OptionSelect value={filters.cashierUserId ?? ALL} onChange={(value) => updateFilter({ cashierUserId: value })} options={cashierOptions} />
-        <div className="flex flex-col gap-1.5">
-          <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
-            {t('filters.from')}
-          </Typography>
-          <Input
-            type="date"
-            value={filters.from ?? ALL}
-            max={filters.to || undefined}
-            onChange={(event) => updateFilter({ from: event.target.value })}
-            aria-label={t('filters.from')}
-            className="h-9 rounded-[4px] bg-card px-3 text-[11px]"
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
-            {t('filters.to')}
-          </Typography>
-          <Input
-            type="date"
-            value={filters.to ?? ALL}
-            min={filters.from || undefined}
-            onChange={(event) => updateFilter({ to: event.target.value })}
-            aria-label={t('filters.to')}
-            className="h-9 rounded-[4px] bg-card px-3 text-[11px]"
-          />
-        </div>
-        {hasFilters && (
-          <Button variant="ghost" size="lg" onClick={() => updateFilter(EMPTY_FILTERS)}>
-            {t('filters.clear')}
-          </Button>
-        )}
+      <div className="flex items-center gap-2">
+        <FiltersDialog count={activeFiltersCount} onClear={clearFilters} isPending={isPending}>
+          <FiltersDialogField label={t('filters.branchLabel')}>
+            <OptionSelect
+              value={filters.branchId ?? ALL}
+              // A register of another branch would leave the list empty: drop it
+              onChange={(value) => updateFilter({ branchId: value, registerId: ALL })}
+              options={branchOptions}
+            />
+          </FiltersDialogField>
+          <FiltersDialogField label={t('filters.registerLabel')}>
+            <OptionSelect value={filters.registerId ?? ALL} onChange={(value) => updateFilter({ registerId: value })} options={registerOptions} />
+          </FiltersDialogField>
+          <FiltersDialogField label={t('filters.cashierLabel')}>
+            <OptionSelect value={filters.cashierUserId ?? ALL} onChange={(value) => updateFilter({ cashierUserId: value })} options={cashierOptions} />
+          </FiltersDialogField>
+          <FiltersDialogField label={t('filters.from')}>
+            <InputField
+              label={t('filters.from')}
+              placeholder=""
+              hideLabel
+              type="date"
+              value={filters.from ?? ALL}
+              max={filters.to || undefined}
+              onChange={(event) => updateFilter({ from: event.currentTarget.value })}
+            />
+          </FiltersDialogField>
+          <FiltersDialogField label={t('filters.to')}>
+            <InputField
+              label={t('filters.to')}
+              placeholder=""
+              hideLabel
+              type="date"
+              value={filters.to ?? ALL}
+              min={filters.from || undefined}
+              onChange={(event) => updateFilter({ to: event.currentTarget.value })}
+            />
+          </FiltersDialogField>
+        </FiltersDialog>
+        <ActiveFiltersBadge count={activeFiltersCount} onClear={clearFilters} isPending={isPending && result !== null} />
       </div>
 
       {hasError ? (

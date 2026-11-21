@@ -5,11 +5,10 @@ import { parseAsString, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 
 import type { BalanceFiltersBarProps } from '@/features/cash-registers/types/cash-registers.types';
-import { Button } from '@/features/global/components/button/button';
+import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
+import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
+import { InputField } from '@/features/global/components/form';
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
-import { Spinner } from '@/features/global/components/spinner/spinner';
-import { Typography } from '@/features/global/components/typography/typography/typography';
-import { Input } from '@/features/shadcn/components/ui/input';
 
 /** The "all" option of each select filter, and an empty URL value. */
 const ALL = '';
@@ -21,7 +20,9 @@ const ALL = '';
  * Analíticas filters) so the page reads them on the server and a link keeps
  * them: first and last Argentine day, branch, register and cashier. The days
  * show what the page resolved (the last week when the URL has none). The
- * registers narrow to the chosen branch, archived ones marked.
+ * registers narrow to the chosen branch, archived ones marked. All of them live
+ * in the Filters dialog; ActiveFiltersBadge counts the ones set in the URL and
+ * shows the loading state.
  */
 export function BalanceFiltersBar({ filters, branches, registers, cashiers }: BalanceFiltersBarProps) {
   const t = useTranslations('store.analytics.balance.filters');
@@ -59,57 +60,52 @@ export function BalanceFiltersBar({ filters, branches, registers, cashiers }: Ba
     ...cashiers.map((cashier) => ({ value: cashier.userId, label: cashier.name ?? t('unknownCashier') })),
   ];
 
-  const hasFilters = Object.values(params).some((value) => value !== ALL);
+  const activeFiltersCount = Object.values(params).filter((value) => value !== ALL).length;
+  const clearFilters = () => update({ from: ALL, to: ALL, branchId: ALL, registerId: ALL, cashierUserId: ALL });
 
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
-      <div className="flex flex-col gap-1.5">
-        <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
-          {t('from')}
-        </Typography>
-        <Input
-          type="date"
-          value={filters.from}
-          max={filters.to}
-          onChange={(event) => update({ from: event.target.value })}
-          disabled={isPending}
-          aria-label={t('from')}
-          className="h-9 rounded-[4px] bg-card px-3 text-[11px]"
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
-          {t('to')}
-        </Typography>
-        <Input
-          type="date"
-          value={filters.to}
-          min={filters.from}
-          onChange={(event) => update({ to: event.target.value })}
-          disabled={isPending}
-          aria-label={t('to')}
-          className="h-9 rounded-[4px] bg-card px-3 text-[11px]"
-        />
-      </div>
-      <OptionSelect
-        value={filters.branchId ?? ALL}
-        // A register of another branch would leave everything empty: drop it
-        onChange={(value) => update({ branchId: value, registerId: ALL })}
-        options={branchOptions}
-      />
-      <OptionSelect value={filters.registerId ?? ALL} onChange={(value) => update({ registerId: value })} options={registerOptions} />
-      <OptionSelect value={filters.cashierUserId ?? ALL} onChange={(value) => update({ cashierUserId: value })} options={cashierOptions} />
-      {hasFilters && (
-        <Button
-          variant="ghost"
-          size="lg"
-          disabled={isPending}
-          onClick={() => update({ from: ALL, to: ALL, branchId: ALL, registerId: ALL, cashierUserId: ALL })}
-        >
-          {t('clear')}
-        </Button>
-      )}
-      {isPending && <Spinner size="sm" className="self-center text-muted-foreground" label={t('loading')} />}
+    <div className="flex items-center gap-2">
+      <FiltersDialog count={activeFiltersCount} onClear={clearFilters} isPending={isPending}>
+        <FiltersDialogField label={t('from')}>
+          <InputField
+            label={t('from')}
+            placeholder=""
+            hideLabel
+            type="date"
+            value={filters.from}
+            max={filters.to}
+            onChange={(event) => update({ from: event.currentTarget.value })}
+            disabled={isPending}
+          />
+        </FiltersDialogField>
+        <FiltersDialogField label={t('to')}>
+          <InputField
+            label={t('to')}
+            placeholder=""
+            hideLabel
+            type="date"
+            value={filters.to}
+            min={filters.from}
+            onChange={(event) => update({ to: event.currentTarget.value })}
+            disabled={isPending}
+          />
+        </FiltersDialogField>
+        <FiltersDialogField label={t('branchLabel')}>
+          <OptionSelect
+            value={filters.branchId ?? ALL}
+            // A register of another branch would leave everything empty: drop it
+            onChange={(value) => update({ branchId: value, registerId: ALL })}
+            options={branchOptions}
+          />
+        </FiltersDialogField>
+        <FiltersDialogField label={t('registerLabel')}>
+          <OptionSelect value={filters.registerId ?? ALL} onChange={(value) => update({ registerId: value })} options={registerOptions} />
+        </FiltersDialogField>
+        <FiltersDialogField label={t('cashierLabel')}>
+          <OptionSelect value={filters.cashierUserId ?? ALL} onChange={(value) => update({ cashierUserId: value })} options={cashierOptions} />
+        </FiltersDialogField>
+      </FiltersDialog>
+      <ActiveFiltersBadge count={activeFiltersCount} onClear={clearFilters} isPending={isPending} />
     </div>
   );
 }

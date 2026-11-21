@@ -144,15 +144,17 @@ describe('CashShiftsHistory: rows', () => {
 });
 
 describe('CashShiftsHistory: filters and empty states', () => {
-  it('a "Desde" day reads again from page 1 with that day, and "Limpiar filtros" clears it', async () => {
+  it('a "Desde" day from the Filters dialog reads again from page 1 with that day, and the marker clears it', async () => {
     const view = await renderHistory();
     await waitFor(() => expect(listCashShiftsAction).toHaveBeenCalledTimes(1));
 
+    fireEvent.click(view.getByRole('button', { name: messages.global.filtersDialog.buttonAria }));
     fireEvent.change(view.getByLabelText(t.filters.from), { target: { value: '2026-11-10' } });
     await waitFor(() => expect(listCashShiftsAction).toHaveBeenCalledTimes(2));
     expect(listCashShiftsAction.mock.calls[1][0]).toMatchObject({ from: '2026-11-10', page: 1 });
+    fireEvent.click(view.getByRole('button', { name: messages.global.filtersDialog.apply }));
 
-    fireEvent.click(await waitFor(() => view.getByRole('button', { name: t.filters.clear })));
+    fireEvent.click(await waitFor(() => view.getByRole('button', { name: messages.global.activeFilters.clearAria })));
     await waitFor(() => expect(listCashShiftsAction).toHaveBeenCalledTimes(3));
     expect(listCashShiftsAction.mock.calls[2][0]).toMatchObject({ from: '', to: '' });
   });
@@ -167,6 +169,7 @@ describe('CashShiftsHistory: filters and empty states', () => {
     listImpl = async () => ({ hasError: false, message: '', payload: { rows: [], total: 0 } });
     const view = await renderHistory();
     await waitFor(() => expect(view.getByText(t.empty)).toBeTruthy());
+    fireEvent.click(view.getByRole('button', { name: messages.global.filtersDialog.buttonAria }));
     fireEvent.change(view.getByLabelText(t.filters.to), { target: { value: '2026-11-01' } });
     await waitFor(() => expect(view.getByText(t.emptyFiltered)).toBeTruthy());
   });

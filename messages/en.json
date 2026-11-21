@@ -2390,7 +2390,9 @@
           "allCashiers": "All cashiers",
           "from": "From",
           "to": "To",
-          "clear": "Clear filters"
+          "branchLabel": "Branch",
+          "registerLabel": "Register",
+          "cashierLabel": "Cashier"
         },
         "loadError": "The shift history could not be loaded.",
         "empty": "There are no closed shifts yet.",
@@ -3636,8 +3638,9 @@
           "allCashiers": "All cashiers",
           "archivedRegister": "{name} (archived)",
           "unknownCashier": "No name",
-          "clear": "Clear filters",
-          "loading": "Updating the balance"
+          "branchLabel": "Branch",
+          "registerLabel": "Register",
+          "cashierLabel": "Cashier"
         },
         "export": {
           "button": "Export CSV",
