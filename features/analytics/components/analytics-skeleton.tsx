@@ -2,7 +2,7 @@ import {
   ANALYTICS_SKELETON_CHANNELS,
   ANALYTICS_SKELETON_CHART_BARS,
   ANALYTICS_SKELETON_KPI_CARDS,
-  ANALYTICS_SKELETON_PERIOD_BUTTONS,
+  ANALYTICS_SKELETON_ROW_ACTIONS,
   ANALYTICS_SKELETON_TOP_PRODUCT_ROWS,
 } from '@/features/analytics/constants/analytics-skeleton.constants';
 import {
@@ -10,6 +10,7 @@ import {
   BaseCardContent,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
+import { ListToolbarSkeleton } from '@/features/global/components/list-skeleton/list-toolbar-skeleton';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 /** Header of an analytics card: the icon and the title. */
@@ -50,20 +51,14 @@ function AnalyticsMetricSkeleton() {
 }
 
 /**
- * Loading twin of the analytics page: the period filters, the KPI blocks, the sales chart with the
+ * Loading twin of the analytics page: the filter row, the KPI blocks, the sales chart with the
  * channel strip under it and the top products card beside them, in the same grid as the loaded page.
  */
 export function AnalyticsSkeleton() {
   return (
     <div aria-hidden="true" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        {Array.from({ length: ANALYTICS_SKELETON_PERIOD_BUTTONS }).map((_, index) => (
-          <Skeleton key={index} className="h-9 w-24 rounded-md" />
-        ))}
-        <Skeleton className="ml-auto h-9 w-40 rounded-md" />
-        <Skeleton className="h-9 w-28 rounded-md" />
-        <Skeleton className="h-9 w-32 rounded-md" />
-      </div>
+      {/* Filters button, then Actualizar, Balance and Exportar Excel */}
+      <ListToolbarSkeleton search={false} primaryAction={false} trailingActions={ANALYTICS_SKELETON_ROW_ACTIONS} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: ANALYTICS_SKELETON_KPI_CARDS }).map((_, index) => (

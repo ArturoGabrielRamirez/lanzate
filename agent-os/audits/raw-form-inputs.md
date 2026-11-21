@@ -43,14 +43,10 @@ Son la pieza global en sí; no tiene sentido envolverlos en otro campo global.
 
 ## C. Fechas (`type="date"`) → `InputField type="date"`
 
-Los filtros de órdenes ya lo usan así.
+Los filtros de órdenes, historial, historial de turnos, Balance y Analíticas ya lo usan así (dentro de `FiltersDialog`).
 
 | Archivo | Campos |
 |---|---|
-| `features/activity-log/components/activity-log-filters.tsx` | Desde / hasta (dentro del diálogo de filtros) |
-| `features/analytics/components/analytics-filters.tsx` | Desde / hasta del período a medida (ya en 36 px) |
-| `features/cash-registers/components/admin/cash-shifts-history.tsx` | Desde / hasta |
-| `features/cash-registers/components/balance/balance-filters-bar.tsx` | Desde / hasta |
 | `features/product-expiry/components/create-batch-dialog.tsx` | Fechas del lote |
 | `features/product-expiry/components/declare-untracked-stock-dialog.tsx` | Vencimiento |
 | `features/product-expiry/components/renewal-approval-dialog.tsx` | Nuevo vencimiento |

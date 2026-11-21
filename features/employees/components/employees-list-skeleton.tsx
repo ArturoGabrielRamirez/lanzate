@@ -7,17 +7,14 @@ import {
   EMPLOYEE_ROW_GRID_CLASSNAME,
 } from '@/features/employees/constants';
 import { ListSkeleton } from '@/features/global/components/list-skeleton/list-skeleton';
+import { ListToolbarSkeleton } from '@/features/global/components/list-skeleton/list-toolbar-skeleton';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
-/** Loading state of the employees page: the search and invite buttons, then the table and its pagination. */
+/** Loading state of the employees page: the filter row (search, Filters, invite), then the table and its pagination. */
 export function EmployeesListSkeleton() {
   return (
     <div aria-hidden="true" className="flex grow flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <Skeleton className="h-9 flex-1 rounded-[4px] md:w-55 md:flex-none" />
-        <Skeleton className="h-9 w-40 rounded-[4px]" />
-      </div>
+      <ListToolbarSkeleton />
       <ListSkeleton
         header={<EmployeeListColumnHeader />}
         rows={EMPLOYEE_LIST_SKELETON_ROWS}
