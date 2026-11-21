@@ -2504,7 +2504,7 @@
       "exportHistory": "Exportar Historial",
       "analytics": "Analíticas",
       "promotions": "Campañas",
-      "expiry": "Vencimientos",
+      "expiry": "Lotes",
       "expiryReports": "Reportes de lotes",
       "guide": "Guía",
       "collapse": "Contraer menú",
@@ -2640,7 +2640,7 @@
       "settingsAppearance": "Apariencia",
       "settingsDanger": "Zona de peligro",
       "categories": "Categorías",
-      "expiry": "Vencimiento",
+      "expiry": "Lotes",
       "employees": "Empleados",
       "cashRegisters": "Cajas",
       "suppliers": "Proveedores",
@@ -4271,11 +4271,13 @@
           "actions": "Acciones"
         }
       },
+      "listView": {
+        "label": "Lista",
+        "tracked": "Con seguimiento ({count})",
+        "untracked": "Sin seguimiento ({count})"
+      },
       "untrackedPanel": {
-        "heading": "Sin seguimiento",
         "allTracked": "Todos los productos tienen seguimiento de vencimientos.",
-        "searchLabel": "Buscar producto",
-        "searchPlaceholder": "Buscar por nombre…",
         "searchNoResults": "No hay productos que coincidan con la búsqueda."
       },
       "untrackedRow": {
@@ -4283,7 +4285,6 @@
         "activate": "Activar seguimiento"
       },
       "operationsPage": {
-        "trackedHeading": "Con seguimiento",
         "loading": "Cargando…"
       }
     },
@@ -7524,7 +7525,7 @@
       "guide": "Centro de ayuda",
       "support": "Soporte",
       "productsAll": "Todos los productos",
-      "productsExpiry": "Vencimientos",
+      "productsExpiry": "Lotes",
       "productsExpiryReports": "Reportes de lotes",
       "productsPromotions": "Campañas",
       "productsCategories": "Categorías de productos",
@@ -7534,7 +7535,7 @@
       "operationsEmployees": "Empleados",
       "operationsSuppliers": "Proveedores",
       "operationsPurchaseOrders": "Órdenes de compra",
-      "operationsExpiry": "Vencimientos",
+      "operationsExpiry": "Lotes",
       "addBranch": "Agregar sucursal",
       "addEmployee": "Agregar empleado",
       "addSupplier": "Agregar proveedor",
@@ -7613,7 +7614,7 @@
       "employees": "Empleados",
       "suppliers": "Proveedores",
       "orders": "Órdenes",
-      "expiry": "Vencimientos",
+      "expiry": "Lotes",
       "expiryReports": "Reportes",
       "promotions": "Campañas",
       "section": "Sección",

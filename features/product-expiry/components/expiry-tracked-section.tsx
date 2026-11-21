@@ -4,7 +4,6 @@ import { AlertTriangle, Bell, BellOff, CheckCircle, MoreHorizontal, Package, Pen
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 
-import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import {
@@ -20,7 +19,6 @@ import { IndustrialTableRow } from '@/features/global/components/industrial-tabl
 import { IndustrialTableShell } from '@/features/global/components/industrial-table/industrial-table-shell';
 import { Item } from '@/features/global/components/item/item';
 import { NumberStepper } from '@/features/global/components/number-stepper/number-stepper';
-import { SearchField } from '@/features/global/components/search-field/search-field';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
 import { BatchReportChip } from '@/features/product-expiry/components/batch-report-chip';
@@ -29,7 +27,6 @@ import { BatchRowActions } from '@/features/product-expiry/components/batch-row-
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/expiry-tracked-column-header';
 import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
-import { RecentReportsDialog } from '@/features/product-expiry/components/recent-reports-dialog';
 import { StockLotGapsPanel } from '@/features/product-expiry/components/stock-lot-gaps-panel';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS, EXPIRY_ALERT_DAYS_MAX, EXPIRY_ALERT_DAYS_MIN, EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
 import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatusBadgeProps, ExpiryTrackedSectionProps, TrackedProductCardRowProps, TrackedProductRow } from '@/features/product-expiry/types';
@@ -260,7 +257,9 @@ function TrackedProductCardRow({
   onAddBatch,
 }: TrackedProductCardRowProps) {
   const t = useTranslations('store.productExpiry.trackedSection');
-  const [expanded, setExpanded] = useState(true);
+  // Open by default to show the lots; a product with nothing inside (no lots and no stock ↔ lots
+  // gap) starts folded so it doesn't take height
+  const [expanded, setExpanded] = useState(product.batches.length > 0 || product.stockGaps.length > 0);
 
   function handleDisable() {
     void handleDisableExpiryTrackingAction(subdomain, product.id);
@@ -524,15 +523,15 @@ export function ExpiryTrackedSection({
   subdomain,
   isOwnerOrAdmin,
   canManageStock,
-  pendingCount = 0,
+  search = '',
 }: ExpiryTrackedSectionProps) {
   const t = useTranslations('store.productExpiry.trackedSection');
-  const [search, setSearch] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<TrackedProductRow | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const filtered = search
-    ? products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()))
+  const query = search.trim().toLowerCase();
+  const filtered = query
+    ? products.filter((p) => p.name.toLowerCase().includes(query))
     : products;
 
   function handleAddBatch(product: TrackedProductRow) {
@@ -542,28 +541,12 @@ export function ExpiryTrackedSection({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 flex-wrap justify-between">
-        <div className="w-full max-w-xs">
-          <SearchField
-            label={t('searchLabel')}
-            placeholder={t('searchPlaceholder')}
-            value={search}
-            onValueChange={setSearch}
-            clearLabel={t('clearSearch')}
-          />
-        </div>
-        {/* Filters on the client: no loading state */}
-        <ActiveFiltersBadge count={search ? 1 : 0} onClear={() => setSearch('')} />
-
-        <RecentReportsDialog subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} pendingCount={pendingCount} />
-      </div>
-
       {filtered.length === 0 ? (
         <div data-testid="expiry-tracked-empty">
           <EmptyState
             size="compact"
-            icon={search ? <Search className="h-4 w-4" /> : <Package className="h-4 w-4" />}
-            title={search ? t('searchNoResults') : t('empty')}
+            icon={query ? <Search className="h-4 w-4" /> : <Package className="h-4 w-4" />}
+            title={query ? t('searchNoResults') : t('empty')}
           />
         </div>
       ) : (

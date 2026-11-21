@@ -9,17 +9,21 @@ import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw';
 import { countUntrackedExpiryProductsAction } from '@/features/product-expiry/actions/count-untracked-expiry-products.action';
 import { getPendingBatchAdjustmentsCountAction } from '@/features/product-expiry/actions/get-pending-batch-adjustments-count.action';
 import { getTrackedExpiryProductsAction } from '@/features/product-expiry/actions/get-tracked-expiry-products.action';
+import { ExpiryListSwitcher } from '@/features/product-expiry/components/expiry-list-switcher';
 import { ExpiryPendingReportsNotice } from '@/features/product-expiry/components/expiry-pending-reports-notice';
 import { ExpiryPermissionsProvider } from '@/features/product-expiry/components/expiry-permissions-provider';
-import { ExpiryTrackedSection } from '@/features/product-expiry/components/expiry-tracked-section';
 import { ExpiryUntrackedFetcher } from '@/features/product-expiry/components/expiry-untracked-fetcher';
-import { ExpiryUntrackedPanel } from '@/features/product-expiry/components/expiry-untracked-panel';
+import { EXPIRY_LIST_SEARCH_PARAM, EXPIRY_LIST_VIEWS } from '@/features/product-expiry/constants';
 import type { ProductsExpiryPageProps } from '@/features/product-expiry/types';
 import { getExpiryPermissions } from '@/features/product-expiry/utils/get-expiry-permissions';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 import type { Metadata } from 'next';
+
+function firstParam(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('store.sidebar');
@@ -73,6 +77,23 @@ export default async function ProductsExpiryPage({
   const untrackedCount = untrackedCountResult.payload ?? 0;
   const pendingReportsCount = pendingReportsResult.payload ?? 0;
 
+  // Only the untracked view needs its list from the server (the tracked one is already loaded)
+  const showUntracked = firstParam(resolvedSearchParams.view) === EXPIRY_LIST_VIEWS.UNTRACKED;
+  const untrackedList = showUntracked && untrackedCount > 0 ? (
+    <Suspense
+      fallback={
+        <div className="px-4 py-6 text-sm text-muted-foreground text-center">
+          {t('loading')}
+        </div>
+      }
+    >
+      <ExpiryUntrackedFetcher
+        subdomain={subdomain}
+        search={firstParam(resolvedSearchParams[EXPIRY_LIST_SEARCH_PARAM])}
+      />
+    </Suspense>
+  ) : null;
+
   return (
     <ContainerInner className="grow flex flex-col gap-6">
       <section className="flex flex-col gap-3">
@@ -82,32 +103,17 @@ export default async function ProductsExpiryPage({
             subdomain={subdomain}
             canApprove={isOwnerOrAdmin}
           />
-          <ExpiryTrackedSection
-            products={trackedProducts}
+          <ExpiryListSwitcher
+            trackedProducts={trackedProducts}
             storeId={storeId}
             subdomain={subdomain}
             isOwnerOrAdmin={isOwnerOrAdmin}
             canManageStock={expiryPermissions.canReport}
             pendingCount={pendingReportsCount}
+            untrackedCount={untrackedCount}
+            untrackedList={untrackedList}
           />
         </ExpiryPermissionsProvider>
-      </section>
-
-      <section className="flex flex-col gap-0">
-        <ExpiryUntrackedPanel count={untrackedCount}>
-          <Suspense
-            fallback={
-              <div className="px-4 py-6 text-sm text-muted-foreground text-center">
-                {t('loading')}
-              </div>
-            }
-          >
-            <ExpiryUntrackedFetcher
-              subdomain={subdomain}
-              search={Array.isArray(resolvedSearchParams.uq) ? resolvedSearchParams.uq[0] : resolvedSearchParams.uq}
-            />
-          </Suspense>
-        </ExpiryUntrackedPanel>
       </section>
     </ContainerInner>
   );

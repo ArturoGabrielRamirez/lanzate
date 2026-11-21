@@ -93,6 +93,8 @@ export type {
   TrackedProductRow,
   UntrackedProductRow,
   ExpiryTrackedSectionProps,
+  ExpiryListView,
+  ExpiryListSwitcherProps,
   ExpiryUntrackedPanelProps,
   ExpiryUntrackedFetcherProps,
   ExpiryUntrackedRowProps,

@@ -65,3 +65,12 @@ export const STATUS_LEFT_BORDER: Record<ExpiryStatus, string> = {
   NEAR_EXPIRY: 'border-l-[3px] border-l-yellow-500',
   OK: 'border-l-[3px] border-l-transparent',
 };
+
+/** The two lists of the batches page, switched with the ToggleGroup of its filter row (`?view=`). */
+export const EXPIRY_LIST_VIEWS = {
+  TRACKED: 'tracked',
+  UNTRACKED: 'untracked',
+} as const;
+
+/** Search param shared by both lists: the tracked one filters on the client, the untracked one on the server. */
+export const EXPIRY_LIST_SEARCH_PARAM = 'q';

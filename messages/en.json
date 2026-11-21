@@ -2500,7 +2500,7 @@
       "newSupplierOrder": "New supplier order",
       "exportHistory": "Export History",
       "promotions": "Promotions",
-      "expiry": "Expiry",
+      "expiry": "Batches",
       "expiryReports": "Batch reports",
       "guide": "Guide",
       "collapse": "Collapse menu",
@@ -2631,7 +2631,7 @@
       "settingsAppearance": "Appearance",
       "settingsDanger": "Danger zone",
       "categories": "Categories",
-      "expiry": "Expiry",
+      "expiry": "Batches",
       "employees": "Employees",
       "cashRegisters": "Cash registers",
       "suppliers": "Suppliers",
@@ -4262,11 +4262,13 @@
           "actions": "Actions"
         }
       },
+      "listView": {
+        "label": "List",
+        "tracked": "Tracked ({count})",
+        "untracked": "Untracked ({count})"
+      },
       "untrackedPanel": {
-        "heading": "Not tracked",
         "allTracked": "All products have expiry tracking enabled.",
-        "searchLabel": "Search product",
-        "searchPlaceholder": "Search by name…",
         "searchNoResults": "No products match your search."
       },
       "untrackedRow": {
@@ -4274,7 +4276,6 @@
         "activate": "Enable tracking"
       },
       "operationsPage": {
-        "trackedHeading": "Tracked",
         "loading": "Loading…"
       }
     },
@@ -7514,7 +7515,7 @@
       "guide": "Help Center",
       "support": "Support",
       "productsAll": "All Products",
-      "productsExpiry": "Expiry",
+      "productsExpiry": "Batches",
       "productsExpiryReports": "Batch reports",
       "productsPromotions": "Promotions",
       "productsCategories": "Product Categories",
@@ -7524,7 +7525,7 @@
       "operationsEmployees": "Employees",
       "operationsSuppliers": "Suppliers",
       "operationsPurchaseOrders": "Purchase Orders",
-      "operationsExpiry": "Expiry",
+      "operationsExpiry": "Batches",
       "addBranch": "Add Branch",
       "addEmployee": "Add Employee",
       "addSupplier": "Add Supplier",
@@ -7603,7 +7604,7 @@
       "employees": "Employees",
       "suppliers": "Suppliers",
       "orders": "Orders",
-      "expiry": "Expiry",
+      "expiry": "Batches",
       "expiryReports": "Reports",
       "promotions": "Promotions",
       "section": "Section",

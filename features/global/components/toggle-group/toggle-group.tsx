@@ -7,6 +7,8 @@ import { cn } from "@/features/shadcn/utils/cn"
 /**
  * Pick exactly one option out of two or three that are always visible
  * (Selling / Buying, Delivery / Pickup). Options sit in a padded tray with a gap.
+ * In a filter row use `size="field"`: the tray takes the 36px of the row's other
+ * controls (FIELD_HEIGHT_CLASSNAME) instead of growing with its padding (`md` is 40px).
  */
 function ToggleGroup<TValue extends string>({
     options,
@@ -17,7 +19,7 @@ function ToggleGroup<TValue extends string>({
     ...props
 }: ToggleGroupProps<TValue>) {
     return (
-        <div role="group" className={cn(toggleGroupVariants(), className)} {...props}>
+        <div role="group" className={cn(toggleGroupVariants({ size }), className)} {...props}>
             {options.map((option) => {
                 const selected = option.value === value
                 return (

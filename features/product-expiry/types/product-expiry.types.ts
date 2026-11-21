@@ -801,8 +801,26 @@ export interface ExpiryTrackedSectionProps {
   isOwnerOrAdmin: boolean;
   /** Can fix stock ↔ lots gaps (can_manage_stock or owner). */
   canManageStock: boolean;
+  /** Text of the filter row's search box; filters by product name on the client. */
+  search?: string;
+}
+
+/** Which list the batches page shows (EXPIRY_LIST_VIEWS). */
+export type ExpiryListView = 'tracked' | 'untracked';
+
+export interface ExpiryListSwitcherProps {
+  trackedProducts: TrackedProductRow[];
+  storeId: string;
+  subdomain: string;
+  isOwnerOrAdmin: boolean;
+  /** Can fix stock ↔ lots gaps (can_manage_stock or owner). */
+  canManageStock: boolean;
   /** Reports waiting for approval, shown on the "Reportes" button. */
-  pendingCount?: number;
+  pendingCount: number;
+  /** Products of the store without expiry tracking (the count on the toggle). */
+  untrackedCount: number;
+  /** The untracked list, rendered by the page on the server (only while that view is on). */
+  untrackedList: ReactNode;
 }
 
 export interface ExpiryUntrackedPanelProps {
