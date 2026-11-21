@@ -1,6 +1,6 @@
 "use client";
 
-import { Filter, Search, X } from 'lucide-react';
+import { Filter, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
@@ -17,7 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
-import { InputField } from '@/features/global/components/form';
+import { SearchField } from '@/features/global/components/search-field/search-field';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
@@ -123,38 +123,13 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
         <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
           <div className="flex w-full items-center gap-2">
             <div className="flex-1 md:flex-none md:w-55">
-              <InputField
+              <SearchField
                 label={t('searchLabel')}
-                ariaLabel={t('searchLabel')}
-                hideLabel
                 placeholder={t('searchPlaceholder')}
                 value={localSearch}
-                inputMode="search"
-                onChange={(e) => setLocalSearch(e.currentTarget.value)}
-                className="bg-card! backdrop-blur-xs"
-                inputClassName="text-xs md:text-xs"
-                startIcon={
-                  <Search
-                    className={cn(
-                      'h-4 w-4 text-muted-foreground transition-colors',
-                      isPending && 'text-primary animate-pulse',
-                    )}
-                  />
-                }
-                endIcon={
-                  localSearch ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={() => setLocalSearch('')}
-                      className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
-                      aria-label={t('searchClearAria')}
-                    >
-                      <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-                    </Button>
-                  ) : undefined
-                }
+                onValueChange={setLocalSearch}
+                clearLabel={t('searchClearAria')}
+                isPending={isPending}
               />
             </div>
 
@@ -163,8 +138,8 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
               <DialogTrigger asChild>
                 <Button
                   variant="outline"
-                  size="sm"
-                  className="relative h-9 gap-2 px-3 rounded-[4px]"
+                  size="lg"
+                  className="relative gap-2 rounded-[4px]"
                   aria-label={t('filterButtonAria')}
                 >
                   <Filter className="h-4 w-4" />

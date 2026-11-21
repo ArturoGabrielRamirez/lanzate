@@ -1,6 +1,6 @@
 'use client';
 
-import { Filter, Search, X } from 'lucide-react';
+import { Filter, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
@@ -19,6 +19,7 @@ import {
 import { InputField } from '@/features/global/components/form';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
+import { SearchField } from '@/features/global/components/search-field/search-field';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { modalDepth } from '@/features/global/stores/modal-depth';
@@ -157,38 +158,13 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
         <div className="flex flex-1 items-center gap-2">
             <div className="flex-1 md:flex-none md:w-55" data-keyboard-search="orders">
               <WithShortcut letter="B">
-                <InputField
+                <SearchField
                   label={t('orders.filters.searchLabel')}
-                  ariaLabel={t('orders.filters.searchLabel')}
-                  hideLabel
                   placeholder={t('orders.filters.searchPlaceholder')}
                   value={localSearch}
-                  inputMode="search"
-                  onChange={(e) => setLocalSearch(e.currentTarget.value)}
-                  className="bg-card! backdrop-blur-xs"
-                  inputClassName="text-xs md:text-xs"
-                  startIcon={
-                    <Search
-                      className={cn(
-                        'h-4 w-4 text-muted-foreground transition-colors',
-                        isPending && 'text-primary animate-pulse',
-                      )}
-                    />
-                  }
-                  endIcon={
-                    localSearch ? (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="icon-sm"
-                        onClick={() => setLocalSearch('')}
-                        className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
-                        aria-label={t('orders.filters.searchClearAria')}
-                      >
-                        <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-                      </Button>
-                    ) : undefined
-                  }
+                  onValueChange={setLocalSearch}
+                  clearLabel={t('orders.filters.searchClearAria')}
+                  isPending={isPending}
                 />
               </WithShortcut>
             </div>
@@ -200,8 +176,8 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                 <DialogTrigger asChild>
                   <Button
                     variant="outline"
-                    size="sm"
-                    className="relative h-9 gap-2 px-3 rounded-[4px]"
+                    size="lg"
+                    className="relative gap-2 rounded-[4px]"
                     aria-label={t('orders.filters.filterButtonAria')}
                   >
                     <Filter className="h-4 w-4" />

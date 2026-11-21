@@ -8,7 +8,7 @@
  * account limits), plus the employees table and pending invitations table.
  */
 
-import { Search, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
@@ -17,9 +17,8 @@ import { EmployeesTable } from '@/features/employees/components/employees-table'
 import { InviteEmployeeButtonGate } from '@/features/employees/components/invite-employee-button-gate';
 import { PendingInvitationsTable } from '@/features/employees/components/pending-invitations-table';
 import type { EmployeesPageContentProps } from '@/features/employees/types';
-import { Button } from '@/features/global/components/button/button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
-import { InputField } from '@/features/global/components/form';
+import { SearchField } from '@/features/global/components/search-field/search-field';
 
 export function EmployeesPageContent({
   employees,
@@ -49,31 +48,12 @@ export function EmployeesPageContent({
     <div className="flex flex-col gap-4 grow">
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1 md:flex-none md:w-55">
-          <InputField
+          <SearchField
             label={t('searchLabel')}
-            ariaLabel={t('searchLabel')}
-            hideLabel
             placeholder={t('searchPlaceholder')}
             value={search}
-            inputMode="search"
-            onChange={(e) => setSearch(e.currentTarget.value)}
-            className="bg-card! backdrop-blur-xs"
-            inputClassName="text-xs md:text-xs"
-            startIcon={<Search className="h-4 w-4 text-muted-foreground" />}
-            endIcon={
-              search ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => setSearch('')}
-                  className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
-                  aria-label={t('clearSearch')}
-                >
-                  <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-                </Button>
-              ) : undefined
-            }
+            onValueChange={setSearch}
+            clearLabel={t('clearSearch')}
           />
         </div>
         <InviteEmployeeButtonGate

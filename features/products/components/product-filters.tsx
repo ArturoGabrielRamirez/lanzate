@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, X, Filter } from "lucide-react";
+import { X, Filter } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   parseAsInteger,
@@ -20,7 +20,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/features/global/components/dialog/dialog";
-import { InputField } from "@/features/global/components/form";
+import { SearchField } from "@/features/global/components/search-field/search-field";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
 import { AddProductButtonGate } from "@/features/products/components/add-product-button-gate";
@@ -121,39 +121,13 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
         <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
           <div className="flex w-full items-center gap-2">
             <div className="flex-1 md:flex-none md:w-55">
-              <InputField
+              <SearchField
                 label={t("products.filters.searchLabel")}
-                ariaLabel={t("products.filters.searchLabel")}
-                hideLabel
                 placeholder={t("products.filters.searchPlaceholder")}
                 value={localSearch}
-                inputMode="search"
-                onChange={(e) => setLocalSearch(e.currentTarget.value)}
-                className="bg-card! backdrop-blur-xs"
-                inputClassName="text-xs md:text-xs"
-                startIcon={
-                  <Search
-                    className={cn(
-                      "h-4 w-4 text-muted-foreground transition-colors",
-                      isPending && "text-primary animate-pulse",
-                    )}
-                  />
-                }
-                endIcon={
-                  localSearch ? (
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="icon-sm"
-                      onClick={() => setLocalSearch("")}
-                      className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
-                      aria-label={t("products.filters.searchClearAria")}
-                      tooltip="Clean search"
-                    >
-                      <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-                    </Button>
-                  ) : undefined
-                }
+                onValueChange={setLocalSearch}
+                clearLabel={t("products.filters.searchClearAria")}
+                isPending={isPending}
               />
             </div>
 

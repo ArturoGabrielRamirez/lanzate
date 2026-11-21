@@ -15,7 +15,7 @@ import { cleanup, render } from '@/__tests__/helpers/render-with-intl'
 import { InputField } from '@/features/global/components/form/input-field'
 import { NumberField } from '@/features/global/components/form/number-field'
 import { SelectField } from '@/features/global/components/form/select-field'
-import { FIELD_RADIUS_CLASSNAME } from '@/features/global/constants/form-field.constants'
+import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from '@/features/global/constants/form-field.constants'
 import { StorefrontInputField } from '@/features/storefront/components/storefront-input-field'
 
 import type { ReactNode } from 'react'
@@ -81,5 +81,36 @@ describe('FIELD_RADIUS_CLASSNAME on the global fields', () => {
 
     expect(inputBox(container).classList.contains('rounded-md')).toBe(true)
     expect(inputBox(container).classList.contains(FIELD_RADIUS_CLASSNAME)).toBe(false)
+  })
+})
+
+describe('FIELD_HEIGHT_CLASSNAME on the single-line fields', () => {
+  /** The InputGroup used to be 40px while selects and buttons were 36px. */
+  it('makes the InputField, inside and outside a form, 36px like SelectField and NumberField', () => {
+    const inForm = render(<WithForm><InputField name="name" label="Nombre" placeholder="" /></WithForm>)
+    expect(inputBox(inForm.container).classList.contains(FIELD_HEIGHT_CLASSNAME)).toBe(true)
+    expect(inputBox(inForm.container).classList.contains('h-10')).toBe(false)
+    cleanup()
+
+    const outside = render(<InputField label="Buscar" placeholder="" value="" onChange={() => {}} />)
+    expect(inputBox(outside.container).classList.contains(FIELD_HEIGHT_CLASSNAME)).toBe(true)
+    cleanup()
+
+    const select = render(
+      <WithForm>
+        <SelectField name="status" label="Estado" options={[{ value: 'a', label: 'A' }]} />
+      </WithForm>,
+    )
+    expect(select.container.querySelector('[data-slot="select-trigger"]')?.classList.contains(FIELD_HEIGHT_CLASSNAME)).toBe(true)
+    cleanup()
+
+    const number = render(<NumberField label="Precio" value={0} controlledOnChange={() => {}} />)
+    expect((number.container.querySelector('input')?.closest('.border-input') as HTMLElement).classList.contains(FIELD_HEIGHT_CLASSNAME)).toBe(true)
+  })
+
+  /** Textareas grow with their content. */
+  it('leaves the textarea without a fixed height', () => {
+    const { container } = render(<WithForm><InputField name="notes" label="Notas" placeholder="" as="textarea" /></WithForm>)
+    expect(textarea(container).classList.contains(FIELD_HEIGHT_CLASSNAME)).toBe(false)
   })
 })

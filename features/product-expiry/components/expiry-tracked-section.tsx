@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Bell, BellOff, CheckCircle, MoreHorizontal, Package, Pencil, Plus, Search, X } from 'lucide-react';
+import { AlertTriangle, Bell, BellOff, CheckCircle, MoreHorizontal, Package, Pencil, Plus, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 
@@ -15,11 +15,11 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
-import { InputField } from '@/features/global/components/form';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table/industrial-table-shell';
 import { Item } from '@/features/global/components/item/item';
 import { NumberStepper } from '@/features/global/components/number-stepper/number-stepper';
+import { SearchField } from '@/features/global/components/search-field/search-field';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
 import { BatchReportChip } from '@/features/product-expiry/components/batch-report-chip';
@@ -543,31 +543,12 @@ export function ExpiryTrackedSection({
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3 flex-wrap justify-between">
         <div className="w-full max-w-xs">
-          <InputField
+          <SearchField
             label={t('searchLabel')}
-            ariaLabel={t('searchLabel')}
-            hideLabel
             placeholder={t('searchPlaceholder')}
             value={search}
-            inputMode="search"
-            onChange={(e) => setSearch(e.currentTarget.value)}
-            className="bg-card! backdrop-blur-xs"
-            inputClassName="text-xs md:text-xs"
-            startIcon={<Search className="h-4 w-4 text-muted-foreground" />}
-            endIcon={
-              search ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => setSearch('')}
-                  className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
-                  aria-label={t('clearSearch')}
-                >
-                  <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-                </Button>
-              ) : undefined
-            }
+            onValueChange={setSearch}
+            clearLabel={t('clearSearch')}
           />
         </div>
 

@@ -26,7 +26,7 @@ export function SaleEventStatusSelect({ value, onChange, className = "" }: SaleE
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" className={cn("justify-between w-full md:w-44", className)}>
+        <Button variant="outline" size="lg" className={cn("justify-between w-full md:w-44", className)}>
           <span className="truncate">{currentOption.label}</span>
           <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
         </Button>

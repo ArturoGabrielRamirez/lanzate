@@ -7,13 +7,11 @@
  * Uses nuqs for URL state — status filter + debounced search.
  */
 
-import { Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useState, useTransition } from 'react';
 
-import { Button } from '@/features/global/components/button/button';
-import { InputField } from '@/features/global/components/form';
+import { SearchField } from '@/features/global/components/search-field/search-field';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { SaleEventStatusSelect } from '@/features/sale-events/components/sale-event-status-select';
 import type { SaleEventFiltersProps } from '@/features/sale-events/types';
@@ -60,38 +58,13 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
   return (
     <div className={cn('flex w-full flex-col gap-3 sm:flex-row sm:items-center', className)}>
       <div className="flex-1 md:flex-none md:w-55">
-        <InputField
+        <SearchField
           label={t('searchLabel')}
-          ariaLabel={t('searchLabel')}
-          hideLabel
           placeholder={t('searchPlaceholder')}
           value={localSearch}
-          inputMode="search"
-          onChange={(e) => setLocalSearch(e.currentTarget.value)}
-          className="bg-card! backdrop-blur-xs"
-          inputClassName="text-xs md:text-xs"
-          startIcon={
-            <Search
-              className={cn(
-                'h-4 w-4 text-muted-foreground transition-colors',
-                isPending && 'text-primary animate-pulse',
-              )}
-            />
-          }
-          endIcon={
-            localSearch ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => setLocalSearch('')}
-                className="h-8 w-8 p-0 hover:bg-transparent"
-                aria-label={t('searchClearAria')}
-              >
-                <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-              </Button>
-            ) : undefined
-          }
+          onValueChange={setLocalSearch}
+          clearLabel={t('searchClearAria')}
+          isPending={isPending}
         />
       </div>
 

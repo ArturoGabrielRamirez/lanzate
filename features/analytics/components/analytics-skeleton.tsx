@@ -58,11 +58,11 @@ export function AnalyticsSkeleton() {
     <div aria-hidden="true" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         {Array.from({ length: ANALYTICS_SKELETON_PERIOD_BUTTONS }).map((_, index) => (
-          <Skeleton key={index} className="h-8 w-24 rounded-md" />
+          <Skeleton key={index} className="h-9 w-24 rounded-md" />
         ))}
-        <Skeleton className="ml-auto h-8 w-40 rounded-md" />
-        <Skeleton className="h-8 w-28 rounded-md" />
-        <Skeleton className="h-8 w-32 rounded-md" />
+        <Skeleton className="ml-auto h-9 w-40 rounded-md" />
+        <Skeleton className="h-9 w-28 rounded-md" />
+        <Skeleton className="h-9 w-32 rounded-md" />
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

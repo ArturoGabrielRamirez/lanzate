@@ -94,7 +94,7 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
   };
 
   const dateInputClass =
-    'h-8 w-32 px-2 text-[11px] shrink-0';
+    'h-9 w-32 px-2 text-[11px] shrink-0';
 
   return (
     <div className="flex items-center gap-2">
@@ -105,11 +105,11 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
             key={preset}
             type="button"
             variant={params.period === preset ? 'default' : 'outline'}
-            size="sm"
+            size="lg"
             onClick={() => handlePeriodChange(preset)}
             disabled={isPending}
             className={cn(
-              'shrink-0 h-8 text-xs',
+              'shrink-0 text-xs',
               params.period === preset && 'pointer-events-none',
             )}
             aria-pressed={params.period === preset}
@@ -149,7 +149,7 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
           onValueChange={handleBranchChange}
           disabled={isPending}
         >
-          <SelectTrigger className="h-8 text-[11px] w-36 shrink-0">
+          <SelectTrigger className="text-[11px] w-36 shrink-0">
             <SelectValue placeholder={t('filters.allBranches')} />
           </SelectTrigger>
           <SelectContent>
@@ -169,7 +169,7 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
       <Button
         type="button"
         variant="outline"
-        size="sm"
+        size="lg"
         onClick={handleRefresh}
         disabled={isPending}
         aria-label={t('filters.refreshAria')}

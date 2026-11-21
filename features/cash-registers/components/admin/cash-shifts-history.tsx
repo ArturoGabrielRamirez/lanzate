@@ -138,7 +138,7 @@ export function CashShiftsHistory({ storeId, subdomain, branches, registers, cas
           />
         </div>
         {hasFilters && (
-          <Button variant="ghost" size="sm" onClick={() => updateFilter(EMPTY_FILTERS)}>
+          <Button variant="ghost" size="lg" onClick={() => updateFilter(EMPTY_FILTERS)}>
             {t('filters.clear')}
           </Button>
         )}

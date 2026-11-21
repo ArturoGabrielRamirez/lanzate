@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
-import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
+import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import { type InputFieldProps } from "@/features/global/types/form";
 import { sanitizeNumericInput } from "@/features/global/utils/sanitize-numeric-input";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
@@ -150,7 +150,7 @@ export function InputField({
             tabIndex={readOnly ? -1 : 0}
           />
         ) : (
-          <InputGroup className={cn(FIELD_RADIUS_CLASSNAME, disabled && "bg-card/50 cursor-not-allowed", className, "bg-card!")}>
+          <InputGroup className={cn(FIELD_RADIUS_CLASSNAME, FIELD_HEIGHT_CLASSNAME, disabled && "bg-card/50 cursor-not-allowed", className, "bg-card!")}>
             {startIcon && <InputGroupAddon>{startIcon}</InputGroupAddon>}
             {startText && <InputGroupText className="pl-2">{startText}</InputGroupText>}
             <InputGroupInput
@@ -265,6 +265,7 @@ export function InputField({
                 className={cn(
                   "bg-card",
                   FIELD_RADIUS_CLASSNAME,
+                  FIELD_HEIGHT_CLASSNAME,
                   disabled && "bg-background/50 cursor-not-allowed",
                   className
                 )}

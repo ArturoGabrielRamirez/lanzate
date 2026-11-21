@@ -102,7 +102,7 @@ export function BalanceFiltersBar({ filters, branches, registers, cashiers }: Ba
       {hasFilters && (
         <Button
           variant="ghost"
-          size="sm"
+          size="lg"
           disabled={isPending}
           onClick={() => update({ from: ALL, to: ALL, branchId: ALL, registerId: ALL, cashierUserId: ALL })}
         >
