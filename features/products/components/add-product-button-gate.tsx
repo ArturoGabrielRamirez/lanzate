@@ -66,7 +66,7 @@ export function AddProductButtonGate({
       <Tooltip>
         <TooltipTrigger asChild>
           <span tabIndex={0} className="cursor-not-allowed">
-            <Button disabled className={className} startIcon={<PlusIcon />} hideTextOnMobile={hideTextOnMobile}>
+            <Button disabled size="field" className={className} startIcon={<PlusIcon />} hideTextOnMobile={hideTextOnMobile}>
               {t("button")}
             </Button>
           </span>
@@ -83,7 +83,7 @@ export function AddProductButtonGate({
     <CreateProductForm
       storeId={storeId}
       trigger={
-        <Button className={className} startIcon={<PlusIcon />} hideTextOnMobile={hideTextOnMobile}>
+        <Button size="field" className={className} startIcon={<PlusIcon />} hideTextOnMobile={hideTextOnMobile}>
           {t("button")}
         </Button>
       }

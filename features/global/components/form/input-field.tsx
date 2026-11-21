@@ -93,6 +93,7 @@ export function InputField({
   className,
   inputClassName,
   maxLength,
+  min,
   max,
   autoFocus = false,
   as = "input",
@@ -162,6 +163,7 @@ export function InputField({
               readOnly={readOnly}
               inputMode={inputMode}
               maxLength={maxLength}
+              min={min}
               max={max}
               autoFocus={autoFocus}
               onChange={handleControlledChange}
@@ -294,6 +296,7 @@ export function InputField({
                   readOnly={readOnly}
                   inputMode={inputMode}
                   maxLength={maxLength}
+                  min={min}
                   max={max}
                   onChange={handleChange}
                   tabIndex={readOnly ? -1 : 0}

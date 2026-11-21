@@ -3,7 +3,7 @@
  *
  * The product list filters keep their state in the URL (nuqs), not in props. These tests cover:
  * 1. The search box starts with the `search` of the URL and writes what is typed back to it, after the debounce
- * 2. The filters button shows how many filters are active, and nothing when there are none
+ * 2. The filters button (the global FiltersDialog) shows how many filters are active, and nothing when there are none
  * 3. The clear button of the search box shows up only when there is text, and empties it
  *
  * It renders with the real Spanish messages and nuqs' testing adapter (see the render helper).
@@ -19,6 +19,7 @@ import { ProductFilters } from '@/features/products/components/product-filters';
 import messages from '@/messages/es.json';
 
 const filters = messages.products.filters;
+const filtersDialog = messages.global.filtersDialog;
 
 afterEach(() => {
   cleanup();
@@ -29,7 +30,7 @@ function getSearchInput(container: HTMLElement) {
 }
 
 function getFiltersButton(container: HTMLElement) {
-  return container.querySelector(`button[aria-label="${filters.filterButtonAria}"]`) as HTMLButtonElement;
+  return container.querySelector(`button[aria-label="${filtersDialog.buttonAria}"]`) as HTMLButtonElement;
 }
 
 describe('ProductFilters search', () => {

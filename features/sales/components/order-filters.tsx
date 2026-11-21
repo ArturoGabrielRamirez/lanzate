@@ -1,28 +1,16 @@
 'use client';
 
-import { Filter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
 import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
-import { Button } from '@/features/global/components/button/button';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/features/global/components/dialog/dialog';
+import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
 import { InputField } from '@/features/global/components/form';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { SearchField } from '@/features/global/components/search-field/search-field';
-import { Typography } from '@/features/global/components/typography/typography/typography';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
-import { modalDepth } from '@/features/global/stores/modal-depth';
 import {
   ORDER_CHANNEL_FILTER_OPTIONS,
   ORDER_DEFAULT_SORT,
@@ -36,7 +24,7 @@ import { cn } from '@/features/shadcn/utils/cn';
 export function OrderFilters({ className = '' }: OrderFiltersProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
-  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
   // Filter params — shallow: false triggers server re-fetch
   const [params, setParams] = useQueryStates(
@@ -112,7 +100,6 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
       });
     });
     setLocalSearch('');
-    setIsMobileFiltersOpen(false);
   };
 
 
@@ -124,22 +111,13 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
     params.dateFrom !== '',
     params.dateTo !== '',
   ].filter(Boolean).length;
-  const hasActiveFilters = activeFiltersCount > 0;
 
   // F shortcut — open the filters popup
   useEffect(() => {
-    const handler = () => setIsMobileFiltersOpen(true);
+    const handler = () => setIsFiltersOpen(true);
     document.addEventListener('orders:openFilter', handler);
     return () => document.removeEventListener('orders:openFilter', handler);
   }, []);
-
-  // Block list navigation shortcuts while the filters popup is open
-  useEffect(() => {
-    if (isMobileFiltersOpen) {
-      modalDepth.push();
-      return () => { modalDepth.pop(); };
-    }
-  }, [isMobileFiltersOpen]);
 
   // B shortcut — focus search input (buscar)
   useEffect(() => {
@@ -170,130 +148,58 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
             </div>
 
 
-            {/* Filters popup — bottom drawer on mobile, centered dialog on desktop */}
-            <WithShortcut letter="F">
-              <Dialog responsive="drawer-mobile" open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
-                <DialogTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="relative gap-2 rounded-[4px]"
-                    aria-label={t('orders.filters.filterButtonAria')}
-                  >
-                    <Filter className="h-4 w-4" />
-                    <span className="text-xs font-medium">{t('orders.filters.filterButton')}</span>
-                    {hasActiveFilters ? (
-                      <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                        {activeFiltersCount}
-                      </span>
-                    ) : null}
-                  </Button>
-                </DialogTrigger>
-
-                <DialogContent size="sm" className="pb-4">
-                  <DialogHeader className="p-0">
-                    <DialogTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground md:px-0 md:py-0">
-                      <span className="font-semibold text-foreground">
-                        {t('orders.filters.filterTitle')}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {hasActiveFilters
-                          ? activeFiltersCount === 1
-                            ? t('orders.filters.activeFilter', { count: activeFiltersCount })
-                            : t('orders.filters.activeFilters', { count: activeFiltersCount })
-                          : t('orders.filters.filterNone')}
-                      </span>
-                    </DialogTitle>
-                  </DialogHeader>
-
-                  <div className="flex flex-col gap-3 px-4 md:px-0">
-                    {/* Lifecycle status */}
-                    <div className="flex flex-col gap-1.5">
-                      <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
-                        {t('orders.filters.statusLabel')}
-                      </Typography>
-                      <OptionSelect
-                        value={optimisticStatus}
-                        onChange={handleStatusChange}
-                        options={toOptions(ORDER_LIFECYCLE_STATUS_FILTER_OPTIONS)}
-                        className="h-9 text-[11px] w-full rounded-[4px]"
-                      />
-                    </div>
-
-                    {/* Payment status */}
-                    <div className="flex flex-col gap-1.5">
-                      <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
-                        {t('orders.filters.paymentStatusLabel')}
-                      </Typography>
-                      <OptionSelect
-                        value={params.paymentStatus}
-                        onChange={handlePaymentStatusChange}
-                        options={toOptions(ORDER_PAYMENT_STATUS_FILTER_OPTIONS)}
-                        className="h-9 text-[11px] w-full rounded-[4px]"
-                      />
-                    </div>
-
-                    {/* Channel */}
-                    <div className="flex flex-col gap-1.5">
-                      <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
-                        {t('orders.filters.channelLabel')}
-                      </Typography>
-                      <OptionSelect
-                        value={params.channel}
-                        onChange={handleChannelChange}
-                        options={toOptions(ORDER_CHANNEL_FILTER_OPTIONS)}
-                        className="h-9 text-[11px] w-full rounded-[4px]"
-                      />
-                    </div>
-
-                    {/* Date from */}
-                    <div className="flex flex-col gap-1.5">
-                      <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
-                        {t('orders.filters.dateFromLabel')}
-                      </Typography>
-                      <InputField
-                        label={t('orders.filters.dateFromLabel')}
-                        placeholder=""
-                        hideLabel
-                        type="date"
-                        value={params.dateFrom}
-                        onChange={(e) =>
-                          void setParams({ dateFrom: e.currentTarget.value, page: 1 })
-                        }
-                        className="h-9 text-[11px]"
-                      />
-                    </div>
-
-                    {/* Date to */}
-                    <div className="flex flex-col gap-1.5">
-                      <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
-                        {t('orders.filters.dateToLabel')}
-                      </Typography>
-                      <InputField
-                        label={t('orders.filters.dateToLabel')}
-                        placeholder=""
-                        hideLabel
-                        type="date"
-                        value={params.dateTo}
-                        onChange={(e) =>
-                          void setParams({ dateTo: e.currentTarget.value, page: 1 })
-                        }
-                        className="h-9 text-[11px]"
-                      />
-                    </div>
-                  </div>
-
-                  <DialogFooter className="px-4 md:px-0">
-                    <Button variant="outline" className="rounded-[4px]" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
-                      {t('orders.filters.filterClear')}
-                    </Button>
-                    <DialogClose asChild>
-                      <Button className="rounded-[4px]" disabled={isPending}>{t('orders.filters.filterApply')}</Button>
-                    </DialogClose>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </WithShortcut>
+            <FiltersDialog
+              count={activeFiltersCount}
+              onClear={handleClearFilters}
+              isPending={isPending}
+              open={isFiltersOpen}
+              onOpenChange={setIsFiltersOpen}
+              shortcutLetter="F"
+            >
+              <FiltersDialogField label={t('orders.filters.statusLabel')}>
+                <OptionSelect
+                  value={optimisticStatus}
+                  onChange={handleStatusChange}
+                  options={toOptions(ORDER_LIFECYCLE_STATUS_FILTER_OPTIONS)}
+                />
+              </FiltersDialogField>
+              <FiltersDialogField label={t('orders.filters.paymentStatusLabel')}>
+                <OptionSelect
+                  value={params.paymentStatus}
+                  onChange={handlePaymentStatusChange}
+                  options={toOptions(ORDER_PAYMENT_STATUS_FILTER_OPTIONS)}
+                />
+              </FiltersDialogField>
+              <FiltersDialogField label={t('orders.filters.channelLabel')}>
+                <OptionSelect
+                  value={params.channel}
+                  onChange={handleChannelChange}
+                  options={toOptions(ORDER_CHANNEL_FILTER_OPTIONS)}
+                />
+              </FiltersDialogField>
+              <FiltersDialogField label={t('orders.filters.dateFromLabel')}>
+                <InputField
+                  label={t('orders.filters.dateFromLabel')}
+                  placeholder=""
+                  hideLabel
+                  type="date"
+                  value={params.dateFrom}
+                  max={params.dateTo || undefined}
+                  onChange={(e) => void setParams({ dateFrom: e.currentTarget.value, page: 1 })}
+                />
+              </FiltersDialogField>
+              <FiltersDialogField label={t('orders.filters.dateToLabel')}>
+                <InputField
+                  label={t('orders.filters.dateToLabel')}
+                  placeholder=""
+                  hideLabel
+                  type="date"
+                  value={params.dateTo}
+                  min={params.dateFrom || undefined}
+                  onChange={(e) => void setParams({ dateTo: e.currentTarget.value, page: 1 })}
+                />
+              </FiltersDialogField>
+            </FiltersDialog>
 
             <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
         </div>

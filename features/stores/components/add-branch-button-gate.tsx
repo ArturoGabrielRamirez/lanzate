@@ -61,7 +61,7 @@ export function AddBranchButtonGate({
       <Tooltip>
         <TooltipTrigger asChild>
           <span tabIndex={0} className="cursor-not-allowed">
-            <Button disabled variant="default" size="sm" className={className}>
+            <Button disabled variant="default" size="field" className={className}>
               <Plus className="h-4 w-4" />
               <span className="text-xs font-medium">{t("button")}</span>
             </Button>
@@ -79,7 +79,7 @@ export function AddBranchButtonGate({
     <CreateBranchForm
       storeId={storeId}
       trigger={
-        <Button variant="default" size="sm" className={className}>
+        <Button variant="default" size="field" className={className}>
           <Plus className="h-4 w-4" />
           <span className="text-xs font-medium hidden md:block">{t("button")}</span>
         </Button>

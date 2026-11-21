@@ -1,30 +1,14 @@
 "use client";
 
-import { ChevronDown, Filter } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 
 import { ActiveFiltersBadge } from "@/features/global/components/active-filters-badge/active-filters-badge";
-import { Button } from "@/features/global/components/button/button";
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from "@/features/global/components/dialog/dialog";
+import { FiltersDialog, FiltersDialogField } from "@/features/global/components/filters-dialog/filters-dialog";
+import { OptionSelect } from "@/features/global/components/option-select/option-select";
 import { SearchField } from "@/features/global/components/search-field/search-field";
-import { Typography } from "@/features/global/components/typography/typography/typography";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/features/shadcn/components/ui/dropdown-menu";
 import { cn } from "@/features/shadcn/utils/cn";
 import { AddBranchButtonGate } from "@/features/stores/components/add-branch-button-gate";
 import { BRANCH_DEFAULT_SORT, getBranchSortOptions } from "@/features/stores/constants";
@@ -37,7 +21,6 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
     const sortOptions = getBranchSortOptions(tSort);
 
     const [isPending, startTransition] = useTransition();
-    const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
     // Filter params — shallow: false triggers server re-fetch
     const [params, setParams] = useQueryStates(
@@ -83,16 +66,12 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
             void setParams({ search: "", sort: BRANCH_DEFAULT_SORT, page: 1 });
         });
         setLocalSearch("");
-        setIsMobileFiltersOpen(false);
     };
 
     const activeFiltersCount = [
         params.search !== "",
         params.sort !== BRANCH_DEFAULT_SORT,
     ].filter(Boolean).length;
-
-    const hasActiveFilters = activeFiltersCount > 0;
-    const currentSortOption = sortOptions.find((o) => o.value === optimisticSort);
 
     return (
         <div className={cn("flex flex-col gap-4", className)}>
@@ -112,75 +91,11 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                         </div>
 
 
-                        <Dialog responsive="drawer-mobile" open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
-                            <DialogTrigger asChild>
-                                <Button
-                                    variant="outline"
-                                    size="lg"
-                                    className="relative"
-                                    aria-label={t("openFilters")}
-                                >
-                                    <Filter className="h-4 w-4" />
-                                    <span className="text-xs font-medium hidden md:block">{t("filter")}</span>
-                                    {hasActiveFilters ? (
-                                        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                                            {activeFiltersCount}
-                                        </span>
-                                    ) : null}
-                                </Button>
-                            </DialogTrigger>
-
-                            <DialogContent size="sm" className="pb-4">
-                                <DialogHeader className="p-0">
-                                    <DialogTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground md:px-0 md:py-0">
-                                        <span className="font-semibold text-foreground">
-                                            {t("filtersTitle")}
-                                        </span>
-                                        <span className="text-xs text-muted-foreground">
-                                            {hasActiveFilters
-                                                ? t("activeFilterCount", { count: activeFiltersCount })
-                                                : t("noFilters")}
-                                        </span>
-                                    </DialogTitle>
-                                </DialogHeader>
-
-                                <div className="flex flex-col gap-3 px-4 md:px-0">
-                                    <div className="flex flex-col gap-1.5">
-                                        <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
-                                            {t("sortSection")}
-                                        </Typography>
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button variant="outline" className="h-9 text-[11px] w-full justify-between rounded-[4px]">
-                                                    <span className="truncate">{currentSortOption?.label ?? t("sortBy")}</span>
-                                                    <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end" className="w-44">
-                                                {sortOptions.map((option) => (
-                                                    <DropdownMenuItem
-                                                        key={option.value}
-                                                        onClick={() => handleSortChange(option.value)}
-                                                        className={optimisticSort === option.value ? "bg-accent text-accent-foreground" : ""}
-                                                    >
-                                                        {option.label}
-                                                    </DropdownMenuItem>
-                                                ))}
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </div>
-                                </div>
-
-                                <DialogFooter className="px-4 md:px-0">
-                                    <Button variant="outline" className="rounded-[4px]" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
-                                        {t("clearFilters")}
-                                    </Button>
-                                    <DialogClose asChild>
-                                        <Button className="rounded-[4px]" disabled={isPending}>{t("done")}</Button>
-                                    </DialogClose>
-                                </DialogFooter>
-                            </DialogContent>
-                        </Dialog>
+                        <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending}>
+                            <FiltersDialogField label={t("sortSection")}>
+                                <OptionSelect value={optimisticSort} onChange={handleSortChange} options={sortOptions} />
+                            </FiltersDialogField>
+                        </FiltersDialog>
                     </div>
 
                     <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
@@ -193,7 +108,7 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                             storeId={storeId}
                             accountType={accountType}
                             currentBranchCount={currentBranchCount}
-                            className="h-9 gap-1.5 px-3 rounded-[4px]"
+                            className="gap-1.5 px-3"
                         />
                     </div>
                 )}

@@ -255,23 +255,6 @@ export interface ProductFiltersProps {
 }
 
 /**
- * Props for ProductSortSelect component
- *
- * Dropdown for sorting products
- */
-export interface ProductSortSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-}
-
-export interface ProductStatusSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-}
-
-/**
  * Props for ProductPagination component
  */
 export interface ProductPaginationProps {

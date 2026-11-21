@@ -1,6 +1,5 @@
 "use client";
 
-import { Filter } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   parseAsInteger,
@@ -10,23 +9,12 @@ import {
 import { useState, useEffect, useTransition, useOptimistic } from "react";
 
 import { ActiveFiltersBadge } from "@/features/global/components/active-filters-badge/active-filters-badge";
-import { Button } from "@/features/global/components/button/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/features/global/components/dialog/dialog";
+import { FiltersDialog, FiltersDialogField } from "@/features/global/components/filters-dialog/filters-dialog";
+import { OptionSelect } from "@/features/global/components/option-select/option-select";
 import { SearchField } from "@/features/global/components/search-field/search-field";
-import { Typography } from "@/features/global/components/typography/typography/typography";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
 import { AddProductButtonGate } from "@/features/products/components/add-product-button-gate";
-import { ProductSortSelect } from "@/features/products/components/product-sort-select";
-import { ProductStatusSelect } from "@/features/products/components/product-status-select";
-import { PRODUCT_DEFAULT_SORT } from "@/features/products/constants";
+import { PRODUCT_DEFAULT_SORT, PRODUCT_STATUS_MESSAGES, getProductSortOptions } from "@/features/products/constants";
 import { cn } from "@/features/shadcn/utils/cn";
 
 import type { AccountType } from "@prisma/client";
@@ -41,8 +29,8 @@ interface ProductFiltersProps {
 
 export function ProductFilters({ className = "", storeId, accountType, currentProductCount, canCreate = true }: ProductFiltersProps) {
   const t = useTranslations();
+  const tSort = useTranslations("products.sortOptions");
   const [isPending, startTransition] = useTransition();
-  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   // Filter params — shallow: false triggers server re-fetch
   const [params, setParams] = useQueryStates(
@@ -103,17 +91,21 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
       });
     });
     setLocalSearch("");
-    setIsMobileFiltersOpen(false);
   };
 
 
   const activeFiltersCount = [
     params.search !== "",
     params.status !== "",
-    params.sort !== "createdAt-desc",
+    params.sort !== PRODUCT_DEFAULT_SORT,
   ].filter(Boolean).length;
 
-  const hasActiveFilters = activeFiltersCount > 0;
+  const statusOptions = [
+    { value: "", label: t("products.filters.statusAll") },
+    { value: "ACTIVE", label: t(PRODUCT_STATUS_MESSAGES.ACTIVE) },
+    { value: "DRAFT", label: t(PRODUCT_STATUS_MESSAGES.DRAFT) },
+    { value: "ARCHIVED", label: t(PRODUCT_STATUS_MESSAGES.ARCHIVED) },
+  ];
 
   return (
     <div className={cn("flex flex-col gap-4", className)}>
@@ -132,91 +124,19 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
             </div>
 
 
-            <Dialog
-              responsive="drawer-mobile"
-              open={isMobileFiltersOpen}
-              onOpenChange={setIsMobileFiltersOpen}
-            >
-              <DialogTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="relative gap-2 rounded-[4px]"
-                  aria-label={t("products.filters.filterButtonAria")}
-                  
-                >
-                  <Filter />
-                  <span className="text-xs font-medium max-md:hidden">
-                    {t("products.filters.filterButton")}
-                  </span>
-                  {hasActiveFilters ? (
-                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                      {activeFiltersCount}
-                    </span>
-                  ) : null}
-                </Button>
-              </DialogTrigger>
-
-              <DialogContent size="sm" className="pb-4">
-                <DialogHeader className="p-0">
-                  <DialogTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground md:px-0 md:py-0">
-                    <span className="font-semibold text-foreground">
-                      {t("products.filters.filterTitle")}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {hasActiveFilters
-                        ? activeFiltersCount === 1
-                          ? t("products.filters.activeFilter", {
-                              count: activeFiltersCount,
-                            })
-                          : t("products.filters.activeFilters", {
-                              count: activeFiltersCount,
-                            })
-                        : t("products.filters.filterNone")}
-                    </span>
-                  </DialogTitle>
-                </DialogHeader>
-
-                <div className="flex flex-col gap-3 px-4 md:px-0">
-                  <div className="flex flex-col gap-1.5">
-                    <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
-                      {t("products.filters.statusLabel")}
-                    </Typography>
-                    <ProductStatusSelect
-                      value={optimisticStatus}
-                      onChange={handleStatusChange}
-                      className="h-9 text-[11px] w-full rounded-[4px]"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
-                      {t("products.filters.sortLabel")}
-                    </Typography>
-                    <ProductSortSelect
-                      value={optimisticSort}
-                      onChange={handleSortChange}
-                      className="h-9 text-[11px] w-full rounded-[4px]"
-                    />
-                  </div>
-                </div>
-
-                <DialogFooter className="px-4 md:px-0">
-                  <Button
-                    variant="outline"
-                    className="rounded-[4px]"
-                    onClick={handleClearFilters}
-                    disabled={!hasActiveFilters || isPending}
-                  >
-                    {t("products.filters.filterClear")}
-                  </Button>
-                  <DialogClose asChild>
-                    <Button className="rounded-[4px]" disabled={isPending}>
-                      {t("products.filters.filterApply")}
-                    </Button>
-                  </DialogClose>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending}>
+              <FiltersDialogField label={t("products.filters.statusLabel")}>
+                <OptionSelect value={optimisticStatus} onChange={handleStatusChange} options={statusOptions} />
+              </FiltersDialogField>
+              <FiltersDialogField label={t("products.filters.sortLabel")}>
+                <OptionSelect
+                  value={optimisticSort}
+                  onChange={handleSortChange}
+                  options={getProductSortOptions(tSort)}
+                  menuClassName="w-56"
+                />
+              </FiltersDialogField>
+            </FiltersDialog>
           </div>
 
           <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
@@ -229,7 +149,6 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
               accountType={accountType}
               currentProductCount={currentProductCount}
               canCreate={canCreate}
-              className="h-9 rounded-[4px]"
               hideTextOnMobile
             />
           </div>

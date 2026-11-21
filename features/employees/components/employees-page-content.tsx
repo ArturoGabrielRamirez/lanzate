@@ -64,7 +64,6 @@ export function EmployeesPageContent({
           subdomain={subdomain}
           accountType={accountType}
           currentEmployeeCount={employees.length + invitations.length}
-          className="h-9 rounded-[4px]"
         />
       </div>
 

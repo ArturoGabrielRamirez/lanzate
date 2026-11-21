@@ -96,7 +96,6 @@ export type {
   ProductCardProps,
   ProductGridProps,
   ProductFiltersProps,
-  ProductSortSelectProps,
   ProductPaginationProps,
   ProductImageGalleryProps,
   VariantSelectorProps,
