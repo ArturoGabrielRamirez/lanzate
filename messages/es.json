@@ -4874,6 +4874,10 @@
     },
     "bottomNavSearch": {
       "placeholder": "Buscar..."
+    },
+    "floatingNav": {
+      "label": "Navegación principal",
+      "back": "Volver"
     }
   },
   "orders": {

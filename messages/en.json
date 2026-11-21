@@ -4870,6 +4870,10 @@
     },
     "bottomNavSearch": {
       "placeholder": "Search..."
+    },
+    "floatingNav": {
+      "label": "Main navigation",
+      "back": "Back"
     }
   },
   "orders": {

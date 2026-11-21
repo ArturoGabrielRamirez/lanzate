@@ -8,7 +8,7 @@ import { StoreHeaderWrapper } from '@/features/layout/components'
 import type { AppLayoutPropsWithParams, LocaleSubdomainParams } from '@/features/layout/types'
 import { getStoreLayoutDataAction } from '@/features/stores/actions/get-store-layout-data.action'
 /* import { StoreAdminSidebar } from '@/features/stores/components/store-admin-sidebar'
- */import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bottom-nav-registrar'
+ */import { StoreFloatingNavRegistrar } from '@/features/stores/components/store-floating-nav-registrar'
 import { StoreHeaderBar } from '@/features/stores/components/store-header-bar'
 // Direct file, not the stores components barrel: from this Server Component every 'use client' export
 // of the barrel (stores grid with the Navi chat card, create-store form, stores list...) would become
@@ -101,7 +101,7 @@ export default async function StoreSubdomainLayout({
   return (
     <>
       <StoreKeyboardShortcutsProvider subdomain={subdomain} />
-      <StoreBottomNavRegistrar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} />
+      <StoreFloatingNavRegistrar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} />
       <StoreSidebarLayout
         initialCollapsed={sidebarCollapsed}
         header={

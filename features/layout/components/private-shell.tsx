@@ -11,11 +11,11 @@ import type { UserSession } from '@/features/access/types/access';
 import { AiAssistantPanel } from '@/features/ai-assistant/components/ai-assistant-panel/ai-assistant-panel';
 import { getFirstStoreIdData } from '@/features/ai-assistant/data';
 import { getPathnameWithoutLocale, isAllowedDuringPendingDeletion, requireAuth } from '@/features/auth/utils';
-import { BottomNavBar } from '@/features/global/components/bottom-nav';
+import { FloatingNavBar } from '@/features/global/components/floating-nav/floating-nav-bar';
 import { KeyboardShortcutsProvider } from '@/features/global/components/keyboard-shortcuts';
 import { MainContent } from '@/features/global/components/layout/main-content';
 import { BottomNavProvider } from '@/features/global/providers/bottom-nav-provider';
-import { DefaultBottomNavRegistrar, PrivateHeader } from '@/features/layout/components';
+import { DefaultFloatingNavRegistrar, PrivateHeader } from '@/features/layout/components';
 import { PrivateHeaderProvider } from '@/features/layout/providers/private-header-provider';
 import type { PrivateShellProps } from '@/features/layout/types/private-shell.types';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
@@ -33,7 +33,7 @@ import { getUserSubscriptionData } from '@/features/subscriptions/data';
  *
  * Everything that makes a page "inside the app": the authentication and account gates, the
  * access, tooltip, bottom-nav, header and onboarding providers, the private header, the main
- * area, the bottom bar, the keyboard shortcuts and the Lanzatito assistant.
+ * area, the floating toolbar (mobile nav), the keyboard shortcuts and the Lanzatito assistant.
  *
  * `(private)/layout.tsx` wraps every private route in it, and the 404 for URLs that match no
  * route wraps itself in it when the person is signed in, so both look identical.
@@ -139,13 +139,13 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
           <PrivateHeaderProvider>
             <OnboardingProvider steps={onboardingSteps} userId={dbUser.id}>
               <OnboardingAutoStart hasAnyStore={hasAnyStore} />
-              <DefaultBottomNavRegistrar />
+              <DefaultFloatingNavRegistrar />
               <PrivateHeader />
               <MainContent>
                 <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
                 {children}
               </MainContent>
-              <BottomNavBar />
+              <FloatingNavBar />
               <KeyboardShortcutsProvider />
               {/* Lanzatito AI assistant — fixed floating panel on all admin pages */}
               <AiAssistantPanel

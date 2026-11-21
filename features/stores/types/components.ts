@@ -169,12 +169,15 @@ export interface BuildStoreNavConfigOptions {
     showCashRegisters?: boolean;
 }
 
-export interface StoreBottomNavRegistrarProps {
+export interface StoreFloatingNavRegistrarProps {
     subdomain: string;
     storeId?: string;
-    /** Access context of the viewer, to decide the permission-gated entries (today only "Cajas"). */
+    /** Access context of the viewer, to decide the permission-gated sections and links. */
     accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
 }
+
+/** @deprecated The old bottom bar's registrar (unused, pending deletion — see agent-os/refactor-log.md §6). */
+export type StoreBottomNavRegistrarProps = StoreFloatingNavRegistrarProps;
 
 export interface ReviewCardProps {
     review: ProductReview & {

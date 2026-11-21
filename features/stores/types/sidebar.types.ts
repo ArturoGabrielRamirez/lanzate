@@ -55,3 +55,15 @@ export interface QuickActionLabels {
   newSupplierOrder: string
   exportHistory: string
 }
+
+/** Labels of the store's floating toolbar (mobile nav). */
+export interface StoreFloatingNavLabels {
+  myStore: string;
+  products: string;
+  orders: string;
+  history: string;
+  analytics: string;
+  settings: string;
+  newSale: string;
+  subNav: SubNavLabels;
+}

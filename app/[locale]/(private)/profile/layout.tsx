@@ -2,7 +2,6 @@ import { Suspense } from 'react'
 
 import { Container } from '@/features/global/components/container'
 import type { PrivateLayoutProps } from '@/features/layout/types'
-import { ProfileBottomNavRegistrar } from '@/features/profile/components/profile-bottom-nav-registrar'
 import { ProfileHeaderBar } from '@/features/profile/components/profile-header-bar'
 import { ProfileHeaderSkeleton } from '@/features/profile/components/profile-header-skeleton'
 import { ProfileKeyboardShortcutsProvider } from '@/features/profile/components/profile-keyboard-shortcuts-provider'
@@ -17,13 +16,14 @@ import { ProfileTopNav } from '@/features/profile/components/profile-top-nav'
  * StoreSubdomainLayout's structure:
  * - Sticky header: ProfileHeaderBar + ProfileTopNav (horizontal tabs)
  * - Left: ProfileSideNav (sub-options for the active section, always visible)
+ * - Mobile: no toolbar override — the default floating toolbar's Perfil menu
+ *   (DefaultFloatingNavRegistrar) holds these same sections and links
  * - Right: page content (children)
  */
 export default function ProfileLayout({ children }: PrivateLayoutProps) {
   return (
     <>
       <ProfileKeyboardShortcutsProvider />
-      <ProfileBottomNavRegistrar />
       <div className="sticky top-0 z-30 bg-background/20 backdrop-blur-sm">
         <Suspense fallback={<ProfileHeaderSkeleton />}>
           <ProfileHeaderBar />

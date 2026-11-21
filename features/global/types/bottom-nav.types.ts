@@ -1,4 +1,7 @@
+import type { FloatingNavConfig } from "@/features/global/types/floating-nav.types";
+
 import type { IconSvgElement } from "@hugeicons/react";
+
 
 export type ScrollDirection = "up" | "down" | "idle";
 
@@ -56,4 +59,10 @@ export interface BottomNavContextValue {
   setIsHidden: (hidden: boolean) => void;
   activePanel: string | null;
   setActivePanel: (id: string | null) => void;
+  /** Floating toolbar (mobile nav). Resolved: overrideToolbarConfig ?? defaultToolbarConfig */
+  toolbarConfig: FloatingNavConfig | null;
+  /** Set by the private shell — always present while in private routes */
+  setDefaultToolbarConfig: (config: FloatingNavConfig | null) => void;
+  /** Set by sub-layouts (store) — overrides the default while mounted */
+  setOverrideToolbarConfig: (config: FloatingNavConfig | null) => void;
 }
