@@ -7561,7 +7561,7 @@
       "orderDetailCopy": "Copiar referencia del pedido",
       "orderPrint": "Imprimir comprobante del pedido",
       "orderListSearch": "Enfocar búsqueda en lista de pedidos",
-      "orderListFilter": "Filtrar por estado en lista de pedidos"
+      "openFilters": "Abrir los filtros de la lista"
     },
     "hintModes": {
       "bar": "Barra de atajos",
@@ -7669,7 +7669,8 @@
       "orderList": "Lista de pedidos",
       "orderDetail": "Detalle de pedido",
       "productForm": "Formulario de producto",
-      "branchForm": "Formulario de sucursal"
+      "branchForm": "Formulario de sucursal",
+      "listWithFilters": "Listas con botón de filtros"
     },
     "comingSoon": "Próximamente"
   },

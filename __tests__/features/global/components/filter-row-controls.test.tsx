@@ -10,6 +10,7 @@
  * - `FiltersDialog`: the button with the active count, the dialog with its
  *   subtitle and filters, "Clear filters" calls onClear and closes, and is
  *   disabled with no active filters
+ * - F opens it from anywhere on the page, but not while typing in a field
  */
 
 import { afterEach, describe, expect, it, mock } from 'bun:test'
@@ -144,5 +145,25 @@ describe('FiltersDialog', () => {
     fireEvent.click(trigger)
     expect(screen.getByText('Sin filtros activos')).toBeTruthy()
     expect((screen.getByRole('button', { name: 'Limpiar filtros' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('opens with F, but not while typing in a field', () => {
+    render(
+      <div>
+        <input aria-label="Buscar" />
+        <FiltersDialog count={0} onClear={() => {}}>
+          <span>contenido</span>
+        </FiltersDialog>
+      </div>,
+    )
+
+    const input = screen.getByLabelText('Buscar')
+    input.focus()
+    fireEvent.keyDown(input, { key: 'f', code: 'KeyF' })
+    expect(screen.queryByText('contenido')).toBeNull()
+
+    input.blur()
+    fireEvent.keyDown(document.body, { key: 'f', code: 'KeyF' })
+    expect(screen.getByText('contenido')).toBeTruthy()
   })
 })

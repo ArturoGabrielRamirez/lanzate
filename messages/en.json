@@ -7551,7 +7551,7 @@
       "orderDetailCopy": "Copy order reference",
       "orderPrint": "Print order receipt",
       "orderListSearch": "Focus search in order list",
-      "orderListFilter": "Filter by status in order list"
+      "openFilters": "Open the list's filters"
     },
     "hintModes": {
       "bar": "Shortcut Bar",
@@ -7659,7 +7659,8 @@
       "orderList": "Order list",
       "orderDetail": "Order detail",
       "productForm": "Product form",
-      "branchForm": "Branch form"
+      "branchForm": "Branch form",
+      "listWithFilters": "Lists with a filters button"
     },
     "comingSoon": "Coming soon"
   },

@@ -10,8 +10,6 @@ export interface FiltersDialogProps {
   /** Controlled open state, for screens that open it from a keyboard shortcut. */
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Letter of the keyboard shortcut drawn on the button's corner. */
-  shortcutLetter?: string
   /** The filters: one FiltersDialogField per filter. */
   children: ReactNode
 }

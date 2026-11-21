@@ -3,6 +3,7 @@
 import { Filter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
@@ -19,6 +20,10 @@ import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/sh
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { modalDepth } from '@/features/global/stores/modal-depth';
 import type { FiltersDialogFieldProps, FiltersDialogProps } from '@/features/global/types/filters-dialog.types';
+import { isTypingInInput } from '@/features/global/utils/is-typing-in-input';
+
+/** Key that opens the filters dialog of the page (F = Filtros). */
+export const FILTERS_DIALOG_HOTKEY = 'f';
 
 /**
  * The "Filters" button of a filter row and the dialog it opens (a bottom drawer on
@@ -28,6 +33,10 @@ import type { FiltersDialogFieldProps, FiltersDialogProps } from '@/features/glo
  *
  * Goes right after the SearchField of the row, before ActiveFiltersBadge. While it is
  * open, the list's keyboard shortcuts are blocked (modalDepth).
+ *
+ * F opens it on any page that has one (FILTERS_DIALOG_HOTKEY; the badge on the button
+ * shows it in the inline hint mode), except while typing or with another dialog open.
+ * A page shows one FiltersDialog at most, so the key is never ambiguous.
  */
 export function FiltersDialog({
   count,
@@ -35,7 +44,6 @@ export function FiltersDialog({
   isPending = false,
   open: controlledOpen,
   onOpenChange,
-  shortcutLetter,
   children,
 }: FiltersDialogProps) {
   const t = useTranslations('global.filtersDialog');
@@ -46,6 +54,12 @@ export function FiltersDialog({
     if (controlledOpen === undefined) setUncontrolledOpen(next);
     onOpenChange?.(next);
   };
+
+  useHotkeys(FILTERS_DIALOG_HOTKEY, (event) => {
+    if (open || isTypingInInput() || modalDepth.get() > 0) return;
+    event.preventDefault();
+    setOpen(true);
+  });
 
   // Block list navigation shortcuts while the dialog is open
   useEffect(() => {
@@ -83,7 +97,7 @@ export function FiltersDialog({
 
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={setOpen}>
-      {shortcutLetter ? <WithShortcut letter={shortcutLetter}>{trigger}</WithShortcut> : trigger}
+      <WithShortcut letter={FILTERS_DIALOG_HOTKEY.toUpperCase()}>{trigger}</WithShortcut>
 
       <DialogContent size="sm" className="pb-4" aria-describedby={undefined}>
         <DialogHeader className="p-0">

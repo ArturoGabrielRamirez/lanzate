@@ -2,6 +2,7 @@ import {
   cartShortcuts,
   checkoutShortcuts,
   dashboardShortcuts,
+  FILTERS_HINT,
   idleShortcuts,
   operationsSubListShortcuts,
   orderDetailShortcuts,
@@ -29,19 +30,40 @@ function withSidebarHint(shortcuts: ShortcutEntry[]): ShortcutEntry[] {
   return [...shortcuts, SECTION_SIDEBAR_HINT]
 }
 
+/**
+ * Store pages whose filter row has a FiltersDialog (F opens it), by their path after the
+ * subdomain: the product, batch, report and promotion lists, orders, history, analytics
+ * and its balance, branches, employees and cash registers.
+ */
+const FILTER_PAGES = [
+  /^products$/,
+  /^products\/expiry(\/reports)?$/,
+  /^products\/promotions$/,
+  /^orders$/,
+  /^history$/,
+  /^analytics(\/balance)?$/,
+  /^operations\/(branches|employees|cash-registers)$/,
+]
+
+/** Adds the F (filters) hint after the navigation hints when the page has a filters dialog. */
+function withFiltersHint(shortcuts: ShortcutEntry[], path: string): ShortcutEntry[] {
+  if (!FILTER_PAGES.some((page) => page.test(path))) return shortcuts
+  if (shortcuts.some((entry) => entry.keys[0] === 'F')) return shortcuts
+  return [...shortcuts.slice(0, 2), FILTERS_HINT, ...shortcuts.slice(2)]
+}
+
 function resolveStoreShortcuts(afterSubdomain: string): ShortcutEntry[] {
-  const segment = afterSubdomain.replace(/^\//, '').split('/')[0] ?? ''
+  const path = afterSubdomain.replace(/^\//, '').replace(/\/$/, '')
+  return withFiltersHint(resolveStoreSectionShortcuts(path), path)
+}
+
+function resolveStoreSectionShortcuts(path: string): ShortcutEntry[] {
+  const [segment = '', subsegment = ''] = path.split('/')
   if (segment === 'settings') return storeSettingsShortcuts
   if (['support', 'docs', 'feedback'].includes(segment)) return storeHelpShortcuts
   if (segment === 'products') return productListShortcuts
-  if (segment === 'operations') {
-    const subsegment = afterSubdomain.replace(/^\//, '').split('/')[1] ?? ''
-    return subsegment ? operationsSubListShortcuts : storeOperationsShortcuts
-  }
-  if (segment === 'orders') {
-    const subsegment = afterSubdomain.replace(/^\//, '').split('/')[1] ?? ''
-    return subsegment ? orderDetailShortcuts : orderListShortcuts
-  }
+  if (segment === 'operations') return subsegment ? operationsSubListShortcuts : storeOperationsShortcuts
+  if (segment === 'orders') return subsegment ? orderDetailShortcuts : orderListShortcuts
   return storeNavShortcuts
 }
 

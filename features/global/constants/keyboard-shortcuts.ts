@@ -94,7 +94,7 @@ export const storeNavShortcuts: ShortcutEntry[] = [
 export const storeProductsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
   { keys: ['1-6'], label: 'statusBar.navigate' },
-  { keys: ['F'], label: 'statusBar.all' },
+  { keys: ['O'], label: 'statusBar.all' },
   { keys: ['E'], label: 'statusBar.expiry' },
   { keys: ['T'], label: 'statusBar.expiryReports' },
   { keys: ['P'], label: 'statusBar.promotions' },
@@ -198,6 +198,9 @@ export const storesListShortcuts: ShortcutEntry[] = [
   H_HINT,
 ]
 
+/** F opens the filters dialog of every list page that has one (FiltersDialog). */
+export const FILTERS_HINT: ShortcutEntry = { keys: ['F'], label: 'statusBar.filter' }
+
 export const productListShortcuts: ShortcutEntry[] = [
   { keys: ['↑', '↓'], label: 'statusBar.navigate', separator: '/' },
   { keys: ['E'], label: 'statusBar.edit' },
@@ -212,7 +215,7 @@ export const orderListShortcuts: ShortcutEntry[] = [
   { keys: ['Enter'], label: 'statusBar.viewDetail' },
   { keys: ['I'], label: 'statusBar.print' },
   { keys: ['B'], label: 'statusBar.search' },
-  { keys: ['F'], label: 'statusBar.filter' },
+  FILTERS_HINT,
   { keys: [',', '.'], label: 'statusBar.pages', separator: '/' },
   H_HINT,
 ]
@@ -703,7 +706,7 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   // Store — Products sub-navigation (active when in /products)
   // ============================================================
   {
-    keyCombo: 'F',
+    keyCombo: 'O',
     descriptionKey: 'shortcuts.store.productsAll',
     category: 'store',
     conditionText: 'conditions.sectionProducts',
@@ -842,9 +845,9 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   },
   {
     keyCombo: 'F',
-    descriptionKey: 'shortcuts.store.orderListFilter',
+    descriptionKey: 'shortcuts.store.openFilters',
     category: 'store',
-    conditionText: 'conditions.orderList',
+    conditionText: 'conditions.listWithFilters',
   },
   {
     keyCombo: 'I',

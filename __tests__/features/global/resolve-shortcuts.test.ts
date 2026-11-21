@@ -6,6 +6,9 @@
  *
  * Every store and profile route also gets the sidebar hint (Ctrl+B) inserted
  * right before the trailing H hint (or at the end); other routes never get it.
+ *
+ * The store pages with a filters dialog get the F hint (FILTERS_HINT) after the two
+ * navigation hints; a detail page or a "coming soon" one does not.
  */
 
 import { describe, it, expect } from 'bun:test'
@@ -13,6 +16,7 @@ import { describe, it, expect } from 'bun:test'
 import { resolveShortcuts } from '@/features/global/components/keyboard-shortcuts/resolve-shortcuts'
 import {
   dashboardShortcuts,
+  FILTERS_HINT,
   operationsSubListShortcuts,
   orderDetailShortcuts,
   orderListShortcuts,
@@ -39,9 +43,16 @@ const pos = {
 const withoutSidebarHint = (shortcuts: ShortcutEntry[] | null) =>
   shortcuts?.filter((s) => s !== SECTION_SIDEBAR_HINT)
 
+const withFilters = (shortcuts: ShortcutEntry[]) => [...shortcuts.slice(0, 2), FILTERS_HINT, ...shortcuts.slice(2)]
+
 describe('resolveShortcuts routing', () => {
-  it('products path returns productListShortcuts', () => {
+  it('products path returns productListShortcuts with the filters hint', () => {
     const result = resolveShortcuts('/stores/mystore/products', pos)
+    expect(withoutSidebarHint(result)).toEqual(withFilters(productListShortcuts))
+  })
+
+  it('a product detail returns productListShortcuts without the filters hint', () => {
+    const result = resolveShortcuts('/stores/mystore/products/abc123', pos)
     expect(withoutSidebarHint(result)).toEqual(productListShortcuts)
   })
 
@@ -60,10 +71,31 @@ describe('resolveShortcuts routing', () => {
     expect(withoutSidebarHint(result)).toEqual(storeOperationsShortcuts)
   })
 
-  it('operations/branches path returns operationsSubListShortcuts', () => {
+  it('operations/branches path returns operationsSubListShortcuts with the filters hint', () => {
     const result = resolveShortcuts('/stores/mystore/operations/branches', pos)
-    expect(withoutSidebarHint(result)).toEqual(operationsSubListShortcuts)
+    expect(withoutSidebarHint(result)).toEqual(withFilters(operationsSubListShortcuts))
   })
+
+  it.each([
+    '/stores/mystore/products/expiry',
+    '/stores/mystore/products/expiry/reports',
+    '/stores/mystore/products/promotions',
+    '/stores/mystore/history',
+    '/stores/mystore/analytics',
+    '/stores/mystore/analytics/balance',
+    '/stores/mystore/operations/employees',
+    '/stores/mystore/operations/cash-registers',
+  ])('shows the filters hint once on %s', (path) => {
+    const result = resolveShortcuts(path, pos) ?? []
+    expect(result.filter((entry) => entry.keys[0] === 'F')).toEqual([FILTERS_HINT])
+  })
+
+  it.each(['/stores/mystore', '/stores/mystore/operations/suppliers', '/stores/mystore/settings/general'])(
+    'has no filters hint on %s',
+    (path) => {
+      expect((resolveShortcuts(path, pos) ?? []).some((entry) => entry === FILTERS_HINT)).toBe(false)
+    },
+  )
 })
 
 describe('resolveShortcuts — store sidebar hint', () => {
@@ -71,7 +103,7 @@ describe('resolveShortcuts — store sidebar hint', () => {
   it.each([
     ['/stores/mystore', storeNavShortcuts],
     ['/stores/mystore/settings/general', storeSettingsShortcuts],
-    ['/stores/mystore/products', productListShortcuts],
+    ['/stores/mystore/products/abc123', productListShortcuts],
   ])('adds Ctrl+B before H on %s', (path, group) => {
     const result = resolveShortcuts(path, pos) ?? []
 

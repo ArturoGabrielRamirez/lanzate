@@ -104,12 +104,7 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
     document.dispatchEvent(new CustomEvent('orders:focusSearch'));
   }, { enableOnFormTags: true });
 
-  // F — open status filter
-  useHotkeys('f', (e) => {
-    if (isTypingInInput() || modalDepth.get() > 0) return;
-    e.preventDefault();
-    document.dispatchEvent(new CustomEvent('orders:openFilter'));
-  }, { enableOnFormTags: true });
+  // F (open the filters) is FiltersDialog's own shortcut, in OrderFilters
 
   // Pagination — use code names ('comma'/'period') so the library matches event.code correctly
   useHotkeys('comma', (e) => {

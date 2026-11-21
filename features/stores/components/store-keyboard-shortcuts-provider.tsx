@@ -18,7 +18,7 @@ import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
  *   1=Mi Tienda, 2=Products, 3=Orders, 4=History, 5=Analytics, 6=Settings
  *
  * Tab 2 (help) overrides: 1=Support
- * Products sub-sections: F=todos, E=vEncimiento, P=[P]romociones, G=cate[G]orías (E is also reachable from Operations, see below)
+ * Products sub-sections: O=prOductos (the list), E=vEncimiento, P=[P]romociones, G=cate[G]orías (E is also reachable from Operations, see below)
  * Operations (Mi Tienda) sub-sections: X=Inicio, S=Sucursales, L=empLeados, V=proVeedores, U=orden compra
  * Operations quick actions: B=nueva Sucursal, I=Invitar empleado
  *
@@ -160,8 +160,8 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
   // Products sub-navigation (active when in /products segment)
   // ============================================================
 
-  // F — all products (Todos)
-  useHotkeys('f', (e) => {
+  // O — the product list (prOductos). F is the filters dialog of every list page (FiltersDialog).
+  useHotkeys('o', (e) => {
     if (segment !== 'products') return
     e.preventDefault()
     router.push(`${storeBase}/products`)

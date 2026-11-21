@@ -24,7 +24,6 @@ import { cn } from '@/features/shadcn/utils/cn';
 export function OrderFilters({ className = '' }: OrderFiltersProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
   // Filter params — shallow: false triggers server re-fetch
   const [params, setParams] = useQueryStates(
@@ -112,13 +111,6 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
     params.dateTo !== '',
   ].filter(Boolean).length;
 
-  // F shortcut — open the filters popup
-  useEffect(() => {
-    const handler = () => setIsFiltersOpen(true);
-    document.addEventListener('orders:openFilter', handler);
-    return () => document.removeEventListener('orders:openFilter', handler);
-  }, []);
-
   // B shortcut — focus search input (buscar)
   useEffect(() => {
     const handler = () => {
@@ -148,14 +140,8 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
             </div>
 
 
-            <FiltersDialog
-              count={activeFiltersCount}
-              onClear={handleClearFilters}
-              isPending={isPending}
-              open={isFiltersOpen}
-              onOpenChange={setIsFiltersOpen}
-              shortcutLetter="F"
-            >
+            {/* F opens it (FiltersDialog's own shortcut) */}
+            <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending}>
               <FiltersDialogField label={t('orders.filters.statusLabel')}>
                 <OptionSelect
                   value={optimisticStatus}

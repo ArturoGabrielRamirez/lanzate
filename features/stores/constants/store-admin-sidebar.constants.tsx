@@ -123,7 +123,7 @@ export function getSubNavButtons(
           label: labels.products,
           href: `${storeBase}/products`,
           active: subsegment === '',
-          shortcut: ['F'],
+          shortcut: ['O'],
         },
         {
           icon: <CalendarClock className="size-4.5" />,
