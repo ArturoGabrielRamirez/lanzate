@@ -3,9 +3,10 @@
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { EXPIRY_REPORTS_SORTS } from '@/features/product-expiry/constants/defaults';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { getBatchAdjustmentsByStoreService } from '@/features/product-expiry/services/get-batch-adjustments-by-store.service';
-import type { BatchAdjustmentStatus, BatchAdjustmentType } from '@/features/product-expiry/types';
+import type { BatchAdjustmentStatus, BatchAdjustmentType, ExpiryReportsSort } from '@/features/product-expiry/types';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 export async function getBatchAdjustmentsByStoreAction(
@@ -38,6 +39,9 @@ export async function getBatchAdjustmentsByStoreAction(
     const branchId = (searchParams?.branchId as string) || undefined;
     const batchId = (searchParams?.batchId as string) || undefined;
     const search = (searchParams?.search as string) || undefined;
+    const rawSort = searchParams?.sort as string | undefined;
+    // An unknown value in the URL falls back to the default order instead of failing
+    const sort = EXPIRY_REPORTS_SORTS.find((value) => value === rawSort) as ExpiryReportsSort | undefined;
     const page = parseInt((searchParams?.page as string) || '1', 10);
     const pageSize = parseInt((searchParams?.pageSize as string) || '', 10);
 
@@ -49,6 +53,7 @@ export async function getBatchAdjustmentsByStoreAction(
         branchId,
         batchId,
         search,
+        sort,
         page: isNaN(page) ? 1 : page,
         pageSize: isNaN(pageSize) ? undefined : pageSize,
       },

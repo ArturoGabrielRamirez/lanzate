@@ -88,11 +88,14 @@ describe('ExpiryReportsContainer empty state', () => {
 });
 
 describe('ExpiryReportsFilters', () => {
-  it('has a search box, a type menu that names itself, and the status toggle with the pending count', () => {
+  it('has a search box, the Filters button with the type and sort, and the status toggle with the pending count', () => {
     render(<ExpiryReportsFilters pendingCount={4} />);
 
     expect(screen.getByRole('textbox', { name: 'Buscar reporte' })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir filtros' }));
     expect(screen.getByRole('button', { name: /Todos los tipos/ })).toBeDefined();
+    expect(screen.getByRole('button', { name: /Más recientes/ })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
     expect(screen.getByRole('group', { name: 'Estado' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Pendientes (4)' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Aprobados' })).toBeDefined();

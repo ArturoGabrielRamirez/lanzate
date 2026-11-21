@@ -125,7 +125,7 @@ describe('ExpiryTrackedSection', () => {
       <ExpiryTrackedSection
         products={[makeTrackedProduct({ id: 'prod-1', name: 'Leche' }), makeTrackedProduct({ id: 'prod-2', name: 'Yogur' })]}
         {...sectionProps}
-        search="  YOG "
+        filters={{ search: '  YOG ' }}
       />,
     );
 
@@ -134,9 +134,9 @@ describe('ExpiryTrackedSection', () => {
   });
 
   it('says no product matches when the search leaves nothing', () => {
-    render(<ExpiryTrackedSection products={[makeTrackedProduct()]} {...sectionProps} search="queso" />);
+    render(<ExpiryTrackedSection products={[makeTrackedProduct()]} {...sectionProps} filters={{ search: 'queso' }} />);
 
-    expect(screen.getByTestId('expiry-tracked-empty').textContent).toContain('No hay productos que coincidan con la búsqueda.');
+    expect(screen.getByTestId('expiry-tracked-empty').textContent).toContain('No hay productos que coincidan con la búsqueda o los filtros.');
   });
 
   // An archived product's lots stay listed with its status as a tag (sales-bajo-archived-product-lots.md)
@@ -272,6 +272,26 @@ describe('ExpiryListSwitcher', () => {
       expect(urls.at(-1)).toBe('?view=untracked&q=yog');
       expect(screen.getByTestId('untracked-list')).toBeDefined();
     });
+  });
+
+  it('filters the tracked list by the lot status of the URL and counts it as a filter', () => {
+    render(<ExpiryListSwitcher trackedProducts={products} {...switcherProps} />, {
+      nuqs: { searchParams: { status: 'EXPIRED' } },
+    });
+
+    expect(screen.getByTestId('expiry-tracked-empty')).toBeDefined();
+    expect(screen.getByText('1 filtro activo')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Abrir filtros' }).textContent).toContain('1');
+  });
+
+  it('offers the Filters button only in the tracked view', () => {
+    render(<ExpiryListSwitcher trackedProducts={products} {...switcherProps} />, {
+      nuqs: { searchParams: { view: 'untracked', status: 'EXPIRED' } },
+    });
+
+    expect(screen.queryByRole('button', { name: 'Abrir filtros' })).toBeNull();
+    // The tracked filters stay in the URL but do not count in the untracked view
+    expect(screen.queryByText(/filtros? activos?/)).toBeNull();
   });
 
   it('filters the tracked list as the user types, before the URL is written', () => {

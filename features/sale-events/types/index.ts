@@ -24,7 +24,7 @@ export type {
   SaleEventRowActionsProps,
   SaleEventStatusChipProps,
   SaleEventFiltersProps,
-  SaleEventStatusSelectProps,
+  SaleEventSort,
   CreateSaleEventDialogProps,
   EditSaleEventDialogProps,
   GenerateFlyerDialogProps,

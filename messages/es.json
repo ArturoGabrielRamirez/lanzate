@@ -3841,7 +3841,14 @@
         "statusAll": "Todos los estados",
         "statusActive": "Activo",
         "statusPaused": "Pausado",
-        "statusArchived": "Archivado"
+        "statusArchived": "Archivado",
+        "statusLabel": "Estado",
+        "sortLabel": "Orden",
+        "sortNewest": "Más recientes",
+        "sortStartAt": "Empiezan antes",
+        "sortEndAt": "Terminan antes",
+        "sortEndAtDescription": "Las campañas sin fecha de fin van al final",
+        "sortName": "Nombre A-Z"
       },
       "form": {
         "titleCreate": "Nueva campaña",
@@ -3989,12 +3996,16 @@
       "filters": {
         "allStatuses": "Todos los estados",
         "allBranches": "Todas las sucursales",
-        "allCategories": "Todas las categorías",
         "statusLabel": "Estado",
-        "statusAll": "Todos",
         "statusExpired": "Vencidos",
         "statusNearExpiry": "Próximos a vencer",
-        "statusOk": "Vigentes"
+        "statusOk": "Vigentes",
+        "branchLabel": "Sucursal",
+        "sortLabel": "Orden",
+        "sortNameAsc": "Nombre A-Z",
+        "sortNameDesc": "Nombre Z-A",
+        "sortExpiryAsc": "Vence antes",
+        "sortExpiryAscDescription": "Primero los productos con el lote más próximo a vencer"
       },
       "reportsPage": {
         "pageTitle": "Reportes de lotes",
@@ -4021,7 +4032,13 @@
         "emptyWaiting": "Los aprueba el dueño o quien tenga permiso para aprobar.",
         "searchLabel": "Buscar reporte",
         "searchPlaceholder": "Producto o código de lote…",
-        "searchClearAria": "Limpiar búsqueda"
+        "searchClearAria": "Limpiar búsqueda",
+        "filterTypeLabel": "Tipo",
+        "sortLabel": "Orden",
+        "sortNewest": "Más recientes",
+        "sortOldest": "Más antiguos",
+        "sortHighestLoss": "Mayor pérdida",
+        "sortHighestLossDescription": "Los reportes sin monto de pérdida van al final"
       },
       "recentReports": {
         "statusRejected": "Rechazado",
@@ -4223,7 +4240,7 @@
       },
       "trackedSection": {
         "empty": "No hay productos con seguimiento de vencimientos registrados.",
-        "searchNoResults": "No hay productos que coincidan con la búsqueda.",
+        "searchNoResults": "No hay productos que coincidan con la búsqueda o los filtros.",
         "noBatches": "Sin lotes activos registrados.",
         "clearSearch": "Limpiar búsqueda",
         "searchLabel": "Buscar producto",

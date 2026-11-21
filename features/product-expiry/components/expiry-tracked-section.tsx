@@ -30,6 +30,7 @@ import { ProductNotSellableBadge } from '@/features/product-expiry/components/pr
 import { StockLotGapsPanel } from '@/features/product-expiry/components/stock-lot-gaps-panel';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS, EXPIRY_ALERT_DAYS_MAX, EXPIRY_ALERT_DAYS_MIN, EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
 import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatusBadgeProps, ExpiryTrackedSectionProps, TrackedProductCardRowProps, TrackedProductRow } from '@/features/product-expiry/types';
+import { filterTrackedProducts } from '@/features/product-expiry/utils/filter-tracked-products';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
 import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
 import {
@@ -523,16 +524,14 @@ export function ExpiryTrackedSection({
   subdomain,
   isOwnerOrAdmin,
   canManageStock,
-  search = '',
+  filters = {},
 }: ExpiryTrackedSectionProps) {
   const t = useTranslations('store.productExpiry.trackedSection');
   const [selectedProduct, setSelectedProduct] = useState<TrackedProductRow | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const query = search.trim().toLowerCase();
-  const filtered = query
-    ? products.filter((p) => p.name.toLowerCase().includes(query))
-    : products;
+  const filtered = filterTrackedProducts(products, filters);
+  const isFiltered = Boolean(filters.search?.trim() || filters.status || filters.branchId);
 
   function handleAddBatch(product: TrackedProductRow) {
     setSelectedProduct(product);
@@ -545,8 +544,8 @@ export function ExpiryTrackedSection({
         <div data-testid="expiry-tracked-empty">
           <EmptyState
             size="compact"
-            icon={query ? <Search className="h-4 w-4" /> : <Package className="h-4 w-4" />}
-            title={query ? t('searchNoResults') : t('empty')}
+            icon={isFiltered ? <Search className="h-4 w-4" /> : <Package className="h-4 w-4" />}
+            title={isFiltered ? t('searchNoResults') : t('empty')}
           />
         </div>
       ) : (

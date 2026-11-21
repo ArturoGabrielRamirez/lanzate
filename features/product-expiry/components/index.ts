@@ -1,5 +1,4 @@
 export { BatchListFetcher } from '@/features/product-expiry/components/batch-list-fetcher';
-export { BatchFilters } from '@/features/product-expiry/components/batch-filters';
 export { BatchTable } from '@/features/product-expiry/components/batch-table';
 export { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 export { ReportBatchDialog } from '@/features/product-expiry/components/report-batch-dialog';

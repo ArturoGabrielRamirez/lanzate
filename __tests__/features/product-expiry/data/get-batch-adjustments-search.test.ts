@@ -3,7 +3,8 @@
  *
  * The reports page's search box matches a report by its product name or its batch code, ignoring
  * case and surrounding spaces, inside the store (and branch) scope; an empty or blank search adds
- * no condition. The same `where` is used for the page and for the total. Prisma is mocked.
+ * no condition. The same `where` is used for the page and for the total. The sort order of the
+ * page (`sort`) maps to its orderBy, newest first by default. Prisma is mocked.
  */
 
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
@@ -57,5 +58,19 @@ describe('getBatchAdjustmentsByStoreData search', () => {
 
     await getBatchAdjustmentsByStoreData({ storeId: 'store-1', filters: {} });
     expect(lastWhere().batch).toEqual({ storeId: 'store-1' });
+  });
+
+  it('orders newest first by default and by the chosen sort', async () => {
+    const lastOrderBy = () => (mockFindMany.mock.calls.at(-1)?.[0] as { orderBy: unknown }).orderBy;
+
+    await getBatchAdjustmentsByStoreData({ storeId: 'store-1' });
+    expect(lastOrderBy()).toEqual([{ createdAt: 'desc' }]);
+
+    await getBatchAdjustmentsByStoreData({ storeId: 'store-1', filters: { sort: 'createdAt-asc' } });
+    expect(lastOrderBy()).toEqual([{ createdAt: 'asc' }]);
+
+    // Reports without a loss amount go last; ties fall back to the newest
+    await getBatchAdjustmentsByStoreData({ storeId: 'store-1', filters: { sort: 'costAmount-desc' } });
+    expect(lastOrderBy()).toEqual([{ costAmount: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }]);
   });
 });

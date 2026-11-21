@@ -17,6 +17,8 @@ export {
   FLYER_ALLOWED_DISPLAY_STATUSES,
   SALE_EVENT_SKELETON_ROWS,
   SALE_EVENTS_TABLE_COLUMNS,
+  SALE_EVENT_SORTS,
+  SALE_EVENT_DEFAULT_SORT,
 } from '@/features/sale-events/constants/sale-event.constants';
 
 export {

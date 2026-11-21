@@ -33,6 +33,10 @@ export const VALID_ADJUSTMENT_TYPES = [
 /** Value of the "all" option of the filters of the reports page (it is not sent to the server: it means no filter). */
 export const EXPIRY_REPORTS_FILTER_ALL = 'ALL';
 
+/** Sort orders of the reports page (`?sort=`): newest first (the default), oldest first, biggest loss first. */
+export const EXPIRY_REPORTS_SORTS = ['createdAt-desc', 'createdAt-asc', 'costAmount-desc'] as const;
+export const EXPIRY_REPORTS_DEFAULT_SORT = 'createdAt-desc';
+
 /** How many of the latest reports the "Reportes" dialog of the expiry page lists. */
 export const RECENT_REPORTS_COUNT = 5;
 
@@ -74,3 +78,10 @@ export const EXPIRY_LIST_VIEWS = {
 
 /** Search param shared by both lists: the tracked one filters on the client, the untracked one on the server. */
 export const EXPIRY_LIST_SEARCH_PARAM = 'q';
+
+/** Sort orders of the tracked list (`?sort=`): by name (the server's order, the default), name descending, nearest expiry first. */
+export const EXPIRY_TRACKED_SORTS = ['name-asc', 'name-desc', 'expiry-asc'] as const;
+export const EXPIRY_TRACKED_DEFAULT_SORT = 'name-asc';
+
+/** Lot statuses the tracked list can be filtered by (`?status=`). */
+export const EXPIRY_TRACKED_STATUSES = ['EXPIRED', 'NEAR_EXPIRY', 'OK'] as const;

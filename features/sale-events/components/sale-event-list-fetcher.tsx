@@ -11,8 +11,9 @@ import { getTranslations } from 'next-intl/server';
 
 import { ErrorState } from '@/features/global/components/error-state/error-state';
 import { SaleEventListContainer } from '@/features/sale-events/components/sale-event-list-container';
+import { SALE_EVENT_SORTS } from '@/features/sale-events/constants';
 import { getSaleEventsData } from '@/features/sale-events/data';
-import type { SaleEventListFetcherProps, SaleEventWithProducts } from '@/features/sale-events/types';
+import type { SaleEventListFetcherProps, SaleEventSort, SaleEventWithProducts } from '@/features/sale-events/types';
 import { SaleEventStatus } from '@/features/sale-events/types';
 
 export async function SaleEventListFetcher({
@@ -26,13 +27,16 @@ export async function SaleEventListFetcher({
   const status = statusParam && Object.values(SaleEventStatus).includes(statusParam as SaleEventStatus)
     ? (statusParam as SaleEventStatus)
     : undefined;
+  const sortParam = (searchParams?.sort as string) || undefined;
+  // An unknown value in the URL falls back to the default order
+  const sort = SALE_EVENT_SORTS.find((value) => value === sortParam) as SaleEventSort | undefined;
 
   let events: SaleEventWithProducts[] = [];
   let expiredEventIds = new Set<string>();
   let hasError = false;
 
   try {
-    const raw = await getSaleEventsData(storeId, { search, status });
+    const raw = await getSaleEventsData(storeId, { search, status, sort });
     events = raw.events.map((e) => ({ ...e, value: e.value.toNumber() })) as unknown as SaleEventWithProducts[];
     expiredEventIds = raw.expiredEventIds;
   } catch {

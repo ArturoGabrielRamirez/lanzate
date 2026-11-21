@@ -20,13 +20,15 @@ export function SaleEventsPageContent({
 
   return (
     <div className="flex flex-col gap-6 grow">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center justify-between gap-2">
         <SaleEventFilters className="flex-1" />
         <Button
-          size="lg"
+          size="field"
           startIcon={<Plus className="size-4" />}
           onClick={() => setCreateOpen(true)}
           className="shrink-0"
+          hideTextOnMobile
+          aria-label={t('newButton')}
         >
           {t('newButton')}
         </Button>

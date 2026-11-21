@@ -3832,7 +3832,14 @@
         "statusAll": "All statuses",
         "statusActive": "Active",
         "statusPaused": "Paused",
-        "statusArchived": "Archived"
+        "statusArchived": "Archived",
+        "statusLabel": "Status",
+        "sortLabel": "Sort",
+        "sortNewest": "Newest",
+        "sortStartAt": "Starting first",
+        "sortEndAt": "Ending first",
+        "sortEndAtDescription": "Campaigns without an end date go last",
+        "sortName": "Name A-Z"
       },
       "form": {
         "titleCreate": "New promotion",
@@ -3980,12 +3987,16 @@
       "filters": {
         "allStatuses": "All statuses",
         "allBranches": "All branches",
-        "allCategories": "All categories",
         "statusLabel": "Status",
-        "statusAll": "All",
         "statusExpired": "Expired",
         "statusNearExpiry": "Near Expiry",
-        "statusOk": "OK"
+        "statusOk": "OK",
+        "branchLabel": "Branch",
+        "sortLabel": "Sort",
+        "sortNameAsc": "Name A-Z",
+        "sortNameDesc": "Name Z-A",
+        "sortExpiryAsc": "Expiring first",
+        "sortExpiryAscDescription": "Products with the lot closest to expiring first"
       },
       "reportsPage": {
         "pageTitle": "Batch reports",
@@ -4012,7 +4023,13 @@
         "emptyWaiting": "The owner, or whoever has permission to approve, approves them.",
         "searchLabel": "Search report",
         "searchPlaceholder": "Product or batch code…",
-        "searchClearAria": "Clear search"
+        "searchClearAria": "Clear search",
+        "filterTypeLabel": "Type",
+        "sortLabel": "Sort",
+        "sortNewest": "Newest",
+        "sortOldest": "Oldest",
+        "sortHighestLoss": "Biggest loss",
+        "sortHighestLossDescription": "Reports without a loss amount go last"
       },
       "recentReports": {
         "statusRejected": "Rejected",
@@ -4214,7 +4231,7 @@
       },
       "trackedSection": {
         "empty": "No products with expiry tracking registered.",
-        "searchNoResults": "No products match your search.",
+        "searchNoResults": "No products match the search or filters.",
         "clearSearch": "Clear search",
         "noBatches": "No active batches registered.",
         "searchLabel": "Search product",

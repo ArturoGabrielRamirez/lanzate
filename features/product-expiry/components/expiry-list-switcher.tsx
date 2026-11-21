@@ -5,21 +5,32 @@ import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useEffect, useState, useTransition } from 'react';
 
 import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
+import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
+import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { SearchField } from '@/features/global/components/search-field/search-field';
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { ExpiryTrackedSection } from '@/features/product-expiry/components/expiry-tracked-section';
 import { ExpiryUntrackedPanel } from '@/features/product-expiry/components/expiry-untracked-panel';
 import { RecentReportsDialog } from '@/features/product-expiry/components/recent-reports-dialog';
-import { EXPIRY_LIST_SEARCH_PARAM, EXPIRY_LIST_VIEWS } from '@/features/product-expiry/constants';
-import type { ExpiryListSwitcherProps, ExpiryListView } from '@/features/product-expiry/types';
+import {
+  EXPIRY_LIST_SEARCH_PARAM,
+  EXPIRY_LIST_VIEWS,
+  EXPIRY_TRACKED_DEFAULT_SORT,
+  EXPIRY_TRACKED_SORTS,
+  EXPIRY_TRACKED_STATUSES,
+} from '@/features/product-expiry/constants';
+import type { ExpiryListSwitcherProps, ExpiryListView, ExpiryStatus, ExpiryTrackedSort } from '@/features/product-expiry/types';
+import { getTrackedProductBranches } from '@/features/product-expiry/utils/filter-tracked-products';
 
 const LIST_VIEW_VALUES = Object.values(EXPIRY_LIST_VIEWS);
 
 /**
  * Filter row of the batches page and the list it shows: one search box for both
  * lists and a ToggleGroup to switch between products with expiry tracking and
- * products without it.
+ * products without it. In the tracked view the Filters button narrows the list by
+ * lot status and branch (the branch only with more than one) and sorts it; those
+ * live in the URL too (`status`, `branch`, `sort`) and are applied on the client.
  *
  * The search goes to the URL (`?q=`) after a debounce. The tracked list filters
  * on the client with the typed text right away (shallow URL write); the
@@ -42,6 +53,9 @@ export function ExpiryListSwitcher({
     {
       view: parseAsStringLiteral(LIST_VIEW_VALUES).withDefault(EXPIRY_LIST_VIEWS.TRACKED),
       search: parseAsString.withDefault(''),
+      status: parseAsStringLiteral(EXPIRY_TRACKED_STATUSES),
+      branch: parseAsString.withDefault(''),
+      sort: parseAsStringLiteral(EXPIRY_TRACKED_SORTS).withDefault(EXPIRY_TRACKED_DEFAULT_SORT),
     },
     { urlKeys: { search: EXPIRY_LIST_SEARCH_PARAM }, startTransition },
   );
@@ -50,6 +64,13 @@ export function ExpiryListSwitcher({
   const [view, setView] = useState<ExpiryListView>(params.view);
   const [search, setSearch] = useState(params.search);
   const isUntracked = view === EXPIRY_LIST_VIEWS.UNTRACKED;
+  const branches = getTrackedProductBranches(trackedProducts);
+  // A branch from the URL that no lot has any more counts as no filter
+  const branchId = branches.some((branch) => branch.id === params.branch) ? params.branch : '';
+  const trackedFiltersCount = [params.status !== null, branchId !== '', params.sort !== EXPIRY_TRACKED_DEFAULT_SORT].filter(
+    Boolean,
+  ).length;
+  const activeFiltersCount = (search.trim() ? 1 : 0) + (isUntracked ? 0 : trackedFiltersCount);
 
   // Browser back/forward
   useEffect(() => {
@@ -80,7 +101,17 @@ export function ExpiryListSwitcher({
 
   function handleClear() {
     setSearch('');
-    void setParams({ search: null }, { shallow: !isUntracked });
+    void setParams({ search: null, status: null, branch: null, sort: null }, { shallow: !isUntracked });
+  }
+
+  // The tracked list is already loaded: its filters only rewrite the URL
+  // null drops the key from the URL (back to its default)
+  function handleTrackedFilterChange(patch: {
+    status?: ExpiryStatus | null;
+    branch?: string | null;
+    sort?: ExpiryTrackedSort | null;
+  }) {
+    void setParams(patch, { shallow: true });
   }
 
   return (
@@ -97,8 +128,54 @@ export function ExpiryListSwitcher({
               isPending={isPending}
             />
           </div>
+          {!isUntracked && (
+            <FiltersDialog count={activeFiltersCount} onClear={handleClear}>
+              <FiltersDialogField label={t('filters.statusLabel')}>
+                <OptionSelect
+                  value={params.status ?? ''}
+                  onChange={(value) =>
+                    handleTrackedFilterChange({
+                      status: EXPIRY_TRACKED_STATUSES.find((status) => status === value) ?? null,
+                    })
+                  }
+                  options={[
+                    { value: '', label: t('filters.allStatuses') },
+                    { value: 'EXPIRED', label: t('filters.statusExpired') },
+                    { value: 'NEAR_EXPIRY', label: t('filters.statusNearExpiry') },
+                    { value: 'OK', label: t('filters.statusOk') },
+                  ]}
+                />
+              </FiltersDialogField>
+              {branches.length > 1 && (
+                <FiltersDialogField label={t('filters.branchLabel')}>
+                  <OptionSelect
+                    value={branchId}
+                    onChange={(value) => handleTrackedFilterChange({ branch: value || null })}
+                    options={[
+                      { value: '', label: t('filters.allBranches') },
+                      ...branches.map((branch) => ({ value: branch.id, label: branch.name })),
+                    ]}
+                  />
+                </FiltersDialogField>
+              )}
+              <FiltersDialogField label={t('filters.sortLabel')}>
+                <OptionSelect
+                  value={params.sort}
+                  onChange={(value) =>
+                    handleTrackedFilterChange({ sort: EXPIRY_TRACKED_SORTS.find((sort) => sort === value) ?? null })
+                  }
+                  menuClassName="w-56"
+                  options={[
+                    { value: 'name-asc', label: t('filters.sortNameAsc') },
+                    { value: 'name-desc', label: t('filters.sortNameDesc') },
+                    { value: 'expiry-asc', label: t('filters.sortExpiryAsc'), description: t('filters.sortExpiryAscDescription') },
+                  ]}
+                />
+              </FiltersDialogField>
+            </FiltersDialog>
+          )}
           <RecentReportsDialog subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} pendingCount={pendingCount} />
-          <ActiveFiltersBadge count={search.trim() ? 1 : 0} onClear={handleClear} isPending={isPending} />
+          <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClear} isPending={isPending} />
         </div>
 
         <ToggleGroup
@@ -134,7 +211,7 @@ export function ExpiryListSwitcher({
           subdomain={subdomain}
           isOwnerOrAdmin={isOwnerOrAdmin}
           canManageStock={canManageStock}
-          search={search}
+          filters={{ search, status: params.status ?? '', branchId, sort: params.sort }}
         />
       )}
     </div>

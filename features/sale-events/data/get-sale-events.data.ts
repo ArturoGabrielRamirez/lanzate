@@ -1,7 +1,8 @@
 /**
  * Get Sale Events Data Function
  *
- * Fetches all sale events for a store with optional search and status filters.
+ * Fetches all sale events for a store with optional search and status filters
+ * and sort order (newest first by default).
  * Includes full product and bundle relations for admin display.
  *
  * Also computes expiredEventIds: a Set of event IDs where at least one linked
@@ -12,12 +13,22 @@
 
 import { prisma } from '@/features/core';
 import { SALE_EVENT_ADMIN_INCLUDE, serializeSaleEventTargets } from '@/features/sale-events/data/sale-event-admin-include';
-import type { GetSaleEventsResult, SaleEventWithProducts } from '@/features/sale-events/types';
+import type { GetSaleEventsResult, SaleEventSort, SaleEventWithProducts } from '@/features/sale-events/types';
 import { type SaleEventStatus } from '@/features/sale-events/types';
+
+import type { Prisma } from '@prisma/client';
+
+/** Ties fall back to the newest first, so the order is stable between renders. */
+const ORDER_BY: Record<SaleEventSort, Prisma.SaleEventOrderByWithRelationInput[]> = {
+  'createdAt-desc': [{ createdAt: 'desc' }],
+  'startAt-asc': [{ startAt: 'asc' }, { createdAt: 'desc' }],
+  'endAt-asc': [{ endAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }],
+  'name-asc': [{ name: 'asc' }, { createdAt: 'desc' }],
+};
 
 export async function getSaleEventsData(
   storeId: string,
-  filters?: { search?: string; status?: SaleEventStatus },
+  filters?: { search?: string; status?: SaleEventStatus; sort?: SaleEventSort },
 ): Promise<GetSaleEventsResult> {
   // Query 1: fetch events with whole products, picked variants and bundle
   const rawEvents = await prisma.saleEvent.findMany({
@@ -29,7 +40,7 @@ export async function getSaleEventsData(
       ...(filters?.status && { status: filters.status }),
     },
     include: SALE_EVENT_ADMIN_INCLUDE,
-    orderBy: { createdAt: 'desc' },
+    orderBy: ORDER_BY[filters?.sort ?? 'createdAt-desc'],
   });
 
   // Serialize Decimal prices to numbers for client component compatibility

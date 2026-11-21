@@ -215,11 +215,8 @@ export interface SaleEventFiltersProps {
   className?: string;
 }
 
-export interface SaleEventStatusSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-}
+/** One of SALE_EVENT_SORTS. */
+export type SaleEventSort = 'createdAt-desc' | 'startAt-asc' | 'endAt-asc' | 'name-asc';
 
 export interface CreateSaleEventDialogProps {
   storeId: string;

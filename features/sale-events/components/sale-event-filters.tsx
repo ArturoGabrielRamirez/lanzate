@@ -4,8 +4,8 @@
  * SaleEventFilters Component
  *
  * Filter controls for the sale events list.
- * Uses nuqs for URL state — status filter + debounced search — and shows the
- * shared ActiveFiltersBadge at the right end of the row.
+ * Uses nuqs for URL state — debounced search, and status and sort order in the
+ * Filters dialog — and shows the shared ActiveFiltersBadge at the right end of the row.
  */
 
 import { useTranslations } from 'next-intl';
@@ -13,9 +13,11 @@ import { parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useState, useTransition } from 'react';
 
 import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
+import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
+import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { SearchField } from '@/features/global/components/search-field/search-field';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
-import { SaleEventStatusSelect } from '@/features/sale-events/components/sale-event-status-select';
+import { SALE_EVENT_DEFAULT_SORT } from '@/features/sale-events/constants';
 import type { SaleEventFiltersProps } from '@/features/sale-events/types';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -27,6 +29,7 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
     {
       search: parseAsString.withDefault(''),
       status: parseAsString.withDefault(''),
+      sort: parseAsString.withDefault(SALE_EVENT_DEFAULT_SORT),
     },
     { shallow: false },
   );
@@ -57,17 +60,27 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
     });
   };
 
-  const activeFiltersCount = [params.search !== '', params.status !== ''].filter(Boolean).length;
+  const handleSortChange = (newSort: string) => {
+    startTransition(() => {
+      void setParams({ sort: newSort });
+    });
+  };
+
+  const activeFiltersCount = [
+    params.search !== '',
+    params.status !== '',
+    params.sort !== SALE_EVENT_DEFAULT_SORT,
+  ].filter(Boolean).length;
 
   const handleClearFilters = () => {
     setLocalSearch('');
     startTransition(() => {
-      void setParams({ search: '', status: '' });
+      void setParams({ search: '', status: '', sort: SALE_EVENT_DEFAULT_SORT });
     });
   };
 
   return (
-    <div className={cn('flex w-full flex-col gap-3 sm:flex-row sm:items-center', className)}>
+    <div className={cn('flex w-full items-center gap-2', className)}>
       <div className="flex-1 md:flex-none md:w-55">
         <SearchField
           label={t('searchLabel')}
@@ -79,7 +92,33 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
         />
       </div>
 
-      <SaleEventStatusSelect value={params.status} onChange={handleStatusChange} className="md:w-37.5" />
+      <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending}>
+        <FiltersDialogField label={t('statusLabel')}>
+          <OptionSelect
+            value={params.status}
+            onChange={handleStatusChange}
+            options={[
+              { value: '', label: t('statusAll') },
+              { value: 'ACTIVE', label: t('statusActive') },
+              { value: 'PAUSED', label: t('statusPaused') },
+              { value: 'ARCHIVED', label: t('statusArchived') },
+            ]}
+          />
+        </FiltersDialogField>
+        <FiltersDialogField label={t('sortLabel')}>
+          <OptionSelect
+            value={params.sort}
+            onChange={handleSortChange}
+            menuClassName="w-56"
+            options={[
+              { value: 'createdAt-desc', label: t('sortNewest') },
+              { value: 'startAt-asc', label: t('sortStartAt') },
+              { value: 'endAt-asc', label: t('sortEndAt'), description: t('sortEndAtDescription') },
+              { value: 'name-asc', label: t('sortName') },
+            ]}
+          />
+        </FiltersDialogField>
+      </FiltersDialog>
 
       <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
     </div>

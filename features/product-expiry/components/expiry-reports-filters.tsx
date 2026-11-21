@@ -7,17 +7,21 @@ import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
 import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
 import { Button } from '@/features/global/components/button/button';
+import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { SearchField } from '@/features/global/components/search-field/search-field';
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
-import { EXPIRY_REPORTS_FILTER_ALL as ALL } from '@/features/product-expiry/constants/defaults';
+import {
+  EXPIRY_REPORTS_DEFAULT_SORT,
+  EXPIRY_REPORTS_FILTER_ALL as ALL,
+} from '@/features/product-expiry/constants/defaults';
 import { BatchAdjustmentStatus, BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ExpiryReportsFiltersProps } from '@/features/product-expiry/types/expiry-reports-ui.types';
 
 /**
  * Filter row of /products/expiry/reports, laid out like the other list pages: search box (product
- * name or batch code), type menu and ActiveFiltersBadge, with the status ToggleGroup at the right end
+ * name or batch code), the Filters button (type and sort order) and ActiveFiltersBadge, with the status ToggleGroup at the right end
  * (`size="field"`, same height as the row). nuqs-driven with `shallow: false`, so every change
  * re-renders the list on the server; the search is debounced.
  *
@@ -36,6 +40,7 @@ export function ExpiryReportsFilters({ pendingCount }: ExpiryReportsFiltersProps
       status: parseAsString.withDefault(''),
       type: parseAsString.withDefault(''),
       batchId: parseAsString.withDefault(''),
+      sort: parseAsString.withDefault(EXPIRY_REPORTS_DEFAULT_SORT),
       page: parseAsInteger.withDefault(1),
     },
     { shallow: false },
@@ -44,6 +49,7 @@ export function ExpiryReportsFilters({ pendingCount }: ExpiryReportsFiltersProps
   const [localSearch, setLocalSearch] = useState(params.search);
   const [optimisticStatus, setOptimisticStatus] = useOptimistic(params.status || ALL);
   const [optimisticType, setOptimisticType] = useOptimistic(params.type || ALL);
+  const [optimisticSort, setOptimisticSort] = useOptimistic(params.sort);
 
   // Browser back/forward
   useEffect(() => {
@@ -77,18 +83,30 @@ export function ExpiryReportsFilters({ pendingCount }: ExpiryReportsFiltersProps
     });
   };
 
+  const handleSortChange = (value: string) => {
+    startTransition(() => {
+      setOptimisticSort(value);
+      void setParams({ sort: value, page: 1 });
+    });
+  };
+
   const handleClearBatchFilter = () => {
     startTransition(() => {
       void setParams({ batchId: '', page: 1 });
     });
   };
 
-  const activeFiltersCount = [params.search !== '', params.type !== '', params.batchId !== ''].filter(Boolean).length;
+  const activeFiltersCount = [
+    params.search !== '',
+    params.type !== '',
+    params.batchId !== '',
+    params.sort !== EXPIRY_REPORTS_DEFAULT_SORT,
+  ].filter(Boolean).length;
 
   const handleClearFilters = () => {
     setLocalSearch('');
     startTransition(() => {
-      void setParams({ search: '', type: '', batchId: '', page: 1 });
+      void setParams({ search: '', type: '', batchId: '', sort: EXPIRY_REPORTS_DEFAULT_SORT, page: 1 });
     });
   };
 
@@ -117,19 +135,35 @@ export function ExpiryReportsFilters({ pendingCount }: ExpiryReportsFiltersProps
             />
           </div>
 
-          <OptionSelect
-            value={optimisticType}
-            onChange={handleTypeChange}
-            className="md:w-48"
-            options={[
-              { value: ALL, label: t('reportsPage.filterTypeAll') },
-              { value: BatchAdjustmentType.PERDIDA_TOTAL, label: t('report.typePerdidaTotal') },
-              { value: BatchAdjustmentType.RECLAMO_PROVEEDOR, label: t('report.typeReclamoProveedor') },
-              { value: BatchAdjustmentType.RENOVADO, label: t('report.typeRenovado') },
-              { value: BatchAdjustmentType.CARGA_ERRONEA, label: t('report.typeCargaErronea') },
-              { value: BatchAdjustmentType.CORRECCION_CANTIDAD, label: t('report.typeCorreccionCantidad') },
-            ]}
-          />
+          <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending}>
+            <FiltersDialogField label={t('reportsPage.filterTypeLabel')}>
+              <OptionSelect
+                value={optimisticType}
+                onChange={handleTypeChange}
+                menuClassName="w-56"
+                options={[
+                  { value: ALL, label: t('reportsPage.filterTypeAll') },
+                  { value: BatchAdjustmentType.PERDIDA_TOTAL, label: t('report.typePerdidaTotal') },
+                  { value: BatchAdjustmentType.RECLAMO_PROVEEDOR, label: t('report.typeReclamoProveedor') },
+                  { value: BatchAdjustmentType.RENOVADO, label: t('report.typeRenovado') },
+                  { value: BatchAdjustmentType.CARGA_ERRONEA, label: t('report.typeCargaErronea') },
+                  { value: BatchAdjustmentType.CORRECCION_CANTIDAD, label: t('report.typeCorreccionCantidad') },
+                ]}
+              />
+            </FiltersDialogField>
+            <FiltersDialogField label={t('reportsPage.sortLabel')}>
+              <OptionSelect
+                value={optimisticSort}
+                onChange={handleSortChange}
+                menuClassName="w-56"
+                options={[
+                  { value: 'createdAt-desc', label: t('reportsPage.sortNewest') },
+                  { value: 'createdAt-asc', label: t('reportsPage.sortOldest') },
+                  { value: 'costAmount-desc', label: t('reportsPage.sortHighestLoss'), description: t('reportsPage.sortHighestLossDescription') },
+                ]}
+              />
+            </FiltersDialogField>
+          </FiltersDialog>
 
           <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
         </div>
