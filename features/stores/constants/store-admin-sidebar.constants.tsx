@@ -120,7 +120,7 @@ export function getSubNavButtons(
       return [
         {
           icon: <LayoutList className="size-4.5" />,
-          label: labels.all,
+          label: labels.products,
           href: `${storeBase}/products`,
           active: subsegment === '',
           shortcut: ['F'],
@@ -158,7 +158,7 @@ export function getSubNavButtons(
       return [
         {
           icon: <LayoutDashboard className="size-4.5" />,
-          label: labels.home,
+          label: labels.myStore,
           href: `${storeBase}/operations`,
           active: subsegment === '',
           shortcut: ['X'],
@@ -204,17 +204,41 @@ export function getSubNavButtons(
           shortcut: ['U'],
         },
       ]
+    case 'orders':
+      // A single entry with the section's name, so the sidebar isn't empty under
+      // "Órdenes" (and the mobile toolbar keeps it a plain link: one entry).
+      return labels.orders
+        ? [
+            {
+              icon: <ClipboardList className="size-4.5" />,
+              label: labels.orders,
+              href: `${storeBase}/orders`,
+              active: subsegment === '',
+            },
+          ]
+        : []
+    case 'history':
+      return labels.history
+        ? [
+            {
+              icon: <History className="size-4.5" />,
+              label: labels.history,
+              href: `${storeBase}/history`,
+              active: subsegment === '',
+            },
+          ]
+        : []
     case 'analytics':
       // Built only when the caller passes the labels (like "Cajas"): the unused
       // StoreAdminSidebar doesn't, so it never shows them. "Balance" is behind
       // the cash-registers release flag + can_view_reports: callers filter it
       // by href (see canSeeBalance), never by index.
       return [
-        ...(labels.analyticsOverview
+        ...(labels.analytics
           ? [
               {
                 icon: <BarChart2 className="size-4.5" />,
-                label: labels.analyticsOverview,
+                label: labels.analytics,
                 href: `${storeBase}/analytics`,
                 active: subsegment === '',
               },

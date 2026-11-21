@@ -18,7 +18,7 @@ describe('getSubNavButtons – products', () => {
   it('lists the reports right after the expiry entry, with its own link and shortcut', () => {
     const items = getSubNavButtons(base, 'products', '', labels);
 
-    expect(items.map((i) => i.label)).toEqual(['all', 'expiry', 'expiryReports', 'promotions', 'categories']);
+    expect(items.map((i) => i.label)).toEqual(['products', 'expiry', 'expiryReports', 'promotions', 'categories']);
     const reports = items[2];
     expect(reports.href).toBe(`${base}/products/expiry/reports`);
     expect(reports.shortcut).toEqual(['T']);

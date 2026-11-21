@@ -26,8 +26,8 @@ export function StoreSideNav({ subdomain, storeId, accessContext }: StoreSideNav
   const subsubsegment = segments[2] ?? "";
 
   const subNavLabels = {
-    home: t("home"),
-    all: t("all"),
+    myStore: t("myStore"),
+    products: t("products"),
     categories: t("categories"),
     branches: t("branches"),
     employees: t("employees"),
@@ -45,7 +45,9 @@ export function StoreSideNav({ subdomain, storeId, accessContext }: StoreSideNav
     appearance: t("appearance"),
     legal: t("legal"),
     danger: t("danger"),
-    analyticsOverview: t("analyticsOverview"),
+    analytics: t("analytics"),
+    orders: t("orders"),
+    history: t("history"),
     balance: t("balance"),
   };
 

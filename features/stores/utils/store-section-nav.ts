@@ -95,7 +95,7 @@ export function getStoreSectionNavItems({
           return true;
         })
         .map((item) => {
-          // "Inicio". Employees: the store root (their home), active there.
+          // "Mi tienda" (first entry). Employees: the store root (their home), active there.
           // Owners: /operations (their dashboard), active at the root or at /operations itself.
           if (item.href !== `${storeBase}/operations`) return item;
           if (isEmployee) return { ...item, href: storeBase, active: segment === '' };
