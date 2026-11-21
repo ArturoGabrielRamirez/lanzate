@@ -4,8 +4,6 @@ import { ArrowLeft, BookOpen, CircleHelp, PanelLeftClose, PanelLeftOpen, Setting
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { canSeeCashRegistersScreen } from "@/features/cash-registers/utils/can-see-cash-registers-screen";
-import type { SidebarAccessContext, StoreEmployeePermissions } from "@/features/employees/types/employee.types";
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
@@ -15,7 +13,6 @@ import { ONBOARDING_IDS } from "@/features/onboarding/constants/onboarding-ids";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
-import { getSubNavButtons } from "@/features/stores/constants/store-admin-sidebar.constants";
 import {
   STORE_SIDEBAR_HOTKEY_LABEL,
   STORE_SIDEBAR_ID,
@@ -27,19 +24,8 @@ import {
 } from "@/features/stores/constants/store-sidebar.constants";
 import { useStoreSidebar } from "@/features/stores/hooks/use-store-sidebar";
 import type { StoreSideNavProps } from "@/features/stores/types/components";
+import { canSeeStorePermission, getStoreSectionForSegment, getStoreSectionNavItems } from "@/features/stores/utils/store-section-nav";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-
-/**
- * Owners always have access. Employees must have at least one of the given permissions.
- * When no accessContext is provided (e.g. during initial load), defaults to showing everything.
- */
-function canSeeSection(
-  accessContext: SidebarAccessContext | undefined,
-  permissions: (keyof StoreEmployeePermissions)[],
-): boolean {
-  if (!accessContext || accessContext.isOwner) return true;
-  return permissions.some((p) => accessContext.permissions[p]);
-}
 
 const HELP_SEGMENTS = ["support", "docs", "feedback"];
 
@@ -76,54 +62,16 @@ export function StoreSideNav({ subdomain, storeId, accessContext }: StoreSideNav
     appearance: t("appearance"),
     legal: t("legal"),
     danger: t("danger"),
+    analyticsOverview: t("analyticsOverview"),
+    balance: t("balance"),
   };
 
-  const allSectionItems = getSubNavButtons(storeBase, segment, subsegment, subNavLabels, subsubsegment);
-
-  const isEmployee = accessContext && !accessContext.isOwner;
-
   // Home (segment='') and operations share the same sub-nav so the sidebar stays consistent.
-  // Employees: Inicio → store root (their home); active when at segment=''.
-  // Owners: Inicio → /operations (their dashboard); active when at home or at /operations root.
-  const opsSourceItems = segment === 'operations'
-    ? allSectionItems
-    : getSubNavButtons(storeBase, 'operations', '', subNavLabels);
-
-  const sectionItems = segment === 'operations' || segment === ''
-    ? opsSourceItems
-        .filter((item: NavBtn, idx: number) => {
-          if (idx === 0) return true;
-          if (idx === 1) return canSeeSection(accessContext, ["can_manage_branches"]);
-          if (idx === 2) return canSeeSection(accessContext, ["can_manage_employees"]);
-          // "Cajas" is matched by href, not by index: release flag + owner,
-          // can_manage_branches or can_supervise_cash_registers.
-          if (item.href === `${storeBase}/operations/cash-registers`) {
-            return canSeeCashRegistersScreen(storeId, accessContext);
-          }
-          return true;
-        })
-        .map((item: NavBtn, mapIdx: number) => {
-          if (mapIdx !== 0) return item;
-          if (isEmployee) {
-            return { ...item, href: storeBase, active: segment === '' };
-          }
-          return { ...item, active: segment === '' || (segment === 'operations' && subsegment === '') };
-        })
-    : segment === "products"
-    ? allSectionItems.filter((_: NavBtn, idx: number) => {
-        if (idx === 1) return canSeeSection(accessContext, ["can_manage_stock"]);
-        if (idx === 2) return canSeeSection(accessContext, ["can_manage_stock", "can_approve_batch_adjustments"]);
-        if (idx === 3) return canSeeSection(accessContext, ["can_manage_promotions"]);
-        return true;
-      })
-    // Settings sub-nav: Danger Zone (delete store) is owner-only — deleting a
-    // store is never granted via employee permissions, so don't even link to it.
-    : segment === "settings"
-    ? allSectionItems.filter((_: NavBtn, idx: number) => {
-        if (idx === 6) return !accessContext || accessContext.isOwner;
-        return true;
-      })
-    : allSectionItems;
+  // The permission filters live in getStoreSectionNavItems, shared with the mobile toolbar.
+  const section = getStoreSectionForSegment(segment);
+  const sectionItems = section
+    ? getStoreSectionNavItems({ storeBase, section, segment, subsegment, subsubsegment, labels: subNavLabels, storeId, accessContext })
+    : [];
 
   // Tag the onboarding tour's targets by exact href match — only ever
   // matches on the operations segment, where these two hrefs are unique.
@@ -143,7 +91,7 @@ export function StoreSideNav({ subdomain, storeId, accessContext }: StoreSideNav
     onClick: () => router.back(),
   };
 
-  const canAccessSettings = canSeeSection(accessContext, ["can_manage_store"]);
+  const canAccessSettings = canSeeStorePermission(accessContext, ["can_manage_store"]);
 
   const footerItems: NavBtn[] = [
     {

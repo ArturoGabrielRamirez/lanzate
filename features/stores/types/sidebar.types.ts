@@ -37,6 +37,12 @@ export interface SubNavLabels {
   appearance: string
   legal: string
   danger: string
+  /**
+   * "Resumen" and "Balance" (analytics). Optional for the same reason as
+   * `cashRegisters`: without them `getSubNavButtons` builds no analytics entries.
+   */
+  analyticsOverview?: string
+  balance?: string
 }
 
 export interface QuickActionLabels {
@@ -48,4 +54,16 @@ export interface QuickActionLabels {
   addSupplier: string
   newSupplierOrder: string
   exportHistory: string
+}
+
+/** Labels of the store's floating toolbar (mobile nav). */
+export interface StoreFloatingNavLabels {
+  myStore: string;
+  products: string;
+  orders: string;
+  history: string;
+  analytics: string;
+  settings: string;
+  newSale: string;
+  subNav: SubNavLabels;
 }

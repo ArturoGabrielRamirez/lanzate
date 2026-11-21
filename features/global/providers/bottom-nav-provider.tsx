@@ -8,6 +8,7 @@ import type {
   BottomNavContextValue,
   BottomNavProviderProps,
 } from "@/features/global/types/bottom-nav.types";
+import type { FloatingNavConfig } from "@/features/global/types/floating-nav.types";
 
 export function BottomNavProvider({ children }: BottomNavProviderProps) {
   const [defaultConfig, setDefaultConfig] = useState<BottomNavConfig | null>(
@@ -18,6 +19,8 @@ export function BottomNavProvider({ children }: BottomNavProviderProps) {
   );
   const [activePanel, setActivePanel] = useState<string | null>(null);
   const [isHidden, setIsHidden] = useState(false);
+  const [defaultToolbarConfig, setDefaultToolbarConfig] = useState<FloatingNavConfig | null>(null);
+  const [overrideToolbarConfig, setOverrideToolbarConfig] = useState<FloatingNavConfig | null>(null);
 
   const value: BottomNavContextValue = useMemo(
     () => ({
@@ -28,8 +31,11 @@ export function BottomNavProvider({ children }: BottomNavProviderProps) {
       setIsHidden,
       activePanel,
       setActivePanel,
+      toolbarConfig: overrideToolbarConfig ?? defaultToolbarConfig,
+      setDefaultToolbarConfig,
+      setOverrideToolbarConfig,
     }),
-    [overrideConfig, defaultConfig, isHidden, activePanel]
+    [overrideConfig, defaultConfig, isHidden, activePanel, overrideToolbarConfig, defaultToolbarConfig]
   );
 
   return (

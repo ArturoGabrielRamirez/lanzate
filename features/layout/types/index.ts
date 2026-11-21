@@ -38,5 +38,6 @@ export type {
 
 export type {
     DefaultBottomNavLabels,
+    DefaultFloatingNavLabels,
 } from '@/features/layout/types/bottom-nav.types';
 

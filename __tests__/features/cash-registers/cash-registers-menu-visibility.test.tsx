@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, mock } from 'bun:test';
 import { PREVIEW_STORE_ID_FOR_TESTS } from '@/__tests__/helpers/cash-release-flag';
 import { render } from '@/__tests__/helpers/render-with-intl';
 import type { SidebarAccessContext, StoreEmployeePermissions } from '@/features/employees/types/employee.types';
+import type { SubNavLabels } from '@/features/stores/types/sidebar.types';
 
 mock.module('react-hotkeys-hook', () => ({
   useHotkeys: () => {},
@@ -101,31 +102,30 @@ describe('cash-registers menu visibility', () => {
     expect(ownerOutsidePreview.queryAllByRole('link', { name: 'Cajas' })).toHaveLength(0);
   });
 
-  it('shows the mobile entry only when its permission-and-flag gate is enabled', async () => {
-    const { OperationsActionsPanel } = await import(
-      '@/features/stores/components/bottom-nav/operations-actions-panel'
-    );
+  it('shows the mobile toolbar entry only when its permission-and-flag gate is enabled', async () => {
+    const { buildStoreFloatingNavConfig } = await import('@/features/stores/constants/floating-nav-store.config');
+    const subNav = new Proxy({}, { get: (_t, key) => String(key) }) as SubNavLabels;
     const labels = {
-      home: 'Inicio',
-      branches: 'Sucursales',
-      cashRegisters: 'Cajas',
-      suppliers: 'Proveedores',
-      supplierOrders: 'Pedidos a proveedores',
+      myStore: 'myStore', products: 'products', orders: 'orders', history: 'history',
+      analytics: 'analytics', settings: 'settings', newSale: 'newSale', subNav,
+    };
+    const myStoreHrefs = (storeId: string, accessContext: SidebarAccessContext) => {
+      const { options } = buildStoreFloatingNavConfig({
+        storeBase: '/stores/tienda', segment: 'operations', subsegment: '', subsubsegment: '',
+        labels, storeId, accessContext,
+      });
+      const myStore = options.find((o) => o.id === 'store-operations');
+      return myStore?.kind === 'menu' ? myStore.entries.map((e) => (e.kind === 'link' ? e.href : undefined)) : [];
     };
 
-    const visible = render(
-      <OperationsActionsPanel storeBase="/stores/tienda" labels={labels} showCashRegisters />,
-      { pathname: '/stores/tienda/operations' },
+    expect(
+      myStoreHrefs(previewStoreId, employeeAccess({ can_manage_branches: false, can_supervise_cash_registers: true })),
+    ).toContain('/stores/tienda/operations/cash-registers');
+    expect(
+      myStoreHrefs(previewStoreId, employeeAccess({ can_manage_branches: false, can_supervise_cash_registers: false })),
+    ).not.toContain('/stores/tienda/operations/cash-registers');
+    expect(myStoreHrefs('store-outside-preview', { isOwner: true, permissions: null })).not.toContain(
+      '/stores/tienda/operations/cash-registers',
     );
-    expect(visible.getByRole('link', { name: 'Cajas' }).getAttribute('href')).toBe(
-      '/es/stores/tienda/operations/cash-registers',
-    );
-    visible.unmount();
-
-    const hidden = render(
-      <OperationsActionsPanel storeBase="/stores/tienda" labels={labels} showCashRegisters={false} />,
-      { pathname: '/stores/tienda/operations' },
-    );
-    expect(hidden.queryByRole('link', { name: 'Cajas' })).toBeNull();
   });
 });
