@@ -37,7 +37,9 @@ import { useForm, FormProvider, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 
+import { ActionButton } from "@/features/global/components/button/action-button";
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   Dialog,
   DialogBody,
@@ -1832,30 +1834,24 @@ export function OptionsVariantsStep({
                     </div>
                   )}
 
-                  <DialogFooter className="flex-row justify-between!">
-                    {isExistingOption ? (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        onClick={() => {
-                          if (draftOption) handleRemoveOption(draftOption.id);
-                          setDraftOption(null);
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4 mr-2" />
-                        {t("removeOption")}
-                      </Button>
-                    ) : (
-                      <span />
-                    )}
-                    <div className="flex gap-2">
-                      <Button type="button" variant="outline" onClick={handleCloseOptionDialog}>
-                        {t("cancelButton")}
-                      </Button>
-                      <Button type="button" onClick={handleSaveOption}>
-                        {t("saveButton")}
-                      </Button>
-                    </div>
+                  {/* "Remove option" is a secondary red action: on the left (its own full-width row on a phone) */}
+                  <DialogFooter
+                    layout="actions"
+                    start={
+                      isExistingOption ? (
+                        <ActionButton
+                          action="delete"
+                          label={t("removeOption")}
+                          onClick={() => {
+                            if (draftOption) handleRemoveOption(draftOption.id);
+                            setDraftOption(null);
+                          }}
+                        />
+                      ) : undefined
+                    }
+                  >
+                    <CancelButton label={t("cancelButton")} onClick={handleCloseOptionDialog} />
+                    <ActionButton action="save" label={t("saveButton")} onClick={handleSaveOption} />
                   </DialogFooter>
                 </DialogBody>
               </DialogContent>
@@ -1950,10 +1946,8 @@ export function OptionsVariantsStep({
                     </div>
                   )}
 
-                  <DialogFooter>
-                    <Button type="button" onClick={() => setEditingBatchVariantId(null)}>
-                      {t("doneButton")}
-                    </Button>
+                  <DialogFooter layout="actions">
+                    <ActionButton action="done" label={t("doneButton")} onClick={() => setEditingBatchVariantId(null)} />
                   </DialogFooter>
                 </DialogBody>
               </DialogContent>
