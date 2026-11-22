@@ -133,7 +133,7 @@ export function CloseCashShiftDialog({ storeId, subdomain, onOpenChange }: Close
                 />
               )}
 
-              <DialogFooter layout="actions">
+              <DialogFooter>
                 {/* Cancel on the left on every step but the last (icon-only on a phone when three buttons share the row) */}
                 {step !== 'done' && (
                   <ActionButton

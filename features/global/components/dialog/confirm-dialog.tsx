@@ -58,7 +58,7 @@ export function ConfirmDialog({
           )}
         </DialogHeader>
         {children && <DialogBody>{children}</DialogBody>}
-        <DialogFooter layout="actions">
+        <DialogFooter>
           <CancelButton
             onClick={() => onOpenChange(false)}
             disabled={isPending}

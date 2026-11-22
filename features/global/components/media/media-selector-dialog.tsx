@@ -281,7 +281,6 @@ export function MediaSelectorDialog({
 
         {/* ── Footer: preview on the left, Cancel + Use on the right ───────── */}
         <DialogFooter
-          layout="actions"
           start={
             <>
               {selectedUrl ? (

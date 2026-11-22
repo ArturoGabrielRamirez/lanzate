@@ -1836,7 +1836,6 @@ export function OptionsVariantsStep({
 
                   {/* "Remove option" is a secondary red action: on the left (its own full-width row on a phone) */}
                   <DialogFooter
-                    layout="actions"
                     start={
                       isExistingOption ? (
                         <ActionButton
@@ -1946,7 +1945,7 @@ export function OptionsVariantsStep({
                     </div>
                   )}
 
-                  <DialogFooter layout="actions">
+                  <DialogFooter>
                     <ActionButton action="done" label={t("doneButton")} onClick={() => setEditingBatchVariantId(null)} />
                   </DialogFooter>
                 </DialogBody>

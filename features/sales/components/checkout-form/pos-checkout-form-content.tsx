@@ -606,7 +606,7 @@ export function PosCheckoutFormContent({
           )}
 
           {/* Footer */}
-          <DialogFooter layout="actions">
+          <DialogFooter>
             <CancelButton
               size="lg"
               onClick={closeDialog}

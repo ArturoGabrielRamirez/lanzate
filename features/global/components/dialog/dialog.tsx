@@ -239,7 +239,7 @@ DialogBody.displayName = "DialogBody"
 // ---- Footer ----
 
 /**
- * layout="actions" (the shared footer):
+ * (the shared footer):
  * - a line on top that reaches the dialog's edges even when the footer is nested (inside a <form>);
  *   bleed={false} for the rare footer inside a wrapper with its own side padding or a dialog with p-0;
  * - desktop: `start` on the left, the buttons (children) together on the right; a button with
@@ -328,12 +328,15 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
     )
 }
 
-function DialogFooter({ className, layout = "legacy", start, separator, bleed, ...props }: DialogFooterProps) {
+function DialogFooter({ className, layout = "actions", start, separator, bleed, ...props }: DialogFooterProps) {
     const { responsive, isMobile } = useDialogContext()
 
     if (layout === "actions") {
         return <ActionsFooter className={className} start={start} separator={separator} bleed={bleed} {...props} />
     }
+
+    // layout="legacy": the old stacked shadcn footer, kept only for the public store's checkout
+    // confirmation (features/storefront is not touched)
 
     if (responsive === "drawer-mobile" && isMobile) {
         // Inside a DialogBody the body already pads the sides

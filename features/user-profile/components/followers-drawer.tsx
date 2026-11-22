@@ -92,7 +92,7 @@ export function FollowersDrawer({ userId, open, onOpenChange }: StatsDrawerProps
         </div>
         </DialogBody>
         {/* A list to look at: one button to close it */}
-        <DialogFooter layout="actions">
+        <DialogFooter>
           <ActionButton action="done" label={t('closeButton')} />
         </DialogFooter>
       </DialogContent>

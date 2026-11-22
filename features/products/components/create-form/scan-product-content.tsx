@@ -120,7 +120,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
         </DialogBody>
 
         {/* The photo is taken in the camera view: the footer only goes back or cancels */}
-        <DialogFooter layout="actions">
+        <DialogFooter>
           <CancelButton onClick={onCancel} label={t("cancel")} data-footer-align="start" />
           <ActionButton action="back" label={t("goBack")} onClick={onGoBack} />
         </DialogFooter>
@@ -223,7 +223,6 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
         </DialogBody>
 
         <DialogFooter
-          layout="actions"
           start={<ActionButton action="retry" label={t("retry")} onClick={handleRetry} />}
         >
           <CancelButton onClick={onCancel} label={t("cancel")} />

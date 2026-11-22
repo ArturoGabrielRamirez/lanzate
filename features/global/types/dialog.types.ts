@@ -24,9 +24,10 @@ export interface DialogContentProps
 export type DialogHeaderProps = React.HTMLAttributes<HTMLDivElement>
 export interface DialogFooterProps extends React.HTMLAttributes<HTMLDivElement> {
     /**
-     * "actions" is the shared footer (agent-os/audits/dialog-footers.md): a line on top, the buttons
-     * (children) on the right on desktop and in one row that shares the width on a phone. "legacy"
-     * (default for now) keeps the old stacked shadcn footer until every dialog is migrated.
+     * "actions" (default) is the shared footer (agent-os/audits/dialog-footers.md): a line on top, the
+     * buttons (children) on the right on desktop and in one row that shares the width on a phone.
+     * "legacy" is the old stacked shadcn footer, kept only for the public store's checkout
+     * confirmation (features/storefront is not touched). Do not use it anywhere else.
      */
     layout?: "legacy" | "actions"
     /** Only with layout="actions": what goes on the left (Clear filters, a preview, Delete option...). On a phone it takes its own row above the buttons. */

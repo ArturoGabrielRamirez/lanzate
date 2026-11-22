@@ -175,7 +175,7 @@ export function CreateProductMethodSelectionContent({
       </div>
       </DialogBody>
 
-      <DialogFooter layout="actions">
+      <DialogFooter>
         <CancelButton onClick={onCancel} label={t("cancel")} data-footer-align="start" />
         <ActionButton action="next" label={t("continue")} onClick={() => onContinue(selectedMethod)} />
       </DialogFooter>

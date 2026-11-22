@@ -124,7 +124,7 @@ export function ProductImportContent({ storeId, onGoBack, onCancel }: ProductImp
       </div>
       </DialogBody>
 
-      <DialogFooter layout="actions">
+      <DialogFooter>
         {(stage === "pick" || stage === "preview") && (
           <CancelButton
             onClick={onCancel}

@@ -166,7 +166,7 @@ export function ViewAdjustmentDialog({
           </div>
 
           {readOnly ? (
-            <DialogFooter layout="actions">
+            <DialogFooter>
               <ActionButton action="done" label={t('viewAdjustment.cancel')} disabled={isPending} />
             </DialogFooter>
           ) : (

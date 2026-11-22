@@ -89,7 +89,7 @@ export function BarcodeScannerDialog({
 
         {/* The scan happens in the view: the footer only goes back (closing is the X / swipe down) */}
         {onGoBack && (
-          <DialogFooter layout="actions">
+          <DialogFooter>
             <ActionButton action="back" label={t('goBack')} onClick={onGoBack} data-footer-align="start" />
           </DialogFooter>
         )}

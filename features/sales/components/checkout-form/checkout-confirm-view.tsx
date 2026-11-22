@@ -151,7 +151,7 @@ export function CheckoutConfirmView({
         )}
       </div>
 
-      <DialogFooter layout="actions">
+      <DialogFooter>
         {/* "Editar" goes back to the form (it is Back, not Cancel): outline with the arrow, still on Esc */}
         <ActionButton action="back" size="lg" onClick={onBack} data-footer-align="start">
           {tCheckout('confirmView.edit')}

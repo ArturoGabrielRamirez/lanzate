@@ -127,7 +127,7 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
               autoComplete="off"
             />
           </div>
-          <DialogFooter layout="actions">
+          <DialogFooter>
             <CancelButton
               onClick={() => handleOpenChange(false)}
               disabled={isPending}

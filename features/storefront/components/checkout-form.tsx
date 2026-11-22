@@ -635,7 +635,7 @@ export function CheckoutForm({
             </p>
           )}
 
-          <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <DialogFooter layout="legacy" className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <CancelButton
               onClick={() => setConfirmOpen(false)}
               disabled={isPending}

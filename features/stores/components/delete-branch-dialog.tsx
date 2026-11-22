@@ -229,7 +229,7 @@ export function DeleteBranchDialog({
                             <DialogTitle>{t("lastBranchTitle")}</DialogTitle>
                             <DialogDescription>{t("lastBranchDescription")}</DialogDescription>
                         </DialogHeader>
-                        <DialogFooter layout="actions">
+                        <DialogFooter>
                             <ActionButton action="done" label={t("close")} onClick={() => handleOpenChange(false)} />
                         </DialogFooter>
                     </>
@@ -241,7 +241,7 @@ export function DeleteBranchDialog({
                             <DialogTitle>{t("hasOpenOrdersTitle")}</DialogTitle>
                             <DialogDescription>{t("hasOpenOrdersDescription")}</DialogDescription>
                         </DialogHeader>
-                        <DialogFooter layout="actions">
+                        <DialogFooter>
                             <ActionButton action="done" label={t("close")} onClick={() => handleOpenChange(false)} />
                         </DialogFooter>
                     </>
@@ -268,7 +268,7 @@ export function DeleteBranchDialog({
                                 ))}
                             </div>
                         </DialogBody>
-                        <DialogFooter layout="actions">
+                        <DialogFooter>
                             <ActionButton action="done" label={t("close")} onClick={() => handleOpenChange(false)} />
                         </DialogFooter>
                     </>
@@ -299,7 +299,7 @@ export function DeleteBranchDialog({
                                 </Select>
                             </div>
                         </DialogBody>
-                        <DialogFooter layout="actions">
+                        <DialogFooter>
                             <CancelButton onClick={() => handleOpenChange(false)} label={t("cancel")} data-footer-align="start" />
                             <ActionButton action="next" label={t("chooseMainContinue")} onClick={goToWarningFromChooseMain} disabled={!selectedNewMain} />
                         </DialogFooter>
@@ -350,7 +350,7 @@ export function DeleteBranchDialog({
                                 )}
                             </div>
                         </DialogBody>
-                        <DialogFooter layout="actions">
+                        <DialogFooter>
                             <CancelButton
                                 onClick={() => handleOpenChange(false)}
                                 disabled={isPending}
@@ -447,7 +447,7 @@ export function DeleteBranchDialog({
                                 )}
                             </div>
                         </DialogBody>
-                        <DialogFooter layout="actions">
+                        <DialogFooter>
                             <CancelButton
                                 onClick={() => handleOpenChange(false)}
                                 disabled={isPending}

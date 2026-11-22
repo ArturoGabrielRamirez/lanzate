@@ -241,7 +241,7 @@ export function DeleteConfirmationModal({
                 </div>
 
                 {/* With a password it is one step (delete); without one, step 1 of 2 (send the code) */}
-                <DialogFooter layout="actions">
+                <DialogFooter>
                   <CancelButton onClick={() => handleOpenChange(false)} disabled={isPending} label={t('cancelButton')} />
                   <ActionButton
                     action={hasPassword ? 'delete' : 'next'}
@@ -282,7 +282,7 @@ export function DeleteConfirmationModal({
                   />
                 </div>
 
-                <DialogFooter layout="actions">
+                <DialogFooter>
                   <CancelButton
                     onClick={() => handleOpenChange(false)}
                     disabled={isPending}

@@ -116,7 +116,7 @@ export function FiltersDialog({
 
         {/* Filters apply as they change: both buttons close. No Cancel, there is nothing to undo */}
         {/* Clear on the left on desktop, and in the same row as Done on a phone (only two buttons) */}
-        <DialogFooter layout="actions">
+        <DialogFooter>
           <ActionButton
             action="clear"
             size="field"

@@ -223,7 +223,7 @@ export function GenerateFlyerDialog({
           {/* Hidden download anchor */}
           <a ref={downloadAnchorRef} className="hidden" aria-hidden="true" />
 
-          <DialogFooter layout="actions">
+          <DialogFooter>
             <ActionButton
               action="cancel"
               onClick={() => handleClose(false)}

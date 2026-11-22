@@ -26,7 +26,7 @@ export function DialogFormFooter({
     className,
 }: DialogFormFooterProps) {
     return (
-        <DialogFooter layout="actions" start={start} bleed={bleed} className={className}>
+        <DialogFooter start={start} bleed={bleed} className={className}>
             <CancelButton onClick={onCancel} label={cancelLabel} disabled={isPending} />
             <ActionButton
                 action={submit}

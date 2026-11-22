@@ -96,7 +96,7 @@ export function StoreMediaPickerDialog({
                 </div>
                 </DialogBody>
 
-                <DialogFooter layout="actions">
+                <DialogFooter>
                     <CancelButton onClick={() => onOpenChange(false)} label={t("cancel")} data-footer-align="start" />
                     <ActionButton action="next" label={t("continue")} onClick={handleContinue} />
                 </DialogFooter>

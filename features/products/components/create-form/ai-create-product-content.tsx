@@ -88,7 +88,7 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
         </div>
         </DialogBody>
 
-        <DialogFooter layout="actions">
+        <DialogFooter>
           <CancelButton onClick={onCancel} label={t("cancel")} iconOnlyOnMobile data-footer-align="start" />
           <ActionButton action="back" label={t("goBack")} onClick={onGoBack} />
           <Button onClick={handleSubmit} disabled={!isValid} startIcon={<Sparkles className="size-4" />}>
