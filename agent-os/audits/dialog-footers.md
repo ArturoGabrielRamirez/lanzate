@@ -212,7 +212,13 @@ Notas de lo hecho:
 - Fuera de la tienda pública ya no queda ningún `DialogFooter` con el diseño viejo.
 Grupo D del anexo: selectores de imagen, diálogo de opción de variantes, escáner de código, avisos de la caja fuera del pie, y revisión de los diálogos sin pie.
 
-#### Rama 5 — `refactor/dialog-footer-default` (limpieza final)
+#### Rama 5 — `refactor/dialog-footer-default` (limpieza final) — HECHA
+
+Notas de lo hecho:
+- Comprobación: fuera de la tienda pública no queda ningún `DialogFooter` con el diseño viejo, ni con `className` de reparto o relleno (los únicos `className` son los que `DialogFormFooter` y `StepNavigation` pasan de largo).
+- `DialogFooter` usa el pie compartido por defecto; se borraron las 46 apariciones de `layout="actions"`. `layout="legacy"` queda solo en la confirmación del checkout de la tienda pública (Decisión 7: una línea, la tienda se ve igual).
+- `Stepper` / `StepNavigation`: queda solo el pie nuevo. Se borraron la navegación vieja, `navigationLayout`, `showBackOnFirstStep`, `exitFlowTooltip`, `destructiveCancelButtonText`, `onDestructiveCancel` del `Stepper` y la regla `.step-navigation` del CSS. El `onDestructiveCancel` del formulario de producto sigue existiendo (es su API) y se traduce a `onCancel`.
+- Quedan sin usar las claves `global.stepNavigation.exitTooltip`, `backTooltip`, `nextTooltip` y `finish` de los mensajes; no se borraron (no molestan y podrían servir).
 1. Comprobación automática: un `grep` que no encuentre ningún `<DialogFooter` sin `layout="actions"` en la app (fuera de la tienda pública), ni `className` de reparto o relleno en un `DialogFooter`, ni pies hechos con `div` en los archivos del anexo.
 2. Pasar `layout="actions"` a valor por defecto y borrar la opción (o, según la Decisión 7, dejar el viejo solo para la tienda).
 3. Borrar `showBackOnFirstStep` (R10) y `onDestructiveCancel` si ya no tienen uso (R9).
@@ -289,7 +295,7 @@ Grupo D del anexo: selectores de imagen, diálogo de opción de variantes, escá
 
 5. **Atrás solo si hay a dónde volver.** En el paso 1 el botón Atrás **no se muestra** (hoy todos los `Stepper` pasan `showBackOnFirstStep: true` y queda deshabilitado). Única excepción: si el flujo tiene una pantalla anterior real (crear producto: el paso 1 vuelve a la elección de método, `onExitFlow`), ahí sí se ve y funciona. Se quita la opción `showBackOnFirstStep`; la decide el componente según exista `onExitFlow`.
 6. **Todos los botones de acción con ícono, y siempre el mismo ícono para la misma acción** (ver §5).
-7. **Pendiente — el pie del diálogo de confirmación del checkout de la tienda pública, en la rama 5.** No es el footer del sitio: es el `DialogFooter` del diálogo "¿Confirmás el pedido?" de `storefront/components/checkout-form.tsx`, el único que usa la tienda. Cuando el diseño nuevo pase a ser el valor por defecto, ese pie cambiaría solo. Opciones: (a) sumarle `layout="legacy"` a ese archivo (una línea, pero es tocar la tienda) o (b) no cambiar el valor por defecto y dejar `layout="actions"` explícito en toda la app. Recomiendo (a), con tu OK, porque si no la opción queda para siempre en ~50 archivos. Se decide al llegar a la rama 5.
+7. **El pie del diálogo de confirmación del checkout de la tienda pública** (decidido el 2026-11-22): lleva `layout="legacy"` (una línea en `features/storefront/components/checkout-form.tsx`), así la tienda se ve igual y el resto de la app usa el pie compartido por defecto.
 
 ---
 
