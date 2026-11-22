@@ -95,7 +95,7 @@ describe('ExpiryReportsFilters', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Abrir filtros' }));
     expect(screen.getByRole('button', { name: /Todos los tipos/ })).toBeDefined();
     expect(screen.getByRole('button', { name: /Más recientes/ })).toBeDefined();
-    fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Listo' }));
     expect(screen.getByRole('group', { name: 'Estado' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Pendientes (4)' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Aprobados' })).toBeDefined();

@@ -4916,7 +4916,7 @@
       "none": "Sin filtros activos",
       "active": "{count, plural, one {# filtro activo} other {# filtros activos}}",
       "clear": "Limpiar filtros",
-      "apply": "Aplicar"
+      "done": "Listo"
     }
   },
   "layout": {

@@ -94,7 +94,7 @@ describe('EmployeesPageContent list', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Abrir filtros' }))
     fireEvent.pointerDown(screen.getByRole('button', { name: /Todos los estados/ }), { button: 0, ctrlKey: false })
     fireEvent.click(screen.getByRole('menuitem', { name: 'Invitación pendiente' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Listo' }))
 
     expect(screen.queryByText('Ana')).toBeNull()
     expect(screen.getByText('carla@lanzate.test')).toBeTruthy()

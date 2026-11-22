@@ -153,7 +153,7 @@ describe('CashShiftsHistory: filters and empty states', () => {
     fireEvent.change(view.getByLabelText(t.filters.from), { target: { value: '2026-11-10' } });
     await waitFor(() => expect(listCashShiftsAction).toHaveBeenCalledTimes(2));
     expect(listCashShiftsAction.mock.calls[1][0]).toMatchObject({ from: '2026-11-10', page: 1 });
-    fireEvent.click(view.getByRole('button', { name: messages.global.filtersDialog.apply }));
+    fireEvent.click(view.getByRole('button', { name: messages.global.filtersDialog.done }));
 
     fireEvent.click(await waitFor(() => view.getByRole('button', { name: messages.global.activeFilters.clearAria })));
     await waitFor(() => expect(listCashShiftsAction).toHaveBeenCalledTimes(3));

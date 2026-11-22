@@ -6,10 +6,11 @@ import { useEffect, useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 
 import { Badge } from '@/features/global/components/badge/badge';
+import { ActionButton } from '@/features/global/components/button/action-button';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
-  DialogClose,
+  DialogBody,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -29,7 +30,7 @@ export const FILTERS_DIALOG_HOTKEY = 'f';
  * The "Filters" button of a filter row and the dialog it opens (a bottom drawer on
  * mobile). The button shows how many filters are on; the dialog lists the filters
  * passed as children (one FiltersDialogField each) and ends with "Clear filters" and
- * "Apply" (filters apply as they change, "Apply" only closes).
+ * "Done" (filters apply as they change, so both close and there is no Cancel).
  *
  * Goes right after the SearchField of the row, before ActiveFiltersBadge. While it is
  * open, the list's keyboard shortcuts are blocked (modalDepth).
@@ -101,7 +102,7 @@ export function FiltersDialog({
 
       <DialogContent size="sm" className="pb-4" aria-describedby={undefined}>
         <DialogHeader className="p-0">
-          <DialogTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground md:px-0 md:py-0">
+          <DialogTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground lg:px-0 lg:py-0">
             <span className="font-semibold text-foreground">{t('title')}</span>
             <span className="text-xs text-muted-foreground">
               {count > 0 ? t('active', { count }) : t('none')}
@@ -109,17 +110,24 @@ export function FiltersDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col gap-3 px-4 md:px-0">{children}</div>
+        <DialogBody>
+          <div className="flex flex-col gap-3">{children}</div>
+        </DialogBody>
 
-        <DialogFooter className="px-4 md:px-0">
-          <Button variant="outline" size="field" onClick={handleClear} disabled={count === 0 || isPending}>
-            {t('clear')}
-          </Button>
-          <DialogClose asChild>
-            <Button size="field" disabled={isPending}>
-              {t('apply')}
-            </Button>
-          </DialogClose>
+        {/* Filters apply as they change: both buttons close. No Cancel, there is nothing to undo */}
+        <DialogFooter
+          layout="actions"
+          start={
+            <ActionButton
+              action="clear"
+              size="field"
+              label={t('clear')}
+              onClick={handleClear}
+              disabled={count === 0 || isPending}
+            />
+          }
+        >
+          <ActionButton action="done" size="field" label={t('done')} disabled={isPending} />
         </DialogFooter>
       </DialogContent>
     </Dialog>

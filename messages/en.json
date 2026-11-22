@@ -4912,7 +4912,7 @@
       "none": "No active filters",
       "active": "{count, plural, one {# active filter} other {# active filters}}",
       "clear": "Clear filters",
-      "apply": "Apply"
+      "done": "Done"
     }
   },
   "layout": {
