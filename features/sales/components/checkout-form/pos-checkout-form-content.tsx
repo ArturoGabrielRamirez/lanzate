@@ -1,6 +1,5 @@
 "use client"
 
-import { CheckCircle2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
@@ -8,7 +7,7 @@ import { toast } from 'sonner'
 
 import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift'
 import { isCashShiftSaleBlocked } from '@/features/cash-registers/utils/is-cash-shift-sale-blocked'
-import { Button } from '@/features/global/components/button/button'
+import { ActionButton } from '@/features/global/components/button/action-button'
 import { CancelButton } from '@/features/global/components/button/cancel-button'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import {
@@ -498,7 +497,8 @@ export function PosCheckoutFormContent({
   return (
     <DialogContent
       size="lg"
-      className="overflow-hidden p-0 gap-0"
+      // No padding of its own: the body uses p-3 / md:px-6, and the footers line up through the gutter vars
+      className="overflow-hidden p-0 gap-0 [--dialog-bleed:0px] [--dialog-gutter:0.75rem] md:[--dialog-gutter:1.5rem]"
       onOpenAutoFocus={(e) => {
         // Suppress Radix's default focus; CheckoutSingleStep handles auto-focus on mount.
         e.preventDefault()
@@ -568,8 +568,9 @@ export function PosCheckoutFormContent({
             }}
           />
 
-          {/* Footer */}
-          <DialogFooter className="p-3 pt-0 lg:pb-4 lg:px-6 flex-col gap-2">
+          {/* Notices that block or warn about the charge: above the footer, so the footer is only buttons */}
+          {((modeTakesStock && pickupBranchName && pickupStock.shortLines.length > 0) || belowMinimum || needsDeposit || (isNotesRequired && !isNotesFilled)) && (
+            <div className="flex flex-col gap-2 px-3 pt-3 md:px-6">
             {modeTakesStock && pickupBranchName && pickupStock.shortLines.length > 0 && (
               <p className="text-xs text-destructive w-full text-center">
                 {t('store.sales.pos.checkout.pickupBranchShort', {
@@ -601,30 +602,24 @@ export function PosCheckoutFormContent({
                 label={t('store.sales.pos.checkout.order.notesRequired')}
               />
             )}
-            <div className="grid grid-cols-2 gap-2 max-md:grid-cols-2 w-full">
-              <CancelButton
-                type="button"
-                size="lg"
-                onClick={closeDialog}
-                className="justify-between"
-                label={t('global.stepNavigation.cancel') || 'Cancelar'}
-                endIcon={<InlineShortcut keys={['Esc']} />}
-              />
-
-              <Button
-                type="button"
-                size="lg"
-                onClick={() => setShowConfirm(true)}
-                disabled={!canSubmit}
-                startIcon={<CheckCircle2 />}
-                className="justify-between"
-              >
-                {waitsForMpQr
-                  ? t('store.sales.pos.checkout.waitingMpQr')
-                  : t('store.sales.pos.checkout.confirm')}
-                <InlineShortcut keys={['↵']} />
-              </Button>
             </div>
+          )}
+
+          {/* Footer */}
+          <DialogFooter layout="actions">
+            <CancelButton
+              size="lg"
+              onClick={closeDialog}
+              label={t('global.stepNavigation.cancel') || 'Cancelar'}
+              endIcon={<InlineShortcut keys={['Esc']} />}
+              data-footer-align="start"
+            />
+            <ActionButton action="next" size="lg" onClick={() => setShowConfirm(true)} disabled={!canSubmit}>
+              {waitsForMpQr
+                ? t('store.sales.pos.checkout.waitingMpQr')
+                : t('store.sales.pos.checkout.confirm')}
+              <InlineShortcut keys={['↵']} />
+            </ActionButton>
           </DialogFooter>
         </>
       )}

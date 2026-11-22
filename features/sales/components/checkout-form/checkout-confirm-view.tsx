@@ -1,7 +1,6 @@
 "use client"
 
 import {
-  CheckCircle2,
   FileText,
   HelpCircle,
   Layers,
@@ -13,7 +12,6 @@ import { useTranslations } from 'next-intl'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { ActionButton } from '@/features/global/components/button/action-button'
-import { Button } from '@/features/global/components/button/button'
 import {
   DialogFooter,
   DialogHeader,
@@ -153,22 +151,16 @@ export function CheckoutConfirmView({
         )}
       </div>
 
-      <DialogFooter className="p-3 pt-0 lg:pb-4 lg:px-6 max-md:grid max-md:grid-cols-2">
+      <DialogFooter layout="actions">
         {/* "Editar" goes back to the form (it is Back, not Cancel): outline with the arrow, still on Esc */}
-        <ActionButton action="back" size="lg" onClick={onBack}>
+        <ActionButton action="back" size="lg" onClick={onBack} data-footer-align="start">
           {tCheckout('confirmView.edit')}
           <InlineShortcut keys={['Esc']} />
         </ActionButton>
-        <Button
-          type="button"
-          size="lg"
-          onClick={onConfirm}
-          disabled={isSubmitting}
-          startIcon={<CheckCircle2 />}
-        >
+        <ActionButton action="confirm" size="lg" onClick={onConfirm} disabled={isSubmitting}>
           {isSubmitting ? tCheckout('confirmView.processing') : tCheckout('confirm')}
           <InlineShortcut keys={['↵']} />
-        </Button>
+        </ActionButton>
       </DialogFooter>
     </>
   )

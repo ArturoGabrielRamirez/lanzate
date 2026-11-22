@@ -5,15 +5,14 @@ import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { CancelButton } from '@/features/global/components/button/cancel-button'
 import {
   Dialog,
   DialogBody,
   DialogContent,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer'
 import { SelectField } from '@/features/global/components/form/select-field'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import type { CheckoutMode, PaymentRow, PosCheckoutDialogProps, PosPaymentMethod } from '@/features/sales/types'
@@ -197,18 +196,16 @@ export function PosCheckoutDialog({
             </div>
           )}
 
-          <DialogFooter className="gap-2">
-            <CancelButton onClick={() => onOpenChange(false)} label={t('global.stepNavigation.cancel')} />
-            <Button
-              disabled={!canConfirm}
-              onClick={handleConfirm}
-              className={mode === 'PAID' ? 'bg-green-600 hover:bg-green-700' : ''}
-            >
-              {mode === 'PAID'
-                ? t('store.sales.pos.checkout.confirmCharge')
-                : t('store.sales.pos.checkout.confirmSave')}
-            </Button>
-          </DialogFooter>
+          <DialogFormFooter
+            submit="confirm"
+            submitLabel={mode === 'PAID'
+              ? t('store.sales.pos.checkout.confirmCharge')
+              : t('store.sales.pos.checkout.confirmSave')}
+            onSubmit={handleConfirm}
+            submitDisabled={!canConfirm}
+            cancelLabel={t('global.stepNavigation.cancel')}
+            onCancel={() => onOpenChange(false)}
+          />
         </DialogBody>
       </DialogContent>
     </Dialog>
