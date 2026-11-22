@@ -13,17 +13,15 @@ import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { formatDateInTimeZone } from '@/features/global/utils/time-zone';
 import { updateSaleEventAction } from '@/features/sale-events/actions/update-sale-event.action';
 import { SaleEventForm } from '@/features/sale-events/components/sale-event-form';
@@ -133,21 +131,14 @@ export function EditSaleEventDialog({
             isPending={isPending}
           />
 
-          <DialogFooter>
-            <CancelButton
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={isPending}
-              label={t('form.cancel')}
-            />
-            <Button
-              type="submit"
-              form="sale-event-form"
-              disabled={isPending}
-            >
-              {isPending ? t('form.pendingEdit') : t('form.submitEdit')}
-            </Button>
-          </DialogFooter>
+          <DialogFormFooter
+            submit="save"
+            submitLabel={isPending ? t('form.pendingEdit') : t('form.submitEdit')}
+            submitForm="sale-event-form"
+            cancelLabel={t('form.cancel')}
+            onCancel={() => onOpenChange(false)}
+            isPending={isPending}
+          />
         </DialogBody>
       </DialogContent>
     </Dialog>

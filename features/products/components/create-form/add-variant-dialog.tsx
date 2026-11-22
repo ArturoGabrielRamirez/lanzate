@@ -3,16 +3,15 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { Button } from "@/features/global/components/button/button";
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { InputField } from "@/features/global/components/form";
 import { ADD_VARIANT_NEW_VALUE } from "@/features/products/constants/add-variant.constants";
 import type { AddVariantDialogProps } from "@/features/products/types/add-variant-dialog.types";
@@ -128,14 +127,14 @@ export function AddVariantDialog({ open, onOpenChange, state, trackInventory, on
             {addsNewValue && <p className="text-xs text-muted-foreground">{t("addVariantLeftOutNote")}</p>}
           </div>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
-              {t("cancelButton")}
-            </Button>
-            <Button type="button" disabled={!result.ok} onClick={handleConfirm}>
-              {t("addVariantConfirm")}
-            </Button>
-          </DialogFooter>
+          <DialogFormFooter
+            submit="create"
+            submitLabel={t("addVariantConfirm")}
+            onSubmit={handleConfirm}
+            submitDisabled={!result.ok}
+            cancelLabel={t("cancelButton")}
+            onCancel={() => handleOpenChange(false)}
+          />
         </DialogBody>
       </DialogContent>
     </Dialog>

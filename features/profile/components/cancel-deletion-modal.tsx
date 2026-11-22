@@ -23,10 +23,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { cancelDeletionAction } from '@/features/profile/actions/cancel-deletion.action';
 import type { CancelDeletionModalProps } from '@/features/profile/types/deletion.types';
-import { Button } from '@/features/shadcn/components/ui/button';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
 
@@ -96,24 +96,14 @@ export function CancelDeletionModal({
               />
             </div>
 
-            {/* Actions */}
-            <div className="flex gap-3 pt-1">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => handleOpenChange(false)}
-                disabled={isPending}
-              >
-                {t('closeButton')}
-              </Button>
-              <Button
-                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
-                onClick={handleConfirm}
-                disabled={isPending}
-              >
-                {isPending ? t('loading') : t('confirmButton')}
-              </Button>
-            </div>
+            <DialogFormFooter
+              submit="confirm"
+              submitLabel={isPending ? t('loading') : t('confirmButton')}
+              onSubmit={handleConfirm}
+              cancelLabel={t('closeButton')}
+              onCancel={() => handleOpenChange(false)}
+              isPending={isPending}
+            />
           </div>
         </DialogBody>
       </DialogContent>

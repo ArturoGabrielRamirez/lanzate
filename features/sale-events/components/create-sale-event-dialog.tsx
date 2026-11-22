@@ -12,17 +12,15 @@ import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { createSaleEventAction } from '@/features/sale-events/actions/create-sale-event.action';
 import { SaleEventForm } from '@/features/sale-events/components/sale-event-form';
 import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants';
@@ -72,21 +70,14 @@ export function CreateSaleEventDialog({
             draftKey={`sale-event-draft-${storeId}`}
           />
 
-          <DialogFooter>
-            <CancelButton
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={isPending}
-              label={t('form.cancel')}
-            />
-            <Button
-              type="submit"
-              form="sale-event-form"
-              disabled={isPending}
-            >
-              {isPending ? t('form.pendingCreate') : t('form.submitCreate')}
-            </Button>
-          </DialogFooter>
+          <DialogFormFooter
+            submit="create"
+            submitLabel={isPending ? t('form.pendingCreate') : t('form.submitCreate')}
+            submitForm="sale-event-form"
+            cancelLabel={t('form.cancel')}
+            onCancel={() => onOpenChange(false)}
+            isPending={isPending}
+          />
         </DialogBody>
       </DialogContent>
     </Dialog>

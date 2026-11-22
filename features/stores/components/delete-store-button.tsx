@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { ActionButton } from '@/features/global/components/button/action-button';
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
@@ -19,7 +20,6 @@ import {
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
 import { Item } from "@/features/global/components/item/item";
-import { Spinner } from '@/features/global/components/spinner/spinner';
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { Input } from '@/features/shadcn/components/ui/input';
 import { deleteStoreAction } from '@/features/stores/actions';
@@ -127,26 +127,19 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
               autoComplete="off"
             />
           </div>
-          <DialogFooter className="gap-2">
+          <DialogFooter layout="actions">
             <CancelButton
               onClick={() => handleOpenChange(false)}
               disabled={isPending}
               label={t('dialog.cancel')}
             />
-            <Button
-              variant="destructive"
+            <ActionButton
+              action="delete"
               onClick={handleDelete}
-              disabled={isPending || !isConfirmed}
-            >
-              {isPending ? (
-                <>
-                  <Spinner size="sm" className="mr-2" />
-                  {t('messages.loading')}
-                </>
-              ) : (
-                t('dialog.confirm')
-              )}
-            </Button>
+              disabled={!isConfirmed}
+              isLoading={isPending}
+              label={isPending ? t('messages.loading') : t('dialog.confirm')}
+            />
           </DialogFooter>
         </DialogBody>
       </DialogContent>

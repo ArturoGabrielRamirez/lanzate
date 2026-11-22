@@ -5,15 +5,13 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
-import { Button } from "@/features/global/components/button/button";
-import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
     Dialog,
     DialogContent,
-    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { SelectableChip } from "@/features/global/components/selectable-chip/selectable-chip";
 import { WheelPicker, WheelPickerWrapper } from "@/features/shadcn/components/wheel-picker";
 import { cn } from "@/features/shadcn/utils/cn";
@@ -365,21 +363,14 @@ export function ScheduleEditDialog({
 
                 </div>
 
-                <DialogFooter>
-                    <CancelButton
-                        onClick={handleCancel}
-                        type="button"
-                        label={tGlobal("cancel")}
-                    />
-                    <Button
-                        variant="default"
-                        onClick={handleSave}
-                        type="button"
-                        disabled={isTimeInvalid || draftOverlaps.length > 0}
-                    >
-                        {tGlobal("confirm")}
-                    </Button>
-                </DialogFooter>
+                <DialogFormFooter
+                  submit="confirm"
+                  submitLabel={tGlobal("confirm")}
+                  onSubmit={handleSave}
+                  submitDisabled={isTimeInvalid || draftOverlaps.length > 0}
+                  cancelLabel={tGlobal("cancel")}
+                  onCancel={handleCancel}
+                />
             </DialogContent>
         </Dialog>
     );

@@ -18,8 +18,8 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 
+import { ActionButton } from '@/features/global/components/button/action-button';
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
@@ -223,11 +223,13 @@ export function GenerateFlyerDialog({
           {/* Hidden download anchor */}
           <a ref={downloadAnchorRef} className="hidden" aria-hidden="true" />
 
-          <DialogFooter>
-            <CancelButton
-              type="button"
+          <DialogFooter layout="actions">
+            <ActionButton
+              action="cancel"
               onClick={() => handleClose(false)}
               disabled={isLoading}
+              iconOnlyOnMobile
+              data-footer-align="start"
             />
             <Button
               type="button"

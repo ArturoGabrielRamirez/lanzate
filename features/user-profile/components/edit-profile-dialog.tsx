@@ -6,7 +6,6 @@ import { useTransition, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
@@ -14,8 +13,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
@@ -168,17 +167,14 @@ export function EditProfileDialog({ user }: EditProfileDialogProps) {
               />
             </div>
 
-            <DialogFooter className="pt-2">
-              <CancelButton
-                type="button"
-                onClick={() => setOpen(false)}
-                disabled={isPending}
-                label={t('cancelButton')}
-              />
-              <Button type="submit" disabled={isPending || bioOverLimit} isLoading={isPending}>
-                {t('saveButton')}
-              </Button>
-            </DialogFooter>
+            <DialogFormFooter
+              submit="save"
+              submitLabel={t('saveButton')}
+              submitDisabled={bioOverLimit}
+              cancelLabel={t('cancelButton')}
+              onCancel={() => setOpen(false)}
+              isPending={isPending}
+            />
           </form>
         </DialogBody>
       </DialogContent>
