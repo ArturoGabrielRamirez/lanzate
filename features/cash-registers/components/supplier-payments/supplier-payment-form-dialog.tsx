@@ -14,17 +14,15 @@ import type {
   SupplierPaymentFormDialogProps,
   SupplierPaymentFormValues,
 } from '@/features/cash-registers/types/cash-registers.types';
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { CheckboxField } from '@/features/global/components/form/checkbox-field';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
@@ -120,12 +118,12 @@ export function SupplierPaymentFormDialog({ storeId, target, onOpenChange, onDon
                 </div>
               )}
 
-              <DialogFooter>
-                <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-                <Button type="submit" disabled={isPending} isLoading={isPending}>
-                  {isAssign ? tAssign('submit') : tEdit('submit')}
-                </Button>
-              </DialogFooter>
+              <DialogFormFooter
+                submit="save"
+                submitLabel={isAssign ? tAssign('submit') : tEdit('submit')}
+                onCancel={() => onOpenChange(false)}
+                isPending={isPending}
+              />
             </form>
           </FormProvider>
         </DialogBody>

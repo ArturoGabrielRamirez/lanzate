@@ -24,17 +24,15 @@ import {
   isBrowserOffline,
   queueOfflineCashShiftOperation,
 } from '@/features/cash-registers/utils/queue-offline-cash-shift-operation';
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
@@ -243,12 +241,12 @@ export function CashMovementDialog({ storeId, shiftId, initialType, nested = fal
                 isRequired
               />
 
-              <DialogFooter>
-                <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-                <Button type="submit" disabled={isPending} isLoading={isPending}>
-                  {tDialog('submit')}
-                </Button>
-              </DialogFooter>
+              <DialogFormFooter
+                submit="confirm"
+                submitLabel={tDialog('submit')}
+                onCancel={() => onOpenChange(false)}
+                isPending={isPending}
+              />
             </form>
           </FormProvider>
         </DialogBody>

@@ -13,17 +13,15 @@ import type {
   CashRegisterFormDialogProps,
   CashRegisterFormValues,
 } from '@/features/cash-registers/types/cash-registers.types';
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form/input-field';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
@@ -97,12 +95,12 @@ export function CashRegisterFormDialog({ storeId, target, branches, onOpenChange
                 autoFocus
               />
 
-              <DialogFooter>
-                <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-                <Button type="submit" disabled={isPending} isLoading={isPending}>
-                  {tForm(isCreate ? 'createSubmit' : 'renameSubmit')}
-                </Button>
-              </DialogFooter>
+              <DialogFormFooter
+                submit={isCreate ? 'create' : 'save'}
+                submitLabel={tForm(isCreate ? 'createSubmit' : 'renameSubmit')}
+                onCancel={() => onOpenChange(false)}
+                isPending={isPending}
+              />
             </form>
           </FormProvider>
         </DialogBody>

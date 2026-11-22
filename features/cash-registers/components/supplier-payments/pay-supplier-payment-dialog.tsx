@@ -12,17 +12,15 @@ import type {
   PaySupplierPaymentDialogProps,
   PaySupplierPaymentFormValues,
 } from '@/features/cash-registers/types/cash-registers.types';
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { formatCurrency } from '@/features/global/utils/format-currency';
@@ -110,12 +108,12 @@ export function PaySupplierPaymentDialog({ payment, nested = false, onOpenChange
                 maxLength={500}
               />
 
-              <DialogFooter>
-                <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-                <Button type="submit" disabled={isPending} isLoading={isPending}>
-                  {tDialog('submit')}
-                </Button>
-              </DialogFooter>
+              <DialogFormFooter
+                submit="confirm"
+                submitLabel={tDialog('submit')}
+                onCancel={() => onOpenChange(false)}
+                isPending={isPending}
+              />
             </form>
           </FormProvider>
         </DialogBody>

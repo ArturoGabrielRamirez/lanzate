@@ -10,17 +10,15 @@ import { correctCashShiftCountAction } from '@/features/cash-registers/actions/c
 import { CASH_AMOUNT_MAX } from '@/features/cash-registers/constants/cash-registers.constants';
 import { correctCashShiftCountFormSchema } from '@/features/cash-registers/schemas/correct-cash-shift-count.schema';
 import type { CorrectCountDialogProps, CorrectCountFormValues } from '@/features/cash-registers/types/cash-registers.types';
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { formatCurrency } from '@/features/global/utils/format-currency';
@@ -98,12 +96,12 @@ export function CorrectCountDialog({ shiftId, currentCountedCash, onOpenChange, 
                 isRequired
               />
 
-              <DialogFooter>
-                <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-                <Button type="submit" disabled={isPending} isLoading={isPending}>
-                  {tDialog('submit')}
-                </Button>
-              </DialogFooter>
+              <DialogFormFooter
+                submit="save"
+                submitLabel={tDialog('submit')}
+                onCancel={() => onOpenChange(false)}
+                isPending={isPending}
+              />
             </form>
           </FormProvider>
         </DialogBody>
