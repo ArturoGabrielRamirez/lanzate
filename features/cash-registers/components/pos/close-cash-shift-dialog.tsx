@@ -12,8 +12,7 @@ import { CloseStepWithdrawal } from '@/features/cash-registers/components/pos/cl
 import { useCloseCashShift } from '@/features/cash-registers/hooks/use-close-cash-shift';
 import { useCloseCashShiftSource } from '@/features/cash-registers/hooks/use-close-cash-shift-source';
 import type { CloseCashShiftDialogProps, CloseCashShiftStep } from '@/features/cash-registers/types/cash-registers.types';
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
+import { ActionButton } from '@/features/global/components/button/action-button';
 import {
   Dialog,
   DialogBody,
@@ -134,55 +133,46 @@ export function CloseCashShiftDialog({ storeId, subdomain, onOpenChange }: Close
                 />
               )}
 
-              <DialogFooter>
+              <DialogFooter layout="actions">
+                {/* Cancel on the left on every step but the last (icon-only on a phone when three buttons share the row) */}
+                {step !== 'done' && (
+                  <ActionButton
+                    action="cancel"
+                    onClick={() => onOpenChange(false)}
+                    disabled={isPending}
+                    iconOnlyOnMobile={step !== 'checklist'}
+                    data-footer-align="start"
+                  />
+                )}
                 {step === 'checklist' && (
-                  <>
-                    <CancelButton type="button" onClick={() => onOpenChange(false)} />
-                    <Button type="button" onClick={() => setStep('count')}>
-                      {t('checklist.confirm')}
-                    </Button>
-                  </>
+                  <ActionButton action="next" label={t('checklist.confirm')} onClick={() => setStep('count')} />
                 )}
                 {step === 'count' && (
                   <>
-                    <Button type="button" variant="outline" onClick={() => setStep('checklist')} disabled={isPending}>
-                      {t('back')}
-                    </Button>
-                    <Button type="submit" disabled={isPending} isLoading={isPending}>
-                      {close.seesExpectedLive ? t('next') : t('count.reveal')}
-                    </Button>
+                    <ActionButton action="back" label={t('back')} onClick={() => setStep('checklist')} disabled={isPending} />
+                    <ActionButton action="next" type="submit" label={close.seesExpectedLive ? t('next') : t('count.reveal')} isLoading={isPending} />
                   </>
                 )}
                 {step === 'result' && (
                   <>
-                    <Button type="button" variant="outline" onClick={() => setStep('count')} disabled={isPending}>
-                      {t('back')}
-                    </Button>
-                    <Button type="submit" disabled={isPending} isLoading={isPending}>
-                      {t('next')}
-                    </Button>
+                    <ActionButton action="back" label={t('back')} onClick={() => setStep('count')} disabled={isPending} />
+                    <ActionButton action="next" type="submit" label={t('next')} isLoading={isPending} />
                   </>
                 )}
                 {step === 'withdrawal' && (
                   <>
-                    <Button
-                      type="button"
-                      variant="outline"
+                    <ActionButton
+                      action="back"
+                      label={t('back')}
                       // Without connection there is no result step (no expected): back to the count
                       onClick={() => setStep(close.offlineClose ? 'count' : 'result')}
                       disabled={isPending}
-                    >
-                      {t('back')}
-                    </Button>
-                    <Button type="submit" disabled={isPending} isLoading={isPending}>
-                      {t('withdrawal.submit')}
-                    </Button>
+                    />
+                    <ActionButton action="finish" type="submit" label={t('withdrawal.submit')} isLoading={isPending} />
                   </>
                 )}
                 {step === 'done' && (
-                  <Button type="button" onClick={() => onOpenChange(false)}>
-                    {t('done.finish')}
-                  </Button>
+                  <ActionButton action="done" label={t('done.finish')} onClick={() => onOpenChange(false)} />
                 )}
               </DialogFooter>
             </form>

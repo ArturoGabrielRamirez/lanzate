@@ -22,17 +22,19 @@
 
 'use client';
 
-import { AlertTriangle, ArrowLeft, Info } from 'lucide-react';
+import { AlertTriangle, Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { sendOtpAction, verifyOtpAction } from '@/features/auth/actions';
+import { ActionButton } from '@/features/global/components/button/action-button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
@@ -40,7 +42,6 @@ import { translateMessageKey } from '@/features/global/utils/translate-message-k
 import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
 import { MIN_DELETION_REASON_LENGTH } from '@/features/profile/constants';
 import type { DeleteConfirmationModalProps, DeleteModalStep } from '@/features/profile/types/deletion.types';
-import { Button } from '@/features/shadcn/components/ui/button';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
@@ -239,25 +240,19 @@ export function DeleteConfirmationModal({
                   <p className="text-sm text-blue-300">{t('gracePeriodInfo')}</p>
                 </div>
 
-                {/* Actions */}
-                <div className="flex gap-3 pt-1">
-                  <CancelButton
-                    className="flex-1"
-                    onClick={() => handleOpenChange(false)}
-                    disabled={isPending}
-                    label={t('cancelButton')}
-                  />
-                  <Button
+                {/* With a password it is one step (delete); without one, step 1 of 2 (send the code) */}
+                <DialogFooter layout="actions">
+                  <CancelButton onClick={() => handleOpenChange(false)} disabled={isPending} label={t('cancelButton')} />
+                  <ActionButton
+                    action={hasPassword ? 'delete' : 'next'}
                     variant="destructive"
-                    className="flex-1"
                     onClick={hasPassword ? handlePasswordSubmit : handleSendOtp}
-                    disabled={isPending}
-                  >
-                    {isPending
+                    isLoading={isPending}
+                    label={isPending
                       ? (hasPassword ? t('loading') : t('sendingOtp'))
                       : (hasPassword ? t('submitButton') : t('sendOtpButton'))}
-                  </Button>
-                </div>
+                  />
+                </DialogFooter>
               </>
             )}
 
@@ -287,25 +282,23 @@ export function DeleteConfirmationModal({
                   />
                 </div>
 
-                <div className="flex gap-3 pt-1">
-                  <Button
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() => setStep('form')}
+                <DialogFooter layout="actions">
+                  <CancelButton
+                    onClick={() => handleOpenChange(false)}
                     disabled={isPending}
-                  >
-                    <ArrowLeft className="mr-2 size-4" />
-                    {t('cancelButton')}
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    className="flex-1"
+                    label={t('cancelButton')}
+                    iconOnlyOnMobile
+                    data-footer-align="start"
+                  />
+                  <ActionButton action="back" onClick={() => setStep('form')} disabled={isPending} />
+                  <ActionButton
+                    action="delete"
                     onClick={handleVerifyOtp}
-                    disabled={isPending || otp.length !== 6}
-                  >
-                    {isPending ? t('verifyingOtp') : t('submitButton')}
-                  </Button>
-                </div>
+                    disabled={otp.length !== 6}
+                    isLoading={isPending}
+                    label={isPending ? t('verifyingOtp') : t('submitButton')}
+                  />
+                </DialogFooter>
               </>
             )}
           </div>
