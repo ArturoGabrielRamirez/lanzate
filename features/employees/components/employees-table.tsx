@@ -54,16 +54,20 @@ export function EmployeesTable({ rows, subdomain, isOwner, currentUserId }: Empl
           <EmployeeListColumnHeader />
           <div className="flex flex-col divide-y divide-border">
             {paginatedRows.map((row) =>
+              // The wrapper carries the divider: IndustrialTableRow's border-0 would cancel it
               row.kind === 'employee' ? (
-                <EmployeeCardRow
-                  key={row.employee.id}
-                  employee={row.employee}
-                  subdomain={subdomain}
-                  isOwner={isOwner}
-                  isSelf={row.employee.userId === currentUserId}
-                />
+                <div key={row.employee.id}>
+                  <EmployeeCardRow
+                    employee={row.employee}
+                    subdomain={subdomain}
+                    isOwner={isOwner}
+                    isSelf={row.employee.userId === currentUserId}
+                  />
+                </div>
               ) : (
-                <InvitationCardRow key={row.invitation.id} invitation={row.invitation} subdomain={subdomain} />
+                <div key={row.invitation.id}>
+                  <InvitationCardRow invitation={row.invitation} subdomain={subdomain} />
+                </div>
               ),
             )}
           </div>
