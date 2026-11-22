@@ -11,6 +11,7 @@ import { useDialogContext } from "@/features/global/hooks/use-dialog-context"
 import { useIsMobile } from "@/features/global/hooks/use-mobile"
 import { useModalShortcutBlock } from "@/features/global/hooks/use-modal-shortcut-block"
 import type {
+    DialogBodyProps,
     DialogCloseProps,
     DialogContentProps,
     DialogDescriptionProps,
@@ -185,20 +186,50 @@ function DialogHeader({ className, ...props }: DialogHeaderProps) {
 }
 DialogHeader.displayName = "DialogHeader"
 
+// ---- Body ----
+
+/**
+ * Wraps what goes between DialogHeader and the end of DialogContent, so the
+ * fields get the same side padding as the header and footer:
+ * - drawer-mobile on mobile: the drawer has no padding of its own (only its
+ *   header and footer do), so the body adds `px-4` and stays a flex column
+ *   (a scrolling child with `flex-1 min-h-0` and a footer with `mt-auto` still work);
+ * - fullscreen-mobile on mobile: `px-6`, like its header and footer;
+ * - desktop: `display: contents`, so its children stay items of the dialog's
+ *   own grid (the dialog already has `p-6` and `gap-4`). `className` has no
+ *   effect there.
+ * A DialogFooter inside the body drops its own side padding in the drawer.
+ */
+function DialogBody({ className, ...props }: DialogBodyProps) {
+    const { responsive, isMobile } = useDialogContext()
+
+    if (responsive === "drawer-mobile" && isMobile) {
+        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col px-4", className)} {...props} />
+    }
+
+    if (responsive === "fullscreen-mobile" && isMobile) {
+        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col px-6", className)} {...props} />
+    }
+
+    return <div data-slot="dialog-body" className="contents" {...props} />
+}
+DialogBody.displayName = "DialogBody"
+
 // ---- Footer ----
 
 function DialogFooter({ className, ...props }: DialogFooterProps) {
     const { responsive, isMobile } = useDialogContext()
 
     if (responsive === "drawer-mobile" && isMobile) {
-        return <DrawerFooter data-slot="dialog-footer" className={className} {...props} />
+        // Inside a DialogBody the body already pads the sides
+        return <DrawerFooter data-slot="dialog-footer" className={cn("in-data-[slot=dialog-body]:px-0", className)} {...props} />
     }
 
     if (responsive === "fullscreen-mobile" && isMobile) {
         return (
             <div
                 data-slot="dialog-footer"
-                className={cn("mt-auto flex flex-col gap-2 p-6 pt-0", className)}
+                className={cn("mt-auto flex flex-col gap-2 p-6 pt-0 in-data-[slot=dialog-body]:px-0", className)}
                 {...props}
             />
         )
@@ -291,6 +322,7 @@ DialogClose.displayName = "DialogClose"
 
 export {
     Dialog,
+    DialogBody,
     DialogClose,
     DialogContent,
     dialogContentVariants,

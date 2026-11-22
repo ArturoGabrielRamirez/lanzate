@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -41,28 +42,30 @@ export function VoidPaymentReasonDialog({ orderId, paymentId, closedShift, open,
           </DialogTitle>
           <DialogDescription>{t('detail.actions.voidPaymentConfirmation')}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <Form<VoidOrderPaymentReasonFormValues>
-          resolver={yupResolver(voidOrderPaymentReasonSchema) as Resolver<VoidOrderPaymentReasonFormValues>}
-          formAction={async (data) => voidOrderPaymentAction({ orderId, paymentId, reason: data.reason })}
-          onSuccess={() => onOpenChange(false)}
-          successMessage={t('detail.actions.voidPaymentSuccess')}
-          contentButton={t('detail.actions.voidPayment')}
-          submitButtonVariant="destructive"
-        >
-          <div className="space-y-4 py-2">
-            <ClosedShiftAdjustmentNotice shift={closedShift} />
-            <InputField
-              name="reason"
-              label={t('detail.cash.adjustmentReasonLabel')}
-              placeholder=""
-              as="textarea"
-              rows={3}
-              maxLength={500}
-              isRequired
-            />
-          </div>
-        </Form>
+          <Form<VoidOrderPaymentReasonFormValues>
+            resolver={yupResolver(voidOrderPaymentReasonSchema) as Resolver<VoidOrderPaymentReasonFormValues>}
+            formAction={async (data) => voidOrderPaymentAction({ orderId, paymentId, reason: data.reason })}
+            onSuccess={() => onOpenChange(false)}
+            successMessage={t('detail.actions.voidPaymentSuccess')}
+            contentButton={t('detail.actions.voidPayment')}
+            submitButtonVariant="destructive"
+          >
+            <div className="space-y-4 py-2">
+              <ClosedShiftAdjustmentNotice shift={closedShift} />
+              <InputField
+                name="reason"
+                label={t('detail.cash.adjustmentReasonLabel')}
+                placeholder=""
+                as="textarea"
+                rows={3}
+                maxLength={500}
+                isRequired
+              />
+            </div>
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

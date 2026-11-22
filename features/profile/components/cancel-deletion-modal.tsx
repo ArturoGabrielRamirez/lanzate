@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -69,50 +70,52 @@ export function CancelDeletionModal({
             {t('title')}
           </DialogTitle>
         </DialogHeader>
+        <DialogBody>
 
-        <div className="space-y-4 pt-2">
-          {/* Info alert */}
-          <div className="flex items-start gap-3 rounded-md border border-blue-500/30 bg-blue-500/10 p-3">
-            <CheckCircle className="mt-0.5 size-4 shrink-0 text-blue-400" />
-            <p className="text-sm text-muted-foreground">
-              {t('info')}
-            </p>
-          </div>
+          <div className="space-y-4 pt-2">
+            {/* Info alert */}
+            <div className="flex items-start gap-3 rounded-md border border-blue-500/30 bg-blue-500/10 p-3">
+              <CheckCircle className="mt-0.5 size-4 shrink-0 text-blue-400" />
+              <p className="text-sm text-muted-foreground">
+                {t('info')}
+              </p>
+            </div>
 
-          {/* Optional reason */}
-          <div className="space-y-1.5">
-            <Label htmlFor="cancel-reason" className="text-muted-foreground">
-              {t('reasonLabel')}
-            </Label>
-            <Textarea
-              id="cancel-reason"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder={t('reasonPlaceholder')}
-              rows={3}
-              disabled={isPending}
-            />
-          </div>
+            {/* Optional reason */}
+            <div className="space-y-1.5">
+              <Label htmlFor="cancel-reason" className="text-muted-foreground">
+                {t('reasonLabel')}
+              </Label>
+              <Textarea
+                id="cancel-reason"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder={t('reasonPlaceholder')}
+                rows={3}
+                disabled={isPending}
+              />
+            </div>
 
-          {/* Actions */}
-          <div className="flex gap-3 pt-1">
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => handleOpenChange(false)}
-              disabled={isPending}
-            >
-              {t('closeButton')}
-            </Button>
-            <Button
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
-              onClick={handleConfirm}
-              disabled={isPending}
-            >
-              {isPending ? t('loading') : t('confirmButton')}
-            </Button>
+            {/* Actions */}
+            <div className="flex gap-3 pt-1">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => handleOpenChange(false)}
+                disabled={isPending}
+              >
+                {t('closeButton')}
+              </Button>
+              <Button
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                onClick={handleConfirm}
+                disabled={isPending}
+              >
+                {isPending ? t('loading') : t('confirmButton')}
+              </Button>
+            </div>
           </div>
-        </div>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

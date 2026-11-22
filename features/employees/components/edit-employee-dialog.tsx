@@ -30,6 +30,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -108,68 +109,70 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
             {tEmp('description', { name: employeeName })}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
-          <SelectField
-            name="role"
-            label={tEmp('roleLabel')}
-            options={[
-              { value: StoreEmployeeRole.EMPLOYEE, label: tEmp('roleEmployee') },
-              { value: StoreEmployeeRole.MANAGER, label: tEmp('roleManager') },
-            ]}
-          />
+          <FormProvider {...methods}>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+            <SelectField
+              name="role"
+              label={tEmp('roleLabel')}
+              options={[
+                { value: StoreEmployeeRole.EMPLOYEE, label: tEmp('roleEmployee') },
+                { value: StoreEmployeeRole.MANAGER, label: tEmp('roleManager') },
+              ]}
+            />
 
-          <fieldset className="space-y-2">
-            <div className="flex items-center justify-between">
-              <legend className="text-sm font-medium">{tEmp('permissionsLabel')}</legend>
-              <Button type="button" variant="link" size="xs" onClick={toggleAll}>
-                {allChecked ? 'Quitar todos' : 'Seleccionar todos'}
+            <fieldset className="space-y-2">
+              <div className="flex items-center justify-between">
+                <legend className="text-sm font-medium">{tEmp('permissionsLabel')}</legend>
+                <Button type="button" variant="link" size="xs" onClick={toggleAll}>
+                  {allChecked ? 'Quitar todos' : 'Seleccionar todos'}
+                </Button>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {visiblePermissionKeys.map((key) => (
+                  <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="space-y-3">
+              <h4 className="text-sm font-medium">{tEmp('hrDataLabel')}</h4>
+              <div className="grid grid-cols-2 gap-3">
+                <InputField
+                  name="position"
+                  label={tEmp('positionLabel')}
+                  placeholder={tEmp('positionPlaceholder')}
+                />
+                <InputField
+                  name="department"
+                  label={tEmp('departmentLabel')}
+                  placeholder={tEmp('departmentPlaceholder')}
+                />
+              </div>
+              <NumberField
+                name="salary"
+                label={tEmp('salaryLabel')}
+                prefix="$"
+                min={0}
+                step={1}
+              />
+            </div>
+
+            <DialogFooter>
+              <CancelButton
+                type="button"
+                onClick={() => onOpenChange?.(false)}
+                disabled={isPending}
+                label={tEmp('cancel')}
+              />
+              <Button type="submit" disabled={isPending}>
+                {isPending ? tEmp('savingPending') : tEmp('save')}
               </Button>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {visiblePermissionKeys.map((key) => (
-                <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium">{tEmp('hrDataLabel')}</h4>
-            <div className="grid grid-cols-2 gap-3">
-              <InputField
-                name="position"
-                label={tEmp('positionLabel')}
-                placeholder={tEmp('positionPlaceholder')}
-              />
-              <InputField
-                name="department"
-                label={tEmp('departmentLabel')}
-                placeholder={tEmp('departmentPlaceholder')}
-              />
-            </div>
-            <NumberField
-              name="salary"
-              label={tEmp('salaryLabel')}
-              prefix="$"
-              min={0}
-              step={1}
-            />
-          </div>
-
-          <DialogFooter>
-            <CancelButton
-              type="button"
-              onClick={() => onOpenChange?.(false)}
-              disabled={isPending}
-              label={tEmp('cancel')}
-            />
-            <Button type="submit" disabled={isPending}>
-              {isPending ? tEmp('savingPending') : tEmp('save')}
-            </Button>
-          </DialogFooter>
-        </form>
-        </FormProvider>
+            </DialogFooter>
+          </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CancelButton } from '@/features/global/components/button/cancel-button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -102,111 +103,113 @@ export function PosCheckoutDialog({
         <DialogHeader>
           <DialogTitle>{t('store.sales.pos.checkout.title')}</DialogTitle>
         </DialogHeader>
+        <DialogBody>
 
-        {/* Order summary */}
-        <div className="space-y-1 max-h-40 overflow-y-auto text-sm">
-          {cartItems.map((item) => (
-            <div key={item.id} className="flex justify-between">
-              <span className="text-muted-foreground">
-                {item.name} × {item.quantity}
-              </span>
-              <span>{formatCurrency(item.price * item.quantity)}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex justify-between font-semibold border-t pt-2">
-          <span>{t('store.sales.pos.checkout.total')}</span>
-          <span>{formatCurrency(total)}</span>
-        </div>
-
-        {/* Mode toggle */}
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            variant={mode === 'PAID' ? 'default' : 'outline'}
-            onClick={() => setMode('PAID')}
-            className="w-full"
-          >
-            {t('store.sales.pos.checkout.charge')}
-          </Button>
-          <Button
-            variant={mode === 'UNPAID' ? 'secondary' : 'outline'}
-            onClick={() => setMode('UNPAID')}
-            className="w-full"
-          >
-            {t('store.sales.pos.checkout.saveUnpaid')}
-          </Button>
-        </div>
-
-        {/* Payment rows (PAID mode only) */}
-        {mode === 'PAID' && (
-          <div className="space-y-2">
-            {paymentRows.map((row) => (
-              <div key={row.id} className="flex items-center gap-2">
-                <SelectField
-                  hideLabel
-                  label={t('store.sales.pos.checkout.paymentSectionTitle')}
-                  className="flex-1 w-auto min-w-0"
-                  value={row.method}
-                  onChange={(value) => updateRow(row.id, { method: value as PosPaymentMethod })}
-                  options={Object.entries(methodLabels).map(([value, label]) => ({ value, label }))}
-                />
-
-                <Input
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  className="w-28"
-                  value={row.amount}
-                  onChange={(e) => updateRow(row.id, { amount: e.target.value })}
-                />
-
-                {paymentRows.length > 1 && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => removeRow(row.id)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                )}
+          {/* Order summary */}
+          <div className="space-y-1 max-h-40 overflow-y-auto text-sm">
+            {cartItems.map((item) => (
+              <div key={item.id} className="flex justify-between">
+                <span className="text-muted-foreground">
+                  {item.name} × {item.quantity}
+                </span>
+                <span>{formatCurrency(item.price * item.quantity)}</span>
               </div>
             ))}
-
-            {/* Remaining / add row */}
-            <div className="flex items-center justify-between pt-1">
-              <span
-                className={cn(
-                  'text-sm',
-                  isBalanced
-                    ? 'text-green-600 dark:text-green-400'
-                    : 'text-destructive'
-                )}
-              >
-                {isBalanced
-                  ? t('store.sales.pos.checkout.balanced')
-                  : `${t('store.sales.pos.checkout.remaining')}: ${formatCurrency(remaining)}`}
-              </span>
-              <Button variant="ghost" size="sm" onClick={addRow}>
-                <Plus className="h-3 w-3 mr-1" />
-                {t('store.sales.pos.checkout.addPayment')}
-              </Button>
-            </div>
           </div>
-        )}
 
-        <DialogFooter className="gap-2">
-          <CancelButton onClick={() => onOpenChange(false)} label={t('global.stepNavigation.cancel')} />
-          <Button
-            disabled={!canConfirm}
-            onClick={handleConfirm}
-            className={mode === 'PAID' ? 'bg-green-600 hover:bg-green-700' : ''}
-          >
-            {mode === 'PAID'
-              ? t('store.sales.pos.checkout.confirmCharge')
-              : t('store.sales.pos.checkout.confirmSave')}
-          </Button>
-        </DialogFooter>
+          <div className="flex justify-between font-semibold border-t pt-2">
+            <span>{t('store.sales.pos.checkout.total')}</span>
+            <span>{formatCurrency(total)}</span>
+          </div>
+
+          {/* Mode toggle */}
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant={mode === 'PAID' ? 'default' : 'outline'}
+              onClick={() => setMode('PAID')}
+              className="w-full"
+            >
+              {t('store.sales.pos.checkout.charge')}
+            </Button>
+            <Button
+              variant={mode === 'UNPAID' ? 'secondary' : 'outline'}
+              onClick={() => setMode('UNPAID')}
+              className="w-full"
+            >
+              {t('store.sales.pos.checkout.saveUnpaid')}
+            </Button>
+          </div>
+
+          {/* Payment rows (PAID mode only) */}
+          {mode === 'PAID' && (
+            <div className="space-y-2">
+              {paymentRows.map((row) => (
+                <div key={row.id} className="flex items-center gap-2">
+                  <SelectField
+                    hideLabel
+                    label={t('store.sales.pos.checkout.paymentSectionTitle')}
+                    className="flex-1 w-auto min-w-0"
+                    value={row.method}
+                    onChange={(value) => updateRow(row.id, { method: value as PosPaymentMethod })}
+                    options={Object.entries(methodLabels).map(([value, label]) => ({ value, label }))}
+                  />
+
+                  <Input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    className="w-28"
+                    value={row.amount}
+                    onChange={(e) => updateRow(row.id, { amount: e.target.value })}
+                  />
+
+                  {paymentRows.length > 1 && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => removeRow(row.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              ))}
+
+              {/* Remaining / add row */}
+              <div className="flex items-center justify-between pt-1">
+                <span
+                  className={cn(
+                    'text-sm',
+                    isBalanced
+                      ? 'text-green-600 dark:text-green-400'
+                      : 'text-destructive'
+                  )}
+                >
+                  {isBalanced
+                    ? t('store.sales.pos.checkout.balanced')
+                    : `${t('store.sales.pos.checkout.remaining')}: ${formatCurrency(remaining)}`}
+                </span>
+                <Button variant="ghost" size="sm" onClick={addRow}>
+                  <Plus className="h-3 w-3 mr-1" />
+                  {t('store.sales.pos.checkout.addPayment')}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="gap-2">
+            <CancelButton onClick={() => onOpenChange(false)} label={t('global.stepNavigation.cancel')} />
+            <Button
+              disabled={!canConfirm}
+              onClick={handleConfirm}
+              className={mode === 'PAID' ? 'bg-green-600 hover:bg-green-700' : ''}
+            >
+              {mode === 'PAID'
+                ? t('store.sales.pos.checkout.confirmCharge')
+                : t('store.sales.pos.checkout.confirmSave')}
+            </Button>
+          </DialogFooter>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   )

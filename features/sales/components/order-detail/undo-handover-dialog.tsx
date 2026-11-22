@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -45,23 +46,25 @@ export function UndoHandoverDialog({ orderId, fulfillmentId, open, onOpenChange 
           </DialogTitle>
           <DialogDescription>{t("confirmDescription")}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <Form<UndoOrderHandoverFormValues>
-          resolver={yupResolver(undoOrderHandoverSchema) as Resolver<UndoOrderHandoverFormValues>}
-          formAction={async (data) =>
-            undoOrderHandoverAction({ orderId, fulfillmentId, reason: data.reason })
-          }
-          onSuccess={() => {
-            router.refresh();
-            onOpenChange(false);
-          }}
-          contentButton={t("confirm")}
-          submitButtonVariant="destructive"
-        >
-          <div className="py-4">
-            <InputField name="reason" label={t("reasonLabel")} placeholder="" as="textarea" rows={3} isRequired autoFocus />
-          </div>
-        </Form>
+          <Form<UndoOrderHandoverFormValues>
+            resolver={yupResolver(undoOrderHandoverSchema) as Resolver<UndoOrderHandoverFormValues>}
+            formAction={async (data) =>
+              undoOrderHandoverAction({ orderId, fulfillmentId, reason: data.reason })
+            }
+            onSuccess={() => {
+              router.refresh();
+              onOpenChange(false);
+            }}
+            contentButton={t("confirm")}
+            submitButtonVariant="destructive"
+          >
+            <div className="py-4">
+              <InputField name="reason" label={t("reasonLabel")} placeholder="" as="textarea" rows={3} isRequired autoFocus />
+            </div>
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

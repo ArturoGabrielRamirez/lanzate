@@ -14,6 +14,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -68,42 +69,44 @@ export function CorrectCountDialog({ shiftId, currentCountedCash, onOpenChange, 
           <DialogTitle>{tDialog('title')}</DialogTitle>
           <DialogDescription>{tDialog('description')}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
-            <p className="text-sm text-muted-foreground">
-              {currentCountedCash === null
-                ? tDialog('currentNotCounted')
-                : tDialog('current', { amount: formatCurrency(currentCountedCash) })}
-            </p>
-            <NumberField
-              name="correctedCountedCash"
-              label={tDialog('amountLabel')}
-              prefix="$"
-              min={0}
-              max={CASH_AMOUNT_MAX}
-              step={0.01}
-              isRequired
-              autoFocus
-            />
-            <InputField
-              name="reason"
-              label={tDialog('reasonLabel')}
-              placeholder={tDialog('reasonPlaceholder')}
-              as="textarea"
-              rows={3}
-              maxLength={500}
-              isRequired
-            />
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
+              <p className="text-sm text-muted-foreground">
+                {currentCountedCash === null
+                  ? tDialog('currentNotCounted')
+                  : tDialog('current', { amount: formatCurrency(currentCountedCash) })}
+              </p>
+              <NumberField
+                name="correctedCountedCash"
+                label={tDialog('amountLabel')}
+                prefix="$"
+                min={0}
+                max={CASH_AMOUNT_MAX}
+                step={0.01}
+                isRequired
+                autoFocus
+              />
+              <InputField
+                name="reason"
+                label={tDialog('reasonLabel')}
+                placeholder={tDialog('reasonPlaceholder')}
+                as="textarea"
+                rows={3}
+                maxLength={500}
+                isRequired
+              />
 
-            <DialogFooter>
-              <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-              <Button type="submit" disabled={isPending} isLoading={isPending}>
-                {tDialog('submit')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </FormProvider>
+              <DialogFooter>
+                <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
+                <Button type="submit" disabled={isPending} isLoading={isPending}>
+                  {tDialog('submit')}
+                </Button>
+              </DialogFooter>
+            </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

@@ -23,6 +23,8 @@ export interface DialogContentProps
 
 export type DialogHeaderProps = React.HTMLAttributes<HTMLDivElement>
 export type DialogFooterProps = React.HTMLAttributes<HTMLDivElement>
+/** Everything between DialogHeader and the end of DialogContent (fields, lists, the footer too). */
+export type DialogBodyProps = React.HTMLAttributes<HTMLDivElement>
 export type DialogTitleProps = React.HTMLAttributes<HTMLHeadingElement>
 export type DialogDescriptionProps = React.HTMLAttributes<HTMLParagraphElement>
 

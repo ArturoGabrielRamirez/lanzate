@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -41,26 +42,28 @@ export function ReturnToStoreDialog({ orderId, fulfillmentId, open, onOpenChange
           </DialogTitle>
           <DialogDescription>{t("confirmDescription")}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <Form<ReturnToStoreFormValues>
-          resolver={yupResolver(returnToStoreSchema) as Resolver<ReturnToStoreFormValues>}
-          formAction={async (data) =>
-            updateOrderFulfillmentAction(orderId, {
-              fulfillmentId,
-              deliveryStatus: "AWAITING_COURIER",
-              reason: data.reason,
-            })
-          }
-          onSuccess={() => {
-            router.refresh();
-            onOpenChange(false);
-          }}
-          contentButton={t("confirm")}
-        >
-          <div className="py-4">
-            <InputField name="reason" label={t("reasonLabel")} placeholder="" as="textarea" rows={3} autoFocus />
-          </div>
-        </Form>
+          <Form<ReturnToStoreFormValues>
+            resolver={yupResolver(returnToStoreSchema) as Resolver<ReturnToStoreFormValues>}
+            formAction={async (data) =>
+              updateOrderFulfillmentAction(orderId, {
+                fulfillmentId,
+                deliveryStatus: "AWAITING_COURIER",
+                reason: data.reason,
+              })
+            }
+            onSuccess={() => {
+              router.refresh();
+              onOpenChange(false);
+            }}
+            contentButton={t("confirm")}
+          >
+            <div className="py-4">
+              <InputField name="reason" label={t("reasonLabel")} placeholder="" as="textarea" rows={3} autoFocus />
+            </div>
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

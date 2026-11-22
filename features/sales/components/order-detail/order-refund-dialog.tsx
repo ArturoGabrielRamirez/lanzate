@@ -9,7 +9,7 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import { SiMercadopago } from 'react-icons/si'
 
 import { Button } from '@/features/global/components/button/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
 import { Form, InputField, NumberField, SelectField, SwitchField } from '@/features/global/components/form'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { getMpPaymentPayerAction } from '@/features/marketplace/actions/get-mp-payment-payer.action'
@@ -504,32 +504,34 @@ export function OrderRefundDialog({
             </DialogDescription>
           )}
         </DialogHeader>
+        <DialogBody>
 
-        {hasMpWithId ? (
-          <MpRefundEntry
-            orderId={orderId}
-            entry={mpEntry}
-            currency={currency}
-            lines={refundLines}
-            refundableAmount={refundableAmount}
-            canProcessRefunds={canProcessRefunds}
-            onSuccess={handleSuccess}
-            hideHeader
-            returnBranch={returnBranch}
-          />
-        ) : (
-          <ManualRefundForm
-            orderId={orderId}
-            refundableAmount={refundableAmount}
-            currency={currency}
-            lines={refundLines}
-            method={primaryMethod}
-            onSuccess={handleSuccess}
-            returnBranch={returnBranch}
-            cashContext={cashContext}
-            defaultCashSource={defaultCashSource}
-          />
-        )}
+          {hasMpWithId ? (
+            <MpRefundEntry
+              orderId={orderId}
+              entry={mpEntry}
+              currency={currency}
+              lines={refundLines}
+              refundableAmount={refundableAmount}
+              canProcessRefunds={canProcessRefunds}
+              onSuccess={handleSuccess}
+              hideHeader
+              returnBranch={returnBranch}
+            />
+          ) : (
+            <ManualRefundForm
+              orderId={orderId}
+              refundableAmount={refundableAmount}
+              currency={currency}
+              lines={refundLines}
+              method={primaryMethod}
+              onSuccess={handleSuccess}
+              returnBranch={returnBranch}
+              cashContext={cashContext}
+              defaultCashSource={defaultCashSource}
+            />
+          )}
+        </DialogBody>
       </DialogContent>
     </Dialog>
   )

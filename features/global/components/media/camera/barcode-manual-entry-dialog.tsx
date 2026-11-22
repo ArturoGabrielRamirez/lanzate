@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { Button } from '@/features/global/components/button/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -58,30 +59,32 @@ export function BarcodeManualEntryDialog({
           <DialogTitle>{title ?? t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <InputGroup>
-          <InputGroupAddon>
-            <ScanLine />
-          </InputGroupAddon>
-          <InputGroupInput
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                handleSubmit();
-              }
-            }}
-            placeholder={t('placeholder')}
-            autoFocus
-          />
-        </InputGroup>
+          <InputGroup>
+            <InputGroupAddon>
+              <ScanLine />
+            </InputGroupAddon>
+            <InputGroupInput
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleSubmit();
+                }
+              }}
+              placeholder={t('placeholder')}
+              autoFocus
+            />
+          </InputGroup>
 
-        <DialogFooter>
-          <Button onClick={handleSubmit} disabled={!code.trim()}>
-            {t('submit')}
-          </Button>
-        </DialogFooter>
+          <DialogFooter>
+            <Button onClick={handleSubmit} disabled={!code.trim()}>
+              {t('submit')}
+            </Button>
+          </DialogFooter>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   )

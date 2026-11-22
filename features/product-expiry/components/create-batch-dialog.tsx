@@ -23,6 +23,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -199,110 +200,112 @@ export function CreateBatchDialog({
             {t('create.dialogDescription')}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <div className="flex flex-col gap-4 py-2">
-          {/* Variant — only shown when the product has more than one active variant */}
-          {needsVariantPicker && (
+          <div className="flex flex-col gap-4 py-2">
+            {/* Variant — only shown when the product has more than one active variant */}
+            {needsVariantPicker && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="batch-variant">{t('create.variantLabel')}</Label>
+                <select
+                  id="batch-variant"
+                  value={selectedVariantId}
+                  onChange={(e) => setSelectedVariantId(e.target.value)}
+                  disabled={isPending}
+                  className="rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
+                >
+                  <option value="">{t('create.variantPlaceholder')}</option>
+                  {effectiveVariants!.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {formatVariantLabel(v)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {/* Branch */}
+            <SelectField
+              label={t('create.branchLabel')}
+              value={branchId}
+              onChange={setBranchId}
+              placeholder={t('create.branchPlaceholder')}
+              options={branches.map((b) => ({ value: b.id, label: b.name }))}
+              disabled={isPending || branches.length === 0}
+            />
+
+            {/* Quantity */}
+            <NumberField
+              showStepper
+              label={t('create.quantityLabel')}
+              value={quantity}
+              controlledOnChange={(val) => setQuantity(val)}
+              min={1}
+              step={1}
+              allowDecimals={false}
+              disabled={isPending}
+            />
+
+            {/* Expiry date */}
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="batch-variant">{t('create.variantLabel')}</Label>
-              <select
-                id="batch-variant"
-                value={selectedVariantId}
-                onChange={(e) => setSelectedVariantId(e.target.value)}
+              <Label htmlFor="batch-expiry">{t('create.expiryDateLabel')}</Label>
+              <Input
+                id="batch-expiry"
+                type="date"
+                value={expiryDate}
+                onChange={(e) => handleExpiryDateChange(e.target.value)}
                 disabled={isPending}
-                className="rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
-              >
-                <option value="">{t('create.variantPlaceholder')}</option>
-                {effectiveVariants!.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {formatVariantLabel(v)}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
-          )}
 
-          {/* Branch */}
-          <SelectField
-            label={t('create.branchLabel')}
-            value={branchId}
-            onChange={setBranchId}
-            placeholder={t('create.branchPlaceholder')}
-            options={branches.map((b) => ({ value: b.id, label: b.name }))}
-            disabled={isPending || branches.length === 0}
-          />
+            {/* Received at */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="batch-received">{t('create.receivedAtLabel')}</Label>
+              <Input
+                id="batch-received"
+                type="date"
+                value={receivedAt}
+                onChange={(e) => setReceivedAt(e.target.value)}
+                disabled={isPending}
+              />
+            </div>
 
-          {/* Quantity */}
-          <NumberField
-            showStepper
-            label={t('create.quantityLabel')}
-            value={quantity}
-            controlledOnChange={(val) => setQuantity(val)}
-            min={1}
-            step={1}
-            allowDecimals={false}
-            disabled={isPending}
-          />
-
-          {/* Expiry date */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="batch-expiry">{t('create.expiryDateLabel')}</Label>
-            <Input
-              id="batch-expiry"
-              type="date"
-              value={expiryDate}
-              onChange={(e) => handleExpiryDateChange(e.target.value)}
-              disabled={isPending}
-            />
+            {/* Batch code (auto-filled, editable) */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="batch-code">
+                {t('create.batchCodeLabel')}
+                {batchCode && batchCode === autoCodeFromDate(expiryDate) && (
+                  <span className="ml-1.5 text-[10px] font-normal text-muted-foreground">(auto)</span>
+                )}
+              </Label>
+              <Input
+                id="batch-code"
+                type="text"
+                value={batchCode}
+                onChange={(e) => handleBatchCodeChange(e.target.value)}
+                placeholder={t('create.batchCodePlaceholder')}
+                disabled={isPending}
+              />
+            </div>
           </div>
 
-          {/* Received at */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="batch-received">{t('create.receivedAtLabel')}</Label>
-            <Input
-              id="batch-received"
-              type="date"
-              value={receivedAt}
-              onChange={(e) => setReceivedAt(e.target.value)}
+          <DialogFooter>
+            <CancelButton
+              type="button"
+              onClick={() => onOpenChange(false)}
               disabled={isPending}
+              label={t('create.cancel')}
             />
-          </div>
-
-          {/* Batch code (auto-filled, editable) */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="batch-code">
-              {t('create.batchCodeLabel')}
-              {batchCode && batchCode === autoCodeFromDate(expiryDate) && (
-                <span className="ml-1.5 text-[10px] font-normal text-muted-foreground">(auto)</span>
-              )}
-            </Label>
-            <Input
-              id="batch-code"
-              type="text"
-              value={batchCode}
-              onChange={(e) => handleBatchCodeChange(e.target.value)}
-              placeholder={t('create.batchCodePlaceholder')}
-              disabled={isPending}
-            />
-          </div>
-        </div>
-
-        <DialogFooter>
-          <CancelButton
-            type="button"
-            onClick={() => onOpenChange(false)}
-            disabled={isPending}
-            label={t('create.cancel')}
-          />
-          <Button
-            type="button"
-            onClick={handleSubmit}
-            isLoading={isPending}
-            disabled={variantsLoading}
-          >
-            {t('create.submit')}
-          </Button>
-        </DialogFooter>
+            <Button
+              type="button"
+              onClick={handleSubmit}
+              isLoading={isPending}
+              disabled={variantsLoading}
+            >
+              {t('create.submit')}
+            </Button>
+          </DialogFooter>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

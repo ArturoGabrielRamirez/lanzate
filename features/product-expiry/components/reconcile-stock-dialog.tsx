@@ -17,6 +17,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -70,15 +71,17 @@ export function ReconcileStockDialog({ gap, subdomain, open, onOpenChange }: Sto
           </DialogTitle>
           <DialogDescription>{t(gap.stock > gap.lots ? 'descriptionDown' : 'descriptionUp', values)}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <p className="text-xs text-muted-foreground">{t('note')}</p>
+          <p className="text-xs text-muted-foreground">{t('note')}</p>
 
-        <DialogFooter>
-          <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} label={t('cancel')} />
-          <Button type="button" onClick={handleSubmit} isLoading={isPending}>
-            {t('submit')}
-          </Button>
-        </DialogFooter>
+          <DialogFooter>
+            <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} label={t('cancel')} />
+            <Button type="button" onClick={handleSubmit} isLoading={isPending}>
+              {t('submit')}
+            </Button>
+          </DialogFooter>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

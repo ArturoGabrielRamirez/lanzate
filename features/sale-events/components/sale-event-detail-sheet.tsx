@@ -19,6 +19,7 @@ import { useState } from 'react';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -79,81 +80,83 @@ export function SaleEventDetailSheet({
               <SaleEventStatusChip displayStatus={displayStatus} />
             </DialogTitle>
           </DialogHeader>
+          <DialogBody>
 
-          {/* Event details */}
-          <div className="flex flex-col gap-4 py-2">
-            {/* Discount */}
-            <div className="flex flex-col gap-1">
-              <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
-                {t('table.discountType')}
-              </Typography>
-              <span className="text-sm font-semibold">
-                {DISCOUNT_TYPE_LABELS[event.discountType]} — {value}
-                {event.discountType === 'PERCENTAGE' ? '%' : ''}
-              </span>
-            </div>
-
-            {/* Combinable (D1) */}
-            <div className="flex flex-col gap-1">
-              <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
-                {t('detail.combinable')}
-              </Typography>
-              <span className="text-sm">
-                {event.combinable ? t('detail.combinableYes') : t('detail.combinableNo')}
-              </span>
-            </div>
-
-            {/* Scope */}
-            <div className="flex flex-col gap-1">
-              <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
-                {t('table.scope')}
-              </Typography>
-              <span className="text-sm">{SCOPE_LABELS[event.scope]}</span>
-            </div>
-
-            {/* Targets — whole products and picked variants (point 10) */}
-            {targets.length > 0 && (
+            {/* Event details */}
+            <div className="flex flex-col gap-4 py-2">
+              {/* Discount */}
               <div className="flex flex-col gap-1">
                 <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
-                  {t('detail.targets')}
+                  {t('table.discountType')}
                 </Typography>
-                <ul className="flex flex-col gap-0.5 text-sm">
-                  {targets.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
+                <span className="text-sm font-semibold">
+                  {DISCOUNT_TYPE_LABELS[event.discountType]} — {value}
+                  {event.discountType === 'PERCENTAGE' ? '%' : ''}
+                </span>
               </div>
-            )}
 
-            {/* Date range */}
-            <div className="flex flex-col gap-1">
-              <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
-                {t('table.startAt')}
-              </Typography>
-              <span className="text-sm">{formatEventDate(event.startAt)}</span>
-            </div>
-
-            {event.endAt && (
+              {/* Combinable (D1) */}
               <div className="flex flex-col gap-1">
                 <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
-                  {t('table.endAt')}
+                  {t('detail.combinable')}
                 </Typography>
-                <span className="text-sm">{formatEventDate(event.endAt)}</span>
+                <span className="text-sm">
+                  {event.combinable ? t('detail.combinableYes') : t('detail.combinableNo')}
+                </span>
               </div>
-            )}
 
-            {/* Generate flyer button */}
-            {isFlyerAllowed && (
-              <Button
-                type="button"
-                onClick={() => setFlyerOpen(true)}
-                className="w-full mt-2"
-                startIcon={<ImageDown className="size-4" />}
-              >
-                {tFlyer('generateMenuItem')}
-              </Button>
-            )}
-          </div>
+              {/* Scope */}
+              <div className="flex flex-col gap-1">
+                <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
+                  {t('table.scope')}
+                </Typography>
+                <span className="text-sm">{SCOPE_LABELS[event.scope]}</span>
+              </div>
+
+              {/* Targets — whole products and picked variants (point 10) */}
+              {targets.length > 0 && (
+                <div className="flex flex-col gap-1">
+                  <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
+                    {t('detail.targets')}
+                  </Typography>
+                  <ul className="flex flex-col gap-0.5 text-sm">
+                    {targets.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Date range */}
+              <div className="flex flex-col gap-1">
+                <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
+                  {t('table.startAt')}
+                </Typography>
+                <span className="text-sm">{formatEventDate(event.startAt)}</span>
+              </div>
+
+              {event.endAt && (
+                <div className="flex flex-col gap-1">
+                  <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
+                    {t('table.endAt')}
+                  </Typography>
+                  <span className="text-sm">{formatEventDate(event.endAt)}</span>
+                </div>
+              )}
+
+              {/* Generate flyer button */}
+              {isFlyerAllowed && (
+                <Button
+                  type="button"
+                  onClick={() => setFlyerOpen(true)}
+                  className="w-full mt-2"
+                  startIcon={<ImageDown className="size-4" />}
+                >
+                  {tFlyer('generateMenuItem')}
+                </Button>
+              )}
+            </div>
+          </DialogBody>
         </DialogContent>
       </Dialog>
 

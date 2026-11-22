@@ -16,6 +16,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -70,121 +71,123 @@ export function CloseCashShiftDialog({ storeId, subdomain, onOpenChange }: Close
             {t('description', { register: snapshot.registerName, branch: snapshot.branchName, step: STEP_NUMBER[step], total: 5 })}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-          {/*
-            Step 1 stays outside the <form>: its nested dialogs (movement, void)
-            have forms of their own, and React bubbles their submit through the
-            portal up to this one.
-          */}
-          {step === 'checklist' && shift && shift.shiftId === snapshot.shiftId && (
-            <div className="py-2">
-              <CloseStepChecklist storeId={storeId} shift={shift} canRecordMovements={canRecordMovements} />
-            </div>
-          )}
-          {/*
-            `noValidate`: the NumberField marks its input natively invalid while
-            the field has an RHF error, and the browser would cancel the submit
-            before the step's `trigger` could re-check the corrected value.
-          */}
-          <form
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (step === 'count') close.goToResult();
-              else if (step === 'result') close.goToWithdrawal();
-              else if (step === 'withdrawal') close.submitClose();
-            }}
-            className="space-y-4 py-2"
-          >
-            {step === 'count' && (
-              <CloseStepCount
-                seesExpectedLive={close.seesExpectedLive}
-                expectedCash={close.expectedCash}
-                difference={close.difference}
-              />
+          <FormProvider {...methods}>
+            {/*
+              Step 1 stays outside the <form>: its nested dialogs (movement, void)
+              have forms of their own, and React bubbles their submit through the
+              portal up to this one.
+            */}
+            {step === 'checklist' && shift && shift.shiftId === snapshot.shiftId && (
+              <div className="py-2">
+                <CloseStepChecklist storeId={storeId} shift={shift} canRecordMovements={canRecordMovements} />
+              </div>
             )}
-            {step === 'result' && (
-              <CloseStepResult
-                expectedCash={close.expectedCash}
-                difference={close.difference}
-                reasonRequired={close.reasonRequired}
-                closeTolerance={close.closeTolerance}
-              />
-            )}
-            {step === 'withdrawal' && close.offlineClose && (
-              <p className="text-sm text-amber-700 dark:text-amber-400">
-                {t(close.queuedBehindPending ? 'offline.pendingNotice' : 'offline.notice')}
-              </p>
-            )}
-            {step === 'withdrawal' && <CloseStepWithdrawal countedCash={countedCash ?? 0} />}
-            {step === 'done' && close.queuedOffline && (
-              <p className="text-sm text-muted-foreground">
-                {t(close.queuedBehindPending ? 'offline.pendingQueued' : 'offline.queued', { register: snapshot.registerName })}
-              </p>
-            )}
-            {step === 'done' && close.result && (
-              <CloseStepDone
-                result={close.result}
-                registerName={snapshot.registerName}
-                // The closing ticket (stage 12): the close answers the shift id
-                receiptHref={subdomain ? `/${locale}/stores/${subdomain}/cash-shifts/${close.result.shiftId}/print` : null}
-              />
-            )}
-
-            <DialogFooter>
-              {step === 'checklist' && (
-                <>
-                  <CancelButton type="button" onClick={() => onOpenChange(false)} />
-                  <Button type="button" onClick={() => setStep('count')}>
-                    {t('checklist.confirm')}
-                  </Button>
-                </>
-              )}
+            {/*
+              `noValidate`: the NumberField marks its input natively invalid while
+              the field has an RHF error, and the browser would cancel the submit
+              before the step's `trigger` could re-check the corrected value.
+            */}
+            <form
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (step === 'count') close.goToResult();
+                else if (step === 'result') close.goToWithdrawal();
+                else if (step === 'withdrawal') close.submitClose();
+              }}
+              className="space-y-4 py-2"
+            >
               {step === 'count' && (
-                <>
-                  <Button type="button" variant="outline" onClick={() => setStep('checklist')} disabled={isPending}>
-                    {t('back')}
-                  </Button>
-                  <Button type="submit" disabled={isPending} isLoading={isPending}>
-                    {close.seesExpectedLive ? t('next') : t('count.reveal')}
-                  </Button>
-                </>
+                <CloseStepCount
+                  seesExpectedLive={close.seesExpectedLive}
+                  expectedCash={close.expectedCash}
+                  difference={close.difference}
+                />
               )}
               {step === 'result' && (
-                <>
-                  <Button type="button" variant="outline" onClick={() => setStep('count')} disabled={isPending}>
-                    {t('back')}
-                  </Button>
-                  <Button type="submit" disabled={isPending} isLoading={isPending}>
-                    {t('next')}
-                  </Button>
-                </>
+                <CloseStepResult
+                  expectedCash={close.expectedCash}
+                  difference={close.difference}
+                  reasonRequired={close.reasonRequired}
+                  closeTolerance={close.closeTolerance}
+                />
               )}
-              {step === 'withdrawal' && (
-                <>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    // Without connection there is no result step (no expected): back to the count
-                    onClick={() => setStep(close.offlineClose ? 'count' : 'result')}
-                    disabled={isPending}
-                  >
-                    {t('back')}
-                  </Button>
-                  <Button type="submit" disabled={isPending} isLoading={isPending}>
-                    {t('withdrawal.submit')}
-                  </Button>
-                </>
+              {step === 'withdrawal' && close.offlineClose && (
+                <p className="text-sm text-amber-700 dark:text-amber-400">
+                  {t(close.queuedBehindPending ? 'offline.pendingNotice' : 'offline.notice')}
+                </p>
               )}
-              {step === 'done' && (
-                <Button type="button" onClick={() => onOpenChange(false)}>
-                  {t('done.finish')}
-                </Button>
+              {step === 'withdrawal' && <CloseStepWithdrawal countedCash={countedCash ?? 0} />}
+              {step === 'done' && close.queuedOffline && (
+                <p className="text-sm text-muted-foreground">
+                  {t(close.queuedBehindPending ? 'offline.pendingQueued' : 'offline.queued', { register: snapshot.registerName })}
+                </p>
               )}
-            </DialogFooter>
-          </form>
-        </FormProvider>
+              {step === 'done' && close.result && (
+                <CloseStepDone
+                  result={close.result}
+                  registerName={snapshot.registerName}
+                  // The closing ticket (stage 12): the close answers the shift id
+                  receiptHref={subdomain ? `/${locale}/stores/${subdomain}/cash-shifts/${close.result.shiftId}/print` : null}
+                />
+              )}
+
+              <DialogFooter>
+                {step === 'checklist' && (
+                  <>
+                    <CancelButton type="button" onClick={() => onOpenChange(false)} />
+                    <Button type="button" onClick={() => setStep('count')}>
+                      {t('checklist.confirm')}
+                    </Button>
+                  </>
+                )}
+                {step === 'count' && (
+                  <>
+                    <Button type="button" variant="outline" onClick={() => setStep('checklist')} disabled={isPending}>
+                      {t('back')}
+                    </Button>
+                    <Button type="submit" disabled={isPending} isLoading={isPending}>
+                      {close.seesExpectedLive ? t('next') : t('count.reveal')}
+                    </Button>
+                  </>
+                )}
+                {step === 'result' && (
+                  <>
+                    <Button type="button" variant="outline" onClick={() => setStep('count')} disabled={isPending}>
+                      {t('back')}
+                    </Button>
+                    <Button type="submit" disabled={isPending} isLoading={isPending}>
+                      {t('next')}
+                    </Button>
+                  </>
+                )}
+                {step === 'withdrawal' && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      // Without connection there is no result step (no expected): back to the count
+                      onClick={() => setStep(close.offlineClose ? 'count' : 'result')}
+                      disabled={isPending}
+                    >
+                      {t('back')}
+                    </Button>
+                    <Button type="submit" disabled={isPending} isLoading={isPending}>
+                      {t('withdrawal.submit')}
+                    </Button>
+                  </>
+                )}
+                {step === 'done' && (
+                  <Button type="button" onClick={() => onOpenChange(false)}>
+                    {t('done.finish')}
+                  </Button>
+                )}
+              </DialogFooter>
+            </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

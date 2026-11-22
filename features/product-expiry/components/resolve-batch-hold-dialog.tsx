@@ -10,6 +10,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -76,62 +77,64 @@ export function ResolveBatchHoldDialog({
             {t('resolveHold.dialogDescription')}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <div className="flex flex-col gap-4 py-2">
-          <NumberField
-            showStepper
-            label={t('resolveHold.creditedQtyLabel')}
-            value={creditedQty}
-            controlledOnChange={(val) => setCreditedQty(val)}
-            min={1}
-            max={batch.quantity}
-            step={1}
-            allowDecimals={false}
-            disabled={isPending}
-          />
+          <div className="flex flex-col gap-4 py-2">
+            <NumberField
+              showStepper
+              label={t('resolveHold.creditedQtyLabel')}
+              value={creditedQty}
+              controlledOnChange={(val) => setCreditedQty(val)}
+              min={1}
+              max={batch.quantity}
+              step={1}
+              allowDecimals={false}
+              disabled={isPending}
+            />
 
-          {/* Summary box */}
-          <div className="rounded-lg border bg-muted/40 p-4 flex flex-col gap-2 text-sm">
-            <Row label={t('resolveHold.originalQty')}>
-              <span className="tabular-nums">{formatNumber(batch.quantity)}</span>
-            </Row>
-            <Row label={t('resolveHold.creditedQty')}>
-              <span className="tabular-nums font-medium text-green-600 dark:text-green-400">
-                {formatNumber(creditedQty ?? batch.quantity)}
-              </span>
-            </Row>
-            {lostUnits > 0 && (
-              <>
-                <div className="border-t border-dashed my-1" />
-                <Row label={t('resolveHold.lostUnits')}>
-                  <span className="tabular-nums text-destructive">{formatNumber(lostUnits)}</span>
-                </Row>
-                {unitValue > 0 && (
-                  <Row label={t('resolveHold.lostAmount')}>
-                    <span className="tabular-nums font-semibold text-destructive">
-                      {formatCurrency(lostAmount)}
-                    </span>
+            {/* Summary box */}
+            <div className="rounded-lg border bg-muted/40 p-4 flex flex-col gap-2 text-sm">
+              <Row label={t('resolveHold.originalQty')}>
+                <span className="tabular-nums">{formatNumber(batch.quantity)}</span>
+              </Row>
+              <Row label={t('resolveHold.creditedQty')}>
+                <span className="tabular-nums font-medium text-green-600 dark:text-green-400">
+                  {formatNumber(creditedQty ?? batch.quantity)}
+                </span>
+              </Row>
+              {lostUnits > 0 && (
+                <>
+                  <div className="border-t border-dashed my-1" />
+                  <Row label={t('resolveHold.lostUnits')}>
+                    <span className="tabular-nums text-destructive">{formatNumber(lostUnits)}</span>
                   </Row>
-                )}
-              </>
-            )}
-            {lostUnits === 0 && (
-              <p className="text-xs text-muted-foreground">{t('resolveHold.fullCreditNote')}</p>
-            )}
+                  {unitValue > 0 && (
+                    <Row label={t('resolveHold.lostAmount')}>
+                      <span className="tabular-nums font-semibold text-destructive">
+                        {formatCurrency(lostAmount)}
+                      </span>
+                    </Row>
+                  )}
+                </>
+              )}
+              {lostUnits === 0 && (
+                <p className="text-xs text-muted-foreground">{t('resolveHold.fullCreditNote')}</p>
+              )}
+            </div>
           </div>
-        </div>
 
-        <DialogFooter>
-          <CancelButton
-            type="button"
-            onClick={() => onOpenChange(false)}
-            disabled={isPending}
-            label={t('resolveHold.cancel')}
-          />
-          <Button type="button" onClick={handleSubmit} isLoading={isPending}>
-            {t('resolveHold.submit')}
-          </Button>
-        </DialogFooter>
+          <DialogFooter>
+            <CancelButton
+              type="button"
+              onClick={() => onOpenChange(false)}
+              disabled={isPending}
+              label={t('resolveHold.cancel')}
+            />
+            <Button type="button" onClick={handleSubmit} isLoading={isPending}>
+              {t('resolveHold.submit')}
+            </Button>
+          </DialogFooter>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

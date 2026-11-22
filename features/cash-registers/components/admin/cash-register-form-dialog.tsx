@@ -17,6 +17,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -75,34 +76,36 @@ export function CashRegisterFormDialog({ storeId, target, branches, onOpenChange
             {isCreate ? tForm('createDescription') : tForm('renameDescription', { name: target.register.name })}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
-            {isCreate && branches.length > 1 && (
-              <SelectField
-                name="branchId"
-                label={tForm('branchLabel')}
-                options={branches.map((branch) => ({ value: branch.id, label: branch.name }))}
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
+              {isCreate && branches.length > 1 && (
+                <SelectField
+                  name="branchId"
+                  label={tForm('branchLabel')}
+                  options={branches.map((branch) => ({ value: branch.id, label: branch.name }))}
+                  isRequired
+                />
+              )}
+              <InputField
+                name="name"
+                label={tForm('nameLabel')}
+                placeholder={tForm('namePlaceholder')}
+                maxLength={60}
                 isRequired
+                autoFocus
               />
-            )}
-            <InputField
-              name="name"
-              label={tForm('nameLabel')}
-              placeholder={tForm('namePlaceholder')}
-              maxLength={60}
-              isRequired
-              autoFocus
-            />
 
-            <DialogFooter>
-              <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-              <Button type="submit" disabled={isPending} isLoading={isPending}>
-                {tForm(isCreate ? 'createSubmit' : 'renameSubmit')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </FormProvider>
+              <DialogFooter>
+                <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
+                <Button type="submit" disabled={isPending} isLoading={isPending}>
+                  {tForm(isCreate ? 'createSubmit' : 'renameSubmit')}
+                </Button>
+              </DialogFooter>
+            </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

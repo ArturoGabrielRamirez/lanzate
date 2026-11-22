@@ -11,6 +11,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -79,56 +80,58 @@ export function RenewalApprovalDialog({
             {t('renewal.dialogDescription')}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <div className="flex flex-col gap-4 py-2">
-          {/* Summary of original batch */}
-          <div className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
-            {t('renewal.originalSummary', { quantity: formatNumber(batch.quantity) })}
-          </div>
+          <div className="flex flex-col gap-4 py-2">
+            {/* Summary of original batch */}
+            <div className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
+              {t('renewal.originalSummary', { quantity: formatNumber(batch.quantity) })}
+            </div>
 
-          {/* New quantity */}
-          <NumberField
-            showStepper
-            label={t('renewal.newQuantityLabel')}
-            value={newQuantity}
-            controlledOnChange={(val) => setNewQuantity(val)}
-            min={1}
-            step={1}
-            allowDecimals={false}
-            disabled={isPending}
-          />
-
-          {/* New expiry date */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="renewal-expiry">{t('renewal.newExpiryDateLabel')}</Label>
-            <Input
-              id="renewal-expiry"
-              type="date"
-              value={newExpiryDate}
-              onChange={(e) => setNewExpiryDate(e.target.value)}
+            {/* New quantity */}
+            <NumberField
+              showStepper
+              label={t('renewal.newQuantityLabel')}
+              value={newQuantity}
+              controlledOnChange={(val) => setNewQuantity(val)}
+              min={1}
+              step={1}
+              allowDecimals={false}
               disabled={isPending}
             />
-          </div>
-        </div>
 
-        <DialogFooter>
-          <CancelButton
-            type="button"
-            onClick={() => onOpenChange(false)}
-            disabled={isPending}
-            label={t('renewal.cancel')}
-          />
-          <CloseReportButton
-            adjustmentId={adjustment.id}
-            subdomain={subdomain}
-            mode="reject"
-            disabled={isPending}
-            onClosed={() => onOpenChange(false)}
-          />
-          <Button type="button" onClick={handleApprove} isLoading={isPending}>
-            {t('renewal.submit')}
-          </Button>
-        </DialogFooter>
+            {/* New expiry date */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="renewal-expiry">{t('renewal.newExpiryDateLabel')}</Label>
+              <Input
+                id="renewal-expiry"
+                type="date"
+                value={newExpiryDate}
+                onChange={(e) => setNewExpiryDate(e.target.value)}
+                disabled={isPending}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <CancelButton
+              type="button"
+              onClick={() => onOpenChange(false)}
+              disabled={isPending}
+              label={t('renewal.cancel')}
+            />
+            <CloseReportButton
+              adjustmentId={adjustment.id}
+              subdomain={subdomain}
+              mode="reject"
+              disabled={isPending}
+              onClosed={() => onOpenChange(false)}
+            />
+            <Button type="button" onClick={handleApprove} isLoading={isPending}>
+              {t('renewal.submit')}
+            </Button>
+          </DialogFooter>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

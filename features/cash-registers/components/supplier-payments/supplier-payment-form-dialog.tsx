@@ -18,6 +18,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -88,44 +89,46 @@ export function SupplierPaymentFormDialog({ storeId, target, onOpenChange, onDon
             {target.kind === 'assign' ? tAssign('description', { register: target.register.name }) : tEdit('description')}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
-            <CashSupplierNameField storeId={storeId} name="supplierName" label={tAssign('supplierLabel')} />
-            <NumberField
-              name="assignedAmount"
-              label={tAssign('amountLabel')}
-              prefix="$"
-              min={0}
-              max={ORDER_MAX_TOTAL}
-              step={0.01}
-              isRequired
-            />
-            <InputField
-              name="note"
-              label={tAssign('noteLabel')}
-              placeholder={tAssign('notePlaceholder')}
-              as="textarea"
-              rows={2}
-              maxLength={500}
-            />
-            {target.kind === 'assign' && (
-              <div className="space-y-1">
-                <CheckboxField name="contributeNow" label={tAssign('contributeNowLabel')} />
-                <p className="text-xs text-muted-foreground">
-                  {target.register.status === 'IN_USE' ? tAssign('contributeNowInUse') : tAssign('contributeNowFree')}
-                </p>
-              </div>
-            )}
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
+              <CashSupplierNameField storeId={storeId} name="supplierName" label={tAssign('supplierLabel')} />
+              <NumberField
+                name="assignedAmount"
+                label={tAssign('amountLabel')}
+                prefix="$"
+                min={0}
+                max={ORDER_MAX_TOTAL}
+                step={0.01}
+                isRequired
+              />
+              <InputField
+                name="note"
+                label={tAssign('noteLabel')}
+                placeholder={tAssign('notePlaceholder')}
+                as="textarea"
+                rows={2}
+                maxLength={500}
+              />
+              {target.kind === 'assign' && (
+                <div className="space-y-1">
+                  <CheckboxField name="contributeNow" label={tAssign('contributeNowLabel')} />
+                  <p className="text-xs text-muted-foreground">
+                    {target.register.status === 'IN_USE' ? tAssign('contributeNowInUse') : tAssign('contributeNowFree')}
+                  </p>
+                </div>
+              )}
 
-            <DialogFooter>
-              <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-              <Button type="submit" disabled={isPending} isLoading={isPending}>
-                {isAssign ? tAssign('submit') : tEdit('submit')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </FormProvider>
+              <DialogFooter>
+                <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
+                <Button type="submit" disabled={isPending} isLoading={isPending}>
+                  {isAssign ? tAssign('submit') : tEdit('submit')}
+                </Button>
+              </DialogFooter>
+            </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

@@ -16,6 +16,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -77,45 +78,47 @@ export function PaySupplierPaymentDialog({ payment, nested = false, onOpenChange
           <DialogTitle>{tDialog('title', { supplier: payment.supplierName })}</DialogTitle>
           <DialogDescription>{tDialog('description')}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
-            <p className="text-sm text-muted-foreground">
-              {tDialog('assignedLabel', { amount: formatCurrency(payment.assignedAmount) })}
-            </p>
-            <NumberField
-              name="paidAmount"
-              label={tDialog('paidLabel')}
-              prefix="$"
-              min={0}
-              max={ORDER_MAX_TOTAL}
-              step={0.01}
-              isRequired
-              autoFocus
-            />
-            {difference > 0 && (
-              <p className="text-sm text-muted-foreground">{tDialog('morePaid', { amount: formatCurrency(difference) })}</p>
-            )}
-            {difference < 0 && (
-              <p className="text-sm text-muted-foreground">{tDialog('lessPaid', { amount: formatCurrency(-difference) })}</p>
-            )}
-            <InputField
-              name="reason"
-              label={tDialog('reasonLabel')}
-              placeholder={tDialog('reasonPlaceholder')}
-              as="textarea"
-              rows={3}
-              maxLength={500}
-            />
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
+              <p className="text-sm text-muted-foreground">
+                {tDialog('assignedLabel', { amount: formatCurrency(payment.assignedAmount) })}
+              </p>
+              <NumberField
+                name="paidAmount"
+                label={tDialog('paidLabel')}
+                prefix="$"
+                min={0}
+                max={ORDER_MAX_TOTAL}
+                step={0.01}
+                isRequired
+                autoFocus
+              />
+              {difference > 0 && (
+                <p className="text-sm text-muted-foreground">{tDialog('morePaid', { amount: formatCurrency(difference) })}</p>
+              )}
+              {difference < 0 && (
+                <p className="text-sm text-muted-foreground">{tDialog('lessPaid', { amount: formatCurrency(-difference) })}</p>
+              )}
+              <InputField
+                name="reason"
+                label={tDialog('reasonLabel')}
+                placeholder={tDialog('reasonPlaceholder')}
+                as="textarea"
+                rows={3}
+                maxLength={500}
+              />
 
-            <DialogFooter>
-              <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-              <Button type="submit" disabled={isPending} isLoading={isPending}>
-                {tDialog('submit')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </FormProvider>
+              <DialogFooter>
+                <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
+                <Button type="submit" disabled={isPending} isLoading={isPending}>
+                  {tDialog('submit')}
+                </Button>
+              </DialogFooter>
+            </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

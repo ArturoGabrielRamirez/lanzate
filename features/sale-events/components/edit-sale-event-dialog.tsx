@@ -17,6 +17,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -122,30 +123,32 @@ export function EditSaleEventDialog({
             {t('form.editDescription')}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <SaleEventForm
-          storeId={storeId}
-          defaultValues={defaultValues}
-          initialSelectedProducts={toInitialSelectedProducts(event)}
-          onSubmit={handleSubmit}
-          isPending={isPending}
-        />
-
-        <DialogFooter>
-          <CancelButton
-            type="button"
-            onClick={() => onOpenChange(false)}
-            disabled={isPending}
-            label={t('form.cancel')}
+          <SaleEventForm
+            storeId={storeId}
+            defaultValues={defaultValues}
+            initialSelectedProducts={toInitialSelectedProducts(event)}
+            onSubmit={handleSubmit}
+            isPending={isPending}
           />
-          <Button
-            type="submit"
-            form="sale-event-form"
-            disabled={isPending}
-          >
-            {isPending ? t('form.pendingEdit') : t('form.submitEdit')}
-          </Button>
-        </DialogFooter>
+
+          <DialogFooter>
+            <CancelButton
+              type="button"
+              onClick={() => onOpenChange(false)}
+              disabled={isPending}
+              label={t('form.cancel')}
+            />
+            <Button
+              type="submit"
+              form="sale-event-form"
+              disabled={isPending}
+            >
+              {isPending ? t('form.pendingEdit') : t('form.submitEdit')}
+            </Button>
+          </DialogFooter>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

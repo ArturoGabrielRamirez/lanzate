@@ -27,6 +27,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -114,56 +115,58 @@ export function InviteEmployeeDialog({
             {tInvD('description')}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
-          <InputField
-            name="email"
-            type="email"
-            inputMode="email"
-            label={tInvD('emailLabel')}
-            placeholder="empleado@ejemplo.com"
-          />
-
-          <SelectField
-            name="role"
-            label={tInvD('roleLabel')}
-            options={[
-              { value: StoreEmployeeRole.EMPLOYEE, label: tInvD('roleEmployee') },
-              { value: StoreEmployeeRole.MANAGER, label: tInvD('roleManager') },
-            ]}
-          />
-
-          <fieldset className="space-y-2">
-            <div className="flex items-center justify-between">
-              <legend className="text-sm font-medium">{tInvD('permissionsLabel')}</legend>
-              <Button type="button" variant="link" size="xs" onClick={toggleAll}>
-                {allChecked ? 'Quitar todos' : 'Seleccionar todos'}
-              </Button>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {visiblePermissionKeys.map((key) => (
-                <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {tInvD('permissionsHint')}
-            </p>
-          </fieldset>
-
-          <DialogFooter>
-            <CancelButton
-              type="button"
-              onClick={() => onOpenChange?.(false)}
-              disabled={isPending}
-              label={tInvD('cancel')}
+          <FormProvider {...methods}>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+            <InputField
+              name="email"
+              type="email"
+              inputMode="email"
+              label={tInvD('emailLabel')}
+              placeholder="empleado@ejemplo.com"
             />
-            <Button type="submit" disabled={isPending}>
-              {isPending ? tInvD('sendingPending') : tInvD('send')}
-            </Button>
-          </DialogFooter>
-        </form>
-        </FormProvider>
+
+            <SelectField
+              name="role"
+              label={tInvD('roleLabel')}
+              options={[
+                { value: StoreEmployeeRole.EMPLOYEE, label: tInvD('roleEmployee') },
+                { value: StoreEmployeeRole.MANAGER, label: tInvD('roleManager') },
+              ]}
+            />
+
+            <fieldset className="space-y-2">
+              <div className="flex items-center justify-between">
+                <legend className="text-sm font-medium">{tInvD('permissionsLabel')}</legend>
+                <Button type="button" variant="link" size="xs" onClick={toggleAll}>
+                  {allChecked ? 'Quitar todos' : 'Seleccionar todos'}
+                </Button>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {visiblePermissionKeys.map((key) => (
+                  <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {tInvD('permissionsHint')}
+              </p>
+            </fieldset>
+
+            <DialogFooter>
+              <CancelButton
+                type="button"
+                onClick={() => onOpenChange?.(false)}
+                disabled={isPending}
+                label={tInvD('cancel')}
+              />
+              <Button type="submit" disabled={isPending}>
+                {isPending ? tInvD('sendingPending') : tInvD('send')}
+              </Button>
+            </DialogFooter>
+          </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );
