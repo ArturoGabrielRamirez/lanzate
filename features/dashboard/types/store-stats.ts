@@ -7,6 +7,7 @@
 import type { UserStoreItem } from '@/features/employees/types/employee.types';
 
 import type { AccountType } from '@prisma/client';
+import type { ReactNode } from 'react';
 
 
 /**
@@ -53,6 +54,8 @@ export interface SectionHeaderProps {
   href?: string;
   /** Custom link text (default: "Ver más →") */
   linkText?: string;
+  /** Shown instead of the link on mobile (below md); the link stays on desktop */
+  mobileAction?: ReactNode;
   /** Additional CSS classes */
   className?: string;
 }
