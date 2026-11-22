@@ -13,8 +13,8 @@
  * 8.  getScopeLineText — SPECIFIC_PRODUCTS exactly 3 → joined (not "seleccionados")
  */
 
+import { beforeEach, describe, expect, it, mock, vi } from 'bun:test';
 import { NextRequest } from 'next/server';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 // ─── Mocks for API route gap tests ────────────────────────────────────────────
 
@@ -24,23 +24,23 @@ const mockGetSaleEventForFlyerData = vi.fn();
 const mockGenerateFlyerService = vi.fn();
 const mockFindFirst = vi.fn();
 
-vi.mock('@/features/auth/utils', () => ({
+mock.module('@/features/auth/utils', () => ({
   requireAuth: (...args: unknown[]) => mockRequireAuth(...args),
 }));
 
-vi.mock('@/features/stores/data/get-store-access-context.data', () => ({
+mock.module('@/features/stores/data/get-store-access-context.data', () => ({
   getStoreAccessContextData: (...args: unknown[]) => mockGetStoreAccessContextData(...args),
 }));
 
-vi.mock('@/features/sale-events/data/get-sale-event-for-flyer.data', () => ({
+mock.module('@/features/sale-events/data/get-sale-event-for-flyer.data', () => ({
   getSaleEventForFlyerData: (...args: unknown[]) => mockGetSaleEventForFlyerData(...args),
 }));
 
-vi.mock('@/features/sale-events/services/generate-flyer.service', () => ({
+mock.module('@/features/sale-events/services/generate-flyer.service', () => ({
   generateFlyerService: (...args: unknown[]) => mockGenerateFlyerService(...args),
 }));
 
-vi.mock('@/features/core', () => ({
+mock.module('@/features/core', () => ({
   prisma: {
     saleEvent: {
       findFirst: (...args: unknown[]) => mockFindFirst(...args),
@@ -48,7 +48,7 @@ vi.mock('@/features/core', () => ({
   },
 }));
 
-vi.mock('next/cache', () => ({
+mock.module('next/cache', () => ({
   revalidatePath: vi.fn(),
 }));
 
