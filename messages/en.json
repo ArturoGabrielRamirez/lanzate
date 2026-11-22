@@ -4808,7 +4808,17 @@
       "confirm": "Confirm",
       "expand": "Expand",
       "collapse": "Collapse",
-      "viewDetails": "View details"
+      "viewDetails": "View details",
+      "back": "Back",
+      "next": "Next",
+      "finish": "Finish",
+      "save": "Save",
+      "create": "Create",
+      "delete": "Delete",
+      "close": "Close",
+      "done": "Done",
+      "clear": "Clear",
+      "retry": "Retry"
     },
     "mediaSelector": {
       "avatarTitle": "Change Avatar",

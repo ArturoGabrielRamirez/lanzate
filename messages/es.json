@@ -4812,7 +4812,17 @@
       "confirm": "Confirmar",
       "expand": "Expandir",
       "collapse": "Contraer",
-      "viewDetails": "Ver detalle"
+      "viewDetails": "Ver detalle",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "finish": "Finalizar",
+      "save": "Guardar",
+      "create": "Crear",
+      "delete": "Eliminar",
+      "close": "Cerrar",
+      "done": "Listo",
+      "clear": "Limpiar",
+      "retry": "Reintentar"
     },
     "mediaSelector": {
       "avatarTitle": "Cambiar Avatar",
