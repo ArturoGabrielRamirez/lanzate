@@ -22,7 +22,18 @@ export interface DialogContentProps
 }
 
 export type DialogHeaderProps = React.HTMLAttributes<HTMLDivElement>
-export type DialogFooterProps = React.HTMLAttributes<HTMLDivElement>
+export interface DialogFooterProps extends React.HTMLAttributes<HTMLDivElement> {
+    /**
+     * "actions" is the shared footer (agent-os/audits/dialog-footers.md): a line on top, the buttons
+     * (children) on the right on desktop and in one row that shares the width on a phone. "legacy"
+     * (default for now) keeps the old stacked shadcn footer until every dialog is migrated.
+     */
+    layout?: "legacy" | "actions"
+    /** Only with layout="actions": what goes on the left (Clear filters, a preview, Delete option...). On a phone it takes its own row above the buttons. */
+    start?: React.ReactNode
+    /** Only with layout="actions": the line on top of the footer (default true). */
+    separator?: boolean
+}
 /** Everything between DialogHeader and the end of DialogContent (fields, lists, the footer too). */
 export type DialogBodyProps = React.HTMLAttributes<HTMLDivElement>
 export type DialogTitleProps = React.HTMLAttributes<HTMLHeadingElement>
@@ -39,4 +50,24 @@ export interface DialogContextValue {
     inDialog: boolean
     /** Closes the dialog (works whether the dialog is controlled or opened by a DialogTrigger). */
     close: () => void
+}
+
+export interface DialogFormFooterProps {
+    /** The submit action: its icon and default text (default "save"). */
+    submit?: "save" | "create" | "confirm"
+    /** Overrides the submit text ("Registrar pago", "Invitar"...); the icon stays. */
+    submitLabel?: string
+    /** Red submit for actions that delete or void (default: the action's own variant). */
+    submitVariant?: "default" | "destructive"
+    /** Without it the submit button is type="submit" and sends the surrounding form. */
+    onSubmit?: () => void
+    submitDisabled?: boolean
+    /** Without it Cancel closes the dialog. Pass it when cancelling must also clean something up. */
+    onCancel?: () => void
+    cancelLabel?: string
+    /** While saving: the submit shows its spinner and both buttons are disabled. */
+    isPending?: boolean
+    /** Left side of the footer (a hint, a secondary action). */
+    start?: React.ReactNode
+    className?: string
 }
