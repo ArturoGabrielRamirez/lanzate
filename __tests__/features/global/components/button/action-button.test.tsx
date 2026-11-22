@@ -11,7 +11,7 @@
 import { describe, it, expect, mock, afterEach } from 'bun:test';
 import { useForm, FormProvider } from 'react-hook-form';
 
-import { render, screen, fireEvent, cleanup, waitFor } from '@/__tests__/helpers/render-with-intl';
+import { render, screen, fireEvent, cleanup, waitFor, within } from '@/__tests__/helpers/render-with-intl';
 import { ActionButton } from '@/features/global/components/button/action-button';
 import {
   Dialog,
@@ -74,6 +74,15 @@ describe('ActionButton look', () => {
 
     expect(screen.getByRole('button', { name: 'Importar 12 productos' })).toBeDefined();
     expect(container.querySelector('svg.lucide-check')).not.toBeNull();
+  });
+
+  // Regression (2026-11-22): the POS Cancel lost its "Esc" hint because the preset overwrote endIcon
+  it('keeps an end icon of its own (a shortcut hint) after the text', () => {
+    render(<ActionButton action="cancel" onClick={() => {}} endIcon={<kbd data-testid="hint">Esc</kbd>} />);
+
+    const button = screen.getByRole('button', { name: /Cancelar/ });
+    expect(within(button).getByTestId('hint')).toBeDefined();
+    expect(button.querySelector('svg.lucide-x')).not.toBeNull();
   });
 
   it('iconOnly shows only the icon and is named by the text', () => {

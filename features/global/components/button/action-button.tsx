@@ -35,6 +35,7 @@ export function ActionButton({
   type,
   onClick,
   isLoading,
+  endIcon,
   "aria-label": ariaLabel,
   ...rest
 }: ActionButtonProps) {
@@ -93,7 +94,9 @@ export function ActionButton({
       {...shared}
       size={size}
       startIcon={preset.iconPosition === "start" ? icon : undefined}
-      endIcon={preset.iconPosition === "end" ? icon : undefined}
+      // An end icon of its own (a keyboard shortcut hint like "Esc") goes after the text when the
+      // action's icon is at the start
+      endIcon={preset.iconPosition === "end" ? icon : endIcon}
       tooltip={tooltip}
       aria-label={ariaLabel}
     >

@@ -32,7 +32,7 @@ export interface ActionPreset {
   step?: "back" | "next";
 }
 
-export interface ActionButtonProps extends Omit<ButtonProps, "variant" | "startIcon" | "endIcon"> {
+export interface ActionButtonProps extends Omit<ButtonProps, "variant" | "startIcon"> {
   action: ActionKind;
   /** Overrides the default text (falls back to children, then the preset's text). */
   label?: string;
