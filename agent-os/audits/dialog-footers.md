@@ -101,6 +101,8 @@ Cualquier tipo puede poner algo a la izquierda que no es Cancelar: "Limpiar filt
 7. **Sin rellenos a mano en el pie:** nada de `px-4 pb-4`, `px-6 pb-6`, `pt-2`, `gap-2`, `flex-row justify-between`. El relleno y el reparto los da `DialogFooter`; si un diálogo necesita otra cosa, se agrega una opción al componente.
 8. **El pie siempre a la vista:** en diálogos largos el cuerpo hace scroll y el pie queda fijo abajo (ya se hace en los de producto con `flex max-h-[90vh] flex-col`; pasa a ser lo normal).
 9. **Carga:** mientras se envía, la acción muestra `isLoading` y Cancelar/Atrás quedan deshabilitados.
+10. **Lo apilado ocupa todo el ancho** (pedido el 2026-11-22). En celular nunca queda un botón angosto solo en su fila: lo que va en `start` se estira a todo el ancho. Si el pie tiene solo dos botones, el secundario va en la misma fila con `data-footer-align="start"` (a la izquierda en escritorio, mitad y mitad en celular) en lugar de `start`, como en los filtros.
+11. **El contenido nunca toca la línea del pie** (pedido el 2026-11-22). Todo lo que va entre el encabezado y el pie va dentro de `DialogBody`, que en la hoja inferior y en pantalla completa deja `pb-4` antes del pie. Si el pie está adentro del cuerpo (por ejemplo dentro de su `<form>`), el cuerpo no suma relleno y el pie se separa solo (`mt-4`). En escritorio lo da el `gap-4` del diálogo. Al migrar cada diálogo: **envolver el contenido en `DialogBody`** si no lo está.
 
 ---
 
@@ -131,7 +133,7 @@ Antes de reescribir el plan revisé qué podía romperse con el plan anterior. E
 ### 3.2 Estrategia: agregar, migrar, recién después cambiar el valor por defecto
 
 1. **Agregar sin cambiar nada visible.** Las piezas nuevas (`ActionButton`, `layout="actions"` en `DialogFooter`, `DialogFormFooter`, el modo nuevo de `StepNavigation`, la opción `onCancel` del `Form`) se suman como opciones. Ninguna pantalla cambia hasta que se la migra a propósito.
-2. **Migrar por tandas chicas.** Cada rama pasa un grupo de diálogos a `layout="actions"`. Un diálogo se migra entero en un commit (pie + lo que no es botón a `start` + íconos + rellenos), así nunca queda a medias.
+2. **Migrar por tandas chicas.** Cada rama pasa un grupo de diálogos a `layout="actions"`. Un diálogo se migra entero en un commit (pie + lo que no es botón a `start` + íconos + rellenos + contenido dentro de `DialogBody`), así nunca queda a medias.
 3. **Cambiar el valor por defecto al final**, cuando ya no quede ningún pie con el diseño viejo en la app, y borrar lo viejo.
 4. **Lo que hoy funciona queda fijado con tests antes de tocarlo** (§3.3).
 
@@ -155,6 +157,8 @@ Resultado del inventario (botones de los 46 pies): casi ningún botón principal
 5. Ninguna pantalla cambia. Se puede mergear sola.
 
 #### Rama 1 — `refactor/dialog-footer-layout` (solo agrega + los componentes globales) — HECHA (falta QA visual)
+
+Ajuste después de la primera revisión visual: "Limpiar filtros" pasa a la misma fila que "Listo" en celular, lo de `start` va a todo el ancho y `DialogBody` deja aire antes de la línea del pie (reglas 10 y 11 de §2.5). Eso último también suma 16 px entre el contenido y el pie en los diálogos todavía no migrados que usan `DialogBody` con el pie afuera (es la misma regla).
 
 Notas de lo hecho: `ConfirmDialog` suma `confirmAction` (`"delete"` muestra la papelera; se usa en los 8 que borran o descartan) y `children` para un campo; `StepNavigation` en modo nuevo conserva sus textos ("Anterior", "Continuar"); en la hoja inferior, si el pie va justo después del encabezado (sin cuerpo) no dibuja su línea, porque el encabezado ya tiene una; en los filtros se corrigió el relleno entre 768 y 1023 px (usaba `md:` y la hoja llega hasta 1024). `DialogFormFooter` y el modo nuevo de `StepNavigation` todavía no los usa ninguna pantalla: entran en las ramas 2 y 3.
 1. `DialogFooter` con `layout="actions"` (por defecto sigue el de hoy), `start` y `separator`, con las reglas de R5, R6 y R7.
