@@ -168,7 +168,16 @@ Notas de lo hecho: `ConfirmDialog` suma `confirmAction` (`"delete"` muestra la p
 5. Tests: los tres modos (`default`, `drawer-mobile`, `fullscreen-mobile`) con y sin `start`, línea con pie hijo directo y anidado, `StepNavigation` en paso 1 / intermedio / último con y sin `onExitFlow`.
 6. QA: las 21 pantallas de `ConfirmDialog` y los filtros de cada lista.
 
-#### Rama 2 — `refactor/dialog-footer-forms` (tipos A y B)
+#### Rama 2 — `refactor/dialog-footer-forms` (tipos A y B) — HECHA (falta QA visual)
+
+Notas de lo hecho:
+- Todos los pies de la rama, incluidos los 12 de `Form` (`footer="dialog"`) y `ProductSectionFooter`, pasaron a `DialogFormFooter` o `DialogFooter layout="actions"`. Cada Cancelar conserva su `onClick` de antes (así no se pierde ninguna limpieza) y cada envío conserva su `type="submit"` o su `onClick` y sus condiciones de deshabilitado.
+- La línea del pie llega a los bordes aunque el pie esté dentro de un `<form>`; `bleed={false}` en los dos pies que están dentro de un contenedor con scroll y relleno propio (`edit-variant-form`, `bridge-content`).
+- Pies de tres botones con una acción roja secundaria (Rechazar / Retirar reporte en vencimientos): la acción roja va en `start` (izquierda en escritorio, fila propia a todo el ancho en celular).
+- `generate-flyer-dialog`: Cancelar (solo ícono en celular) + Descargar + Compartir en una fila.
+- `transfer-stock-dialog`: antes de elegir variante no había pie; ahora muestra el mismo pie con Transferir deshabilitado.
+- `DialogFormFooter` suma `submitForm` (formulario de afuera, eventos y editor de tema), `submitClassName` (color de marca del reembolso de Mercado Pago) y `bleed`.
+- Se van: el Cancelar outline (`add-variant`, `bridge-content`, `ProductSectionFooter`), el ← en el Cancelar del editor de tema, el `bg-blue-600` de `cancel-deletion-modal`, los `size="sm"` de `edit-variant-form`, y los `pt-2` / `gap-2` del pie.
 Migra a `layout="actions"` (o a `DialogFormFooter`) los pies del grupo B del anexo A, con los arreglos de §1.2 a, b y f, más `ProductSectionFooter` (R15) y la opción `onCancel` del `Form` para los 12 diálogos con `contentButton` (R11). Atención a los marcados con R6 en el anexo.
 
 #### Rama 3 — `refactor/dialog-footer-steps` (tipo C)
