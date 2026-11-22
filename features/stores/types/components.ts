@@ -5,6 +5,7 @@
  */
 
 
+import type { StoreCashSettingsRow } from '@/features/cash-registers/types/cash-registers.types';
 import type { SectionTopNavItem } from '@/features/global/types/section-top-nav.types';
 import type { SerializedBranch } from '@/features/stores/types/branch';
 import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
@@ -458,6 +459,11 @@ export interface PaymentsBranchesSectionProps {
 
 export interface PosSectionProps {
     storeId: string;
+}
+
+export interface PosCashCardProps {
+    storeId: string;
+    settings: StoreCashSettingsRow;
 }
 
 export interface BranchEditButtonProps {
