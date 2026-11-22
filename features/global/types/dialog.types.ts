@@ -35,4 +35,8 @@ export interface DialogCloseProps extends React.ButtonHTMLAttributes<HTMLButtonE
 export interface DialogContextValue {
     responsive: DialogResponsiveVariant
     isMobile: boolean
+    /** True inside a global Dialog; false for the context's default value. */
+    inDialog: boolean
+    /** Closes the dialog (works whether the dialog is controlled or opened by a DialogTrigger). */
+    close: () => void
 }

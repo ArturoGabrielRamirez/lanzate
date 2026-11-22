@@ -47,15 +47,33 @@ import { cn } from "@/features/shadcn/utils/cn"
 
 // ---- Root ----
 
-function Dialog({ responsive = "default", nested = false, children, ...props }: DialogProps) {
+function Dialog({ responsive = "default", nested = false, children, open: openProp, onOpenChange, ...props }: DialogProps) {
     const isMobile = useIsMobile()
     const useDrawer = responsive === "drawer-mobile" && isMobile
 
+    // Always controlled underneath, so the buttons inside can close it (context `close`) even when
+    // the caller opens it with a DialogTrigger and passes no `open`.
+    const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
+    const isControlled = openProp !== undefined
+    const open = isControlled ? openProp : uncontrolledOpen
+    const handleOpenChange = React.useCallback(
+        (next: boolean) => {
+            if (!isControlled) setUncontrolledOpen(next)
+            onOpenChange?.(next)
+        },
+        [isControlled, onOpenChange],
+    )
+    const close = React.useCallback(() => handleOpenChange(false), [handleOpenChange])
+    const contextValue = React.useMemo(
+        () => ({ responsive, isMobile, inDialog: true, close }),
+        [responsive, isMobile, close],
+    )
+
     return (
-        <DialogContext.Provider value={{ responsive, isMobile }}>
+        <DialogContext.Provider value={contextValue}>
             {useDrawer
-                ? <Drawer nested={nested} {...props}>{children}</Drawer>
-                : <ShadcnDialog {...props}>{children}</ShadcnDialog>}
+                ? <Drawer nested={nested} open={open} onOpenChange={handleOpenChange} {...props}>{children}</Drawer>
+                : <ShadcnDialog open={open} onOpenChange={handleOpenChange} {...props}>{children}</ShadcnDialog>}
         </DialogContext.Provider>
     )
 }
