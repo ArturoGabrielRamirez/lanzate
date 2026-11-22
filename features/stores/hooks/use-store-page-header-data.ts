@@ -26,15 +26,15 @@ export function useStorePageHeaderData(subdomain: string): SectionPageHeaderData
 
   const segment = segments[0] ?? ""
   const PRODUCT_SUB_PAGES = ["categories", "expiry", "promotions"]
-  const OPERATIONS_SUB_PAGES = ["branches", "employees", "cash-registers", "suppliers", "purchase-orders"]
+  const OPERATIONS_SUB_PAGES = ["branches", "employees", "cash-registers", "cash-shifts", "suppliers", "purchase-orders"]
   const isProductSubPage = segment === "products" && PRODUCT_SUB_PAGES.includes(segments[1] ?? "")
   const isProductDetail = segment === "products" && !!segments[1] && !isProductSubPage
   const isVariantDetail = isProductDetail && segments[2] === "variants" && !!segments[3]
   const isOrderDetail = segment === "orders" && !!segments[1]
   const isOperationsSubPage = segment === "operations" && OPERATIONS_SUB_PAGES.includes(segments[1] ?? "")
   const isBranchDetail = segment === "operations" && segments[1] === "branches" && !!segments[2]
-  // Cash registers stage 13: a shift's detail (operations/cash-registers/shifts/[shiftId]) has its own header
-  const isCashShiftDetail = segment === "operations" && segments[1] === "cash-registers" && segments[2] === "shifts" && !!segments[3]
+  // A cash shift's detail (operations/cash-shifts/[shiftId]) has its own header
+  const isCashShiftDetail = segment === "operations" && segments[1] === "cash-shifts" && !!segments[2]
   const isSettings = segment === "settings"
 
   // Detail pages render their own PageHeader — no data to hand up

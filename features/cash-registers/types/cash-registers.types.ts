@@ -16,6 +16,7 @@ import type {
   RefundCashSource,
   SupplierPaymentStatus,
 } from '@prisma/client';
+import type { ReactNode } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
 
@@ -839,7 +840,7 @@ export interface CashRegistersPageProps {
 
 /** What the viewer may do on the cash-registers screen (spec §7). */
 export interface CashRegistersScreenPermissions {
-  /** `can_manage_branches` or the owner: settings, create, rename, archive. */
+  /** `can_manage_branches` or the owner: create, rename, archive (and the cash settings, now in `settings/pos`). */
   canConfigure: boolean;
   /** `can_supervise_cash_registers` or the owner: withdraw and contribute cash. */
   canSupervise: boolean;
@@ -855,8 +856,28 @@ export interface CashRegistersPageContentProps extends CashRegistersScreenData, 
   staleShifts: StaleCashShiftRow[];
   /** Stage 19, supervisors only (empty otherwise): unclosed `CONFLICT` shifts (Horacio's decision (a)). */
   conflictShifts?: StaleCashShiftRow[];
-  /** Stage 13, supervisors only (empty otherwise): the history's cashier filter. */
-  cashiers: CashShiftCashierOption[];
+}
+
+/** The filters of the cash-registers list (kept in the URL); an empty string means "all". */
+export interface CashRegisterListFilters {
+  search: string;
+  branchId: string;
+  status: string;
+  /** `CASH_REGISTER_LIST_PENDING_ONLY` or empty. Only offered to supervisors (the only ones who get the payments). */
+  pending: string;
+  /** One of `CASH_REGISTER_LIST_SORTS`. */
+  sort: string;
+}
+
+export interface CashRegistersFiltersProps {
+  filters: CashRegisterListFilters;
+  onChange: (patch: Partial<CashRegisterListFilters>) => void;
+  onClear: () => void;
+  branches: CashRegistersScreenBranch[];
+  /** Offers the "pending supplier payments" filter. */
+  canSupervise: boolean;
+  /** Shown at the right end of the row (the store's cash mode and "Nueva caja"). */
+  trailing?: ReactNode;
 }
 
 export type RegisterCashBetweenShiftsDialogMode = 'withdraw' | 'contribute';
@@ -865,6 +886,8 @@ export interface CashRegisterRowProps extends Omit<CashRegistersScreenPermission
   register: CashRegisterScreenRow;
   /** The store's effective mode: "Aportar efectivo" is hidden in DISABLED (spec §4.17). */
   mode: CashRegisterMode;
+  /** Name the register's branch under its name: the list is one table, so with several branches it says which. */
+  showBranch?: boolean;
   onRename: (register: CashRegisterScreenRow) => void;
   onArchive: (register: CashRegisterScreenRow) => void;
   onMoveCash: (register: CashRegisterScreenRow, mode: RegisterCashBetweenShiftsDialogMode) => void;
@@ -897,7 +920,11 @@ export interface CashRegisterFormValues {
 export interface CashSettingsPanelProps {
   storeId: string;
   settings: StoreCashSettingsRow;
-  onSaved: () => void;
+  /** After a successful save (the action already revalidates the pages that show the settings). */
+  onSaved?: () => void;
+  /** The card is open: `settings/pos` opens one card at a time. */
+  isExpanded: boolean;
+  onToggle: () => void;
 }
 
 export interface CashSettingsFormValues {
@@ -1577,6 +1604,8 @@ export interface ExplainedDifference {
 
 /** Filters of the shift history (spec §6.3): branch, register, cashier and dates (Argentine days, `YYYY-MM-DD`). */
 export interface ListCashShiftsFilters {
+  /** Free text matched against the register, branch and cashier names; empty = no search. */
+  search?: string | null;
   branchId?: string | null;
   registerId?: string | null;
   cashierUserId?: string | null;
@@ -1595,6 +1624,10 @@ export interface ListCashShiftsInput extends ListCashShiftsFilters {
 /** What `listCashShiftsData` filters by, the days already turned into instants. */
 export interface ListCashShiftsDataQuery {
   storeId: string;
+  /** Matched (case-insensitive) against the register and branch names; `null` = no search. */
+  search: string | null;
+  /** With `search`: the cashiers whose name matches it, so their shifts are found too. */
+  searchCashierUserIds: string[];
   branchId: string | null;
   registerId: string | null;
   cashierUserId: string | null;
@@ -1771,6 +1804,12 @@ export interface CashShiftsHistoryProps {
   branches: CashRegistersScreenBranch[];
   registers: CashRegisterScreenRow[];
   cashiers: CashShiftCashierOption[];
+}
+
+export interface CashShiftsHistorySkeletonProps {
+  /** Draw the filter row too (the route's loading state); off on the history's own first read. */
+  toolbar?: boolean;
+  pageSize?: number;
 }
 
 export interface CashShiftHistoryRowProps {

@@ -7,11 +7,11 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { listCashShiftsAction } from '@/features/cash-registers/actions/list-cash-shifts.action';
 import { CashShiftHistoryColumnHeader } from '@/features/cash-registers/components/admin/cash-shift-history-column-header';
 import { CashShiftHistoryRow } from '@/features/cash-registers/components/admin/cash-shift-history-row';
+import { CashShiftsHistorySkeleton } from '@/features/cash-registers/components/admin/cash-shifts-history-skeleton';
 import {
-  CASH_SHIFT_HISTORY_ROW_GRID_CLASSNAME,
-  CASH_SHIFT_HISTORY_SKELETON_ROWS,
-} from '@/features/cash-registers/constants/cash-registers-table.constants';
-import { CASH_SHIFT_HISTORY_PAGE_SIZE } from '@/features/cash-registers/constants/cash-registers.constants';
+  CASH_SHIFT_HISTORY_PAGE_SIZE,
+  CASH_SHIFT_HISTORY_SEARCH_MAX_LENGTH,
+} from '@/features/cash-registers/constants/cash-registers.constants';
 import type {
   CashShiftHistoryPage,
   CashShiftsHistoryProps,
@@ -23,14 +23,16 @@ import { ErrorState } from '@/features/global/components/error-state/error-state
 import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
 import { InputField } from '@/features/global/components/form';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
-import { ListSkeleton } from '@/features/global/components/list-skeleton/list-skeleton';
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
+import { SearchField } from '@/features/global/components/search-field/search-field';
+import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 
 /** The "all" option of each select filter. */
 const ALL = '';
 
 const EMPTY_FILTERS: Required<ListCashShiftsFilters> = {
+  search: ALL,
   branchId: ALL,
   registerId: ALL,
   cashierUserId: ALL,
@@ -41,11 +43,11 @@ const EMPTY_FILTERS: Required<ListCashShiftsFilters> = {
 /**
  * Cash Shifts History (stage 13, spec §6.3)
  *
- * "Historial de turnos" of the cash-registers screen, for the owner and
- * supervisors: the store's closed shifts, newest close first, filtered by
- * branch, register, cashier and closing days (Argentine days), all inside the
- * Filters dialog, with ActiveFiltersBadge to clear them. Each row links to the
- * shift detail.
+ * The "Historial de turnos" page (`operations/cash-shifts`), for the owner and
+ * supervisors: the store's closed shifts, newest close first. A search box
+ * (register, branch or cashier name, debounced) and, inside the Filters
+ * dialog, branch, register, cashier and closing days (Argentine days), with
+ * ActiveFiltersBadge to clear them all. Each row links to the shift detail.
  *
  * Reads with `listCashShiftsAction` on every filter or page change; an answer
  * that arrives after a newer request is dropped, and a failed request (also a
@@ -63,6 +65,17 @@ export function CashShiftsHistory({ storeId, subdomain, branches, registers, cas
   const [reloadKey, setReloadKey] = useState(0);
   const [isPending, startTransition] = useTransition();
   const requestRef = useRef(0);
+  const [localSearch, setLocalSearch] = useState('');
+
+  // The search box writes into the filters after a pause, so typing doesn't fire a request per key
+  useEffect(() => {
+    if (localSearch === filters.search) return;
+    const timer = setTimeout(() => {
+      setFilters((prev) => ({ ...prev, search: localSearch }));
+      setPage(1);
+    }, DEBOUNCE_SEARCH);
+    return () => clearTimeout(timer);
+  }, [localSearch, filters.search]);
 
   useEffect(() => {
     const requestId = ++requestRef.current;
@@ -98,15 +111,31 @@ export function CashShiftsHistory({ storeId, subdomain, branches, registers, cas
     ...cashiers.map((cashier) => ({ value: cashier.userId, label: cashier.name ?? t('unknownCashier') })),
   ];
 
-  const activeFiltersCount = Object.values(filters).filter((value) => value !== ALL).length;
+  // The Filters button counts what its dialog holds; the badge also counts the search
+  const dialogFiltersCount = Object.entries(filters).filter(([key, value]) => key !== 'search' && value !== ALL).length;
+  const activeFiltersCount = dialogFiltersCount + (filters.search ? 1 : 0);
   const hasFilters = activeFiltersCount > 0;
-  const clearFilters = () => updateFilter(EMPTY_FILTERS);
+  const clearDialogFilters = () => updateFilter({ ...EMPTY_FILTERS, search: filters.search });
+  const clearFilters = () => {
+    setLocalSearch('');
+    updateFilter(EMPTY_FILTERS);
+  };
   const isFirstLoad = result === null && !hasError;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex grow flex-col gap-4">
       <div className="flex items-center gap-2">
-        <FiltersDialog count={activeFiltersCount} onClear={clearFilters} isPending={isPending}>
+        <div className="min-w-0 flex-1 md:w-55 md:flex-none">
+          <SearchField
+            label={t('search.label')}
+            placeholder={t('search.placeholder')}
+            value={localSearch}
+            onValueChange={(value) => setLocalSearch(value.slice(0, CASH_SHIFT_HISTORY_SEARCH_MAX_LENGTH))}
+            clearLabel={t('search.clear')}
+            isPending={isPending && localSearch !== ''}
+          />
+        </div>
+        <FiltersDialog count={dialogFiltersCount} onClear={clearDialogFilters} isPending={isPending}>
           <FiltersDialogField label={t('filters.branchLabel')}>
             <OptionSelect
               value={filters.branchId ?? ALL}
@@ -150,27 +179,25 @@ export function CashShiftsHistory({ storeId, subdomain, branches, registers, cas
       {hasError ? (
         <ErrorState title={t('loadError')} onRetry={() => setReloadKey((key) => key + 1)} />
       ) : isFirstLoad ? (
-        <ListSkeleton
-          header={<CashShiftHistoryColumnHeader />}
-          rows={CASH_SHIFT_HISTORY_SKELETON_ROWS}
-          gridClassName={CASH_SHIFT_HISTORY_ROW_GRID_CLASSNAME}
-          columns={6}
-          actionButtons={1}
-          middleCells={['md:flex', 'xl:flex', 'xl:flex', 'md:flex']}
-          pagination={<ListPagination currentPage={1} pageSize={pageSize} totalItems={0} isLoading />}
-        />
+        <CashShiftsHistorySkeleton toolbar={false} pageSize={pageSize} />
       ) : result && result.rows.length === 0 ? (
         <EmptyState icon={<History className="h-4 w-4" />} title={hasFilters ? t('emptyFiltered') : t('empty')} />
       ) : result ? (
-        <div className="flex flex-col gap-6">
-          <IndustrialTableShell>
-            <CashShiftHistoryColumnHeader />
-            <div className="flex flex-col divide-y divide-border" aria-busy={isPending}>
-              {result.rows.map((row) => (
-                <CashShiftHistoryRow key={row.id} row={row} subdomain={subdomain} />
-              ))}
-            </div>
-          </IndustrialTableShell>
+        // Like the other paginated lists: the table takes the free height, so the paginator sits at the bottom
+        <div className="flex grow flex-col gap-6">
+          <div className="flex-1">
+            <IndustrialTableShell>
+              <CashShiftHistoryColumnHeader />
+              <div className="flex flex-col divide-y divide-border" aria-busy={isPending}>
+                {result.rows.map((row) => (
+                  // The wrapper carries the divider: IndustrialTableRow's border-0 would cancel it
+                  <div key={row.id}>
+                    <CashShiftHistoryRow row={row} subdomain={subdomain} />
+                  </div>
+                ))}
+              </div>
+            </IndustrialTableShell>
+          </div>
           <ListPagination
             currentPage={page}
             pageSize={pageSize}

@@ -97,6 +97,7 @@ describe('CashShiftsHistory: rows', () => {
     await waitFor(() => expect(listCashShiftsAction).toHaveBeenCalled());
     expect(listCashShiftsAction.mock.calls[0][0]).toEqual({
       storeId: 'store-1',
+      search: '',
       branchId: '',
       registerId: '',
       cashierUserId: '',
@@ -122,8 +123,8 @@ describe('CashShiftsHistory: rows', () => {
     expect(view.getByText(new RegExp(`^${t.unknownCashier} · abrió`))).toBeTruthy();
 
     const links = view.getAllByRole('link') as HTMLAnchorElement[];
-    expect(links.some((link) => link.getAttribute('href')?.endsWith('/stores/lo-de-mauri/operations/cash-registers/shifts/shift-1'))).toBe(true);
-    expect(links.some((link) => link.getAttribute('href')?.endsWith('/stores/lo-de-mauri/operations/cash-registers/shifts/shift-2'))).toBe(true);
+    expect(links.some((link) => link.getAttribute('href')?.endsWith('/stores/lo-de-mauri/operations/cash-shifts/shift-1'))).toBe(true);
+    expect(links.some((link) => link.getAttribute('href')?.endsWith('/stores/lo-de-mauri/operations/cash-shifts/shift-2'))).toBe(true);
   });
 
   // Stage 19 (review 2, finding 2): a closed "choque sin conexión" is in the history with its own badge
@@ -157,6 +158,19 @@ describe('CashShiftsHistory: filters and empty states', () => {
     fireEvent.click(await waitFor(() => view.getByRole('button', { name: messages.global.activeFilters.clearAria })));
     await waitFor(() => expect(listCashShiftsAction).toHaveBeenCalledTimes(3));
     expect(listCashShiftsAction.mock.calls[2][0]).toMatchObject({ from: '', to: '' });
+  });
+
+  it('the search box reads again from page 1 with the text, once typing pauses, and the marker clears it', async () => {
+    const view = await renderHistory();
+    await waitFor(() => expect(listCashShiftsAction).toHaveBeenCalledTimes(1));
+
+    fireEvent.change(view.getByLabelText(t.search.label), { target: { value: 'Centro' } });
+    await waitFor(() => expect(listCashShiftsAction).toHaveBeenCalledTimes(2), { timeout: 2000 });
+    expect(listCashShiftsAction.mock.calls[1][0]).toMatchObject({ search: 'Centro', page: 1 });
+
+    fireEvent.click(await waitFor(() => view.getByRole('button', { name: messages.global.activeFilters.clearAria })));
+    await waitFor(() => expect(listCashShiftsAction).toHaveBeenCalledTimes(3));
+    expect(listCashShiftsAction.mock.calls[2][0]).toMatchObject({ search: '' });
   });
 
   it('no closed shifts yet: "Todavía no hay turnos cerrados."', async () => {

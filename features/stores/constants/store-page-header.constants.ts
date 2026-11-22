@@ -21,6 +21,7 @@ export function getOperationsSubsectionConfig(
     branches:        { title: t("branches"),      label: t("branches") },
     employees:       { title: t("employees"),     label: t("employees") },
     "cash-registers": { title: t("cashRegisters"), label: t("cashRegisters") },
+    "cash-shifts":   { title: t("cashShifts"),    label: t("cashShifts") },
     suppliers:       { title: t("suppliers"),     label: t("suppliers") },
     "purchase-orders": { title: t("purchaseOrders"), label: t("purchaseOrders") },
   };
