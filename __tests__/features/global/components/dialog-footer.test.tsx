@@ -1,5 +1,5 @@
 /**
- * Dialog footer Tests (layout="actions", DialogFormFooter, StepNavigation layout="actions", ConfirmDialog)
+ * Dialog footer Tests (layout="actions", DialogFormFooter, StepNavigation, ConfirmDialog)
  *
  * The shared dialog footer of agent-os/audits/dialog-footers.md: a line on top, `start` on the
  * left, the buttons on the right on desktop and in one row on a phone (bottom sheet), with the
@@ -48,12 +48,12 @@ function footer() {
   return document.querySelector('[data-slot="dialog-footer"]') as HTMLElement;
 }
 
-describe('DialogFooter layout="actions"', () => {
-  it('without the option the old footer is untouched (no line, no slots)', () => {
+describe('DialogFooter', () => {
+  it('layout="legacy" (only the public store) keeps the old footer (no line, no slots)', () => {
     window.innerWidth = 1400;
     render(
       <OpenDialog>
-        <DialogFooter>
+        <DialogFooter layout="legacy">
           <button>A</button>
         </DialogFooter>
       </OpenDialog>,
@@ -68,7 +68,7 @@ describe('DialogFooter layout="actions"', () => {
     window.innerWidth = 1400;
     render(
       <OpenDialog>
-        <DialogFooter layout="actions" start={<span>izquierda</span>}>
+        <DialogFooter start={<span>izquierda</span>}>
           <ActionButton action="cancel" />
           <ActionButton action="save" onClick={() => {}} />
         </DialogFooter>
@@ -91,7 +91,7 @@ describe('DialogFooter layout="actions"', () => {
     window.innerWidth = 1400;
     render(
       <OpenDialog>
-        <DialogFooter layout="actions" bleed={false}>
+        <DialogFooter bleed={false}>
           <ActionButton action="done" />
         </DialogFooter>
       </OpenDialog>,
@@ -104,7 +104,7 @@ describe('DialogFooter layout="actions"', () => {
     window.innerWidth = 1400;
     render(
       <OpenDialog>
-        <DialogFooter layout="actions" separator={false}>
+        <DialogFooter separator={false}>
           <ActionButton action="done" />
         </DialogFooter>
       </OpenDialog>,
@@ -118,7 +118,7 @@ describe('DialogFooter layout="actions"', () => {
     render(
       <OpenDialog responsive="drawer-mobile">
         <DialogBody>
-          <DialogFooter layout="actions" start={<span>izquierda</span>}>
+          <DialogFooter start={<span>izquierda</span>}>
             <ActionButton action="cancel" iconOnlyOnMobile />
             <ActionButton action="back" />
             <ActionButton action="next" />
@@ -147,7 +147,7 @@ describe('Spacing and width rules (bottom sheet)', () => {
     render(
       <OpenDialog responsive="drawer-mobile">
         <DialogBody><p>contenido</p></DialogBody>
-        <DialogFooter layout="actions"><ActionButton action="done" /></DialogFooter>
+        <DialogFooter><ActionButton action="done" /></DialogFooter>
       </OpenDialog>,
     );
 
@@ -163,7 +163,7 @@ describe('Spacing and width rules (bottom sheet)', () => {
         <DialogBody>
           <form>
             <p>contenido</p>
-            <DialogFooter layout="actions"><ActionButton action="done" /></DialogFooter>
+            <DialogFooter><ActionButton action="done" /></DialogFooter>
           </form>
         </DialogBody>
       </OpenDialog>,
@@ -179,7 +179,7 @@ describe('Spacing and width rules (bottom sheet)', () => {
     render(
       <OpenDialog responsive="drawer-mobile">
         <div className="px-3">
-          <DialogFooter layout="actions" bleed={false}><ActionButton action="done" /></DialogFooter>
+          <DialogFooter bleed={false}><ActionButton action="done" /></DialogFooter>
         </div>
       </OpenDialog>,
     );
@@ -192,7 +192,7 @@ describe('Spacing and width rules (bottom sheet)', () => {
     window.innerWidth = 500;
     render(
       <OpenDialog responsive="drawer-mobile">
-        <DialogFooter layout="actions"><ActionButton action="done" /></DialogFooter>
+        <DialogFooter><ActionButton action="done" /></DialogFooter>
       </OpenDialog>,
     );
 
@@ -204,7 +204,7 @@ describe('Spacing and width rules (bottom sheet)', () => {
     window.innerWidth = 500;
     render(
       <OpenDialog responsive="drawer-mobile">
-        <DialogFooter layout="actions" start={<ActionButton action="clear" onClick={() => {}} />}>
+        <DialogFooter start={<ActionButton action="clear" onClick={() => {}} />}>
           <ActionButton action="done" />
         </DialogFooter>
       </OpenDialog>,
@@ -270,9 +270,8 @@ describe('DialogFormFooter', () => {
   });
 });
 
-describe('StepNavigation layout="actions"', () => {
+describe('StepNavigation', () => {
   const base: ComponentProps<typeof StepNavigation> = {
-    layout: 'actions',
     currentStep: 1,
     totalSteps: 3,
     onBack: () => {},
@@ -326,19 +325,6 @@ describe('StepNavigation layout="actions"', () => {
     expect(buttonNames()).toEqual(['Cancelar', 'Anterior', 'Crear tienda']);
     fireEvent.click(screen.getByRole('button', { name: 'Crear tienda' }));
     expect(onComplete).toHaveBeenCalledTimes(1);
-  });
-
-  it('uses onDestructiveCancel as Cancel when there is no onCancel (edit flows)', () => {
-    window.innerWidth = 1400;
-    const onDestructiveCancel = mock(() => {});
-    render(
-      <OpenDialog>
-        <StepNavigation {...base} onCancel={undefined} onDestructiveCancel={onDestructiveCancel} />
-      </OpenDialog>,
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-    expect(onDestructiveCancel).toHaveBeenCalledTimes(1);
   });
 
   it('on a phone Cancel is icon-only', () => {

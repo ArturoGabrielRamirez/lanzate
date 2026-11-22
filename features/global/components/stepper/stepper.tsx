@@ -9,7 +9,6 @@ import { StepNavigation } from "@/features/global/components/stepper/step-naviga
 import "@/features/global/components/stepper/stepper.css";
 import type { StepperProps, StepStatus } from "@/features/global/types";
 import { getNextVisibleStep } from "@/features/global/utils/step-navigation";
-import { Separator } from "@/features/shadcn/components/ui/separator";
 import { cn } from "@/features/shadcn/utils/cn";
 
 /**
@@ -42,7 +41,6 @@ export function Stepper({
   onFinalStepCompleted,
   onExitFlow,
   onCancel,
-  onDestructiveCancel,
   steps,
   hiddenSteps = [],
   orientation = "horizontal",
@@ -56,7 +54,6 @@ export function Stepper({
   navigationConfig = {},
   disableAnimations = false,
   isSubmitting = false,
-  navigationLayout = "legacy",
   className,
   ...rest
 }: StepperProps) {
@@ -224,16 +221,13 @@ export function Stepper({
       {/* Navigation section */}
       {!isCompleted && showNavigation && (
         <>
-          {navigationLayout === "legacy" && <Separator />}
           <StepNavigation
-            layout={navigationLayout}
             currentStep={currentStep}
             totalSteps={totalSteps}
             onBack={handleBack}
             onNext={handleNext}
             onComplete={handleComplete}
             onCancel={onCancel}
-            onDestructiveCancel={onDestructiveCancel}
             canGoBack={currentStep > 1 || !!onExitFlow}
             canGoNext={stepValidation[currentStep] !== false}
             isLastStep={isLastStep}

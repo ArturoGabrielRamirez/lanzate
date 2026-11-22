@@ -142,7 +142,6 @@ export function CreateStoreFormContent({ onCreated }: CreateStoreFormContentProp
                     onStepChange={setStep}
                     onFinalStepCompleted={handleComplete}
                     onCancel={closeDialog}
-                    navigationLayout="actions"
                     stepValidation={isStepValid}
                     isSubmitting={isSubmitting}
                     allowStepClick

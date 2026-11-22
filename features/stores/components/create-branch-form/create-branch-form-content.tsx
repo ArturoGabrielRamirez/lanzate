@@ -178,7 +178,6 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
                     onStepChange={setStep}
                     onFinalStepCompleted={handleComplete}
                     onCancel={handleExitFlow}
-                    navigationLayout="actions"
                     stepValidation={isStepValid}
                     isSubmitting={isSubmitting}
                     allowStepClick

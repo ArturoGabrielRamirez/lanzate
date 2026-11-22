@@ -101,7 +101,6 @@ export function ProductFormContent({
           // editing has none, so step 1 has no Back. Cancel: discard the flow when creating, close when editing
           onExitFlow={onExitFlow}
           onCancel={onCancelFlow ?? onDestructiveCancel ?? closeDialog}
-          navigationLayout="actions"
           stepValidation={isStepValid}
           isSubmitting={isSubmitting}
           allowStepClick

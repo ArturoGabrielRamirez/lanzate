@@ -145,7 +145,6 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
                     onStepChange={setStep}
                     onFinalStepCompleted={handleComplete}
                     onCancel={handleExitFlow}
-                    navigationLayout="actions"
                     stepValidation={isStepValid}
                     isSubmitting={isSubmitting}
                     allowStepClick
