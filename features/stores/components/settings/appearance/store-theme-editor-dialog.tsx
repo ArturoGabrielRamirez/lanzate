@@ -98,13 +98,13 @@ export function StoreThemeEditorDialog({
     return (
         <Dialog open={open} onOpenChange={handleOpenChange} responsive="drawer-mobile">
             <DialogContent size="md" className="overflow-hidden flex flex-col max-h-[90vh]">
-                <DialogHeader className="px-4 pt-4 pb-2 shrink-0">
+                <DialogHeader className="pt-4 pb-2 shrink-0 max-lg:px-4">
                     <DialogTitle>
                         {isEditing ? t('titleEdit', { name: theme?.name }) : t('titleCreate')}
                     </DialogTitle>
                 </DialogHeader>
 
-                <div className="flex-1 overflow-y-auto px-4 pb-4">
+                <div className="flex-1 overflow-y-auto pb-4 max-lg:px-4">
                     <FormProvider {...methods}>
                         <form
                             id="theme-editor-form"

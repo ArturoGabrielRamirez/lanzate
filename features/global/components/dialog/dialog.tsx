@@ -252,22 +252,33 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
     const sheet = isMobile && (responsive === "drawer-mobile" || responsive === "fullscreen-mobile")
 
     const modeClasses = (() => {
+        // --dialog-gutter: a dialog whose header and content use another side margin than the standard
+        // (the product form, px-3 inside the content) declares it on DialogContent, and a footer that is a
+        // direct child lines up with it. Side padding on a phone, so the buttons line up with the content:
+        // - a direct child of the sheet (which has no padding of its own) pads like the header and
+        //   DialogBody (px-4; px-6 fullscreen);
+        // - nested (in DialogBody, a <form>, a padded wrapper): with bleed, a negative margin and the
+        //   same padding cancel out (buttons aligned with the wrapper's content, line to the edges);
+        //   without bleed, no side padding at all (it would add to the wrapper's own).
         if (responsive === "drawer-mobile" && isMobile) {
             return cn(
                 // Inside the body (often inside its <form>) the footer brings the space above its line itself
-                "mt-auto flex-col items-stretch p-4 in-data-[slot=dialog-body]:mt-4",
+                "mt-auto flex-col items-stretch py-4 in-data-[slot=dialog-body]:mt-4",
                 separator && "border-t border-border",
                 // The sheet's header already has a bottom line: right after it (no body) a second line would double it
                 "[[data-slot=dialog-header]+&]:border-t-0",
-                // The body pads the sides (px-4): the line still reaches the edges
-                bleed && "in-data-[slot=dialog-body]:-mx-4",
+                bleed
+                    ? "-mx-4 px-4 [[data-slot=dialog-content]>&]:mx-0 [[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1rem)]"
+                    : "px-0 [[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1rem)]",
             )
         }
         if (responsive === "fullscreen-mobile" && isMobile) {
             return cn(
-                "mt-auto flex-col items-stretch px-6 py-4 in-data-[slot=dialog-body]:mt-4",
+                "mt-auto flex-col items-stretch py-4 in-data-[slot=dialog-body]:mt-4",
                 separator && "border-t border-border",
-                bleed && "in-data-[slot=dialog-body]:-mx-6",
+                bleed
+                    ? "-mx-6 px-6 [[data-slot=dialog-content]>&]:mx-0 [[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1.5rem)]"
+                    : "px-0 [[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1.5rem)]",
             )
         }
         // Desktop: DialogContent is a grid with p-6; the line reaches its edges at any depth (a footer
@@ -276,6 +287,8 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
             "flex-row flex-wrap items-center",
             separator && "border-t border-border pt-4",
             bleed && "in-data-[slot=dialog-content]:-mx-6 in-data-[slot=dialog-content]:px-6",
+            // A direct child lines its buttons up with the dialog's gutter (default the p-6 of the content)
+            bleed && "[[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1.5rem)]",
         )
     })()
 

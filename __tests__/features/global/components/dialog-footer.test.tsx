@@ -130,7 +130,7 @@ describe('DialogFooter layout="actions"', () => {
     const el = footer();
     expect(el.className).toContain('flex-col');
     expect(el.className).toContain('border-t');
-    expect(el.className).toContain('in-data-[slot=dialog-body]:-mx-4');
+    expect(el.className).toContain('-mx-4 px-4');
     const actions = el.querySelector('[data-slot="dialog-footer-actions"]') as HTMLElement;
     expect(actions.className).toContain('[&>*]:flex-1');
     expect(actions.className).toContain('[&>[data-icon-only]]:flex-none');
@@ -170,6 +170,34 @@ describe('Spacing and width rules (bottom sheet)', () => {
     );
 
     expect(footer().className).toContain('in-data-[slot=dialog-body]:mt-4');
+  });
+
+  // Regression (2026-11-22, edit variant / branch payment methods): with bleed={false} the footer
+  // added its own side padding on top of its wrapper's, so the buttons sat further in than the fields
+  it('bleed={false} nested in a padded wrapper adds no side padding (buttons line up with the fields)', () => {
+    window.innerWidth = 500;
+    render(
+      <OpenDialog responsive="drawer-mobile">
+        <div className="px-3">
+          <DialogFooter layout="actions" bleed={false}><ActionButton action="done" /></DialogFooter>
+        </div>
+      </OpenDialog>,
+    );
+
+    expect(footer().className).toContain('px-0');
+    expect(footer().className).not.toContain('-mx-4');
+  });
+
+  it('a direct child of the sheet pads like the header, or with the --dialog-gutter of the dialog', () => {
+    window.innerWidth = 500;
+    render(
+      <OpenDialog responsive="drawer-mobile">
+        <DialogFooter layout="actions"><ActionButton action="done" /></DialogFooter>
+      </OpenDialog>,
+    );
+
+    expect(footer().className).toContain('[[data-slot=dialog-content]>&]:mx-0');
+    expect(footer().className).toContain('[[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1rem)]');
   });
 
   it('what goes in `start` takes the full width on a phone', () => {

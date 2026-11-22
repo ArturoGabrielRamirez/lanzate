@@ -226,7 +226,7 @@ export function ScheduleEditDialog({
                     </DialogTitle>
                 </DialogHeader>
 
-                <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-4">
+                <div className="flex-1 min-h-0 overflow-y-auto py-4 space-y-4 max-lg:px-4">
                     {/* Day-toggle badges */}
                     <div className="flex flex-wrap gap-1.5">
                         {DAY_KEYS.map((day) => {
