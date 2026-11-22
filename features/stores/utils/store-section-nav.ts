@@ -1,5 +1,6 @@
 import { canSeeBalance } from '@/features/cash-registers/utils/can-see-balance';
 import { canSeeCashRegistersScreen } from '@/features/cash-registers/utils/can-see-cash-registers-screen';
+import { canSeeCashShiftsScreen } from '@/features/cash-registers/utils/can-see-cash-shifts-screen';
 import type { SidebarAccessContext, StoreEmployeePermissions } from '@/features/employees/types/employee.types';
 import type { NavBtn } from '@/features/global/types/sidebar-nav.types';
 import { getSubNavButtons } from '@/features/stores/constants/store-admin-sidebar.constants';
@@ -92,6 +93,8 @@ export function getStoreSectionNavItems({
           if (item.href === `${storeBase}/operations/employees`) return canSeeStorePermission(accessContext, ['can_manage_employees']);
           // "Cajas": release flag + owner, can_manage_branches or can_supervise_cash_registers.
           if (item.href === `${storeBase}/operations/cash-registers`) return canSeeCashRegistersScreen(storeId, accessContext);
+          // "Historial de turnos": release flag + owner or can_supervise_cash_registers.
+          if (item.href === `${storeBase}/operations/cash-shifts`) return canSeeCashShiftsScreen(storeId, accessContext);
           return true;
         })
         .map((item) => {

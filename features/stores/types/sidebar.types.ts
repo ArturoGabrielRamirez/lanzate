@@ -28,6 +28,8 @@ export interface SubNavLabels {
    * registers (the unused `StoreAdminSidebar`) never shows it unfiltered.
    */
   cashRegisters?: string
+  /** "Historial de turnos" (operations). Optional for the same reason as `cashRegisters`. */
+  cashShifts?: string
   suppliers: string
   supplierOrders: string
   expiry: string

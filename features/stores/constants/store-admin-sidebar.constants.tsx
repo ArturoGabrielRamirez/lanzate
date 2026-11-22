@@ -6,6 +6,7 @@ import {
   Boxes,
   CalendarClock,
   CircleHelp,
+  Clock,
   ClipboardList,
   CreditCard,
   Download,
@@ -177,8 +178,9 @@ export function getSubNavButtons(
           active: subsegment === 'employees',
           shortcut: ['L'],
         },
-        // "Cajas": no shortcut of its own. Callers filter it by href (release
-        // flag + permission, see canSeeCashRegistersScreen), never by index.
+        // "Cajas" and "Historial de turnos": callers filter them by href (release
+        // flag + permission, see canSeeCashRegistersScreen / canSeeCashShiftsScreen),
+        // never by index.
         ...(labels.cashRegisters
           ? [
               {
@@ -186,6 +188,18 @@ export function getSubNavButtons(
                 label: labels.cashRegisters,
                 href: `${storeBase}/operations/cash-registers`,
                 active: subsegment === 'cash-registers',
+                shortcut: ['C'],
+              },
+            ]
+          : []),
+        ...(labels.cashShifts
+          ? [
+              {
+                icon: <Clock className="size-4.5" />,
+                label: labels.cashShifts,
+                href: `${storeBase}/operations/cash-shifts`,
+                active: subsegment === 'cash-shifts',
+                shortcut: ['T'],
               },
             ]
           : []),

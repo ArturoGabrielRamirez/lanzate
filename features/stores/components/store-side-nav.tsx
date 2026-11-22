@@ -32,6 +32,7 @@ export function StoreSideNav({ subdomain, storeId, accessContext }: StoreSideNav
     branches: t("branches"),
     employees: t("employees"),
     cashRegisters: t("cashRegisters"),
+    cashShifts: t("cashShifts"),
     suppliers: t("suppliers"),
     supplierOrders: t("supplierOrders"),
     expiry: t("expiry"),

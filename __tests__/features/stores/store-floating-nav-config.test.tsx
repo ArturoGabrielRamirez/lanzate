@@ -72,7 +72,7 @@ describe('buildStoreFloatingNavConfig', () => {
     const { options } = build('/operations', owner);
 
     expect(menuLabels(option(options, 'store-operations'))).toEqual([
-      'myStore', 'branches', 'employees', 'cashRegisters', 'suppliers', 'supplierOrders',
+      'myStore', 'branches', 'employees', 'cashRegisters', 'cashShifts', 'suppliers', 'supplierOrders',
     ]);
     expect(menuLabels(option(options, 'store-products'))).toEqual([
       'products', 'expiry', 'expiryReports', 'promotions', 'categories',

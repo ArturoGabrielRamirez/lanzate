@@ -128,6 +128,8 @@ export const storeOperationsShortcuts: ShortcutEntry[] = [
   { keys: ['L'], label: 'statusBar.employees' },
   { keys: ['V'], label: 'statusBar.suppliers' },
   { keys: ['U'], label: 'statusBar.orders' },
+  { keys: ['C'], label: 'statusBar.cashRegisters' },
+  { keys: ['T'], label: 'statusBar.cashShifts' },
   { keys: ['E'], label: 'statusBar.expiry' },
   { keys: ['B'], label: 'statusBar.add' },
   H_HINT,
@@ -778,6 +780,18 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   {
     keyCombo: 'U',
     descriptionKey: 'shortcuts.store.operationsPurchaseOrders',
+    category: 'store',
+    conditionText: 'conditions.sectionOperations',
+  },
+  {
+    keyCombo: 'C',
+    descriptionKey: 'shortcuts.store.operationsCashRegisters',
+    category: 'store',
+    conditionText: 'conditions.sectionOperations',
+  },
+  {
+    keyCombo: 'T',
+    descriptionKey: 'shortcuts.store.operationsCashShifts',
     category: 'store',
     conditionText: 'conditions.sectionOperations',
   },
