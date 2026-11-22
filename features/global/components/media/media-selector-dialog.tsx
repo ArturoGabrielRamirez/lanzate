@@ -329,7 +329,7 @@ export function MediaSelectorDialog({
         }}
         title={t('deleteConfirmTitle')}
         description={t('deleteConfirmDescription')}
-        confirmLabel={t('deleteConfirmAction')}
+        confirmLabel={t('deleteConfirmAction')} confirmAction="delete"
         variant="destructive"
         isPending={isPending}
         onConfirm={() => {

@@ -652,7 +652,7 @@ export function ProductCardRow({
         title={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_TITLE)}
         description={withSaleEventNotice(t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_DESCRIPTION), saleEventNotice)}
         cancelLabel={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
-        confirmLabel={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_ACTION)}
+        confirmLabel={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_ACTION)} confirmAction="delete"
         variant="destructive"
         isPending={isPendingDelete || isOptimisticallyDeleting}
         onConfirm={handleDelete}

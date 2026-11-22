@@ -328,7 +328,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
         title={deleteTitle}
         description={deleteDescription}
         cancelLabel={deleteCancel}
-        confirmLabel={deleteConfirm}
+        confirmLabel={deleteConfirm} confirmAction="delete"
         variant="destructive"
         isPending={isPendingDelete || isOptimisticallyDeleting}
         onConfirm={handleDelete}

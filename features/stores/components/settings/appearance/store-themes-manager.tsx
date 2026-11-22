@@ -168,7 +168,7 @@ export function StoreThemesManager({
         }}
         title={t("deleteConfirmTitle", { name: themeToDelete?.name ?? "" })}
         description={t("deleteConfirmDescription")}
-        confirmLabel={t("deleteConfirmAction")}
+        confirmLabel={t("deleteConfirmAction")} confirmAction="delete"
         variant="destructive"
         isPending={deletingId !== null}
         onConfirm={() => {
