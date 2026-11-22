@@ -128,6 +128,53 @@ describe('DialogFooter layout="actions"', () => {
   });
 });
 
+describe('Spacing and width rules (bottom sheet)', () => {
+  it('the body leaves space before a footer that follows it', () => {
+    window.innerWidth = 500;
+    render(
+      <OpenDialog responsive="drawer-mobile">
+        <DialogBody><p>contenido</p></DialogBody>
+        <DialogFooter layout="actions"><ActionButton action="done" /></DialogFooter>
+      </OpenDialog>,
+    );
+
+    const body = document.querySelector('[data-slot="dialog-body"]') as HTMLElement;
+    expect(body.className).toContain('pb-4');
+    expect(body.className).toContain('has-[[data-slot=dialog-footer]]:pb-0');
+  });
+
+  it('a footer inside the body (in a form) brings the space above its line', () => {
+    window.innerWidth = 500;
+    render(
+      <OpenDialog responsive="drawer-mobile">
+        <DialogBody>
+          <form>
+            <p>contenido</p>
+            <DialogFooter layout="actions"><ActionButton action="done" /></DialogFooter>
+          </form>
+        </DialogBody>
+      </OpenDialog>,
+    );
+
+    expect(footer().className).toContain('in-data-[slot=dialog-body]:mt-4');
+  });
+
+  it('what goes in `start` takes the full width on a phone', () => {
+    window.innerWidth = 500;
+    render(
+      <OpenDialog responsive="drawer-mobile">
+        <DialogFooter layout="actions" start={<ActionButton action="clear" onClick={() => {}} />}>
+          <ActionButton action="done" />
+        </DialogFooter>
+      </OpenDialog>,
+    );
+
+    const start = footer().querySelector('[data-slot="dialog-footer-start"]') as HTMLElement;
+    expect(start.className).toContain('w-full');
+    expect(start.className).toContain('[&>*]:flex-1');
+  });
+});
+
 describe('DialogFormFooter', () => {
   it('draws [Cancel] [Save]; Cancel closes the dialog and Save sends the form', () => {
     window.innerWidth = 1400;

@@ -115,18 +115,16 @@ export function FiltersDialog({
         </DialogBody>
 
         {/* Filters apply as they change: both buttons close. No Cancel, there is nothing to undo */}
-        <DialogFooter
-          layout="actions"
-          start={
-            <ActionButton
-              action="clear"
-              size="field"
-              label={t('clear')}
-              onClick={handleClear}
-              disabled={count === 0 || isPending}
-            />
-          }
-        >
+        {/* Clear on the left on desktop, and in the same row as Done on a phone (only two buttons) */}
+        <DialogFooter layout="actions">
+          <ActionButton
+            action="clear"
+            size="field"
+            label={t('clear')}
+            onClick={handleClear}
+            disabled={count === 0 || isPending}
+            data-footer-align="start"
+          />
           <ActionButton action="done" size="field" label={t('done')} disabled={isPending} />
         </DialogFooter>
       </DialogContent>

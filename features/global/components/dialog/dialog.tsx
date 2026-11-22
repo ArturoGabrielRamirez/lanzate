@@ -210,7 +210,8 @@ DialogHeader.displayName = "DialogHeader"
  * Wraps what goes between DialogHeader and the end of DialogContent, so the
  * fields get the same side padding as the header and footer:
  * - drawer-mobile on mobile: the drawer has no padding of its own (only its
- *   header and footer do), so the body adds `px-4` and stays a flex column
+ *   header and footer do), so the body adds `px-4` (and `pb-4`, so the content never touches the
+ *   footer's line; none when the footer is inside the body) and stays a flex column
  *   (a scrolling child with `flex-1 min-h-0` and a footer with `mt-auto` still work);
  * - fullscreen-mobile on mobile: `px-6`, like its header and footer;
  * - desktop: `display: contents`, so its children stay items of the dialog's
@@ -221,12 +222,14 @@ DialogHeader.displayName = "DialogHeader"
 function DialogBody({ className, ...props }: DialogBodyProps) {
     const { responsive, isMobile } = useDialogContext()
 
+    // pb-4: the content never touches the footer's line. When a footer is inside the body (even
+    // inside its <form>) the body adds none: that footer puts the space above its line itself (mt-4).
     if (responsive === "drawer-mobile" && isMobile) {
-        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col px-4", className)} {...props} />
+        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col px-4 pb-4 has-[[data-slot=dialog-footer]]:pb-0", className)} {...props} />
     }
 
     if (responsive === "fullscreen-mobile" && isMobile) {
-        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col px-6", className)} {...props} />
+        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col px-6 pb-4 has-[[data-slot=dialog-footer]]:pb-0", className)} {...props} />
     }
 
     return <div data-slot="dialog-body" className="contents" {...props} />
@@ -251,7 +254,8 @@ function ActionsFooter({ className, start, separator = true, children, ...props 
     const modeClasses = (() => {
         if (responsive === "drawer-mobile" && isMobile) {
             return cn(
-                "mt-auto flex-col items-stretch p-4",
+                // Inside the body (often inside its <form>) the footer brings the space above its line itself
+                "mt-auto flex-col items-stretch p-4 in-data-[slot=dialog-body]:mt-4",
                 separator && "border-t border-border",
                 // The sheet's header already has a bottom line: right after it (no body) a second line would double it
                 "[[data-slot=dialog-header]+&]:border-t-0",
@@ -260,7 +264,7 @@ function ActionsFooter({ className, start, separator = true, children, ...props 
         }
         if (responsive === "fullscreen-mobile" && isMobile) {
             return cn(
-                "mt-auto flex-col items-stretch px-6 py-4",
+                "mt-auto flex-col items-stretch px-6 py-4 in-data-[slot=dialog-body]:mt-4",
                 separator && "border-t border-border",
                 "[[data-slot=dialog-body]>&]:-mx-6",
             )
@@ -282,7 +286,11 @@ function ActionsFooter({ className, start, separator = true, children, ...props 
             {...props}
         >
             {start && (
-                <div data-slot="dialog-footer-start" className={cn("flex min-w-0 items-center gap-2", !sheet && "mr-auto")}>
+                <div
+                    data-slot="dialog-footer-start"
+                    // On a phone it is its own row: what is in it takes the full width (a lone narrow button looks off)
+                    className={cn("flex min-w-0 items-center gap-2", sheet ? "w-full [&>*]:min-w-0 [&>*]:flex-1" : "mr-auto")}
+                >
                     {start}
                 </div>
             )}
