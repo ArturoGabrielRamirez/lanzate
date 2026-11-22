@@ -1,12 +1,14 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { Square } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
+import { ActionButton } from "@/features/global/components/button/action-button";
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -78,6 +80,7 @@ export function ProductImportContent({ storeId, onGoBack, onCancel }: ProductImp
         <DialogDescription>{stage === "pick" ? t("description") : stage === "preview" ? t("previewDescription") : ""}</DialogDescription>
       </DialogHeader>
 
+      <DialogBody>
       <div className="max-h-[60vh] overflow-y-auto px-1">
         {stage === "pick" && (
           <ImportPickStep
@@ -119,30 +122,29 @@ export function ProductImportContent({ storeId, onGoBack, onCancel }: ProductImp
           />
         )}
       </div>
+      </DialogBody>
 
-      <DialogFooter className="flex flex-row justify-between!">
-        {stage === "pick" && (
-          <>
-            <Button variant="outline" onClick={onGoBack}>
-              <ArrowLeft className="mr-2 size-4" />
-              {t("goBack")}
-            </Button>
-            <CancelButton onClick={onCancel} label={t("cancel")} />
-          </>
+      <DialogFooter layout="actions">
+        {(stage === "pick" || stage === "preview") && (
+          <CancelButton
+            onClick={onCancel}
+            label={t("cancel")}
+            iconOnlyOnMobile={stage === "preview"}
+            data-footer-align="start"
+          />
         )}
+
+        {stage === "pick" && <ActionButton action="back" label={t("goBack")} onClick={onGoBack} />}
 
         {stage === "preview" && (
           <>
-            <Button variant="outline" onClick={flow.backToPick}>
-              <ArrowLeft className="mr-2 size-4" />
-              {t("chooseAnother")}
-            </Button>
-            <div className="flex gap-2">
-              <CancelButton onClick={onCancel} label={t("cancel")} />
-              <Button disabled={!canImport} onClick={flow.startImport}>
-                {t("import", { count: parsed?.products.length ?? 0 })}
-              </Button>
-            </div>
+            <ActionButton action="back" label={t("chooseAnother")} onClick={flow.backToPick} />
+            <ActionButton
+              action="finish"
+              label={t("import", { count: parsed?.products.length ?? 0 })}
+              disabled={!canImport}
+              onClick={flow.startImport}
+            />
           </>
         )}
 
@@ -150,6 +152,7 @@ export function ProductImportContent({ storeId, onGoBack, onCancel }: ProductImp
           <Button
             variant="outline"
             disabled={stopping}
+            startIcon={<Square className="size-4" />}
             onClick={() => {
               setStopping(true);
               flow.stop();
@@ -159,7 +162,7 @@ export function ProductImportContent({ storeId, onGoBack, onCancel }: ProductImp
           </Button>
         )}
 
-        {stage === "done" && <Button onClick={onCancel}>{t("close")}</Button>}
+        {stage === "done" && <ActionButton action="done" label={t("close")} onClick={onCancel} />}
       </DialogFooter>
     </DialogContent>
   );
