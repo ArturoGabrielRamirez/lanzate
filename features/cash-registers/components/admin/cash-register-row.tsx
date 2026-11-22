@@ -36,6 +36,7 @@ import { formatCurrency } from '@/features/global/utils/format-currency';
 export function CashRegisterRow({
   register,
   mode,
+  showBranch = false,
   canConfigure,
   canSupervise,
   onRename,
@@ -72,6 +73,7 @@ export function CashRegisterRow({
         title={<span className="text-sm font-medium">{register.name}</span>}
         description={
           <>
+            {showBranch && <span className="block truncate text-xs text-muted-foreground">{register.branchName}</span>}
             {/* Below md the status and cash columns are hidden: keep them readable here. */}
             <span className="flex flex-wrap items-center gap-2 md:hidden">
               <Badge size="sm" variant={CASH_REGISTER_STATUS_BADGE_VARIANTS[register.status]}>

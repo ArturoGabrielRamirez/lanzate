@@ -120,7 +120,6 @@ describe('cash-registers screen: "Asignar pago a proveedor" and the table', () =
         canRecordMovements={options.canRecordMovements ?? false}
         subdomain="tienda"
         staleShifts={[]}
-        cashiers={[]}
       />,
     );
   }

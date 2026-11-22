@@ -2347,10 +2347,6 @@
       "noBranches": "Esta tienda no tiene sucursales activas.",
       "noRegisters": "Esta sucursal no tiene cajas activas.",
       "branchSectionAria": "Cajas de {name}",
-      "tabs": {
-        "registers": "Cajas",
-        "history": "Historial de turnos"
-      },
       "staleShifts": {
         "title": "Turnos abiertos hace más de 24 h",
         "count": "{count, plural, one {# turno} other {# turnos}}",
@@ -2400,7 +2396,12 @@
         },
         "loadError": "No se pudo cargar el historial de turnos.",
         "empty": "Todavía no hay turnos cerrados.",
-        "emptyFiltered": "No hay turnos cerrados con estos filtros."
+        "emptyFiltered": "No hay turnos cerrados con estos filtros.",
+        "search": {
+          "label": "Buscar turnos",
+          "placeholder": "Caja, sucursal o cajero",
+          "clear": "Borrar búsqueda"
+        }
       },
       "correctCountDialog": {
         "title": "Corregir conteo",
@@ -2459,6 +2460,30 @@
         "correctionLine": "{previous} → {corrected}",
         "correctCount": "Corregir conteo",
         "print": "Imprimir"
+      },
+      "list": {
+        "search": {
+          "label": "Buscar cajas",
+          "placeholder": "Caja, sucursal o cajero",
+          "clear": "Borrar búsqueda"
+        },
+        "filters": {
+          "branchLabel": "Sucursal",
+          "allBranches": "Todas las sucursales",
+          "statusLabel": "Estado",
+          "allStatuses": "Todos los estados",
+          "pendingLabel": "Pagos a proveedor",
+          "pendingAll": "Con o sin pagos pendientes",
+          "pendingOnly": "Con pagos pendientes",
+          "sortLabel": "Orden"
+        },
+        "sort": {
+          "created": "Orden de creación",
+          "name": "Nombre (A-Z)",
+          "openLongest": "Turno abierto hace más tiempo"
+        },
+        "emptyFiltered": "No hay cajas con estos filtros.",
+        "empty": "Esta tienda no tiene cajas activas."
       }
     },
     "sidebar": {
@@ -2492,6 +2517,7 @@
       "branches": "Sucursales",
       "employees": "Empleados",
       "cashRegisters": "Cajas",
+      "cashShifts": "Historial de turnos",
       "suppliers": "Proveedores",
       "supplierOrders": "Órds. proveedor",
       "purchaseOrders": "Órdenes a Proveedor",
@@ -2548,6 +2574,7 @@
       "categories": "Categorías",
       "branches": "Sucursales",
       "cashRegisters": "Cajas",
+      "cashShifts": "Historial de turnos",
       "suppliers": "Proveedores",
       "supplierOrders": "Órdenes de proveedor",
       "settings": "Configuración",
@@ -2635,6 +2662,7 @@
       "expiry": "Lotes",
       "employees": "Empleados",
       "cashRegisters": "Cajas",
+      "cashShifts": "Historial de turnos",
       "suppliers": "Proveedores",
       "purchaseOrders": "Órdenes de compra"
     },
@@ -7567,7 +7595,9 @@
       "orderDetailCopy": "Copiar referencia del pedido",
       "orderPrint": "Imprimir comprobante del pedido",
       "orderListSearch": "Enfocar búsqueda en lista de pedidos",
-      "openFilters": "Abrir los filtros de la lista"
+      "openFilters": "Abrir los filtros de la lista",
+      "operationsCashRegisters": "Cajas",
+      "operationsCashShifts": "Historial de turnos"
     },
     "hintModes": {
       "bar": "Barra de atajos",
@@ -7654,7 +7684,9 @@
       "viewDetail": "Ver detalle",
       "filter": "Filtrar",
       "pages": "Páginas",
-      "lastOrders": "Últimas ventas"
+      "lastOrders": "Últimas ventas",
+      "cashRegisters": "Cajas",
+      "cashShifts": "Turnos"
     },
     "conditions": {
       "withCartItems": "Con items en carrito",

@@ -2343,10 +2343,6 @@
       "noBranches": "This store has no active branches.",
       "noRegisters": "This branch has no active registers.",
       "branchSectionAria": "Registers of {name}",
-      "tabs": {
-        "registers": "Registers",
-        "history": "Shift history"
-      },
       "staleShifts": {
         "title": "Shifts open for more than 24 h",
         "count": "{count, plural, one {# shift} other {# shifts}}",
@@ -2396,7 +2392,12 @@
         },
         "loadError": "The shift history could not be loaded.",
         "empty": "There are no closed shifts yet.",
-        "emptyFiltered": "No closed shifts match these filters."
+        "emptyFiltered": "No closed shifts match these filters.",
+        "search": {
+          "label": "Search shifts",
+          "placeholder": "Register, branch or cashier",
+          "clear": "Clear search"
+        }
       },
       "correctCountDialog": {
         "title": "Correct count",
@@ -2455,6 +2456,30 @@
         "correctionLine": "{previous} → {corrected}",
         "correctCount": "Correct count",
         "print": "Print"
+      },
+      "list": {
+        "search": {
+          "label": "Search registers",
+          "placeholder": "Register, branch or cashier",
+          "clear": "Clear search"
+        },
+        "filters": {
+          "branchLabel": "Branch",
+          "allBranches": "All branches",
+          "statusLabel": "Status",
+          "allStatuses": "All statuses",
+          "pendingLabel": "Supplier payments",
+          "pendingAll": "With or without pending payments",
+          "pendingOnly": "With pending payments",
+          "sortLabel": "Sort"
+        },
+        "sort": {
+          "created": "Creation order",
+          "name": "Name (A-Z)",
+          "openLongest": "Shift open the longest"
+        },
+        "emptyFiltered": "No registers match these filters.",
+        "empty": "This store has no active registers."
       }
     },
     "sidebar": {
@@ -2489,6 +2514,7 @@
       "branches": "Branches",
       "employees": "Employees",
       "cashRegisters": "Cash registers",
+      "cashShifts": "Shift history",
       "suppliers": "Suppliers",
       "supplierOrders": "Suppl. orders",
       "purchaseOrders": "Purchase Orders",
@@ -2539,6 +2565,7 @@
       "categories": "Categories",
       "branches": "Branches",
       "cashRegisters": "Cash registers",
+      "cashShifts": "Shift history",
       "suppliers": "Suppliers",
       "supplierOrders": "Supplier orders",
       "settings": "Settings",
@@ -2626,6 +2653,7 @@
       "expiry": "Batches",
       "employees": "Employees",
       "cashRegisters": "Cash registers",
+      "cashShifts": "Shift history",
       "suppliers": "Suppliers",
       "purchaseOrders": "Purchase Orders"
     },
@@ -7557,7 +7585,9 @@
       "orderDetailCopy": "Copy order reference",
       "orderPrint": "Print order receipt",
       "orderListSearch": "Focus search in order list",
-      "openFilters": "Open the list's filters"
+      "openFilters": "Open the list's filters",
+      "operationsCashRegisters": "Cash registers",
+      "operationsCashShifts": "Shift history"
     },
     "hintModes": {
       "bar": "Shortcut Bar",
@@ -7644,7 +7674,9 @@
       "viewDetail": "View detail",
       "filter": "Filter",
       "pages": "Pages",
-      "lastOrders": "Last Sales"
+      "lastOrders": "Last Sales",
+      "cashRegisters": "Registers",
+      "cashShifts": "Shifts"
     },
     "conditions": {
       "withCartItems": "With cart items",
