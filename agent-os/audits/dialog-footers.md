@@ -187,7 +187,15 @@ Notas de lo hecho:
 - Se van: el Cancelar outline (`add-variant`, `bridge-content`, `ProductSectionFooter`), el ← en el Cancelar del editor de tema, el `bg-blue-600` de `cancel-deletion-modal`, los `size="sm"` de `edit-variant-form`, y los `pt-2` / `gap-2` del pie.
 Migra a `layout="actions"` (o a `DialogFormFooter`) los pies del grupo B del anexo A, con los arreglos de §1.2 a, b y f, más `ProductSectionFooter` (R15) y la opción `onCancel` del `Form` para los 12 diálogos con `contentButton` (R11). Atención a los marcados con R6 en el anexo.
 
-#### Rama 3 — `refactor/dialog-footer-steps` (tipo C)
+#### Rama 3 — `refactor/dialog-footer-steps` (tipo C) — HECHA (falta QA visual)
+
+Notas de lo hecho:
+- Los 4 `Stepper` (producto, crear tienda, crear sucursal, editar sucursal) usan `navigationLayout="actions"`. En tienda y sucursal "Atrás" del paso 1 cerraba el diálogo: ahora es Cancelar (en todos los pasos) y el paso 1 no muestra Atrás. En producto el `Stepper` recibe solo el `onExitFlow` real (R8): al crear, Atrás del paso 1 vuelve a la elección de método; al editar no hay Atrás en el paso 1. Cancelar descarta al crear y cierra al editar.
+- En tienda y sucursal el contenido no tiene relleno (`p-0`) y el contenedor solo ponía relleno abajo desde `xl`: pasa a `lg` para que el pie no quede pegado al borde entre 1024 y 1279 px.
+- Cerrar turno, borrar sucursal, borrar cuenta, elegir método / crear con IA / escanear producto e importar productos siguen la convención con `ActionButton` (en cerrar turno los botones de avanzar siguen siendo `type="submit"`, Enter avanza). Cancelar aparece en todos los pasos con salida; los finales y los bloqueos tienen un solo botón (Cerrar / Listo).
+- Borrar sucursal, elegir método, IA, escanear e importar no tenían relleno lateral en la hoja inferior (sin `DialogBody`): ahora lo tienen; borrar sucursal además pierde el `px-4` a mano (en escritorio su contenido quedaba en 40 px).
+- Caja, confirmación del cobro: "Editar" pasa de Cancelar rojo a Atrás (outline, ←, sigue con `Esc`). Su pie (relleno y reparto) se migra en la rama 4 junto con el resto de la caja.
+- `CancelButton` declara `iconOnlyOnMobile`.
 Los 5 `Stepper` pasan al modo nuevo (con el arreglo de R8 en `product-form-content`) y los flujos hechos a mano del grupo C del anexo pasan a `StepNavigation` suelto. `checkout-confirm-view`: "Editar" → Atrás, mismos atajos (R13), sigue en `lg`.
 
 #### Rama 4 — `refactor/dialog-footer-pickers-and-info` (tipo D y `start`)
