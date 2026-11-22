@@ -2483,7 +2483,13 @@
           "openLongest": "Turno abierto hace más tiempo"
         },
         "emptyFiltered": "No hay cajas con estos filtros.",
-        "empty": "Esta tienda no tiene cajas activas."
+        "empty": "Esta tienda no tiene cajas activas.",
+        "mode": {
+          "triggerAria": "Modo de cajas: {mode}. Ver dónde se configura",
+          "configuredIn": "Se cambia en Configuración › Caja / POS y vale para todas las sucursales.",
+          "askManager": "Lo puede cambiar el dueño o quien administra sucursales.",
+          "goToSettings": "Ir a la configuración"
+        }
       }
     },
     "sidebar": {

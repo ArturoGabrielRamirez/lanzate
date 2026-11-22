@@ -880,6 +880,14 @@ export interface CashRegistersFiltersProps {
   trailing?: ReactNode;
 }
 
+export interface CashRegisterModeBadgeProps {
+  /** The store's effective mode (release flag already applied). */
+  mode: CashRegisterMode;
+  subdomain: string;
+  /** Shows the link to `settings/pos` (owner or `can_manage_branches`). */
+  canConfigure: boolean;
+}
+
 export type RegisterCashBetweenShiftsDialogMode = 'withdraw' | 'contribute';
 
 export interface CashRegisterRowProps extends Omit<CashRegistersScreenPermissions, 'canRecordMovements'> {

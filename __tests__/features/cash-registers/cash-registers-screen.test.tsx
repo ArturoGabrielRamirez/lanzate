@@ -113,7 +113,11 @@ describe('cash-registers screen permissions and row states', () => {
     expect(view.getByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeTruthy();
     expect(view.getByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeTruthy();
     expect(view.getAllByText('Libre').length).toBeGreaterThan(0);
-    expect(view.getByText('Modo de cajas')).toBeTruthy();
+    // The mode badge opens a panel that says where it is changed; without the
+    // permission to configure there is no link, only who can change it
+    fireEvent.click(view.getByRole('button', { name: /^Modo de cajas: Opcional/ }));
+    await waitFor(() => expect(view.getByText(/Lo puede cambiar el dueño/)).toBeTruthy());
+    expect(view.queryByRole('link', { name: 'Ir a la configuración' })).toBeNull();
     expect(view.queryByTestId('cash-settings-panel')).toBeNull();
     expect(view.queryByRole('button', { name: 'Nueva caja' })).toBeNull();
     expect(view.queryByRole('button', { name: 'Renombrar Caja principal' })).toBeNull();
@@ -138,9 +142,13 @@ describe('cash-registers screen permissions and row states', () => {
       />,
     );
 
-    // The settings moved to settings/pos: here only the mode, as a badge
+    // The settings moved to settings/pos: here only the mode, as a badge whose
+    // panel links to them
     expect(view.queryByTestId('cash-settings-panel')).toBeNull();
-    expect(view.getByText('Modo de cajas')).toBeTruthy();
+    fireEvent.click(view.getByRole('button', { name: /^Modo de cajas: Opcional/ }));
+    const settingsLink = await waitFor(() => view.getByRole('link', { name: 'Ir a la configuración' }));
+    expect(settingsLink.getAttribute('href')).toContain('/stores/tienda/settings/pos');
+    expect(view.queryByText(/Lo puede cambiar el dueño/)).toBeNull();
     expect(view.getByRole('button', { name: 'Nueva caja' })).toBeTruthy();
     expect(view.getByRole('button', { name: 'Renombrar Caja principal' })).toBeTruthy();
     expect(view.getByRole('button', { name: 'Archivar Caja principal' })).toBeTruthy();

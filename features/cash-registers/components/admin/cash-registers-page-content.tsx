@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { archiveCashRegisterAction } from '@/features/cash-registers/actions/archive-cash-register.action';
 import { CashRegisterFormDialog } from '@/features/cash-registers/components/admin/cash-register-form-dialog';
 import { CashRegisterListColumnHeader } from '@/features/cash-registers/components/admin/cash-register-list-column-header';
+import { CashRegisterModeBadge } from '@/features/cash-registers/components/admin/cash-register-mode-badge';
 import { CashRegisterRow } from '@/features/cash-registers/components/admin/cash-register-row';
 import { CashRegistersFilters } from '@/features/cash-registers/components/admin/cash-registers-filters';
 import { CloseForeignCashShiftDialog } from '@/features/cash-registers/components/admin/close-foreign-cash-shift-dialog';
@@ -19,10 +20,7 @@ import { CancelSupplierPaymentDialog } from '@/features/cash-registers/component
 import { PaySupplierPaymentDialog } from '@/features/cash-registers/components/supplier-payments/pay-supplier-payment-dialog';
 import { SupplierPaymentFormDialog } from '@/features/cash-registers/components/supplier-payments/supplier-payment-form-dialog';
 import { SupplierPaymentsTable } from '@/features/cash-registers/components/supplier-payments/supplier-payments-table';
-import {
-  CASH_REGISTER_LIST_DEFAULT_SORT,
-  CASH_REGISTER_MODE_BADGE_VARIANTS,
-} from '@/features/cash-registers/constants/cash-registers-table.constants';
+import { CASH_REGISTER_LIST_DEFAULT_SORT } from '@/features/cash-registers/constants/cash-registers-table.constants';
 import type {
   CashRegisterFormDialogTarget,
   CashRegisterListFilters,
@@ -33,7 +31,6 @@ import type {
   SupplierPaymentFormDialogTarget,
 } from '@/features/cash-registers/types/cash-registers.types';
 import { filterCashRegisters } from '@/features/cash-registers/utils/filter-cash-registers';
-import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
@@ -126,7 +123,7 @@ export function CashRegistersPageContent({
   }
 
   return (
-    <div className="flex grow flex-col gap-6">
+    <div className="flex grow flex-col gap-4">
       {canSupervise && <ConflictShiftsCard shifts={conflictShifts} subdomain={subdomain} onCloseShift={setCloseShiftId} />}
       {canSupervise && <StaleShiftsCard shifts={staleShifts} subdomain={subdomain} onCloseShift={setCloseShiftId} />}
 
@@ -138,10 +135,7 @@ export function CashRegistersPageContent({
         canSupervise={canSupervise}
         trailing={
           <>
-            <span className="hidden text-sm text-muted-foreground md:inline">{tCash('settings.modeLabel')}</span>
-            <Badge size="sm" variant={CASH_REGISTER_MODE_BADGE_VARIANTS[settings.mode]}>
-              {tCash(`modes.${settings.mode}.label`)}
-            </Badge>
+            <CashRegisterModeBadge mode={settings.mode} subdomain={subdomain} canConfigure={canConfigure} />
             {canConfigure && createBranchId && (
               <Button
                 variant="default"

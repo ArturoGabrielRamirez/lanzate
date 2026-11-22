@@ -2479,7 +2479,13 @@
           "openLongest": "Shift open the longest"
         },
         "emptyFiltered": "No registers match these filters.",
-        "empty": "This store has no active registers."
+        "empty": "This store has no active registers.",
+        "mode": {
+          "triggerAria": "Cash register mode: {mode}. See where to change it",
+          "configuredIn": "Change it in Settings › POS / Register. It applies to every branch.",
+          "askManager": "The owner or whoever manages branches can change it.",
+          "goToSettings": "Go to settings"
+        }
       }
     },
     "sidebar": {
