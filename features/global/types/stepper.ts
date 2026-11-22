@@ -118,6 +118,12 @@ export interface StepperProps extends HTMLAttributes<HTMLDivElement> {
   disableAnimations?: boolean;
   /** Whether the form is currently submitting — disables all navigation buttons */
   isSubmitting?: boolean;
+  /**
+   * "actions": the shared dialog footer (Cancel on the left on every step, Back only when there is
+   * somewhere to go back to, Next / Finish on the right; no Separator, the footer draws the line).
+   * "legacy" (default for now): the old navigation row.
+   */
+  navigationLayout?: "legacy" | "actions";
 }
 
 /**
@@ -179,6 +185,8 @@ export interface StepNavigationProps {
   isSubmitting?: boolean;
   config?: StepperNavigationConfig;
   className?: string;
+  /** See StepperProps.navigationLayout. */
+  layout?: "legacy" | "actions";
 }
 
 /**

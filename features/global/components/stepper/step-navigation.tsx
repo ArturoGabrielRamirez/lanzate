@@ -3,9 +3,13 @@
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { ActionButton } from "@/features/global/components/button/action-button";
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
+import { DialogFooter } from "@/features/global/components/dialog/dialog";
 import { Spinner } from "@/features/global/components/spinner/spinner";
+import { StepFlowContext } from "@/features/global/contexts/step-flow-context";
+import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import type { StepNavigationProps } from "@/features/global/types";
 import {
   Tooltip,
@@ -32,8 +36,10 @@ export function StepNavigation({
   isSubmitting,
   config = {},
   className,
+  layout = "legacy",
 }: StepNavigationProps) {
   const t = useTranslations('global.stepNavigation');
+  const isMobile = useIsMobile();
   const {
     backButtonText,
     nextButtonText,
@@ -54,6 +60,69 @@ export function StepNavigation({
   const resolvedDestructiveCancel = destructiveCancelButtonText ?? resolvedCancel;
 
   const isFirstStep = currentStep === 1;
+
+  if (layout === "actions") {
+    // Cancel on the left on every step (icon-only on a phone so three buttons fit in one row).
+    // Back only when there is somewhere to go: from step 2, or on step 1 when the flow has a
+    // previous screen (canGoBack is true there only with onExitFlow). Next / Finish on the right.
+    const cancel = onCancel ?? onDestructiveCancel;
+    const cancelLabel = cancelButtonText ?? destructiveCancelButtonText ?? t('cancel');
+    const showBack = !isFirstStep || canGoBack;
+    const showHint = !canGoNext && !isSubmitting && !hideRequiredHint && !isMobile;
+
+    return (
+      <StepFlowContext.Provider value={{ goBack: onBack, goNext: isLastStep ? onComplete : onNext }}>
+        <DialogFooter layout="actions" className={className}>
+          {cancel && (
+            <ActionButton
+              action="cancel"
+              label={cancelLabel}
+              onClick={cancel}
+              disabled={isSubmitting}
+              iconOnlyOnMobile
+              data-footer-align="start"
+            />
+          )}
+          {showHint && (
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              <span className="text-destructive font-bold leading-none">*</span>
+              {t('fillRequired')}
+            </span>
+          )}
+          {showBack && (
+            <ActionButton
+              action="back"
+              label={resolvedBack}
+              onClick={onBack}
+              disabled={!canGoBack || isSubmitting}
+              {...backButtonProps}
+            />
+          )}
+          {isLastStep ? (
+            <ActionButton
+              action="finish"
+              label={isSubmitting ? t('processing') : resolvedComplete}
+              onClick={onComplete}
+              disabled={!canGoNext || isSubmitting}
+              isLoading={isSubmitting}
+              tooltip={!canGoNext ? t('fillRequired') : undefined}
+              {...nextButtonProps}
+            />
+          ) : (
+            <ActionButton
+              action="next"
+              label={resolvedNext}
+              onClick={onNext}
+              disabled={!canGoNext || isSubmitting}
+              tooltip={!canGoNext ? t('fillRequired') : undefined}
+              {...nextButtonProps}
+            />
+          )}
+        </DialogFooter>
+      </StepFlowContext.Provider>
+    );
+  }
+
   const showBackButton = showBackOnFirstStep || !isFirstStep;
   const showCancelButton = !!onCancel && !isFirstStep;
   const showLeftGroup = showBackButton || showCancelButton;

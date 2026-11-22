@@ -56,6 +56,7 @@ export function Stepper({
   navigationConfig = {},
   disableAnimations = false,
   isSubmitting = false,
+  navigationLayout = "legacy",
   className,
   ...rest
 }: StepperProps) {
@@ -223,8 +224,9 @@ export function Stepper({
       {/* Navigation section */}
       {!isCompleted && showNavigation && (
         <>
-          <Separator />
+          {navigationLayout === "legacy" && <Separator />}
           <StepNavigation
+            layout={navigationLayout}
             currentStep={currentStep}
             totalSteps={totalSteps}
             onBack={handleBack}
