@@ -96,3 +96,11 @@ Cambios propuestos:
 4. Tipo de documento de devoluciones por tienda con plantilla.
 5. Botón y página de arrepentimiento.
 6. Historial de versiones, vigencia futura y aviso por mail.
+
+## 10. Condiciones de las tiendas: mínimos, denuncia y registro (cláusula 20 de los Términos)
+
+1. **Mínimos no editables:** el arrepentimiento y el marco de devoluciones se muestran en la tienda pública y en el checkout desde componentes propios de la Plataforma, fuera del documento `SALES_TERMS` de la tienda. Ningún ajuste de la tienda puede ocultarlos.
+2. **Botón "Denunciar":** en el pie de la tienda pública (`features/storefront/components/storefront-footer.tsx`). Formulario simple (motivo, descripción, email opcional) que guarda la denuncia y avisa al equipo; definir quién la recibe y el plazo de respuesta.
+3. **Aviso y baja de contenido:** acción interna para deshabilitar el `StoreLegalContent` de una tienda y reemplazarlo por el texto base, con aviso por email al dueño.
+4. **Registro de aceptación:** guardar en el pedido la versión de las condiciones de la tienda aceptada (ver punto 4 de la sección 7) y versionar `store_legal_contents` para que una versión aceptada no cambie.
+5. **Plantilla base revisada:** ofrecer al crear la tienda el texto base de condiciones de venta y devoluciones, ya revisado por la abogada, para evitar que cada tienda escriba desde cero.

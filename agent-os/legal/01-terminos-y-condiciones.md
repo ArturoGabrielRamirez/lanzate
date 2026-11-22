@@ -18,7 +18,7 @@
 
 2.1. Lanzate brinda herramientas de software para que el Titular de Tienda publique su catálogo, venda en línea y en su local (punto de venta), administre stock, sucursales, cajas, pedidos, cobros, reembolsos y empleados.
 
-2.2. **Lanzate no es parte de las ventas que el Titular realiza.** La relación de compraventa o prestación de servicios se establece exclusivamente entre la tienda y su comprador. Lanzate no es vendedor, no fija precios, no es propietario ni depositario de la mercadería, no realiza entregas ni envíos y no garantiza la calidad, legalidad o existencia de los productos publicados.
+2.2. **Lanzate no es parte de las ventas que el Titular realiza.** La relación de compraventa o prestación de servicios se establece exclusivamente entre la tienda y su comprador. Lanzate no es vendedor, no fija precios, no es propietario ni depositario de la mercadería, no realiza entregas ni envíos y no garantiza la calidad, legalidad o existencia de los productos publicados (ver cláusula 20).
 
 2.3. Lanzate no recibe ni custodia el dinero de las ventas del Titular. Los cobros se acreditan directamente en las cuentas del Titular (por ejemplo, su cuenta de Mercado Pago) o los percibe el propio Titular (efectivo, transferencia, otros medios), salvo la comisión prevista en la cláusula 6.
 
@@ -158,6 +158,24 @@ Las comunicaciones se enviarán al email de la cuenta y mediante avisos en la Pl
 
 Si alguna cláusula fuera inválida, las demás seguirán vigentes. La falta de ejercicio de un derecho no implica renuncia. El Titular no puede ceder su cuenta sin conformidad de Lanzate.
 
+## 20. Condiciones propias de cada tienda
+
+20.1. Cada tienda puede publicar sus propias condiciones de venta, su política de devoluciones y otros textos dirigidos a sus compradores. **Esos textos son redactados, publicados y asumidos por el Titular de la Tienda.** Lanzate no los redacta, no los revisa de manera previa ni los hace propios, y no es parte de la relación entre la tienda y sus compradores.
+
+20.2. Lanzate no responde por los incumplimientos, fraudes, estafas, productos defectuosos o inexistentes, falta de entrega, publicidad engañosa ni por ninguna otra conducta del Titular o del contenido que publique, sin perjuicio de las responsabilidades que la ley ponga a cargo de la Plataforma de manera irrenunciable [COMPLETAR por la abogada: alcance real frente al comprador].
+
+20.3. El Titular declara y garantiza que sus condiciones cumplen la normativa vigente, en especial la de defensa del consumidor, y que no contienen cláusulas abusivas, es decir, que no desnaturalizan las obligaciones de la tienda, no limitan su responsabilidad por daños, no restringen derechos del comprador ni le imponen cargas o renuncias que la ley no permite. **Una cláusula de esa naturaleza no obliga al comprador** y no puede ser invocada contra él, y la ley aplicable prevalece sobre lo que la tienda haya escrito.
+
+20.4. **Mínimos que la tienda no puede modificar.** La Plataforma muestra al comprador, de forma separada de las condiciones de la tienda, el derecho de arrepentimiento y el marco general de devoluciones y reembolsos. Esas secciones no se pueden editar ni ocultar desde los ajustes de la tienda.
+
+20.5. **Revisión y retiro.** Si Lanzate recibe un reclamo fundado o advierte por sí misma que las condiciones de una tienda pueden ser abusivas, ilegales o engañosas, puede pedir al Titular que las corrija dentro de un plazo razonable, deshabilitarlas o reemplazarlas por el texto base de la Plataforma, y, si el problema persiste o es grave, suspender la tienda conforme la cláusula 14.2. Cuando sea posible, se avisará al Titular antes y por escrito.
+
+20.6. **Denuncias.** Los compradores y terceros pueden denunciar una tienda o su contenido desde [COMPLETAR: botón "Denunciar" en la tienda pública, hoy inexistente] o escribiendo a [COMPLETAR: email]. Lanzate analizará la denuncia y responderá en un plazo de [COMPLETAR: plazo].
+
+20.7. **Registro de aceptación.** Cuando el comprador acepta las condiciones de una tienda, la Plataforma registra qué versión de los textos aceptó y cuándo [COMPLETAR: hoy no se guarda; ver propuesta de cambios de la app], y el Titular no puede modificar retroactivamente una versión ya aceptada.
+
+20.8. El Titular mantendrá indemne a Lanzate ante reclamos de compradores o terceros derivados de sus condiciones, productos o conducta, en la medida en que la ley lo permita [COMPLETAR por la abogada: validez y alcance de esta cláusula].
+
 ---
 
 ## Puntos a validar por la abogada
@@ -173,3 +191,4 @@ Si alguna cláusula fuera inválida, las demás seguirán vigentes. La falta de 
 9. **Datos de empleados:** la app permite guardar salario, puesto y notas internas de cada colaborador. Confirmar si la cláusula 3.3 alcanza o si hace falta un acuerdo de tratamiento de datos.
 10. **Edad mínima** (18 años) y uso por menores con autorización.
 11. **Jurisdicción** a pactar y domicilio para notificaciones.
+12. **Condiciones de las tiendas (cláusula 20):** punto más delicado del documento. Revisar si la cláusula 20.2 (no responsabilidad) y 20.8 (indemnidad) son válidas frente al art. 40 de la Ley 24.240 y la jurisprudencia sobre plataformas; si 20.4 (mínimos no editables) alcanza para que una cláusula abusiva de la tienda no esconda los derechos del comprador; y qué plazo y procedimiento de denuncia y baja de contenido corresponde.
