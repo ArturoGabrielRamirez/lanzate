@@ -198,7 +198,18 @@ Notas de lo hecho:
 - `CancelButton` declara `iconOnlyOnMobile`.
 Los 5 `Stepper` pasan al modo nuevo (con el arreglo de R8 en `product-form-content`) y los flujos hechos a mano del grupo C del anexo pasan a `StepNavigation` suelto. `checkout-confirm-view`: "Editar" → Atrás, mismos atajos (R13), sigue en `lg`.
 
-#### Rama 4 — `refactor/dialog-footer-pickers-and-info` (tipo D y `start`)
+#### Rama 4 — `refactor/dialog-footer-pickers-and-info` (tipo D y `start`) — HECHA (falta QA visual)
+
+Notas de lo hecho:
+- Escáner de código: pasa a la estructura estándar (sin `p-0` ni `px-6` a mano); el pie solo tiene [← Atrás] cuando hay a dónde volver.
+- Selector de imágenes (perfil): la vista previa va en `start`; [Cancelar] [✓ Usar] a la derecha. Es un diálogo sin relleno propio (`p-0`, cada parte con `px-6`): declara `[--dialog-bleed:0px] [--dialog-gutter:1.5rem]` y el pie se alinea por las variables (nueva `--dialog-bleed`: sin margen negativo y con el relleno inferior que el contenido no tiene).
+- Selector de imagen de la tienda: contenido en `DialogBody` y [Cancelar] [Continuar →].
+- Variantes: "Eliminar opción" en `start` (rojo con papelera), [Cancelar] [✓ Guardar]; lotes por variante con [✓ Listo].
+- Caja: los dos pies (formulario de cobro y confirmación) con el pie compartido, `size="lg"` y los atajos `Esc` / `↵`. La caja declara `[--dialog-bleed:0px] [--dialog-gutter:0.75rem] md:[--dialog-gutter:1.5rem]` (igual que su contenido). Los avisos de stock, mínimo, seña y notas salen del pie y van justo arriba. En escritorio los botones pasan a la derecha (antes ocupaban todo el ancho en dos columnas). `pos-checkout-dialog` no se usa en ningún lado (código muerto), igual tiene el pie estándar.
+- Seguidores y seguidos: el "Cerrar" suelto del cuerpo pasa a un pie de solo mirar ([✓ Cerrar]) y el contenido a `DialogBody`.
+- Revisados sin cambios: detalle de evento ("Generar flyer" es una acción del contenido), cerrar turno ajeno (solo un spinner antes de delegar en cerrar turno), atajos, compartir tienda, reportes recientes, cámara, editor de imagen, visor y vista previa del editor de textos.
+- **Arreglo de algo que vino de la rama 0:** `ActionButton` pisaba el `endIcon` que le pasaban con el del preset, y el Cancelar de la caja había perdido su pista "Esc". Ahora respeta un `endIcon` propio (test de regresión).
+- Fuera de la tienda pública ya no queda ningún `DialogFooter` con el diseño viejo.
 Grupo D del anexo: selectores de imagen, diálogo de opción de variantes, escáner de código, avisos de la caja fuera del pie, y revisión de los diálogos sin pie.
 
 #### Rama 5 — `refactor/dialog-footer-default` (limpieza final)
