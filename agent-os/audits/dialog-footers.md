@@ -154,7 +154,9 @@ Resultado del inventario (botones de los 46 pies): casi ningún botón principal
 4. Tests: cada acción con su ícono/variante, `type` dentro y fuera de un form, `onClick` vs cierre automático, carga del form.
 5. Ninguna pantalla cambia. Se puede mergear sola.
 
-#### Rama 1 — `refactor/dialog-footer-layout` (solo agrega + los componentes globales)
+#### Rama 1 — `refactor/dialog-footer-layout` (solo agrega + los componentes globales) — HECHA (falta QA visual)
+
+Notas de lo hecho: `ConfirmDialog` suma `confirmAction` (`"delete"` muestra la papelera; se usa en los 8 que borran o descartan) y `children` para un campo; `StepNavigation` en modo nuevo conserva sus textos ("Anterior", "Continuar"); en la hoja inferior, si el pie va justo después del encabezado (sin cuerpo) no dibuja su línea, porque el encabezado ya tiene una; en los filtros se corrigió el relleno entre 768 y 1023 px (usaba `md:` y la hoja llega hasta 1024). `DialogFormFooter` y el modo nuevo de `StepNavigation` todavía no los usa ninguna pantalla: entran en las ramas 2 y 3.
 1. `DialogFooter` con `layout="actions"` (por defecto sigue el de hoy), `start` y `separator`, con las reglas de R5, R6 y R7.
 2. `DialogFormFooter` (tipo B).
 3. `StepNavigation` con el orden nuevo como opción (`layout="actions"`), Atrás oculto en el paso 1 salvo `onExitFlow`, `onDestructiveCancel` como respaldo de `onCancel` (R9). El `Stepper` pasa la opción y saca su `Separator` solo cuando se usa el modo nuevo.
