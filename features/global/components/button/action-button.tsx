@@ -8,6 +8,7 @@ import { Button } from "@/features/global/components/button/button";
 import { ACTION_PRESETS } from "@/features/global/constants/action-presets";
 import { StepFlowContext } from "@/features/global/contexts/step-flow-context";
 import { useDialogContext } from "@/features/global/hooks/use-dialog-context";
+import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import type { ActionButtonProps } from "@/features/global/types/action-button.types";
 
 /**
@@ -18,6 +19,7 @@ import type { ActionButtonProps } from "@/features/global/types/action-button.ty
  * - cancel / close / done inside a global Dialog close it;
  * - back / next inside a step flow (StepFlowContext) move it;
  * - save / create / confirm / finish are type="submit" and show the react-hook-form loading state.
+ * An icon-only button carries data-icon-only, so the dialog footer does not stretch it.
  * An onClick always wins (and then nothing is automatic). Every other button is type="button",
  * so it never sends a form by accident (a <button> with no type submits its form).
  */
@@ -26,6 +28,7 @@ export function ActionButton({
   label,
   children,
   iconOnly = false,
+  iconOnlyOnMobile = false,
   variant,
   size,
   tooltip,
@@ -39,6 +42,8 @@ export function ActionButton({
   const preset = ACTION_PRESETS[action];
   const dialog = useDialogContext();
   const stepFlow = useContext(StepFlowContext);
+  const isMobile = useIsMobile();
+  const showIconOnly = iconOnly || (iconOnlyOnMobile && isMobile);
   // Null outside a react-hook-form FormProvider
   const form = useFormContext() as ReturnType<typeof useFormContext> | null;
 
@@ -68,11 +73,13 @@ export function ActionButton({
     ...rest,
   } as const;
 
-  if (iconOnly) {
+  if (showIconOnly) {
     return (
       <Button
         {...shared}
-        size={size ?? "icon-sm"}
+        data-icon-only=""
+        // iconOnlyOnMobile sits in a row of normal buttons (h-8): same height. iconOnly stays small.
+        size={size ?? (iconOnly ? "icon-sm" : "icon")}
         aria-label={ariaLabel ?? accessibleLabel}
         tooltip={tooltip ?? accessibleLabel}
       >

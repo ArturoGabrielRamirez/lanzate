@@ -38,6 +38,8 @@ export interface ActionButtonProps extends Omit<ButtonProps, "variant" | "startI
   label?: string;
   /** Only the icon, small icon size; the text becomes aria-label and tooltip. */
   iconOnly?: boolean;
+  /** Text on desktop, only the icon on a phone (same breakpoint as the bottom sheet), e.g. Cancel in a three-button step footer. */
+  iconOnlyOnMobile?: boolean;
   /** Escape hatch for the rare case that needs another look (e.g. an inline ghost cancel). */
   variant?: ButtonProps["variant"];
 }
