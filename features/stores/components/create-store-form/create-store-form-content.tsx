@@ -136,12 +136,13 @@ export function CreateStoreFormContent({ onCreated }: CreateStoreFormContentProp
                 </div>
             )}
 
-            <div className={redirecting ? "hidden" : "flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0"}>
+            <div className={redirecting ? "hidden" : "flex-1 overflow-hidden px-2 md:px-3 xl:px-6 lg:pb-6 min-h-0"}>
                 <Stepper
                     currentStep={step}
                     onStepChange={setStep}
                     onFinalStepCompleted={handleComplete}
-                    onExitFlow={closeDialog}
+                    onCancel={closeDialog}
+                    navigationLayout="actions"
                     stepValidation={isStepValid}
                     isSubmitting={isSubmitting}
                     allowStepClick
@@ -150,8 +151,7 @@ export function CreateStoreFormContent({ onCreated }: CreateStoreFormContentProp
                         backButtonText: t("store.create.form.navigation.back"),
                         nextButtonText: t("store.create.form.navigation.next"),
                         completeButtonText: isSubmitting ? t("store.create.form.navigation.creating") : t("store.create.form.navigation.submit"),
-                        showBackOnFirstStep: true,
-                        exitFlowTooltip: t("store.create.form.navigation.cancel"),
+                        cancelButtonText: t("store.create.form.navigation.cancel"),
                     }}
                     classNames={{
                         root: "h-full",
