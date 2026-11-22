@@ -175,6 +175,17 @@ export type FormProps<T extends FieldValues> = {
   methods?: UseFormReturn<T>;
   /** Variant for the submit button. Defaults to "default"; pass "destructive" for cancel/delete flows. */
   submitButtonVariant?: "default" | "destructive" | "secondary" | "outline";
+  /**
+   * "dialog": the form is the body of a dialog, so instead of the lone submit button it ends with
+   * the shared dialog footer [Cancel] [submit] (DialogFormFooter). Default "inline" (the button as always).
+   */
+  footer?: "inline" | "dialog";
+  /** Only with footer="dialog": icon and default text of the submit (default "save"); contentButton still sets the text. */
+  submitAction?: "save" | "create" | "confirm";
+  /** Only with footer="dialog": what Cancel does besides closing (without it, Cancel just closes the dialog). */
+  onCancel?: () => void;
+  /** Only with footer="dialog": Cancel's text (default "Cancelar"). */
+  cancelLabel?: string;
 };
 
 /**
