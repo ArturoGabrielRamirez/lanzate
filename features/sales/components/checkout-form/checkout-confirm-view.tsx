@@ -12,8 +12,8 @@ import {
 import { useTranslations } from 'next-intl'
 import { useHotkeys } from 'react-hotkeys-hook'
 
+import { ActionButton } from '@/features/global/components/button/action-button'
 import { Button } from '@/features/global/components/button/button'
-import { CancelButton } from '@/features/global/components/button/cancel-button'
 import {
   DialogFooter,
   DialogHeader,
@@ -154,13 +154,11 @@ export function CheckoutConfirmView({
       </div>
 
       <DialogFooter className="p-3 pt-0 lg:pb-4 lg:px-6 max-md:grid max-md:grid-cols-2">
-        <CancelButton
-          type="button"
-          size="lg"
-          onClick={onBack}
-          label={tCheckout('confirmView.edit')}
-          endIcon={<InlineShortcut keys={['Esc']} />}
-        />
+        {/* "Editar" goes back to the form (it is Back, not Cancel): outline with the arrow, still on Esc */}
+        <ActionButton action="back" size="lg" onClick={onBack}>
+          {tCheckout('confirmView.edit')}
+          <InlineShortcut keys={['Esc']} />
+        </ActionButton>
         <Button
           type="button"
           size="lg"
