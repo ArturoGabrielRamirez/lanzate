@@ -5,11 +5,12 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
-import { Button } from '@/features/global/components/button/button';
+import { ActionButton } from '@/features/global/components/button/action-button';
 import {
   Dialog,
-  DialogClose,
+  DialogBody,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
@@ -38,7 +39,8 @@ export function FollowersDrawer({ userId, open, onOpenChange }: StatsDrawerProps
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
         </DialogHeader>
-        <div className="px-4 pb-6">
+        <DialogBody>
+        <div>
           {isPending ? (
             <p className="text-sm text-muted-foreground text-center py-6">{t('loading')}</p>
           ) : followers.length === 0 ? (
@@ -87,12 +89,12 @@ export function FollowersDrawer({ userId, open, onOpenChange }: StatsDrawerProps
               })}
             </ul>
           )}
-          <DialogClose asChild>
-            <Button variant="outline" className="w-full mt-4">
-              {t('closeButton')}
-            </Button>
-          </DialogClose>
         </div>
+        </DialogBody>
+        {/* A list to look at: one button to close it */}
+        <DialogFooter layout="actions">
+          <ActionButton action="done" label={t('closeButton')} />
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
