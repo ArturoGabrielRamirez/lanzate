@@ -7,17 +7,15 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { formatNumber } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
@@ -113,24 +111,23 @@ export function RenewalApprovalDialog({
             </div>
           </div>
 
-          <DialogFooter>
-            <CancelButton
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={isPending}
-              label={t('renewal.cancel')}
-            />
-            <CloseReportButton
-              adjustmentId={adjustment.id}
-              subdomain={subdomain}
-              mode="reject"
-              disabled={isPending}
-              onClosed={() => onOpenChange(false)}
-            />
-            <Button type="button" onClick={handleApprove} isLoading={isPending}>
-              {t('renewal.submit')}
-            </Button>
-          </DialogFooter>
+          <DialogFormFooter
+            submit="confirm"
+            submitLabel={t('renewal.submit')}
+            onSubmit={handleApprove}
+            cancelLabel={t('renewal.cancel')}
+            onCancel={() => onOpenChange(false)}
+            isPending={isPending}
+            start={
+              <CloseReportButton
+                adjustmentId={adjustment.id}
+                subdomain={subdomain}
+                mode="reject"
+                disabled={isPending}
+                onClosed={() => onOpenChange(false)}
+              />
+            }
+          />
         </DialogBody>
       </DialogContent>
     </Dialog>

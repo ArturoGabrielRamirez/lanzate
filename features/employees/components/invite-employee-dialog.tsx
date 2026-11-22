@@ -24,17 +24,16 @@ import type { InviteEmployeeInput } from '@/features/employees/schemas/employee.
 import { StoreEmployeeRole } from '@/features/employees/types';
 import type { InviteEmployeeDialogProps } from '@/features/employees/types';
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { CheckboxField } from '@/features/global/components/form/checkbox-field';
 import { InputField } from '@/features/global/components/form/input-field';
 import { SelectField } from '@/features/global/components/form/select-field';
@@ -153,17 +152,13 @@ export function InviteEmployeeDialog({
               </p>
             </fieldset>
 
-            <DialogFooter>
-              <CancelButton
-                type="button"
-                onClick={() => onOpenChange?.(false)}
-                disabled={isPending}
-                label={tInvD('cancel')}
-              />
-              <Button type="submit" disabled={isPending}>
-                {isPending ? tInvD('sendingPending') : tInvD('send')}
-              </Button>
-            </DialogFooter>
+            <DialogFormFooter
+              submit="confirm"
+              submitLabel={isPending ? tInvD('sendingPending') : tInvD('send')}
+              cancelLabel={tInvD('cancel')}
+              onCancel={() => onOpenChange?.(false)}
+              isPending={isPending}
+            />
           </form>
           </FormProvider>
         </DialogBody>

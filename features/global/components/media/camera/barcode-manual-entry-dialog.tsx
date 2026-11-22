@@ -4,16 +4,15 @@ import { ScanLine } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { Button } from '@/features/global/components/button/button'
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer'
 import type { BarcodeManualEntryDialogProps } from '@/features/global/types/media.types'
 import {
   InputGroup,
@@ -79,11 +78,12 @@ export function BarcodeManualEntryDialog({
             />
           </InputGroup>
 
-          <DialogFooter>
-            <Button onClick={handleSubmit} disabled={!code.trim()}>
-              {t('submit')}
-            </Button>
-          </DialogFooter>
+          <DialogFormFooter
+            submit="confirm"
+            submitLabel={t('submit')}
+            onSubmit={handleSubmit}
+            submitDisabled={!code.trim()}
+          />
         </DialogBody>
       </DialogContent>
     </Dialog>

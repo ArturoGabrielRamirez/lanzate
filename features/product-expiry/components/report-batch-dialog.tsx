@@ -16,17 +16,15 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
@@ -244,31 +242,26 @@ export function ReportBatchDialog({
             )}
           </div>
 
-          <DialogFooter>
-            <CancelButton
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={isPending}
-              label={t('report.cancel')}
-            />
-            {existingAdjustment && canWithdraw && (
-              <CloseReportButton
-                adjustmentId={existingAdjustment.id}
-                subdomain={subdomain}
-                mode="withdraw"
-                disabled={isPending}
-                onClosed={() => onOpenChange(false)}
-              />
-            )}
-            <Button
-              type="button"
-              onClick={handleSubmit}
-              isLoading={isPending}
-              disabled={!type}
-            >
-              {t('report.submit')}
-            </Button>
-          </DialogFooter>
+          <DialogFormFooter
+            submit="confirm"
+            submitLabel={t('report.submit')}
+            onSubmit={handleSubmit}
+            submitDisabled={!type}
+            cancelLabel={t('report.cancel')}
+            onCancel={() => onOpenChange(false)}
+            isPending={isPending}
+            start={
+              existingAdjustment && canWithdraw ? (
+                <CloseReportButton
+                  adjustmentId={existingAdjustment.id}
+                  subdomain={subdomain}
+                  mode="withdraw"
+                  disabled={isPending}
+                  onClosed={() => onOpenChange(false)}
+                />
+              ) : undefined
+            }
+          />
         </DialogBody>
       </DialogContent>
     </Dialog>

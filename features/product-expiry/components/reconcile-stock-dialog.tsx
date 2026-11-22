@@ -13,17 +13,15 @@ import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { reconcileStockToLotsAction } from '@/features/product-expiry/actions/reconcile-stock-to-lots.action';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
@@ -75,12 +73,14 @@ export function ReconcileStockDialog({ gap, subdomain, open, onOpenChange }: Sto
 
           <p className="text-xs text-muted-foreground">{t('note')}</p>
 
-          <DialogFooter>
-            <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} label={t('cancel')} />
-            <Button type="button" onClick={handleSubmit} isLoading={isPending}>
-              {t('submit')}
-            </Button>
-          </DialogFooter>
+          <DialogFormFooter
+            submit="confirm"
+            submitLabel={t('submit')}
+            onSubmit={handleSubmit}
+            cancelLabel={t('cancel')}
+            onCancel={() => onOpenChange(false)}
+            isPending={isPending}
+          />
         </DialogBody>
       </DialogContent>
     </Dialog>

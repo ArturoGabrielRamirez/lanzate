@@ -6,17 +6,15 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { formatNumber } from '@/features/global/utils/format-currency';
@@ -123,17 +121,14 @@ export function ResolveBatchHoldDialog({
             </div>
           </div>
 
-          <DialogFooter>
-            <CancelButton
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={isPending}
-              label={t('resolveHold.cancel')}
-            />
-            <Button type="button" onClick={handleSubmit} isLoading={isPending}>
-              {t('resolveHold.submit')}
-            </Button>
-          </DialogFooter>
+          <DialogFormFooter
+            submit="confirm"
+            submitLabel={t('resolveHold.submit')}
+            onSubmit={handleSubmit}
+            cancelLabel={t('resolveHold.cancel')}
+            onCancel={() => onOpenChange(false)}
+            isPending={isPending}
+          />
         </DialogBody>
       </DialogContent>
     </Dialog>

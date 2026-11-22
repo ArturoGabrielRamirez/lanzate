@@ -27,16 +27,15 @@ import type {
   StoreEmployeePermissions,
 } from '@/features/employees/types/employee.types';
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { CheckboxField } from '@/features/global/components/form/checkbox-field';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
@@ -159,17 +158,13 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
               />
             </div>
 
-            <DialogFooter>
-              <CancelButton
-                type="button"
-                onClick={() => onOpenChange?.(false)}
-                disabled={isPending}
-                label={tEmp('cancel')}
-              />
-              <Button type="submit" disabled={isPending}>
-                {isPending ? tEmp('savingPending') : tEmp('save')}
-              </Button>
-            </DialogFooter>
+            <DialogFormFooter
+              submit="save"
+              submitLabel={isPending ? tEmp('savingPending') : tEmp('save')}
+              cancelLabel={tEmp('cancel')}
+              onCancel={() => onOpenChange?.(false)}
+              isPending={isPending}
+            />
           </form>
           </FormProvider>
         </DialogBody>

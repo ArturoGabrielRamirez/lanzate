@@ -13,17 +13,15 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { declareUntrackedStockAction } from '@/features/product-expiry/actions/declare-untracked-stock.action';
@@ -147,12 +145,15 @@ export function DeclareUntrackedStockDialog({ gap, subdomain, open, onOpenChange
             </div>
           </div>
 
-          <DialogFooter>
-            <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} label={t('cancel')} />
-            <Button type="button" onClick={handleSubmit} isLoading={isPending} disabled={!quantity || quantity < 1}>
-              {t('submit')}
-            </Button>
-          </DialogFooter>
+          <DialogFormFooter
+            submit="confirm"
+            submitLabel={t('submit')}
+            onSubmit={handleSubmit}
+            submitDisabled={!quantity || quantity < 1}
+            cancelLabel={t('cancel')}
+            onCancel={() => onOpenChange(false)}
+            isPending={isPending}
+          />
         </DialogBody>
       </DialogContent>
     </Dialog>

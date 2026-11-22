@@ -6,8 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
+import { ActionButton } from '@/features/global/components/button/action-button';
 import {
   Dialog,
   DialogBody,
@@ -17,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
@@ -165,43 +165,29 @@ export function ViewAdjustmentDialog({
             </div>
           </div>
 
-          <DialogFooter>
-            {readOnly ? (
-              <Button
-                type="button"
-                variant="default"
-                onClick={() => onOpenChange(false)}
-                disabled={isPending}
-              >
-                {t('viewAdjustment.cancel')}
-              </Button>
-            ) : (
-              <CancelButton
-                type="button"
-                onClick={() => onOpenChange(false)}
-                disabled={isPending}
-                label={t('viewAdjustment.cancel')}
-              />
-            )}
-            {!readOnly && (
-              <CloseReportButton
-                adjustmentId={adjustment.id}
-                subdomain={subdomain}
-                mode="reject"
-                disabled={isPending}
-                onClosed={() => onOpenChange(false)}
-              />
-            )}
-            {!readOnly && (
-              <Button
-                type="button"
-                onClick={handleApprove}
-                isLoading={isPending}
-              >
-                {t('viewAdjustment.approve')}
-              </Button>
-            )}
-          </DialogFooter>
+          {readOnly ? (
+            <DialogFooter layout="actions">
+              <ActionButton action="done" label={t('viewAdjustment.cancel')} disabled={isPending} />
+            </DialogFooter>
+          ) : (
+            <DialogFormFooter
+              submit="confirm"
+              submitLabel={t('viewAdjustment.approve')}
+              onSubmit={handleApprove}
+              cancelLabel={t('viewAdjustment.cancel')}
+              onCancel={() => onOpenChange(false)}
+              isPending={isPending}
+              start={
+                <CloseReportButton
+                  adjustmentId={adjustment.id}
+                  subdomain={subdomain}
+                  mode="reject"
+                  disabled={isPending}
+                  onClosed={() => onOpenChange(false)}
+                />
+              }
+            />
+          )}
         </DialogBody>
       </DialogContent>
     </Dialog>

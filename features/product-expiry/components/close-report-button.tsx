@@ -18,16 +18,15 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { rejectBatchAdjustmentAction } from '@/features/product-expiry/actions/reject-batch-adjustment.action';
 import { withdrawBatchReportAction } from '@/features/product-expiry/actions/withdraw-batch-report.action';
@@ -100,18 +99,16 @@ export function CloseReportButton({ adjustmentId, subdomain, mode, disabled, onC
               />
             </div>
 
-            <DialogFooter>
-              <CancelButton type="button" onClick={() => setOpen(false)} disabled={isPending} label={t('cancel')} />
-              <Button
-                type="button"
-                variant={mode === 'reject' ? 'destructive' : 'default'}
-                onClick={handleSubmit}
-                isLoading={isPending}
-                disabled={reasonRequired && !reason.trim()}
-              >
-                {t('submit')}
-              </Button>
-            </DialogFooter>
+            <DialogFormFooter
+              submit="confirm"
+              submitLabel={t('submit')}
+              submitVariant={mode === 'reject' ? 'destructive' : undefined}
+              onSubmit={handleSubmit}
+              submitDisabled={reasonRequired && !reason.trim()}
+              cancelLabel={t('cancel')}
+              onCancel={() => setOpen(false)}
+              isPending={isPending}
+            />
           </DialogBody>
         </DialogContent>
       </Dialog>

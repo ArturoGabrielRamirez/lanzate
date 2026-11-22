@@ -19,17 +19,15 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { createBatchAction } from '@/features/product-expiry/actions/create-batch.action';
@@ -289,22 +287,15 @@ export function CreateBatchDialog({
             </div>
           </div>
 
-          <DialogFooter>
-            <CancelButton
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={isPending}
-              label={t('create.cancel')}
-            />
-            <Button
-              type="button"
-              onClick={handleSubmit}
-              isLoading={isPending}
-              disabled={variantsLoading}
-            >
-              {t('create.submit')}
-            </Button>
-          </DialogFooter>
+          <DialogFormFooter
+            submit="create"
+            submitLabel={t('create.submit')}
+            onSubmit={handleSubmit}
+            submitDisabled={variantsLoading}
+            cancelLabel={t('create.cancel')}
+            onCancel={() => onOpenChange(false)}
+            isPending={isPending}
+          />
         </DialogBody>
       </DialogContent>
     </Dialog>
