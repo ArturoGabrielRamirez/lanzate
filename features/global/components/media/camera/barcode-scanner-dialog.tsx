@@ -1,11 +1,13 @@
 'use client'
 
-import { ArrowLeft, ScanLine } from 'lucide-react'
+import { ScanLine } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
+import { ActionButton } from '@/features/global/components/button/action-button'
 import { Button } from '@/features/global/components/button/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -57,15 +59,16 @@ export function BarcodeScannerDialog({
   const resolvedTitle = title ?? t('dialogTitle');
   return (
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile" nested={nested}>
-      <DialogContent size="md" className="p-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-0">
+      <DialogContent size="md" className="overflow-hidden">
+        <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ScanLine className="h-5 w-5" />
             {resolvedTitle}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="p-6 flex flex-col gap-4">
+        <DialogBody>
+        <div className="flex flex-col gap-4">
           {/* Unmount BarcodeScannerView when dialog closes to stop the stream */}
           {open && (
             <BarcodeScannerView
@@ -82,13 +85,12 @@ export function BarcodeScannerDialog({
             </Button>
           )}
         </div>
+        </DialogBody>
 
+        {/* The scan happens in the view: the footer only goes back (closing is the X / swipe down) */}
         {onGoBack && (
-          <DialogFooter className="px-6 pb-6">
-            <Button variant="outline" onClick={onGoBack}>
-              <ArrowLeft className="mr-2 size-4" />
-              {t('goBack')}
-            </Button>
+          <DialogFooter layout="actions">
+            <ActionButton action="back" label={t('goBack')} onClick={onGoBack} data-footer-align="start" />
           </DialogFooter>
         )}
       </DialogContent>
