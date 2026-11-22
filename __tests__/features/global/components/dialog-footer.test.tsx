@@ -64,7 +64,7 @@ describe('DialogFooter layout="actions"', () => {
     expect(footer().querySelector('[data-slot="dialog-footer-actions"]')).toBeNull();
   });
 
-  it('desktop: line on top, edge to edge as a direct child of the content, buttons on the right', () => {
+  it('desktop: line on top reaching the edges, buttons on the right', () => {
     window.innerWidth = 1400;
     render(
       <OpenDialog>
@@ -78,13 +78,26 @@ describe('DialogFooter layout="actions"', () => {
     const el = footer();
     expect(el.getAttribute('data-layout')).toBe('actions');
     expect(el.className).toContain('border-t');
-    expect(el.className).toContain('[[data-slot=dialog-content]>&]:-mx-6');
+    expect(el.className).toContain('in-data-[slot=dialog-content]:-mx-6');
     expect(within(el.querySelector('[data-slot="dialog-footer-start"]') as HTMLElement).getByText('izquierda')).toBeDefined();
 
     const actions = el.querySelector('[data-slot="dialog-footer-actions"]') as HTMLElement;
     expect(actions.className).toContain('justify-end');
     const names = within(actions).getAllByRole('button').map((b) => b.textContent);
     expect(names).toEqual(['Cancelar', 'Guardar']);
+  });
+
+  it('bleed={false} keeps the line inside the padding', () => {
+    window.innerWidth = 1400;
+    render(
+      <OpenDialog>
+        <DialogFooter layout="actions" bleed={false}>
+          <ActionButton action="done" />
+        </DialogFooter>
+      </OpenDialog>,
+    );
+
+    expect(footer().className).not.toContain('-mx-6');
   });
 
   it('separator={false} drops the line', () => {
@@ -117,7 +130,7 @@ describe('DialogFooter layout="actions"', () => {
     const el = footer();
     expect(el.className).toContain('flex-col');
     expect(el.className).toContain('border-t');
-    expect(el.className).toContain('[[data-slot=dialog-body]>&]:-mx-4');
+    expect(el.className).toContain('in-data-[slot=dialog-body]:-mx-4');
     const actions = el.querySelector('[data-slot="dialog-footer-actions"]') as HTMLElement;
     expect(actions.className).toContain('[&>*]:flex-1');
     expect(actions.className).toContain('[&>[data-icon-only]]:flex-none');

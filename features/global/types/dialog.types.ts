@@ -33,6 +33,12 @@ export interface DialogFooterProps extends React.HTMLAttributes<HTMLDivElement> 
     start?: React.ReactNode
     /** Only with layout="actions": the line on top of the footer (default true). */
     separator?: boolean
+    /**
+     * Only with layout="actions": the line reaches the dialog's edges even when the footer is nested
+     * (default true). false for a footer inside a wrapper with its own side padding, or in a dialog
+     * whose content has no padding (p-0), where the negative margins would overflow.
+     */
+    bleed?: boolean
 }
 /** Everything between DialogHeader and the end of DialogContent (fields, lists, the footer too). */
 export type DialogBodyProps = React.HTMLAttributes<HTMLDivElement>

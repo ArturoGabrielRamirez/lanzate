@@ -240,14 +240,14 @@ DialogBody.displayName = "DialogBody"
 
 /**
  * layout="actions" (the shared footer):
- * - a line on top, edge to edge when the footer is a direct child of DialogContent or DialogBody
- *   (negative margins only there, so a footer nested in a form or a padded div never overflows);
+ * - a line on top that reaches the dialog's edges even when the footer is nested (inside a <form>);
+ *   bleed={false} for the rare footer inside a wrapper with its own side padding or a dialog with p-0;
  * - desktop: `start` on the left, the buttons (children) together on the right; a button with
  *   data-footer-align="start" goes to the left edge (Cancel of a step footer) and stays in the row;
  * - bottom sheet / fullscreen on a phone: `start` on its own row, then the buttons in one row that
  *   share the width (an icon-only button, data-icon-only, keeps its size).
  */
-function ActionsFooter({ className, start, separator = true, children, ...props }: Omit<DialogFooterProps, "layout">) {
+function ActionsFooter({ className, start, separator = true, bleed = true, children, ...props }: Omit<DialogFooterProps, "layout">) {
     const { responsive, isMobile } = useDialogContext()
     const sheet = isMobile && (responsive === "drawer-mobile" || responsive === "fullscreen-mobile")
 
@@ -259,22 +259,23 @@ function ActionsFooter({ className, start, separator = true, children, ...props 
                 separator && "border-t border-border",
                 // The sheet's header already has a bottom line: right after it (no body) a second line would double it
                 "[[data-slot=dialog-header]+&]:border-t-0",
-                "[[data-slot=dialog-body]>&]:-mx-4",
+                // The body pads the sides (px-4): the line still reaches the edges
+                bleed && "in-data-[slot=dialog-body]:-mx-4",
             )
         }
         if (responsive === "fullscreen-mobile" && isMobile) {
             return cn(
                 "mt-auto flex-col items-stretch px-6 py-4 in-data-[slot=dialog-body]:mt-4",
                 separator && "border-t border-border",
-                "[[data-slot=dialog-body]>&]:-mx-6",
+                bleed && "in-data-[slot=dialog-body]:-mx-6",
             )
         }
-        // Desktop: DialogContent is a grid with p-6; DialogBody is display:contents there
+        // Desktop: DialogContent is a grid with p-6; the line reaches its edges at any depth (a footer
+        // inside a <form> too) unless bleed={false}
         return cn(
             "flex-row flex-wrap items-center",
             separator && "border-t border-border pt-4",
-            "[[data-slot=dialog-content]>&]:-mx-6 [[data-slot=dialog-content]>&]:px-6",
-            "[[data-slot=dialog-content]>[data-slot=dialog-body]>&]:-mx-6 [[data-slot=dialog-content]>[data-slot=dialog-body]>&]:px-6",
+            bleed && "in-data-[slot=dialog-content]:-mx-6 in-data-[slot=dialog-content]:px-6",
         )
     })()
 
@@ -309,11 +310,11 @@ function ActionsFooter({ className, start, separator = true, children, ...props 
     )
 }
 
-function DialogFooter({ className, layout = "legacy", start, separator, ...props }: DialogFooterProps) {
+function DialogFooter({ className, layout = "legacy", start, separator, bleed, ...props }: DialogFooterProps) {
     const { responsive, isMobile } = useDialogContext()
 
     if (layout === "actions") {
-        return <ActionsFooter className={className} start={start} separator={separator} {...props} />
+        return <ActionsFooter className={className} start={start} separator={separator} bleed={bleed} {...props} />
     }
 
     if (responsive === "drawer-mobile" && isMobile) {
