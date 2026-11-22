@@ -103,6 +103,11 @@ Cualquier tipo puede poner algo a la izquierda que no es Cancelar: "Limpiar filt
 9. **Carga:** mientras se envía, la acción muestra `isLoading` y Cancelar/Atrás quedan deshabilitados.
 10. **Lo apilado ocupa todo el ancho** (pedido el 2026-11-22). En celular nunca queda un botón angosto solo en su fila: lo que va en `start` se estira a todo el ancho. Si el pie tiene solo dos botones, el secundario va en la misma fila con `data-footer-align="start"` (a la izquierda en escritorio, mitad y mitad en celular) en lugar de `start`, como en los filtros.
 11. **El contenido nunca toca la línea del pie** (pedido el 2026-11-22). Todo lo que va entre el encabezado y el pie va dentro de `DialogBody`, que en la hoja inferior y en pantalla completa deja `pb-4` antes del pie. Si el pie está adentro del cuerpo (por ejemplo dentro de su `<form>`), el cuerpo no suma relleno y el pie se separa solo (`mt-4`). En escritorio lo da el `gap-4` del diálogo. Al migrar cada diálogo: **envolver el contenido en `DialogBody`** si no lo está.
+12. **Los botones del pie se alinean con el contenido de arriba** (problema visto en la revisión del 2026-11-22). Cómo lo resuelve `DialogFooter`:
+    - Pie hijo directo de la hoja inferior (que no tiene relleno propio): relleno lateral como el encabezado y `DialogBody` (16 px; 24 en pantalla completa).
+    - Pie anidado (en `DialogBody`, en un `<form>`, en un contenedor con relleno): con `bleed`, margen negativo y relleno iguales que se compensan (botones alineados con el contenido, línea hasta los bordes); con `bleed={false}`, **sin relleno lateral**.
+    - Un diálogo con otro margen que el estándar lo declara en su `DialogContent` con `--dialog-gutter` (el de producto: `[--dialog-gutter:2.25rem] max-lg:[--dialog-gutter:0.75rem]`) y el pie hijo directo lo usa.
+    - Al migrar: si el contenido de un diálogo tiene un `px-*` propio distinto del estándar, se lleva al estándar (`max-lg:px-4`, sin relleno extra en escritorio) o se declara `--dialog-gutter`.
 
 ---
 
@@ -169,6 +174,8 @@ Notas de lo hecho: `ConfirmDialog` suma `confirmAction` (`"delete"` muestra la p
 6. QA: las 21 pantallas de `ConfirmDialog` y los filtros de cada lista.
 
 #### Rama 2 — `refactor/dialog-footer-forms` (tipos A y B) — HECHA (falta QA visual)
+
+**Problema encontrado en la revisión visual (2026-11-22) y su arreglo.** En editar variante y en métodos de pago de una sucursal los botones del pie quedaban más adentro que los campos. Causa: esos pies tienen `bleed={false}` (están dentro de un contenedor con relleno y scroll), y el pie igual sumaba su propio relleno lateral (`p-4` en la hoja) encima del del contenedor. Arreglo: regla 12 de §2.5 (con `bleed={false}` el pie no suma relleno lateral; los demás casos se compensan). Revisando todos los pies migrados salieron cuatro desalineados más por un margen propio del contenido: `ProductSectionFooter` (producto usa `px-3` dentro del contenido → `--dialog-gutter` en los 3 `DialogContent` de producto), y la config de un método de pago, la edición de horario y el editor de tema (contenido con `px-6` / `px-4` propio → margen estándar, `max-lg:px-4`). Los demás están dentro de `DialogBody` o al lado de él y ya alineaban.
 
 Notas de lo hecho:
 - Todos los pies de la rama, incluidos los 12 de `Form` (`footer="dialog"`) y `ProductSectionFooter`, pasaron a `DialogFormFooter` o `DialogFooter layout="actions"`. Cada Cancelar conserva su `onClick` de antes (así no se pierde ninguna limpieza) y cada envío conserva su `type="submit"` o su `onClick` y sus condiciones de deshabilitado.
