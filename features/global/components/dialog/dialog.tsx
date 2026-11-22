@@ -283,7 +283,8 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
         <div
             data-slot="dialog-footer"
             data-layout="actions"
-            className={cn("flex gap-2", modeClasses, className)}
+            // shrink-0: in a flex-column dialog (a scrolling body above) the footer never gets squeezed
+            className={cn("flex shrink-0 gap-2", modeClasses, className)}
             {...props}
         >
             {start && (

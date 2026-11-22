@@ -63,8 +63,10 @@ export interface DialogFormFooterProps {
     submit?: "save" | "create" | "confirm"
     /** Overrides the submit text ("Registrar pago", "Invitar"...); the icon stays. */
     submitLabel?: string
-    /** Red submit for actions that delete or void (default: the action's own variant). */
-    submitVariant?: "default" | "destructive"
+    /** Red submit for actions that delete or void; outline only for a brand-colored submit (default: the action's own variant). */
+    submitVariant?: "default" | "destructive" | "outline"
+    /** Extra classes for the submit button only (brand colors, e.g. the Mercado Pago refund). Never layout. */
+    submitClassName?: string
     /** Without it the submit button is type="submit" and sends the surrounding form. */
     onSubmit?: () => void
     submitDisabled?: boolean
@@ -75,5 +77,9 @@ export interface DialogFormFooterProps {
     isPending?: boolean
     /** Left side of the footer (a hint, a secondary action). */
     start?: React.ReactNode
+    /** id of a <form> outside the footer that the submit sends (the button's `form` attribute). */
+    submitForm?: string
+    /** See DialogFooterProps.bleed: false when the footer sits inside a padded or scrolling wrapper. */
+    bleed?: boolean
     className?: string
 }

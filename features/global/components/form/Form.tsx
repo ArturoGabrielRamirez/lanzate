@@ -189,7 +189,8 @@ export function Form<T extends FieldValues>({
           <DialogFormFooter
             submit={submitAction}
             submitLabel={contentButton}
-            submitVariant={submitButtonVariant === "destructive" ? "destructive" : undefined}
+            submitVariant={submitButtonVariant === "destructive" || submitButtonVariant === "outline" ? submitButtonVariant : undefined}
+            submitClassName={submitButtonClassName}
             submitDisabled={disabled || Object.keys(methods.formState.errors).length > 0}
             onCancel={onCancel}
             cancelLabel={cancelLabel}

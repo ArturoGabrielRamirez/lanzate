@@ -14,22 +14,27 @@ export function DialogFormFooter({
     submit = "save",
     submitLabel,
     submitVariant,
+    submitClassName,
     onSubmit,
     submitDisabled = false,
     onCancel,
     cancelLabel,
     isPending = false,
     start,
+    submitForm,
+    bleed,
     className,
 }: DialogFormFooterProps) {
     return (
-        <DialogFooter layout="actions" start={start} className={className}>
+        <DialogFooter layout="actions" start={start} bleed={bleed} className={className}>
             <CancelButton onClick={onCancel} label={cancelLabel} disabled={isPending} />
             <ActionButton
                 action={submit}
                 label={submitLabel}
                 variant={submitVariant}
+                className={submitClassName}
                 onClick={onSubmit}
+                form={submitForm}
                 disabled={submitDisabled || isPending}
                 isLoading={isPending || undefined}
             />
