@@ -1,0 +1,98 @@
+# Propuesta de cambios en la app para los documentos legales
+
+> Documento interno técnico. No es un texto legal. Depende de las respuestas de la abogada a los puntos a validar de los documentos 01 a 05. Recordatorio de `AGENTS.md`: la tienda pública (`features/storefront`, `app/[locale]/s/`) no se toca sin acordarlo; varios de estos cambios caen ahí, así que conviene una rama propia acordada con el equipo.
+
+Relevado el 21/11/2026 sobre v0.108.1.
+
+## 1. Nuevo tipo de documento por tienda: política de devoluciones (y arrepentimiento)
+
+Hoy cada tienda tiene un único documento, `SALES_TERMS` ("Condiciones de venta").
+
+1. `prisma/schema.prisma`: sumar `RETURNS_POLICY` al enum `StoreLegalDocType` (hoy solo `SALES_TERMS`). La tabla `store_legal_contents` ya es única por `[storeId, docType]`, no hace falta tabla nueva. Migración con `prisma migrate` en la base de prueba, nunca `migrate dev/reset` sobre la compartida.
+2. `features/stores/schemas/store-legal-content.schema.ts`: agregar `docType` al esquema (hoy solo `storeId` y `content`).
+3. `features/stores/actions/update-store-legal-content.action.ts`: recibir `docType` en lugar de fijar `StoreLegalDocType.SALES_TERMS` (línea 65).
+4. `features/stores/actions/get-store-legal-content.action.ts` y `features/stores/data/get-store-legal-content.data.ts`: ya reciben `docType`; revisar.
+5. `features/stores/components/settings/legal/store-legal-edit-form.tsx` y `app/[locale]/(private)/stores/[subdomain]/settings/legal/page.tsx`: selector de documento (Condiciones de venta / Devoluciones y cambios) y botón "Usar plantilla" que precarga la Parte B del documento 04 con los campos entre corchetes.
+6. La plantilla: nuevo archivo de constantes, por ejemplo `features/stores/constants/store-legal-templates.ts`, con el texto aprobado por la abogada (en `messages/` si se traduce).
+7. `features/stores/types/store-legal-content.types.ts`: props del formulario con `docType`.
+
+## 2. Mostrar la política de devoluciones al comprador
+
+1. `features/storefront/components/storefront-footer.tsx`: hoy pide solo `SALES_TERMS` y muestra un `LegalContentDialog`. Pedir también `RETURNS_POLICY` y mostrar un segundo enlace "Devoluciones y cambios".
+2. `app/[locale]/s/[subdomain]/checkout/page.tsx` y `features/storefront/components/checkout-form.tsx`: el diálogo de confirmación muestra las condiciones de venta. Sumar un enlace a la política de devoluciones (no hace falta mostrarla completa) y al botón de arrepentimiento.
+3. `messages/es.json` (`storefront.checkout.confirmationDialog.fallbackContent`): el texto actual dice "aceptás ... la política de devoluciones vigente" aunque la tienda no tenga ninguna publicada. Cambiarlo para que no mencione una política inexistente, o mostrar la de la plantilla por defecto si la abogada lo aprueba.
+4. Hoy el footer solo se muestra si el tema tiene `showFooter`. Los enlaces legales (y el de arrepentimiento) deberían verse aunque el footer esté apagado: moverlos a una franja mínima siempre visible en `features/storefront/components/storefront-layout.tsx`.
+
+## 3. Botón y página de arrepentimiento
+
+Propuesta funcional en el documento 05, Parte C. Cambios técnicos:
+
+1. `prisma/schema.prisma`: modelo nuevo `WithdrawalRequest` (tienda, pedido opcional, nombre, email, teléfono, mensaje, código único, estado, fechas de respuesta y resolución, hash de IP). Sumar `WITHDRAWAL_REQUESTED` a `NotificationType`.
+2. Ruta pública nueva: `app/[locale]/s/[subdomain]/arrepentimiento/page.tsx` (y su equivalente en dominio propio; revisar cómo resuelve hoy `checkout`).
+3. Acción pública sin sesión con BotID y límite por IP, como `features/storefront/orders/actions/create-guest-storefront-order.action.ts`. Sumar la ruta a `instrumentation-client.ts` (lista `protect` de BotID) y usar `PublicRateLimit`.
+4. Enlace visible desde la primera pantalla en `features/storefront/components/storefront-header.tsx`.
+5. Enlace con el pedido precargado en la página de seguimiento: `features/storefront/components/order-tracking-client.tsx` y `app/[locale]/s/[subdomain]/orders/[orderId]`.
+6. Mails nuevos en `features/global/components/email-templates/`: código de solicitud al comprador y aviso a la tienda. **Hoy no existe un mail de confirmación de pedido al comprador** (solo de descarga digital y de reserva vencida); si se agrega, debe llevar el enlace de arrepentimiento.
+7. Panel de la tienda: lista de solicitudes con estado, enlazada al detalle del pedido para usar las funciones existentes de cancelar y reembolsar (`features/sales/actions/cancel-order.action.ts`, `features/sales/actions/create-order-refund.action.ts`, `features/marketplace/actions/process-mp-refund.action.ts`).
+8. Un permiso para gestionarlas (probablemente reusar `can_process_refunds`).
+
+## 4. Baja de la suscripción de Lanzate (si la abogada confirma que aplica)
+
+1. Hoy no hay botón para cancelar el plan pago: `features/billing/utils/cancelMercadoPagoPreapproval.ts` existe pero solo lo usa `features/billing/services/cancel-anonymized-subscriptions.service.ts`.
+2. Nueva acción `features/billing/actions/cancel-subscription.action.ts` que use esa utilidad, y botón "Cancelar suscripción" visible en `features/billing/components/subscription-status-card.tsx`, sin pasos extra, con código de confirmación por mail.
+3. Enlace "Botón de baja" y "Botón de arrepentimiento" de Lanzate en los pies de la landing.
+
+## 5. Links legales en pies de página
+
+1. `features/layout/components/landing-footer.tsx` y `features/landing/components/industrial/landing-footer.tsx`: ya enlazan Términos, Privacidad y Cookies. Sumar "Devoluciones" (marco de la Parte A del documento 04), "Preferencias de cookies" (reabre el banner) y, si aplica, botones de baja y arrepentimiento de Lanzate.
+2. `features/layout/constants/routes.ts`: constantes de las nuevas rutas.
+3. Datos del titular de Lanzate (razón social, CUIT, domicilio, contacto) en el pie de la landing.
+
+## 6. Banner de cookies
+
+Archivo: `features/global/components/cookie-banner/cookie-banner.tsx`, textos en `messages/es.json` (clave `cookie`) y los demás idiomas.
+
+1. **Texto:** hoy dice "Usamos cookies propias y de terceros para mejorar tu experiencia y analizar el tráfico de nuestro sitio". No hay analítica. Propuesta: "Usamos cookies y almacenamiento local necesarios para que el sitio funcione (sesión, seguridad, idioma y carrito) y para recordar algunas preferencias. Hoy no usamos cookies de analítica ni de publicidad."
+2. **Categorías analíticas y marketing:** ocultarlas mientras no haya nada que activar, o dejarlas con la aclaración "No usamos esta categoría por ahora".
+3. **"Aceptar todo" no guarda preferencias:** `closeWithExit('true')` solo guarda `cookie-consent`, no `cookie-preferences`. Guardar todas en `true` al aceptar todo.
+4. **Cerrar con la X** no guarda nada y el banner vuelve en la próxima visita. Definir si cerrar equivale a "solo necesarias".
+5. **Las preferencias no se leen en ningún lado:** hacer un helper (por ejemplo `features/global/utils/cookie-consent.ts`) que el resto del código consulte antes de cargar cualquier script de analítica o marketing en el futuro.
+6. **Reabrir el banner** desde un enlace "Preferencias de cookies".
+7. **Tienda pública:** hoy el banner aparece en `features/layout/components/public-shell.tsx` y `app/[locale]/u/layout.tsx`, no en las tiendas. Decidir con la abogada si se agrega en `features/storefront/components/storefront-layout.tsx`.
+8. La leyenda de la AAIP (documento 02, cláusula 8.5) en el formulario de registro y en el checkout, si la abogada lo indica.
+
+## 7. Reaceptación de términos al publicar una nueva versión
+
+Lo que existe:
+
+- `features/legal/services/publish-legal-content.service.ts` sube la versión en cada publicación.
+- `features/layout/components/private-shell.tsx` (línea 87) y `app/[locale]/(public)/invite/[token]/page.tsx` (línea 110) mandan a `/accept-terms` si `termsAcceptedVersion` es menor que la versión publicada de `TERMS`.
+- `app/auth/callback/route.ts` exige aceptar en el primer ingreso.
+- El editor está en `app/[locale]/(private)/legal/page.tsx` (solo para el equipo de Lanzate).
+
+Cambios propuestos:
+
+1. **Elegir si la nueva versión exige reaceptación.** Hoy cualquier corrección menor de Términos obliga a todos a reaceptar. Sumar una opción "Cambio menor (no requiere reaceptación)" en `features/legal/components/legal-edit-form.tsx` y un campo en `LegalContent` (por ejemplo `requiresReacceptance` o una versión mínima aceptable).
+2. **Fecha de vigencia futura:** para cumplir el preaviso de cambios (documento 01, cláusula 7.2), poder publicar con `effectiveAt` futura: la versión nueva se muestra como "próxima versión" y la reaceptación se exige desde esa fecha.
+3. **Aviso por mail** a todos los titulares al publicar cambios de Términos o Privacidad (plantilla nueva en `features/global/components/email-templates/`).
+4. **Historial:** hoy `legal_contents` guarda solo la última versión (único por `docType`). Guardar cada versión publicada (tabla `legal_content_versions`) para poder probar qué texto aceptó cada usuario y cuándo. Lo mismo para `store_legal_contents`: el comprador acepta las condiciones de la tienda en el checkout, pero el pedido no guarda qué versión aceptó. Sumar la versión aceptada al pedido (por ejemplo en `Order.metadata` o un campo propio).
+5. **Fecha de aceptación:** `User` guarda `termsAcceptedVersion` pero no la fecha. Sumar `termsAcceptedAt`.
+6. **Privacidad y Cookies:** hoy publicar una versión nueva no avisa a nadie. Con el punto 3 alcanzaría.
+7. Nuevo `LegalDocType` `RETURNS` para la Parte A del documento 04, con su página pública en `app/[locale]/(public)/`.
+
+## 8. Datos que faltan para cumplir los documentos
+
+1. **Identificación de la tienda:** el modelo `Store` no tiene razón social, CUIT ni domicilio legal. Si la abogada lo confirma, sumarlos a la configuración de la tienda y mostrarlos en el pie y en el checkout.
+2. **Retención de pedidos:** definir anonimización de nombre, email y teléfono del comprador en pedidos viejos (hoy nunca se borran). Encaja con la rama pendiente `feature/gdpr-anonymization` de `agent-os/branch-plan.md`.
+3. **IP en claro:** `User.signupIpAddress`, `User.deletionIpAddress`, `ActivityLog.ipAddress` y `UserDeletionLog.ipAddress` guardan la IP completa. Evaluar guardarla como hash, como ya hace `Order.clientIpHash`, o fijar un plazo de borrado.
+4. **Conversaciones de Navi y WhatsApp:** fijar plazo de borrado (`AiConversation`, `WhatsappSession`) y un aviso de privacidad en el primer mensaje del bot de WhatsApp.
+5. **Facturación de Lanzate:** los comprobantes `INV-` (`features/billing/constants/invoice.constants.ts`) no tienen CAE. Definir con el contador.
+
+## 9. Orden sugerido
+
+1. Banner de cookies (texto y "Aceptar todo"), porque hoy promete algo que no pasa.
+2. Cargar los textos aprobados de Términos, Privacidad y Cookies con el editor existente.
+3. Baja de suscripción (si aplica).
+4. Tipo de documento de devoluciones por tienda con plantilla.
+5. Botón y página de arrepentimiento.
+6. Historial de versiones, vigencia futura y aviso por mail.
