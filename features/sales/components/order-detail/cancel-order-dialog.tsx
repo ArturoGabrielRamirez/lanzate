@@ -109,6 +109,8 @@ export function CancelOrderDialog({
               onOpenChange(false);
             }}
             contentButton={t("detail.actions.cancelConfirm")}
+            footer="dialog"
+            submitAction="confirm"
             submitButtonVariant="destructive"
           >
             {hasMercadoPagoPayment && (

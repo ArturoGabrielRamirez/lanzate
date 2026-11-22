@@ -58,6 +58,8 @@ export function UndoHandoverDialog({ orderId, fulfillmentId, open, onOpenChange 
               onOpenChange(false);
             }}
             contentButton={t("confirm")}
+            footer="dialog"
+            submitAction="confirm"
             submitButtonVariant="destructive"
           >
             <div className="py-4">

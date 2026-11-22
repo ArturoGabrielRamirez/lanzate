@@ -109,6 +109,8 @@ export function DispatchDialog({
               if (onSuccess) onSuccess();
             }}
             contentButton={t("detail.actions.confirmDispatch")}
+            footer="dialog"
+            submitAction="confirm"
           >
             <div className="space-y-4 py-4">
               <InputField

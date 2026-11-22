@@ -50,6 +50,8 @@ export function VoidPaymentReasonDialog({ orderId, paymentId, closedShift, open,
             onSuccess={() => onOpenChange(false)}
             successMessage={t('detail.actions.voidPaymentSuccess')}
             contentButton={t('detail.actions.voidPayment')}
+            footer="dialog"
+            submitAction="confirm"
             submitButtonVariant="destructive"
           >
             <div className="space-y-4 py-2">

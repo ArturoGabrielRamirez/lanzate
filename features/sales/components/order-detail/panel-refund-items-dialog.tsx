@@ -83,6 +83,8 @@ export function PanelRefundItemsDialog({ orderId, refund, currency, lines, open,
             onSuccess={handleDone}
             disabled={items.length === 0 || isPending}
             contentButton={t('confirm')}
+            footer="dialog"
+            submitAction="confirm"
             defaultValues={defaultValues}
           >
             <div className="space-y-4 py-4">

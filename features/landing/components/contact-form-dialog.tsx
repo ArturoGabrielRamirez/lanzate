@@ -4,7 +4,7 @@ import { SendIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog';
+import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog';
 import { ContactForm } from '@/features/landing/components/contact-form';
 import type { ContactFormDialogProps } from '@/features/landing/types/contact-form.types';
 
@@ -27,7 +27,9 @@ export function ContactFormDialog({ ctaLabel, dialogTitle }: ContactFormDialogPr
           <DialogHeader>
             <DialogTitle>{dialogTitle}</DialogTitle>
           </DialogHeader>
-          <ContactForm onSuccess={() => setOpen(false)} />
+          <DialogBody>
+            <ContactForm inDialog onSuccess={() => setOpen(false)} />
+          </DialogBody>
         </DialogContent>
       </Dialog>
     </>

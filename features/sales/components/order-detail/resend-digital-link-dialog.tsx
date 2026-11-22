@@ -45,6 +45,8 @@ export function ResendDigitalLinkDialog({ orderId, customerEmail, open, onOpenCh
             formAction={(data) => resendDigitalLinkAction(orderId, { email: data.email })}
             onSuccess={() => onOpenChange(false)}
             contentButton={t("send")}
+            footer="dialog"
+            submitAction="confirm"
           >
             <div className="space-y-4 py-4">
               <InputField name="email" type="email" label={t("emailLabel")} placeholder="cliente@ejemplo.com" isRequired autoFocus />

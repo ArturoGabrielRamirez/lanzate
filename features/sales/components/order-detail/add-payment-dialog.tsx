@@ -147,6 +147,8 @@ export function AddPaymentDialog({
               if (onSuccess) onSuccess();
             }}
             contentButton={t("detail.actions.confirmPayment")}
+            footer="dialog"
+            submitAction="confirm"
             defaultValues={{
               amount: pendingAmount > 0 ? pendingAmount : 0,
               method: defaultMethod,

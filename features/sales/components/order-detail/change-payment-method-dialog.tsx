@@ -86,6 +86,8 @@ export function ChangePaymentMethodDialog({
               onOpenChange(false);
             }}
             contentButton={t("detail.actions.confirmChangeMethod")}
+            footer="dialog"
+            submitAction="confirm"
             defaultValues={{
               // A payment of a deleted custom method opens with nothing chosen
               method: paymentMethodKey(payment),

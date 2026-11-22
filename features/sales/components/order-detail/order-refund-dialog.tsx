@@ -274,6 +274,8 @@ function MpRefundEntry({
         }}
         disabled={!canProcessRefunds}
         contentButton={t('detail.mpRefund.button')}
+        footer="dialog"
+        submitAction="confirm"
         submitButtonVariant="outline"
         submitButtonClassName={cn(
           'border-[#009EE3]/40 text-[#009EE3] hover:bg-[#009EE3]/10 dark:hover:bg-[#009EE3]/10',
@@ -393,6 +395,8 @@ function ManualRefundForm({
       }}
       onSuccess={onSuccess}
       contentButton={t('detail.actions.confirmRefund')}
+      footer="dialog"
+      submitAction="confirm"
       defaultValues={defaultValues}
     >
       <div className="space-y-4 py-4">

@@ -58,6 +58,8 @@ export function ReturnToStoreDialog({ orderId, fulfillmentId, open, onOpenChange
               onOpenChange(false);
             }}
             contentButton={t("confirm")}
+            footer="dialog"
+            submitAction="confirm"
           >
             <div className="py-4">
               <InputField name="reason" label={t("reasonLabel")} placeholder="" as="textarea" rows={3} autoFocus />

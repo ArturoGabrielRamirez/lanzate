@@ -16,6 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/features/global/components/dialog/dialog";
+import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { Form } from "@/features/global/components/form/Form";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { Typography } from "@/features/global/components/typography/typography/typography";
@@ -251,6 +252,8 @@ export function TransferStockDialog({
                 return await transferInventoryAction({ ...data, variantId: selectedVariantId });
               }}
               contentButton={t("transferButton")}
+              footer="dialog"
+              submitAction="confirm"
               successMessage={t("transferSuccess")}
               loadingMessage={tGlobal("form.loading")}
               onSuccess={handleSuccess}
@@ -421,6 +424,10 @@ export function TransferStockDialog({
                   />
                 )}
             </Form>
+          )}
+          {/* Until a variant is picked there is no form yet: the same footer, with the transfer disabled */}
+          {!selectedVariantId && (
+            <DialogFormFooter submit="confirm" submitLabel={t("transferButton")} submitDisabled onSubmit={() => {}} />
           )}
         </DialogBody>
       </DialogContent>
