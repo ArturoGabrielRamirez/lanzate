@@ -145,7 +145,9 @@ Antes de reescribir el plan revisé qué podía romperse con el plan anterior. E
 
 ### 3.4 Ramas
 
-#### Rama 0 — `refactor/action-buttons` (solo agrega)
+#### Rama 0 — `refactor/action-buttons` (solo agrega) — HECHA
+
+Resultado del inventario (botones de los 46 pies): casi ningún botón principal tiene ícono hoy; los pocos que sí lo tienen ya coinciden con la tabla de §5 (`ArrowLeft` en Atrás ×5, `Trash2` en borrar ×3, `RotateCcw` en Reintentar, `X` del `CancelButton` ×45). Los textos más comunes son genéricos ("Enviar" ×16, "Confirmar" ×7): al migrar, cada diálogo elige `save` o `create` según lo que hace. Además del plan, el `Dialog` global ahora es siempre controlado por dentro y expone `close` e `inDialog` en su contexto (para que Cancelar pueda cerrarlo aunque se abra con un `DialogTrigger`); el `CancelButton` dibuja lo mismo que antes salvo `type="button"` (comprobado con un snapshot).
 1. Inventario de los botones de los 46 pies (texto, ícono, variante), agrupados por acción, para confirmar la tabla de §5 con lo que ya predomina.
 2. `ACTION_PRESETS` y `ActionButton`, con las reglas de R3 (`type`) y R4 (`onClick` gana, `DialogClose` solo sin `onClick`), `back`/`next` solo si hay contexto de pasos (si no lo hay y no se pasa `onClick`, error en desarrollo).
 3. `CancelButton` pasa a usar `ActionButton` por dentro **sin cambiar lo que dibuja**: mismas props (`label`, `iconOnly`, `variant`, `size`, `tooltip`), mismo ícono, mismo `aria-label`. Test que lo fija (R2) antes de tocarlo.
@@ -268,7 +270,8 @@ Un archivo (`features/global/constants/action-presets.ts`) con una entrada por a
 | `create` | `Plus` | `default` | Crear |
 | `confirm` | `Check` | `default` | Confirmar |
 | `delete` | `Trash2` | `destructive` | Eliminar |
-| `close` / `done` | `Check` | `default` | Cerrar / Listo |
+| `close` | `X` | `outline` | Cerrar |
+| `done` | `Check` | `default` | Listo |
 | `clear` | `Eraser` (o `FilterX` en filtros) | `outline` | Limpiar |
 | `retry` | `RotateCcw` | `outline` | Reintentar |
 
