@@ -287,8 +287,12 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
             "flex-row flex-wrap items-center",
             separator && "border-t border-border pt-4",
             bleed && "in-data-[slot=dialog-content]:-mx-6 in-data-[slot=dialog-content]:px-6",
-            // A direct child lines its buttons up with the dialog's gutter (default the p-6 of the content)
+            // A direct child lines its buttons up with the dialog's gutter (default the p-6 of the content).
+            // A dialog without padding (p-0) declares --dialog-bleed:0px: then no negative margin, and the
+            // footer adds the bottom padding the content does not have (1.5rem - bleed)
             bleed && "[[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1.5rem)]",
+            bleed && "[[data-slot=dialog-content]>&]:mx-[calc(var(--dialog-bleed,1.5rem)*-1)]",
+            bleed && "[[data-slot=dialog-content]>&]:pb-[calc(1.5rem-var(--dialog-bleed,1.5rem))]",
         )
     })()
 
