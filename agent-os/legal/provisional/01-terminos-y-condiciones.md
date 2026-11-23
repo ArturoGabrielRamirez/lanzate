@@ -26,6 +26,8 @@
 
 3.1. Para usar la Plataforma se necesita una cuenta. Puede registrarse con email y contraseña o con un proveedor externo (Google o Facebook). Debe ser mayor de 18 años y tener capacidad para contratar. Si actúa en nombre de una empresa, declara tener facultades para obligarla.
 
+3.1 bis. Las personas que se registran solo para comprar en las tiendas (compradores con cuenta, que usan por ejemplo "Mis pedidos") también aceptan estos Términos en lo que les corresponda: deben ser mayores de 18 años y brindar datos verdaderos. La relación de compra es con cada tienda y se rige por las condiciones de esa tienda y por la cláusula 20.
+
 3.2. Usted se compromete a brindar datos verdaderos y a mantenerlos actualizados, y es responsable de la confidencialidad de sus credenciales y de toda actividad realizada desde su cuenta.
 
 3.3. Colaboradores: el Titular puede invitar a otras personas y asignarles permisos. El Titular es responsable frente a Lanzate por las acciones de sus Colaboradores dentro de su tienda y por haber obtenido de ellos lo necesario para cargar sus datos (incluidos datos laborales que decida registrar).
@@ -105,6 +107,10 @@ Lanzate podrá publicar y actualizar una lista de rubros prohibidos o restringid
 11.1. Los textos, imágenes, logos y demás contenidos que el Titular carga son de su propiedad o cuenta con autorización para usarlos. El Titular otorga a Lanzate una licencia no exclusiva, gratuita y limitada al tiempo en que use la Plataforma para alojar, reproducir, adaptar (por ejemplo, recortar o comprimir imágenes) y mostrar ese contenido con el fin de prestar el servicio.
 
 11.2. Lanzate puede retirar o deshabilitar contenido que viole estos Términos o la ley, o ante un reclamo fundado de un tercero o una orden de autoridad.
+
+11.3. Cuando el Titular importa productos o datos de forma masiva (por ejemplo, desde un archivo), garantiza que tiene derecho a usarlos y publicarlos, y es responsable de que sean correctos.
+
+11.4. Los precios, ofertas, descuentos y promociones que el Titular publique en su tienda son de su exclusiva responsabilidad. El Titular debe mostrarlos de forma clara y veraz, cumplir lo que ofrece y respetar la normativa de defensa del consumidor sobre precios y ofertas.
 
 ## 12. Asistente con inteligencia artificial
 

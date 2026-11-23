@@ -113,3 +113,18 @@ Qué hacer antes del lanzamiento oficial:
 1. Una ruta pública (por ejemplo `/plans`) o una sección en la landing con los planes, sus límites y la comisión del plan gratuito, leyendo de las mismas constantes que usa la app (`MARKETPLACE_COMMISSION_BY_PLAN` en `features/marketplace/constants/commission.constants.ts`) para que un cambio de comisión se refleje solo.
 2. Enlazarla desde el pie de página y desde los Términos (cláusulas 4.1 y 5.2), y volver a publicar los Términos con la URL.
 3. Mientras no exista, los Términos provisorios remiten a la sección "Mi plan" dentro de la Plataforma.
+
+## 12. Hallazgos de cobertura y edad mínima (23/11/2026)
+
+Revisión de qué cubren los textos frente a lo que hace la app. Se cubrió con líneas nuevas (cláusulas 3.1 bis, 11.3 y 11.4 de los Términos) y con preguntas 6 a 10 del documento 00. Faltan por revisar, porque no se contrastaron con el código:
+1. Registros de errores y de rendimiento del alojamiento (qué datos personales podrían contener).
+2. Descargas de productos digitales: dónde se guardan los archivos y por cuánto tiempo.
+3. Proveedores y pedidos a proveedores: datos de contactos de terceros que carga el titular.
+4. Cualquier servicio externo agregado después de este relevamiento (revisar `package.json` y variables de entorno antes de publicar).
+
+**Edad mínima (mayores de 18):**
+- Hoy los Términos (3.1) y la Privacidad (11) lo dicen, pero **el registro no lo pregunta ni deja constancia**: no hay casilla ni dato de edad.
+- Recomendación: una casilla obligatoria en el registro ("Soy mayor de 18 años y acepto los Términos y la Política de Privacidad"), guardando la fecha y la versión aceptada (se suma al registro de aceptación de la sección 7). **No pedir fecha de nacimiento**: pide más datos de los necesarios (Ley 25.326, art. 4) y igual no se puede comprobar sin un documento.
+- Tener la regla en los Términos no reemplaza la casilla: la casilla es la prueba de que la persona lo declaró. Se hace en la misma rama que el registro de aceptación.
+- Para compradores sin cuenta en la tienda pública no se pregunta: la relación es con la tienda y no se piden datos de edad.
+

@@ -90,3 +90,11 @@ Decisiones del titular del 22/11/2026: aviso de 30 días para cambios de comisi�
 4. **Inscripción previa a cobrar.** El monotributo del titular está dado de baja de manera temporal y se regularizará en pocos días. ¿Qué implica publicar los textos y operar la beta (sin cobro) antes de reactivarlo, y desde qué momento hace falta estar inscripto para cobrar suscripciones o comisiones?
 5. **Jurisdicción.** Se propone "tribunales ordinarios del Departamento Judicial de La Plata" (domicilio del titular). ¿Es adecuada para el vínculo con titulares de tienda, y qué ocurre con compradores consumidores?
 
+## Preguntas adicionales de cobertura (23/11/2026)
+
+6. **Enlace a defensa del consumidor.** ¿La normativa de comercio electrónico exige mostrar en el sitio el enlace o la leyenda del organismo de defensa del consumidor (nacional y provincial)? ¿Dónde, y con qué texto, tanto en Lanzate como en cada tienda?
+7. **Precios, ofertas y cupones.** Las tiendas pueden crear campañas, descuentos y cupones. ¿Qué exige la ley sobre cómo se muestran los precios, el precio anterior y la duración de las ofertas, y qué cláusula conviene para trasladar esa responsabilidad a la tienda (cláusula 11.4 de los Términos)?
+8. **Edad.** Los Términos exigen ser mayor de 18 años. ¿Alcanza una casilla de declaración al registrarse, o conviene otro método? Para compradores menores que compran en una tienda, ¿qué riesgo hay y cómo se trata?
+9. **Compradores con cuenta.** Se agregó la cláusula 3.1 bis para quienes se registran solo a comprar. ¿Es suficiente o conviene un texto propio?
+10. **Importación masiva.** Se agregó la cláusula 11.3 (garantía de derechos sobre lo importado). ¿Es suficiente?
+
