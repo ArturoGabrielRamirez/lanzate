@@ -44,7 +44,7 @@
 
 5.1. Los planes pagos se cobran por adelantado en forma mensual mediante débito recurrente gestionado por Mercado Pago. Al suscribirse, usted autoriza ese débito hasta que cancele la suscripción.
 
-5.2. Los precios se expresan en pesos argentinos e incluyen o no impuestos según se indique en la sección "Mi plan". El régimen de facturación y los comprobantes que Lanzate emita se informarán antes de que cobre suscripciones o comisiones.
+5.2. Los precios se expresan en pesos argentinos e incluyen o no impuestos según se indique en la sección "Mi plan". El régimen de facturación y los comprobantes que Lanzate emita se informarán antes de que cobre suscripciones o comisiones. El Titular se encuentra regularizando su inscripción fiscal, y los comprobantes correspondientes se emitirán una vez completada.
 
 5.3. Cancelación: usted puede cancelar su suscripción en cualquier momento desde la gestión de su suscripción en Mercado Pago o escribiendo a horacio.estevez@gmail.com. La cancelación tiene efecto al final del período ya pagado, y su cuenta pasará al plan gratuito. No se reintegran períodos parciales, salvo que la ley disponga lo contrario.
 

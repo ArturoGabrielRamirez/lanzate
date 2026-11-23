@@ -11,7 +11,7 @@ para cargarlas **mientras la abogada revisa los borradores completos** (`agent-o
 - No se escribió el porcentaje de comisión (se remite a "Mi plan" dentro de la Plataforma).
 
 ## Pendiente antes de publicar (decide el titular)
-1. **Monotributo:** el CUIT figura como titular. Que esté activo al momento de publicar y de cobrar. Mientras no lo esté, no cobrar suscripciones ni comisiones (los Términos dicen que el régimen de facturación se informa antes de cobrar).
+1. **Monotributo:** el CUIT figura como titular. Se recomienda que esté activo al momento de cobrar. Mientras se regulariza, los Términos (5.2) avisan que la inscripción fiscal está en trámite y que los comprobantes se emitirán al completarla; cobrar antes queda a criterio del titular (consulta pendiente para la abogada, pregunta 4 de `00-insumos`).
 2. **Domicilio:** es el domicilio real del titular y quedará público. Confirmarlo con Horacio, o usar un domicilio legal alternativo si la abogada lo recomienda.
 3. **Cambio de titular:** al constituirse la sociedad (SAS) hay que actualizar los tres textos y publicar una versión nueva (los usuarios reaceptan).
 4. **Email de contacto:** hoy es una casilla personal; debe mirarse a diario (plazos de la Ley 25.326 y de consumo). Cambiarlo por uno de la marca cuando se reactiven los mails de Lanzate.
