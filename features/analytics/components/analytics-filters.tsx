@@ -8,6 +8,7 @@ import { useTransition } from 'react';
 
 import { ANALYTICS_PERIOD_PRESETS } from '@/features/analytics/constants/analytics-chart.constants';
 import type { AnalyticsFiltersProps, AnalyticsPeriodPreset } from '@/features/analytics/types';
+import { formatDay } from '@/features/analytics/utils/format-day';
 import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
 import { Button } from '@/features/global/components/button/button';
 import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
@@ -17,12 +18,6 @@ import { cn } from '@/features/shadcn/utils/cn';
 
 /** Period the dashboard opens with when the URL has none. */
 const DEFAULT_PERIOD = '30d';
-
-/** `YYYY-MM-DD` of a date input as `DD/MM/YYYY`, without going through a Date (no time zone shift). */
-function formatDay(day: string): string {
-  const [year, month, date] = day.split('-');
-  return year && month && date ? `${date}/${month}/${year}` : day;
-}
 
 /**
  * Analytics Filters

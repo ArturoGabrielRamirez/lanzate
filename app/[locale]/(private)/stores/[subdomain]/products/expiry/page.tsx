@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
+import { firstParam } from '@/features/global/utils/first-param';
 import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw';
 import { countUntrackedExpiryProductsAction } from '@/features/product-expiry/actions/count-untracked-expiry-products.action';
 import { getPendingBatchAdjustmentsCountAction } from '@/features/product-expiry/actions/get-pending-batch-adjustments-count.action';
@@ -20,10 +21,6 @@ import { StoreAccessDenied } from '@/features/stores/components/store-access-den
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 import type { Metadata } from 'next';
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('store.sidebar');

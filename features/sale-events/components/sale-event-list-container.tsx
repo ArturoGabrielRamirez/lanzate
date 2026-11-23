@@ -23,6 +23,7 @@ import { IndustrialTableShell } from '@/features/global/components/industrial-ta
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 import { useListKeyboardNav } from '@/features/global/hooks/use-list-keyboard-nav';
 import { modalDepth } from '@/features/global/stores/modal-depth';
+import { clickInSelectedRow } from '@/features/global/utils/click-in-selected-row';
 import { isTypingInInput } from '@/features/global/utils/is-typing-in-input';
 import { SaleEventCardRow } from '@/features/sale-events/components/sale-event-card-row';
 import { SaleEventListColumnHeader } from '@/features/sale-events/components/sale-event-list-column-header';
@@ -51,14 +52,6 @@ const itemVariants: Variants = {
     transition: { duration: 0.2, ease: 'easeIn' },
   },
 };
-
-/** Clicks the button marked with `attribute` inside the row picked with the arrow keys. */
-function clickInSelectedRow(attribute: string): boolean {
-  const row = document.querySelector('[data-kb-selected="true"]');
-  const button = row?.querySelector<HTMLElement>(`[${attribute}]`);
-  button?.click();
-  return Boolean(button);
-}
 
 export function SaleEventListContainer({
   events,
