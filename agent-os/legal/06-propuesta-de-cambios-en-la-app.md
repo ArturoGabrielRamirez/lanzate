@@ -124,7 +124,7 @@ Revisión de qué cubren los textos frente a lo que hace la app. Se cubrió con 
 
 **Edad mínima (mayores de 18):**
 - Hoy los Términos (3.1) y la Privacidad (11) lo dicen, pero **el registro no lo pregunta ni deja constancia**: no hay casilla ni dato de edad.
-- Recomendación: una casilla obligatoria en el registro ("Soy mayor de 18 años y acepto los Términos y la Política de Privacidad"), guardando la fecha y la versión aceptada (se suma al registro de aceptación de la sección 7). **No pedir fecha de nacimiento**: pide más datos de los necesarios (Ley 25.326, art. 4) y igual no se puede comprobar sin un documento.
+- **Decisión del titular (23/11/2026): se pide la fecha de nacimiento**, la app calcula la edad y bloquea a menores sin guardar nada; además una casilla obligatoria ("Soy mayor de 18 años y acepto los Términos y la Política de Privacidad"). Se guarda la fecha de nacimiento y la fecha y versión de aceptación. Implementado en `feature/terms-acceptance-age-check` (`/accept-terms`). La Privacidad declara la fecha y su finalidad (3.1). Pendiente: anonimizar `birth_date` al dar de baja la cuenta (hoy no se verificó dónde se hace la anonimización).
 - Tener la regla en los Términos no reemplaza la casilla: la casilla es la prueba de que la persona lo declaró. Se hace en la misma rama que el registro de aceptación.
 - Para compradores sin cuenta en la tienda pública no se pregunta: la relación es con la tienda y no se piden datos de edad.
 

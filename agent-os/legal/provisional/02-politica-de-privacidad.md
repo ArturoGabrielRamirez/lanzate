@@ -22,6 +22,7 @@ En Lanzate hay tres tipos de personas, y el papel de Lanzate cambia según el ca
 
 ### 3.1. Titulares de tienda y colaboradores
 
+- Fecha de nacimiento y fecha de aceptación de los Términos: se piden al aceptar los Términos para comprobar que usted es mayor de 18 años y dejar constancia de su aceptación. Si la fecha indica que es menor, no se guarda.
 - Datos de la cuenta: email, nombre de usuario, nombre visible, contraseña (la gestiona nuestro proveedor de autenticación; no la vemos), o los datos básicos que entregue Google o Facebook si inicia sesión con ellos.
 - Perfil público opcional: foto, banner, biografía, ubicación, y la configuración de qué mostrar.
 - Datos de la tienda: nombre, logo, descripción, sucursales con teléfono, email, dirección y horarios; datos bancarios o de cobro que la tienda decide mostrar a sus compradores (alias, CBU, banco, titular, CUIT).

@@ -286,6 +286,11 @@ model User {
   createdAt            DateTime @default(now()) @map("created_at")
   updatedAt            DateTime @updatedAt @map("updated_at")
   termsAcceptedVersion Int      @default(0) @map("terms_accepted_version")
+  // When the user accepted that version, and the birth date they declared to show they are 18+.
+  // Both stay empty for users who accepted before these fields existed; the birth date is
+  // asked again at their next acceptance. Never stored when the date shows a minor.
+  termsAcceptedAt      DateTime? @map("terms_accepted_at")
+  birthDate            DateTime? @map("birth_date") @db.Date
 
   // Captured at signup for fraud/abuse investigation. Added directly to the
   // shared dev DB by a parallel session (see

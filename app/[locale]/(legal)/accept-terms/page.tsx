@@ -30,6 +30,9 @@ export default async function AcceptTermsPage({
     const redirectTo = safeAuthRedirectValue(redirectParam);
 
     const isFirstTime = dbUser.termsAcceptedVersion === 0;
+    // Terms up to date but no birth date saved yet: only the 18+ check is missing, not new terms
+    const isAgeCheckOnly =
+        !isFirstTime && !dbUser.birthDate && !(termsContent?.version && dbUser.termsAcceptedVersion < termsContent.version);
 
     return (
         <div className="w-full max-w-3xl mx-auto">
@@ -44,10 +47,10 @@ export default async function AcceptTermsPage({
                     </div>
                     <div className="flex flex-col gap-1">
                         <Title className="border-none mb-0 pb-0">
-                            {isFirstTime ? t('page.titleFirstTime') : t('page.titleUpdated')}
+                            {isFirstTime ? t('page.titleFirstTime') : isAgeCheckOnly ? t('page.titleAgeCheck') : t('page.titleUpdated')}
                         </Title>
                         <Typography variant="muted" className="text-sm">
-                            {isFirstTime ? t('page.subtitleFirstTime') : t('page.subtitleUpdated')}
+                            {isFirstTime ? t('page.subtitleFirstTime') : isAgeCheckOnly ? t('page.subtitleAgeCheck') : t('page.subtitleUpdated')}
                         </Typography>
                         {termsContent?.version && (
                             <Text size="xs" className="text-muted-foreground mt-1">
@@ -93,7 +96,7 @@ export default async function AcceptTermsPage({
                     <Typography variant="muted" className="text-xs">
                         {t('page.consentNotice', { button: t('acceptButton') })}
                     </Typography>
-                    <AcceptTermsButton redirectTo={redirectTo} />
+                    <AcceptTermsButton redirectTo={redirectTo} hasBirthDate={Boolean(dbUser.birthDate)} />
                 </div>
             </BaseSurface>
         </div>

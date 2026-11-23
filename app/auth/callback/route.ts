@@ -231,7 +231,7 @@ export async function GET(request: Request) {
     // (docs/account-store-branch-lifecycle.md §7, hallazgo 10). The
     // `!dbUser` fallback only matters if normalizedEmail was null (no email
     // on the Supabase user at all).
-    const needsTerms = !dbUser || dbUser.termsAcceptedVersion === 0;
+    const needsTerms = !dbUser || dbUser.termsAcceptedVersion === 0 || !dbUser.birthDate;
     if (needsTerms) {
       const acceptTermsUrl = new URL(`/${locale}/accept-terms`, url.origin);
       acceptTermsUrl.searchParams.set('redirect', destinationPath);

@@ -7766,12 +7766,23 @@
   },
   "legal": {
     "acceptTerms": {
+      "birthDateLabel": "Fecha de nacimiento",
+      "birthDateHint": "La usamos solo para comprobar que sos mayor de 18 años. Si sos menor, no se guarda.",
+      "confirmLabel": "Soy mayor de 18 años y acepto los Términos y Condiciones y la Política de Privacidad",
+      "confirmLabelKnownAge": "Acepto los Términos y Condiciones y la Política de Privacidad",
+      "errors": {
+        "invalidDate": "Ingresá una fecha de nacimiento válida.",
+        "underage": "Tenés que ser mayor de 18 años para usar Lanzate.",
+        "mustConfirm": "Tenés que confirmar para continuar."
+      },
       "acceptButton": "Acepto los términos y condiciones",
       "savingPending": "Guardando aceptación...",
       "saveError": "No se pudo guardar la aceptación. Intentá de nuevo.",
       "page": {
         "titleFirstTime": "Bienvenido a Lanzate",
         "titleUpdated": "Términos y condiciones actualizados",
+        "titleAgeCheck": "Confirmá tu edad",
+        "subtitleAgeCheck": "Para seguir usando Lanzate necesitamos tu fecha de nacimiento y que confirmes los Términos y Condiciones.",
         "subtitleFirstTime": "Para comenzar a usar Lanzate, necesitás leer y aceptar nuestros Términos y Condiciones.",
         "subtitleUpdated": "Hemos actualizado nuestros términos y condiciones. Para continuar usando Lanzate, necesitás leerlos y aceptarlos.",
         "versionLabel": "Versión {version}",
