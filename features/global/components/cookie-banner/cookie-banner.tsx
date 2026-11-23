@@ -6,6 +6,14 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import type { CookiePanelProps, CookiePrefs, PrefRowProps } from '@/features/global/components/cookie-banner/cookie-banner.types';
+import {
+    ACCEPT_ALL_PREFS,
+    NECESSARY_ONLY_PREFS,
+    OPEN_COOKIE_PREFERENCES_EVENT,
+    hasCookieConsent,
+    readCookiePreferences,
+    saveCookieChoice,
+} from '@/features/global/utils/cookie-consent';
 import { Checkbox } from '@/features/shadcn/components/ui/checkbox';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
@@ -54,13 +62,15 @@ function PrefRow({
 /**
  * CookiePanel — cookie consent banner for public pages.
  *
- * Shown on first visit (no `cookie-consent` key in localStorage).
- * Allows visitors to accept all cookies or customise their preferences.
- * On acceptance or close the banner animates out and is unmounted.
+ * Shown on first visit (no saved choice in localStorage) and again when the visitor asks for it
+ * from the "Cookie preferences" link in the footers.
  *
- * Preferences are persisted in localStorage:
- * - `cookie-consent` — "true" | "false"
- * - `cookie-preferences` — JSON stringified CookiePrefs object
+ * Every way of closing it saves a choice, so it does not come back on the next visit:
+ * - "Accept all" saves everything the app uses (necessary + functional).
+ * - Closing with the X saves necessary only.
+ * - "Save preferences" saves what the visitor ticked.
+ * Analytics and marketing are listed but locked off: the app does not use them yet.
+ * Reading and writing the choice lives in `features/global/utils/cookie-consent.ts`.
  */
 function CookiePanel({
     title,
@@ -88,23 +98,24 @@ function CookiePanel({
     const [prefsHeight, setPrefsHeight] = useState<number>(0);
 
     useEffect(() => {
-        const stored =
-            typeof window !== 'undefined' ? localStorage.getItem('cookie-consent') : null;
-
-        if (!stored) {
+        if (!hasCookieConsent()) {
             setRender(true);
             requestAnimationFrame(() => setVisible(true));
         }
 
-        const storedPrefs = localStorage.getItem('cookie-preferences');
-        if (storedPrefs) {
-            try {
-                const parsed = JSON.parse(storedPrefs) as CookiePrefs;
-                setPrefs({ ...parsed, necessary: true });
-            } catch {
-                // Malformed stored preferences — keep defaults
-            }
+        const storedPrefs = readCookiePreferences();
+        if (storedPrefs) setPrefs(storedPrefs);
+
+        function reopen() {
+            const current = readCookiePreferences();
+            if (current) setPrefs(current);
+            setRender(true);
+            setShowPrefs(true);
+            requestAnimationFrame(() => setVisible(true));
         }
+
+        window.addEventListener(OPEN_COOKIE_PREFERENCES_EVENT, reopen);
+        return () => window.removeEventListener(OPEN_COOKIE_PREFERENCES_EVENT, reopen);
     }, []);
 
     useEffect(() => {
@@ -116,18 +127,28 @@ function CookiePanel({
         }
     }, [showPrefs, prefs]);
 
-    function closeWithExit(val?: 'true' | 'false') {
-        if (val) localStorage.setItem('cookie-consent', val);
+    function hideBanner() {
+        setShowPrefs(false);
         setVisible(false);
         setTimeout(() => setRender(false), 300);
     }
 
+    function acceptAll() {
+        saveCookieChoice(ACCEPT_ALL_PREFS);
+        setPrefs(ACCEPT_ALL_PREFS);
+        hideBanner();
+    }
+
+    function closeWithoutChoosing() {
+        saveCookieChoice(NECESSARY_ONLY_PREFS);
+        setPrefs(NECESSARY_ONLY_PREFS);
+        hideBanner();
+    }
+
     function savePreferences() {
-        localStorage.setItem('cookie-preferences', JSON.stringify(prefs));
-        localStorage.setItem('cookie-consent', 'true');
-        setShowPrefs(false);
-        setVisible(false);
-        setTimeout(() => setRender(false), 300);
+        // Analytics and marketing are not used by the app: whatever the state says, they are saved off.
+        saveCookieChoice({ ...prefs, necessary: true, analytics: false, marketing: false });
+        hideBanner();
     }
 
     function togglePref(field: keyof CookiePrefs) {
@@ -167,7 +188,7 @@ function CookiePanel({
                     <Button
                         variant="ghost"
                         size="icon-sm"
-                        onClick={() => closeWithExit()}
+                        onClick={closeWithoutChoosing}
                         className="ml-auto text-muted-foreground!"
                         aria-label={t('close')}
                     >
@@ -207,7 +228,7 @@ function CookiePanel({
                         {showPrefs ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
                     </Button>
 
-                    <Button size="sm" onClick={() => closeWithExit('true')}>
+                    <Button size="sm" onClick={acceptAll}>
                         {acceptText || t('acceptText')}
                     </Button>
                 </div>
@@ -242,17 +263,19 @@ function CookiePanel({
                                 title={t('preferences.analytics.title')}
                                 desc={t('preferences.analytics.description')}
                                 field="analytics"
+                                locked
                                 prefs={prefs}
                                 onToggle={togglePref}
-                                requiredLabel={t('preferences.necessary.required')}
+                                requiredLabel={t('preferences.notUsed')}
                             />
                             <PrefRow
                                 title={t('preferences.marketing.title')}
                                 desc={t('preferences.marketing.description')}
                                 field="marketing"
+                                locked
                                 prefs={prefs}
                                 onToggle={togglePref}
-                                requiredLabel={t('preferences.necessary.required')}
+                                requiredLabel={t('preferences.notUsed')}
                             />
 
                             <div className="flex justify-end gap-2 mt-1">

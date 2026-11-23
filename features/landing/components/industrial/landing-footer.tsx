@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { AUTH_LOGIN_ROUTE } from '@/features/auth/constants';
 import { Brand } from '@/features/global/components/brand/brand';
+import { CookiePreferencesLink } from '@/features/global/components/cookie-banner/cookie-preferences-link';
 import {
   LAYOUT_ABOUT_ROUTE,
   LAYOUT_COOKIES_ROUTE,
@@ -86,6 +87,9 @@ export function IndustrialLandingFooter() {
               <Link href={LAYOUT_COOKIES_ROUTE} className={LINK}>
                 {tCommon('cookies')}
               </Link>
+            </li>
+            <li>
+              <CookiePreferencesLink className="text-sm text-muted-foreground hover:text-primary" />
             </li>
           </ul>
         </div>

@@ -7075,7 +7075,7 @@
       },
       "confirmationDialog": {
         "title": "Confirmar pedido",
-        "fallbackContent": "Al confirmar tu compra aceptás las condiciones de venta de {storeName} y la política de devoluciones vigente.",
+        "fallbackContent": "Al confirmar tu compra aceptás las condiciones de venta de {storeName}. Si tenés dudas, escribile a la tienda antes de confirmar.",
         "acceptButton": "Acepto y confirmo",
         "cancelButton": "Cancelar"
       },
@@ -7669,7 +7669,7 @@
   },
   "cookie": {
     "title": "Usamos cookies",
-    "message": "Usamos cookies propias y de terceros para mejorar tu experiencia y analizar el tráfico de nuestro sitio.",
+    "message": "Usamos cookies y almacenamiento local necesarios para que el sitio funcione (sesión, seguridad, idioma y carrito) y para recordar algunas preferencias. Hoy no usamos cookies de analítica ni de publicidad.",
     "seeOur": "Consulta nuestra",
     "privacyPolicy": "Política de Privacidad",
     "and": "y nuestros",
@@ -7681,7 +7681,9 @@
     "customizeText": "Personalizar",
     "cancel": "Cancelar",
     "savePreferences": "Guardar preferencias",
+    "preferencesLink": "Preferencias de cookies",
     "preferences": {
+      "notUsed": "(No se usan por ahora)",
       "necessary": {
         "title": "Necesarias",
         "description": "Estas cookies son imprescindibles para el correcto funcionamiento del sitio web y no pueden desactivarse.",
@@ -7693,11 +7695,11 @@
       },
       "analytics": {
         "title": "Analíticas",
-        "description": "Nos ayudan a entender cómo interactuás con el sitio para mejorar nuestros servicios."
+        "description": "Servirían para entender cómo se usa el sitio. Hoy no las usamos."
       },
       "marketing": {
         "title": "Marketing",
-        "description": "Se usan para mostrarte publicidad relevante basada en tus intereses."
+        "description": "Servirían para mostrar publicidad. Hoy no las usamos."
       }
     }
   },
