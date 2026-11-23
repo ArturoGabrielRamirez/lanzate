@@ -81,3 +81,20 @@ Supabase (base de datos, autenticación, archivos), Vercel (alojamiento, ejecuci
 | 7 años (hoy en el código, tras la baja de cuenta) | Ninguna norma verificada | Revisar; propuesta: 10 años solo para lo contable y anonimizar los datos personales de pedidos pasado un plazo razonable |
 
 Decisiones del titular del 22/11/2026: aviso de 30 días para cambios de comisión y términos; la comisión se devuelve proporcionalmente en reembolsos (a confirmar con Mercado Pago); botón de baja de la suscripción hacia la gestión en Mercado Pago (a investigar); razón social y CUIT de las tiendas, para después, junto con la integración con ARCA.
+
+## Preguntas adicionales para la abogada (22 y 23/11/2026)
+
+1. **Forma de la titularidad.** Hoy el proyecto figura a nombre de una sola persona (monotributista), pero hay **dos cofundadores** que comparten la tenencia, los cargos y las ganancias. Los dos quieren constituir una **sociedad (SAS)** en lugar de operar como persona humana. ¿Cómo conviene hacerlo, en qué plazo, y qué acuerdo de socios hace falta (aportes, reparto, salida de un socio, propiedad intelectual del código y de la marca)?
+2. **Marca.** Se va a inscribir la marca "Lanzate" (INPI). ¿A nombre de quién conviene registrarla: de la sociedad una vez constituida, o de una persona y luego ceder?
+3. **Domicilio.** El domicilio real del titular quedaría público en los Términos y la Privacidad. ¿Se puede usar un domicilio legal alternativo (estudio, oficina virtual)? ¿Qué exige la normativa de comercio electrónico respecto de identificar al proveedor?
+4. **Inscripción previa a cobrar.** El monotributo del titular está dado de baja de manera temporal y se regularizará en pocos días. ¿Qué implica publicar los textos y operar la beta (sin cobro) antes de reactivarlo, y desde qué momento hace falta estar inscripto para cobrar suscripciones o comisiones?
+5. **Jurisdicción.** Se propone "tribunales ordinarios del Departamento Judicial de La Plata" (domicilio del titular). ¿Es adecuada para el vínculo con titulares de tienda, y qué ocurre con compradores consumidores?
+
+## Preguntas adicionales de cobertura (23/11/2026)
+
+6. **Enlace a defensa del consumidor.** ¿La normativa de comercio electrónico exige mostrar en el sitio el enlace o la leyenda del organismo de defensa del consumidor (nacional y provincial)? ¿Dónde, y con qué texto, tanto en Lanzate como en cada tienda?
+7. **Precios, ofertas y cupones.** Las tiendas pueden crear campañas, descuentos y cupones. ¿Qué exige la ley sobre cómo se muestran los precios, el precio anterior y la duración de las ofertas, y qué cláusula conviene para trasladar esa responsabilidad a la tienda (cláusula 11.4 de los Términos)?
+8. **Edad.** Los Términos exigen ser mayor de 18 años. ¿Alcanza una casilla de declaración al registrarse, o conviene otro método? Para compradores menores que compran en una tienda, ¿qué riesgo hay y cómo se trata?
+9. **Compradores con cuenta.** Se agregó la cláusula 3.1 bis para quienes se registran solo a comprar. ¿Es suficiente o conviene un texto propio?
+10. **Importación masiva.** Se agregó la cláusula 11.3 (garantía de derechos sobre lo importado). ¿Es suficiente?
+
