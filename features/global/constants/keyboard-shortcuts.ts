@@ -25,6 +25,9 @@ const H_HINT: ShortcutEntry = { keys: ['H'], label: 'statusBar.help' }
  */
 export const SECTION_SIDEBAR_HINT: ShortcutEntry = { keys: ['Ctrl', 'B'], label: 'statusBar.sidebar', separator: '+' }
 
+/** Key that opens the filters dialog of the page (F = Filtros). */
+export const FILTERS_DIALOG_HOTKEY = 'f'
+
 export const checkoutShortcuts: ShortcutEntry[] = [
   { keys: ['Enter'], label: 'statusBar.confirm' },
   { keys: ['1-5'], label: 'statusBar.mode' },

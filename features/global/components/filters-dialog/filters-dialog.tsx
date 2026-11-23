@@ -19,12 +19,10 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { Typography } from '@/features/global/components/typography/typography/typography';
+import { FILTERS_DIALOG_HOTKEY } from '@/features/global/constants/keyboard-shortcuts';
 import { modalDepth } from '@/features/global/stores/modal-depth';
 import type { FiltersDialogFieldProps, FiltersDialogProps } from '@/features/global/types/filters-dialog.types';
 import { isTypingInInput } from '@/features/global/utils/is-typing-in-input';
-
-/** Key that opens the filters dialog of the page (F = Filtros). */
-export const FILTERS_DIALOG_HOTKEY = 'f';
 
 /**
  * The "Filters" button of a filter row and the dialog it opens (a bottom drawer on
