@@ -43,6 +43,29 @@ export function PasswordResetHandler() {
 
   useEffect(() => {
     async function handleHash() {
+      // New flow: /auth/confirm already verified the link and left the session in cookies
+      const search = new URLSearchParams(window.location.search);
+      const queryError = search.get("error");
+      if (queryError) {
+        setErrorInfo({
+          message: queryError === "expired" ? t("error.expiredLink") : t("error.invalidToken"),
+          showRequestLink: true,
+        });
+        setState("error");
+        return;
+      }
+      if (search.get("recovery") === "1") {
+        const { data } = await createClient().auth.getSession();
+        if (data.session) {
+          setState("success");
+        } else {
+          setErrorInfo({ message: t("error.expiredLink"), showRequestLink: true });
+          setState("error");
+        }
+        return;
+      }
+
+      // Older links: tokens come in the URL hash
       const hash = window.location.hash.slice(1); // remove leading '#'
 
       if (!hash) {
