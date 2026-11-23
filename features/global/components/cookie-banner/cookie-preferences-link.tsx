@@ -3,12 +3,9 @@
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/features/global/components/button/button';
+import type { CookiePreferencesLinkProps } from '@/features/global/components/cookie-banner/cookie-banner.types';
 import { openCookiePreferences } from '@/features/global/utils/cookie-consent';
 import { cn } from '@/features/shadcn/utils/cn';
-
-interface CookiePreferencesLinkProps {
-    className?: string;
-}
 
 /**
  * Footer link that opens the cookie banner again, so the visitor can change what they chose.

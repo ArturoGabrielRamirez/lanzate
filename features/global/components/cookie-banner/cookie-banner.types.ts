@@ -35,3 +35,7 @@ export interface CookiePrefs {
     analytics: boolean;
     marketing: boolean;
 }
+
+export interface CookiePreferencesLinkProps {
+    className?: string;
+}
