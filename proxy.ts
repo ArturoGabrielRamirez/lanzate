@@ -143,6 +143,7 @@ export async function proxy(request: NextRequest) {
  * - /favicon.ico (favicon)
  * - /api/* (API routes)
  * - /auth/callback (OAuth callback - needs special handling)
+ * - /auth/confirm (password-reset email link - verified on the server, then redirects with the locale)
  * - Static file extensions (.svg, .png, .jpg, .jpeg, .gif, .webp)
  *
  * Including all other routes ensures locale routing, authentication state,
@@ -151,6 +152,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Match all routes except static files, API routes, and Next.js internals
-    '/((?!api|_next/static|_next/image|favicon.ico|auth/callback|.*\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|auth/callback|auth/confirm|.*\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };
