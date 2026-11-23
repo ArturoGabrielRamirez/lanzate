@@ -6,10 +6,11 @@
  *
  * @param userId - The ID of the user accepting the terms
  * @param version - The version number they are accepting
+ * @param birthDate - "YYYY-MM-DD" declared by the user, already checked as 18+
  * @returns The updated User record
  */
 import { acceptTermsData } from '@/features/legal/data/accept-terms.data';
 
-export async function acceptTermsService(userId: string, version: number) {
-    return acceptTermsData(userId, version);
+export async function acceptTermsService(userId: string, version: number, birthDate?: string) {
+    return acceptTermsData(userId, version, birthDate);
 }

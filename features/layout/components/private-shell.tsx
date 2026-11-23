@@ -19,6 +19,7 @@ import { DefaultFloatingNavRegistrar, PrivateHeader } from '@/features/layout/co
 import { PrivateHeaderProvider } from '@/features/layout/providers/private-header-provider';
 import type { PrivateShellProps } from '@/features/layout/types/private-shell.types';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
+import { needsTermsAcceptance } from '@/features/legal/utils/needs-terms-acceptance';
 import { OnboardingAutoStart } from '@/features/onboarding/components/onboarding-auto-start';
 import { OnboardingProvider } from '@/features/onboarding/components/onboarding-provider';
 import { buildOnboardingSteps } from '@/features/onboarding/constants/build-onboarding-steps';
@@ -81,11 +82,8 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
   // accept-terms lives in (legal) route group, outside (private), so this
   // redirect never triggers a loop.
   const termsContent = await getLegalContentService('TERMS');
-  if (
-    termsContent?.version !== undefined &&
-    termsContent.version > 0 &&
-    dbUser.termsAcceptedVersion < termsContent.version
-  ) {
+  // It also fires when the user has no birth date saved yet (18+ check), even with no published terms.
+  if (needsTermsAcceptance(dbUser, termsContent?.version)) {
     // Carry the page they were headed to through as `?redirect=` (same
     // mechanism app/auth/callback/route.ts uses) so AcceptTermsButton can
     // send them back there instead of always landing on /dashboard.
