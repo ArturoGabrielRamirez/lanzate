@@ -11,25 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import type { ActionKind } from "@/features/global/types/action-button.types";
-
-import type { ReactNode } from "react";
-
-interface ConfirmDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  description?: string;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  variant?: "default" | "destructive";
-  /** Icon of the confirm button: "delete" (trash) for deleting or discarding something; default a check. */
-  confirmAction?: Extract<ActionKind, "confirm" | "delete">;
-  isPending?: boolean;
-  onConfirm: () => void;
-  /** Optional content between the description and the footer (e.g. a reason field). */
-  children?: ReactNode;
-}
+import type { ConfirmDialogProps } from "@/features/global/types/dialog.types";
 
 /**
  * "Are you sure?" dialog (type A in agent-os/audits/dialog-footers.md): title, description, an

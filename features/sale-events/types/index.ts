@@ -22,6 +22,7 @@ export type {
   ResolveEffectivePricesOptions,
   RunningEventForPricing,
   SaleEventRowActionsState,
+  StatusAction,
   SaleEventStatusChipProps,
   SaleEventFiltersProps,
   SaleEventSort,

@@ -4,11 +4,7 @@ import { ClockFading } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { Item } from "@/features/global/components/item/item"
-
-interface StoreComingSoonProps {
-    title: string
-    description?: string
-}
+import type { StoreComingSoonProps } from "@/features/stores/types"
 
 export function StoreComingSoon({
     title,

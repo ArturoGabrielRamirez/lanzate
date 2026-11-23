@@ -187,6 +187,27 @@ export interface InventoryTransferRowProps {
 }
 
 /**
+ * What the dialog was opened from. Whichever dimension is named here (the
+ * variant, or the source branch) is fixed and rendered as a locked field —
+ * everything else stays an interactive picker.
+ */
+export type TransferStockContext =
+  | { type: "variant"; variantId: string; variantLabel: string; defaultSourceBranchId?: string }
+  | { type: "product"; product: ProductListItem }
+  | { type: "branch"; branchId: string; branchName: string };
+
+export interface TransferStockDialogProps {
+  storeId: string;
+  context: TransferStockContext;
+  /** Custom trigger button (uncontrolled mode) */
+  trigger?: ReactNode;
+  onTransferComplete?: () => void;
+  /** Controlled open state — when provided, DialogTrigger is not rendered */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+/**
  * Props for ProductCardRow component
  *
  * Single product row using BaseCard with layout="row".

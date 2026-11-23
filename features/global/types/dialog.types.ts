@@ -1,6 +1,7 @@
 import { type VariantProps } from "class-variance-authority"
 
 import { type dialogContentVariants } from "@/features/global/components/dialog/dialog-variants"
+import type { ActionKind } from "@/features/global/types/action-button.types"
 
 import type * as DialogPrimitive from "@radix-ui/react-dialog"
 
@@ -83,4 +84,20 @@ export interface DialogFormFooterProps {
     /** See DialogFooterProps.bleed: false when the footer sits inside a padded or scrolling wrapper. */
     bleed?: boolean
     className?: string
+}
+
+export interface ConfirmDialogProps {
+    open: boolean
+    onOpenChange: (open: boolean) => void
+    title: string
+    description?: string
+    confirmLabel?: string
+    cancelLabel?: string
+    variant?: "default" | "destructive"
+    /** Icon of the confirm button: "delete" (trash) for deleting or discarding something; default a check. */
+    confirmAction?: Extract<ActionKind, "confirm" | "delete">
+    isPending?: boolean
+    onConfirm: () => void
+    /** Optional content between the description and the footer (e.g. a reason field). */
+    children?: React.ReactNode
 }

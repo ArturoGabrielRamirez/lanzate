@@ -92,6 +92,8 @@ export type {
   ProductListFetcherProps,
   InventoryListFetcherProps,
   InventoryTransferRowProps,
+  TransferStockContext,
+  TransferStockDialogProps,
   ProductCardRowProps,
   ProductCardProps,
   ProductGridProps,

@@ -40,24 +40,9 @@ import { getStoreBranchesAction } from "@/features/stores/actions/get-store-bran
 import { transferMainAndDeleteBranchAction } from "@/features/stores/actions/transfer-main-and-delete-branch.action";
 import { BranchStockSummaryStats } from "@/features/stores/components/branch-stock-summary-stats";
 import { BRANCH_CASH_BLOCKER_ITEMS, BRANCH_ERROR_MESSAGES } from "@/features/stores/constants";
+import type { DeleteBranchDialogProps, DeleteBranchStep, DeleteBranchStockChoice } from "@/features/stores/types";
 import type { BranchStockResolutionInput } from "@/features/stores/types/branch";
 import type { BranchStockSummaryData } from "@/features/stores/types/branch-detail.types";
-
-interface DeleteBranchDialogProps {
-    branchId: string;
-    storeId: string;
-    branchName: string;
-    /** Store subdomain — used to build the "view products" link in the stock summary (stock step). */
-    subdomain: string;
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    /** Called after a successful delete — e.g. redirect away from a branch detail page. */
-    onDeleted?: () => void;
-}
-
-type Step = "loading" | "lastBranch" | "hasOpenOrders" | "hasCashBlockers" | "chooseMain" | "warning" | "stock";
-// What the user picked for the stock, or nothing yet. The options come from the type the server takes, so a new one shows up here too.
-type StockChoice = BranchStockResolutionInput["type"] | null;
 
 /**
  * DeleteBranchDialog
@@ -89,7 +74,7 @@ export function DeleteBranchDialog({
     const tGlobal = useTranslations();
     const [isPending, startTransition] = useTransition();
 
-    const [step, setStep] = useState<Step>("loading");
+    const [step, setStep] = useState<DeleteBranchStep>("loading");
     const [otherBranches, setOtherBranches] = useState<{ id: string; name: string }[]>([]);
     const [hasStock, setHasStock] = useState(false);
     const [stockSummary, setStockSummary] = useState<BranchStockSummaryData | null>(null);
@@ -98,7 +83,7 @@ export function DeleteBranchDialog({
 
     const [selectedNewMain, setSelectedNewMain] = useState("");
     const [confirmText, setConfirmText] = useState("");
-    const [stockChoice, setStockChoice] = useState<StockChoice>(null);
+    const [stockChoice, setStockChoice] = useState<DeleteBranchStockChoice>(null);
     const [destinationBranchId, setDestinationBranchId] = useState("");
 
     const isConfirmed = confirmText === branchName;

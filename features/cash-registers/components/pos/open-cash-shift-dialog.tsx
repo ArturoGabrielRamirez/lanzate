@@ -18,6 +18,7 @@ import type {
   OpenCashShiftDialogProps,
   OpenCashShiftFormValues,
   QueuedCashShiftCloseState,
+  RegistersState,
   VisibleCashShiftSummary,
 } from '@/features/cash-registers/types/cash-registers.types';
 import {
@@ -57,12 +58,6 @@ const RELOAD_REGISTERS_ERRORS: string[] = [
 
 /** How often the dialog looks at the queue again while a previous close is still in it. */
 const QUEUED_CLOSE_RECHECK_MS = 3_000;
-
-type RegistersState =
-  | { kind: 'loading' }
-  | { kind: 'error' }
-  /** `offline`: the list kept on the device (stage 19), the server could not be asked. */
-  | { kind: 'ready'; registers: OpenableCashRegisterRow[]; offline?: boolean };
 
 /** `counted − expected`, rounded to cents; 0 while nothing is typed. */
 function openingDifference(counted: number | null | undefined, expected: number): number {

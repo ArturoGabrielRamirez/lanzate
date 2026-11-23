@@ -12,10 +12,8 @@ import {
   SALE_EVENT_ERROR_MESSAGES,
   SALE_EVENT_SUCCESS_MESSAGES,
 } from '@/features/sale-events/constants';
-import type { SaleEventRowActionsState, SaleEventWithProducts } from '@/features/sale-events/types';
+import type { SaleEventRowActionsState, SaleEventWithProducts, StatusAction } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
-
-type StatusAction = typeof pauseSaleEventAction;
 
 /**
  * What a campaign row of the admin list can do, from its display status, and the

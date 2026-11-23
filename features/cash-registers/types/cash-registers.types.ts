@@ -99,6 +99,13 @@ export interface OpenableCashRegisterRow {
   status: 'FREE' | 'IN_USE' | 'PLAN_BLOCKED';
 }
 
+/** Result of `listOpenableRegistersAction` in the open-shift dialog. */
+export type RegistersState =
+  | { kind: 'loading' }
+  | { kind: 'error' }
+  /** `offline`: the list kept on the device (stage 19), the server could not be asked. */
+  | { kind: 'ready'; registers: OpenableCashRegisterRow[]; offline?: boolean };
+
 export interface OpenCashShiftInput {
   storeId: string;
   branchId: string;

@@ -15,17 +15,11 @@ import {
 import { Form, InputField } from "@/features/global/components/form";
 import { updateOrderFulfillmentAction } from "@/features/sales/actions/update-order-fulfillment.action";
 import { returnToStoreSchema } from "@/features/sales/schemas/order-management.schema";
+import type { ReturnToStoreDialogProps } from "@/features/sales/types";
 import type { ReturnToStoreFormValues } from "@/features/sales/types/order-management.types";
 import { useRouter } from "@/i18n/navigation";
 
 import type { Resolver } from "react-hook-form";
-
-export interface ReturnToStoreDialogProps {
-  orderId: string;
-  fulfillmentId: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
 
 /** "Volvió al local" (M29 resto): a delivery in transit goes back to waiting for a courier. */
 export function ReturnToStoreDialog({ orderId, fulfillmentId, open, onOpenChange }: ReturnToStoreDialogProps) {

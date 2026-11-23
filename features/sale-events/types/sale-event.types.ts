@@ -5,7 +5,7 @@
  * Derived from Prisma types — no manually duplicated interfaces.
  */
 
-import type { PrismaTransactionClient } from '@/features/global/types';
+import type { PrismaTransactionClient, ServerResponse } from '@/features/global/types';
 
 import type { Prisma, SaleEvent, SaleEventDiscountType, SaleEventProduct, SaleEventScope, SaleEventStatus } from '@prisma/client';
 import type { ReactNode } from 'react';
@@ -216,6 +216,12 @@ export interface SaleEventRowActionsState {
   resume: () => void;
   archive: () => void;
 }
+
+/** Shared signature of the pause / resume / archive server actions used by a campaign row. */
+export type StatusAction = (
+  id: string,
+  subdomain: string
+) => Promise<ServerResponse<unknown>>;
 
 export interface SaleEventStatusChipProps {
   displayStatus: SaleEventDisplayStatus;

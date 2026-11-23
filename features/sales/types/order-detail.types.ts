@@ -195,6 +195,20 @@ export interface PanelRefundItemsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+export interface ReturnToStoreDialogProps {
+  orderId: string;
+  fulfillmentId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export interface UndoHandoverDialogProps {
+  orderId: string;
+  fulfillmentId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 export interface OrderDetailActionsFetcherProps {
   orderId: string;
   storeId: string;

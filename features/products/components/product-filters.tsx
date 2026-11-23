@@ -15,17 +15,8 @@ import { SearchField } from "@/features/global/components/search-field/search-fi
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
 import { AddProductButtonGate } from "@/features/products/components/add-product-button-gate";
 import { PRODUCT_DEFAULT_SORT, PRODUCT_STATUS_MESSAGES, getProductSortOptions } from "@/features/products/constants";
+import type { ProductFiltersProps } from "@/features/products/types";
 import { cn } from "@/features/shadcn/utils/cn";
-
-import type { AccountType } from "@prisma/client";
-
-interface ProductFiltersProps {
-  className?: string;
-  storeId?: string;
-  accountType?: AccountType;
-  currentProductCount?: number;
-  canCreate?: boolean;
-}
 
 export function ProductFilters({ className = "", storeId, accountType, currentProductCount, canCreate = true }: ProductFiltersProps) {
   const t = useTranslations();

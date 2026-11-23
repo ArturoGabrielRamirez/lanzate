@@ -44,6 +44,9 @@ export type StoreEmployeePermissions = Pick<
   | 'can_supervise_cash_registers'
 >;
 
+/** Permission checkbox keys of the invite-employee form. */
+export type PermissionKey = keyof StoreEmployeePermissions;
+
 /** Values held by the edit-employee form (permissions + role + HR fields). */
 export type EditEmployeeFormValues = StoreEmployeePermissions & {
   role: StoreEmployeeRole;

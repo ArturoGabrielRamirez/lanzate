@@ -15,17 +15,11 @@ import {
 import { Form, InputField } from "@/features/global/components/form";
 import { undoOrderHandoverAction } from "@/features/sales/actions/undo-order-handover.action";
 import { undoOrderHandoverSchema } from "@/features/sales/schemas/order-management.schema";
+import type { UndoHandoverDialogProps } from "@/features/sales/types";
 import type { UndoOrderHandoverFormValues } from "@/features/sales/types/order-management.types";
 import { useRouter } from "@/i18n/navigation";
 
 import type { Resolver } from "react-hook-form";
-
-export interface UndoHandoverDialogProps {
-  orderId: string;
-  fulfillmentId: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
 
 /**
  * "Deshacer retiro/entrega" (M29 resto): only an owner or someone with

@@ -22,7 +22,7 @@ import { CASH_PERMISSION_KEYS, EMPLOYEE_PERMISSION_DEFAULTS, PERMISSION_LABELS }
 import { inviteEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import type { InviteEmployeeInput } from '@/features/employees/schemas/employee.schema';
 import { StoreEmployeeRole } from '@/features/employees/types';
-import type { InviteEmployeeDialogProps } from '@/features/employees/types';
+import type { InviteEmployeeDialogProps, PermissionKey } from '@/features/employees/types';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
@@ -39,7 +39,6 @@ import { InputField } from '@/features/global/components/form/input-field';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
-type PermissionKey = Exclude<keyof InviteEmployeeInput, 'email' | 'role' | 'position' | 'department' | 'salary'>;
 const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS) as Array<PermissionKey>;
 const CASH_PERMISSION_KEY_SET = new Set<string>(CASH_PERMISSION_KEYS);
 
