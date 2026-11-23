@@ -6,13 +6,11 @@
  * a Date in the server's time zone, so the day cannot shift.
  */
 
-export const MINIMUM_AGE = 18;
-
-const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+import { BIRTH_DATE_PATTERN, MAXIMUM_PLAUSIBLE_AGE, MINIMUM_AGE } from '@/features/legal/constants/age.constants';
 
 /** Splits "YYYY-MM-DD" into numbers, or null when it is not a real calendar date. */
 export function parseBirthDate(value: string): { year: number; month: number; day: number } | null {
-    const match = DATE_PATTERN.exec(value);
+    const match = BIRTH_DATE_PATTERN.exec(value);
     if (!match) return null;
     const year = Number(match[1]);
     const month = Number(match[2]);
@@ -38,5 +36,5 @@ export function calculateAge(birthDate: string, today: Date = new Date()): numbe
 /** True when the date is valid, not in the future and shows at least MINIMUM_AGE years. */
 export function isAdult(birthDate: string, today: Date = new Date()): boolean {
     const age = calculateAge(birthDate, today);
-    return age !== null && age >= MINIMUM_AGE && age <= 120;
+    return age !== null && age >= MINIMUM_AGE && age <= MAXIMUM_PLAUSIBLE_AGE;
 }
