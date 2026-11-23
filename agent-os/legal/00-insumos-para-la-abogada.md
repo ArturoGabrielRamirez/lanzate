@@ -81,3 +81,12 @@ Supabase (base de datos, autenticación, archivos), Vercel (alojamiento, ejecuci
 | 7 años (hoy en el código, tras la baja de cuenta) | Ninguna norma verificada | Revisar; propuesta: 10 años solo para lo contable y anonimizar los datos personales de pedidos pasado un plazo razonable |
 
 Decisiones del titular del 22/11/2026: aviso de 30 días para cambios de comisión y términos; la comisión se devuelve proporcionalmente en reembolsos (a confirmar con Mercado Pago); botón de baja de la suscripción hacia la gestión en Mercado Pago (a investigar); razón social y CUIT de las tiendas, para después, junto con la integración con ARCA.
+
+## Preguntas adicionales para la abogada (22 y 23/11/2026)
+
+1. **Forma de la titularidad.** Hoy el proyecto figura a nombre de una sola persona (monotributista), pero hay **dos cofundadores** que comparten la tenencia, los cargos y las ganancias. Los dos quieren constituir una **sociedad (SAS)** en lugar de operar como persona humana. ¿Cómo conviene hacerlo, en qué plazo, y qué acuerdo de socios hace falta (aportes, reparto, salida de un socio, propiedad intelectual del código y de la marca)?
+2. **Marca.** Se va a inscribir la marca "Lanzate" (INPI). ¿A nombre de quién conviene registrarla: de la sociedad una vez constituida, o de una persona y luego ceder?
+3. **Domicilio.** El domicilio real del titular quedaría público en los Términos y la Privacidad. ¿Se puede usar un domicilio legal alternativo (estudio, oficina virtual)? ¿Qué exige la normativa de comercio electrónico respecto de identificar al proveedor?
+4. **Inscripción previa a cobrar.** El monotributo del titular está dado de baja de manera temporal y se regularizará en pocos días. ¿Qué implica publicar los textos y operar la beta (sin cobro) antes de reactivarlo, y desde qué momento hace falta estar inscripto para cobrar suscripciones o comisiones?
+5. **Jurisdicción.** Se propone "tribunales ordinarios del Departamento Judicial de La Plata" (domicilio del titular). ¿Es adecuada para el vínculo con titulares de tienda, y qué ocurre con compradores consumidores?
+

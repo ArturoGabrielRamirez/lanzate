@@ -104,3 +104,12 @@ Cambios propuestos:
 3. **Aviso y baja de contenido:** acción interna para deshabilitar el `StoreLegalContent` de una tienda y reemplazarlo por el texto base, con aviso por email al dueño.
 4. **Registro de aceptación:** guardar en el pedido la versión de las condiciones de la tienda aceptada (ver punto 4 de la sección 7) y versionar `store_legal_contents` para que una versión aceptada no cambie.
 5. **Plantilla base revisada:** ofrecer al crear la tienda el texto base de condiciones de venta y devoluciones, ya revisado por la abogada, para evitar que cada tienda escriba desde cero.
+
+## 11. Página pública de planes (hallazgo del 23/11/2026)
+
+Los Términos remiten a "la página de planes" para precios y comisión, pero **no existe una página pública de planes**: los planes y la comisión solo se ven logueado, en `/profile/billing/my-plan`, y la landing no tiene sección de precios (verificado: `app/[locale]/(public)` no tiene ruta de planes y `features/landing` no menciona precios).
+
+Qué hacer antes del lanzamiento oficial:
+1. Una ruta pública (por ejemplo `/plans`) o una sección en la landing con los planes, sus límites y la comisión del plan gratuito, leyendo de las mismas constantes que usa la app (`MARKETPLACE_COMMISSION_BY_PLAN` en `features/marketplace/constants/commission.constants.ts`) para que un cambio de comisión se refleje solo.
+2. Enlazarla desde el pie de página y desde los Términos (cláusulas 4.1 y 5.2), y volver a publicar los Términos con la URL.
+3. Mientras no exista, los Términos provisorios remiten a la sección "Mi plan" dentro de la Plataforma.

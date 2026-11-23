@@ -122,7 +122,7 @@ Responsable: **A** = Arturo con Claude, **H** = Horacio, **A/H** = se acuerda.
 
 | ID | Ítem | Resp. | Tam. | Notas |
 |---|---|---|---|---|
-| R-50 | Legales: recuperarlos o redactar términos, privacidad, cookies, devoluciones y arrepentimiento | A | M + externo | Claude arma la estructura; **la revisión legal la tiene que hacer alguien matriculado** |
+| R-50 | Legales: recuperarlos o redactar términos, privacidad, cookies, devoluciones y arrepentimiento | A | M + externo | Claude arma la estructura; **la revisión legal la tiene que hacer alguien matriculado** **Estado 2026-11-23:** borradores en `agent-os/legal/` (00 a 06) y versiones provisorias de Términos, Privacidad y Cookies en `agent-os/legal/provisional/`; falta la revisión de la abogada, definir la sociedad titular y una página pública de planes. |
 | R-51 | Que el mail llegue con el logo de Lanzate | A | S | A verificar |
 
 ### Después del lanzamiento, o validar con usuarios
