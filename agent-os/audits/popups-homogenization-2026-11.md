@@ -1,0 +1,113 @@
+# Popups: que todo pase por los componentes base (análisis)
+
+Análisis hecho el 2026-11-23 sobre la rama `refactor/section-layout-and-ui-polish`. **No hay código cambiado.** Continúa y corrige a [`overlays-3f.md`](overlays-3f.md) (2026-10-25), y se apoya en [`bell-and-status-select-3g.md`](bell-and-status-select-3g.md), [`dialog-footers.md`](dialog-footers.md), [`global-components.md`](global-components.md) y el historial de [`../refactor-log.md`](../refactor-log.md).
+
+Objetivo: que ningún archivo fuera de los componentes base importe `features/shadcn/components/ui/{dialog,drawer,sheet,popover,dropdown-menu,command}`. Los únicos que pueden hacerlo son los wrappers (`Dialog`, `DropDrawer`, `PopoverDrawer`, `SheetDrawer` y los base nuevos de abajo).
+
+Las rutas van sin el prefijo de idioma. `:sub` es el subdominio de la tienda. Los conteos salen de un script sobre los imports (sin `backup/`, `node_modules` ni `.next`); las pantallas salen de seguir quién renderiza cada componente, **no se probaron en el navegador**.
+
+## 0. Qué cambió desde 3f
+
+| Tema | Lo que decía 3f | Hoy |
+|---|---|---|
+| `Dialog` y `Sheet` crudos | Nadie fuera de global los importa | Se mantiene: cero usos directos de `dialog`; `sheet` solo en `SheetDrawer` y `cart-drawer` (tienda pública) |
+| `Drawer` crudo | 6 casos (contact-form, 3 campanas, address-item, entity-banner, panel de Navi) | Quedan 2: `entity-banner` y `ai-assistant-panel`. Los otros 4 ya están migrados (v0.105.8, v0.105.10, v0.105.12) |
+| `DropDrawer` | "shadcn, ya adaptado", sin conteo | 23 archivos lo importan y vive en `features/shadcn/`, aunque es propio (875 líneas) |
+| Lista "Drawers" de `refactor-log.md` (§ Drawers) | `contact-form-drawer`, `address-item`, 3 campanas pendientes | Están todas migradas: la lista está desactualizada |
+| Diálogos sin `drawer-mobile` | No se midió | 76 archivos crean un `Dialog`: 72 con `drawer-mobile` y 4 sin responsive |
+
+## 1. Inventario (dónde vive y cuántos archivos lo importan)
+
+| Componente | Vive en | Importadores |
+|---|---|---|
+| `Dialog` y piezas | `global/components/dialog/dialog.tsx` | 96 (76 crean un `<Dialog>`, 17 usan solo piezas, 1 story, 2 internos) |
+| `ConfirmDialog` | `global/components/dialog/confirm-dialog.tsx` | 21 |
+| `DialogFormFooter` | `global/components/dialog/dialog-form-footer.tsx` | 37 |
+| `FiltersDialog` | `global/components/filters-dialog/` | 12 |
+| `PopoverDrawer` | `global/components/popover-drawer/` | 9 |
+| `SheetDrawer` | `global/components/sheet-drawer/` | 3 |
+| `BellPopover` | `global/components/bell-popover/` | 3 |
+| `ImageLightbox` | `global/components/media/image-lightbox/` | 2 |
+| `InlineEditField` | `global/components/inline-edit-field/` | 1 |
+| `DropDrawer` | `features/shadcn/components/ui/dropdrawer.tsx` | 23 |
+| shadcn `drawer` | `features/shadcn/components/ui/` | 6 (4 wrappers + 2 directos) |
+| shadcn `popover` | idem | 4 (`PopoverDrawer` + 3 directos) |
+| shadcn `dropdown-menu` | idem | 5 (`DropDrawer` + 4 directos) |
+| shadcn `sheet` | idem | 2 (`SheetDrawer` + `cart-drawer`) |
+| shadcn `command` | idem | 1 |
+| shadcn `dialog` | idem | 1 (solo el `Dialog` global) |
+| shadcn `tooltip` | idem | 29 |
+
+## 2. A. Archivos que importan shadcn directo
+
+| # | Archivo | Dónde verlo | Actual | Cambiar por | Por qué |
+|---|---|---|---|---|---|
+| A1 | `sales/components/checkout-form/steps/checkout-single-step.tsx` | `/new-sale`: cobro de un solo paso, link "ver datos" junto a un método con datos de cobro | `Popover` crudo (y un `DropDrawer` en el mismo archivo) | `PopoverDrawer` | Panel de 288 px que en celular se corta |
+| A2 | `global/components/option-select/option-select.tsx` | Filtros de `/stores/:sub/history`, `/analytics`, `/analytics/balance`, `/operations/cash-registers`, `/operations/cash-shifts`, `/operations/employees`, `/operations/branches`, `/orders`, `/products`, `/products/promotions`, `/products/expiry`, `/products/expiry/reports` | `DropdownMenu` crudo | `DropDrawer` | Selector base de 12 pantallas; en celular abre un menú flotante, no una hoja inferior. Es el cambio de más alcance (ver §6) |
+| A3 | `global/components/form/number-field-unit-select.tsx` | Selector de unidad en Nuevo producto → Opciones y variantes (`/stores/:sub/products`), editar variante (`/stores/:sub/products/:id/variants/:id`), Nueva sucursal → recargo (`/stores/:sub/operations/branches`) | `DropdownMenu` crudo | `OptionSelect` (que pasa a `DropDrawer`) | Que haya un solo selector base |
+| A4 | `global/components/entity-banner/entity-banner.tsx` | Solo en celular, botón "⋯" del banner de `/profile`, `/stores/:sub/*` y `/u/:username` | `Drawer` crudo con lista de botones | `DropDrawer` | Es un menú de acciones. 3f lo dejaba porque ya es global; el objetivo nuevo es que no importe shadcn |
+| A5 | `ai-assistant/.../ai-assistant-panel.tsx` | Cualquier pantalla privada: botón flotante de Navi en celular (`/dashboard` lo abre a pantalla completa) | `Drawer` crudo | Base nuevo `BottomSheet` | Altura propia y escritorio hecho a mano: no encaja en ningún wrapper. 3f lo dejaba para la mascota única de Navi |
+| A6 | `ai-assistant/.../navi-store-selector.tsx` | Panel de Navi (y tarjeta de `/dashboard`), selector de tienda | `Popover` crudo | `PopoverDrawer` | Selector anclado. En celular quedaría una hoja sobre otra (§6) |
+| A7 | `products/.../steps/attribute-name-combobox.tsx` | Nuevo producto (`/stores/:sub/products`) → Opciones y variantes → nombre del atributo | `Popover` + `Command` crudos | Base nuevo `AutocompleteField` | Autocompletado anclado al input: no puede ser diálogo, pero tiene que vivir en un componente base |
+
+## 3. B. Usan el wrapper equivocado
+
+| # | Archivo | Dónde verlo | Actual | Cambiar por | Por qué |
+|---|---|---|---|---|---|
+| B1 | `sales/.../item-suffixes/date-item.tsx` | `/new-sale`, diálogo de cobro, fila de fecha y hora | `DropDrawer` | `PopoverDrawer` | Es un panel con calendario, no un menú. Tiene atajos de teclado (`h` enfoca la hora) para revisar |
+| B2 | `sales/.../item-suffixes/notes-item.tsx` | `/new-sale`, fila de notas | `DropDrawer` | `PopoverDrawer` | Panel con textarea |
+| B3 | `sales/.../item-suffixes/customer-item.tsx` | `/new-sale`, fila de cliente | `DropDrawer` | `PopoverDrawer` | Panel con input |
+| B4 | `sales/.../item-suffixes/digital-email-item.tsx` | `/new-sale`, fila de email de entrega digital | `DropDrawer` | `PopoverDrawer` | Panel con input |
+| B5 | `product-expiry/components/recent-reports-dialog.tsx` | `/stores/:sub/products/expiry`, botón de reportes recientes | `Dialog` sin `responsive` | `Dialog responsive="drawer-mobile"` | Lista con scroll; único diálogo de negocio que en celular sigue centrado |
+
+## 4. C. Código muerto
+
+| # | Archivo | Qué hacer | Por qué |
+|---|---|---|---|
+| C1 | `products/components/edit-form/edit-product-form-dialog.tsx` (+ su línea en `edit-form/index.ts` y el tipo `EditProductFormDialogProps`) | Borrar | Nadie lo renderiza; el diálogo de edición real es `edit-product-form.tsx` |
+| C2 | `global/components/dialog/dialog.tsx` y `global/types/dialog.types.ts` | Quitar la variante `fullscreen-mobile` | Cero consumidores; deja unas 7 ramas muertas |
+
+## 5. D. Mover `DropDrawer` a la base
+
+Mover `features/shadcn/components/ui/dropdrawer.tsx` a `global/components/drop-drawer/` y actualizar el import en los 23 archivos (solo el import, sin cambio de comportamiento):
+
+| Archivo | Dónde verlo |
+|---|---|
+| `layout/components/user-avatar-menu.tsx` | Menú del avatar, barra superior de cualquier pantalla privada |
+| `products/components/product-card-row.tsx` | `/stores/:sub/products`, "⋯" de cada producto |
+| `products/.../admin-detail/variant-card-row.tsx` | `/stores/:sub/products/:id`, "⋯" de cada variante |
+| `product-expiry/components/batch-row-actions.tsx`, `expiry-tracked-section.tsx` | `/stores/:sub/products/expiry` |
+| `profile/components/profile-header-toolbar.tsx` | `/profile` |
+| `sale-events/components/sale-event-card-row.tsx` | `/stores/:sub/products/promotions` |
+| `sales/components/order-card-row.tsx` | `/stores/:sub/orders` |
+| `sales/components/pos-branch-selector.tsx`, `pos-store-selector.tsx` | `/new-sale` |
+| `sales/.../item-suffixes/*.tsx` (7 archivos: branch, modality, payment, date, notes, customer, digital-email) y `steps/checkout-single-step.tsx` | `/new-sale` |
+| `stores/components/branch-card-row.tsx` | `/stores/:sub/operations/branches` |
+| `stores/components/store-card.tsx` | `/stores` |
+| `stores/components/store-header-toolbar.tsx` | `/stores/:sub/*` |
+| `storefront/.../storefront-mobile-menu.tsx`, `storefront-product-list-container.tsx` | Tienda pública: solo cambia el import |
+
+## 6. Riesgos y decisiones
+
+1. **Hoja sobre hoja (A2, A3, A6).** El `Dialog` y el `DropDrawer` usan `Drawer` en celular, y el `DropDrawer` no usa la versión anidada de vaul. Los filtros (`FiltersDialog`) son un drawer en celular, así que un `DropDrawer` adentro abriría una hoja sobre otra. Hoy ya pasa con los `DropDrawer` del diálogo de cobro en `/new-sale`. Antes de tocar `OptionSelect`, probarlo en celular y, si hace falta, darle soporte `nested` al `DropDrawer`.
+2. **Tienda pública (no se toca, regla del proyecto):** `cart-drawer` (`Sheet`, `/s/:sub`), `storefront-account-menu` y `storefront-product-list-container` (`DropdownMenu`), `checkout-form` (`Dialog` sin responsive, `/s/:sub/checkout`) y `product-image-gallery` (visor a mano compartido con `/stores/:sub/products/:id`; ver 3f §3).
+3. **Excepciones que siguen igual que en 3f:** `checkout-success-overlay` (`/new-sale`, tras cobrar), el modo pantalla completa del POS y `cookie-banner`.
+
+## 7. Opcionales (no sacan nada de shadcn)
+
+- **`ReasonDialog` base.** Ocho diálogos repiten título, descripción, campo de motivo y pie (`UndoHandover`, `ReturnToStore`, `VoidPaymentReason` y `ResendDigitalLink` en `/stores/:sub/orders/:orderId`; `CancelSupplierPayment` en `/operations/cash-registers`; `VoidStoreExpense` en `/analytics/balance`; `VoidCashMovement` en la lista de movimientos de caja; `CloseReportButton` dentro de los diálogos de reportes de vencimientos). Se deduce por tamaño y estructura; solo se leyó `undo-handover` completo. 3f ya proponía algo parecido para "escribí el nombre para confirmar" y lo dejó para cuando haya un tercer caso.
+- **`Tooltip` base.** 29 archivos importan el `tooltip` de shadcn directo. No es una ventana, pero para el objetivo de "nada sale de shadcn" hace falta un `Tooltip` global.
+- **Nombres que engañan.** `followers-drawer`, `following-drawer`, `sale-event-detail-sheet`, `cancel-deletion-modal` y `delete-confirmation-modal` son `Dialog` con `drawer-mobile`. Renombrarlos a `*-dialog`.
+
+## 8. Ramas propuestas
+
+| Rama | Contenido | Riesgo |
+|---|---|---|
+| `chore/popups-dead-code` | C1, C2 | Bajo |
+| `refactor/drop-drawer-to-global` | Sección 5 | Bajo (solo imports) |
+| `refactor/popups-wrong-wrapper` | B1 a B5 y A1 | Bajo a medio (B1 por los atajos) |
+| `refactor/popups-base-components` | `BottomSheet` y `AutocompleteField`, y su uso en A5 y A7 | Medio |
+| `refactor/option-select-drop-drawer` | A2, A3, A6, A4 (con prueba de hoja sobre hoja) | Medio a alto |
+| Opcional | `ReasonDialog`, `Tooltip` base, renombres | Bajo |
+
+Al mergear cada rama, sumar su fila al historial de `refactor-log.md` y corregir la lista "Drawers" de ese archivo (§ Drawers), que sigue nombrando como pendientes archivos que ya se migraron.

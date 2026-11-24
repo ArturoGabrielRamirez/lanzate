@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Tailwind scans every non-gitignored file under the project root. Classes only live in app/ and
+   features/, so skip the dead weight (backup/ alone is ~1500 tracked files) to keep CSS rebuilds fast. */
+@source not "../backup";
+@source not "../agent-os";
+@source not "../docs";
+@source not "../__tests__";
+@source not "../stories";
+@source not "../.agents";
+@source not "../.claude";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
