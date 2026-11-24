@@ -70,14 +70,17 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
 
   return (
     <>
-      <Button type="button" variant="outline" size="field" onClick={() => setOpen(true)}>
-        <ClipboardList className="size-4 mr-2" />
+      <Button
+        type="button"
+        variant="outline"
+        size="field"
+        startIcon={<ClipboardList className="size-4" />}
+        hideTextOnMobile
+        badge={pendingCount}
+        aria-label={t('recentReports.triggerLabel')}
+        onClick={() => setOpen(true)}
+      >
         {t('recentReports.triggerLabel')}
-        {pendingCount > 0 && (
-          <Badge size="sm" variant="info" className="ml-2">
-            {pendingCount}
-          </Badge>
-        )}
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>

@@ -108,7 +108,6 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                             storeId={storeId}
                             accountType={accountType}
                             currentBranchCount={currentBranchCount}
-                            className="gap-1.5 px-3"
                         />
                     </div>
                 )}

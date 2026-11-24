@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 
-import { Badge } from '@/features/global/components/badge/badge';
 import { ActionButton } from '@/features/global/components/button/action-button';
 import { Button } from '@/features/global/components/button/button';
 import {
@@ -76,20 +75,15 @@ export function FiltersDialog({
 
   const trigger = (
     <DialogTrigger asChild>
-      <Button variant="outline" size="field" className="relative gap-2" aria-label={t('buttonAria')}>
-        <Filter className="size-4" />
-        <span className="text-xs font-medium max-md:hidden">{t('button')}</span>
-        {count > 0 && (
-          <Badge
-            shape="circle"
-            size="sm"
-            variant="default"
-            aria-hidden="true"
-            className="absolute -right-1.5 -top-1.5 h-4 w-4 text-[10px]"
-          >
-            {count}
-          </Badge>
-        )}
+      <Button
+        variant="outline"
+        size="field"
+        startIcon={<Filter className="size-4" />}
+        hideTextOnMobile
+        badge={count}
+        aria-label={t('buttonAria')}
+      >
+        <span className="text-xs font-medium">{t('button')}</span>
       </Button>
     </DialogTrigger>
   );

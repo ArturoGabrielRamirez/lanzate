@@ -1,6 +1,7 @@
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import * as React from "react";
 
+import { Badge } from "@/features/global/components/badge/badge";
 import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { Spinner } from "@/features/global/components/spinner/spinner";
 import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
@@ -35,6 +36,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       canGlow,
       shortcutKey,
       hideTextOnMobile,
+      badge,
       disabled,
       children,
 
@@ -106,6 +108,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const variantClasses = getVariantClasses();
 
     const isDisabled = isLoading || disabled;
+    const showBadge = badge !== undefined && badge > 0;
     // asChild: the button's look and behaviour go onto its only child (a Link, an <a>) instead of
     // wrapping it in a <button>, so there is a single interactive element with the right role
     const Comp = asChild ? Slot : "button";
@@ -115,6 +118,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           baseClasses,
           fieldSize && FIELD_RADIUS_CLASSNAME,
+          // Icon-only on mobile: the same 36x36 square as `icon-field`, not 36px tall and wider
+          size === "field" && hideTextOnMobile && "max-md:size-9 max-md:gap-0 max-md:px-0",
+          showBadge && "relative",
           "cursor-pointer",
           "[transition:transform_100ms_ease] active:scale-[0.9]",
           className,
@@ -145,6 +151,17 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         {!isLoading && endIcon && (
           <span className={cn("ml-2", hideTextOnMobile && "max-md:ml-0")}>{endIcon}</span>
+        )}
+        {showBadge && (
+          <Badge
+            shape="circle"
+            size="sm"
+            variant="default"
+            aria-hidden="true"
+            className="absolute -right-1.5 -top-1.5 h-4 w-4 text-[10px]"
+          >
+            {badge}
+          </Badge>
         )}
       </Comp>
     );
