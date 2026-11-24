@@ -43,8 +43,8 @@ Además salieron arreglos que aparecieron en el camino: error de hidratación de
 
 | Rama | Contenido | Tamaño | Estado |
 |---|---|---|---|
-| 3g, rama 2 | `OptionSelect`: un solo componente para los tres selects de filtro de órdenes (estado, pago, canal), que hoy son el mismo archivo copiado | S | Siguiente |
-| 3g, rama 3 | Popover de dirección de la caja con `PopoverDrawer` (toca el POS; se prueba con cuidado) | S | Después |
+| 3g, rama 2 | `OptionSelect`: un solo componente para los tres selects de filtro de órdenes (estado, pago, canal), que eran el mismo archivo copiado | S | Hecha (v0.105.11) |
+| 3g, rama 3 | Popover de dirección de la caja con `PopoverDrawer` (toca el POS; se prueba con cuidado) | S | Hecha (v0.105.12) |
 | 3h | Superficies, tablas y skeletons a mano: ~18 archivos con `animate-pulse`, 4 `<table>` hechas a mano, 13 usos de `Card` de shadcn fuera de `global`, badges armados con `<span>` | M | Pendiente |
 | 3i | Estados globales: `EmptyState` (hoy ~34 pantallas arman su "sin resultados"), `ErrorState` (24 archivos con error a mano, 8 son listas), `Spinner`, `error.tsx` y `loading.tsx` por ruta (hoy hay 0) | M | Pendiente |
 | 3j | Resto de formularios: `<form>` y `<label>` nativos (8 y 9 archivos en la auditoría; en parte los cubrió la 3c, hay que revisar) | S-M | Por revisar |
@@ -84,7 +84,7 @@ La tienda pública (`features/storefront`, `app/[locale]/s/...`) **no se tocó**
 
 ## 4. Orden sugerido
 
-1. Terminar 3g (`OptionSelect` y popover de dirección).
+1. ~~Terminar 3g (`OptionSelect` y popover de dirección)~~: cerrada (v0.105.10 a v0.105.12).
 2. 3i (estados globales): es lo que más pantallas toca, y mejora la experiencia de forma visible.
 3. Rama de tokens, junto con lo que defina Horacio para la tienda.
 4. 3h, 3l y 3k en el orden que convenga (3k y 3l tocan idioma y rutas: se prueban en español e inglés).

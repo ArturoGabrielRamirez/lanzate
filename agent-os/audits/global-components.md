@@ -122,7 +122,7 @@ El primer pase solo miraba `button/input/select/textarea`. Este escaneo cubre su
 | Sub-rama | Contenido | Tamaño |
 |----------|-----------|--------|
 | 3f `refactor/overlays-unify` | Lightbox ×2 → `Dialog`; confirms destructivos → `ConfirmDialog`; `cart-drawer` y drawers de perfil vs regla Dialog/bottom-drawer | M |
-| 3g `refactor/global-bell-and-status-select` | `BellPopover` (3 campanas) + `StatusSelect` (3 selects de orden) | M |
+| 3g `refactor/global-bell-and-status-select` | `BellPopover` (3 campanas) + `OptionSelect` (3 selects de orden) + popover de dirección. **Cerrada** (v0.105.10 a v0.105.12) | M |
 | 3h `refactor/surfaces-badges-skeletons` | Cards/tablas/badges/skeletons ad-hoc → globales | M |
 
 ## 6c. Pase ampliado: formularios, feedback, navegación, tipografía, i18n de formato
