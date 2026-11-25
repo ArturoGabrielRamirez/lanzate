@@ -18,7 +18,7 @@ Fecha: 2026-10-19 · Base: dev @ v0.103.3 · Solo lectura, sin cambios de códig
 1. `features/shadcn/components/{bottom-menu,discover-button,dynamic-toolbar}.tsx` **no se importan desde ningún lado** (bottom-menu y discover-button solo entre sí). Son restos de template: borrar (−12 buttons, −3 inputs, −7 colores).
 2. **No existe primitiva `Checkbox`** en `features/shadcn/components/ui/`. Los 6 `<input type="checkbox">` no tienen reemplazo hasta crearla (o usar `SwitchField` si el diseño lo permite).
 3. **No hay tokens semánticos `success` / `warning` / `info`** en `app/globals.css` (solo `destructive` y `chart-*`). Los verdes/ámbar/rojos de estado no se pueden migrar sin crearlos primero → va en la rama de tokens, no en esta.
-4. El `Button` global (`features/global/components/button`) ya cubre `variant="link" | "ghost" | "outline" | "destructive"`, `size="icon-xs" | "icon-sm"`, `tooltip` y `hideTextOnMobile`. Casi todos los botones "sueltos" entran sin extender el componente.
+4. El `Button` global (`features/global/components/button`) ya cubre `variant="link" | "ghost" | "outline" | "destructive"` (y desde la rama `refactor/continue-ui-refactoring-1`, `"warning" | "info" | "success"`), `size="icon-xs" | "icon-sm"`, `tooltip` y `hideTextOnMobile`. Casi todos los botones "sueltos" entran sin extender el componente.
 5. Existen `InputField`, `NumberField`, `SelectField`, `SwitchField` (RHF) en `features/global/components/form/` y `Input`, `Textarea`, `Select`, `Collapsible`, `Tabs`, `Field`, `InputGroup` en `shadcn/ui`.
 
 ## 1. Código muerto (borrar)

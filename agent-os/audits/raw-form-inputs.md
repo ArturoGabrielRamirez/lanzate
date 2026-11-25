@@ -2,7 +2,7 @@
 
 Fecha: 2026-11-21, sobre `refactor/section-layout-and-ui-polish`.
 
-**Por qué importa:** los campos globales (`InputField`, `SelectField`, `NumberField`) comparten radio (`FIELD_RADIUS_CLASSNAME`, `rounded-xs`) y alto (`FIELD_HEIGHT_CLASSNAME`, 36 px), definidos en `features/global/constants/form-field.constants.ts`. Un campo armado con `Input`, `Textarea` o `InputGroup` de shadcn directo no toma ninguno de los dos: queda en `rounded-md` y con su propio alto (el `InputGroup` de shadcn mide 40 px).
+**Por qué importa:** los campos globales (`InputField`, `SelectField`, `NumberField`) comparten radio (`FIELD_RADIUS_CLASSNAME`, `rounded-[4px]`; el `Button` global también lo usa en todos sus tamaños) y alto (`FIELD_HEIGHT_CLASSNAME`, 36 px), definidos en `features/global/constants/form-field.constants.ts`. Un campo armado con `Input`, `Textarea` o `InputGroup` de shadcn directo no toma ninguno de los dos: queda en `rounded-md` y con su propio alto (el `InputGroup` de shadcn mide 40 px).
 
 **Cómo se armó la lista:** archivos fuera de `features/global/components/form`, `features/shadcn` y la tienda pública (`features/storefront`, `app/[locale]/s/`) que importan `components/ui/input`, `components/ui/textarea` o `components/ui/input-group`, más un `grep` de `<input` nativos con clases de campo. Se miró cada uso (tipo, si es de solo lectura, si vive en un formulario de react-hook-form).
 

@@ -1,6 +1,7 @@
 import { ClipboardCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import type { ExpiryPendingReportsNoticeProps } from '@/features/product-expiry/types/expiry-reports-ui.types';
 import { Link } from '@/i18n/navigation';
@@ -16,19 +17,22 @@ export function ExpiryPendingReportsNotice({ count, subdomain, canApprove }: Exp
   if (count <= 0) return null;
 
   return (
-    <div
+    <BaseSurface
       role="status"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2"
+      variant="warning"
+      padding="sm"
+      rounded="control"
+      className="flex flex-wrap items-center justify-between gap-2 px-3"
     >
       <p className="flex min-w-0 items-center gap-2 text-sm">
-        <ClipboardCheck className="size-4 shrink-0 text-primary" />
+        <ClipboardCheck className="size-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
         {canApprove ? t('canApprove', { count }) : t('waiting', { count })}
       </p>
-      <Button asChild size="sm" variant={canApprove ? 'default' : 'outline'} className="max-md:w-full">
+      <Button asChild size="sm" variant={canApprove ? 'warning' : 'outline'} className="max-md:w-full">
         <Link href={`/stores/${subdomain}/products/expiry/reports?status=PENDING`}>
           {canApprove ? t('review') : t('view')}
         </Link>
       </Button>
-    </div>
+    </BaseSurface>
   );
 }

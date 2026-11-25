@@ -45,9 +45,10 @@ describe('Button field sizes', () => {
     expect(classes).toContain(FIELD_RADIUS_CLASSNAME)
   })
 
-  it('size="lg" keeps the shadcn radius', () => {
-    render(<Button size="lg">Guardar</Button>)
-    expect(classesOf(screen.getByRole('button', { name: 'Guardar' }))).not.toContain(FIELD_RADIUS_CLASSNAME)
+  // Every global Button has the fields radius, not only the filter-row sizes
+  it.each(['xs', 'sm', 'default', 'lg'] as const)('size="%s" also has the fields radius', (size) => {
+    render(<Button size={size}>Guardar</Button>)
+    expect(classesOf(screen.getByRole('button', { name: 'Guardar' }))).toContain(FIELD_RADIUS_CLASSNAME)
   })
 })
 

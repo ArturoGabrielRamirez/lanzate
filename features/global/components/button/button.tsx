@@ -117,7 +117,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         className={cn(
           baseClasses,
-          fieldSize && FIELD_RADIUS_CLASSNAME,
+          // Every global Button has the same 4px radius as the form fields, whatever its size
+          // (the shadcn base uses 6px, 8px and 12px by size). The public storefront imports the
+          // shadcn Button directly, so it keeps its own radius.
+          FIELD_RADIUS_CLASSNAME,
           // Icon-only on mobile: the same 36x36 square as `icon-field`, not 36px tall and wider
           size === "field" && hideTextOnMobile && "max-md:size-9 max-md:gap-0 max-md:px-0",
           showBadge && "relative",
