@@ -28,8 +28,8 @@ interface ExpiryReportCardRowProps {
  * (IndustrialTableShell + desktop grid-cols header + card rows), not a plain
  * <table>. No expand/collapse here — unlike those rows, there's no deeper
  * nested content to reveal; the hidden desktop columns (type/status/
- * reporter/date) are restated compactly in the header's `meta` slot on
- * mobile instead.
+ * reporter/date) are restated under the name on mobile, and the actions
+ * collapse into a "⋯" menu (see ReportRowActions).
  */
 export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: ExpiryReportCardRowProps) {
   const t = useTranslations('store.productExpiry');
@@ -63,21 +63,25 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
       <BaseCardHeader
         icon={<Avatar shape="square" alt={adjustment.batch.product.name} fallback={<Flag className="h-4 w-4 text-muted-foreground" />} />}
         title={
-          <span className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-sm font-medium">{adjustment.batch.product.name}</span>
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <span className="min-w-0 truncate text-sm font-medium">{adjustment.batch.product.name}</span>
             <ProductNotSellableBadge status={adjustment.batch.product.status} />
           </span>
         }
+        // The description is the only text block that gets the row's free width, so on a phone the
+        // detail lives here in stacked lines (SKU · branch, then status and type) instead of a
+        // third column squeezed between the text and the actions
         description={
-          <span className="text-xs text-muted-foreground">
-            {(adjustment.batch.variant ? variantDisplaySku(adjustment.batch.variant) : null) ?? adjustment.batch.batchCode ?? '—'} · {adjustment.batch.branch.name}
+          <span className="flex min-w-0 flex-col gap-1.5">
+            <span className="truncate text-xs text-muted-foreground">
+              {(adjustment.batch.variant ? variantDisplaySku(adjustment.batch.variant) : null) ?? adjustment.batch.batchCode ?? '—'} · {adjustment.batch.branch.name}
+            </span>
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden">
+              <Badge variant={statusVariant} size="sm">{statusLabel}</Badge>
+              <span className="text-xs text-muted-foreground">{typeLabel[adjustment.type]}</span>
+              <span className="text-[10px] text-muted-foreground/70">{reporterName} · {formatShortDate(adjustment.createdAt)}</span>
+            </span>
           </span>
-        }
-        meta={
-          <div className="flex shrink-0 flex-col items-end gap-1 md:hidden">
-            <Badge variant={statusVariant} size="sm">{statusLabel}</Badge>
-            <span className="text-xs text-muted-foreground">{typeLabel[adjustment.type]}</span>
-          </div>
         }
       />
 

@@ -5,7 +5,7 @@
  * the reports page's empty state (how a report works and who approves it, the page's only
  * explanation since the notice above the filters was removed) and its filter row (search, type
  * menu, status toggle with the pending count one tap away), and the row actions of a report: only
- * what the user can do, with the text of each button on a phone.
+ * what the user can do, as icons on a computer and one "more actions" menu on a phone.
  */
 
 import { describe, it, expect, mock, afterEach } from 'bun:test';
@@ -188,12 +188,20 @@ describe('ReportRowActions', () => {
     expect(screen.queryByRole('button', { name: 'Revisar y aprobar' })).not.toBeNull();
   });
 
-  it('shows the text of each button on a phone, where a tooltip cannot be hovered', () => {
+  it('folds the actions into one "more actions" button on a phone, not a row of text buttons', () => {
     mobile = true;
     renderActions(pending, { canReport: true, canApprove: true });
 
-    expect(screen.getByRole('button', { name: 'Editar reporte' }).textContent).toBe('Editar reporte');
-    expect(screen.getByRole('button', { name: 'Revisar y aprobar' }).textContent).toBe('Revisar y aprobar');
+    expect(screen.getByRole('button', { name: 'Más acciones' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Editar reporte' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Revisar y aprobar' })).toBeNull();
+  });
+
+  it('draws nothing on a phone when the user has no action for the report', () => {
+    mobile = true;
+    renderActions(pending, { canReport: false, canApprove: false });
+
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('only has the icon on a computer', () => {

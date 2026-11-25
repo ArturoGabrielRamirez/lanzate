@@ -4099,6 +4099,7 @@
       },
       "actions": {
         "viewRejected": "View closed report",
+        "moreActions": "More actions",
         "report": "Report",
         "editReport": "Edit report",
         "registerWriteOff": "Register Write-off",

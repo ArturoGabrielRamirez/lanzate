@@ -1,6 +1,6 @@
 'use client';
 
-import { ClipboardCheck, ClipboardList, Flag } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Flag, MoreHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/features/global/components/button/button';
@@ -8,18 +8,16 @@ import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { useReportRowActions } from '@/features/product-expiry/hooks';
 import { useExpiryPermissions } from '@/features/product-expiry/hooks/use-expiry-permissions';
 import type { ReportRowActionsProps } from '@/features/product-expiry/types';
+import { DropDrawer, DropDrawerContent, DropDrawerItem, DropDrawerTrigger } from '@/features/shadcn/components/ui/dropdrawer';
 
 /**
- * ReportRowActions - standalone inline actions for a report row with no
- * dropdown/kebab of its own (the store-wide reports list / the reports
- * table). For the existing per-batch kebab, see batch-row-actions.tsx, which
- * uses useReportRowActions directly instead — its trigger items live inside
- * DropDrawerContent, but the dialogs must not (see the hook's `dialogs` doc).
+ * ReportRowActions - the actions of a report row in the store-wide reports list.
  *
- * Icon-only with the label as tooltip (not icon+text buttons) — the reports
- * table's actions column is a fixed width, and this row can show up to two
- * buttons at once (edit + view) for a PENDING adjustment; text labels
- * overflowed that column.
+ * On a computer: icon-only buttons with the label as tooltip (the actions column is a fixed width
+ * and a pending report can show two at once). On a phone: one "⋯" button that opens a menu with the
+ * labelled actions, like the rows of /products and /branches, so the row does not fill up with text.
+ * The dialogs the hook returns are rendered outside the menu: DropDrawerContent unmounts its
+ * children on close, which would destroy a dialog's open state mid-flight.
  */
 export function ReportRowActions({
   adjustment,
@@ -36,51 +34,69 @@ export function ReportRowActions({
     subdomain,
   });
 
+  const viewClosedLabel = t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved');
+
+  const actions = [
+    isPending && canReport && {
+      key: 'edit',
+      label: t('actions.editReport'),
+      icon: Flag,
+      onSelect: openEdit,
+      variant: 'outline' as const,
+    },
+    isPending && isOwnerOrAdmin && {
+      key: 'review',
+      label: t('actions.viewReport'),
+      icon: ClipboardCheck,
+      onSelect: openReview,
+      variant: 'default' as const,
+    },
+    (isApproved || isRejected) && {
+      key: 'view',
+      label: viewClosedLabel,
+      icon: ClipboardList,
+      onSelect: openViewApproved,
+      variant: 'outline' as const,
+    },
+  ].filter((action) => action !== false);
+
+  if (actions.length === 0) return <>{dialogs}</>;
+
   return (
     <>
-      <div className="flex items-center gap-1.5 max-md:w-full">
-        {isPending && canReport && (
-          <Button
-            type="button"
-            variant="outline"
-            size={isMobile ? 'sm' : 'icon-sm'}
-            aria-label={t('actions.editReport')}
-            tooltip={isMobile ? undefined : t('actions.editReport')}
-            onClick={openEdit}
-            className="max-md:flex-1"
-          >
-            <Flag className="size-3.5" />
-            {isMobile && t('actions.editReport')}
-          </Button>
-        )}
-        {isPending && isOwnerOrAdmin && (
-          <Button
-            type="button"
-            size={isMobile ? 'sm' : 'icon-sm'}
-            aria-label={t('actions.viewReport')}
-            tooltip={isMobile ? undefined : t('actions.viewReport')}
-            onClick={openReview}
-            className="max-md:flex-1"
-          >
-            <ClipboardCheck className="size-3.5" />
-            {isMobile && t('actions.viewReport')}
-          </Button>
-        )}
-        {(isApproved || isRejected) && (
-          <Button
-            type="button"
-            variant="outline"
-            size={isMobile ? 'sm' : 'icon-sm'}
-            aria-label={t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved')}
-            tooltip={isMobile ? undefined : t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved')}
-            onClick={openViewApproved}
-            className="max-md:flex-1"
-          >
-            <ClipboardList className="size-3.5" />
-            {isMobile && t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved')}
-          </Button>
-        )}
-      </div>
+      {isMobile ? (
+        <DropDrawer>
+          <DropDrawerTrigger asChild>
+            <Button type="button" variant="outline" size="icon-sm" aria-label={t('actions.moreActions')}>
+              <MoreHorizontal />
+            </Button>
+          </DropDrawerTrigger>
+          <DropDrawerContent>
+            {actions.map(({ key, label, icon: Icon, onSelect }) => (
+              <DropDrawerItem key={key} onClick={onSelect}>
+                <Icon className="mr-2 size-4" />
+                {label}
+              </DropDrawerItem>
+            ))}
+          </DropDrawerContent>
+        </DropDrawer>
+      ) : (
+        <div className="flex items-center gap-1.5">
+          {actions.map(({ key, label, icon: Icon, onSelect, variant }) => (
+            <Button
+              key={key}
+              type="button"
+              variant={variant}
+              size="icon-sm"
+              aria-label={label}
+              tooltip={label}
+              onClick={onSelect}
+            >
+              <Icon className="size-3.5" />
+            </Button>
+          ))}
+        </div>
+      )}
 
       {dialogs}
     </>

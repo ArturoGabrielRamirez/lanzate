@@ -87,12 +87,13 @@ export function ExpiryReportsContainer({ adjustments, total, subdomain, isOwnerO
           <ExpiryReportsColumnHeader />
           <div className="flex flex-col divide-y divide-border">
             {adjustments.map((adjustment) => (
-              <ExpiryReportCardRow
-                key={adjustment.id}
-                adjustment={adjustment}
-                subdomain={subdomain}
-                isOwnerOrAdmin={isOwnerOrAdmin}
-              />
+              <div key={adjustment.id}>
+                <ExpiryReportCardRow
+                  adjustment={adjustment}
+                  subdomain={subdomain}
+                  isOwnerOrAdmin={isOwnerOrAdmin}
+                />
+              </div>
             ))}
           </div>
         </IndustrialTableShell>

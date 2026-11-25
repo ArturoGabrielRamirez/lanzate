@@ -556,14 +556,15 @@ export function ExpiryTrackedSection({
             <ExpiryTrackedColumnHeader />
             <div className="flex flex-col divide-y divide-border">
               {filtered.map((product) => (
-                <TrackedProductCardRow
-                  key={product.id}
-                  product={product}
-                  subdomain={subdomain}
-                  isOwnerOrAdmin={isOwnerOrAdmin}
-                  canManageStock={canManageStock}
-                  onAddBatch={handleAddBatch}
-                />
+                <div key={product.id}>
+                  <TrackedProductCardRow
+                    product={product}
+                    subdomain={subdomain}
+                    isOwnerOrAdmin={isOwnerOrAdmin}
+                    canManageStock={canManageStock}
+                    onAddBatch={handleAddBatch}
+                  />
+                </div>
               ))}
             </div>
           </IndustrialTableShell>
