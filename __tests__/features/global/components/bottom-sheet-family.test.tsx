@@ -236,3 +236,74 @@ describe('useIsInStorefront', () => {
     expect(inside.result.current).toBe(true);
   });
 });
+
+describe('one title per sheet', () => {
+  const titles = () => [...document.querySelectorAll('[data-vaul-drawer] h2')].map((node) => node.textContent);
+
+  it('a menu with a DropDrawerLabel has only that title (no hidden "Menu" for screen readers)', () => {
+    phone();
+    render(
+      <DropDrawer open>
+        <DropDrawerContent>
+          <DropDrawerLabel description="lo-de-mauri">Lo de Mauri</DropDrawerLabel>
+          <DropDrawerItem>Editar</DropDrawerItem>
+        </DropDrawerContent>
+      </DropDrawer>,
+    );
+    expect(titles()).toEqual(['Lo de Mauri']);
+  });
+
+  it('a menu with no label and no title keeps a hidden "Menu" so the sheet always has a title', () => {
+    phone();
+    render(
+      <DropDrawer open>
+        <DropDrawerContent>
+          <DropDrawerItem>Editar</DropDrawerItem>
+        </DropDrawerContent>
+      </DropDrawer>,
+    );
+    expect(titles()).toEqual(['Menu']);
+  });
+
+  it('a menu with a title prop has only that title', () => {
+    phone();
+    render(
+      <DropDrawer open>
+        <DropDrawerContent title="Acciones del lote" description="Elegí qué hacer">
+          <DropDrawerItem>Ver</DropDrawerItem>
+        </DropDrawerContent>
+      </DropDrawer>,
+    );
+    expect(titles()).toEqual(['Acciones del lote']);
+  });
+
+  it('inside the public store the original sheet is kept (its hidden "Menu" stays)', () => {
+    phone();
+    render(
+      <InStorefront>
+        <DropDrawer open>
+          <DropDrawerContent>
+            <DropDrawerLabel>Menú</DropDrawerLabel>
+            <DropDrawerItem>Inicio</DropDrawerItem>
+          </DropDrawerContent>
+        </DropDrawer>
+      </InStorefront>,
+    );
+    expect(titles()).toEqual(['Menu', 'Menú']);
+  });
+});
+
+describe('PopoverDrawer on desktop', () => {
+  it('never outgrows the screen: it scrolls inside the space Radix leaves it', () => {
+    window.innerWidth = 1400;
+    render(
+      <PopoverDrawer open onOpenChange={() => {}} title="Ajuste" description="Cambiá el stock" trigger={<button>abrir</button>}>
+        <p>formulario</p>
+      </PopoverDrawer>,
+    );
+    const popover = document.querySelector('[data-slot="popover-content"]') as HTMLElement;
+    expect(popover.className).toContain('max-h-(--radix-popover-content-available-height)');
+    expect(popover.className).toContain('overflow-y-auto');
+    expect(screen.getByText('Cambiá el stock')).toBeTruthy();
+  });
+});

@@ -77,7 +77,7 @@ function PopoverDrawer({
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>{trigger}</PopoverTrigger>
             <PopoverContent
-                className={cn('w-80', padded ? 'p-3' : 'p-0', contentClassName)}
+                className={cn('w-80 max-h-(--radix-popover-content-available-height) overflow-y-auto', padded ? 'p-3' : 'p-0', contentClassName)}
                 align={align}
                 side={side}
                 portal={portal}

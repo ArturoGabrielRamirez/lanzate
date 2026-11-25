@@ -48,6 +48,10 @@ const DropDrawerContext = React.createContext<{ isMobile: boolean }>({
   isMobile: false,
 });
 
+// A DropDrawerLabel tells the phone sheet that it has its own visible title, so the sheet does not
+// also render its screen-reader-only "Menu" (two titles for a screen reader).
+const LabelPresenceContext = React.createContext<((present: boolean) => void) | null>(null);
+
 const useDropDrawerContext = () => {
   const context = React.useContext(DropDrawerContext);
   if (!context) {
@@ -117,6 +121,7 @@ function DropDrawerContent({
   description?: string;
 }) {
   const { isMobile } = useDropDrawerContext();
+  const [hasLabel, setHasLabel] = React.useState(false);
   const [activeSubmenu, setActiveSubmenu] = React.useState<string | null>(null);
   const [submenuTitle, setSubmenuTitle] = React.useState<string | null>(null);
   const [submenuStack, setSubmenuStack] = React.useState<
@@ -321,6 +326,7 @@ function DropDrawerContent({
           className={cn("bg-card", className)}
           {...sheetProps}
         >
+          <LabelPresenceContext.Provider value={setHasLabel}>
           {activeSubmenu ? (
             <>
               {/* Title centered like every other sheet; the back button sits at the left edge */}
@@ -359,10 +365,12 @@ function DropDrawerContent({
             </>
           ) : (
             <>
-              <DrawerHeader className={title ? "mb-1 border-b border-border pb-3" : "sr-only"}>
-                <DrawerTitle>{title ?? "Menu"}</DrawerTitle>
-                {title && description && <DrawerDescription>{description}</DrawerDescription>}
-              </DrawerHeader>
+              {(title || !hasLabel) && (
+                <DrawerHeader className={title ? "mb-1 border-b border-border pb-3" : "sr-only"}>
+                  <DrawerTitle>{title ?? "Menu"}</DrawerTitle>
+                  {title && description && <DrawerDescription>{description}</DrawerDescription>}
+                </DrawerHeader>
+              )}
               <div className="overflow-y-auto max-h-[70dvh]">
                 <AnimatePresence
                   initial={false}
@@ -385,6 +393,7 @@ function DropDrawerContent({
               </div>
             </>
           )}
+          </LabelPresenceContext.Provider>
         </DrawerContent>
       </SubmenuContext.Provider>
     );
@@ -543,6 +552,12 @@ function DropDrawerLabel({
 ) & { description?: React.ReactNode }) {
   const { isMobile } = useDropDrawerContext();
   const inStorefront = useIsInStorefront();
+  const setLabelPresent = React.useContext(LabelPresenceContext);
+  React.useEffect(() => {
+    if (!isMobile || inStorefront || !setLabelPresent) return;
+    setLabelPresent(true);
+    return () => setLabelPresent(false);
+  }, [isMobile, inStorefront, setLabelPresent]);
 
   if (isMobile && inStorefront) {
     // Public store: the original look (features/storefront is not touched)
