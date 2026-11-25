@@ -28,6 +28,7 @@ export { ReplyEmail } from '@/features/global/components/email-templates/ReplyEm
 export { OtpEmail } from '@/features/global/components/email-templates/OtpEmail';
 export { OrdersClaimedEmail } from '@/features/global/components/email-templates/OrdersClaimedEmail';
 export { DigitalDownloadEmail } from '@/features/global/components/email-templates/DigitalDownloadEmail';
+export { WithdrawalRequestReceivedEmail } from '@/features/global/components/email-templates/WithdrawalRequestReceivedEmail';
 export { OrderExpiredEmail } from '@/features/global/components/email-templates/OrderExpiredEmail';
 export { StoreInvitationEmail } from '@/features/global/components/email-templates/StoreInvitationEmail';
 export { StoreInvitationAcceptedEmail } from '@/features/global/components/email-templates/StoreInvitationAcceptedEmail';

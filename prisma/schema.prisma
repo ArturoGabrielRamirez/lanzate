@@ -528,6 +528,7 @@ model Store {
   branches         Branch[]
   bundles          ProductBundle[]
   orders           Order[]
+  withdrawalRequests WithdrawalRequest[]
   activityLogs     ActivityLog[]
   themes           StoreTheme[]
   checkoutSettings StoreCheckoutSettings?
@@ -1294,6 +1295,7 @@ model Order {
   reviews            ProductReview[]
   cancellation       OrderCancellation?
   inventoryMovements InventoryMovement[]    @relation("inventory_movement_order")
+  withdrawalRequests WithdrawalRequest[]
 
   // Constraints
   @@unique([storeId, saleNumber])
@@ -2618,4 +2620,41 @@ model StoreExpense {
 
   @@index([storeId, spentAt])
   @@map("store_expenses")
+}
+
+// Right-of-withdrawal requests from buyers (Disposición 954/2025), sent without an
+// account from the storefront. The store decides; Lanzate only registers it and
+// gives the buyer a code. `isLate` flags an order older than 10 days, it never rejects.
+enum WithdrawalRequestStatus {
+  RECEIVED
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+model WithdrawalRequest {
+  id              String                  @id @default(cuid())
+  code            String                  @unique
+  storeId         String                  @map("store_id")
+  orderId         String?                 @map("order_id")
+  customerName    String                  @map("customer_name")
+  customerEmail   String                  @map("customer_email")
+  orderReference  String?                 @map("order_reference")
+  comment         String?                 @db.Text
+  status          WithdrawalRequestStatus @default(RECEIVED)
+  rejectionReason String?                 @map("rejection_reason") @db.Text
+  isLate          Boolean                 @default(false) @map("is_late")
+  // HMAC of the buyer's IP, never the IP itself (same util as online orders)
+  clientIpHash    String?                 @map("client_ip_hash")
+  createdAt       DateTime                @default(now()) @map("created_at")
+  updatedAt       DateTime                @updatedAt @map("updated_at")
+  respondedAt     DateTime?               @map("responded_at")
+
+  store Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([storeId, status, createdAt])
+  @@index([storeId, clientIpHash, createdAt])
+  @@index([storeId, customerEmail, createdAt])
+  @@map("withdrawal_requests")
 }
