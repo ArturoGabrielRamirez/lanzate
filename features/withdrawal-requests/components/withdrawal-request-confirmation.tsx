@@ -30,7 +30,16 @@ export function WithdrawalRequestConfirmation({ code, storeName, customerEmail, 
         {t('title')}
       </Title>
 
-      <BaseCard padding="none" rounded="md" style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)' }}>
+      {/* The card's own background is the app's (dark in dark mode): it must take the store's, or the code vanishes */}
+      <BaseCard
+        padding="none"
+        rounded="md"
+        style={{
+          backgroundColor: 'var(--sf-bg)',
+          borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
+          color: 'var(--sf-text)',
+        }}
+      >
         <BaseCardContent className="space-y-1 py-4">
           <Text className="text-xs uppercase tracking-wide" style={{ color: mutedColor }}>
             {t('codeLabel')}
