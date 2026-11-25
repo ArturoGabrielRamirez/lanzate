@@ -1,5 +1,5 @@
 /**
- * Task Group 3 — CheckoutSuccessOverlay proper dialog behavior (4 tests)
+ * Task Group 3 — CheckoutSuccessOverlay proper dialog behavior (5 tests)
  *
  * Verifies modalDepth, keyboard dismissal, and ARIA attributes.
  */
@@ -43,16 +43,25 @@ describe('CheckoutSuccessOverlay', () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 
-  it('renders with role="dialog" and aria-modal="true"', () => {
-    const { container } = render(<CheckoutSuccessOverlay result={result} onClose={mock()} />)
-    const dialog = container.querySelector('[role="dialog"]')
+  it('renders as a labelled dialog (the global Dialog, portaled to the body)', () => {
+    render(<CheckoutSuccessOverlay result={result} onClose={mock()} />)
+    const dialog = document.body.querySelector('[role="dialog"]')
     expect(dialog).toBeTruthy()
-    expect(dialog?.getAttribute('aria-modal')).toBe('true')
+    expect(dialog?.getAttribute('aria-labelledby')).toBeTruthy()
+  })
+
+  it('has a Done button that calls onClose', () => {
+    const onClose = mock()
+    render(<CheckoutSuccessOverlay result={result} onClose={onClose} />)
+    const button = [...document.body.querySelectorAll('button')].find((b) => b.textContent?.includes('successDone') || b.textContent?.includes('Listo') || b.textContent?.includes('Done'))
+    expect(button).toBeTruthy()
+    act(() => { (button as HTMLButtonElement).click() })
+    expect(onClose).toHaveBeenCalled()
   })
 
   it('renders an aria-live="assertive" region inside the overlay', () => {
-    const { container } = render(<CheckoutSuccessOverlay result={result} onClose={mock()} />)
-    const liveRegion = container.querySelector('[aria-live="assertive"]')
+    render(<CheckoutSuccessOverlay result={result} onClose={mock()} />)
+    const liveRegion = document.body.querySelector('[aria-live="assertive"]')
     expect(liveRegion).toBeTruthy()
   })
 })

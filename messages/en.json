@@ -3284,6 +3284,7 @@
             "itemPlural": "items"
           },
           "processed": "Sale processed",
+          "successDone": "Done",
           "collectionCard": {
             "title": "Collection data",
             "alias": "Alias",

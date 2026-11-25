@@ -3293,6 +3293,7 @@
             "itemPlural": "artículos"
           },
           "processed": "Venta procesada",
+          "successDone": "Listo",
           "collectionCard": {
             "title": "Datos de cobro",
             "alias": "Alias",
