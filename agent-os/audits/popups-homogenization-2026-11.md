@@ -52,7 +52,9 @@ Nota: `entity-banner` (A4) no tiene ningún caller con `actionItems`: el "⋯" d
 | A6 | `ai-assistant/.../navi-store-selector.tsx` | Panel de Navi (y tarjeta de `/dashboard`), selector de tienda | `Popover` crudo | `PopoverDrawer` | Selector anclado. En celular quedaría una hoja sobre otra (§6) |
 | A7 | `products/.../steps/attribute-name-combobox.tsx` | Nuevo producto (`/stores/:sub/products`) → Opciones y variantes → nombre del atributo | `Popover` + `Command` crudos | Base nuevo `AutocompleteField` | Autocompletado anclado al input: no puede ser diálogo, pero tiene que vivir en un componente base |
 
-## 3. B. Usan el wrapper equivocado
+## 3. B. Usan el wrapper equivocado (HECHO, 2026-11-25)
+
+B1 a B4 pasaron a `PopoverDrawer` con título y descripción (`PopoverDrawer` suma `description`), campos globales (`InputField`, también `as="textarea"`) y foco automático en el primer campo (`FocusFirstField`). B1: sin fecha elegida la fila muestra "Hoy · día mes" (el pedido se crea hoy; el valor sigue vacío). El selector de edad de los términos (`accept-terms-button`) es un `<input type="date">` nativo de fecha de nacimiento: no se reutiliza porque el calendario de la venta solo admite fechas futuras y no tiene selector de año. B5 usa `drawer-mobile`. Aparte: el error "Invalid file type" al crear un producto digital era la validación de `fileType` (solo minúsculas y `/`) frente al placeholder "PDF, ZIP, MP3": ahora acepta mayúsculas y MIME reales.
 
 | # | Archivo | Dónde verlo | Actual | Cambiar por | Por qué |
 |---|---|---|---|---|---|
