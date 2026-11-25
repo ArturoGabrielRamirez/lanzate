@@ -6130,6 +6130,8 @@
       "outOfStock": "Sin stock",
       "unlimitedStock": "Ilimitado",
       "variantsTitle": "Variantes del producto",
+      "stockLabel": "Stock",
+      "priceLabel": "Precio",
       "noVariants": "Este producto no tiene variantes configuradas.",
       "selectAria": "Seleccionar {name}",
       "unitsAbbr": "{count} uds.",

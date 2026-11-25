@@ -6120,6 +6120,8 @@
       "outOfStock": "Out of stock",
       "unlimitedStock": "Unlimited",
       "variantsTitle": "Product variants",
+      "stockLabel": "Stock",
+      "priceLabel": "Price",
       "noVariants": "This product has no variants configured.",
       "selectAria": "Select {name}",
       "unitsAbbr": "{count} units",
