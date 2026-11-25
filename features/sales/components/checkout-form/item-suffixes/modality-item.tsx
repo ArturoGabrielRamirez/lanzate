@@ -74,6 +74,7 @@ export function ModalityItem() {
               }}
               onCloseAutoFocus={(e) => e.preventDefault()}
             >
+              <div className="px-3 md:px-0">
               {FULFILLMENT_MODALITY_OPTIONS
                 .filter(({ value }) => fulfillmentOptions.allowedModes.includes(value))
                 .map(({ value, icon: Icon, labelKey }) => {
@@ -101,6 +102,7 @@ export function ModalityItem() {
                   </DropDrawerItem>
                 )
               })}
+              </div>
             </DropDrawerContent>
           </DropDrawer>
         ) : (

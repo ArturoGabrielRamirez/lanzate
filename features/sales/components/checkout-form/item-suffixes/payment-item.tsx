@@ -112,6 +112,7 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
               {/* Single payment mode — method list */}
               {!isMultiPago ? (
                 <DropDrawerContent onCloseAutoFocus={(e) => e.preventDefault()}>
+                  <div className="px-3 md:px-0">
                   {isLoadingMethods ? (
                     <Item
                       icon={<HelpCircle size={14} />}
@@ -170,6 +171,7 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
                       </DropDrawerItem>
                     </>
                   )}
+                  </div>
                 </DropDrawerContent>
               ) : (
                 /* Multi-pago mode — rows with amounts */
@@ -183,7 +185,7 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
                     }
                   }}
                 >
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-3 px-4 md:px-1">
                     <BalanceBar
                       allocatedTotal={allocatedTotal}
                       orderTotal={collectTotal}

@@ -71,6 +71,7 @@ export function BranchItem({ branches, currentBranchId }: BranchItemProps) {
               }}
               onCloseAutoFocus={(e) => e.preventDefault()}
             >
+              <div className="px-3 md:px-0">
               {pickupBranches.map((branch) => {
                 const isActive = pickupBranchId === branch.id
                 return (
@@ -96,6 +97,7 @@ export function BranchItem({ branches, currentBranchId }: BranchItemProps) {
                   </DropDrawerItem>
                 )
               })}
+              </div>
             </DropDrawerContent>
           </DropDrawer>
         ) : (

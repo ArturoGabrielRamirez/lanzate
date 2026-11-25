@@ -494,6 +494,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                 </Button>
               </DropDrawerTrigger>
               <DropDrawerContent>
+                <div className="px-3 md:px-0">
                 {availableModes.map((mode, index) => {
                   const Icon = CHECKOUT_MODE_ICONS[mode]
                   const isActive = values.checkoutMode === mode
@@ -517,6 +518,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                     </DropDrawerItem>
                   )
                 })}
+                </div>
               </DropDrawerContent>
             </DropDrawer>
           </WithShortcut>
