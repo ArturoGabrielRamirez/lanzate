@@ -5,6 +5,11 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/features/global/components/tooltip/tooltip";
 import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import { type InputFieldProps } from "@/features/global/types/form";
 import { sanitizeNumericInput } from "@/features/global/utils/sanitize-numeric-input";
@@ -23,11 +28,6 @@ import {
   InputGroupText,
 } from "@/features/shadcn/components/ui/input-group";
 import { Textarea } from "@/features/shadcn/components/ui/textarea";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
 
 /**

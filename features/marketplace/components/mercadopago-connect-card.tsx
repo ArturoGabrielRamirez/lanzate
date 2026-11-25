@@ -12,6 +12,7 @@ import { Badge } from '@/features/global/components/badge/badge'
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card'
 import { Button } from '@/features/global/components/button/button'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/global/components/tooltip/tooltip'
 import { disconnectMercadoPagoAction } from '@/features/marketplace/actions/disconnect-mercadopago.action'
 import { getMercadoPagoConnectionStatusAction } from '@/features/marketplace/actions/get-mercadopago-connection-status.action'
 import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions/initiate-mercadopago-connect.action'
@@ -19,7 +20,6 @@ import { MARKETPLACE_COMMISSION_BY_PLAN } from '@/features/marketplace/constants
 import { MP_CONNECTION_BADGE_VARIANTS } from '@/features/marketplace/constants/mp-connection.constants'
 import type { MercadoPagoConnectCardProps } from '@/features/marketplace/types/components'
 import { buttonVariants } from '@/features/shadcn/components/ui/button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
 import { cn } from '@/features/shadcn/utils/cn'
 
 

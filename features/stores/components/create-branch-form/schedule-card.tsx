@@ -10,7 +10,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
 import type { ScheduleCardProps } from "@/features/stores/types/branch";
 

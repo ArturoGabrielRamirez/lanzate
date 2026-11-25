@@ -77,7 +77,7 @@ mock.module('@/features/global/components/dialog/dialog', () => {
 });
 
 // Stub the tooltip so children always render flatly.
-mock.module('@/features/shadcn/components/ui/tooltip', () => {
+mock.module('@/features/global/components/tooltip/tooltip', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const React = require('react') as typeof import('react');
     return {

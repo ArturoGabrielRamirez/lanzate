@@ -14,6 +14,11 @@ import { Controller, useForm, useFormContext } from "react-hook-form";
 
 import { Button as GlobalButton } from "@/features/global/components/button/button";
 import { NumberFieldUnitSelect } from "@/features/global/components/form/number-field-unit-select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/features/global/components/tooltip/tooltip";
 import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import { type NumberFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
@@ -22,11 +27,6 @@ import {
   FieldDescription,
   FieldError,
 } from "@/features/shadcn/components/ui/field";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
 
 /**

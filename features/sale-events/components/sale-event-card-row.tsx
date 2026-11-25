@@ -27,6 +27,7 @@ import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/global/components/tooltip/tooltip';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { EditSaleEventDialog } from '@/features/sale-events/components/edit-sale-event-dialog';
@@ -50,7 +51,6 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
 import { Link } from '@/i18n/navigation';
 
 /** How many targeted products the scope cell lists before "y N más". */

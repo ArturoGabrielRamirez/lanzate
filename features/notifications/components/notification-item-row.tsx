@@ -3,15 +3,15 @@
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Item } from '@/features/global/components/item/item';
-import { formatTimeAgo } from '@/features/global/utils/date-formatting';
-import { NOTIFICATION_DISPLAY } from '@/features/notifications/constants/notification-display.constants';
-import type { NotificationItem } from '@/features/notifications/types/notification.types';
-import { formatNotificationMessage } from '@/features/notifications/utils/format-notification-message';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from '@/features/shadcn/components/ui/tooltip';
+} from '@/features/global/components/tooltip/tooltip';
+import { formatTimeAgo } from '@/features/global/utils/date-formatting';
+import { NOTIFICATION_DISPLAY } from '@/features/notifications/constants/notification-display.constants';
+import type { NotificationItem } from '@/features/notifications/types/notification.types';
+import { formatNotificationMessage } from '@/features/notifications/utils/format-notification-message';
 
 export interface NotificationItemRowProps {
   item: NotificationItem;

@@ -1,9 +1,9 @@
 "use client"
 
 import { badgeVariants } from "@/features/global/components/badge/badge-variants"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/global/components/tooltip/tooltip"
 import { STATUS_DOT_VARIANTS } from "@/features/global/constants/badge.constants"
 import { type BadgeProps } from "@/features/global/types/badge.types"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
 import { cn } from "@/features/shadcn/utils/cn"
 
 function Badge({ className, variant, size, shape, tooltip, statusDot, showDot, pulse, children, ...props }: BadgeProps) {

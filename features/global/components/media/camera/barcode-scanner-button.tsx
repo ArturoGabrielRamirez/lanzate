@@ -5,15 +5,15 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { BarcodeScannerDialog } from '@/features/global/components/media/camera/barcode-scanner-dialog'
-import type { BarcodeScannerButtonProps } from '@/features/global/types/media.types'
-import {
-  InputGroupButton,
-} from '@/features/shadcn/components/ui/input-group'
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from '@/features/shadcn/components/ui/tooltip'
+} from '@/features/global/components/tooltip/tooltip'
+import type { BarcodeScannerButtonProps } from '@/features/global/types/media.types'
+import {
+  InputGroupButton,
+} from '@/features/shadcn/components/ui/input-group'
 
 /**
  * BarcodeScannerButton — self-contained trigger for barcode scanning.

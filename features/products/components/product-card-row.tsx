@@ -23,6 +23,7 @@ import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialo
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { Item } from '@/features/global/components/item/item';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/global/components/tooltip/tooltip';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import type { CropCoords } from '@/features/global/types/media.types';
 import { formatCurrency } from '@/features/global/utils/format-currency';
@@ -48,7 +49,6 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
 import { Link, useRouter } from '@/i18n/navigation';
 
 import type { ProductImage } from '@prisma/client';

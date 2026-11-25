@@ -12,6 +12,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/features/global/components/tooltip/tooltip";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import type { AutocompleteFieldProps } from "@/features/global/types/form";
 import {
@@ -32,11 +37,6 @@ import {
   PopoverAnchor,
   PopoverContent,
 } from "@/features/shadcn/components/ui/popover";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
 
 /**
  * Text input with a list of suggestions (an autocomplete).

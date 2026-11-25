@@ -4,13 +4,13 @@ import { PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
-import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
-import type { AddProductButtonGateProps } from "@/features/products/types/gate";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
+import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
+import type { AddProductButtonGateProps } from "@/features/products/types/gate";
 import { ACCOUNT_TYPES, hasReachedProductsPerStoreLimit } from "@/features/subscriptions/config";
 
 /**

@@ -19,13 +19,13 @@ import {
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
-import { formatTimeAgo } from '@/features/global/utils/date-formatting';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@/features/shadcn/components/ui/tooltip';
+} from '@/features/global/components/tooltip/tooltip';
+import { formatTimeAgo } from '@/features/global/utils/date-formatting';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardProps) {

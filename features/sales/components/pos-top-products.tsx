@@ -8,11 +8,11 @@ import { useTranslations } from 'next-intl'
 
 import { IndustrialCard } from '@/features/global/components/industrial-card'
 import { Item } from '@/features/global/components/item/item'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/global/components/tooltip/tooltip'
 import { ProductThumb } from '@/features/sales/components/product-thumb'
 import { POS_TOP_PRODUCTS_GRID_SIZE } from '@/features/sales/constants/pos'
 import { usePosTopProducts } from '@/features/sales/hooks/use-pos-top-products'
 import type { PosTopProduct, PosTopProductsProps } from '@/features/sales/types/pos.types'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
 import { Link } from '@/i18n/navigation'
 
 function PosTopProducts({ storeId, subdomain, onProductClick }: PosTopProductsProps) {

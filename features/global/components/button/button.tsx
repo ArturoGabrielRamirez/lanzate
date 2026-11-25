@@ -4,15 +4,15 @@ import * as React from "react";
 import { Badge } from "@/features/global/components/badge/badge";
 import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { Spinner } from "@/features/global/components/spinner/spinner";
-import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
-import { type ButtonProps, type ButtonSize } from "@/features/global/types/button.types";
-import { buttonVariants } from "@/features/shadcn/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
+import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
+import { type ButtonProps, type ButtonSize } from "@/features/global/types/button.types";
+import { buttonVariants } from "@/features/shadcn/components/ui/button";
 import { cn } from "@/features/shadcn/utils/cn";
 
 /** Filter-row sizes take the height of their shadcn twin and add the field radius. */

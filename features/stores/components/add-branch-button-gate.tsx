@@ -8,7 +8,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
 import { CreateBranchForm } from "@/features/stores/components/create-branch-form/create-branch-form";
 import type { AddBranchButtonGateProps } from "@/features/stores/types/gate";
 import { ACCOUNT_TYPES, hasReachedBranchesPerStoreLimit } from "@/features/subscriptions/config";
