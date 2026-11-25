@@ -35,7 +35,7 @@ import { StorefrontAccountMenu } from '@/features/storefront/components/storefro
 import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link';
 import { StorefrontLanguageSwitcher } from '@/features/storefront/components/storefront-language-switcher';
 import { StorefrontMobileMenu } from '@/features/storefront/components/storefront-mobile-menu';
-import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
+import { STOREFRONT_PRODUCTS_ROUTE, STOREFRONT_WITHDRAWAL_ROUTE } from '@/features/storefront/constants';
 import type { StorefrontHeaderProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/server';
@@ -122,6 +122,13 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
             >
               {t('products')}
             </Link>
+            <Link
+              href={`/s/${store.subdomain}${STOREFRONT_WITHDRAWAL_ROUTE}`}
+              className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+              style={{ color: 'var(--sf-text)' }}
+            >
+              {t('withdrawal')}
+            </Link>
             {user && (
               <Link
                 href={`/s/${store.subdomain}/my-orders`}
@@ -143,6 +150,13 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
               style={{ color: 'var(--sf-text)' }}
             >
               {t('products')}
+            </Link>
+            <Link
+              href={`/s/${store.subdomain}${STOREFRONT_WITHDRAWAL_ROUTE}`}
+              className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+              style={{ color: 'var(--sf-text)' }}
+            >
+              {t('withdrawal')}
             </Link>
             {user && (
               <Link

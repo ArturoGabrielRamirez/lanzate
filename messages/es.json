@@ -1112,6 +1112,13 @@
       "stockLotGapChanged": "El stock o los lotes cambiaron mientras tanto (por ejemplo, por una venta). Revisá los números de nuevo.",
       "untrackedQuantityExceeded": "No hay tantas unidades sin lote: quedan {available}.",
       "reconcileBelowReserved": "No se puede dejar el stock en {lots}: hay {reserved} apartadas por pedidos online."
+    },
+    "withdrawal": {
+      "botDetected": "No pudimos verificar que seas una persona. Probá de nuevo.",
+      "storeNotFound": "No encontramos la tienda.",
+      "tooManyFromIp": "Se mandaron demasiadas solicitudes desde tu conexión. Probá de nuevo más tarde.",
+      "tooManyFromEmail": "Ya se registraron varias solicitudes con este email hoy. Si necesitás ayuda, escribile a la tienda.",
+      "codeGenerationFailed": "No pudimos generar el código. Probá de nuevo."
     }
   },
   "success": {
@@ -1218,6 +1225,9 @@
     "storefrontMp": {
       "linkReady": "Link de pago listo",
       "returnChecked": "Pago verificado"
+    },
+    "withdrawal": {
+      "created": "Solicitud de arrepentimiento registrada."
     }
   },
   "subscriptions": {
@@ -7009,7 +7019,8 @@
         "myOrders": "Mis pedidos",
         "profile": "Perfil",
         "logout": "Cerrar sesión"
-      }
+      },
+      "withdrawal": "Botón de arrepentimiento"
     },
     "product": {
       "startingAt": "Desde",
@@ -7047,7 +7058,8 @@
       "openNow": "Abierto ahora",
       "closedNow": "Cerrado ahora",
       "todayHours": "Hoy {open} a {close}",
-      "salesTermsLink": "Términos de venta"
+      "salesTermsLink": "Términos de venta",
+      "withdrawalLink": "Botón de arrepentimiento"
     },
     "featuredProducts": {
       "comingSoon": "Próximamente habrá productos disponibles.",
@@ -7435,6 +7447,76 @@
       "heading": "Guardá tu historial de compras",
       "body": "Creá una cuenta con el mismo email de esta compra y vas a ver todos tus pedidos en un solo lugar.",
       "ctaButton": "Crear cuenta gratis"
+    },
+    "withdrawal": {
+      "meta": {
+        "title": "Arrepentimiento de compra"
+      },
+      "page": {
+        "title": "Arrepentimiento de compra",
+        "subtitle": "Tienda {name}"
+      },
+      "right": {
+        "title": "Tu derecho",
+        "body": "Si compraste en {name} a distancia (por la tienda online, por teléfono o por mensajería), tenés derecho a arrepentirte de la compra dentro de los 10 días corridos desde que recibiste el producto o desde que contrataste el servicio, lo que ocurra último. No tenés que dar explicaciones y no te cuesta nada. Ninguna cláusula puede dejar sin efecto este derecho."
+      },
+      "how": {
+        "title": "Cómo hacerlo",
+        "step1": "Completá el formulario de esta página. No hace falta tener cuenta ni iniciar sesión.",
+        "step2": "Poné tu nombre, tu email y, si lo tenés, el número de tu pedido.",
+        "step3": "Al enviar, vas a ver en pantalla un código de solicitud y te lo mandamos por email. Guardalo: es tu constancia.",
+        "step4": "La tienda revisa tu solicitud y te dice cómo devolver el producto."
+      },
+      "returns": {
+        "title": "Devolución y reintegro",
+        "body": "Tenés que dejar el producto a disposición de la tienda, tal como lo recibiste. Los gastos de devolución los paga la tienda. Te reintegran todo lo que pagaste, incluido el envío original, por el mismo medio de pago que usaste. Si pagaste con Mercado Pago, el reintegro lo acredita Mercado Pago en sus plazos."
+      },
+      "exceptions": {
+        "title": "Cuándo no aplica",
+        "item1": "Productos perecederos o que ya se usaron o consumieron.",
+        "item2": "Las otras excepciones que prevé la ley, por ejemplo productos hechos a medida o personalizados, o contenido digital que ya descargaste.",
+        "item3": "Compras hechas en persona en el local, salvo que la tienda decida ofrecerlo igual."
+      },
+      "form": {
+        "title": "Pedir el arrepentimiento",
+        "name": "Nombre y apellido",
+        "namePlaceholder": "Tu nombre",
+        "email": "Email",
+        "emailPlaceholder": "El email con el que compraste",
+        "emailHint": "Te mandamos el código de tu solicitud a este email.",
+        "orderReference": "Número de pedido",
+        "orderReferencePlaceholder": "Por ejemplo, 0123",
+        "orderReferenceHint": "Opcional. Lo encontrás en el seguimiento de tu pedido.",
+        "comment": "Comentario",
+        "commentPlaceholder": "Si querés, contanos algo más",
+        "submit": "Enviar solicitud",
+        "submitting": "Enviando..."
+      },
+      "errors": {
+        "nameRequired": "Ingresá tu nombre.",
+        "nameTooLong": "El nombre es demasiado largo.",
+        "emailRequired": "Ingresá tu email.",
+        "emailInvalid": "Ingresá un email válido.",
+        "orderReferenceTooLong": "El número de pedido es demasiado largo.",
+        "commentTooLong": "El comentario es demasiado largo (máximo 1000 caracteres).",
+        "submitFailed": "No pudimos enviar tu solicitud. Probá de nuevo en unos minutos."
+      },
+      "confirmation": {
+        "title": "Recibimos tu solicitud",
+        "codeLabel": "Código de tu solicitud",
+        "keepCode": "Guardá este código: es la constancia de que pediste arrepentirte.",
+        "emailSent": "Te mandamos el código a {email}.",
+        "emailNotSent": "No pudimos mandarte el email, pero tu solicitud quedó registrada. Guardá este código.",
+        "next": "{name} va a revisar tu solicitud y te va a responder para decirte cómo devolver el producto y cómo recibís el reintegro.",
+        "backToStore": "Volver a la tienda",
+        "copyCode": "Copiar código",
+        "copied": "Código copiado"
+      },
+      "responsibility": {
+        "title": "Quién responde",
+        "body": "La venta es entre vos y {name}. Lanzate es la plataforma que le da a la tienda su tienda online: registra tu solicitud y le avisa, pero no vende, no entrega ni hace el reintegro.",
+        "noReply": "Si la tienda no responde, escribinos a {email} y vamos a intentar contactarla. También podés acudir a los organismos de defensa del consumidor."
+      }
     }
   },
   "media": {

@@ -1108,6 +1108,13 @@
       "unauthorized": "You do not have permission to modify this employee.",
       "removeFailed": "Could not remove the employee",
       "updateFailed": "Could not update the employee"
+    },
+    "withdrawal": {
+      "botDetected": "We could not verify you are a person. Try again.",
+      "storeNotFound": "We could not find the store.",
+      "tooManyFromIp": "Too many requests were sent from your connection. Try again later.",
+      "tooManyFromEmail": "Several requests were already registered with this email today. If you need help, write to the store.",
+      "codeGenerationFailed": "We could not generate the code. Try again."
     }
   },
   "success": {
@@ -1214,6 +1221,9 @@
     "storefrontMp": {
       "linkReady": "Payment link ready",
       "returnChecked": "Payment checked"
+    },
+    "withdrawal": {
+      "created": "Withdrawal request registered."
     }
   },
   "subscriptions": {
@@ -6999,7 +7009,8 @@
         "myOrders": "My orders",
         "profile": "Profile",
         "logout": "Log out"
-      }
+      },
+      "withdrawal": "Withdrawal button"
     },
     "meta": {
       "storeNotFound": "Store not found",
@@ -7043,7 +7054,8 @@
       "openNow": "Open now",
       "closedNow": "Closed now",
       "todayHours": "Today {open} to {close}",
-      "salesTermsLink": "Sales terms"
+      "salesTermsLink": "Sales terms",
+      "withdrawalLink": "Withdrawal button"
     },
     "featuredProducts": {
       "comingSoon": "Products coming soon.",
@@ -7431,6 +7443,76 @@
       "heading": "Save your purchase history",
       "body": "Create an account with the same email you used for this order to see all your orders in one place.",
       "ctaButton": "Create free account"
+    },
+    "withdrawal": {
+      "meta": {
+        "title": "Withdrawal from a purchase"
+      },
+      "page": {
+        "title": "Withdrawal from a purchase",
+        "subtitle": "Store {name}"
+      },
+      "right": {
+        "title": "Your right",
+        "body": "If you bought from {name} at a distance (through the online store, by phone or by message), you have the right to withdraw from the purchase within 10 calendar days of receiving the product or of contracting the service, whichever happens last. You do not need to give reasons and it costs you nothing. No clause can waive this right."
+      },
+      "how": {
+        "title": "How to use it",
+        "step1": "Fill in the form on this page. You do not need an account or to sign in.",
+        "step2": "Enter your name, your email and, if you have it, your order number.",
+        "step3": "When you send it, you will see a request code on screen and receive it by email. Keep it: it is your proof.",
+        "step4": "The store will review your request and tell you how to return the product."
+      },
+      "returns": {
+        "title": "Return and refund",
+        "body": "You must make the product available to the store in the condition you received it. The store covers the return costs. You will be refunded the full amount paid, including the original shipping, by the same payment method you used. If you paid with Mercado Pago, Mercado Pago credits the refund within its own timeframes."
+      },
+      "exceptions": {
+        "title": "When it does not apply",
+        "item1": "Perishable products, or products already used or consumed.",
+        "item2": "The other exceptions set by law, for example made-to-measure or personalised products, or digital content already downloaded.",
+        "item3": "Purchases made in person at the shop, unless the store decides to offer it anyway."
+      },
+      "form": {
+        "title": "Request the withdrawal",
+        "name": "Full name",
+        "namePlaceholder": "Your name",
+        "email": "Email",
+        "emailPlaceholder": "The email you bought with",
+        "emailHint": "We will send your request code to this email.",
+        "orderReference": "Order number",
+        "orderReferencePlaceholder": "For example, 0123",
+        "orderReferenceHint": "Optional. You can find it in your order tracking page.",
+        "comment": "Comment",
+        "commentPlaceholder": "If you wish, tell us more",
+        "submit": "Send request",
+        "submitting": "Sending..."
+      },
+      "errors": {
+        "nameRequired": "Enter your name.",
+        "nameTooLong": "The name is too long.",
+        "emailRequired": "Enter your email.",
+        "emailInvalid": "Enter a valid email.",
+        "orderReferenceTooLong": "The order number is too long.",
+        "commentTooLong": "The comment is too long (1000 characters maximum).",
+        "submitFailed": "We could not send your request. Try again in a few minutes."
+      },
+      "confirmation": {
+        "title": "We received your request",
+        "codeLabel": "Your request code",
+        "keepCode": "Keep this code: it proves that you asked to withdraw.",
+        "emailSent": "We sent the code to {email}.",
+        "emailNotSent": "We could not send the email, but your request is registered. Keep this code.",
+        "next": "{name} will review your request and reply to tell you how to return the product and how you get the refund.",
+        "backToStore": "Back to the store",
+        "copyCode": "Copy code",
+        "copied": "Code copied"
+      },
+      "responsibility": {
+        "title": "Who is responsible",
+        "body": "The sale is between you and {name}. Lanzate is the platform that gives the store its online shop: it registers your request and notifies the store, but it does not sell, deliver or make the refund.",
+        "noReply": "If the store does not reply, write to us at {email} and we will try to contact it. You can also go to the consumer protection agencies."
+      }
     }
   },
   "media": {
