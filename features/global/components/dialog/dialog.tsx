@@ -112,7 +112,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                 <DrawerContent
                     ref={ref}
                     data-slot="dialog-content"
-                    className={cn("max-h-[90vh] bg-card", className)}
+                    className={cn("bg-card", className)}
                     {...props}
                 >
                     <ModalBlock />
@@ -177,7 +177,9 @@ function DialogBody({ className, ...props }: DialogBodyProps) {
     // pb-4: the content never touches the footer's line. When a footer is inside the body (even
     // inside its <form>) the body adds none: that footer puts the space above its line itself (mt-4).
     if (responsive === "drawer-mobile" && isMobile) {
-        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col px-4 pb-4 has-[[data-slot=dialog-footer]]:pb-0", className)} {...props} />
+        // overflow-y-auto: the body is the part that scrolls when the sheet is taller than the screen, so a
+        // footer that is a sibling of the body (not inside it) stays in view under it
+        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 has-[[data-slot=dialog-footer]]:pb-0", className)} {...props} />
     }
 
     return <div data-slot="dialog-body" className="contents" {...props} />
@@ -211,7 +213,8 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
         if (responsive === "drawer-mobile" && isMobile) {
             return cn(
                 // Inside the body (often inside its <form>) the footer brings the space above its line itself
-                "mt-auto flex-col items-stretch py-4 in-data-[slot=dialog-body]:mt-4",
+                // sticky: when the sheet scrolls, the buttons stay in view (also nested in a <form> inside the body)
+                "sticky bottom-0 z-10 mt-auto flex-col items-stretch bg-card py-4 in-data-[slot=dialog-body]:mt-4",
                 separator && "border-t border-border",
                 // The sheet's header already has a bottom line: right after it (no body) a second line would double it
                 "[[data-slot=dialog-header]+&]:border-t-0",

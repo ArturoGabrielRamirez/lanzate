@@ -220,7 +220,7 @@ export function ScheduleEditDialog({
                 if (!isOpen) handleCancel();
             }}
         >
-            <DialogContent size="md" className="flex flex-col max-h-[90vh]">
+            <DialogContent size="md" className="flex flex-col max-h-[90dvh]">
                 <DialogHeader>
                     <DialogTitle>
                         {t("scheduleLabel", { n: titleNumber })}

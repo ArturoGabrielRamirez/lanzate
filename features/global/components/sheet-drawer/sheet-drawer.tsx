@@ -78,7 +78,7 @@ function SheetDrawerContent({
     return (
       <DrawerContent
         data-slot="sheet-drawer-content"
-        className={cn("max-h-[90vh] bg-card", className)}
+        className={cn("bg-card", className)}
         {...props}
       >
         {children}

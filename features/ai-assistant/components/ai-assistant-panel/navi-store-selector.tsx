@@ -38,7 +38,7 @@ export function NaviStoreSelector({
         </Button>
       }
     >
-      <div className="flex max-h-[50vh] flex-col gap-0.5 overflow-y-auto md:max-h-48">
+      <div className="flex max-h-[50dvh] flex-col gap-0.5 overflow-y-auto md:max-h-48">
         {stores.map((store) => (
           <Button
             key={store.id}

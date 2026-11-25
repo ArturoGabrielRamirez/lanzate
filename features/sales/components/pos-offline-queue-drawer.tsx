@@ -79,7 +79,7 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
         <SheetDrawerContent side="right" hideCloseButton className={isMobile ? undefined : 'w-96 p-0 flex flex-col'}>
           {/* Phone: the standard sheet header, with the close button at its edge. Desktop: the panel's own
               bar below, and this header only for screen readers */}
-          <SheetDrawerHeader className={isMobile ? 'relative' : 'sr-only'}>
+          <SheetDrawerHeader className={isMobile ? undefined : 'sr-only'}>
             <SheetDrawerTitle>{t('title')}</SheetDrawerTitle>
             <SheetDrawerDescription>{t('description')}</SheetDrawerDescription>
             {isMobile && (
@@ -96,7 +96,7 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
               </Button>
             )}
           </SheetDrawerHeader>
-          <div className={isMobile ? 'flex flex-col max-h-[80vh]' : 'flex flex-col flex-1 min-h-0'}>
+          <div className={isMobile ? 'flex flex-col max-h-[80dvh]' : 'flex flex-col flex-1 min-h-0'}>
             {!isMobile && (
               <div className="flex items-center justify-between px-4 py-3 border-b border-border/40">
                 <span className="text-sm font-semibold">{t('title')}</span>

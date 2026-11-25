@@ -23,7 +23,7 @@ export function ContactFormDialog({ ctaLabel, dialogTitle, dialogDescription }: 
       </Button>
 
       <Dialog responsive="drawer-mobile" open={open} onOpenChange={setOpen}>
-        <DialogContent size="md" className="max-h-[90vh] overflow-y-auto">
+        <DialogContent size="md" className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{dialogTitle}</DialogTitle>
             <DialogDescription>{dialogDescription}</DialogDescription>

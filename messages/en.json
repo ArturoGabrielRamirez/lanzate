@@ -6462,7 +6462,8 @@
       "batchesDescription": "This product tracks expiry: its stock is handled by batches, each with its date. In the \"{tab}\" tab: to add units, use \"{addBatch}\"; to correct a batch that is already loaded, use \"{report}\".",
       "goToBatches": "Go to Batches and Expiry",
       "savesNow": "The adjustment is saved right away, it does not wait for the \"Save changes\" button of the form.",
-      "description": "Adjust the available stock of this variant."
+      "description": "Adjust the available stock of this variant.",
+      "batchesPopoverDescription": "This variant's stock is loaded by batches."
     },
     "inventoryCard": {
       "title": "Inventory",

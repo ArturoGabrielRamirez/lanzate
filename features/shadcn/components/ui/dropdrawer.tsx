@@ -318,13 +318,13 @@ function DropDrawerContent({
       >
         <DrawerContent
           data-slot="drop-drawer-content"
-          className={cn("max-h-[90vh] bg-card", className)}
+          className={cn("bg-card", className)}
           {...sheetProps}
         >
           {activeSubmenu ? (
             <>
               {/* Title centered like every other sheet; the back button sits at the left edge */}
-              <DrawerHeader className="relative">
+              <DrawerHeader>
                 <button
                   onClick={goBack}
                   className="hover:bg-muted/50 absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-1"
@@ -333,7 +333,7 @@ function DropDrawerContent({
                 </button>
                 <DrawerTitle className="px-8">{submenuTitle || "Submenu"}</DrawerTitle>
               </DrawerHeader>
-              <div className="flex-1 relative overflow-y-auto max-h-[70vh]">
+              <div className="flex-1 relative overflow-y-auto max-h-[70dvh]">
                 {/* Use AnimatePresence to handle exit animations */}
                 <AnimatePresence
                   initial={false}
@@ -363,7 +363,7 @@ function DropDrawerContent({
                 <DrawerTitle>{title ?? "Menu"}</DrawerTitle>
                 {title && description && <DrawerDescription>{description}</DrawerDescription>}
               </DrawerHeader>
-              <div className="overflow-y-auto max-h-[70vh]">
+              <div className="overflow-y-auto max-h-[70dvh]">
                 <AnimatePresence
                   initial={false}
                   mode="wait"

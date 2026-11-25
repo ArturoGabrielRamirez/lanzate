@@ -94,7 +94,7 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
           </DialogHeader>
 
           <DialogBody>
-          <div className="flex flex-col gap-2 py-2 max-h-[60vh] overflow-y-auto">
+          <div className="flex flex-col gap-2 py-2 max-h-[60dvh] overflow-y-auto">
             {isLoading && (
               <p className="py-6 text-center text-sm text-muted-foreground">{t('recentReports.loading')}</p>
             )}

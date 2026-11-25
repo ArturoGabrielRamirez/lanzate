@@ -63,7 +63,14 @@ const DrawerContent = React.forwardRef<
       <DrawerPrimitive.Content
         ref={ref}
         className={cn(
-          'fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border bg-background',
+          'fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border',
+          // Sheet: one background for every sheet (Dialog, SheetDrawer, DropDrawer, PopoverDrawer) and it never
+          // grows past the visible screen (dvh: the browser bar is not counted): what does not fit scrolls, with
+          // the header and the footer pinned (sticky). Legacy (public store): as it was.
+          // after:hidden!: vaul adds an ::after 200% tall below the drawer (to cover the gap when it is dragged up);
+          // inside a scrolling box that pseudo-element adds blank scroll space under the content and the sticky
+          // footer rises with it
+          resolvedVariant === 'sheet' ? 'max-h-[90dvh] overflow-y-auto bg-card after:hidden!' : 'max-h-[90vh] bg-background',
           className
         )}
         {...props}
@@ -85,10 +92,13 @@ function DrawerHeader({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   const variant = React.useContext(DrawerVariantContext);
+  // Sheet: the header stays at the top while the body scrolls (not when it is only for screen readers)
+  const pinned = variant === 'sheet' && !className?.includes('sr-only');
   return <div
     className={cn(
       'grid p-4',
       variant === 'sheet' ? 'gap-1 text-center' : 'gap-1.5 text-center sm:text-left',
+      pinned && 'sticky top-0 z-10 bg-card',
       className
     )}
     {...props}

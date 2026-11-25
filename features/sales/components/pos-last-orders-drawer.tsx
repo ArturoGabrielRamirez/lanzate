@@ -122,7 +122,7 @@ function DrawerBody({
     <>
       {isMobile ? (
         // Phone: the standard sheet header (centered title and description); the buttons sit at its edges
-        <SheetDrawerHeader className="relative">
+        <SheetDrawerHeader>
           <SheetDrawerTitle>{t('title')}</SheetDrawerTitle>
           <SheetDrawerDescription>{t('description')}</SheetDrawerDescription>
           <Link
@@ -281,7 +281,7 @@ export function PosLastOrdersDrawer({ storeId, subdomain, open, onClose, cashShi
             <SheetDrawerDescription>{t('description')}</SheetDrawerDescription>
           </SheetDrawerHeader>
         )}
-        <div className={isMobile ? 'flex flex-col max-h-[80vh]' : 'flex flex-col flex-1 min-h-0'}>
+        <div className={isMobile ? 'flex flex-col max-h-[80dvh]' : 'flex flex-col flex-1 min-h-0'}>
           <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} cashShiftId={cashShiftId} isMobile={isMobile} />
         </div>
       </SheetDrawerContent>

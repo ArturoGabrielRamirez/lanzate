@@ -96,7 +96,7 @@ export function EditBranchPaymentMethodsDialog({
                 {trigger}
             </DialogTrigger>
 
-            <DialogContent size="lg" className="overflow-hidden flex flex-col p-0 max-h-[90vh]">
+            <DialogContent size="lg" className="overflow-hidden flex flex-col p-0 max-h-[90dvh]">
                 <DialogTitle className="sr-only">Payment Methods</DialogTitle>
 
                 {state.isLoading ? (

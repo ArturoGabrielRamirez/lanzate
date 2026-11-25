@@ -358,7 +358,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
   }, [values.payments.length])
 
   return (
-    <div className="p-3 md:px-6 md:py-6 overflow-y-auto max-h-[62vh] flex flex-col gap-2">
+    <div className="p-3 md:px-6 md:py-6 overflow-y-auto max-h-[62dvh] flex flex-col gap-2">
 
       <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] gap-6 border-b pb-4 md:pb-6">
 

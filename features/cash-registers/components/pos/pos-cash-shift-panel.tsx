@@ -51,7 +51,7 @@ export function PosCashShiftPanel() {
       <SheetDrawerContent side="right" hideCloseButton className={isMobile ? undefined : 'w-96 p-0 flex flex-col'}>
         {/* Phone: the standard sheet header (centered), buttons at its edges. Desktop: the panel's own bar
             below, and this header only for screen readers */}
-        <SheetDrawerHeader className={isMobile ? 'relative' : 'sr-only'}>
+        <SheetDrawerHeader className={isMobile ? undefined : 'sr-only'}>
           <SheetDrawerTitle>
             {shift ? t('heading', { register: shift.register.name, branch: shift.branch.name }) : t('title')}
           </SheetDrawerTitle>
@@ -85,7 +85,7 @@ export function PosCashShiftPanel() {
             </>
           )}
         </SheetDrawerHeader>
-        <div className={isMobile ? 'flex max-h-[80vh] flex-col' : 'flex min-h-0 flex-1 flex-col'}>
+        <div className={isMobile ? 'flex max-h-[80dvh] flex-col' : 'flex min-h-0 flex-1 flex-col'}>
           {!isMobile && (
           <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
             <div className="flex min-w-0 flex-col">

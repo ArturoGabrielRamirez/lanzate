@@ -198,7 +198,7 @@ export function ImageEditorDialog({
         size="lg"
         className={cn(
           "p-0 overflow-hidden",
-          showBothTabs && "flex flex-col h-[90vh] md:h-[620px]"
+          showBothTabs && "flex flex-col h-[90dvh] md:h-[620px]"
         )}
       >
         <DialogHeader className={cn("px-6 pt-6 pb-0", showBothTabs && "shrink-0")}>
