@@ -27,6 +27,7 @@ function PopoverDrawer({
     children,
     contentClassName,
     align = 'end',
+    side,
     open: openProp,
     onOpenChange,
     hideTitle = false,
@@ -75,6 +76,7 @@ function PopoverDrawer({
             <PopoverContent
                 className={cn('w-80', padded ? 'p-3' : 'p-0', contentClassName)}
                 align={align}
+                side={side}
                 portal={portal}
                 onOpenAutoFocus={onOpenAutoFocus}
                 onCloseAutoFocus={onCloseAutoFocus}

@@ -272,6 +272,9 @@ function DropDrawerContent({
   };
 
   if (isMobile) {
+    // The menu-only positioning props (`align`, `sideOffset`) mean nothing on the bottom sheet.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { align, sideOffset, ...sheetProps } = props as React.ComponentProps<typeof DropdownMenuContent>;
     return (
       <SubmenuContext.Provider
         value={{
@@ -292,7 +295,7 @@ function DropDrawerContent({
         <DrawerContent
           data-slot="drop-drawer-content"
           className={cn("max-h-[90vh] bg-card", className)}
-          {...props}
+          {...sheetProps}
         >
           {activeSubmenu ? (
             <>

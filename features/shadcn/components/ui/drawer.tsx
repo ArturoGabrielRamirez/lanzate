@@ -5,15 +5,20 @@ import { Drawer as DrawerPrimitive } from 'vaul';
 
 import { cn } from '@/features/shadcn/utils/cn';
 
+// True inside a DrawerContent: any Drawer rendered there is opened from another drawer, so it must
+// be vaul's NestedRoot (a plain Root would stack a second overlay and close/scale the outer one).
+const InsideDrawerContext = React.createContext(false);
+
 function Drawer({
   shouldScaleBackground = true,
-  nested = false,
+  nested,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root> & {
-  /** Renders vaul's NestedRoot instead of Root — required when this drawer is opened from inside another already-open drawer-mobile dialog, so the outer one scales back instead of closing. */
+  /** Forces vaul's NestedRoot (true) or Root (false). Left out, it is detected: a drawer rendered inside another drawer's content is nested. */
   nested?: boolean
 }) {
-  const Comp = nested ? DrawerPrimitive.NestedRoot : DrawerPrimitive.Root
+  const insideDrawer = React.useContext(InsideDrawerContext)
+  const Comp = (nested ?? insideDrawer) ? DrawerPrimitive.NestedRoot : DrawerPrimitive.Root
   return <Comp
     shouldScaleBackground={shouldScaleBackground}
     {...props}
@@ -53,8 +58,10 @@ const DrawerContent = React.forwardRef<
       )}
       {...props}
     >
-      <div className="mx-auto mt-4 h-2 w-25 rounded-full bg-primary/30" />
-      {children}
+      <InsideDrawerContext.Provider value={true}>
+        <div className="mx-auto mt-4 h-2 w-25 rounded-full bg-primary/30" />
+        {children}
+      </InsideDrawerContext.Provider>
     </DrawerPrimitive.Content>
   </DrawerPortal>
 ));

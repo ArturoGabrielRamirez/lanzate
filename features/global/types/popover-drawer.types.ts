@@ -12,6 +12,8 @@ export interface PopoverDrawerProps {
     /** Extra classes for the desktop popover (default width is `w-80`). */
     contentClassName?: string
     align?: 'start' | 'center' | 'end'
+    /** Side of the trigger where the desktop popover opens. Default `bottom`. */
+    side?: 'top' | 'right' | 'bottom' | 'left'
     /** Controlled open state. When omitted the component keeps its own. */
     open?: boolean
     onOpenChange?: (open: boolean) => void

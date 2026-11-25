@@ -47,7 +47,7 @@ import { cn } from "@/features/shadcn/utils/cn"
 
 // ---- Root ----
 
-function Dialog({ responsive = "default", nested = false, children, open: openProp, onOpenChange, ...props }: DialogProps) {
+function Dialog({ responsive = "default", nested, children, open: openProp, onOpenChange, ...props }: DialogProps) {
     const isMobile = useIsMobile()
     const useDrawer = responsive === "drawer-mobile" && isMobile
 
