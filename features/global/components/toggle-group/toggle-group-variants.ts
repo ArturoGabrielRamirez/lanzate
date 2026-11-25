@@ -13,9 +13,17 @@ export const toggleGroupVariants = cva(
                 // selects, buttons); the other sizes keep the square industrial tray
                 field: [FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME],
             },
+            // The tray takes the whole width of its container ("mobile": only below md, like
+            // `hideTextOnMobile` of Button); the options share it, see toggleGroupItemVariants
+            fullWidth: {
+                none: "",
+                always: "w-full",
+                mobile: "max-md:w-full",
+            },
         },
         defaultVariants: {
             size: "md",
+            fullWidth: "none",
         },
     }
 )
@@ -36,10 +44,19 @@ export const toggleGroupItemVariants = cva(
                 // the tray's, so the selected option follows its rounded corners
                 field: "h-full rounded-xs px-3.5 text-[10px]",
             },
+            // Options grow from their content (flex-auto), so a short word ("Todos") does not take
+            // as much as a long one; min-w-0 lets the label (not the count) truncate when it
+            // still does not fit. Less side padding on mobile so more fits before truncating
+            fullWidth: {
+                none: "",
+                always: "min-w-0 flex-auto",
+                mobile: "max-md:min-w-0 max-md:flex-auto max-md:px-2",
+            },
         },
         defaultVariants: {
             selected: false,
             size: "md",
+            fullWidth: "none",
         },
     }
 )
