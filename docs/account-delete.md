@@ -30,7 +30,7 @@ El borrado de cuenta deberia incluir una "desactivacion" parcial de la cuenta po
 | 2. Cancelación | `users` | Limpia todos los campos de deleción, `isDeletionCancelled = true` |
 | 2. Cancelación | `stores` | Reactiva `storefrontEnabled` sólo en las tiendas que la Etapa 1 había apagado |
 | 2. Cancelación | `UserDeletionLog` | Inserta `action = 'CANCEL'` |
-| 3. Anonimización | `users` | `email`→`deleted-<id>@deleted.local`, `username`→`deleted_<id>`, borra `deletion_reason`/`ip`/`user_agent`, borra perfil público (`display_name`, `profile_bio`, `location`, flags `show_*`), `is_anonymized = true`, `anonymized_at`, `account_locked_until = +7 años` |
+| 3. Anonimización | `users` | `email`→`deleted-<id>@deleted.local`, `username`→`deleted_<id>`, borra `deletion_reason`/`ip`/`user_agent`, borra perfil público (`display_name`, `profile_bio`, `location`, flags `show_*`), borra `birth_date` (se conserva `terms_accepted_at`/versión como prueba de aceptación), `is_anonymized = true`, `anonymized_at`, `account_locked_until = +7 años` |
 | 3. Anonimización | `store_invitations` | Borra las `PENDING` cuyo email coincide con el de la cuenta |
 | 3. Anonimización | `store_employees` | `is_active = false`, `fired_at = now()` en las tiendas ajenas donde era empleado activo |
 | 3. Anonimización | `UserDeletionLog` | Inserta `action = 'EXECUTE'` |
