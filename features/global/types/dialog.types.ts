@@ -2,6 +2,7 @@ import { type VariantProps } from "class-variance-authority"
 
 import { type dialogContentVariants } from "@/features/global/components/dialog/dialog-variants"
 import type { ActionKind } from "@/features/global/types/action-button.types"
+import type { ServerResponse } from "@/features/global/types/action-wrapper.types"
 
 import type * as DialogPrimitive from "@radix-ui/react-dialog"
 
@@ -99,5 +100,39 @@ export interface ConfirmDialogProps {
     isPending?: boolean
     onConfirm: () => void
     /** Optional content between the description and the footer (e.g. a reason field). */
+    children?: React.ReactNode
+}
+
+export interface ReasonDialogProps {
+    open: boolean
+    onOpenChange: (open: boolean) => void
+    /** Only for a dialog opened from inside a drawer that is not detected on its own (see `DialogProps.nested`). */
+    nested?: boolean
+    title: string
+    /** Icon before the title. */
+    icon?: React.ReactNode
+    description?: React.ReactNode
+    reasonLabel: string
+    reasonPlaceholder?: string
+    /** The reason must be filled in (default true). Without it the submit goes with an empty reason. */
+    required?: boolean
+    /** Limit of the field (and of the text it accepts). */
+    maxLength?: number
+    /**
+     * Yup schema of the form: an object with a `reason` string. It brings the rules and messages of the
+     * action (limits, "required"); without it, `required` / `maxLength` build a plain one.
+     */
+    schema?: import("yup").AnyObjectSchema
+    submitLabel: string
+    cancelLabel?: string
+    /** Red confirm button, for voiding or cancelling something. */
+    destructive?: boolean
+    /** Toast text when the action answers without a message of its own. */
+    successMessage?: string
+    /** Sends the (trimmed) reason. A `hasError` answer shows its message as a toast and keeps the dialog open. */
+    onSubmit: (reason: string) => Promise<ServerResponse<unknown>>
+    /** Runs after a successful answer, right before the dialog closes. */
+    onSuccess?: () => void
+    /** Content above the field (a notice, a summary). */
     children?: React.ReactNode
 }

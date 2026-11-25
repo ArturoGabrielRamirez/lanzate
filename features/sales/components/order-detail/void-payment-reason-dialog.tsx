@@ -1,25 +1,13 @@
 'use client';
 
-import { yupResolver } from '@hookform/resolvers/yup';
 import { Ban } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/features/global/components/dialog/dialog';
-import { Form, InputField } from '@/features/global/components/form';
+import { ReasonDialog } from '@/features/global/components/dialog/reason-dialog';
 import { voidOrderPaymentAction } from '@/features/sales/actions/void-order-payment.action';
 import { ClosedShiftAdjustmentNotice } from '@/features/sales/components/order-detail/closed-shift-adjustment-notice';
 import { voidOrderPaymentReasonSchema } from '@/features/sales/schemas/order-management.schema';
 import type { VoidPaymentReasonDialogProps } from '@/features/sales/types/order-detail.types';
-import type { VoidOrderPaymentReasonFormValues } from '@/features/sales/types/order-management.types';
-
-import type { Resolver } from 'react-hook-form';
 
 /**
  * Void Payment Reason Dialog
@@ -33,42 +21,21 @@ export function VoidPaymentReasonDialog({ orderId, paymentId, closedShift, open,
   const t = useTranslations('orders');
 
   return (
-    <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="sm">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Ban className="h-5 w-5 text-destructive" />
-            {t('detail.actions.voidPayment')}
-          </DialogTitle>
-          <DialogDescription>{t('detail.actions.voidPaymentConfirmation')}</DialogDescription>
-        </DialogHeader>
-        <DialogBody>
-
-          <Form<VoidOrderPaymentReasonFormValues>
-            resolver={yupResolver(voidOrderPaymentReasonSchema) as Resolver<VoidOrderPaymentReasonFormValues>}
-            formAction={async (data) => voidOrderPaymentAction({ orderId, paymentId, reason: data.reason })}
-            onSuccess={() => onOpenChange(false)}
-            successMessage={t('detail.actions.voidPaymentSuccess')}
-            contentButton={t('detail.actions.voidPayment')}
-            footer="dialog"
-            submitAction="confirm"
-            submitButtonVariant="destructive"
-          >
-            <div className="space-y-4 py-2">
-              <ClosedShiftAdjustmentNotice shift={closedShift} />
-              <InputField
-                name="reason"
-                label={t('detail.cash.adjustmentReasonLabel')}
-                placeholder=""
-                as="textarea"
-                rows={3}
-                maxLength={500}
-                isRequired
-              />
-            </div>
-          </Form>
-        </DialogBody>
-      </DialogContent>
-    </Dialog>
+    <ReasonDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      icon={<Ban className="h-5 w-5 text-destructive" />}
+      title={t('detail.actions.voidPayment')}
+      description={t('detail.actions.voidPaymentConfirmation')}
+      reasonLabel={t('detail.cash.adjustmentReasonLabel')}
+      maxLength={500}
+      schema={voidOrderPaymentReasonSchema}
+      submitLabel={t('detail.actions.voidPayment')}
+      destructive
+      successMessage={t('detail.actions.voidPaymentSuccess')}
+      onSubmit={(reason) => voidOrderPaymentAction({ orderId, paymentId, reason })}
+    >
+      <ClosedShiftAdjustmentNotice shift={closedShift} />
+    </ReasonDialog>
   );
 }
