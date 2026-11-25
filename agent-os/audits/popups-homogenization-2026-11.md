@@ -1,6 +1,6 @@
 # Popups: que todo pase por los componentes base (análisis)
 
-Análisis hecho el 2026-11-23 sobre la rama `refactor/section-layout-and-ui-polish`. **No hay código cambiado.** Continúa y corrige a [`overlays-3f.md`](overlays-3f.md) (2026-10-25), y se apoya en [`bell-and-status-select-3g.md`](bell-and-status-select-3g.md), [`dialog-footers.md`](dialog-footers.md), [`global-components.md`](global-components.md) y el historial de [`../refactor-log.md`](../refactor-log.md).
+Análisis hecho el 2026-11-23 sobre la rama `refactor/section-layout-and-ui-polish`. **Categoría A implementada el 2026-11-25 en `refactor/continue-ui-refactoring-1`** (decisiones: A5 sin `BottomSheet`, con `Dialog drawer-mobile` de 70vh también en el dashboard; el anidado de drawers es automático). B, C y D siguen sin tocar. Continúa y corrige a [`overlays-3f.md`](overlays-3f.md) (2026-10-25), y se apoya en [`bell-and-status-select-3g.md`](bell-and-status-select-3g.md), [`dialog-footers.md`](dialog-footers.md), [`global-components.md`](global-components.md) y el historial de [`../refactor-log.md`](../refactor-log.md).
 
 Objetivo: que ningún archivo fuera de los componentes base importe `features/shadcn/components/ui/{dialog,drawer,sheet,popover,dropdown-menu,command}`. Los únicos que pueden hacerlo son los wrappers (`Dialog`, `DropDrawer`, `PopoverDrawer`, `SheetDrawer` y los base nuevos de abajo).
 
@@ -38,7 +38,9 @@ Las rutas van sin el prefijo de idioma. `:sub` es el subdominio de la tienda. Lo
 | shadcn `dialog` | idem | 1 (solo el `Dialog` global) |
 | shadcn `tooltip` | idem | 29 |
 
-## 2. A. Archivos que importan shadcn directo
+## 2. A. Archivos que importan shadcn directo (HECHO, 2026-11-25)
+
+Nota: `entity-banner` (A4) no tiene ningún caller con `actionItems`: el "⋯" de celular no se ve hoy en ninguna pantalla, contra lo que decía la columna "Dónde verlo". A5 se resolvió sin `BottomSheet`.
 
 | # | Archivo | Dónde verlo | Actual | Cambiar por | Por qué |
 |---|---|---|---|---|---|
