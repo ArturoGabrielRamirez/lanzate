@@ -199,7 +199,7 @@ export function CashMovementDialog({ storeId, shiftId, initialType, nested = fal
             <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
               <ToggleGroup<CashMovementType>
                 aria-label={tDialog('typeLabel')}
-                className="w-full [&>button]:flex-1"
+                fullWidth="always"
                 value={type}
                 onValueChange={changeType}
                 options={[

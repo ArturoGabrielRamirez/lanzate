@@ -36,7 +36,7 @@ export function RefundCashSourceField({ orderId, cashContext, value, onValueChan
       <p className="text-sm font-medium">{t('label')}</p>
       <ToggleGroup<RefundCashSource>
         aria-label={t('label')}
-        className="w-full [&>button]:flex-1"
+        fullWidth="always"
         value={value}
         onValueChange={onValueChange}
         options={[

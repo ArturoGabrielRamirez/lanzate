@@ -652,7 +652,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                         <ToggleGroup
                           size="sm"
                           aria-label={tMpQr('tabsLabel')}
-                          className="w-full [&>button]:flex-1"
+                          fullWidth="always"
                           options={[
                             {
                               value: 'qr',
