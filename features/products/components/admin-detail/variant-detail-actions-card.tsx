@@ -238,7 +238,7 @@ export function VariantDetailActionsCard({
         title={t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_TITLE)}
         description={withSaleEventNotice(t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION), productSaleEventNotice)}
         cancelLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
-        confirmLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)}
+        confirmLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)} confirmAction="delete"
         variant="destructive"
         isPending={isPendingDelete || isOptimisticallyDeleting}
         onConfirm={handleDeleteProduct}

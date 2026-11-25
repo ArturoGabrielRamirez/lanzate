@@ -41,64 +41,67 @@ export function SupplierPaymentsTable({ registers, canRecordMovements, onEdit, o
             const canPay = canRecordMovements && register.status === 'IN_USE';
 
             return (
-              <IndustrialTableRow key={payment.id} gridClassName={SUPPLIER_PAYMENT_ROW_GRID_CLASSNAME}>
-                <BaseCardHeader
-                  title={<span className="text-sm font-medium">{payment.supplierName}</span>}
-                  description={
-                    <>
-                      {payment.note && <span className="block truncate text-xs text-muted-foreground">{payment.note}</span>}
-                      {/* Below md the register and amount columns are hidden: keep them readable here. */}
-                      <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground md:hidden">
-                        <span>{register.name}</span>
-                        <span className="font-mono tabular-nums">{formatCurrency(payment.assignedAmount)}</span>
-                      </span>
-                    </>
-                  }
-                />
+              // The wrapper carries the divider: IndustrialTableRow's border-0 would cancel it
+              <div key={payment.id}>
+                <IndustrialTableRow gridClassName={SUPPLIER_PAYMENT_ROW_GRID_CLASSNAME}>
+                  <BaseCardHeader
+                    title={<span className="text-sm font-medium">{payment.supplierName}</span>}
+                    description={
+                      <>
+                        {payment.note && <span className="block truncate text-xs text-muted-foreground">{payment.note}</span>}
+                        {/* Below md the register and amount columns are hidden: keep them readable here. */}
+                        <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground md:hidden">
+                          <span>{register.name}</span>
+                          <span className="font-mono tabular-nums">{formatCurrency(payment.assignedAmount)}</span>
+                        </span>
+                      </>
+                    }
+                  />
 
-                <BaseCardContent className="hidden items-center justify-center md:flex">
-                  <span className="truncate text-sm">{register.name}</span>
-                </BaseCardContent>
+                  <BaseCardContent className="hidden items-center justify-center md:flex">
+                    <span className="truncate text-sm">{register.name}</span>
+                  </BaseCardContent>
 
-                <BaseCardContent className="hidden items-center justify-center md:flex">
-                  <span className="font-mono text-sm tabular-nums">{formatCurrency(payment.assignedAmount)}</span>
-                </BaseCardContent>
+                  <BaseCardContent className="hidden items-center justify-center md:flex">
+                    <span className="font-mono text-sm tabular-nums">{formatCurrency(payment.assignedAmount)}</span>
+                  </BaseCardContent>
 
-                <BaseCardFooter align="center">
-                  <div className="flex items-center gap-1">
-                    {canPay && (
+                  <BaseCardFooter align="center">
+                    <div className="flex items-center gap-1">
+                      {canPay && (
+                        <Button
+                          size="icon-xs"
+                          variant="ghost"
+                          onClick={() => onPay(payment)}
+                          aria-label={t('table.payAria', { supplier: payment.supplierName })}
+                          tooltip={t('pay')}
+                        >
+                          <Check className="size-3.5" />
+                        </Button>
+                      )}
                       <Button
                         size="icon-xs"
                         variant="ghost"
-                        onClick={() => onPay(payment)}
-                        aria-label={t('table.payAria', { supplier: payment.supplierName })}
-                        tooltip={t('pay')}
+                        onClick={() => onEdit(payment)}
+                        aria-label={t('table.editAria', { supplier: payment.supplierName })}
+                        tooltip={t('table.edit')}
                       >
-                        <Check className="size-3.5" />
+                        <Pencil className="size-3.5" />
                       </Button>
-                    )}
-                    <Button
-                      size="icon-xs"
-                      variant="ghost"
-                      onClick={() => onEdit(payment)}
-                      aria-label={t('table.editAria', { supplier: payment.supplierName })}
-                      tooltip={t('table.edit')}
-                    >
-                      <Pencil className="size-3.5" />
-                    </Button>
-                    <Button
-                      size="icon-xs"
-                      variant="ghost"
-                      className="text-destructive! hover:text-destructive!"
-                      onClick={() => onCancel(payment)}
-                      aria-label={t('table.cancelAria', { supplier: payment.supplierName })}
-                      tooltip={t('table.cancel')}
-                    >
-                      <X className="size-3.5" />
-                    </Button>
-                  </div>
-                </BaseCardFooter>
-              </IndustrialTableRow>
+                      <Button
+                        size="icon-xs"
+                        variant="ghost"
+                        className="text-destructive! hover:text-destructive!"
+                        onClick={() => onCancel(payment)}
+                        aria-label={t('table.cancelAria', { supplier: payment.supplierName })}
+                        tooltip={t('table.cancel')}
+                      >
+                        <X className="size-3.5" />
+                      </Button>
+                    </div>
+                  </BaseCardFooter>
+                </IndustrialTableRow>
+              </div>
             );
           })}
         </div>

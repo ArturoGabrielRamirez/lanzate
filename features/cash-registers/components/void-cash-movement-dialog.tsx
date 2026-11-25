@@ -13,16 +13,15 @@ import type {
   VoidCashMovementDialogProps,
   VoidCashMovementFormValues,
 } from '@/features/cash-registers/types/cash-registers.types';
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form/input-field';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
@@ -82,27 +81,30 @@ export function VoidCashMovementDialog({ movement, nested = false, onOpenChange,
             {tDialog('description', { category: tCategory(movement.category), amount: formatCurrency(movement.amount) })}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
-            <InputField
-              name="reason"
-              label={tDialog('reasonLabel')}
-              placeholder={tDialog('reasonPlaceholder')}
-              as="textarea"
-              rows={3}
-              maxLength={500}
-              isRequired
-              autoFocus
-            />
-            <DialogFooter>
-              <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-              <Button type="submit" variant="destructive" disabled={isPending} isLoading={isPending}>
-                {tDialog('submit')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </FormProvider>
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
+              <InputField
+                name="reason"
+                label={tDialog('reasonLabel')}
+                placeholder={tDialog('reasonPlaceholder')}
+                as="textarea"
+                rows={3}
+                maxLength={500}
+                isRequired
+                autoFocus
+              />
+              <DialogFormFooter
+                submit="confirm"
+                submitLabel={tDialog('submit')}
+                submitVariant="destructive"
+                onCancel={() => onOpenChange(false)}
+                isPending={isPending}
+              />
+            </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

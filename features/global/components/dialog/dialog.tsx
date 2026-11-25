@@ -11,6 +11,7 @@ import { useDialogContext } from "@/features/global/hooks/use-dialog-context"
 import { useIsMobile } from "@/features/global/hooks/use-mobile"
 import { useModalShortcutBlock } from "@/features/global/hooks/use-modal-shortcut-block"
 import type {
+    DialogBodyProps,
     DialogCloseProps,
     DialogContentProps,
     DialogDescriptionProps,
@@ -46,15 +47,33 @@ import { cn } from "@/features/shadcn/utils/cn"
 
 // ---- Root ----
 
-function Dialog({ responsive = "default", nested = false, children, ...props }: DialogProps) {
+function Dialog({ responsive = "default", nested = false, children, open: openProp, onOpenChange, ...props }: DialogProps) {
     const isMobile = useIsMobile()
     const useDrawer = responsive === "drawer-mobile" && isMobile
 
+    // Always controlled underneath, so the buttons inside can close it (context `close`) even when
+    // the caller opens it with a DialogTrigger and passes no `open`.
+    const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
+    const isControlled = openProp !== undefined
+    const open = isControlled ? openProp : uncontrolledOpen
+    const handleOpenChange = React.useCallback(
+        (next: boolean) => {
+            if (!isControlled) setUncontrolledOpen(next)
+            onOpenChange?.(next)
+        },
+        [isControlled, onOpenChange],
+    )
+    const close = React.useCallback(() => handleOpenChange(false), [handleOpenChange])
+    const contextValue = React.useMemo(
+        () => ({ responsive, isMobile, inDialog: true, close }),
+        [responsive, isMobile, close],
+    )
+
     return (
-        <DialogContext.Provider value={{ responsive, isMobile }}>
+        <DialogContext.Provider value={contextValue}>
             {useDrawer
-                ? <Drawer nested={nested} {...props}>{children}</Drawer>
-                : <ShadcnDialog {...props}>{children}</ShadcnDialog>}
+                ? <Drawer nested={nested} open={open} onOpenChange={handleOpenChange} {...props}>{children}</Drawer>
+                : <ShadcnDialog open={open} onOpenChange={handleOpenChange} {...props}>{children}</ShadcnDialog>}
         </DialogContext.Provider>
     )
 }
@@ -185,20 +204,150 @@ function DialogHeader({ className, ...props }: DialogHeaderProps) {
 }
 DialogHeader.displayName = "DialogHeader"
 
-// ---- Footer ----
+// ---- Body ----
 
-function DialogFooter({ className, ...props }: DialogFooterProps) {
+/**
+ * Wraps what goes between DialogHeader and the end of DialogContent, so the
+ * fields get the same side padding as the header and footer:
+ * - drawer-mobile on mobile: the drawer has no padding of its own (only its
+ *   header and footer do), so the body adds `px-4` (and `pb-4`, so the content never touches the
+ *   footer's line; none when the footer is inside the body) and stays a flex column
+ *   (a scrolling child with `flex-1 min-h-0` and a footer with `mt-auto` still work);
+ * - fullscreen-mobile on mobile: `px-6`, like its header and footer;
+ * - desktop: `display: contents`, so its children stay items of the dialog's
+ *   own grid (the dialog already has `p-6` and `gap-4`). `className` has no
+ *   effect there.
+ * A DialogFooter inside the body drops its own side padding in the drawer.
+ */
+function DialogBody({ className, ...props }: DialogBodyProps) {
     const { responsive, isMobile } = useDialogContext()
 
+    // pb-4: the content never touches the footer's line. When a footer is inside the body (even
+    // inside its <form>) the body adds none: that footer puts the space above its line itself (mt-4).
     if (responsive === "drawer-mobile" && isMobile) {
-        return <DrawerFooter data-slot="dialog-footer" className={className} {...props} />
+        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col px-4 pb-4 has-[[data-slot=dialog-footer]]:pb-0", className)} {...props} />
+    }
+
+    if (responsive === "fullscreen-mobile" && isMobile) {
+        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col px-6 pb-4 has-[[data-slot=dialog-footer]]:pb-0", className)} {...props} />
+    }
+
+    return <div data-slot="dialog-body" className="contents" {...props} />
+}
+DialogBody.displayName = "DialogBody"
+
+// ---- Footer ----
+
+/**
+ * (the shared footer):
+ * - a line on top that reaches the dialog's edges even when the footer is nested (inside a <form>);
+ *   bleed={false} for the rare footer inside a wrapper with its own side padding or a dialog with p-0;
+ * - desktop: `start` on the left, the buttons (children) together on the right; a button with
+ *   data-footer-align="start" goes to the left edge (Cancel of a step footer) and stays in the row;
+ * - bottom sheet / fullscreen on a phone: `start` on its own row, then the buttons in one row that
+ *   share the width (an icon-only button, data-icon-only, keeps its size).
+ */
+function ActionsFooter({ className, start, separator = true, bleed = true, children, ...props }: Omit<DialogFooterProps, "layout">) {
+    const { responsive, isMobile } = useDialogContext()
+    const sheet = isMobile && (responsive === "drawer-mobile" || responsive === "fullscreen-mobile")
+
+    const modeClasses = (() => {
+        // --dialog-gutter: a dialog whose header and content use another side margin than the standard
+        // (the product form, px-3 inside the content) declares it on DialogContent, and a footer that is a
+        // direct child lines up with it. Side padding on a phone, so the buttons line up with the content:
+        // - a direct child of the sheet (which has no padding of its own) pads like the header and
+        //   DialogBody (px-4; px-6 fullscreen);
+        // - nested (in DialogBody, a <form>, a padded wrapper): with bleed, a negative margin and the
+        //   same padding cancel out (buttons aligned with the wrapper's content, line to the edges);
+        //   without bleed, no side padding at all (it would add to the wrapper's own).
+        if (responsive === "drawer-mobile" && isMobile) {
+            return cn(
+                // Inside the body (often inside its <form>) the footer brings the space above its line itself
+                "mt-auto flex-col items-stretch py-4 in-data-[slot=dialog-body]:mt-4",
+                separator && "border-t border-border",
+                // The sheet's header already has a bottom line: right after it (no body) a second line would double it
+                "[[data-slot=dialog-header]+&]:border-t-0",
+                bleed
+                    ? "-mx-4 px-4 [[data-slot=dialog-content]>&]:mx-0 [[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1rem)]"
+                    : "px-0 [[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1rem)]",
+            )
+        }
+        if (responsive === "fullscreen-mobile" && isMobile) {
+            return cn(
+                "mt-auto flex-col items-stretch py-4 in-data-[slot=dialog-body]:mt-4",
+                separator && "border-t border-border",
+                bleed
+                    ? "-mx-6 px-6 [[data-slot=dialog-content]>&]:mx-0 [[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1.5rem)]"
+                    : "px-0 [[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1.5rem)]",
+            )
+        }
+        // Desktop: DialogContent is a grid with p-6; the line reaches its edges at any depth (a footer
+        // inside a <form> too) unless bleed={false}
+        return cn(
+            "flex-row flex-wrap items-center",
+            separator && "border-t border-border pt-4",
+            bleed && "in-data-[slot=dialog-content]:-mx-6 in-data-[slot=dialog-content]:px-6",
+            // A direct child lines its buttons up with the dialog's gutter (default the p-6 of the content).
+            // A dialog without padding (p-0) declares --dialog-bleed:0px: then no negative margin, and the
+            // footer adds the bottom padding the content does not have (1.5rem - bleed)
+            bleed && "[[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1.5rem)]",
+            bleed && "[[data-slot=dialog-content]>&]:mx-[calc(var(--dialog-bleed,1.5rem)*-1)]",
+            bleed && "[[data-slot=dialog-content]>&]:pb-[calc(1.5rem-var(--dialog-bleed,1.5rem))]",
+        )
+    })()
+
+    return (
+        <div
+            data-slot="dialog-footer"
+            data-layout="actions"
+            // shrink-0: in a flex-column dialog (a scrolling body above) the footer never gets squeezed
+            className={cn("flex shrink-0 gap-2", modeClasses, className)}
+            {...props}
+        >
+            {start && (
+                <div
+                    data-slot="dialog-footer-start"
+                    // On a phone it is its own row: what is in it takes the full width (a lone narrow button looks off)
+                    className={cn("flex min-w-0 items-center gap-2", sheet ? "w-full [&>*]:min-w-0 [&>*]:flex-1" : "mr-auto")}
+                >
+                    {start}
+                </div>
+            )}
+            <div
+                data-slot="dialog-footer-actions"
+                className={cn(
+                    "flex items-center gap-2",
+                    sheet
+                        ? "w-full [&>*]:min-w-0 [&>*]:flex-1 [&>[data-icon-only]]:flex-none"
+                        : "flex-1 justify-end [&>[data-footer-align=start]]:mr-auto max-sm:w-full max-sm:[&>*]:flex-1 max-sm:[&>[data-icon-only]]:flex-none",
+                )}
+            >
+                {children}
+            </div>
+        </div>
+    )
+}
+
+function DialogFooter({ className, layout = "actions", start, separator, bleed, ...props }: DialogFooterProps) {
+    const { responsive, isMobile } = useDialogContext()
+
+    if (layout === "actions") {
+        return <ActionsFooter className={className} start={start} separator={separator} bleed={bleed} {...props} />
+    }
+
+    // layout="legacy": the old stacked shadcn footer, kept only for the public store's checkout
+    // confirmation (features/storefront is not touched)
+
+    if (responsive === "drawer-mobile" && isMobile) {
+        // Inside a DialogBody the body already pads the sides
+        return <DrawerFooter data-slot="dialog-footer" className={cn("in-data-[slot=dialog-body]:px-0", className)} {...props} />
     }
 
     if (responsive === "fullscreen-mobile" && isMobile) {
         return (
             <div
                 data-slot="dialog-footer"
-                className={cn("mt-auto flex flex-col gap-2 p-6 pt-0", className)}
+                className={cn("mt-auto flex flex-col gap-2 p-6 pt-0 in-data-[slot=dialog-body]:px-0", className)}
                 {...props}
             />
         )
@@ -291,6 +440,7 @@ DialogClose.displayName = "DialogClose"
 
 export {
     Dialog,
+    DialogBody,
     DialogClose,
     DialogContent,
     dialogContentVariants,

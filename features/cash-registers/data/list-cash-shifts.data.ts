@@ -9,7 +9,8 @@ import { prisma } from '@/lib/prisma';
  *
  * One page of a store's closed shifts, newest close first (spec §6.3
  * "Historial de turnos"), filtered by branch, register, cashier and closing
- * instant. Each row brings its three numbers (`computeExplainedDifference`),
+ * instant, and by a search over the register name, the branch name and the
+ * cashiers the service matched by name. Each row brings its three numbers (`computeExplainedDifference`),
  * so it reads the shift's CASH adjustments and its latest count correction.
  * Read-only, no lock. Who may read it (spec §7: supervisors) is decided by
  * the caller.
@@ -25,6 +26,15 @@ export async function listCashShiftsData(query: ListCashShiftsDataQuery): Promis
     ...(query.branchId ? { branchId: query.branchId } : {}),
     ...(query.registerId ? { registerId: query.registerId } : {}),
     ...(query.cashierUserId ? { openedByUserId: query.cashierUserId } : {}),
+    ...(query.search
+      ? {
+          OR: [
+            { register: { name: { contains: query.search, mode: 'insensitive' as const } } },
+            { branch: { name: { contains: query.search, mode: 'insensitive' as const } } },
+            ...(query.searchCashierUserIds.length > 0 ? [{ openedByUserId: { in: query.searchCashierUserIds } }] : []),
+          ],
+        }
+      : {}),
     closedAt: {
       not: null,
       ...(query.closedFrom ? { gte: query.closedFrom } : {}),

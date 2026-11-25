@@ -5,9 +5,10 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
-import { Button } from "@/features/global/components/button/button";
+import { ActionButton } from "@/features/global/components/button/action-button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -43,7 +44,8 @@ export function StoreMediaPickerDialog({
                     <DialogDescription>{t("description")}</DialogDescription>
                 </DialogHeader>
 
-                <div className="px-1 py-2 flex flex-col gap-3">
+                <DialogBody>
+                <div className="py-2 flex flex-col gap-3">
                     <Item
                         layout="horizontal"
                         size="md"
@@ -92,15 +94,11 @@ export function StoreMediaPickerDialog({
                         suffix={<Badge variant="outline" size="sm">{t("aiComingSoon")}</Badge>}
                     />
                 </div>
+                </DialogBody>
 
-                <DialogFooter className="flex flex-row justify-between">
-                    <CancelButton
-                        onClick={() => onOpenChange(false)}
-                        label={t("cancel")}
-                    />
-                    <Button onClick={handleContinue}>
-                        {t("continue")}
-                    </Button>
+                <DialogFooter>
+                    <CancelButton onClick={() => onOpenChange(false)} label={t("cancel")} data-footer-align="start" />
+                    <ActionButton action="next" label={t("continue")} onClick={handleContinue} />
                 </DialogFooter>
             </DialogContent>
         </Dialog>

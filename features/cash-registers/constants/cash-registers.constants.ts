@@ -69,6 +69,9 @@ export const CASH_SHIFT_HISTORY_PAGE_SIZE = 20;
 /** Largest page the history action accepts: the paginator's biggest option (`PAGE_SIZE_OPTIONS`). */
 export const CASH_SHIFT_HISTORY_MAX_PAGE_SIZE = 100;
 
+/** Longest search the shift history accepts (register, branch or cashier name). */
+export const CASH_SHIFT_HISTORY_SEARCH_MAX_LENGTH = 100;
+
 /** Argentine days the balance shows when the URL brings none (stage 17): the last week, today included. */
 export const BALANCE_DEFAULT_RANGE_DAYS = 7;
 

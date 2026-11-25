@@ -5,7 +5,9 @@
  */
 
 
-import type { SerializedBranch } from '@/features/stores/types/branch';
+import type { StoreCashSettingsRow } from '@/features/cash-registers/types/cash-registers.types';
+import type { SectionTopNavItem } from '@/features/global/types/section-top-nav.types';
+import type { BranchStockResolutionInput, SerializedBranch } from '@/features/stores/types/branch';
 import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
 import type { BranchWithPaymentMethods } from '@/features/stores/types/branch-payment-methods.types';
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
@@ -13,7 +15,6 @@ import type { PosCheckoutSettingsRow, PosPermissionsSettingsRow, PosDisplaySetti
 import type { ProductWithRelations, SerializedStore, SerializedVariant } from '@/features/stores/types/store';
 
 import type { AccountType, ProductReview, SurchargeType } from '@prisma/client';
-import type { LucideIcon } from 'lucide-react';
 import type React from 'react';
 
 export type { SerializedVariant };
@@ -71,6 +72,27 @@ export interface StoresListSkeletonProps {
 
 export interface DeleteStoreButtonProps {
     store: SerializedStore;
+}
+
+export interface DeleteBranchDialogProps {
+    branchId: string;
+    storeId: string;
+    branchName: string;
+    /** Store subdomain — used to build the "view products" link in the stock summary (stock step). */
+    subdomain: string;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    /** Called after a successful delete — e.g. redirect away from a branch detail page. */
+    onDeleted?: () => void;
+}
+
+export type DeleteBranchStep = "loading" | "lastBranch" | "hasOpenOrders" | "hasCashBlockers" | "chooseMain" | "warning" | "stock";
+/** What the user picked for the stock, or nothing yet. The options come from the type the server takes, so a new one shows up here too. */
+export type DeleteBranchStockChoice = BranchStockResolutionInput["type"] | null;
+
+export interface StoreComingSoonProps {
+    title: string
+    description?: string
 }
 
 export interface StoreHeaderBarProps {
@@ -314,12 +336,9 @@ export interface BranchSetupChecklistShellProps {
     children: React.ReactNode;
 }
 
-export interface TopNavItem {
-    key: string;
-    label: string;
-    href: string;
-    active: boolean;
-    shortcut: string;
+/** A store tab before the permission filter: `visible` says whether this person can see the section. */
+export interface StoreTopNavItem extends SectionTopNavItem {
+    visible: boolean;
 }
 
 export interface StoreNotifierButtonProps {
@@ -330,8 +349,12 @@ export interface StoreNotifierButtonProps {
 
 export interface StoreTopNavProps {
     subdomain: string;
-    notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
     accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
+}
+
+export interface StorePageBlueprintFrameProps {
+    subdomain: string;
+    children: React.ReactNode;
 }
 
 export interface StoreSideNavProps {
@@ -457,6 +480,11 @@ export interface PaymentsBranchesSectionProps {
 
 export interface PosSectionProps {
     storeId: string;
+}
+
+export interface PosCashCardProps {
+    storeId: string;
+    settings: StoreCashSettingsRow;
 }
 
 export interface BranchEditButtonProps {

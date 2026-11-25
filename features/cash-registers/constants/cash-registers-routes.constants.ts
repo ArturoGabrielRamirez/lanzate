@@ -8,9 +8,16 @@
 export const CASH_REGISTERS_SCREEN_ROUTE_PATTERN = '/[locale]/(private)/stores/[subdomain]/operations/cash-registers';
 
 /**
- * Route pattern of a shift's detail (`operations/cash-registers/shifts/[shiftId]`,
+ * Route pattern of a shift's detail (`operations/cash-shifts/[shiftId]`,
  * stage 13), for `revalidatePath`. Its own pattern because the screen's one
  * with the `'page'` type doesn't reach child routes. Same rules: the file
  * structure with its `[param]` segments, always with `'page'`.
  */
-export const CASH_SHIFT_DETAIL_ROUTE_PATTERN = '/[locale]/(private)/stores/[subdomain]/operations/cash-registers/shifts/[shiftId]';
+export const CASH_SHIFT_DETAIL_ROUTE_PATTERN = '/[locale]/(private)/stores/[subdomain]/operations/cash-shifts/[shiftId]';
+
+/**
+ * Route pattern of the POS settings page (`settings/pos`), where the store's
+ * cash settings live, for `revalidatePath`. Same rules: the file structure
+ * with its `[param]` segments, always with `'page'`.
+ */
+export const CASH_SETTINGS_ROUTE_PATTERN = '/[locale]/(private)/stores/[subdomain]/settings/pos';

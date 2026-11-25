@@ -15,16 +15,15 @@ import type {
   RegisterCashBetweenShiftsDialogProps,
   RegisterCashBetweenShiftsFormValues,
 } from '@/features/cash-registers/types/cash-registers.types';
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { formatCurrency } from '@/features/global/utils/format-currency';
@@ -81,40 +80,42 @@ export function RegisterCashBetweenShiftsDialog({ mode, register, onOpenChange, 
           <DialogTitle>{tDialog('title')}</DialogTitle>
           <DialogDescription>{tDialog('description', { name: register.name })}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
-            <p className="text-sm text-muted-foreground">
-              {tShared('cashInRegister', { amount: formatCurrency(cashInRegister) })}
-            </p>
-            <NumberField
-              name="amount"
-              label={tDialog('amountLabel')}
-              prefix="$"
-              min={0}
-              max={isWithdraw ? cashInRegister : CASH_AMOUNT_MAX}
-              step={0.01}
-              isRequired
-              autoFocus
-            />
-            <InputField
-              name="reason"
-              label={tShared('reasonLabel')}
-              placeholder={tDialog('reasonPlaceholder')}
-              as="textarea"
-              rows={3}
-              maxLength={500}
-              isRequired
-            />
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
+              <p className="text-sm text-muted-foreground">
+                {tShared('cashInRegister', { amount: formatCurrency(cashInRegister) })}
+              </p>
+              <NumberField
+                name="amount"
+                label={tDialog('amountLabel')}
+                prefix="$"
+                min={0}
+                max={isWithdraw ? cashInRegister : CASH_AMOUNT_MAX}
+                step={0.01}
+                isRequired
+                autoFocus
+              />
+              <InputField
+                name="reason"
+                label={tShared('reasonLabel')}
+                placeholder={tDialog('reasonPlaceholder')}
+                as="textarea"
+                rows={3}
+                maxLength={500}
+                isRequired
+              />
 
-            <DialogFooter>
-              <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-              <Button type="submit" disabled={isPending} isLoading={isPending}>
-                {tDialog('submit')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </FormProvider>
+              <DialogFormFooter
+                submit="confirm"
+                submitLabel={tDialog('submit')}
+                onCancel={() => onOpenChange(false)}
+                isPending={isPending}
+              />
+            </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

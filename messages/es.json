@@ -2347,10 +2347,6 @@
       "noBranches": "Esta tienda no tiene sucursales activas.",
       "noRegisters": "Esta sucursal no tiene cajas activas.",
       "branchSectionAria": "Cajas de {name}",
-      "tabs": {
-        "registers": "Cajas",
-        "history": "Historial de turnos"
-      },
       "staleShifts": {
         "title": "Turnos abiertos hace más de 24 h",
         "count": "{count, plural, one {# turno} other {# turnos}}",
@@ -2394,11 +2390,18 @@
           "allCashiers": "Todos los cajeros",
           "from": "Desde",
           "to": "Hasta",
-          "clear": "Limpiar filtros"
+          "branchLabel": "Sucursal",
+          "registerLabel": "Caja",
+          "cashierLabel": "Cajero"
         },
         "loadError": "No se pudo cargar el historial de turnos.",
         "empty": "Todavía no hay turnos cerrados.",
-        "emptyFiltered": "No hay turnos cerrados con estos filtros."
+        "emptyFiltered": "No hay turnos cerrados con estos filtros.",
+        "search": {
+          "label": "Buscar turnos",
+          "placeholder": "Caja, sucursal o cajero",
+          "clear": "Borrar búsqueda"
+        }
       },
       "correctCountDialog": {
         "title": "Corregir conteo",
@@ -2457,6 +2460,36 @@
         "correctionLine": "{previous} → {corrected}",
         "correctCount": "Corregir conteo",
         "print": "Imprimir"
+      },
+      "list": {
+        "search": {
+          "label": "Buscar cajas",
+          "placeholder": "Caja, sucursal o cajero",
+          "clear": "Borrar búsqueda"
+        },
+        "filters": {
+          "branchLabel": "Sucursal",
+          "allBranches": "Todas las sucursales",
+          "statusLabel": "Estado",
+          "allStatuses": "Todos los estados",
+          "pendingLabel": "Pagos a proveedor",
+          "pendingAll": "Con o sin pagos pendientes",
+          "pendingOnly": "Con pagos pendientes",
+          "sortLabel": "Orden"
+        },
+        "sort": {
+          "created": "Orden de creación",
+          "name": "Nombre (A-Z)",
+          "openLongest": "Turno abierto hace más tiempo"
+        },
+        "emptyFiltered": "No hay cajas con estos filtros.",
+        "empty": "Esta tienda no tiene cajas activas.",
+        "mode": {
+          "triggerAria": "Modo de cajas: {mode}. Ver dónde se configura",
+          "configuredIn": "Se cambia en Configuración › Caja / POS y vale para todas las sucursales.",
+          "askManager": "Lo puede cambiar el dueño o quien administra sucursales.",
+          "goToSettings": "Ir a la configuración"
+        }
       }
     },
     "sidebar": {
@@ -2490,6 +2523,7 @@
       "branches": "Sucursales",
       "employees": "Empleados",
       "cashRegisters": "Cajas",
+      "cashShifts": "Historial de turnos",
       "suppliers": "Proveedores",
       "supplierOrders": "Órds. proveedor",
       "purchaseOrders": "Órdenes a Proveedor",
@@ -2504,7 +2538,7 @@
       "exportHistory": "Exportar Historial",
       "analytics": "Analíticas",
       "promotions": "Campañas",
-      "expiry": "Vencimientos",
+      "expiry": "Lotes",
       "expiryReports": "Reportes de lotes",
       "guide": "Guía",
       "collapse": "Contraer menú",
@@ -2546,6 +2580,7 @@
       "categories": "Categorías",
       "branches": "Sucursales",
       "cashRegisters": "Cajas",
+      "cashShifts": "Historial de turnos",
       "suppliers": "Proveedores",
       "supplierOrders": "Órdenes de proveedor",
       "settings": "Configuración",
@@ -2599,22 +2634,7 @@
       "searchLabel": "Buscar sucursales",
       "searchPlaceholder": "Buscar sucursales...",
       "clearSearch": "Limpiar búsqueda",
-      "openFilters": "Abrir filtros",
-      "filter": "Filtros",
-      "filtersTitle": "Filtros",
-      "closeFilters": "Cerrar filtros",
-      "activeFilterCount": "{count, plural, one {# filtro activo} other {# filtros activos}}",
-      "noFilters": "Sin filtros aplicados",
       "sortSection": "Orden",
-      "sortBy": "Ordenar por",
-      "clearFilters": "Limpiar filtros",
-      "done": "Listo",
-      "clear": "Limpiar",
-      "badgeFiltered": "Filtrado",
-      "badgeTotal": "Total",
-      "badgeLoading": "Cargando",
-      "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista",
       "addBranch": "Nueva sucursal"
     },
     "branchSort": {
@@ -2645,9 +2665,10 @@
       "settingsAppearance": "Apariencia",
       "settingsDanger": "Zona de peligro",
       "categories": "Categorías",
-      "expiry": "Vencimiento",
+      "expiry": "Lotes",
       "employees": "Empleados",
       "cashRegisters": "Cajas",
+      "cashShifts": "Historial de turnos",
       "suppliers": "Proveedores",
       "purchaseOrders": "Órdenes de compra"
     },
@@ -3584,7 +3605,9 @@
         "all": "Todo el tiempo",
         "custom": "Personalizado",
         "dateFrom": "Desde",
-        "dateTo": "Hasta"
+        "dateTo": "Hasta",
+        "since": "Desde el {date}",
+        "until": "Hasta el {date}"
       },
       "kpi": {
         "revenue": "Ingresos Totales",
@@ -3660,8 +3683,9 @@
           "allCashiers": "Todos los cajeros",
           "archivedRegister": "{name} (archivada)",
           "unknownCashier": "Sin nombre",
-          "clear": "Limpiar filtros",
-          "loading": "Actualizando el balance"
+          "branchLabel": "Sucursal",
+          "registerLabel": "Caja",
+          "cashierLabel": "Cajero"
         },
         "export": {
           "button": "Exportar CSV",
@@ -3824,7 +3848,11 @@
         "expiredProductsWarning": "Esta campaña incluye productos con stock vencido",
         "expiredProductsLink": "Ver vencimientos",
         "targetsMore": "y {count} más",
-        "combinable": "Combinable"
+        "combinable": "Combinable",
+        "campaign": "Campaña",
+        "dates": "Vigencia",
+        "moreActions": "Más acciones",
+        "viewDetail": "Ver detalle"
       },
       "actions": {
         "edit": "Editar",
@@ -3856,7 +3884,14 @@
         "statusAll": "Todos los estados",
         "statusActive": "Activo",
         "statusPaused": "Pausado",
-        "statusArchived": "Archivado"
+        "statusArchived": "Archivado",
+        "statusLabel": "Estado",
+        "sortLabel": "Orden",
+        "sortNewest": "Más recientes",
+        "sortStartAt": "Empiezan antes",
+        "sortEndAt": "Terminan antes",
+        "sortEndAtDescription": "Las campañas sin fecha de fin van al final",
+        "sortName": "Nombre A-Z"
       },
       "form": {
         "titleCreate": "Nueva campaña",
@@ -4004,12 +4039,16 @@
       "filters": {
         "allStatuses": "Todos los estados",
         "allBranches": "Todas las sucursales",
-        "allCategories": "Todas las categorías",
         "statusLabel": "Estado",
-        "statusAll": "Todos",
         "statusExpired": "Vencidos",
         "statusNearExpiry": "Próximos a vencer",
-        "statusOk": "Vigentes"
+        "statusOk": "Vigentes",
+        "branchLabel": "Sucursal",
+        "sortLabel": "Orden",
+        "sortNameAsc": "Nombre A-Z",
+        "sortNameDesc": "Nombre Z-A",
+        "sortExpiryAsc": "Vence antes",
+        "sortExpiryAscDescription": "Primero los productos con el lote más próximo a vencer"
       },
       "reportsPage": {
         "pageTitle": "Reportes de lotes",
@@ -4024,18 +4063,25 @@
         "filterStatusApproved": "Aprobados",
         "filterStatusRejected": "Rechazados",
         "filterStatusAll": "Todos",
-        "filterTypeLabel": "Tipo",
-        "filterTypeAll": "Todos",
+        "filterTypeAll": "Todos los tipos",
         "emptyTitle": "Todavía no hay reportes",
-        "emptyDefault": "Cuando un lote venza o esté por vencer, reportalo desde Vencimientos para que se revise y se ajuste el stock.",
-        "goToExpiry": "Ir a Vencimientos",
-        "introHowItWorks": "Un reporte se crea desde un lote vencido o por vencer, con el botón «Reportar». Queda pendiente hasta que se aprueba y, al aprobarlo, se ajusta el stock.",
-        "introCanApprove": "Los pendientes están esperando tu aprobación.",
-        "introWaiting": "Los aprueba el dueño o quien tenga permiso para aprobar.",
+        "emptyDefault": "Un reporte se crea desde un lote vencido o por vencer, con el botón «Reportar» en Lotes. Queda pendiente hasta que se aprueba y, al aprobarlo, se ajusta el stock.",
+        "goToExpiry": "Ir a Lotes",
         "emptyFiltered": "No hay reportes que coincidan con los filtros.",
         "loadError": "No se pudieron cargar los reportes.",
         "batchFilterNotice": "Mostrando el historial de un lote específico.",
-        "clearBatchFilter": "Ver todos los reportes"
+        "clearBatchFilter": "Ver todos los reportes",
+        "emptyCanApprove": "Los pendientes te van a esperar acá para que los apruebes.",
+        "emptyWaiting": "Los aprueba el dueño o quien tenga permiso para aprobar.",
+        "searchLabel": "Buscar reporte",
+        "searchPlaceholder": "Producto o código de lote…",
+        "searchClearAria": "Limpiar búsqueda",
+        "filterTypeLabel": "Tipo",
+        "sortLabel": "Orden",
+        "sortNewest": "Más recientes",
+        "sortOldest": "Más antiguos",
+        "sortHighestLoss": "Mayor pérdida",
+        "sortHighestLossDescription": "Los reportes sin monto de pérdida van al final"
       },
       "recentReports": {
         "statusRejected": "Rechazado",
@@ -4063,7 +4109,7 @@
         "viewClaimApproved": "Ver reclamo al proveedor",
         "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
-                "viewBatchHistory": "Ver historial de este lote"
+        "viewBatchHistory": "Ver historial de este lote"
       },
       "pendingNotice": {
         "canApprove": "{count, plural, one {Hay # reporte esperando tu aprobación.} other {Hay # reportes esperando tu aprobación.}}",
@@ -4237,7 +4283,7 @@
       },
       "trackedSection": {
         "empty": "No hay productos con seguimiento de vencimientos registrados.",
-        "searchNoResults": "No hay productos que coincidan con la búsqueda.",
+        "searchNoResults": "No hay productos que coincidan con la búsqueda o los filtros.",
         "noBatches": "Sin lotes activos registrados.",
         "clearSearch": "Limpiar búsqueda",
         "searchLabel": "Buscar producto",
@@ -4276,11 +4322,13 @@
           "actions": "Acciones"
         }
       },
+      "listView": {
+        "label": "Lista",
+        "tracked": "Con seguimiento ({count})",
+        "untracked": "Sin seguimiento ({count})"
+      },
       "untrackedPanel": {
-        "heading": "Sin seguimiento",
         "allTracked": "Todos los productos tienen seguimiento de vencimientos.",
-        "searchLabel": "Buscar producto",
-        "searchPlaceholder": "Buscar por nombre…",
         "searchNoResults": "No hay productos que coincidan con la búsqueda."
       },
       "untrackedRow": {
@@ -4288,7 +4336,6 @@
         "activate": "Activar seguimiento"
       },
       "operationsPage": {
-        "trackedHeading": "Con seguimiento",
         "loading": "Cargando…"
       }
     },
@@ -4346,23 +4393,22 @@
       "pageTitle": "Empleados",
       "activeCount": "{count, plural, one {# empleado activo} other {# empleados activos}}",
       "inviteButton": "Invitar empleado",
-      "activeSectionTitle": "Empleados activos",
-      "pendingSectionTitle": "Invitaciones pendientes",
       "searchLabel": "Buscar empleados",
       "searchPlaceholder": "Buscar por nombre o email...",
       "clearSearch": "Limpiar búsqueda",
-      "noResultsFiltered": "Ningún empleado coincide con la búsqueda.",
+      "noResultsFiltered": "Ningún empleado coincide con la búsqueda o los filtros.",
       "columns": {
         "employee": "Empleado",
         "role": "Rol",
         "status": "Estado",
-        "hiredAt": "Fecha de ingreso",
+        "hiredAt": "Fecha",
         "actions": "Acciones",
         "active": "Activo",
         "inactive": "Inactivo",
-        "email": "Email",
-        "sent": "Enviada",
-        "expires": "Vence"
+        "pending": "Pendiente",
+        "invitation": "Invitación enviada",
+        "sentOn": "Enviada el {date}",
+        "expiresOn": "Vence el {date}"
       },
       "editDialog": {
         "title": "Editar empleado",
@@ -4428,8 +4474,18 @@
         "decliningPending": "Rechazando…",
         "decline": "Rechazar"
       },
-      "noActiveEmployees": "No hay empleados activos en esta tienda.",
-      "noPendingInvitations": "No hay invitaciones pendientes."
+      "noActiveEmployees": "Todavía no hay empleados ni invitaciones en esta tienda.",
+      "filters": {
+        "roleLabel": "Rol",
+        "roleAll": "Todos los roles",
+        "roleManager": "Encargado",
+        "roleEmployee": "Empleado",
+        "statusLabel": "Estado",
+        "statusAll": "Todos los estados",
+        "statusActive": "Activos",
+        "statusInactive": "Inactivos",
+        "statusPending": "Invitación pendiente"
+      }
     },
     "appearance": {
       "themeCard": {
@@ -4681,7 +4737,7 @@
       "hookMisuseBottomNav": "useBottomNav debe usarse dentro de un BottomNavProvider",
       "hookMisusePrivateHeader": "usePrivateHeader debe usarse dentro de un PrivateHeaderProvider",
       "hookMisuseStorePageHeader": "useStorePageHeaderOverride debe usarse dentro de un StorePageBlueprintFrame",
-      "hookMisuseStoreSidebar": "useStoreSidebar debe usarse dentro de un StoreSidebarLayout"
+      "hookMisuseSectionSidebar": "useSectionSidebar debe usarse dentro de un SectionSidebarLayout"
     },
     "prisma": {
       "uniqueConstraint": "Ya existe un registro con este {field}",
@@ -4724,6 +4780,12 @@
       "imageProcessFailed": "Error al procesar la imagen",
       "imageLoadFailed": "Error al cargar la imagen"
     },
+    "activeFilters": {
+      "count": "{count, plural, one {# filtro activo} other {# filtros activos}}",
+      "clear": "Limpiar",
+      "clearAria": "Limpiar todos los filtros",
+      "loading": "Actualizando"
+    },
     "filterButtons": {
       "ariaLabel": "Filtrá por {paramName}"
     },
@@ -4750,7 +4812,17 @@
       "confirm": "Confirmar",
       "expand": "Expandir",
       "collapse": "Contraer",
-      "viewDetails": "Ver detalle"
+      "viewDetails": "Ver detalle",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "finish": "Finalizar",
+      "save": "Guardar",
+      "create": "Crear",
+      "delete": "Eliminar",
+      "close": "Cerrar",
+      "done": "Listo",
+      "clear": "Limpiar",
+      "retry": "Reintentar"
     },
     "mediaSelector": {
       "avatarTitle": "Cambiar Avatar",
@@ -4836,6 +4908,15 @@
     },
     "detailsCard": {
       "noDescription": "Sin descripción"
+    },
+    "filtersDialog": {
+      "button": "Filtros",
+      "buttonAria": "Abrir filtros",
+      "title": "Filtros",
+      "none": "Sin filtros activos",
+      "active": "{count, plural, one {# filtro activo} other {# filtros activos}}",
+      "clear": "Limpiar filtros",
+      "done": "Listo"
     }
   },
   "layout": {
@@ -4935,21 +5016,7 @@
       "searchLabel": "Buscar órdenes",
       "searchPlaceholder": "Nombre, número...",
       "searchClearAria": "Limpiar búsqueda",
-      "filterButton": "Filtros",
-      "filterButtonAria": "Abrir filtros",
-      "filterTitle": "Filtros",
-      "filterCloseAria": "Cerrar filtros",
-      "filterNone": "Sin filtros activos",
-      "filterClear": "Limpiar filtros",
-      "filterClearShort": "Limpiar",
-      "filterApply": "Aplicar",
-      "activeFilter": "{count} filtro activo",
-      "activeFilters": "{count} filtros activos",
-      "filtered": "Filtrado",
       "total": "Total",
-      "loading": "Cargando",
-      "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista",
       "statusLabel": "Estado",
       "statusAll": "Todos los estados",
       "paymentStatusAll": "Todos los estados de pago",
@@ -6185,24 +6252,10 @@
       "searchLabel": "Buscar productos",
       "searchPlaceholder": "Buscar...",
       "searchClearAria": "Limpiar búsqueda",
-      "filterButtonAria": "Abrir filtros",
-      "filterButton": "Filtros",
-      "filterTitle": "Filtros",
-      "filterCloseAria": "Cerrar filtros",
-      "filterClear": "Limpiar filtros",
-      "filterApply": "Listo",
-      "filterNone": "Sin filtros aplicados",
       "statusLabel": "Estado",
       "statusAll": "Todos los estados",
       "sortLabel": "Orden",
-      "activeFilter": "{count} filtro activo",
-      "activeFilters": "{count} filtros activos",
-      "filterClearShort": "Limpiar",
-      "filtered": "Filtrado",
-      "total": "Total",
-      "loading": "Cargando",
-      "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista"
+      "total": "Total"
     },
     "table": {
       "columns": {
@@ -6481,7 +6534,9 @@
       "dangerZone": "Zona de peligro",
       "settings": "Configuración",
       "myOrders": "Mis pedidos",
-      "myAccount": "Mi cuenta"
+      "myAccount": "Mi cuenta",
+      "expand": "Expandir menú",
+      "collapse": "Contraer menú"
     },
     "pageHeader": {
       "profile": "Perfil",
@@ -7499,7 +7554,8 @@
       "email": "Cambiar email",
       "password": "Cambiar contraseña",
       "billingPlan": "Mi plan",
-      "billingHistory": "Historial de pagos"
+      "billingHistory": "Historial de pagos",
+      "toggleSidebar": "Contraer o expandir el menú lateral"
     },
     "store": {
       "back": "Volver a tiendas",
@@ -7530,7 +7586,7 @@
       "guide": "Centro de ayuda",
       "support": "Soporte",
       "productsAll": "Todos los productos",
-      "productsExpiry": "Vencimientos",
+      "productsExpiry": "Lotes",
       "productsExpiryReports": "Reportes de lotes",
       "productsPromotions": "Campañas",
       "productsCategories": "Categorías de productos",
@@ -7540,7 +7596,7 @@
       "operationsEmployees": "Empleados",
       "operationsSuppliers": "Proveedores",
       "operationsPurchaseOrders": "Órdenes de compra",
-      "operationsExpiry": "Vencimientos",
+      "operationsExpiry": "Lotes",
       "addBranch": "Agregar sucursal",
       "addEmployee": "Agregar empleado",
       "addSupplier": "Agregar proveedor",
@@ -7555,7 +7611,9 @@
       "orderDetailCopy": "Copiar referencia del pedido",
       "orderPrint": "Imprimir comprobante del pedido",
       "orderListSearch": "Enfocar búsqueda en lista de pedidos",
-      "orderListFilter": "Filtrar por estado en lista de pedidos"
+      "openFilters": "Abrir los filtros de la lista",
+      "operationsCashRegisters": "Cajas",
+      "operationsCashShifts": "Historial de turnos"
     },
     "hintModes": {
       "bar": "Barra de atajos",
@@ -7619,7 +7677,7 @@
       "employees": "Empleados",
       "suppliers": "Proveedores",
       "orders": "Órdenes",
-      "expiry": "Vencimientos",
+      "expiry": "Lotes",
       "expiryReports": "Reportes",
       "promotions": "Campañas",
       "section": "Sección",
@@ -7642,7 +7700,9 @@
       "viewDetail": "Ver detalle",
       "filter": "Filtrar",
       "pages": "Páginas",
-      "lastOrders": "Últimas ventas"
+      "lastOrders": "Últimas ventas",
+      "cashRegisters": "Cajas",
+      "cashShifts": "Turnos"
     },
     "conditions": {
       "withCartItems": "Con items en carrito",
@@ -7663,7 +7723,8 @@
       "orderList": "Lista de pedidos",
       "orderDetail": "Detalle de pedido",
       "productForm": "Formulario de producto",
-      "branchForm": "Formulario de sucursal"
+      "branchForm": "Formulario de sucursal",
+      "listWithFilters": "Listas con botón de filtros"
     },
     "comingSoon": "Próximamente"
   },
@@ -7918,20 +7979,6 @@
       "searchLabel": "Buscar actividad",
       "searchPlaceholder": "Buscar actividad...",
       "searchClearAria": "Limpiar búsqueda",
-      "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista",
-      "filterButton": "Filtros",
-      "filterButtonAria": "Abrir filtros",
-      "filterTitle": "Filtros",
-      "filterNone": "Sin filtros aplicados",
-      "activeFilter": "{count} filtro activo",
-      "activeFilters": "{count} filtros activos",
-      "filterClear": "Limpiar filtros",
-      "filterClearShort": "Limpiar",
-      "filterApply": "Listo",
-      "filtered": "Filtrado",
-      "total": "Total",
-      "loading": "Cargando",
       "typeLabel": "Tipo",
       "allTypes": "Todos los tipos",
       "dateFromLabel": "Desde",

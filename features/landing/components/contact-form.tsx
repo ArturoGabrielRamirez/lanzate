@@ -29,7 +29,7 @@ const CATEGORY_VALUES = [
   'general',
 ] as const;
 
-export function ContactForm({ onSuccess, className }: ContactFormProps) {
+export function ContactForm({ onSuccess, className, inDialog = false }: ContactFormProps) {
   const t = useTranslations('sections.contact.form');
 
   return (
@@ -39,6 +39,8 @@ export function ContactForm({ onSuccess, className }: ContactFormProps) {
       successMessage={t('success')}
       loadingMessage={t('loading')}
       contentButton={t('submit')}
+      footer={inDialog ? 'dialog' : 'inline'}
+      submitAction="confirm"
       onSuccess={onSuccess}
       resetOnSuccess
       className={className}

@@ -22,24 +22,23 @@ import { CASH_PERMISSION_KEYS, EMPLOYEE_PERMISSION_DEFAULTS, PERMISSION_LABELS }
 import { inviteEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import type { InviteEmployeeInput } from '@/features/employees/schemas/employee.schema';
 import { StoreEmployeeRole } from '@/features/employees/types';
-import type { InviteEmployeeDialogProps } from '@/features/employees/types';
+import type { InviteEmployeeDialogProps, PermissionKey } from '@/features/employees/types';
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { CheckboxField } from '@/features/global/components/form/checkbox-field';
 import { InputField } from '@/features/global/components/form/input-field';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
-type PermissionKey = Exclude<keyof InviteEmployeeInput, 'email' | 'role' | 'position' | 'department' | 'salary'>;
 const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS) as Array<PermissionKey>;
 const CASH_PERMISSION_KEY_SET = new Set<string>(CASH_PERMISSION_KEYS);
 
@@ -114,56 +113,54 @@ export function InviteEmployeeDialog({
             {tInvD('description')}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
-          <InputField
-            name="email"
-            type="email"
-            inputMode="email"
-            label={tInvD('emailLabel')}
-            placeholder="empleado@ejemplo.com"
-          />
-
-          <SelectField
-            name="role"
-            label={tInvD('roleLabel')}
-            options={[
-              { value: StoreEmployeeRole.EMPLOYEE, label: tInvD('roleEmployee') },
-              { value: StoreEmployeeRole.MANAGER, label: tInvD('roleManager') },
-            ]}
-          />
-
-          <fieldset className="space-y-2">
-            <div className="flex items-center justify-between">
-              <legend className="text-sm font-medium">{tInvD('permissionsLabel')}</legend>
-              <Button type="button" variant="link" size="xs" onClick={toggleAll}>
-                {allChecked ? 'Quitar todos' : 'Seleccionar todos'}
-              </Button>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {visiblePermissionKeys.map((key) => (
-                <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {tInvD('permissionsHint')}
-            </p>
-          </fieldset>
-
-          <DialogFooter>
-            <CancelButton
-              type="button"
-              onClick={() => onOpenChange?.(false)}
-              disabled={isPending}
-              label={tInvD('cancel')}
+          <FormProvider {...methods}>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+            <InputField
+              name="email"
+              type="email"
+              inputMode="email"
+              label={tInvD('emailLabel')}
+              placeholder="empleado@ejemplo.com"
             />
-            <Button type="submit" disabled={isPending}>
-              {isPending ? tInvD('sendingPending') : tInvD('send')}
-            </Button>
-          </DialogFooter>
-        </form>
-        </FormProvider>
+
+            <SelectField
+              name="role"
+              label={tInvD('roleLabel')}
+              options={[
+                { value: StoreEmployeeRole.EMPLOYEE, label: tInvD('roleEmployee') },
+                { value: StoreEmployeeRole.MANAGER, label: tInvD('roleManager') },
+              ]}
+            />
+
+            <fieldset className="space-y-2">
+              <div className="flex items-center justify-between">
+                <legend className="text-sm font-medium">{tInvD('permissionsLabel')}</legend>
+                <Button type="button" variant="link" size="xs" onClick={toggleAll}>
+                  {allChecked ? 'Quitar todos' : 'Seleccionar todos'}
+                </Button>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {visiblePermissionKeys.map((key) => (
+                  <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {tInvD('permissionsHint')}
+              </p>
+            </fieldset>
+
+            <DialogFormFooter
+              submit="confirm"
+              submitLabel={isPending ? tInvD('sendingPending') : tInvD('send')}
+              cancelLabel={tInvD('cancel')}
+              onCancel={() => onOpenChange?.(false)}
+              isPending={isPending}
+            />
+          </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

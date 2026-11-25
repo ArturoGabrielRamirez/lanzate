@@ -12,16 +12,15 @@ import type {
   CancelSupplierPaymentDialogProps,
   CancelSupplierPaymentFormValues,
 } from '@/features/cash-registers/types/cash-registers.types';
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form/input-field';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
@@ -64,28 +63,31 @@ export function CancelSupplierPaymentDialog({ payment, onOpenChange, onDone }: C
           <DialogTitle>{tDialog('title', { supplier: payment.supplierName })}</DialogTitle>
           <DialogDescription>{tDialog('description')}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
-            <InputField
-              name="reason"
-              label={tDialog('reasonLabel')}
-              placeholder={tDialog('reasonPlaceholder')}
-              as="textarea"
-              rows={3}
-              maxLength={500}
-              isRequired
-              autoFocus
-            />
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
+              <InputField
+                name="reason"
+                label={tDialog('reasonLabel')}
+                placeholder={tDialog('reasonPlaceholder')}
+                as="textarea"
+                rows={3}
+                maxLength={500}
+                isRequired
+                autoFocus
+              />
 
-            <DialogFooter>
-              <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-              <Button type="submit" variant="destructive" disabled={isPending} isLoading={isPending}>
-                {tDialog('submit')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </FormProvider>
+              <DialogFormFooter
+                submit="confirm"
+                submitLabel={tDialog('submit')}
+                submitVariant="destructive"
+                onCancel={() => onOpenChange(false)}
+                isPending={isPending}
+              />
+            </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

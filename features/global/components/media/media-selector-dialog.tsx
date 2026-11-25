@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { deleteMediaAction } from '@/features/global/actions/media/delete-media.action';
 import { getUserMediaAction } from '@/features/global/actions/media/get-user-media.action';
 import { uploadMediaAction } from '@/features/global/actions/media/upload-media.action';
-import { Button } from '@/features/global/components/button/button';
+import { ActionButton } from '@/features/global/components/button/action-button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import {
@@ -136,7 +136,8 @@ export function MediaSelectorDialog({
 
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="xl" className="max-h-[90vh] flex flex-col gap-0 p-0">
+      {/* No padding of its own (each part has px-6): the footer lines up through the gutter vars */}
+      <DialogContent size="xl" className="max-h-[90vh] flex flex-col gap-0 p-0 [--dialog-bleed:0px] [--dialog-gutter:1.5rem]">
         <DialogHeader className="px-6 pt-6 pb-4">
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
@@ -278,47 +279,35 @@ export function MediaSelectorDialog({
           </TabsContent>
         </Tabs>
 
-        {/* ── Footer: preview + confirm ─────────────────────────────────── */}
-        <DialogFooter className="flex-row items-center justify-between gap-3 border-t px-6 py-4">
-          {selectedUrl ? (
-            <div className="flex items-center gap-2 min-w-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={selectedUrl}
-                alt="Selected preview"
-                className={cn(
-                  'shrink-0 rounded-md object-cover border bg-muted',
-                  isAvatarMode ? 'h-10 w-10' : 'h-8 w-14',
-                )}
-              />
-              <span className="truncate text-sm text-muted-foreground">
-                {t('selectToPreview')}
-              </span>
-            </div>
-          ) : (
-            <span className="text-sm text-muted-foreground">
-              {t('selectToPreview')}
-            </span>
-          )}
-
-          <div className="flex shrink-0 items-center gap-2">
-            <CancelButton
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={isPending}
-            />
-            <Button
-              type="button"
-              onClick={handleConfirm}
-              disabled={!selectedUrl || isPending}
-              className="shrink-0"
-            >
-              {isPending ? (
-                <Spinner size="sm" className="mr-2" />
-              ) : null}
-              {t('confirm')}
-            </Button>
-          </div>
+        {/* ── Footer: preview on the left, Cancel + Use on the right ───────── */}
+        <DialogFooter
+          start={
+            <>
+              {selectedUrl ? (
+                <div className="flex items-center gap-2 min-w-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={selectedUrl}
+                    alt="Selected preview"
+                    className={cn(
+                      'shrink-0 rounded-md object-cover border bg-muted',
+                      isAvatarMode ? 'h-10 w-10' : 'h-8 w-14',
+                    )}
+                  />
+                  <span className="truncate text-sm text-muted-foreground">
+                    {t('selectToPreview')}
+                  </span>
+                </div>
+              ) : (
+                <span className="text-sm text-muted-foreground">
+                  {t('selectToPreview')}
+                </span>
+              )}
+            </>
+          }
+        >
+          <CancelButton onClick={() => onOpenChange(false)} disabled={isPending} />
+          <ActionButton action="confirm" label={t('confirm')} onClick={handleConfirm} disabled={!selectedUrl} isLoading={isPending} />
         </DialogFooter>
       </DialogContent>
 
@@ -329,7 +318,7 @@ export function MediaSelectorDialog({
         }}
         title={t('deleteConfirmTitle')}
         description={t('deleteConfirmDescription')}
-        confirmLabel={t('deleteConfirmAction')}
+        confirmLabel={t('deleteConfirmAction')} confirmAction="delete"
         variant="destructive"
         isPending={isPending}
         onConfirm={() => {

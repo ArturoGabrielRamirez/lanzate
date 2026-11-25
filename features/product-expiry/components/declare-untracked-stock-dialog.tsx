@@ -13,16 +13,15 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { declareUntrackedStockAction } from '@/features/product-expiry/actions/declare-untracked-stock.action';
@@ -107,50 +106,55 @@ export function DeclareUntrackedStockDialog({ gap, subdomain, open, onOpenChange
             {t('description', { target: describeGapTarget(gap), count: untracked })}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <div className="flex flex-col gap-4 py-2">
-          <NumberField
-            showStepper
-            label={t('quantityLabel')}
-            value={quantity}
-            controlledOnChange={(val) => setQuantity(val)}
-            min={1}
-            max={untracked}
-            step={1}
-            allowDecimals={false}
-            disabled={isPending}
+          <div className="flex flex-col gap-4 py-2">
+            <NumberField
+              showStepper
+              label={t('quantityLabel')}
+              value={quantity}
+              controlledOnChange={(val) => setQuantity(val)}
+              min={1}
+              max={untracked}
+              step={1}
+              allowDecimals={false}
+              disabled={isPending}
+            />
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="untracked-expiry">{t('expiryDateLabel')}</Label>
+              <Input
+                id="untracked-expiry"
+                type="date"
+                value={expiryDate}
+                onChange={(e) => handleExpiryDateChange(e.target.value)}
+                disabled={isPending}
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="untracked-code">{t('batchCodeLabel')}</Label>
+              <Input
+                id="untracked-code"
+                type="text"
+                value={batchCode}
+                onChange={(e) => handleBatchCodeChange(e.target.value)}
+                placeholder={t('batchCodePlaceholder')}
+                disabled={isPending}
+              />
+            </div>
+          </div>
+
+          <DialogFormFooter
+            submit="confirm"
+            submitLabel={t('submit')}
+            onSubmit={handleSubmit}
+            submitDisabled={!quantity || quantity < 1}
+            cancelLabel={t('cancel')}
+            onCancel={() => onOpenChange(false)}
+            isPending={isPending}
           />
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="untracked-expiry">{t('expiryDateLabel')}</Label>
-            <Input
-              id="untracked-expiry"
-              type="date"
-              value={expiryDate}
-              onChange={(e) => handleExpiryDateChange(e.target.value)}
-              disabled={isPending}
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="untracked-code">{t('batchCodeLabel')}</Label>
-            <Input
-              id="untracked-code"
-              type="text"
-              value={batchCode}
-              onChange={(e) => handleBatchCodeChange(e.target.value)}
-              placeholder={t('batchCodePlaceholder')}
-              disabled={isPending}
-            />
-          </div>
-        </div>
-
-        <DialogFooter>
-          <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} label={t('cancel')} />
-          <Button type="button" onClick={handleSubmit} isLoading={isPending} disabled={!quantity || quantity < 1}>
-            {t('submit')}
-          </Button>
-        </DialogFooter>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

@@ -37,9 +37,12 @@ import { useForm, FormProvider, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 
+import { ActionButton } from "@/features/global/components/button/action-button";
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -1324,44 +1327,46 @@ export function OptionsVariantsStep({
           <DialogHeader>
             <DialogTitle>{t("kindChoiceDrawerTitle")}</DialogTitle>
           </DialogHeader>
-          <RadioGroup
-            value={hasVariants ? "variants" : "simple"}
-            onValueChange={handleEditKindSelect}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-          >
-            <RadioGroupItem value="simple" asChild>
-              <Item
-                layout="horizontal"
-                size="md"
-                icon={<Package className="h-5 w-5" />}
-                iconVariant="primary"
-                label={t("simpleLabel")}
-                description={t("simpleDescription")}
-                interactive
-                hover="primary"
-                selected={!hasVariants}
-                className={hasVariants ? "opacity-50" : undefined}
-                // Re-clicking the already-selected option otherwise does nothing
-                // (Radix doesn't fire onValueChange), leaving the drawer stuck open.
-                onClick={() => handleEditKindSelect("simple")}
-              />
-            </RadioGroupItem>
-            <RadioGroupItem value="variants" asChild>
-              <Item
-                layout="horizontal"
-                size="md"
-                icon={<Layers className="h-5 w-5" />}
-                iconVariant="primary"
-                label={t("withVariantsLabel")}
-                description={t("withVariantsDescription")}
-                interactive
-                hover="primary"
-                selected={hasVariants}
-                className={!hasVariants ? "opacity-50" : undefined}
-                onClick={() => handleEditKindSelect("variants")}
-              />
-            </RadioGroupItem>
-          </RadioGroup>
+          <DialogBody>
+            <RadioGroup
+              value={hasVariants ? "variants" : "simple"}
+              onValueChange={handleEditKindSelect}
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+            >
+              <RadioGroupItem value="simple" asChild>
+                <Item
+                  layout="horizontal"
+                  size="md"
+                  icon={<Package className="h-5 w-5" />}
+                  iconVariant="primary"
+                  label={t("simpleLabel")}
+                  description={t("simpleDescription")}
+                  interactive
+                  hover="primary"
+                  selected={!hasVariants}
+                  className={hasVariants ? "opacity-50" : undefined}
+                  // Re-clicking the already-selected option otherwise does nothing
+                  // (Radix doesn't fire onValueChange), leaving the drawer stuck open.
+                  onClick={() => handleEditKindSelect("simple")}
+                />
+              </RadioGroupItem>
+              <RadioGroupItem value="variants" asChild>
+                <Item
+                  layout="horizontal"
+                  size="md"
+                  icon={<Layers className="h-5 w-5" />}
+                  iconVariant="primary"
+                  label={t("withVariantsLabel")}
+                  description={t("withVariantsDescription")}
+                  interactive
+                  hover="primary"
+                  selected={hasVariants}
+                  className={!hasVariants ? "opacity-50" : undefined}
+                  onClick={() => handleEditKindSelect("variants")}
+                />
+              </RadioGroupItem>
+            </RadioGroup>
+          </DialogBody>
         </DialogContent>
       </Dialog>
 
@@ -1376,42 +1381,44 @@ export function OptionsVariantsStep({
           <DialogHeader>
             <DialogTitle>{t("typeChoiceDrawerTitle")}</DialogTitle>
           </DialogHeader>
-          <RadioGroup
-            value={isDigital ? "digital" : "physical"}
-            onValueChange={handleEditTypeSelect}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-          >
-            <RadioGroupItem value="physical" asChild>
-              <Item
-                layout="horizontal"
-                size="md"
-                icon={<Package className="size-5" />}
-                iconVariant="primary"
-                label={tType("physicalLabel")}
-                description={tType("physicalDescription")}
-                interactive
-                hover="primary"
-                selected={!isDigital}
-                className={isDigital ? "opacity-50" : undefined}
-                onClick={() => handleEditTypeSelect("physical")}
-              />
-            </RadioGroupItem>
-            <RadioGroupItem value="digital" asChild>
-              <Item
-                layout="horizontal"
-                size="md"
-                icon={<FileDown className="size-5" />}
-                iconVariant="primary"
-                label={tType("digitalLabel")}
-                description={tType("digitalDescription")}
-                interactive
-                hover="primary"
-                selected={isDigital}
-                className={!isDigital ? "opacity-50" : undefined}
-                onClick={() => handleEditTypeSelect("digital")}
-              />
-            </RadioGroupItem>
-          </RadioGroup>
+          <DialogBody>
+            <RadioGroup
+              value={isDigital ? "digital" : "physical"}
+              onValueChange={handleEditTypeSelect}
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+            >
+              <RadioGroupItem value="physical" asChild>
+                <Item
+                  layout="horizontal"
+                  size="md"
+                  icon={<Package className="size-5" />}
+                  iconVariant="primary"
+                  label={tType("physicalLabel")}
+                  description={tType("physicalDescription")}
+                  interactive
+                  hover="primary"
+                  selected={!isDigital}
+                  className={isDigital ? "opacity-50" : undefined}
+                  onClick={() => handleEditTypeSelect("physical")}
+                />
+              </RadioGroupItem>
+              <RadioGroupItem value="digital" asChild>
+                <Item
+                  layout="horizontal"
+                  size="md"
+                  icon={<FileDown className="size-5" />}
+                  iconVariant="primary"
+                  label={tType("digitalLabel")}
+                  description={tType("digitalDescription")}
+                  interactive
+                  hover="primary"
+                  selected={isDigital}
+                  className={!isDigital ? "opacity-50" : undefined}
+                  onClick={() => handleEditTypeSelect("digital")}
+                />
+              </RadioGroupItem>
+            </RadioGroup>
+          </DialogBody>
         </DialogContent>
       </Dialog>
 
@@ -1753,104 +1760,99 @@ export function OptionsVariantsStep({
                     {isNewOption ? t("newOptionTitle") : t("editOptionTitle")}
                   </DialogTitle>
                 </DialogHeader>
+                <DialogBody>
 
-                {draftOption && (
-                  <div key={draftOption.id} className="space-y-4">
-                    <AttributeNameCombobox
-                      storeId={storeId}
-                      value={draftOption.name}
-                      onChange={handleUpdateDraftName}
-                      label={t("optionNameLabel")}
-                      placeholder={t("optionNamePlaceholder")}
-                      tooltip={t("optionNameTooltip")}
-                      autoFocus
-                    />
-                    <p className="-mt-2 text-xs text-muted-foreground">{t("optionNameHint")}</p>
+                  {draftOption && (
+                    <div key={draftOption.id} className="space-y-4">
+                      <AttributeNameCombobox
+                        storeId={storeId}
+                        value={draftOption.name}
+                        onChange={handleUpdateDraftName}
+                        label={t("optionNameLabel")}
+                        placeholder={t("optionNamePlaceholder")}
+                        tooltip={t("optionNameTooltip")}
+                        autoFocus
+                      />
+                      <p className="-mt-2 text-xs text-muted-foreground">{t("optionNameHint")}</p>
 
-                    {/* Values — tag input */}
-                    <div className="space-y-1.5">
-                      <label className="text-sm font-medium">{t("valuesLabel")}</label>
-                      <div
-                        className="flex flex-wrap items-center gap-1.5 min-h-10 px-3 py-2 rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring cursor-text"
-                        onClick={() => document.getElementById(`tag-input-${draftOption.id}`)?.focus()}
-                      >
-                        <AnimatePresence initial={false}>
-                          {draftOption.values.map((value) => (
-                            <motion.span
-                              key={value.id}
-                              initial={{ opacity: 0, scale: 0.85 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              exit={{ opacity: 0, scale: 0.85 }}
-                              transition={{ duration: 0.1 }}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-sm font-medium shrink-0"
-                            >
-                              {value.value}
-                              <Button
-                                variant="ghost"
-                                size="icon-xs"
-                                onClick={(e) => { e.stopPropagation(); handleRemoveDraftValue(value.id); }}
-                                className="size-4 text-primary! hover:text-destructive!"
-                                aria-label={`Eliminar ${value.value}`}
+                      {/* Values — tag input */}
+                      <div className="space-y-1.5">
+                        <label className="text-sm font-medium">{t("valuesLabel")}</label>
+                        <div
+                          className="flex flex-wrap items-center gap-1.5 min-h-10 px-3 py-2 rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring cursor-text"
+                          onClick={() => document.getElementById(`tag-input-${draftOption.id}`)?.focus()}
+                        >
+                          <AnimatePresence initial={false}>
+                            {draftOption.values.map((value) => (
+                              <motion.span
+                                key={value.id}
+                                initial={{ opacity: 0, scale: 0.85 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.85 }}
+                                transition={{ duration: 0.1 }}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-sm font-medium shrink-0"
                               >
-                                <X className="h-3 w-3" />
-                              </Button>
-                            </motion.span>
-                          ))}
-                        </AnimatePresence>
-                        <input
-                          id={`tag-input-${draftOption.id}`}
-                          type="text"
-                          value={tagInputs[draftOption.id] ?? ""}
-                          onChange={(e) => setTagInputs((prev) => ({ ...prev, [draftOption.id]: e.target.value }))}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === ",") {
-                              e.preventDefault();
-                              handleConfirmDraftTagValue((tagInputs[draftOption.id] ?? "").replace(/,+$/, ""));
-                            } else if (e.key === "Backspace" && !tagInputs[draftOption.id] && draftOption.values.length > 0) {
-                              handleRemoveDraftValue(draftOption.values[draftOption.values.length - 1].id);
-                            }
-                          }}
-                          onBlur={() => handleConfirmDraftTagValue(tagInputs[draftOption.id] ?? "")}
-                          placeholder={draftOption.values.length === 0 ? t("valuePlaceholder") : ""}
-                          className="flex-1 min-w-20 outline-none bg-transparent text-sm placeholder:text-muted-foreground"
-                        />
+                                {value.value}
+                                <Button
+                                  variant="ghost"
+                                  size="icon-xs"
+                                  onClick={(e) => { e.stopPropagation(); handleRemoveDraftValue(value.id); }}
+                                  className="size-4 text-primary! hover:text-destructive!"
+                                  aria-label={`Eliminar ${value.value}`}
+                                >
+                                  <X className="h-3 w-3" />
+                                </Button>
+                              </motion.span>
+                            ))}
+                          </AnimatePresence>
+                          <input
+                            id={`tag-input-${draftOption.id}`}
+                            type="text"
+                            value={tagInputs[draftOption.id] ?? ""}
+                            onChange={(e) => setTagInputs((prev) => ({ ...prev, [draftOption.id]: e.target.value }))}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === ",") {
+                                e.preventDefault();
+                                handleConfirmDraftTagValue((tagInputs[draftOption.id] ?? "").replace(/,+$/, ""));
+                              } else if (e.key === "Backspace" && !tagInputs[draftOption.id] && draftOption.values.length > 0) {
+                                handleRemoveDraftValue(draftOption.values[draftOption.values.length - 1].id);
+                              }
+                            }}
+                            onBlur={() => handleConfirmDraftTagValue(tagInputs[draftOption.id] ?? "")}
+                            placeholder={draftOption.values.length === 0 ? t("valuePlaceholder") : ""}
+                            className="flex-1 min-w-20 outline-none bg-transparent text-sm placeholder:text-muted-foreground"
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground">{t("valueHint")}</p>
+                        {draftNewVariantsCount > 0 && (
+                          <p className="text-xs font-medium text-foreground">{t("valuesImpact", { count: draftNewVariantsCount })}</p>
+                        )}
+                        {draftReplacesVariants && (
+                          <p role="alert" className="text-xs text-destructive">{t("optionReplacesVariants")}</p>
+                        )}
                       </div>
-                      <p className="text-xs text-muted-foreground">{t("valueHint")}</p>
-                      {draftNewVariantsCount > 0 && (
-                        <p className="text-xs font-medium text-foreground">{t("valuesImpact", { count: draftNewVariantsCount })}</p>
-                      )}
-                      {draftReplacesVariants && (
-                        <p role="alert" className="text-xs text-destructive">{t("optionReplacesVariants")}</p>
-                      )}
                     </div>
-                  </div>
-                )}
-
-                <DialogFooter className="flex-row justify-between!">
-                  {isExistingOption ? (
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      onClick={() => {
-                        if (draftOption) handleRemoveOption(draftOption.id);
-                        setDraftOption(null);
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      {t("removeOption")}
-                    </Button>
-                  ) : (
-                    <span />
                   )}
-                  <div className="flex gap-2">
-                    <Button type="button" variant="outline" onClick={handleCloseOptionDialog}>
-                      {t("cancelButton")}
-                    </Button>
-                    <Button type="button" onClick={handleSaveOption}>
-                      {t("saveButton")}
-                    </Button>
-                  </div>
-                </DialogFooter>
+
+                  {/* "Remove option" is a secondary red action: on the left (its own full-width row on a phone) */}
+                  <DialogFooter
+                    start={
+                      isExistingOption ? (
+                        <ActionButton
+                          action="delete"
+                          label={t("removeOption")}
+                          onClick={() => {
+                            if (draftOption) handleRemoveOption(draftOption.id);
+                            setDraftOption(null);
+                          }}
+                        />
+                      ) : undefined
+                    }
+                  >
+                    <CancelButton label={t("cancelButton")} onClick={handleCloseOptionDialog} />
+                    <ActionButton action="save" label={t("saveButton")} onClick={handleSaveOption} />
+                  </DialogFooter>
+                </DialogBody>
               </DialogContent>
             </Dialog>
 
@@ -1877,76 +1879,76 @@ export function OptionsVariantsStep({
                     {t("variantBatchDrawerTitle", { variant: editingBatchVariant?.attributeCombination ?? "" })}
                   </DialogTitle>
                 </DialogHeader>
+                <DialogBody>
 
-                {editingBatchVariant && (
-                  <div key={editingBatchVariant.id} className="space-y-4">
-                    <div className="space-y-1.5">
-                      <Label className="text-sm">{tConfig("initialBatchBranchLabel")}</Label>
-                      <Select
-                        value={editingBatchVariant.initialBatch?.branchId ?? ""}
-                        onValueChange={(val) => updateVariantInitialBatch(editingBatchVariant.id, { branchId: val })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder={tConfig("initialBatchBranchPlaceholder")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {branches.map((b) => (
-                            <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label className="text-sm">{tConfig("initialBatchExpiryLabel")}</Label>
-                      <div className="relative">
-                        <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                        <Input
-                          type="date"
-                          className="pl-9"
-                          value={editingBatchVariant.initialBatch?.expiryDate ?? ""}
-                          onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { expiryDate: e.target.value || null })}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label className="text-sm">{tConfig("initialBatchCodeLabel")}</Label>
-                      <div className="relative">
-                        <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                        <Input
-                          className="pl-9"
-                          placeholder={tConfig("initialBatchCodePlaceholder")}
-                          value={editingBatchVariant.initialBatch?.batchCode ?? ""}
-                          onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { batchCode: e.target.value || null })}
-                        />
-                      </div>
-                    </div>
-
-                    {variantsList.filter((v) => v.id !== editingBatchVariant.id && v.trackInventory && (v.stock ?? 0) > 0).length > 0 && (
-                      <div className="space-y-1.5 border-t pt-4">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="w-full"
-                          disabled={!editingBatchVariant.initialBatch?.branchId || !editingBatchVariant.initialBatch?.expiryDate}
-                          onClick={() => handleCopyBatchToAll(editingBatchVariant.id)}
+                  {editingBatchVariant && (
+                    <div key={editingBatchVariant.id} className="space-y-4">
+                      <div className="space-y-1.5">
+                        <Label className="text-sm">{tConfig("initialBatchBranchLabel")}</Label>
+                        <Select
+                          value={editingBatchVariant.initialBatch?.branchId ?? ""}
+                          onValueChange={(val) => updateVariantInitialBatch(editingBatchVariant.id, { branchId: val })}
                         >
-                          <CalendarClock className="h-3.5 w-3.5 mr-1.5" />
-                          {t("copyBatchToAll")}
-                        </Button>
-                        <p className="text-xs text-muted-foreground">{t("copyBatchToAllHint")}</p>
+                          <SelectTrigger>
+                            <SelectValue placeholder={tConfig("initialBatchBranchPlaceholder")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {branches.map((b) => (
+                              <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </div>
-                    )}
-                  </div>
-                )}
 
-                <DialogFooter>
-                  <Button type="button" onClick={() => setEditingBatchVariantId(null)}>
-                    {t("doneButton")}
-                  </Button>
-                </DialogFooter>
+                      <div className="space-y-1.5">
+                        <Label className="text-sm">{tConfig("initialBatchExpiryLabel")}</Label>
+                        <div className="relative">
+                          <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input
+                            type="date"
+                            className="pl-9"
+                            value={editingBatchVariant.initialBatch?.expiryDate ?? ""}
+                            onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { expiryDate: e.target.value || null })}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label className="text-sm">{tConfig("initialBatchCodeLabel")}</Label>
+                        <div className="relative">
+                          <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input
+                            className="pl-9"
+                            placeholder={tConfig("initialBatchCodePlaceholder")}
+                            value={editingBatchVariant.initialBatch?.batchCode ?? ""}
+                            onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { batchCode: e.target.value || null })}
+                          />
+                        </div>
+                      </div>
+
+                      {variantsList.filter((v) => v.id !== editingBatchVariant.id && v.trackInventory && (v.stock ?? 0) > 0).length > 0 && (
+                        <div className="space-y-1.5 border-t pt-4">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="w-full"
+                            disabled={!editingBatchVariant.initialBatch?.branchId || !editingBatchVariant.initialBatch?.expiryDate}
+                            onClick={() => handleCopyBatchToAll(editingBatchVariant.id)}
+                          >
+                            <CalendarClock className="h-3.5 w-3.5 mr-1.5" />
+                            {t("copyBatchToAll")}
+                          </Button>
+                          <p className="text-xs text-muted-foreground">{t("copyBatchToAllHint")}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <DialogFooter>
+                    <ActionButton action="done" label={t("doneButton")} onClick={() => setEditingBatchVariantId(null)} />
+                  </DialogFooter>
+                </DialogBody>
               </DialogContent>
             </Dialog>
 

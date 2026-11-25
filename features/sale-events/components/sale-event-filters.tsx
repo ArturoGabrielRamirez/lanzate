@@ -4,18 +4,20 @@
  * SaleEventFilters Component
  *
  * Filter controls for the sale events list.
- * Uses nuqs for URL state — status filter + debounced search.
+ * Uses nuqs for URL state — debounced search, and status and sort order in the
+ * Filters dialog; every change goes back to the first page — and shows the shared ActiveFiltersBadge at the right end of the row.
  */
 
-import { Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { parseAsString, useQueryStates } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useState, useTransition } from 'react';
 
-import { Button } from '@/features/global/components/button/button';
-import { InputField } from '@/features/global/components/form';
+import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
+import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
+import { OptionSelect } from '@/features/global/components/option-select/option-select';
+import { SearchField } from '@/features/global/components/search-field/search-field';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
-import { SaleEventStatusSelect } from '@/features/sale-events/components/sale-event-status-select';
+import { SALE_EVENT_DEFAULT_PAGE, SALE_EVENT_DEFAULT_SORT } from '@/features/sale-events/constants';
 import type { SaleEventFiltersProps } from '@/features/sale-events/types';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -27,6 +29,8 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
     {
       search: parseAsString.withDefault(''),
       status: parseAsString.withDefault(''),
+      sort: parseAsString.withDefault(SALE_EVENT_DEFAULT_SORT),
+      page: parseAsInteger.withDefault(SALE_EVENT_DEFAULT_PAGE),
     },
     { shallow: false },
   );
@@ -43,7 +47,7 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
     const timer = setTimeout(() => {
       if (localSearch !== params.search) {
         startTransition(() => {
-          void setParams({ search: localSearch });
+          void setParams({ search: localSearch, page: SALE_EVENT_DEFAULT_PAGE });
         });
       }
     }, DEBOUNCE_SEARCH);
@@ -53,49 +57,71 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
 
   const handleStatusChange = (newStatus: string) => {
     startTransition(() => {
-      void setParams({ status: newStatus });
+      void setParams({ status: newStatus, page: SALE_EVENT_DEFAULT_PAGE });
+    });
+  };
+
+  const handleSortChange = (newSort: string) => {
+    startTransition(() => {
+      void setParams({ sort: newSort, page: SALE_EVENT_DEFAULT_PAGE });
+    });
+  };
+
+  const activeFiltersCount = [
+    params.search !== '',
+    params.status !== '',
+    params.sort !== SALE_EVENT_DEFAULT_SORT,
+  ].filter(Boolean).length;
+
+  const handleClearFilters = () => {
+    setLocalSearch('');
+    startTransition(() => {
+      void setParams({ search: '', status: '', sort: SALE_EVENT_DEFAULT_SORT, page: SALE_EVENT_DEFAULT_PAGE });
     });
   };
 
   return (
-    <div className={cn('flex w-full flex-col gap-3 sm:flex-row sm:items-center', className)}>
+    <div className={cn('flex w-full items-center gap-2', className)}>
       <div className="flex-1 md:flex-none md:w-55">
-        <InputField
+        <SearchField
           label={t('searchLabel')}
-          ariaLabel={t('searchLabel')}
-          hideLabel
           placeholder={t('searchPlaceholder')}
           value={localSearch}
-          inputMode="search"
-          onChange={(e) => setLocalSearch(e.currentTarget.value)}
-          className="bg-card! backdrop-blur-xs"
-          inputClassName="text-xs md:text-xs"
-          startIcon={
-            <Search
-              className={cn(
-                'h-4 w-4 text-muted-foreground transition-colors',
-                isPending && 'text-primary animate-pulse',
-              )}
-            />
-          }
-          endIcon={
-            localSearch ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => setLocalSearch('')}
-                className="h-8 w-8 p-0 hover:bg-transparent"
-                aria-label={t('searchClearAria')}
-              >
-                <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-              </Button>
-            ) : undefined
-          }
+          onValueChange={setLocalSearch}
+          clearLabel={t('searchClearAria')}
+          isPending={isPending}
         />
       </div>
 
-      <SaleEventStatusSelect value={params.status} onChange={handleStatusChange} className="md:w-37.5" />
+      <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending}>
+        <FiltersDialogField label={t('statusLabel')}>
+          <OptionSelect
+            value={params.status}
+            onChange={handleStatusChange}
+            options={[
+              { value: '', label: t('statusAll') },
+              { value: 'ACTIVE', label: t('statusActive') },
+              { value: 'PAUSED', label: t('statusPaused') },
+              { value: 'ARCHIVED', label: t('statusArchived') },
+            ]}
+          />
+        </FiltersDialogField>
+        <FiltersDialogField label={t('sortLabel')}>
+          <OptionSelect
+            value={params.sort}
+            onChange={handleSortChange}
+            menuClassName="w-56"
+            options={[
+              { value: 'createdAt-desc', label: t('sortNewest') },
+              { value: 'startAt-asc', label: t('sortStartAt') },
+              { value: 'endAt-asc', label: t('sortEndAt'), description: t('sortEndAtDescription') },
+              { value: 'name-asc', label: t('sortName') },
+            ]}
+          />
+        </FiltersDialogField>
+      </FiltersDialog>
+
+      <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
     </div>
   );
 }

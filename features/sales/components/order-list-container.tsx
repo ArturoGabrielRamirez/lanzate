@@ -4,7 +4,7 @@ import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import { ShoppingBag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
-import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import React, { useTransition } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 
@@ -14,7 +14,6 @@ import { ListPagination } from '@/features/global/components/pagination/list-pag
 import { useListKeyboardNav } from '@/features/global/hooks/use-list-keyboard-nav';
 import { modalDepth } from '@/features/global/stores/modal-depth';
 import { isTypingInInput } from '@/features/global/utils/is-typing-in-input';
-import { OrderCardDefault } from '@/features/sales/components/order-card-default';
 import { OrderCardRow } from '@/features/sales/components/order-card-row';
 import { OrderListColumnHeader } from '@/features/sales/components/order-list-column-header';
 import {
@@ -66,8 +65,6 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
     { shallow: false },
   );
 
-  // Layout is written by OrderFilters (shallow), we only read here
-  const [layout] = useQueryState('layout', parseAsString.withDefault('row'));
 
   const totalPages = Math.ceil(total / searchParams.pageSize);
 
@@ -107,12 +104,7 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
     document.dispatchEvent(new CustomEvent('orders:focusSearch'));
   }, { enableOnFormTags: true });
 
-  // F — open status filter
-  useHotkeys('f', (e) => {
-    if (isTypingInInput() || modalDepth.get() > 0) return;
-    e.preventDefault();
-    document.dispatchEvent(new CustomEvent('orders:openFilter'));
-  }, { enableOnFormTags: true });
+  // F (open the filters) is FiltersDialog's own shortcut, in OrderFilters
 
   // Pagination — use code names ('comma'/'period') so the library matches event.code correctly
   useHotkeys('comma', (e) => {
@@ -150,7 +142,7 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
               )
             }
           />
-        ) : layout === 'row' ? (
+        ) : (
           <IndustrialTableShell>
             <OrderListColumnHeader />
             <motion.div
@@ -177,30 +169,6 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
               </AnimatePresence>
             </motion.div>
           </IndustrialTableShell>
-        ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              {orders.map((order, index) => (
-                <motion.div
-                  key={order.id}
-                  ref={selectedIndex === index ? (selectedRowRef as React.RefObject<HTMLDivElement>) : undefined}
-                  variants={itemVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  layout
-                  className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
-                >
-                  <OrderCardDefault order={order} subdomain={subdomain} />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
         )}
       </div>
 

@@ -8,7 +8,6 @@ import { getPendingBatchAdjustmentsCountAction } from '@/features/product-expiry
 import { ExpiryPermissionsProvider } from '@/features/product-expiry/components/expiry-permissions-provider';
 import { ExpiryReportsFetcher } from '@/features/product-expiry/components/expiry-reports-fetcher';
 import { ExpiryReportsFilters } from '@/features/product-expiry/components/expiry-reports-filters';
-import { ExpiryReportsIntro } from '@/features/product-expiry/components/expiry-reports-intro';
 import { ExpiryReportsSkeleton } from '@/features/product-expiry/components/expiry-reports-skeleton';
 import type { ProductsExpiryPageProps } from '@/features/product-expiry/types';
 import { getExpiryPermissions } from '@/features/product-expiry/utils/get-expiry-permissions';
@@ -64,8 +63,6 @@ export default async function ExpiryReportsPage({
   return (
     <ContainerInner className="grow flex flex-col gap-4">
       <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)} currentUserId={dbUser.id}>
-        <ExpiryReportsIntro subdomain={subdomain} canApprove={isOwnerOrAdmin} />
-
         <ExpiryReportsFilters pendingCount={pendingReportsCount} />
 
         <Suspense fallback={<ExpiryReportsSkeleton />}>

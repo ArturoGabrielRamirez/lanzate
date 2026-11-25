@@ -28,6 +28,7 @@ export function SectionHeader({
   count,
   href,
   linkText,
+  mobileAction,
   className,
 }: SectionHeaderProps) {
   const t = useTranslations('dashboard.sectionHeader');
@@ -38,8 +39,9 @@ export function SectionHeader({
         {title}
         {count !== undefined && ` (${count})`}
       </span>
+      {mobileAction && <div className="md:hidden">{mobileAction}</div>}
       {href && (
-        <Link href={href}>
+        <Link href={href} className={mobileAction ? 'hidden md:inline-flex' : undefined}>
           <Button variant="link" className="text-primary hover:text-primary/80 pr-0">
             {linkText ?? t('viewMore')}
           </Button>

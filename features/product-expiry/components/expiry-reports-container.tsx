@@ -34,14 +34,15 @@ export function ExpiryReportsContainer({ adjustments, total, subdomain, isOwnerO
     { shallow: false },
   );
 
-  // Read-only — status/type/batchId are written by ExpiryReportsFilters;
+  // Read-only — search/status/type/batchId are written by ExpiryReportsFilters;
   // only used here to pick the right empty-state copy.
   const [filterParams] = useQueryStates({
+    search: parseAsString.withDefault(''),
     status: parseAsString.withDefault(''),
     type: parseAsString.withDefault(''),
     batchId: parseAsString.withDefault(''),
   });
-  const hasActiveFilters = !!(filterParams.status || filterParams.type || filterParams.batchId);
+  const hasActiveFilters = !!(filterParams.search || filterParams.status || filterParams.type || filterParams.batchId);
 
   const handlePageChange = (newPage: number) => {
     startTransition(() => {
@@ -66,7 +67,13 @@ export function ExpiryReportsContainer({ adjustments, total, subdomain, isOwnerO
         <EmptyState
           icon={<FileX className="h-4 w-4" />}
           title={t('emptyTitle')}
-          description={hasActiveFilters ? t('emptyFiltered') : t('emptyDefault')}
+          // With no report yet, the empty state is where the page explains how reports work (it used
+          // to be a notice above the filters too) and, as the reader sees it, who approves them
+          description={
+            hasActiveFilters
+              ? t('emptyFiltered')
+              : `${t('emptyDefault')} ${isOwnerOrAdmin ? t('emptyCanApprove') : t('emptyWaiting')}`
+          }
           action={
             hasActiveFilters ? undefined : (
               <Button asChild size="sm" className="max-md:w-full">

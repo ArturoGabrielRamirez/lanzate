@@ -5,7 +5,6 @@ import { requireAuth } from '@/features/auth/utils';
 import { CashRegistersPageContent } from '@/features/cash-registers/components/admin/cash-registers-page-content';
 import { STALE_CASH_SHIFT_AFTER_MS } from '@/features/cash-registers/constants/cash-registers.constants';
 import { getCashRegistersScreenData } from '@/features/cash-registers/data/get-cash-registers-screen.data';
-import { listCashShiftCashiersData } from '@/features/cash-registers/data/list-cash-shift-cashiers.data';
 import { listStaleCashShiftsData } from '@/features/cash-registers/data/list-stale-cash-shifts.data';
 import { listUnclosedConflictCashShiftsData } from '@/features/cash-registers/data/list-unclosed-conflict-cash-shifts.data';
 import { getCashActorContext } from '@/features/cash-registers/services/get-cash-actor-context.service';
@@ -26,7 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Cash Registers Page (spec §6.3, stage 6)
  *
- * The store's cash settings and, per branch, its registers.
+ * Per branch, the store's registers, with a filter row. The cash settings
+ * moved to `settings/pos` and the shift history to `operations/cash-shifts`.
  *
  * Guard (spec §7, §4.18): the store must be inside the release flag, and the
  * viewer must be the owner or have `can_manage_branches` or
@@ -34,8 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * outside the flag the route must look like it doesn't exist.
  *
  * Stage 13: supervisors (the owner included) also get the shifts open for
- * more than 24 h and the cashiers of the history filter; nobody else reads
- * them.
+ * more than 24 h; nobody else reads them.
  *
  * Stage 19 (Horacio's decision (a)): supervisors also get the unclosed
  * `CONFLICT` shifts, in their own card. A stale one shows only there, not
@@ -54,11 +53,10 @@ export default async function CashRegistersPage({ params }: CashRegistersPagePro
   const actor = getCashActorContext(accessContext);
   const canConfigure = accessContext.isOwner || accessContext.permissions.can_manage_branches === true;
 
-  const [{ settings, branches, registers }, staleAndConflictShifts, conflictShifts, cashiers] = await Promise.all([
+  const [{ settings, branches, registers }, staleAndConflictShifts, conflictShifts] = await Promise.all([
     getCashRegistersScreenData(storeId, actor.isSupervisor),
     actor.isSupervisor ? listStaleCashShiftsData(storeId, STALE_CASH_SHIFT_AFTER_MS) : Promise.resolve([]),
     actor.isSupervisor ? listUnclosedConflictCashShiftsData(storeId) : Promise.resolve([]),
-    actor.isSupervisor ? listCashShiftCashiersData(storeId) : Promise.resolve([]),
   ]);
   const conflictIds = new Set(conflictShifts.map((shift) => shift.id));
   const staleShifts = staleAndConflictShifts.filter((shift) => !conflictIds.has(shift.id));
@@ -75,7 +73,6 @@ export default async function CashRegistersPage({ params }: CashRegistersPagePro
       subdomain={subdomain}
       staleShifts={staleShifts}
       conflictShifts={conflictShifts}
-      cashiers={cashiers}
     />
   );
 }

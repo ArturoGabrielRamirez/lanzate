@@ -3,6 +3,8 @@ import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
 
 import { requireAuth } from '@/features/auth/utils'
+import { SectionSidebarLayout } from '@/features/global/components/section-sidebar-layout/section-sidebar-layout'
+import { SECTION_SIDEBAR_COOKIE_NAME } from '@/features/global/constants/section-layout.constants'
 import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw'
 import { StoreHeaderWrapper } from '@/features/layout/components'
 import type { AppLayoutPropsWithParams, LocaleSubdomainParams } from '@/features/layout/types'
@@ -17,9 +19,7 @@ import { StoreHeaderSkeleton } from '@/features/stores/components/store-header-s
 import { StoreKeyboardShortcutsProvider } from '@/features/stores/components/store-keyboard-shortcuts-provider'
 import { StorePageBlueprintFrame } from '@/features/stores/components/store-page-blueprint-frame'
 import { StoreSideNav } from '@/features/stores/components/store-side-nav'
-import { StoreSidebarLayout } from '@/features/stores/components/store-sidebar-layout'
 import { StoreTopNav } from '@/features/stores/components/store-top-nav'
-import { STORE_SIDEBAR_COOKIE_NAME } from '@/features/stores/constants/store-sidebar.constants'
 import { getStoreAccessContextData } from '@/features/stores/data'
 
 import type { Metadata } from 'next'
@@ -55,7 +55,7 @@ export async function generateMetadata({
  * Store Subdomain Layout
  *
  * Wraps all store sub-routes with a persistent two-column layout
- * (StoreSidebarLayout):
+ * (SectionSidebarLayout, shared with the profile):
  * - Left: StoreSideNav, collapsible to an icon rail (state read from a cookie
  *   here so the first paint already has the right width)
  * - Right: page content (children)
@@ -78,7 +78,7 @@ export default async function StoreSubdomainLayout({
   const { storeId, sidebarAccessContext, notificationsData } = result.payload
 
   const cookieStore = await cookies()
-  const sidebarCollapsed = cookieStore.get(STORE_SIDEBAR_COOKIE_NAME)?.value === 'true'
+  const sidebarCollapsed = cookieStore.get(SECTION_SIDEBAR_COOKIE_NAME)?.value === 'true'
 
   const { isOwner, permissions } = sidebarAccessContext
   const canSeeExpiry = isOwner || permissions.can_manage_stock || permissions.can_approve_batch_adjustments
@@ -102,7 +102,7 @@ export default async function StoreSubdomainLayout({
     <>
       <StoreKeyboardShortcutsProvider subdomain={subdomain} />
       <StoreFloatingNavRegistrar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} />
-      <StoreSidebarLayout
+      <SectionSidebarLayout
         initialCollapsed={sidebarCollapsed}
         header={
           <div className="sticky top-0 z-30 bg-background/20 backdrop-blur-sm">
@@ -112,7 +112,7 @@ export default async function StoreSubdomainLayout({
               </Suspense>
             </StoreHeaderWrapper>
 
-            <StoreTopNav subdomain={subdomain} notificationsData={filteredNotifications} accessContext={sidebarAccessContext} />
+            <StoreTopNav subdomain={subdomain} accessContext={sidebarAccessContext} />
           </div>
         }
       >
@@ -121,7 +121,7 @@ export default async function StoreSubdomainLayout({
         <StorePageBlueprintFrame subdomain={subdomain}>
           {children}
         </StorePageBlueprintFrame>
-      </StoreSidebarLayout>
+      </SectionSidebarLayout>
     </>
   )
 }

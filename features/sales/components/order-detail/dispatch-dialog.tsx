@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -86,44 +87,48 @@ export function DispatchDialog({
             {t("detail.dispatchDescription")}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <Form<DispatchOrderFormValues>
-          resolver={yupResolver(dispatchOrderSchema) as Resolver<DispatchOrderFormValues>}
-          formAction={async (data) => {
-            const result = await updateOrderFulfillmentAction(orderId, {
-              fulfillmentId,
-              deliveryStatus: "IN_TRANSIT",
-              carrier: data.carrier,
-              trackingNumber: data.trackingNumber,
-            });
-            // The goods leave the store now: expired units nobody confirmed (M10)
-            // or an order not charged yet (D7) are asked about
-            const prompt = getHandoverPrompt(result);
-            if (prompt) setHandoverPrompt({ data, prompt, confirmations: {} });
-            return result;
-          }}
-          onSuccess={() => {
-            onOpenChange(false);
-            if (onSuccess) onSuccess();
-          }}
-          contentButton={t("detail.actions.confirmDispatch")}
-        >
-          <div className="space-y-4 py-4">
-            <InputField
-              name="carrier"
-              label={t("detail.carrier")}
-              placeholder={t("detail.carrierPlaceholder")}
-              isRequired
-              autoFocus
-            />
-            <InputField
-              name="trackingNumber"
-              label={t("detail.trackingNumber")}
-              placeholder={t("detail.trackingPlaceholder")}
-              isRequired
-            />
-          </div>
-        </Form>
+          <Form<DispatchOrderFormValues>
+            resolver={yupResolver(dispatchOrderSchema) as Resolver<DispatchOrderFormValues>}
+            formAction={async (data) => {
+              const result = await updateOrderFulfillmentAction(orderId, {
+                fulfillmentId,
+                deliveryStatus: "IN_TRANSIT",
+                carrier: data.carrier,
+                trackingNumber: data.trackingNumber,
+              });
+              // The goods leave the store now: expired units nobody confirmed (M10)
+              // or an order not charged yet (D7) are asked about
+              const prompt = getHandoverPrompt(result);
+              if (prompt) setHandoverPrompt({ data, prompt, confirmations: {} });
+              return result;
+            }}
+            onSuccess={() => {
+              onOpenChange(false);
+              if (onSuccess) onSuccess();
+            }}
+            contentButton={t("detail.actions.confirmDispatch")}
+            footer="dialog"
+            submitAction="confirm"
+          >
+            <div className="space-y-4 py-4">
+              <InputField
+                name="carrier"
+                label={t("detail.carrier")}
+                placeholder={t("detail.carrierPlaceholder")}
+                isRequired
+                autoFocus
+              />
+              <InputField
+                name="trackingNumber"
+                label={t("detail.trackingNumber")}
+                placeholder={t("detail.trackingPlaceholder")}
+                isRequired
+              />
+            </div>
+          </Form>
+        </DialogBody>
       </DialogContent>
 
       <ConfirmDialog

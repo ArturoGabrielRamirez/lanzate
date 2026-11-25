@@ -6,15 +6,15 @@ import { useTransition, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
@@ -78,106 +78,105 @@ export function EditProfileDialog({ user }: EditProfileDialogProps) {
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
         </DialogHeader>
+        <DialogBody>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          {/* displayName */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="edit-displayName">{t('displayNameLabel')}</Label>
-            <Input
-              id="edit-displayName"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder={t('displayNamePlaceholder')}
-              maxLength={100}
-              disabled={isPending}
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {/* displayName */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-displayName">{t('displayNameLabel')}</Label>
+              <Input
+                id="edit-displayName"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder={t('displayNamePlaceholder')}
+                maxLength={100}
+                disabled={isPending}
+              />
+            </div>
 
-          {/* profileBio */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="edit-profileBio">{t('bioLabel')}</Label>
-            <Textarea
-              id="edit-profileBio"
-              value={profileBio}
-              onChange={(e) => setProfileBio(e.target.value)}
-              placeholder={t('bioPlaceholder')}
-              rows={4}
-              disabled={isPending}
-              className={bioOverLimit ? 'border-destructive' : undefined}
-            />
-            <p
-              className={`text-xs text-right ${bioOverLimit ? 'text-destructive' : 'text-muted-foreground'}`}
-            >
-              {profileBio.length} / {BIO_MAX_CHARS}
-            </p>
-          </div>
+            {/* profileBio */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-profileBio">{t('bioLabel')}</Label>
+              <Textarea
+                id="edit-profileBio"
+                value={profileBio}
+                onChange={(e) => setProfileBio(e.target.value)}
+                placeholder={t('bioPlaceholder')}
+                rows={4}
+                disabled={isPending}
+                className={bioOverLimit ? 'border-destructive' : undefined}
+              />
+              <p
+                className={`text-xs text-right ${bioOverLimit ? 'text-destructive' : 'text-muted-foreground'}`}
+              >
+                {profileBio.length} / {BIO_MAX_CHARS}
+              </p>
+            </div>
 
-          {/* location */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="edit-location">{t('locationLabel')}</Label>
-            <Input
-              id="edit-location"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder={t('locationPlaceholder')}
-              maxLength={100}
-              disabled={isPending}
-            />
-          </div>
+            {/* location */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="edit-location">{t('locationLabel')}</Label>
+              <Input
+                id="edit-location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder={t('locationPlaceholder')}
+                maxLength={100}
+                disabled={isPending}
+              />
+            </div>
 
-          {/* Privacy toggles */}
-          <div className="flex flex-col gap-3 border-t border-border pt-4">
-            <p className="text-sm font-semibold">{t('privacyLabel')}</p>
+            {/* Privacy toggles */}
+            <div className="flex flex-col gap-3 border-t border-border pt-4">
+              <p className="text-sm font-semibold">{t('privacyLabel')}</p>
 
-            <PrivacyToggleRow
-              id="edit-profileIsPublic"
-              label={t('profilePublicLabel')}
-              description={t('profilePublicDescription')}
-              checked={profileIsPublic}
-              onCheckedChange={setProfileIsPublic}
-            />
-            <PrivacyToggleRow
-              id="edit-showActivity"
-              label={t('showActivityLabel')}
-              description={t('showActivityDescription')}
-              checked={showActivity}
-              onCheckedChange={setShowActivity}
-            />
-            <PrivacyToggleRow
-              id="edit-showLocation"
-              label={t('showLocationLabel')}
-              description={t('showLocationDescription')}
-              checked={showLocation}
-              onCheckedChange={setShowLocation}
-            />
-            <PrivacyToggleRow
-              id="edit-showLikedProducts"
-              label={t('showLikesLabel')}
-              description={t('showLikesDescription')}
-              checked={showLikedProducts}
-              onCheckedChange={setShowLikedProducts}
-            />
-            <PrivacyToggleRow
-              id="edit-showComments"
-              label={t('showCommentsLabel')}
-              description={t('showCommentsDescription')}
-              checked={showComments}
-              onCheckedChange={setShowComments}
-            />
-          </div>
+              <PrivacyToggleRow
+                id="edit-profileIsPublic"
+                label={t('profilePublicLabel')}
+                description={t('profilePublicDescription')}
+                checked={profileIsPublic}
+                onCheckedChange={setProfileIsPublic}
+              />
+              <PrivacyToggleRow
+                id="edit-showActivity"
+                label={t('showActivityLabel')}
+                description={t('showActivityDescription')}
+                checked={showActivity}
+                onCheckedChange={setShowActivity}
+              />
+              <PrivacyToggleRow
+                id="edit-showLocation"
+                label={t('showLocationLabel')}
+                description={t('showLocationDescription')}
+                checked={showLocation}
+                onCheckedChange={setShowLocation}
+              />
+              <PrivacyToggleRow
+                id="edit-showLikedProducts"
+                label={t('showLikesLabel')}
+                description={t('showLikesDescription')}
+                checked={showLikedProducts}
+                onCheckedChange={setShowLikedProducts}
+              />
+              <PrivacyToggleRow
+                id="edit-showComments"
+                label={t('showCommentsLabel')}
+                description={t('showCommentsDescription')}
+                checked={showComments}
+                onCheckedChange={setShowComments}
+              />
+            </div>
 
-          <DialogFooter className="pt-2">
-            <CancelButton
-              type="button"
-              onClick={() => setOpen(false)}
-              disabled={isPending}
-              label={t('cancelButton')}
+            <DialogFormFooter
+              submit="save"
+              submitLabel={t('saveButton')}
+              submitDisabled={bioOverLimit}
+              cancelLabel={t('cancelButton')}
+              onCancel={() => setOpen(false)}
+              isPending={isPending}
             />
-            <Button type="submit" disabled={isPending || bioOverLimit} isLoading={isPending}>
-              {t('saveButton')}
-            </Button>
-          </DialogFooter>
-        </form>
+          </form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

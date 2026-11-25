@@ -18,3 +18,5 @@ export { randomUuid } from "@/features/global/utils/random-uuid";
 // barrel would pull ~120 KB of crypto/stream polyfills into the browser. Import it directly from
 // "@/features/global/utils/hash" in server code.
 export { getNextVisibleStep } from "@/features/global/utils/step-navigation";
+export { clickInSelectedRow } from "@/features/global/utils/click-in-selected-row";
+export { firstParam } from "@/features/global/utils/first-param";

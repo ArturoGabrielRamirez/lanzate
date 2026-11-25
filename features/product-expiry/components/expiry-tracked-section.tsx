@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Bell, BellOff, CheckCircle, MoreHorizontal, Package, Pencil, Plus, Search, X } from 'lucide-react';
+import { AlertTriangle, Bell, BellOff, CheckCircle, MoreHorizontal, Package, Pencil, Plus, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 
@@ -15,7 +15,6 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
-import { InputField } from '@/features/global/components/form';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table/industrial-table-shell';
 import { Item } from '@/features/global/components/item/item';
@@ -28,10 +27,10 @@ import { BatchRowActions } from '@/features/product-expiry/components/batch-row-
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/expiry-tracked-column-header';
 import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
-import { RecentReportsDialog } from '@/features/product-expiry/components/recent-reports-dialog';
 import { StockLotGapsPanel } from '@/features/product-expiry/components/stock-lot-gaps-panel';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS, EXPIRY_ALERT_DAYS_MAX, EXPIRY_ALERT_DAYS_MIN, EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
 import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatusBadgeProps, ExpiryTrackedSectionProps, TrackedProductCardRowProps, TrackedProductRow } from '@/features/product-expiry/types';
+import { filterTrackedProducts } from '@/features/product-expiry/utils/filter-tracked-products';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
 import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
 import {
@@ -259,7 +258,9 @@ function TrackedProductCardRow({
   onAddBatch,
 }: TrackedProductCardRowProps) {
   const t = useTranslations('store.productExpiry.trackedSection');
-  const [expanded, setExpanded] = useState(true);
+  // Open by default to show the lots; a product with nothing inside (no lots and no stock ↔ lots
+  // gap) starts folded so it doesn't take height
+  const [expanded, setExpanded] = useState(product.batches.length > 0 || product.stockGaps.length > 0);
 
   function handleDisable() {
     void handleDisableExpiryTrackingAction(subdomain, product.id);
@@ -523,16 +524,14 @@ export function ExpiryTrackedSection({
   subdomain,
   isOwnerOrAdmin,
   canManageStock,
-  pendingCount = 0,
+  filters = {},
 }: ExpiryTrackedSectionProps) {
   const t = useTranslations('store.productExpiry.trackedSection');
-  const [search, setSearch] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<TrackedProductRow | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const filtered = search
-    ? products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()))
-    : products;
+  const filtered = filterTrackedProducts(products, filters);
+  const isFiltered = Boolean(filters.search?.trim() || filters.status || filters.branchId);
 
   function handleAddBatch(product: TrackedProductRow) {
     setSelectedProduct(product);
@@ -541,45 +540,12 @@ export function ExpiryTrackedSection({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 flex-wrap justify-between">
-        <div className="w-full max-w-xs">
-          <InputField
-            label={t('searchLabel')}
-            ariaLabel={t('searchLabel')}
-            hideLabel
-            placeholder={t('searchPlaceholder')}
-            value={search}
-            inputMode="search"
-            onChange={(e) => setSearch(e.currentTarget.value)}
-            className="bg-card! backdrop-blur-xs rounded-[4px]"
-            inputClassName="text-xs md:text-xs"
-            startIcon={<Search className="h-4 w-4 text-muted-foreground" />}
-            endIcon={
-              search ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => setSearch('')}
-                  className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
-                  aria-label={t('clearSearch')}
-                >
-                  <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-                </Button>
-              ) : undefined
-            }
-          />
-        </div>
-
-        <RecentReportsDialog subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} pendingCount={pendingCount} />
-      </div>
-
       {filtered.length === 0 ? (
         <div data-testid="expiry-tracked-empty">
           <EmptyState
             size="compact"
-            icon={search ? <Search className="h-4 w-4" /> : <Package className="h-4 w-4" />}
-            title={search ? t('searchNoResults') : t('empty')}
+            icon={isFiltered ? <Search className="h-4 w-4" /> : <Package className="h-4 w-4" />}
+            title={isFiltered ? t('searchNoResults') : t('empty')}
           />
         </div>
       ) : (

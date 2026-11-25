@@ -8,15 +8,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
-import { Button } from "@/features/global/components/button/button";
-import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
     Dialog,
     DialogContent,
-    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { InputField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { MediaGrid } from "@/features/global/components/media/gallery/media-grid";
@@ -138,7 +136,7 @@ export function PaymentMethodConfigDialog({
                 </DialogHeader>
 
                 {/* Scrollable config body */}
-                <div className="overflow-y-auto px-6 py-4 space-y-4">
+                <div className="overflow-y-auto py-4 space-y-4 max-lg:px-4">
                     {/* 1. Custom label */}
                     <InputField
                         label={isCustom ? t("customMethodLabel") : t("customLabel")}
@@ -243,21 +241,21 @@ export function PaymentMethodConfigDialog({
                     />
                 </div>
 
-                <DialogFooter>
-                    {missing && (
-                        <p className="mr-auto self-center text-xs text-destructive" data-testid="config-dialog-missing-data">
-                            {tRoot(missing)}
-                        </p>
-                    )}
-                    <CancelButton
-                        onClick={handleCancel}
-                        type="button"
-                        label={tGlobal("cancel")}
-                    />
-                    <Button variant="default" onClick={handleSave} type="button" disabled={!!missing}>
-                        {tGlobal("confirm")}
-                    </Button>
-                </DialogFooter>
+                <DialogFormFooter
+                  submit="confirm"
+                  submitLabel={tGlobal("confirm")}
+                  onSubmit={handleSave}
+                  submitDisabled={!!missing}
+                  cancelLabel={tGlobal("cancel")}
+                  onCancel={handleCancel}
+                  start={
+                    missing ? (
+                      <p className="text-xs text-destructive" data-testid="config-dialog-missing-data">
+                        {tRoot(missing)}
+                      </p>
+                    ) : undefined
+                  }
+                />
             </DialogContent>
         </Dialog>
     );

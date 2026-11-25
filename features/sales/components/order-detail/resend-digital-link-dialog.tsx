@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -36,18 +37,22 @@ export function ResendDigitalLinkDialog({ orderId, customerEmail, open, onOpenCh
           </DialogTitle>
           <DialogDescription>{t("resendDescription")}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <Form<ResendDigitalLinkActionInput>
-          resolver={yupResolver(resendDigitalLinkSchema) as Resolver<ResendDigitalLinkActionInput>}
-          defaultValues={{ email: customerEmail ?? "" }}
-          formAction={(data) => resendDigitalLinkAction(orderId, { email: data.email })}
-          onSuccess={() => onOpenChange(false)}
-          contentButton={t("send")}
-        >
-          <div className="space-y-4 py-4">
-            <InputField name="email" type="email" label={t("emailLabel")} placeholder="cliente@ejemplo.com" isRequired autoFocus />
-          </div>
-        </Form>
+          <Form<ResendDigitalLinkActionInput>
+            resolver={yupResolver(resendDigitalLinkSchema) as Resolver<ResendDigitalLinkActionInput>}
+            defaultValues={{ email: customerEmail ?? "" }}
+            formAction={(data) => resendDigitalLinkAction(orderId, { email: data.email })}
+            onSuccess={() => onOpenChange(false)}
+            contentButton={t("send")}
+            footer="dialog"
+            submitAction="confirm"
+          >
+            <div className="space-y-4 py-4">
+              <InputField name="email" type="email" label={t("emailLabel")} placeholder="cliente@ejemplo.com" isRequired autoFocus />
+            </div>
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

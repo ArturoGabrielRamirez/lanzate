@@ -5,7 +5,7 @@
  * with Venta (the POS) highlighted in the middle, and Historial inside the Configuración panel. A section with two or more side-nav links opens
  * them in a panel; one with fewer goes straight to its page. The panel links come from the same
  * getStoreSectionNavItems the desktop side nav uses, so both filter the same way ("Cajas" and
- * "Balance" behind the release flag, Danger Zone owner-only, employee "Inicio" at the store root).
+ * "Balance" behind the release flag, Danger Zone owner-only, employee "Mi tienda" at the store root).
  */
 
 import { describe, expect, it } from 'bun:test';
@@ -72,14 +72,16 @@ describe('buildStoreFloatingNavConfig', () => {
     const { options } = build('/operations', owner);
 
     expect(menuLabels(option(options, 'store-operations'))).toEqual([
-      'home', 'branches', 'employees', 'cashRegisters', 'suppliers', 'supplierOrders',
+      'myStore', 'branches', 'employees', 'cashRegisters', 'cashShifts', 'suppliers', 'supplierOrders',
     ]);
     expect(menuLabels(option(options, 'store-products'))).toEqual([
-      'all', 'expiry', 'expiryReports', 'promotions', 'categories',
+      'products', 'expiry', 'expiryReports', 'promotions', 'categories',
     ]);
-    expect(menuLabels(option(options, 'store-analytics'))).toEqual(['analyticsOverview', 'balance']);
+    expect(menuLabels(option(options, 'store-analytics'))).toEqual(['analytics', 'balance']);
     expect(menuLabels(option(options, 'store-settings'))).toContain('danger');
     expect(option(options, 'store-orders').kind).toBe('link');
+    const orders = option(options, 'store-orders');
+    expect(orders.kind === 'link' && orders.href).toBe(`${storeBase}/orders`);
   });
 
   it('puts "Historial" first in the "Configuración" panel instead of as an option of its own', () => {
@@ -105,14 +107,14 @@ describe('buildStoreFloatingNavConfig', () => {
     expect(menuLabels(option(options, 'store-operations'))).not.toContain('cashRegisters');
   });
 
-  it('shows an employee only what their permissions allow, with "Inicio" at the store root', () => {
+  it('shows an employee only what their permissions allow, with "Mi tienda" at the store root', () => {
     const { options } = build('', employee({ can_create_orders: true }));
 
     // No "Configuración" to hold it, so "Historial" stays an option of its own.
     expect(options.map((o) => o.id)).toEqual(['store-operations', 'store-orders', 'new-sale', 'store-history']);
-    // "Mi tienda" keeps Inicio, Proveedores and Órds. proveedor: two or more links, still a panel.
+    // "Mi tienda" keeps its own entry, Proveedores and Órds. proveedor: two or more links, still a panel.
     const myStore = option(options, 'store-operations');
-    expect(menuLabels(myStore)).toEqual(['home', 'suppliers', 'supplierOrders']);
+    expect(menuLabels(myStore)).toEqual(['myStore', 'suppliers', 'supplierOrders']);
     if (myStore.kind !== 'menu') throw new Error('expected a menu');
     const home = myStore.entries[0];
     expect(home.kind === 'link' && home.href).toBe(storeBase);
@@ -148,7 +150,7 @@ describe('getStoreSectionNavItems – analytics', () => {
     storeId: PREVIEW_STORE_ID_FOR_TESTS,
   };
 
-  it('lists "Resumen" and "Balance", marking the balance on its page', () => {
+  it('lists "Analíticas" and "Balance", marking the balance on its page', () => {
     const items = getStoreSectionNavItems({ ...params, segment: 'analytics', subsegment: 'balance', accessContext: owner });
 
     expect(items.map((i) => i.href)).toEqual([`${storeBase}/analytics`, `${storeBase}/analytics/balance`]);
@@ -163,6 +165,30 @@ describe('getStoreSectionNavItems – analytics', () => {
       accessContext: employee({ can_view_reports: false }),
     });
 
-    expect(items.map((i) => i.label)).toEqual(['analyticsOverview']);
+    expect(items.map((i) => i.label)).toEqual(['analytics']);
   });
 });
+
+describe('getStoreSectionNavItems – orders and history', () => {
+  /** Each one lists a single entry named like its tab, active on the list and not on a detail page. */
+  it.each([
+    ['orders' as const, 'orders'],
+    ['history' as const, 'history'],
+  ])('lists one "%s" entry, active only on the list', (section, label) => {
+    const params = { storeBase, section, segment: section, subsubsegment: '', labels: subNav, storeId: undefined, accessContext: owner }
+
+    const onList = getStoreSectionNavItems({ ...params, subsegment: '' })
+    expect(onList.map((i) => [i.label, i.href, i.active])).toEqual([[label, `${storeBase}/${section}`, true]])
+
+    const onDetail = getStoreSectionNavItems({ ...params, subsegment: 'abc123' })
+    expect(onDetail[0]?.active).toBe(false)
+  })
+
+  /** Another section's menu never marks it active. */
+  it('does not mark it active from another section', () => {
+    const items = getStoreSectionNavItems({
+      storeBase, section: 'orders', segment: 'products', subsegment: '', subsubsegment: '', labels: subNav, storeId: undefined, accessContext: owner,
+    })
+    expect(items[0]?.active).toBe(false)
+  })
+})

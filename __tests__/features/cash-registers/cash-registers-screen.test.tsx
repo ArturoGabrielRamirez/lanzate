@@ -71,8 +71,8 @@ beforeEach(() => {
   getCashShiftForCloseAction.mockClear();
 });
 
-// Stage 13: a supervisor's screen has tabs (Radix Tabs), whose trigger asks for
-// requestAnimationFrame, which happy-dom doesn't provide as a global here.
+// Radix pieces (the Filters dialog, menus) ask for requestAnimationFrame,
+// which happy-dom doesn't provide as a global here.
 globalThis.requestAnimationFrame ??= ((callback: FrameRequestCallback) => setTimeout(() => callback(0), 0) as unknown as number);
 globalThis.cancelAnimationFrame ??= ((handle: number) => clearTimeout(handle));
 
@@ -107,14 +107,17 @@ describe('cash-registers screen permissions and row states', () => {
         canRecordMovements={false}
         subdomain="tienda"
         staleShifts={[]}
-        cashiers={[]}
       />,
     );
 
     expect(view.getByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeTruthy();
     expect(view.getByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeTruthy();
     expect(view.getAllByText('Libre').length).toBeGreaterThan(0);
-    expect(view.getByText('Modo de cajas')).toBeTruthy();
+    // The mode badge opens a panel that says where it is changed; without the
+    // permission to configure there is no link, only who can change it
+    fireEvent.click(view.getByRole('button', { name: /^Modo de cajas: Opcional/ }));
+    await waitFor(() => expect(view.getByText(/Lo puede cambiar el dueño/)).toBeTruthy());
+    expect(view.queryByRole('link', { name: 'Ir a la configuración' })).toBeNull();
     expect(view.queryByTestId('cash-settings-panel')).toBeNull();
     expect(view.queryByRole('button', { name: 'Nueva caja' })).toBeNull();
     expect(view.queryByRole('button', { name: 'Renombrar Caja principal' })).toBeNull();
@@ -136,11 +139,16 @@ describe('cash-registers screen permissions and row states', () => {
         canRecordMovements={false}
         subdomain="tienda"
         staleShifts={[]}
-        cashiers={[]}
       />,
     );
 
-    expect(view.getByTestId('cash-settings-panel')).toBeTruthy();
+    // The settings moved to settings/pos: here only the mode, as a badge whose
+    // panel links to them
+    expect(view.queryByTestId('cash-settings-panel')).toBeNull();
+    fireEvent.click(view.getByRole('button', { name: /^Modo de cajas: Opcional/ }));
+    const settingsLink = await waitFor(() => view.getByRole('link', { name: 'Ir a la configuración' }));
+    expect(settingsLink.getAttribute('href')).toContain('/stores/tienda/settings/pos');
+    expect(view.queryByText(/Lo puede cambiar el dueño/)).toBeNull();
     expect(view.getByRole('button', { name: 'Nueva caja' })).toBeTruthy();
     expect(view.getByRole('button', { name: 'Renombrar Caja principal' })).toBeTruthy();
     expect(view.getByRole('button', { name: 'Archivar Caja principal' })).toBeTruthy();
@@ -236,15 +244,17 @@ async function renderScreen(props: {
   canSupervise: boolean;
   canConfigure?: boolean;
   registers?: CashRegisterScreenRow[];
+  branches?: { id: string; name: string; isMain: boolean }[];
   staleShifts?: StaleCashShiftRow[];
   conflictShifts?: StaleCashShiftRow[];
+  searchParams?: Record<string, string>;
 }) {
   const { CashRegistersPageContent } = await import('@/features/cash-registers/components/admin/cash-registers-page-content');
   return render(
     <CashRegistersPageContent
       storeId="store-1"
       settings={settings}
-      branches={BRANCHES}
+      branches={props.branches ?? BRANCHES}
       registers={props.registers ?? [register()]}
       canConfigure={props.canConfigure ?? false}
       canSupervise={props.canSupervise}
@@ -252,8 +262,8 @@ async function renderScreen(props: {
       subdomain="tienda"
       staleShifts={props.staleShifts ?? []}
       conflictShifts={props.conflictShifts}
-      cashiers={[{ userId: 'user-1', name: 'Ana' }]}
     />,
+    { nuqs: { searchParams: props.searchParams } },
   );
 }
 
@@ -275,34 +285,48 @@ async function renderRow(row: CashRegisterScreenRow, canSupervise: boolean, onCl
   );
 }
 
-describe('stage 13: tabs only for supervisors', () => {
-  it('a supervisor sees "Cajas" and "Historial de turnos"', async () => {
-    const view = await renderScreen({ canSupervise: true });
-    expect(view.getByRole('tab', { name: tCash.tabs.registers })).toBeTruthy();
-    expect(view.getByRole('tab', { name: tCash.tabs.history })).toBeTruthy();
-    // The registers tab is the one open
-    expect(view.getByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeTruthy();
-  });
+describe('the registers list: one table with a filter row', () => {
+  const NORTE = { id: 'branch-2', name: 'Norte', isMain: false };
+  const NORTE_REGISTER = register({ id: 'register-2', name: 'Caja Norte', branchId: 'branch-2', branchName: 'Norte' });
 
-  it('whoever only configures sees the registers without tabs and never reads the history', async () => {
-    const view = await renderScreen({ canSupervise: false, canConfigure: true });
+  it('has no tabs and never reads the shift history (it has its own page)', async () => {
+    const view = await renderScreen({ canSupervise: true });
     expect(view.queryByRole('tab')).toBeNull();
-    expect(view.getByRole('button', { name: 'Renombrar Caja principal' })).toBeTruthy();
+    expect(view.getByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeTruthy();
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(listCashShiftsAction).not.toHaveBeenCalled();
   });
 
-  it('opening "Historial de turnos" reads the store\'s history', async () => {
-    const view = await renderScreen({ canSupervise: true });
-    expect(listCashShiftsAction).not.toHaveBeenCalled();
+  it('shows every branch in one table, each row naming its branch, without branch headings', async () => {
+    const view = await renderScreen({ canSupervise: true, branches: [...BRANCHES, NORTE], registers: [register(), NORTE_REGISTER] });
+    expect(view.getByText('Caja principal')).toBeTruthy();
+    expect(view.getByText('Caja Norte')).toBeTruthy();
+    expect(view.queryByRole('heading', { name: 'Centro' })).toBeNull();
+    expect(view.getAllByText('Norte').length).toBeGreaterThan(0);
+  });
 
-    const historyTab = view.getByRole('tab', { name: tCash.tabs.history });
-    fireEvent.mouseDown(historyTab, { button: 0 });
-    fireEvent.click(historyTab);
+  it('the search in the URL keeps only the matching registers', async () => {
+    const view = await renderScreen({
+      canSupervise: true,
+      branches: [...BRANCHES, NORTE],
+      registers: [register(), NORTE_REGISTER],
+      searchParams: { search: 'norte' },
+    });
+    expect(view.getByText('Caja Norte')).toBeTruthy();
+    expect(view.queryByText('Caja principal')).toBeNull();
+  });
 
-    await waitFor(() => expect(listCashShiftsAction).toHaveBeenCalled());
-    expect(listCashShiftsAction.mock.calls[0][0]).toMatchObject({ storeId: 'store-1', page: 1 });
-    await waitFor(() => expect(view.getByText(tCash.history.empty)).toBeTruthy());
+  it('a filter that matches nothing says so', async () => {
+    const view = await renderScreen({ canSupervise: true, searchParams: { status: 'IN_USE' } });
+    expect(view.getByText(tCash.list.emptyFiltered)).toBeTruthy();
+  });
+
+  it('"Nueva caja" sits in the filter row, only for whoever configures', async () => {
+    const configurator = await renderScreen({ canSupervise: false, canConfigure: true });
+    expect(configurator.getAllByRole('button', { name: 'Nueva caja' })).toHaveLength(1);
+    cleanup();
+    const supervisor = await renderScreen({ canSupervise: true });
+    expect(supervisor.queryByRole('button', { name: 'Nueva caja' })).toBeNull();
   });
 });
 
@@ -345,7 +369,7 @@ describe('stage 13: "Ver turno" and "Cerrar turno" on a register in use', () => 
     const view = await renderRow(IN_USE, true, onCloseShift);
 
     const link = view.getByRole('link', { name: 'Ver el turno abierto en Caja principal' }) as HTMLAnchorElement;
-    expect(link.getAttribute('href')?.endsWith('/stores/tienda/operations/cash-registers/shifts/shift-1')).toBe(true);
+    expect(link.getAttribute('href')?.endsWith('/stores/tienda/operations/cash-shifts/shift-1')).toBe(true);
 
     fireEvent.click(view.getByRole('button', { name: 'Cerrar el turno abierto en Caja principal' }));
     expect(onCloseShift).toHaveBeenCalledTimes(1);
@@ -386,7 +410,7 @@ describe('stage 19: the card of unclosed conflict shifts (decision (a))', () => 
     expect(view.getByText(/^Ana · desde/)).toBeTruthy();
     expect(view.getByText('1 turno')).toBeTruthy();
     const hrefs = (view.getAllByRole('link') as HTMLAnchorElement[]).map((link) => link.getAttribute('href'));
-    expect(hrefs).toEqual(expect.arrayContaining([expect.stringMatching(/\/shifts\/conflict-1$/)]));
+    expect(hrefs).toEqual(expect.arrayContaining([expect.stringMatching(/\/cash-shifts\/conflict-1$/)]));
   });
 
   it('nothing when there are none (and nothing when the prop is not passed)', async () => {

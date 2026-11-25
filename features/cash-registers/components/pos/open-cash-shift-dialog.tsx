@@ -18,6 +18,7 @@ import type {
   OpenCashShiftDialogProps,
   OpenCashShiftFormValues,
   QueuedCashShiftCloseState,
+  RegistersState,
   VisibleCashShiftSummary,
 } from '@/features/cash-registers/types/cash-registers.types';
 import {
@@ -30,15 +31,15 @@ import {
   queueOfflineCashShiftOperation,
 } from '@/features/cash-registers/utils/queue-offline-cash-shift-operation';
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
@@ -57,12 +58,6 @@ const RELOAD_REGISTERS_ERRORS: string[] = [
 
 /** How often the dialog looks at the queue again while a previous close is still in it. */
 const QUEUED_CLOSE_RECHECK_MS = 3_000;
-
-type RegistersState =
-  | { kind: 'loading' }
-  | { kind: 'error' }
-  /** `offline`: the list kept on the device (stage 19), the server could not be asked. */
-  | { kind: 'ready'; registers: OpenableCashRegisterRow[]; offline?: boolean };
 
 /** `counted − expected`, rounded to cents; 0 while nothing is typed. */
 function openingDifference(counted: number | null | undefined, expected: number): number {
@@ -324,117 +319,120 @@ export function OpenCashShiftDialog({
           <DialogTitle>{tDialog('title')}</DialogTitle>
           <DialogDescription>{tDialog('description')}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
-            {branches.length > 1 && (
-              <SelectField
-                name="branchId"
-                label={tDialog('branchLabel')}
-                options={branches.map((branch) => ({ value: branch.id, label: branch.name }))}
-                isRequired
-              />
-            )}
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
+              {branches.length > 1 && (
+                <SelectField
+                  name="branchId"
+                  label={tDialog('branchLabel')}
+                  options={branches.map((branch) => ({ value: branch.id, label: branch.name }))}
+                  isRequired
+                />
+              )}
 
-            {branchesFailed && (
-              <div className="flex items-center justify-between gap-2 text-sm text-destructive">
-                <span>{tDialog('branchesError')}</span>
-                <Button type="button" variant="outline" size="xs" onClick={onRetryBranches}>
-                  {tDialog('retry')}
-                </Button>
-              </div>
-            )}
-            {noBranches && (
-              <p className="text-sm text-muted-foreground">{t('store.cashRegisters.noBranches')}</p>
-            )}
+              {branchesFailed && (
+                <div className="flex items-center justify-between gap-2 text-sm text-destructive">
+                  <span>{tDialog('branchesError')}</span>
+                  <Button type="button" variant="outline" size="xs" onClick={onRetryBranches}>
+                    {tDialog('retry')}
+                  </Button>
+                </div>
+              )}
+              {noBranches && (
+                <p className="text-sm text-muted-foreground">{t('store.cashRegisters.noBranches')}</p>
+              )}
 
-            {showRegisters && registersState.kind === 'loading' && (
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Spinner size="xs" />
-                {tDialog('loadingRegisters')}
-              </p>
-            )}
-            {showRegisters && registersState.kind === 'error' && (
-              <div className="flex items-center justify-between gap-2 text-sm text-destructive">
-                <span>{tDialog('registersError')}</span>
-                <Button type="button" variant="outline" size="xs" onClick={() => setReloadKey((k) => k + 1)}>
-                  {tDialog('retry')}
-                </Button>
-              </div>
-            )}
+              {showRegisters && registersState.kind === 'loading' && (
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Spinner size="xs" />
+                  {tDialog('loadingRegisters')}
+                </p>
+              )}
+              {showRegisters && registersState.kind === 'error' && (
+                <div className="flex items-center justify-between gap-2 text-sm text-destructive">
+                  <span>{tDialog('registersError')}</span>
+                  <Button type="button" variant="outline" size="xs" onClick={() => setReloadKey((k) => k + 1)}>
+                    {tDialog('retry')}
+                  </Button>
+                </div>
+              )}
 
-            {queuedClose !== 'none' && (
-              <p className="text-xs text-amber-700 dark:text-amber-400" role="status">
-                {tDialog(queuedClose === 'review' ? 'previousCloseInReview' : 'previousClosePending')}
-              </p>
-            )}
+              {queuedClose !== 'none' && (
+                <p className="text-xs text-amber-700 dark:text-amber-400" role="status">
+                  {tDialog(queuedClose === 'review' ? 'previousCloseInReview' : 'previousClosePending')}
+                </p>
+              )}
 
-            {showRegisters && registersState.kind === 'ready' && (
-              <>
-                {registersState.offline && (
-                  <p className="text-xs text-amber-700 dark:text-amber-400">{tDialog('offlineNotice')}</p>
-                )}
-                {freeRegisters.length > 0 ? (
-                  <SelectField
-                    name="registerId"
-                    label={tDialog('registerLabel')}
-                    options={freeRegisters.map((register) => ({ value: register.id, label: register.name }))}
-                    isRequired
-                  />
-                ) : (
-                  <p className="text-sm text-muted-foreground">{tDialog('noFreeRegisters')}</p>
-                )}
-
-                {unavailableRegisters.length > 0 && (
-                  <ul className="space-y-1 text-xs text-muted-foreground" aria-label={tDialog('unavailableRegistersLabel')}>
-                    {unavailableRegisters.map((register) => (
-                      <li key={register.id}>
-                        {tDialog(register.status === 'IN_USE' ? 'registerInUse' : 'registerPlanBlocked', { name: register.name })}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {selectedRegister && (
-                  <>
-                    <p className="text-sm text-muted-foreground">
-                      {tDialog('lastClosedCash', { amount: formatCurrency(expectedCash) })}
-                    </p>
-                    <NumberField
-                      name="countedCash"
-                      label={tDialog('countedLabel')}
-                      prefix="$"
-                      min={0}
-                      max={CASH_AMOUNT_MAX}
-                      step={0.01}
+              {showRegisters && registersState.kind === 'ready' && (
+                <>
+                  {registersState.offline && (
+                    <p className="text-xs text-amber-700 dark:text-amber-400">{tDialog('offlineNotice')}</p>
+                  )}
+                  {freeRegisters.length > 0 ? (
+                    <SelectField
+                      name="registerId"
+                      label={tDialog('registerLabel')}
+                      options={freeRegisters.map((register) => ({ value: register.id, label: register.name }))}
                       isRequired
-                      autoFocus
                     />
-                    {hasDifference && (
-                      <InputField
-                        name="differenceReason"
-                        label={tDialog('reasonLabel')}
-                        placeholder={tDialog('reasonPlaceholder')}
-                        description={tDialog('differenceNotice', { amount: formatCurrency(difference) })}
-                        as="textarea"
-                        rows={3}
-                        maxLength={500}
-                        isRequired
-                      />
-                    )}
-                  </>
-                )}
-              </>
-            )}
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{tDialog('noFreeRegisters')}</p>
+                  )}
 
-            <DialogFooter>
-              <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-              <Button type="submit" disabled={isPending || !selectedRegister || queuedClose === 'review'} isLoading={isPending}>
-                {tDialog('submit')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </FormProvider>
+                  {unavailableRegisters.length > 0 && (
+                    <ul className="space-y-1 text-xs text-muted-foreground" aria-label={tDialog('unavailableRegistersLabel')}>
+                      {unavailableRegisters.map((register) => (
+                        <li key={register.id}>
+                          {tDialog(register.status === 'IN_USE' ? 'registerInUse' : 'registerPlanBlocked', { name: register.name })}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {selectedRegister && (
+                    <>
+                      <p className="text-sm text-muted-foreground">
+                        {tDialog('lastClosedCash', { amount: formatCurrency(expectedCash) })}
+                      </p>
+                      <NumberField
+                        name="countedCash"
+                        label={tDialog('countedLabel')}
+                        prefix="$"
+                        min={0}
+                        max={CASH_AMOUNT_MAX}
+                        step={0.01}
+                        isRequired
+                        autoFocus
+                      />
+                      {hasDifference && (
+                        <InputField
+                          name="differenceReason"
+                          label={tDialog('reasonLabel')}
+                          placeholder={tDialog('reasonPlaceholder')}
+                          description={tDialog('differenceNotice', { amount: formatCurrency(difference) })}
+                          as="textarea"
+                          rows={3}
+                          maxLength={500}
+                          isRequired
+                        />
+                      )}
+                    </>
+                  )}
+                </>
+              )}
+
+              <DialogFormFooter
+                submit="confirm"
+                submitLabel={tDialog('submit')}
+                submitDisabled={!selectedRegister || queuedClose === 'review'}
+                onCancel={() => onOpenChange(false)}
+                isPending={isPending}
+              />
+            </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

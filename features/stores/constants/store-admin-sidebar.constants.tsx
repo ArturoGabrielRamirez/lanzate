@@ -6,6 +6,7 @@ import {
   Boxes,
   CalendarClock,
   CircleHelp,
+  Clock,
   ClipboardList,
   CreditCard,
   Download,
@@ -120,10 +121,10 @@ export function getSubNavButtons(
       return [
         {
           icon: <LayoutList className="size-4.5" />,
-          label: labels.all,
+          label: labels.products,
           href: `${storeBase}/products`,
           active: subsegment === '',
-          shortcut: ['F'],
+          shortcut: ['O'],
         },
         {
           icon: <CalendarClock className="size-4.5" />,
@@ -158,7 +159,7 @@ export function getSubNavButtons(
       return [
         {
           icon: <LayoutDashboard className="size-4.5" />,
-          label: labels.home,
+          label: labels.myStore,
           href: `${storeBase}/operations`,
           active: subsegment === '',
           shortcut: ['X'],
@@ -177,8 +178,9 @@ export function getSubNavButtons(
           active: subsegment === 'employees',
           shortcut: ['L'],
         },
-        // "Cajas": no shortcut of its own. Callers filter it by href (release
-        // flag + permission, see canSeeCashRegistersScreen), never by index.
+        // "Cajas" and "Historial de turnos": callers filter them by href (release
+        // flag + permission, see canSeeCashRegistersScreen / canSeeCashShiftsScreen),
+        // never by index.
         ...(labels.cashRegisters
           ? [
               {
@@ -186,6 +188,18 @@ export function getSubNavButtons(
                 label: labels.cashRegisters,
                 href: `${storeBase}/operations/cash-registers`,
                 active: subsegment === 'cash-registers',
+                shortcut: ['C'],
+              },
+            ]
+          : []),
+        ...(labels.cashShifts
+          ? [
+              {
+                icon: <Clock className="size-4.5" />,
+                label: labels.cashShifts,
+                href: `${storeBase}/operations/cash-shifts`,
+                active: subsegment === 'cash-shifts',
+                shortcut: ['T'],
               },
             ]
           : []),
@@ -204,17 +218,41 @@ export function getSubNavButtons(
           shortcut: ['U'],
         },
       ]
+    case 'orders':
+      // A single entry with the section's name, so the sidebar isn't empty under
+      // "Órdenes" (and the mobile toolbar keeps it a plain link: one entry).
+      return labels.orders
+        ? [
+            {
+              icon: <ClipboardList className="size-4.5" />,
+              label: labels.orders,
+              href: `${storeBase}/orders`,
+              active: subsegment === '',
+            },
+          ]
+        : []
+    case 'history':
+      return labels.history
+        ? [
+            {
+              icon: <History className="size-4.5" />,
+              label: labels.history,
+              href: `${storeBase}/history`,
+              active: subsegment === '',
+            },
+          ]
+        : []
     case 'analytics':
       // Built only when the caller passes the labels (like "Cajas"): the unused
       // StoreAdminSidebar doesn't, so it never shows them. "Balance" is behind
       // the cash-registers release flag + can_view_reports: callers filter it
       // by href (see canSeeBalance), never by index.
       return [
-        ...(labels.analyticsOverview
+        ...(labels.analytics
           ? [
               {
                 icon: <BarChart2 className="size-4.5" />,
-                label: labels.analyticsOverview,
+                label: labels.analytics,
                 href: `${storeBase}/analytics`,
                 active: subsegment === '',
               },

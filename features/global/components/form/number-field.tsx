@@ -14,6 +14,7 @@ import { Controller, useForm, useFormContext } from "react-hook-form";
 
 import { Button as GlobalButton } from "@/features/global/components/button/button";
 import { NumberFieldUnitSelect } from "@/features/global/components/form/number-field-unit-select";
+import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import { type NumberFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
@@ -145,7 +146,9 @@ export function NumberField({
       <div className="flex w-full items-center gap-1.5">
         <Group
           className={cn(
-            "relative inline-flex h-9 flex-1 items-center overflow-hidden whitespace-nowrap rounded-none border border-input bg-muted text-sm transition-shadow",
+            "relative inline-flex flex-1 items-center overflow-hidden whitespace-nowrap border border-input bg-muted text-sm transition-shadow",
+            FIELD_RADIUS_CLASSNAME,
+            FIELD_HEIGHT_CLASSNAME,
             "data-focus-within:border-ring data-focus-within:outline-none data-focus-within:ring-[3px] data-focus-within:ring-ring/20",
             "data-disabled:opacity-50",
             isInvalid &&

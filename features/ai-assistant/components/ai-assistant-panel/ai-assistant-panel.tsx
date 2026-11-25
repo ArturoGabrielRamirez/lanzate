@@ -45,6 +45,7 @@ import {
   loadQuotaExhaustedView,
   preloadNaviPanel,
 } from '@/features/ai-assistant/utils/preload-navi-panel.utils';
+import { useIsModalOpen } from '@/features/global/hooks/use-is-modal-open';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import {
   Drawer,
@@ -69,6 +70,10 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
   const isMobile = useIsMobile();
   const pathname = usePathname();
   const isDashboard = /\/dashboard$/.test(pathname);
+  // The floating trigger (and the bubble that points at it) only exists on desktop outside the
+  // dashboard: on mobile Navi lives in the floating nav bar, on the dashboard in the inline card.
+  const showFloatingTrigger = !isMobile && !isDashboard;
+  const isModalOpen = useIsModalOpen();
 
   // ── Store selector ─────────────────────────────────────────────────────────
   const [activeStoreId, setActiveStoreId] = useState<string | null>(() => readChosenNaviStoreId() ?? initialStoreId);
@@ -143,7 +148,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
     dismiss: dismissBubble,
     dismissForever,
     restoreMessages: restoreBubble,
-  } = useNaviBubble(isOpen, pathname);
+  } = useNaviBubble(isOpen || isModalOpen || !showFloatingTrigger, pathname);
 
   // ── Derived ────────────────────────────────────────────────────────────────
   const quotaExhausted = quotaStatus !== null && !quotaStatus.allowed;
@@ -208,7 +213,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
 
   return (
     <>
-      {!isDashboard && (
+      {showFloatingTrigger && (
         <NaviBubble
           isVisible={bubbleVisible}
           message={bubbleMessage}
@@ -222,7 +227,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
           instead (see bottom-nav-bar.tsx), so this floating trigger is
           desktop-only. On the desktop dashboard, the grid has its own
           inline NaviChatCard, so no trigger is needed there either. */}
-      {!isMobile && !isDashboard && (
+      {showFloatingTrigger && (
         <button
           type="button"
           onClick={() => { wakeUp(); toggle(); }}
@@ -232,8 +237,10 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
           aria-expanded={isOpen}
           data-testid="ai-panel-trigger"
           className={cn(
-            'fixed right-4 bottom-20 lg:bottom-6',
-            'z-[100]',
+            // Below z-50 so dialogs, drawers, popovers and their overlays cover Navi
+            // (trigger 45 > panel 44 > bubble 43).
+            'fixed right-4 bottom-6',
+            'z-[45]',
             'rounded-full shadow-lg',
             'bg-background border border-border',
             'flex items-center justify-center',
@@ -264,12 +271,14 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
                 transition={{ duration: 0.2, ease: 'easeOut' }}
                 className={cn(
                   'fixed right-4 bottom-24',
-                  'z-[99]',
+                  'z-[44]',
                   'w-[340px]',
                   'bg-background border border-border rounded-2xl shadow-2xl',
                   'flex flex-col',
                   'overflow-hidden',
-                  'h-[480px] max-h-[80vh]',
+                  // 10rem = bottom-24 (6rem) + the sticky private header (h-16), which is z-50
+                  // and would otherwise cover the panel's own header on short screens.
+                  'h-[480px] max-h-[calc(100dvh-10rem)]',
                 )}
                 data-testid="ai-panel-desktop"
               >

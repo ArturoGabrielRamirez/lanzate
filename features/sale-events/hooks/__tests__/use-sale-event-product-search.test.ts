@@ -1,5 +1,3 @@
-// @vitest-environment happy-dom
-
 /**
  * Unit tests for useSaleEventProductSearch hook.
  *
@@ -7,23 +5,66 @@
  * and integration with getProductsAction.
  *
  * Environment: happy-dom (required for React hook rendering via renderHook).
- * Fake timers control the 300 ms debounce window.
+ * A small fake clock (below) controls the 300 ms debounce window: Bun 1.2
+ * has no timers that can be advanced.
  */
 
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, mock, vi } from 'bun:test';
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
 const mockGetProductsAction = vi.fn();
 
-vi.mock('@/features/products/actions/get-products.action', () => ({
+mock.module('@/features/products/actions/get-products.action', () => ({
   getProductsAction: (...args: unknown[]) => mockGetProductsAction(...args),
 }));
 
 // ─── Import after mock ────────────────────────────────────────────────────────
+// Dynamic: a static import is hoisted above mock.module
 
-import { useSaleEventProductSearch } from '@/features/sale-events/hooks/use-sale-event-product-search';
+const { useSaleEventProductSearch } = await import('@/features/sale-events/hooks/use-sale-event-product-search');
+
+// ─── Fake clock ───────────────────────────────────────────────────────────────
+// Replaces setTimeout / clearTimeout while a test runs; advanceTimersByTime runs
+// every callback that comes due, in order.
+
+const realSetTimeout = globalThis.setTimeout;
+const realClearTimeout = globalThis.clearTimeout;
+let clockNow = 0;
+let nextTimerId = 0;
+let pendingTimers: { id: number; at: number; callback: () => void }[] = [];
+
+function useFakeTimers() {
+  clockNow = 0;
+  pendingTimers = [];
+  globalThis.setTimeout = ((callback: () => void, delay = 0) => {
+    nextTimerId += 1;
+    pendingTimers.push({ id: nextTimerId, at: clockNow + delay, callback });
+    return nextTimerId;
+  }) as unknown as typeof setTimeout;
+  globalThis.clearTimeout = ((id: number) => {
+    pendingTimers = pendingTimers.filter((timer) => timer.id !== id);
+  }) as unknown as typeof clearTimeout;
+}
+
+function useRealTimers() {
+  globalThis.setTimeout = realSetTimeout;
+  globalThis.clearTimeout = realClearTimeout;
+  pendingTimers = [];
+}
+
+function advanceTimersByTime(ms: number) {
+  const target = clockNow + ms;
+  for (;;) {
+    const due = pendingTimers.filter((timer) => timer.at <= target).sort((a, b) => a.at - b.at)[0];
+    if (!due) break;
+    pendingTimers = pendingTimers.filter((timer) => timer !== due);
+    clockNow = due.at;
+    due.callback();
+  }
+  clockNow = target;
+}
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -53,12 +94,12 @@ function makeSuccessResult(ids: string[] = ['p1']) {
 
 describe('useSaleEventProductSearch', () => {
   beforeEach(() => {
-    vi.useFakeTimers();
+    useFakeTimers();
     mockGetProductsAction.mockResolvedValue(makeSuccessResult());
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    useRealTimers();
     vi.clearAllMocks();
   });
 
@@ -71,7 +112,7 @@ describe('useSaleEventProductSearch', () => {
 
     // Advance past the debounce window — no call should happen
     await act(async () => {
-      vi.advanceTimersByTime(500);
+      advanceTimersByTime(500);
     });
 
     expect(mockGetProductsAction).not.toHaveBeenCalled();
@@ -85,7 +126,7 @@ describe('useSaleEventProductSearch', () => {
     });
 
     await act(async () => {
-      vi.advanceTimersByTime(300);
+      advanceTimersByTime(300);
       await Promise.resolve();
     });
 
@@ -119,7 +160,7 @@ describe('useSaleEventProductSearch', () => {
     });
 
     act(() => {
-      vi.advanceTimersByTime(300);
+      advanceTimersByTime(300);
     });
 
     // isPending should be true: transition is started but async action not yet resolved
@@ -143,14 +184,14 @@ describe('useSaleEventProductSearch', () => {
 
     // Advance only 200 ms — less than the 300 ms debounce
     await act(async () => {
-      vi.advanceTimersByTime(200);
+      advanceTimersByTime(200);
     });
 
     expect(mockGetProductsAction).not.toHaveBeenCalled();
 
     // Now complete the debounce window
     await act(async () => {
-      vi.advanceTimersByTime(100);
+      advanceTimersByTime(100);
       await Promise.resolve();
     });
 
@@ -168,7 +209,7 @@ describe('useSaleEventProductSearch', () => {
     });
 
     await act(async () => {
-      vi.advanceTimersByTime(300);
+      advanceTimersByTime(300);
       await Promise.resolve();
     });
 
@@ -187,7 +228,7 @@ describe('useSaleEventProductSearch', () => {
     });
 
     await act(async () => {
-      vi.advanceTimersByTime(300);
+      advanceTimersByTime(300);
       await Promise.resolve();
     });
 

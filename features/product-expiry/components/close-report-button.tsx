@@ -18,15 +18,15 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { rejectBatchAdjustmentAction } from '@/features/product-expiry/actions/reject-batch-adjustment.action';
 import { withdrawBatchReportAction } from '@/features/product-expiry/actions/withdraw-batch-report.action';
@@ -85,31 +85,31 @@ export function CloseReportButton({ adjustmentId, subdomain, mode, disabled, onC
             <DialogTitle>{t('title')}</DialogTitle>
             <DialogDescription>{t('description')}</DialogDescription>
           </DialogHeader>
+          <DialogBody>
 
-          <div className="flex flex-col gap-1.5 py-2">
-            <Label htmlFor={`close-report-${adjustmentId}`}>{t('reasonLabel')}</Label>
-            <Textarea
-              id={`close-report-${adjustmentId}`}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder={t('reasonPlaceholder')}
-              maxLength={500}
-              disabled={isPending}
+            <div className="flex flex-col gap-1.5 py-2">
+              <Label htmlFor={`close-report-${adjustmentId}`}>{t('reasonLabel')}</Label>
+              <Textarea
+                id={`close-report-${adjustmentId}`}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder={t('reasonPlaceholder')}
+                maxLength={500}
+                disabled={isPending}
+              />
+            </div>
+
+            <DialogFormFooter
+              submit="confirm"
+              submitLabel={t('submit')}
+              submitVariant={mode === 'reject' ? 'destructive' : undefined}
+              onSubmit={handleSubmit}
+              submitDisabled={reasonRequired && !reason.trim()}
+              cancelLabel={t('cancel')}
+              onCancel={() => setOpen(false)}
+              isPending={isPending}
             />
-          </div>
-
-          <DialogFooter>
-            <CancelButton type="button" onClick={() => setOpen(false)} disabled={isPending} label={t('cancel')} />
-            <Button
-              type="button"
-              variant={mode === 'reject' ? 'destructive' : 'default'}
-              onClick={handleSubmit}
-              isLoading={isPending}
-              disabled={reasonRequired && !reason.trim()}
-            >
-              {t('submit')}
-            </Button>
-          </DialogFooter>
+          </DialogBody>
         </DialogContent>
       </Dialog>
     </>

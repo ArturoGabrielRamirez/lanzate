@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -66,50 +67,54 @@ export function ChangePaymentMethodDialog({
             })}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <Form<ChangeOrderPaymentMethodFormValues>
-          // A payment of a closed shift needs a reason (cash registers R6, §4.9)
-          resolver={yupResolver(closedShift ? changeOrderPaymentMethodWithReasonSchema : changeOrderPaymentMethodSchema) as Resolver<ChangeOrderPaymentMethodFormValues>}
-          formAction={async (data) => {
-            const { method, customKey } = splitPaymentMethodKey(data.method, ALL_PAYMENT_METHODS);
-            return await changeOrderPaymentMethodAction({
-              orderId,
-              paymentId: payment.id,
-              newMethod: method as typeof CHANGEABLE_PAYMENT_METHOD_VALUES[number],
-              ...(customKey ? { newCustomKey: customKey } : {}),
-              ...(closedShift && data.reason ? { reason: data.reason } : {}),
-            });
-          }}
-          onSuccess={() => {
-            onOpenChange(false);
-          }}
-          contentButton={t("detail.actions.confirmChangeMethod")}
-          defaultValues={{
-            // A payment of a deleted custom method opens with nothing chosen
-            method: paymentMethodKey(payment),
-          }}
-        >
-          <div className="space-y-4 py-4">
-            {closedShift && <ClosedShiftAdjustmentNotice shift={closedShift} />}
-            <SelectField
-              name="method"
-              label={t("detail.paymentMethod")}
-              options={methodOptions}
-              isRequired
-            />
-            {closedShift && (
-              <InputField
-                name="reason"
-                label={t("detail.cash.adjustmentReasonLabel")}
-                placeholder=""
-                as="textarea"
-                rows={3}
-                maxLength={500}
+          <Form<ChangeOrderPaymentMethodFormValues>
+            // A payment of a closed shift needs a reason (cash registers R6, §4.9)
+            resolver={yupResolver(closedShift ? changeOrderPaymentMethodWithReasonSchema : changeOrderPaymentMethodSchema) as Resolver<ChangeOrderPaymentMethodFormValues>}
+            formAction={async (data) => {
+              const { method, customKey } = splitPaymentMethodKey(data.method, ALL_PAYMENT_METHODS);
+              return await changeOrderPaymentMethodAction({
+                orderId,
+                paymentId: payment.id,
+                newMethod: method as typeof CHANGEABLE_PAYMENT_METHOD_VALUES[number],
+                ...(customKey ? { newCustomKey: customKey } : {}),
+                ...(closedShift && data.reason ? { reason: data.reason } : {}),
+              });
+            }}
+            onSuccess={() => {
+              onOpenChange(false);
+            }}
+            contentButton={t("detail.actions.confirmChangeMethod")}
+            footer="dialog"
+            submitAction="confirm"
+            defaultValues={{
+              // A payment of a deleted custom method opens with nothing chosen
+              method: paymentMethodKey(payment),
+            }}
+          >
+            <div className="space-y-4 py-4">
+              {closedShift && <ClosedShiftAdjustmentNotice shift={closedShift} />}
+              <SelectField
+                name="method"
+                label={t("detail.paymentMethod")}
+                options={methodOptions}
                 isRequired
               />
-            )}
-          </div>
-        </Form>
+              {closedShift && (
+                <InputField
+                  name="reason"
+                  label={t("detail.cash.adjustmentReasonLabel")}
+                  placeholder=""
+                  as="textarea"
+                  rows={3}
+                  maxLength={500}
+                  isRequired
+                />
+              )}
+            </div>
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

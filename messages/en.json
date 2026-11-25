@@ -2343,10 +2343,6 @@
       "noBranches": "This store has no active branches.",
       "noRegisters": "This branch has no active registers.",
       "branchSectionAria": "Registers of {name}",
-      "tabs": {
-        "registers": "Registers",
-        "history": "Shift history"
-      },
       "staleShifts": {
         "title": "Shifts open for more than 24 h",
         "count": "{count, plural, one {# shift} other {# shifts}}",
@@ -2390,11 +2386,18 @@
           "allCashiers": "All cashiers",
           "from": "From",
           "to": "To",
-          "clear": "Clear filters"
+          "branchLabel": "Branch",
+          "registerLabel": "Register",
+          "cashierLabel": "Cashier"
         },
         "loadError": "The shift history could not be loaded.",
         "empty": "There are no closed shifts yet.",
-        "emptyFiltered": "No closed shifts match these filters."
+        "emptyFiltered": "No closed shifts match these filters.",
+        "search": {
+          "label": "Search shifts",
+          "placeholder": "Register, branch or cashier",
+          "clear": "Clear search"
+        }
       },
       "correctCountDialog": {
         "title": "Correct count",
@@ -2453,6 +2456,36 @@
         "correctionLine": "{previous} → {corrected}",
         "correctCount": "Correct count",
         "print": "Print"
+      },
+      "list": {
+        "search": {
+          "label": "Search registers",
+          "placeholder": "Register, branch or cashier",
+          "clear": "Clear search"
+        },
+        "filters": {
+          "branchLabel": "Branch",
+          "allBranches": "All branches",
+          "statusLabel": "Status",
+          "allStatuses": "All statuses",
+          "pendingLabel": "Supplier payments",
+          "pendingAll": "With or without pending payments",
+          "pendingOnly": "With pending payments",
+          "sortLabel": "Sort"
+        },
+        "sort": {
+          "created": "Creation order",
+          "name": "Name (A-Z)",
+          "openLongest": "Shift open the longest"
+        },
+        "emptyFiltered": "No registers match these filters.",
+        "empty": "This store has no active registers.",
+        "mode": {
+          "triggerAria": "Cash register mode: {mode}. See where to change it",
+          "configuredIn": "Change it in Settings › POS / Register. It applies to every branch.",
+          "askManager": "The owner or whoever manages branches can change it.",
+          "goToSettings": "Go to settings"
+        }
       }
     },
     "sidebar": {
@@ -2487,6 +2520,7 @@
       "branches": "Branches",
       "employees": "Employees",
       "cashRegisters": "Cash registers",
+      "cashShifts": "Shift history",
       "suppliers": "Suppliers",
       "supplierOrders": "Suppl. orders",
       "purchaseOrders": "Purchase Orders",
@@ -2500,7 +2534,7 @@
       "newSupplierOrder": "New supplier order",
       "exportHistory": "Export History",
       "promotions": "Promotions",
-      "expiry": "Expiry",
+      "expiry": "Batches",
       "expiryReports": "Batch reports",
       "guide": "Guide",
       "collapse": "Collapse menu",
@@ -2537,6 +2571,7 @@
       "categories": "Categories",
       "branches": "Branches",
       "cashRegisters": "Cash registers",
+      "cashShifts": "Shift history",
       "suppliers": "Suppliers",
       "supplierOrders": "Supplier orders",
       "settings": "Settings",
@@ -2590,22 +2625,7 @@
       "searchLabel": "Search branches",
       "searchPlaceholder": "Search branches...",
       "clearSearch": "Clear search",
-      "openFilters": "Open filters",
-      "filter": "Filters",
-      "filtersTitle": "Filters",
-      "closeFilters": "Close filters",
-      "activeFilterCount": "{count, plural, one {# active filter} other {# active filters}}",
-      "noFilters": "No filters applied",
       "sortSection": "Sort",
-      "sortBy": "Sort by",
-      "clearFilters": "Clear filters",
-      "done": "Done",
-      "clear": "Clear",
-      "badgeFiltered": "Filtered",
-      "badgeTotal": "Total",
-      "badgeLoading": "Loading",
-      "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view",
       "addBranch": "New branch"
     },
     "branchSort": {
@@ -2636,9 +2656,10 @@
       "settingsAppearance": "Appearance",
       "settingsDanger": "Danger zone",
       "categories": "Categories",
-      "expiry": "Expiry",
+      "expiry": "Batches",
       "employees": "Employees",
       "cashRegisters": "Cash registers",
+      "cashShifts": "Shift history",
       "suppliers": "Suppliers",
       "purchaseOrders": "Purchase Orders"
     },
@@ -3575,7 +3596,9 @@
         "all": "All time",
         "custom": "Custom",
         "dateFrom": "From",
-        "dateTo": "To"
+        "dateTo": "To",
+        "since": "Since {date}",
+        "until": "Until {date}"
       },
       "kpi": {
         "revenue": "Total Revenue",
@@ -3651,8 +3674,9 @@
           "allCashiers": "All cashiers",
           "archivedRegister": "{name} (archived)",
           "unknownCashier": "No name",
-          "clear": "Clear filters",
-          "loading": "Updating the balance"
+          "branchLabel": "Branch",
+          "registerLabel": "Register",
+          "cashierLabel": "Cashier"
         },
         "export": {
           "button": "Export CSV",
@@ -3815,7 +3839,11 @@
         "expiredProductsWarning": "This campaign includes products with expired stock",
         "expiredProductsLink": "View expiry records",
         "targetsMore": "and {count} more",
-        "combinable": "Combinable"
+        "combinable": "Combinable",
+        "campaign": "Campaign",
+        "dates": "Dates",
+        "moreActions": "More actions",
+        "viewDetail": "View details"
       },
       "actions": {
         "edit": "Edit",
@@ -3847,7 +3875,14 @@
         "statusAll": "All statuses",
         "statusActive": "Active",
         "statusPaused": "Paused",
-        "statusArchived": "Archived"
+        "statusArchived": "Archived",
+        "statusLabel": "Status",
+        "sortLabel": "Sort",
+        "sortNewest": "Newest",
+        "sortStartAt": "Starting first",
+        "sortEndAt": "Ending first",
+        "sortEndAtDescription": "Campaigns without an end date go last",
+        "sortName": "Name A-Z"
       },
       "form": {
         "titleCreate": "New promotion",
@@ -3995,12 +4030,16 @@
       "filters": {
         "allStatuses": "All statuses",
         "allBranches": "All branches",
-        "allCategories": "All categories",
         "statusLabel": "Status",
-        "statusAll": "All",
         "statusExpired": "Expired",
         "statusNearExpiry": "Near Expiry",
-        "statusOk": "OK"
+        "statusOk": "OK",
+        "branchLabel": "Branch",
+        "sortLabel": "Sort",
+        "sortNameAsc": "Name A-Z",
+        "sortNameDesc": "Name Z-A",
+        "sortExpiryAsc": "Expiring first",
+        "sortExpiryAscDescription": "Products with the lot closest to expiring first"
       },
       "reportsPage": {
         "pageTitle": "Batch reports",
@@ -4015,18 +4054,25 @@
         "filterStatusApproved": "Approved",
         "filterStatusRejected": "Rejected",
         "filterStatusAll": "All",
-        "filterTypeLabel": "Type",
-        "filterTypeAll": "All",
+        "filterTypeAll": "All types",
         "emptyTitle": "No reports yet",
-        "emptyDefault": "When a batch expires or is about to, report it from Expiry so it gets reviewed and the stock adjusted.",
-        "goToExpiry": "Go to Expiry",
-        "introHowItWorks": "A report is made from a batch that expired or is about to, with the \"Report\" button. It stays pending until it is approved and, once approved, the stock is adjusted.",
-        "introCanApprove": "The pending ones are waiting for your approval.",
-        "introWaiting": "The owner, or whoever has permission to approve, approves them.",
+        "emptyDefault": "A report is made from a batch that expired or is about to, with the \"Report\" button in Batches. It stays pending until it is approved and, once approved, the stock is adjusted.",
+        "goToExpiry": "Go to Batches",
         "emptyFiltered": "No reports match the selected filters.",
         "loadError": "Couldn't load the reports.",
         "batchFilterNotice": "Showing the history for a specific batch.",
-        "clearBatchFilter": "View all reports"
+        "clearBatchFilter": "View all reports",
+        "emptyCanApprove": "The pending ones will wait for you here to approve them.",
+        "emptyWaiting": "The owner, or whoever has permission to approve, approves them.",
+        "searchLabel": "Search report",
+        "searchPlaceholder": "Product or batch code…",
+        "searchClearAria": "Clear search",
+        "filterTypeLabel": "Type",
+        "sortLabel": "Sort",
+        "sortNewest": "Newest",
+        "sortOldest": "Oldest",
+        "sortHighestLoss": "Biggest loss",
+        "sortHighestLossDescription": "Reports without a loss amount go last"
       },
       "recentReports": {
         "statusRejected": "Rejected",
@@ -4054,7 +4100,7 @@
         "viewClaimApproved": "View supplier claim",
         "viewCorrection": "View correction",
         "resolveHold": "Credit received",
-                "viewBatchHistory": "View this batch's history"
+        "viewBatchHistory": "View this batch's history"
       },
       "pendingNotice": {
         "canApprove": "{count, plural, one {# report is waiting for your approval.} other {# reports are waiting for your approval.}}",
@@ -4228,7 +4274,7 @@
       },
       "trackedSection": {
         "empty": "No products with expiry tracking registered.",
-        "searchNoResults": "No products match your search.",
+        "searchNoResults": "No products match the search or filters.",
         "clearSearch": "Clear search",
         "noBatches": "No active batches registered.",
         "searchLabel": "Search product",
@@ -4267,11 +4313,13 @@
           "actions": "Actions"
         }
       },
+      "listView": {
+        "label": "List",
+        "tracked": "Tracked ({count})",
+        "untracked": "Untracked ({count})"
+      },
       "untrackedPanel": {
-        "heading": "Not tracked",
         "allTracked": "All products have expiry tracking enabled.",
-        "searchLabel": "Search product",
-        "searchPlaceholder": "Search by name…",
         "searchNoResults": "No products match your search."
       },
       "untrackedRow": {
@@ -4279,7 +4327,6 @@
         "activate": "Enable tracking"
       },
       "operationsPage": {
-        "trackedHeading": "Tracked",
         "loading": "Loading…"
       }
     },
@@ -4342,23 +4389,22 @@
       "pageTitle": "Employees",
       "activeCount": "{count, plural, one {# active employee} other {# active employees}}",
       "inviteButton": "Invite employee",
-      "activeSectionTitle": "Active employees",
-      "pendingSectionTitle": "Pending invitations",
       "searchLabel": "Search employees",
       "searchPlaceholder": "Search by name or email...",
       "clearSearch": "Clear search",
-      "noResultsFiltered": "No employees match your search.",
+      "noResultsFiltered": "No employee matches the search or filters.",
       "columns": {
         "employee": "Employee",
         "role": "Role",
         "status": "Status",
-        "hiredAt": "Hire date",
+        "hiredAt": "Date",
         "actions": "Actions",
         "active": "Active",
         "inactive": "Inactive",
-        "email": "Email",
-        "sent": "Sent",
-        "expires": "Expires"
+        "pending": "Pending",
+        "invitation": "Invitation sent",
+        "sentOn": "Sent on {date}",
+        "expiresOn": "Expires on {date}"
       },
       "editDialog": {
         "title": "Edit employee",
@@ -4424,8 +4470,18 @@
         "decliningPending": "Declining…",
         "decline": "Decline"
       },
-      "noActiveEmployees": "No active employees in this store.",
-      "noPendingInvitations": "No pending invitations."
+      "noActiveEmployees": "There are no employees or invitations in this store yet.",
+      "filters": {
+        "roleLabel": "Role",
+        "roleAll": "All roles",
+        "roleManager": "Manager",
+        "roleEmployee": "Employee",
+        "statusLabel": "Status",
+        "statusAll": "All statuses",
+        "statusActive": "Active",
+        "statusInactive": "Inactive",
+        "statusPending": "Pending invitation"
+      }
     },
     "appearance": {
       "themeCard": {
@@ -4677,7 +4733,7 @@
       "hookMisuseBottomNav": "useBottomNav must be used within a BottomNavProvider",
       "hookMisusePrivateHeader": "usePrivateHeader must be used within a PrivateHeaderProvider",
       "hookMisuseStorePageHeader": "useStorePageHeaderOverride must be used within a StorePageBlueprintFrame",
-      "hookMisuseStoreSidebar": "useStoreSidebar must be used within a StoreSidebarLayout"
+      "hookMisuseSectionSidebar": "useSectionSidebar must be used within a SectionSidebarLayout"
     },
     "prisma": {
       "uniqueConstraint": "A record with this {field} already exists",
@@ -4720,6 +4776,12 @@
       "imageProcessFailed": "Error processing the image",
       "imageLoadFailed": "Error loading the image"
     },
+    "activeFilters": {
+      "count": "{count, plural, one {# active filter} other {# active filters}}",
+      "clear": "Clear",
+      "clearAria": "Clear all filters",
+      "loading": "Updating"
+    },
     "filterButtons": {
       "ariaLabel": "Filter by {paramName}"
     },
@@ -4746,7 +4808,17 @@
       "confirm": "Confirm",
       "expand": "Expand",
       "collapse": "Collapse",
-      "viewDetails": "View details"
+      "viewDetails": "View details",
+      "back": "Back",
+      "next": "Next",
+      "finish": "Finish",
+      "save": "Save",
+      "create": "Create",
+      "delete": "Delete",
+      "close": "Close",
+      "done": "Done",
+      "clear": "Clear",
+      "retry": "Retry"
     },
     "mediaSelector": {
       "avatarTitle": "Change Avatar",
@@ -4832,6 +4904,15 @@
     },
     "detailsCard": {
       "noDescription": "No description"
+    },
+    "filtersDialog": {
+      "button": "Filters",
+      "buttonAria": "Open filters",
+      "title": "Filters",
+      "none": "No active filters",
+      "active": "{count, plural, one {# active filter} other {# active filters}}",
+      "clear": "Clear filters",
+      "done": "Done"
     }
   },
   "layout": {
@@ -4931,21 +5012,7 @@
       "searchLabel": "Search orders",
       "searchPlaceholder": "Name, number...",
       "searchClearAria": "Clear search",
-      "filterButton": "Filters",
-      "filterButtonAria": "Open filters",
-      "filterTitle": "Filters",
-      "filterCloseAria": "Close filters",
-      "filterNone": "No active filters",
-      "filterClear": "Clear filters",
-      "filterClearShort": "Clear",
-      "filterApply": "Apply",
-      "activeFilter": "{count} active filter",
-      "activeFilters": "{count} active filters",
-      "filtered": "Filtered",
       "total": "Total",
-      "loading": "Loading",
-      "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view",
       "statusLabel": "Status",
       "statusAll": "All statuses",
       "paymentStatusAll": "All payment statuses",
@@ -6175,24 +6242,10 @@
       "searchLabel": "Search products",
       "searchPlaceholder": "Search...",
       "searchClearAria": "Clear search",
-      "filterButtonAria": "Open filters",
-      "filterButton": "Filters",
-      "filterTitle": "Filters",
-      "filterCloseAria": "Close filters",
-      "filterClear": "Clear filters",
-      "filterApply": "Done",
-      "filterNone": "No active filters",
       "statusLabel": "Status",
       "statusAll": "All statuses",
       "sortLabel": "Sort",
-      "activeFilter": "{count} active filter",
-      "activeFilters": "{count} active filters",
-      "filterClearShort": "Clear",
-      "filtered": "Filtered",
-      "total": "Total",
-      "loading": "Loading",
-      "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view"
+      "total": "Total"
     },
     "table": {
       "columns": {
@@ -6471,7 +6524,9 @@
       "dangerZone": "Danger Zone",
       "settings": "Settings",
       "myOrders": "My orders",
-      "myAccount": "My account"
+      "myAccount": "My account",
+      "expand": "Expand menu",
+      "collapse": "Collapse menu"
     },
     "pageHeader": {
       "profile": "Profile",
@@ -7489,7 +7544,8 @@
       "email": "Change Email",
       "password": "Change Password",
       "billingPlan": "My Plan",
-      "billingHistory": "Payment History"
+      "billingHistory": "Payment History",
+      "toggleSidebar": "Collapse or expand the side menu"
     },
     "store": {
       "back": "Back to stores",
@@ -7520,7 +7576,7 @@
       "guide": "Help Center",
       "support": "Support",
       "productsAll": "All Products",
-      "productsExpiry": "Expiry",
+      "productsExpiry": "Batches",
       "productsExpiryReports": "Batch reports",
       "productsPromotions": "Promotions",
       "productsCategories": "Product Categories",
@@ -7530,7 +7586,7 @@
       "operationsEmployees": "Employees",
       "operationsSuppliers": "Suppliers",
       "operationsPurchaseOrders": "Purchase Orders",
-      "operationsExpiry": "Expiry",
+      "operationsExpiry": "Batches",
       "addBranch": "Add Branch",
       "addEmployee": "Add Employee",
       "addSupplier": "Add Supplier",
@@ -7545,7 +7601,9 @@
       "orderDetailCopy": "Copy order reference",
       "orderPrint": "Print order receipt",
       "orderListSearch": "Focus search in order list",
-      "orderListFilter": "Filter by status in order list"
+      "openFilters": "Open the list's filters",
+      "operationsCashRegisters": "Cash registers",
+      "operationsCashShifts": "Shift history"
     },
     "hintModes": {
       "bar": "Shortcut Bar",
@@ -7609,7 +7667,7 @@
       "employees": "Employees",
       "suppliers": "Suppliers",
       "orders": "Orders",
-      "expiry": "Expiry",
+      "expiry": "Batches",
       "expiryReports": "Reports",
       "promotions": "Promotions",
       "section": "Section",
@@ -7632,7 +7690,9 @@
       "viewDetail": "View detail",
       "filter": "Filter",
       "pages": "Pages",
-      "lastOrders": "Last Sales"
+      "lastOrders": "Last Sales",
+      "cashRegisters": "Registers",
+      "cashShifts": "Shifts"
     },
     "conditions": {
       "withCartItems": "With cart items",
@@ -7653,7 +7713,8 @@
       "orderList": "Order list",
       "orderDetail": "Order detail",
       "productForm": "Product form",
-      "branchForm": "Branch form"
+      "branchForm": "Branch form",
+      "listWithFilters": "Lists with a filters button"
     },
     "comingSoon": "Coming soon"
   },
@@ -7912,20 +7973,6 @@
       "searchLabel": "Search activity",
       "searchPlaceholder": "Search activity...",
       "searchClearAria": "Clear search",
-      "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view",
-      "filterButton": "Filters",
-      "filterButtonAria": "Open filters",
-      "filterTitle": "Filters",
-      "filterNone": "No filters applied",
-      "activeFilter": "{count} active filter",
-      "activeFilters": "{count} active filters",
-      "filterClear": "Clear filters",
-      "filterClearShort": "Clear",
-      "filterApply": "Done",
-      "filtered": "Filtered",
-      "total": "Total",
-      "loading": "Loading",
       "typeLabel": "Type",
       "allTypes": "All types",
       "dateFromLabel": "Date from",

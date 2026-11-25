@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
+import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import { type InputFieldProps } from "@/features/global/types/form";
 import { sanitizeNumericInput } from "@/features/global/utils/sanitize-numeric-input";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
@@ -92,6 +93,7 @@ export function InputField({
   className,
   inputClassName,
   maxLength,
+  min,
   max,
   autoFocus = false,
   as = "input",
@@ -143,13 +145,13 @@ export function InputField({
             maxLength={maxLength}
             autoFocus={autoFocus}
             onChange={handleControlledChange}
-            className={cn("bg-card", inputClassName)}
+            className={cn("bg-card", FIELD_RADIUS_CLASSNAME, inputClassName)}
             style={minHeight ? { minHeight } : undefined}
             rows={rows}
             tabIndex={readOnly ? -1 : 0}
           />
         ) : (
-          <InputGroup className={cn( disabled && "bg-card/50 cursor-not-allowed", className, "bg-card!")}>
+          <InputGroup className={cn(FIELD_RADIUS_CLASSNAME, FIELD_HEIGHT_CLASSNAME, disabled && "bg-card/50 cursor-not-allowed", className, "bg-card!")}>
             {startIcon && <InputGroupAddon>{startIcon}</InputGroupAddon>}
             {startText && <InputGroupText className="pl-2">{startText}</InputGroupText>}
             <InputGroupInput
@@ -161,6 +163,7 @@ export function InputField({
               readOnly={readOnly}
               inputMode={inputMode}
               maxLength={maxLength}
+              min={min}
               max={max}
               autoFocus={autoFocus}
               onChange={handleControlledChange}
@@ -245,6 +248,7 @@ export function InputField({
                 ref={field.ref as React.Ref<HTMLTextAreaElement>}
                 className={cn(
                   "bg-card",
+                  FIELD_RADIUS_CLASSNAME,
                   readOnly && "cursor-pointer focus-visible:ring-0",
                   inputClassName,
                   className
@@ -262,6 +266,8 @@ export function InputField({
               <InputGroup
                 className={cn(
                   "bg-card",
+                  FIELD_RADIUS_CLASSNAME,
+                  FIELD_HEIGHT_CLASSNAME,
                   disabled && "bg-background/50 cursor-not-allowed",
                   className
                 )}
@@ -290,6 +296,7 @@ export function InputField({
                   readOnly={readOnly}
                   inputMode={inputMode}
                   maxLength={maxLength}
+                  min={min}
                   max={max}
                   onChange={handleChange}
                   tabIndex={readOnly ? -1 : 0}

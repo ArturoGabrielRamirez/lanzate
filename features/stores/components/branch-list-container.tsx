@@ -3,8 +3,8 @@
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { GitBranch } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
-import React, { useEffect, useState, useTransition } from "react";
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
+import React, { useTransition } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
 import { EmptyState } from "@/features/global/components/empty-state/empty-state";
@@ -14,7 +14,6 @@ import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-na
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
 import { cn } from "@/features/shadcn/utils/cn";
-import { BranchCardDefault } from "@/features/stores/components/branch-card-default";
 import { BranchCardRow } from "@/features/stores/components/branch-card-row";
 import { BranchListColumnHeader } from "@/features/stores/components/branch-list-column-header";
 import { BRANCH_DEFAULT_PAGE_SIZE, BRANCH_DEFAULT_SORT } from "@/features/stores/constants";
@@ -63,14 +62,6 @@ export function BranchListContainer({
         { shallow: false },
     );
 
-    // Layout is written by BranchFilters (shallow), we only read here.
-    // NuqsAdapter lives in the root layout which has no searchParams in App Router,
-    // so nuqs can't resolve the URL value during SSR — it always returns the default.
-    // We defer to the client-side value after mount to avoid hydration mismatches.
-    const [layout] = useQueryState("layout", parseAsString.withDefault("row"));
-    const [isMounted, setIsMounted] = useState(false);
-    useEffect(() => { setIsMounted(true); }, []);
-    const effectiveLayout = isMounted ? layout : "row";
 
     const hasActiveFilters = searchParams.search !== "" || searchParams.sort !== BRANCH_DEFAULT_SORT;
 
@@ -125,7 +116,7 @@ export function BranchListContainer({
                         title={t("emptyTitle")}
                         description={hasActiveFilters ? t("emptyFiltered") : t("emptyDefault")}
                     />
-                ) : effectiveLayout === "row" ? (
+                ) : (
                     <IndustrialTableShell>
                         <BranchListColumnHeader />
                         <motion.div
@@ -152,30 +143,6 @@ export function BranchListContainer({
                             </AnimatePresence>
                         </motion.div>
                     </IndustrialTableShell>
-                ) : (
-                    <motion.div
-                        variants={containerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        className="flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3"
-                    >
-                        <AnimatePresence mode="sync" initial={false}>
-                            {branches.map((branch, index) => (
-                                <motion.div
-                                    key={branch.id}
-                                    ref={selectedIndex === index ? (selectedRowRef as React.RefObject<HTMLDivElement>) : undefined}
-                                    data-kb-selected={selectedIndex === index ? "true" : undefined}
-                                    variants={itemVariants}
-                                    initial="hidden"
-                                    animate="visible"
-                                    exit="exit"
-                                    className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
-                                >
-                                    <BranchCardDefault branch={branch} storeId={storeId} subdomain={subdomain} canManageStock={canManageStock} />
-                                </motion.div>
-                            ))}
-                        </AnimatePresence>
-                    </motion.div>
                 )}
             </div>
             <ListPagination

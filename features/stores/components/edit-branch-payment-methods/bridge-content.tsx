@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { startTransition, useCallback } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/features/global/components/button/button";
+import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateBranchPaymentMethodsAction } from "@/features/stores/actions/update-branch-payment-methods.action";
 import { CreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
@@ -44,15 +44,18 @@ export function BridgeContent({ branchId, storeId, onClose }: BridgeContentProps
         <CreateBranchContext.Provider value={ctx}>
             <div className="flex flex-col gap-4">
                 <PaymentMethodsStep storeId={storeId} />
-                <div className="flex items-center justify-between pt-2 border-t">
-                    <Button variant="outline" onClick={onClose} disabled={ctx.isSubmitting}>
-                        {t("cancel")}
-                    </Button>
-                    {/* An enabled method that can't be charged leaves step 6 invalid (M21) */}
-                    <Button onClick={handleSave} disabled={ctx.isSubmitting || ctx.isStepValid[6] === false}>
-                        {ctx.isSubmitting ? t("saving") : t("save")}
-                    </Button>
-                </div>
+                {/* Inside the dialog's padded scroll wrapper: the line stays inside its padding.
+                    An enabled method that can't be charged leaves step 6 invalid (M21) */}
+                <DialogFormFooter
+                    submit="save"
+                    submitLabel={ctx.isSubmitting ? t("saving") : t("save")}
+                    onSubmit={handleSave}
+                    submitDisabled={ctx.isStepValid[6] === false}
+                    cancelLabel={t("cancel")}
+                    onCancel={onClose}
+                    isPending={ctx.isSubmitting}
+                    bleed={false}
+                />
             </div>
         </CreateBranchContext.Provider>
     );

@@ -187,13 +187,24 @@ export interface InventoryTransferRowProps {
 }
 
 /**
- * Props for ProductCardDefault component
- *
- * Card (grid mode) for displaying a product summary.
+ * What the dialog was opened from. Whichever dimension is named here (the
+ * variant, or the source branch) is fixed and rendered as a locked field —
+ * everything else stays an interactive picker.
  */
-export interface ProductCardDefaultProps {
-  product: ProductListItem;
-  subdomain: string;
+export type TransferStockContext =
+  | { type: "variant"; variantId: string; variantLabel: string; defaultSourceBranchId?: string }
+  | { type: "product"; product: ProductListItem }
+  | { type: "branch"; branchId: string; branchName: string };
+
+export interface TransferStockDialogProps {
+  storeId: string;
+  context: TransferStockContext;
+  /** Custom trigger button (uncontrolled mode) */
+  trigger?: ReactNode;
+  onTransferComplete?: () => void;
+  /** Controlled open state — when provided, DialogTrigger is not rendered */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -262,23 +273,6 @@ export interface ProductFiltersProps {
   /** Optional current product count for AddProductButtonGate limit checking */
   currentProductCount?: number;
   canCreate?: boolean;
-}
-
-/**
- * Props for ProductSortSelect component
- *
- * Dropdown for sorting products
- */
-export interface ProductSortSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-}
-
-export interface ProductStatusSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
 }
 
 /**

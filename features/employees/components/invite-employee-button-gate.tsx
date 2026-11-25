@@ -67,7 +67,7 @@ export function InviteEmployeeButtonGate({
       <Tooltip>
         <TooltipTrigger asChild>
           <span tabIndex={0} className="cursor-not-allowed">
-            <Button disabled className={className} startIcon={<UserPlus className="size-4" />}>
+            <Button disabled size="field" className={className} startIcon={<UserPlus className="size-4" />} hideTextOnMobile aria-label={t("button")}>
               {t("button")}
             </Button>
           </span>
@@ -83,9 +83,12 @@ export function InviteEmployeeButtonGate({
   return (
     <>
       <Button
+        size="field"
         className={className}
         startIcon={<UserPlus className="size-4" />}
         onClick={() => setIsOpen(true)}
+        hideTextOnMobile
+        aria-label={t("button")}
       >
         {t("button")}
       </Button>

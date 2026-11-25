@@ -60,6 +60,8 @@ export type InputFieldProps = {
   /** Classes applied to the underlying input/textarea element. */
   inputClassName?: string;
   maxLength?: number;
+  /** Lower bound of a `date` or `number` input (the native `min`, a `YYYY-MM-DD` for dates). Not on the textarea. */
+  min?: string | number;
   /** Upper bound of a `date` or `number` input (the native `max`, a `YYYY-MM-DD` for dates). Not on the textarea. */
   max?: string | number;
   autoFocus?: boolean;
@@ -173,6 +175,17 @@ export type FormProps<T extends FieldValues> = {
   methods?: UseFormReturn<T>;
   /** Variant for the submit button. Defaults to "default"; pass "destructive" for cancel/delete flows. */
   submitButtonVariant?: "default" | "destructive" | "secondary" | "outline";
+  /**
+   * "dialog": the form is the body of a dialog, so instead of the lone submit button it ends with
+   * the shared dialog footer [Cancel] [submit] (DialogFormFooter). Default "inline" (the button as always).
+   */
+  footer?: "inline" | "dialog";
+  /** Only with footer="dialog": icon and default text of the submit (default "save"); contentButton still sets the text. */
+  submitAction?: "save" | "create" | "confirm";
+  /** Only with footer="dialog": what Cancel does besides closing (without it, Cancel just closes the dialog). */
+  onCancel?: () => void;
+  /** Only with footer="dialog": Cancel's text (default "Cancelar"). */
+  cancelLabel?: string;
 };
 
 /**

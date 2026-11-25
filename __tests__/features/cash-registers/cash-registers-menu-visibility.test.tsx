@@ -43,15 +43,15 @@ function employeeAccess(
 }
 
 async function renderDesktopNav(storeId: string, accessContext: SidebarAccessContext) {
-  const [{ StoreSideNav }, { StoreSidebarLayout }] = await Promise.all([
+  const [{ StoreSideNav }, { SectionSidebarLayout }] = await Promise.all([
     import('@/features/stores/components/store-side-nav'),
-    import('@/features/stores/components/store-sidebar-layout'),
+    import('@/features/global/components/section-sidebar-layout/section-sidebar-layout'),
   ]);
 
   return render(
-    <StoreSidebarLayout initialCollapsed={false}>
+    <SectionSidebarLayout initialCollapsed={false}>
       <StoreSideNav subdomain="tienda" storeId={storeId} accessContext={accessContext} />
-    </StoreSidebarLayout>,
+    </SectionSidebarLayout>,
     { pathname: '/stores/tienda/operations' },
   );
 }
@@ -77,6 +77,28 @@ describe('cash-registers menu visibility', () => {
     );
 
     expect(getAllByRole('link', { name: 'Cajas' }).length).toBeGreaterThan(0);
+  });
+
+  it('shows "Historial de turnos" to a supervisor, linking to its own page', async () => {
+    const { getAllByRole } = await renderDesktopNav(
+      previewStoreId,
+      employeeAccess({ can_manage_branches: false, can_supervise_cash_registers: true }),
+    );
+
+    expect(
+      getAllByRole('link', { name: 'Historial de turnos' }).some(
+        (link) => link.getAttribute('href') === '/es/stores/tienda/operations/cash-shifts',
+      ),
+    ).toBe(true);
+  });
+
+  it('hides "Historial de turnos" from a branch manager who does not supervise (the history is for supervisors)', async () => {
+    const { queryAllByRole } = await renderDesktopNav(
+      previewStoreId,
+      employeeAccess({ can_manage_branches: true, can_supervise_cash_registers: false }),
+    );
+
+    expect(queryAllByRole('link', { name: 'Historial de turnos' })).toHaveLength(0);
   });
 
   it('shows the desktop entry to the owner of a preview store', async () => {

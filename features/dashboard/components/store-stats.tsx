@@ -16,6 +16,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { DashboardModeToggle } from '@/features/dashboard/components/dashboard-mode-toggle';
 import { SectionHeader } from '@/features/dashboard/components/section-header';
 import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants/routes';
 import type { StoreStatsProps } from '@/features/dashboard/types';
@@ -34,6 +35,7 @@ export function StoreStats({ stores, accountType, totalCount, userId }: StoreSta
         title={t('storesTitle')}
         count={totalCount}
         href={hasStores ? DASHBOARD_STORES_ROUTE : undefined}
+        mobileAction={<DashboardModeToggle />}
       />
       <StoresGrid
         stores={stores}

@@ -2,9 +2,10 @@
  * Reports flow UI Tests
  *
  * The notice on the expiry page (how many reports wait for approval, told as each user sees it),
- * the introduction and the filters of the reports page (visible labels, pending ones one tap away
- * with their count), and the row actions of a report: only what the user can do, with the text of
- * each button on a phone.
+ * the reports page's empty state (how a report works and who approves it, the page's only
+ * explanation since the notice above the filters was removed) and its filter row (search, type
+ * menu, status toggle with the pending count one tap away), and the row actions of a report: only
+ * what the user can do, with the text of each button on a phone.
  */
 
 import { describe, it, expect, mock, afterEach } from 'bun:test';
@@ -20,7 +21,7 @@ mock.module('@/features/product-expiry/components/renewal-approval-dialog', () =
 mock.module('@/features/product-expiry/components/correction-approval-dialog', () => ({ CorrectionApprovalDialog: dialog }));
 
 const { ExpiryPendingReportsNotice } = await import('@/features/product-expiry/components/expiry-pending-reports-notice');
-const { ExpiryReportsIntro } = await import('@/features/product-expiry/components/expiry-reports-intro');
+const { ExpiryReportsContainer } = await import('@/features/product-expiry/components/expiry-reports-container');
 const { ExpiryReportsFilters } = await import('@/features/product-expiry/components/expiry-reports-filters');
 const { ReportRowActions } = await import('@/features/product-expiry/components/report-row-actions');
 const { ExpiryPermissionsProvider } = await import('@/features/product-expiry/components/expiry-permissions-provider');
@@ -60,33 +61,52 @@ describe('ExpiryPendingReportsNotice', () => {
   });
 });
 
-describe('ExpiryReportsIntro', () => {
-  it('explains how a report works and tells who can approve that the pending ones wait for them', () => {
-    render(<ExpiryReportsIntro subdomain="shop" canApprove />);
+describe('ExpiryReportsContainer empty state', () => {
+  it('explains how a report works, tells who can approve the pending ones will wait for them, and links to Lotes', () => {
+    render(<ExpiryReportsContainer adjustments={[]} total={0} subdomain="shop" isOwnerOrAdmin />);
 
     expect(screen.getByText(/Un reporte se crea desde un lote vencido o por vencer/)).toBeDefined();
-    expect(screen.getByText(/esperando tu aprobación/)).toBeDefined();
-    expect(screen.getByRole('link', { name: 'Ir a Vencimientos' }).getAttribute('href')).toContain('/stores/shop/products/expiry');
+    expect(screen.getByText(/te van a esperar acá para que los apruebes/)).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Ir a Lotes' }).getAttribute('href')).toContain('/stores/shop/products/expiry');
   });
 
   it('tells who cannot approve that the owner does', () => {
-    render(<ExpiryReportsIntro subdomain="shop" canApprove={false} />);
+    render(<ExpiryReportsContainer adjustments={[]} total={0} subdomain="shop" isOwnerOrAdmin={false} />);
 
     expect(screen.getByText(/Los aprueba el dueño/)).toBeDefined();
-    expect(screen.queryByText(/esperando tu aprobación/)).toBeNull();
+    expect(screen.queryByText(/para que los apruebes/)).toBeNull();
+  });
+
+  it('says nothing matches, without the explanation or the link, when a search is on', () => {
+    render(<ExpiryReportsContainer adjustments={[]} total={0} subdomain="shop" isOwnerOrAdmin />, {
+      nuqs: { searchParams: { search: 'leche' } },
+    });
+
+    expect(screen.getByText('No hay reportes que coincidan con los filtros.')).toBeDefined();
+    expect(screen.queryByRole('link', { name: 'Ir a Lotes' })).toBeNull();
   });
 });
 
 describe('ExpiryReportsFilters', () => {
-  it('labels both filters and shows the pending count', () => {
+  it('has a search box, the Filters button with the type and sort, and the status toggle with the pending count', () => {
     render(<ExpiryReportsFilters pendingCount={4} />);
 
-    expect(screen.getByText('Estado')).toBeDefined();
-    expect(screen.getByText('Tipo')).toBeDefined();
+    expect(screen.getByRole('textbox', { name: 'Buscar reporte' })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir filtros' }));
+    expect(screen.getByRole('button', { name: /Todos los tipos/ })).toBeDefined();
+    expect(screen.getByRole('button', { name: /Más recientes/ })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Listo' }));
+    expect(screen.getByRole('group', { name: 'Estado' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Pendientes (4)' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Aprobados' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Rechazados' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Todos' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('gives the status toggle the height of the row', () => {
+    render(<ExpiryReportsFilters pendingCount={4} />);
+
+    expect(screen.getByRole('group', { name: 'Estado' }).className.split(' ')).toContain('h-9');
   });
 
   it('filters on the pending ones with one tap', async () => {
@@ -102,6 +122,44 @@ describe('ExpiryReportsFilters', () => {
     render(<ExpiryReportsFilters pendingCount={4} />, { nuqs: { searchParams: { status: 'PENDING' } } });
 
     expect(screen.getByRole('button', { name: 'Pendientes (4)' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('writes the search to the URL after the debounce, back on page 1', async () => {
+    const updates: string[] = [];
+    render(<ExpiryReportsFilters pendingCount={0} />, {
+      nuqs: { searchParams: { page: '3' }, onUrlUpdate: (event) => updates.push(event.queryString) },
+    });
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Buscar reporte' }), { target: { value: 'lot-a' } });
+
+    await waitFor(
+      () => {
+        const query = new URLSearchParams(updates.at(-1));
+        expect(query.get('search')).toBe('lot-a');
+        expect(query.get('page') ?? '1').toBe('1');
+      },
+      { timeout: 2000 },
+    );
+  });
+
+  it('counts search, type and batch as filters (not the status) and clears them, keeping the status', async () => {
+    const updates: string[] = [];
+    render(<ExpiryReportsFilters pendingCount={0} />, {
+      nuqs: {
+        searchParams: { search: 'leche', type: 'PERDIDA_TOTAL', batchId: 'b1', status: 'PENDING' },
+        onUrlUpdate: (event) => updates.push(event.queryString),
+      },
+    });
+
+    expect(screen.getByText('3 filtros activos')).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar todos los filtros' }));
+
+    await waitFor(() => {
+      const query = new URLSearchParams(updates.at(-1));
+      expect([...query.keys()].filter((key) => key !== 'page')).toEqual(['status']);
+      expect(query.get('status')).toBe('PENDING');
+    });
   });
 });
 

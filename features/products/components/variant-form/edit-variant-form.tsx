@@ -21,9 +21,8 @@ import { FormProvider, useForm, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Badge } from "@/features/global/components/badge/badge";
-import { Button } from "@/features/global/components/button/button";
-import { CancelButton } from "@/features/global/components/button/cancel-button";
 import { Container } from "@/features/global/components/container";
+import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { InputField, NumberField } from "@/features/global/components/form";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import { Text } from "@/features/global/components/typography/text/text";
@@ -301,19 +300,15 @@ export function EditVariantForm({
             </div>
           )}
 
-          {/* Actions */}
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <CancelButton
-              type="button"
-              size="sm"
-              onClick={onCancel}
-              disabled={isPending}
-              label={t("cancelButton")}
-            />
-            <Button type="submit" size="sm" isLoading={isPending}>
-              {t("saveButton")}
-            </Button>
-          </div>
+          {/* Inside the dialog's scrolling wrapper: the line stays inside its padding */}
+          <DialogFormFooter
+            submit="save"
+            submitLabel={t("saveButton")}
+            cancelLabel={t("cancelButton")}
+            onCancel={onCancel}
+            isPending={isPending}
+            bleed={false}
+          />
         </form>
       </Container>
     </FormProvider>

@@ -9,56 +9,26 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import { SiMercadopago } from 'react-icons/si'
 
 import { Button } from '@/features/global/components/button/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
 import { Form, InputField, NumberField, SelectField, SwitchField } from '@/features/global/components/form'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { getMpPaymentPayerAction } from '@/features/marketplace/actions/get-mp-payment-payer.action'
 import { processMpRefundAction } from '@/features/marketplace/actions/process-mp-refund.action'
 import { MP_PORTAL_ACTIVITIES_URL } from '@/features/marketplace/constants/mp-account-dashboard.constants'
 import { createOrderRefundAction } from '@/features/sales/actions/create-order-refund.action'
-import { getRefundReturnBranchOptionsAction } from '@/features/sales/actions/get-refund-return-branch-options.action'
 import { RefundCashSourceField } from '@/features/sales/components/order-detail/refund-cash-source-field'
 import { RefundItemsPicker } from '@/features/sales/components/order-detail/refund-items-picker'
 import { ORDER_DETAIL_NO_CASH_CONTEXT } from '@/features/sales/constants/order-detail-cash.constants'
+import { useRefundSelection, useReturnBranch } from '@/features/sales/hooks'
 import { mpRefundSchema, refundOrderSchema } from '@/features/sales/schemas/order-management.schema'
-import type { OrderDetailCashContext, OrderRefundDialogProps, OrderRefundLine, OrderRefundableEntry, RefundSelection, ReturnBranchState } from '@/features/sales/types/order-detail.types'
-import type { MpRefundFormValues, RefundOrderFormValues, RefundReturnBranchOptions } from '@/features/sales/types/order-management.types'
+import type { OrderDetailCashContext, OrderRefundDialogProps, OrderRefundLine, OrderRefundableEntry, ReturnBranchState } from '@/features/sales/types/order-detail.types'
+import type { MpRefundFormValues, RefundOrderFormValues } from '@/features/sales/types/order-management.types'
 import { pickDefaultRefundCashSource, showsCashRegisters } from '@/features/sales/utils/order-detail-cash'
-import { computeSuggestedRefundAmount, parseRefundSelection } from '@/features/sales/utils/refund-selection'
+import { computeSuggestedRefundAmount } from '@/features/sales/utils/refund-selection'
 import { cn } from '@/features/shadcn/utils/cn'
 
 import type { RefundCashSource } from '@prisma/client'
 import type { Resolver } from 'react-hook-form'
-
-/** Picked lines, their parsed quantities and whether any of them can go back to stock. */
-export function useRefundSelection(lines: OrderRefundLine[]) {
-  const [selection, setSelection] = useState<RefundSelection>({})
-  const items = useMemo(() => parseRefundSelection(lines, selection), [lines, selection])
-  const canReturnToStock = useMemo(() => {
-    const restockable = new Set(lines.filter((line) => line.canReturnToStock).map((line) => line.orderItemId))
-    return items.some((item) => restockable.has(item.orderItemId))
-  }, [lines, items])
-  return { selection, setSelection, items, canReturnToStock }
-}
-
-/** Loads, when the dialog opens, whether this refund has to ask for the return branch. */
-export function useReturnBranch(orderId: string, open: boolean): ReturnBranchState {
-  const [options, setOptions] = useState<RefundReturnBranchOptions | null>(null)
-  const [value, setValue] = useState('')
-  useEffect(() => {
-    if (!open) return
-    let cancelled = false
-    getRefundReturnBranchOptionsAction(orderId).then((result) => {
-      if (cancelled || result.hasError || !result.payload) return
-      setOptions(result.payload)
-      setValue(result.payload.suggestedBranchId ?? '')
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [orderId, open])
-  return { options, value, setValue }
-}
 
 export function ReturnToStockSwitch({ returnBranch }: { returnBranch: ReturnBranchState }) {
   const t = useTranslations('orders.detail.refundItems')
@@ -274,6 +244,8 @@ function MpRefundEntry({
         }}
         disabled={!canProcessRefunds}
         contentButton={t('detail.mpRefund.button')}
+        footer="dialog"
+        submitAction="confirm"
         submitButtonVariant="outline"
         submitButtonClassName={cn(
           'border-[#009EE3]/40 text-[#009EE3] hover:bg-[#009EE3]/10 dark:hover:bg-[#009EE3]/10',
@@ -393,6 +365,8 @@ function ManualRefundForm({
       }}
       onSuccess={onSuccess}
       contentButton={t('detail.actions.confirmRefund')}
+      footer="dialog"
+      submitAction="confirm"
       defaultValues={defaultValues}
     >
       <div className="space-y-4 py-4">
@@ -504,32 +478,34 @@ export function OrderRefundDialog({
             </DialogDescription>
           )}
         </DialogHeader>
+        <DialogBody>
 
-        {hasMpWithId ? (
-          <MpRefundEntry
-            orderId={orderId}
-            entry={mpEntry}
-            currency={currency}
-            lines={refundLines}
-            refundableAmount={refundableAmount}
-            canProcessRefunds={canProcessRefunds}
-            onSuccess={handleSuccess}
-            hideHeader
-            returnBranch={returnBranch}
-          />
-        ) : (
-          <ManualRefundForm
-            orderId={orderId}
-            refundableAmount={refundableAmount}
-            currency={currency}
-            lines={refundLines}
-            method={primaryMethod}
-            onSuccess={handleSuccess}
-            returnBranch={returnBranch}
-            cashContext={cashContext}
-            defaultCashSource={defaultCashSource}
-          />
-        )}
+          {hasMpWithId ? (
+            <MpRefundEntry
+              orderId={orderId}
+              entry={mpEntry}
+              currency={currency}
+              lines={refundLines}
+              refundableAmount={refundableAmount}
+              canProcessRefunds={canProcessRefunds}
+              onSuccess={handleSuccess}
+              hideHeader
+              returnBranch={returnBranch}
+            />
+          ) : (
+            <ManualRefundForm
+              orderId={orderId}
+              refundableAmount={refundableAmount}
+              currency={currency}
+              lines={refundLines}
+              method={primaryMethod}
+              onSuccess={handleSuccess}
+              returnBranch={returnBranch}
+              cashContext={cashContext}
+              defaultCashSource={defaultCashSource}
+            />
+          )}
+        </DialogBody>
       </DialogContent>
     </Dialog>
   )

@@ -8,13 +8,14 @@ import { useMemo, useTransition } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/features/global/components/button/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
 import { Form } from '@/features/global/components/form'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { safeTranslate, translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { assignOrderRefundItemsAction } from '@/features/sales/actions/assign-order-refund-items.action'
-import { ReturnToStockSwitch, useRefundSelection, useReturnBranch } from '@/features/sales/components/order-detail/order-refund-dialog'
+import { ReturnToStockSwitch } from '@/features/sales/components/order-detail/order-refund-dialog'
 import { RefundItemsPicker } from '@/features/sales/components/order-detail/refund-items-picker'
+import { useRefundSelection, useReturnBranch } from '@/features/sales/hooks'
 import { assignRefundItemsSchema } from '@/features/sales/schemas/order-management.schema'
 import type { PanelRefundItemsDialogProps } from '@/features/sales/types/order-detail.types'
 import type { AssignRefundItemsFormValues } from '@/features/sales/types/order-management.types'
@@ -67,33 +68,37 @@ export function PanelRefundItemsDialog({ orderId, refund, currency, lines, open,
             {t('dialogDescription', { amount: formatCurrency(refund.amount, 'es-AR', currency) })}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <Form<AssignRefundItemsFormValues>
-          resolver={yupResolver(assignRefundItemsSchema) as Resolver<AssignRefundItemsFormValues>}
-          formAction={async (data) => {
-            return await assignOrderRefundItemsAction({
-              orderId,
-              orderRefundId: refund.id,
-              items,
-              returnToStock: canReturnToStock && data.returnToStock,
-              returnBranchId: returnBranch.value || null,
-            })
-          }}
-          onSuccess={handleDone}
-          disabled={items.length === 0 || isPending}
-          contentButton={t('confirm')}
-          defaultValues={defaultValues}
-        >
-          <div className="space-y-4 py-4">
-            <RefundItemsPicker lines={lines} selection={selection} onSelectionChange={setSelection} currency={currency} />
-            {canReturnToStock && <ReturnToStockSwitch returnBranch={returnBranch} />}
-            {items.length === 0 && <p className="text-xs text-muted-foreground">{t('pickAtLeastOne')}</p>}
-          </div>
-        </Form>
+          <Form<AssignRefundItemsFormValues>
+            resolver={yupResolver(assignRefundItemsSchema) as Resolver<AssignRefundItemsFormValues>}
+            formAction={async (data) => {
+              return await assignOrderRefundItemsAction({
+                orderId,
+                orderRefundId: refund.id,
+                items,
+                returnToStock: canReturnToStock && data.returnToStock,
+                returnBranchId: returnBranch.value || null,
+              })
+            }}
+            onSuccess={handleDone}
+            disabled={items.length === 0 || isPending}
+            contentButton={t('confirm')}
+            footer="dialog"
+            submitAction="confirm"
+            defaultValues={defaultValues}
+          >
+            <div className="space-y-4 py-4">
+              <RefundItemsPicker lines={lines} selection={selection} onSelectionChange={setSelection} currency={currency} />
+              {canReturnToStock && <ReturnToStockSwitch returnBranch={returnBranch} />}
+              {items.length === 0 && <p className="text-xs text-muted-foreground">{t('pickAtLeastOne')}</p>}
+            </div>
+          </Form>
 
-        <Button variant="ghost" size="sm" className="self-start" disabled={isPending} onClick={handleNothingReturned}>
-          {t('nothingReturned')}
-        </Button>
+          <Button variant="ghost" size="sm" className="self-start" disabled={isPending} onClick={handleNothingReturned}>
+            {t('nothingReturned')}
+          </Button>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   )

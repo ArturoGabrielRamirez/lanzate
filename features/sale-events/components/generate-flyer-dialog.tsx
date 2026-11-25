@@ -18,10 +18,11 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 
+import { ActionButton } from '@/features/global/components/button/action-button';
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -169,82 +170,86 @@ export function GenerateFlyerDialog({
           </DialogTitle>
           <DialogDescription>{event.name}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        {/* Flyer preview area */}
-        <div className="flex flex-col gap-4">
-          <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted">
-            {isLoading && (
-              <Skeleton className="h-full w-full" />
-            )}
-            {!isLoading && previewUrl && (
-              <img
-                src={previewUrl}
-                alt={`Flyer para ${event.name}`}
-                className="h-full w-full object-cover"
-              />
-            )}
-            {!isLoading && hasError && (
-              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                No se pudo generar el flyer. Intentá de nuevo.
-              </div>
-            )}
+          {/* Flyer preview area */}
+          <div className="flex flex-col gap-4">
+            <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted">
+              {isLoading && (
+                <Skeleton className="h-full w-full" />
+              )}
+              {!isLoading && previewUrl && (
+                <img
+                  src={previewUrl}
+                  alt={`Flyer para ${event.name}`}
+                  className="h-full w-full object-cover"
+                />
+              )}
+              {!isLoading && hasError && (
+                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                  No se pudo generar el flyer. Intentá de nuevo.
+                </div>
+              )}
+            </div>
+
+            {/* Tagline input */}
+            <FormProvider {...methods}>
+              <form
+                id="flyer-form"
+                onSubmit={methods.handleSubmit(handleUpdate)}
+                className="flex flex-col gap-3"
+              >
+                <InputField
+                  name="tagline"
+                  label={t('taglineLabel')}
+                  placeholder={t('taglinePlaceholder')}
+                  maxLength={50}
+                />
+
+                <Button
+                  type="submit"
+                  variant="outline"
+                  disabled={isLoading}
+                >
+                  {t('updateButton')}
+                </Button>
+              </form>
+            </FormProvider>
+
+            {/* Tip text */}
+            <p className="text-xs text-muted-foreground">{t('tipText')}</p>
           </div>
 
-          {/* Tagline input */}
-          <FormProvider {...methods}>
-            <form
-              id="flyer-form"
-              onSubmit={methods.handleSubmit(handleUpdate)}
-              className="flex flex-col gap-3"
+          {/* Hidden download anchor */}
+          <a ref={downloadAnchorRef} className="hidden" aria-hidden="true" />
+
+          <DialogFooter>
+            <ActionButton
+              action="cancel"
+              onClick={() => handleClose(false)}
+              disabled={isLoading}
+              iconOnlyOnMobile
+              data-footer-align="start"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleDownload}
+              disabled={isLoading || !previewUrl}
+              startIcon={<Download className="size-4" />}
             >
-              <InputField
-                name="tagline"
-                label={t('taglineLabel')}
-                placeholder={t('taglinePlaceholder')}
-                maxLength={50}
-              />
-
-              <Button
-                type="submit"
-                variant="outline"
-                disabled={isLoading}
-              >
-                {t('updateButton')}
-              </Button>
-            </form>
-          </FormProvider>
-
-          {/* Tip text */}
-          <p className="text-xs text-muted-foreground">{t('tipText')}</p>
-        </div>
-
-        {/* Hidden download anchor */}
-        <a ref={downloadAnchorRef} className="hidden" aria-hidden="true" />
-
-        <DialogFooter>
-          <CancelButton
-            type="button"
-            onClick={() => handleClose(false)}
-            disabled={isLoading}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleDownload}
-            disabled={isLoading || !previewUrl}
-            startIcon={<Download className="size-4" />}
-          >
-            {t('downloadButton')}
-          </Button>
-          <Button
-            type="button"
-            onClick={handleShare}
-            disabled={isLoading || !previewUrl}
-            startIcon={<Share2 className="size-4" />}
-          >
-            {t('shareButton')}
-          </Button>
-        </DialogFooter>
+              {t('downloadButton')}
+            </Button>
+            <Button
+              type="button"
+              onClick={handleShare}
+              disabled={isLoading || !previewUrl}
+              startIcon={<Share2 className="size-4" />}
+            >
+              {t('shareButton')}
+            </Button>
+          </DialogFooter>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

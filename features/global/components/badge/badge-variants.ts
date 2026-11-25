@@ -1,5 +1,7 @@
 import { cva } from "class-variance-authority";
 
+import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
+
 export const badgeVariants = cva(
     "inline-flex items-center justify-center gap-1.5 whitespace-nowrap border font-mono font-semibold uppercase leading-none tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 select-none",
     {
@@ -22,6 +24,8 @@ export const badgeVariants = cva(
                 sm: "px-1.5 py-1 text-[10px]",
                 md: "px-2.5 py-1.5 text-xs",
                 lg: "px-3 py-2 text-sm",
+                /** Height of the filter-row controls (36px, like Button `field`); takes the field radius below. */
+                field: "h-9 px-3 text-xs",
             },
             shape: {
                 rectangle: "rounded-none",
@@ -32,6 +36,7 @@ export const badgeVariants = cva(
             { shape: "circle", size: "sm", className: "h-5 w-5" },
             { shape: "circle", size: "md", className: "h-6 w-6" },
             { shape: "circle", size: "lg", className: "h-7 w-7" },
+            { shape: "rectangle", size: "field", className: FIELD_RADIUS_CLASSNAME },
         ],
         defaultVariants: {
             variant: "default",

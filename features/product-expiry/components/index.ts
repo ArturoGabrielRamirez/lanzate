@@ -1,5 +1,4 @@
 export { BatchListFetcher } from '@/features/product-expiry/components/batch-list-fetcher';
-export { BatchFilters } from '@/features/product-expiry/components/batch-filters';
 export { BatchTable } from '@/features/product-expiry/components/batch-table';
 export { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 export { ReportBatchDialog } from '@/features/product-expiry/components/report-batch-dialog';
@@ -8,6 +7,7 @@ export { BatchListEmptyState } from '@/features/product-expiry/components/batch-
 export { BatchTabContent } from '@/features/product-expiry/components/batch-tab-content';
 export { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 export { ExpiryWarningChip } from '@/features/product-expiry/components/expiry-warning-chip';
+export { ExpiryListSwitcher } from '@/features/product-expiry/components/expiry-list-switcher';
 export { ExpiryTrackedSection } from '@/features/product-expiry/components/expiry-tracked-section';
 export { ExpiryUntrackedPanel } from '@/features/product-expiry/components/expiry-untracked-panel';
 export { ExpiryUntrackedFetcher } from '@/features/product-expiry/components/expiry-untracked-fetcher';

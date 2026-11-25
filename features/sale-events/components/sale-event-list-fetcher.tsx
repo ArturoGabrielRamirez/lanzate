@@ -1,8 +1,8 @@
 /**
  * SaleEventListFetcher Component
  *
- * Async RSC that reads nuqs search params, calls getSaleEventsAction,
- * and renders SaleEventListContainer with the result.
+ * Async RSC that reads the list URL (search, status, sort, page, page size),
+ * fetches that page of campaigns and renders SaleEventListContainer with it.
  *
  * Wrapped in <Suspense> in the parent page for streaming.
  */
@@ -13,7 +13,7 @@ import { ErrorState } from '@/features/global/components/error-state/error-state
 import { SaleEventListContainer } from '@/features/sale-events/components/sale-event-list-container';
 import { getSaleEventsData } from '@/features/sale-events/data';
 import type { SaleEventListFetcherProps, SaleEventWithProducts } from '@/features/sale-events/types';
-import { SaleEventStatus } from '@/features/sale-events/types';
+import { parseSaleEventListParams } from '@/features/sale-events/utils';
 
 export async function SaleEventListFetcher({
   storeId,
@@ -21,20 +21,18 @@ export async function SaleEventListFetcher({
   searchParams,
 }: SaleEventListFetcherProps) {
   const t = await getTranslations('store.saleEvents');
-  const search = (searchParams?.search as string) || undefined;
-  const statusParam = (searchParams?.status as string) || undefined;
-  const status = statusParam && Object.values(SaleEventStatus).includes(statusParam as SaleEventStatus)
-    ? (statusParam as SaleEventStatus)
-    : undefined;
+  const { search, status, sort, page, pageSize } = parseSaleEventListParams(searchParams);
 
   let events: SaleEventWithProducts[] = [];
   let expiredEventIds = new Set<string>();
+  let total = 0;
   let hasError = false;
 
   try {
-    const raw = await getSaleEventsData(storeId, { search, status });
+    const raw = await getSaleEventsData(storeId, { search, status, sort, page, pageSize });
     events = raw.events.map((e) => ({ ...e, value: e.value.toNumber() })) as unknown as SaleEventWithProducts[];
     expiredEventIds = raw.expiredEventIds;
+    total = raw.total;
   } catch {
     hasError = true;
   }
@@ -43,11 +41,12 @@ export async function SaleEventListFetcher({
     return <ErrorState title={t('loadError')} />;
   }
 
-  const hasFilters = Boolean(search || statusParam);
+  const hasFilters = Boolean(search || status);
 
   return (
     <SaleEventListContainer
       events={events}
+      total={total}
       storeId={storeId}
       subdomain={subdomain}
       hasFilters={hasFilters}

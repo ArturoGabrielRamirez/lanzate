@@ -44,12 +44,17 @@ export const CASH_SHIFT_HISTORY_SKELETON_ROWS = 5;
  */
 export const BALANCE_DIFFERENCES_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1fr_1fr_1fr]';
 
-/** Tabs of the cash-registers screen (stage 13): the registers and, for supervisors, the shift history. */
-export const CASH_REGISTERS_SCREEN_TABS = {
-  REGISTERS: 'registers',
-  HISTORY: 'history',
+/** Sort options of the cash-registers list; `CREATED` keeps the server's order (oldest register first). */
+export const CASH_REGISTER_LIST_SORTS = {
+  CREATED: 'created',
+  NAME: 'name',
+  OPEN_LONGEST: 'open-longest',
 } as const;
 
-/** Trigger of each tab of the cash-registers screen: an underline under the open one (same look as the product detail tabs). */
-export const CASH_REGISTERS_SCREEN_TAB_TRIGGER_CLASS =
-  'flex items-center gap-2 rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-medium data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none';
+export const CASH_REGISTER_LIST_DEFAULT_SORT = CASH_REGISTER_LIST_SORTS.CREATED;
+
+/** The register statuses, in the order the status filter offers them. */
+export const CASH_REGISTER_STATUS_ORDER: readonly CashRegisterSummaryRow['status'][] = ['FREE', 'IN_USE', 'PLAN_BLOCKED'];
+
+/** Value of the "pending supplier payments" filter that keeps only the registers with one. */
+export const CASH_REGISTER_LIST_PENDING_ONLY = 'with-pending';

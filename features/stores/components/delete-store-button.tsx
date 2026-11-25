@@ -6,10 +6,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { ActionButton } from '@/features/global/components/button/action-button';
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -18,7 +20,6 @@ import {
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
 import { Item } from "@/features/global/components/item/item";
-import { Spinner } from '@/features/global/components/spinner/spinner';
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { Input } from '@/features/shadcn/components/ui/input';
 import { deleteStoreAction } from '@/features/stores/actions';
@@ -102,50 +103,45 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
             {t('dialog.description', { storeName: store.name })}
           </DialogDescription>
         </DialogHeader>
-        <Item
-          layout="horizontal"
-          size="sm"
-          padding="sm"
-          rounded="md"
-          variant="destructive"
-          icon={<AlertTriangle className="h-4 w-4" />}
-          iconVariant="destructive"
-          description={t('dialog.warning')}
-        />
-        <div className="space-y-2">
-          <label htmlFor="confirm-store-name" className="text-sm font-medium">
-            {t('dialog.confirmLabel', { storeName: store.name })}
-          </label>
-          <Input
-            id="confirm-store-name"
-            value={confirmText}
-            onChange={(e) => setConfirmText(e.target.value)}
-            placeholder={t('dialog.confirmPlaceholder')}
-            disabled={isPending}
-            autoComplete="off"
-          />
-        </div>
-        <DialogFooter className="gap-2">
-          <CancelButton
-            onClick={() => handleOpenChange(false)}
-            disabled={isPending}
-            label={t('dialog.cancel')}
-          />
-          <Button
+        <DialogBody>
+          <Item
+            layout="horizontal"
+            size="sm"
+            padding="sm"
+            rounded="md"
             variant="destructive"
-            onClick={handleDelete}
-            disabled={isPending || !isConfirmed}
-          >
-            {isPending ? (
-              <>
-                <Spinner size="sm" className="mr-2" />
-                {t('messages.loading')}
-              </>
-            ) : (
-              t('dialog.confirm')
-            )}
-          </Button>
-        </DialogFooter>
+            icon={<AlertTriangle className="h-4 w-4" />}
+            iconVariant="destructive"
+            description={t('dialog.warning')}
+          />
+          <div className="space-y-2">
+            <label htmlFor="confirm-store-name" className="text-sm font-medium">
+              {t('dialog.confirmLabel', { storeName: store.name })}
+            </label>
+            <Input
+              id="confirm-store-name"
+              value={confirmText}
+              onChange={(e) => setConfirmText(e.target.value)}
+              placeholder={t('dialog.confirmPlaceholder')}
+              disabled={isPending}
+              autoComplete="off"
+            />
+          </div>
+          <DialogFooter>
+            <CancelButton
+              onClick={() => handleOpenChange(false)}
+              disabled={isPending}
+              label={t('dialog.cancel')}
+            />
+            <ActionButton
+              action="delete"
+              onClick={handleDelete}
+              disabled={!isConfirmed}
+              isLoading={isPending}
+              label={isPending ? t('messages.loading') : t('dialog.confirm')}
+            />
+          </DialogFooter>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

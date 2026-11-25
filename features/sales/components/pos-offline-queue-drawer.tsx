@@ -190,7 +190,7 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
               })
             : undefined
         }
-        confirmLabel={t('discardConfirm')}
+        confirmLabel={t('discardConfirm')} confirmAction="delete"
         variant="destructive"
         isPending={isDiscarding}
         onConfirm={() => void handleDiscard()}

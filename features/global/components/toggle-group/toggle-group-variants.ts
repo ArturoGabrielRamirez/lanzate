@@ -1,7 +1,23 @@
 import { cva } from "class-variance-authority"
 
+import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants"
+
 export const toggleGroupVariants = cva(
-    "inline-flex w-fit items-center gap-1 border border-border bg-muted p-1"
+    "inline-flex w-fit items-center gap-1 border border-border bg-muted p-1",
+    {
+        variants: {
+            size: {
+                sm: "",
+                md: "",
+                // Same height and corner radius as the other controls of a filter row (search box,
+                // selects, buttons); the other sizes keep the square industrial tray
+                field: [FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME],
+            },
+        },
+        defaultVariants: {
+            size: "md",
+        },
+    }
 )
 
 export const toggleGroupItemVariants = cva(
@@ -15,6 +31,10 @@ export const toggleGroupItemVariants = cva(
             size: {
                 sm: "px-2.5 py-1.5 text-[10px]",
                 md: "px-3.5 py-2 text-xs",
+                // Fills the tray's fixed height instead of setting it with vertical padding; small
+                // text like `sm`, to sit next to the filter row's search box. A smaller radius than
+                // the tray's, so the selected option follows its rounded corners
+                field: "h-full rounded-xs px-3.5 text-[10px]",
             },
         },
         defaultVariants: {

@@ -12,7 +12,7 @@
  */
 
 import { Prisma } from '@prisma/client';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, mock, vi } from 'bun:test';
 
 // ─── Mocks ───────────────────────────────────────────────────────────────────
 
@@ -21,20 +21,20 @@ const mockGetStoreAccessContextData = vi.fn();
 const mockCreateSaleEventData = vi.fn();
 const mockUpdateSaleEventStatusData = vi.fn();
 
-vi.mock('@/features/auth/utils', () => ({
+mock.module('@/features/auth/utils', () => ({
   requireAuth: (...args: unknown[]) => mockRequireAuth(...args),
 }));
 
-vi.mock('@/features/stores/data/get-store-access-context.data', () => ({
+mock.module('@/features/stores/data/get-store-access-context.data', () => ({
   getStoreAccessContextData: (...args: unknown[]) => mockGetStoreAccessContextData(...args),
 }));
 
-vi.mock('@/features/sale-events/data', () => ({
+mock.module('@/features/sale-events/data', () => ({
   createSaleEventData: (...args: unknown[]) => mockCreateSaleEventData(...args),
   updateSaleEventStatusData: (...args: unknown[]) => mockUpdateSaleEventStatusData(...args),
 }));
 
-vi.mock('next/cache', () => ({
+mock.module('next/cache', () => ({
   revalidatePath: vi.fn(),
 }));
 
@@ -46,7 +46,6 @@ import { createSaleEventSchema } from '@/features/sale-events/schemas/sale-event
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const STORE_ID = 'store-001';
-const SUBDOMAIN = 'my-store';
 const ACCESS_CONTEXT = {
   store: { id: STORE_ID },
   isOwner: true,
@@ -181,6 +180,16 @@ describe('sale event schema edge cases', () => {
     expect(result.endAt).toBe('2026-10-01');
   });
 
+  /** The messages yup gathers with abortEarly: false (empty when the input is valid). */
+  async function collectValidationErrors(input: Record<string, unknown>): Promise<string[]> {
+    try {
+      await createSaleEventSchema.validate(input, { abortEarly: false, stripUnknown: true });
+      return [];
+    } catch (error) {
+      return (error as { errors?: string[] }).errors ?? [];
+    }
+  }
+
   // Combos are disabled until bundle proration exists (see the comment in sale-event.schema.ts):
   // neither the BUNDLE scope nor the COMBO_PRICE discount type is accepted any more
   it('6 — scope=BUNDLE is rejected as an invalid scope', async () => {
@@ -192,9 +201,8 @@ describe('sale event schema edge cases', () => {
       startAt: new Date(),
     };
 
-    await expect(
-      createSaleEventSchema.validate(input, { abortEarly: false, stripUnknown: true })
-    ).rejects.toThrow('Alcance inválido');
+    // abortEarly: false gathers every error ("N errors occurred"); the one that matters is in the list
+    expect(await collectValidationErrors(input)).toContain('Alcance inválido');
   });
 
   it('7 — discountType=COMBO_PRICE is rejected as an invalid discount type', async () => {
@@ -206,8 +214,7 @@ describe('sale event schema edge cases', () => {
       startAt: new Date(),
     };
 
-    await expect(
-      createSaleEventSchema.validate(input, { abortEarly: false, stripUnknown: true })
-    ).rejects.toThrow('Tipo de descuento inválido');
+    // abortEarly: false gathers every error ("N errors occurred"); the one that matters is in the list
+    expect(await collectValidationErrors(input)).toContain('Tipo de descuento inválido');
   });
 });

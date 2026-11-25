@@ -139,13 +139,12 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
         <>
             <EditBranchDialogHeader />
 
-            <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0">
+            <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 lg:pb-6 min-h-0">
                 <Stepper
                     currentStep={step}
                     onStepChange={setStep}
                     onFinalStepCompleted={handleComplete}
-                    onExitFlow={handleExitFlow}
-                    onDestructiveCancel={handleExitFlow}
+                    onCancel={handleExitFlow}
                     stepValidation={isStepValid}
                     isSubmitting={isSubmitting}
                     allowStepClick
@@ -156,9 +155,7 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
                         completeButtonText: isSubmitting
                             ? t("store.branch.edit.actions.updating")
                             : t("store.branch.edit.actions.submit"),
-                        showBackOnFirstStep: true,
-                        exitFlowTooltip: t("store.branch.edit.actions.cancel"),
-                        destructiveCancelButtonText: t("store.branch.edit.actions.cancelFlow"),
+                        cancelButtonText: t("store.branch.edit.actions.cancelFlow"),
                     }}
                     classNames={{
                         root: "h-full",

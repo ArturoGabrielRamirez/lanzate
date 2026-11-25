@@ -3,6 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { requireAuth } from "@/features/auth/utils";
+import { isCashRegistersAvailable } from "@/features/cash-registers/utils/is-cash-registers-available";
+import { PosCashSection } from "@/features/stores/components/settings/pos/pos-cash-section";
+import { PosCashSkeleton } from "@/features/stores/components/settings/pos/pos-cash-skeleton";
 import { PosCheckoutSection } from "@/features/stores/components/settings/pos/pos-checkout-section";
 import { PosCheckoutSkeleton } from "@/features/stores/components/settings/pos/pos-checkout-skeleton";
 import { PosDisplaySection } from "@/features/stores/components/settings/pos/pos-display-section";
@@ -34,6 +37,10 @@ export default async function StorePosSettingsPage({ params }: StorefrontPagePro
   }
 
   const storeId = accessContext.store.id;
+  // The cash settings (moved from operations/cash-registers): inside the release flag, and with the
+  // permission their save action asks for (owner or can_manage_branches), on top of this page's own.
+  const canConfigureCash =
+    isCashRegistersAvailable(storeId) && (accessContext.isOwner || accessContext.permissions.can_manage_branches === true);
 
   return (
     <PosAccordionProvider>
@@ -47,6 +54,11 @@ export default async function StorePosSettingsPage({ params }: StorefrontPagePro
         <Suspense fallback={<PosDisplaySkeleton />}>
           <PosDisplaySection storeId={storeId} />
         </Suspense>
+        {canConfigureCash && (
+          <Suspense fallback={<PosCashSkeleton />}>
+            <PosCashSection storeId={storeId} />
+          </Suspense>
+        )}
       </div>
     </PosAccordionProvider>
   );

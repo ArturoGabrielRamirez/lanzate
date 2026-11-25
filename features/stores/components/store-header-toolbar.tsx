@@ -394,7 +394,7 @@ export function StoreHeaderToolbar({
         title={t("deleteProductTitle")}
         description={withSaleEventNotice(t("deleteProductDescription"), productSaleEventNotice)}
         cancelLabel={t("cancel")}
-        confirmLabel={t("delete")}
+        confirmLabel={t("delete")} confirmAction="delete"
         variant="destructive"
         isPending={isPendingDelete}
         onConfirm={confirmDeleteProduct}
@@ -407,7 +407,7 @@ export function StoreHeaderToolbar({
         title={t("deleteVariantTitle")}
         description={withSaleEventNotice(t("deleteVariantDescription"), variantSaleEventNotice)}
         cancelLabel={t("cancel")}
-        confirmLabel={t("delete")}
+        confirmLabel={t("delete")} confirmAction="delete"
         variant="destructive"
         isPending={isPendingDeleteVariant}
         onConfirm={confirmDeleteVariant}

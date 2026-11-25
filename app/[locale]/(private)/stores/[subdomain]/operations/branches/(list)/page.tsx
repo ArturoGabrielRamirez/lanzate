@@ -56,7 +56,7 @@ export default async function BranchesPage({
     }
     const storeId = accessContext.store.id;
 
-    // Gates the "Transferir stock" trigger on BranchCardRow/BranchCardDefault —
+    // Gates the "Transferir stock" trigger on BranchCardRow —
     // can_manage_branches (required to reach this page) is a different permission
     // from can_manage_stock, which the transfer action enforces server-side via
     // requireStoreAccessForAction(storeId, userId, 'can_manage_stock'). See

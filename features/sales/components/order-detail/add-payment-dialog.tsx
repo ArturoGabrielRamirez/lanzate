@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -125,57 +126,61 @@ export function AddPaymentDialog({
             })}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <Form<AddOrderPaymentFormValues>
-          resolver={yupResolver(addOrderPaymentSchema) as Resolver<AddOrderPaymentFormValues>}
-          formAction={async (data) => {
-            const result = await addOrderPaymentAction({
-              orderId,
-              payments: [toPayment(data)],
-              reference: data.reference ?? undefined,
-            });
-            if (result.hasError && result.message === ORDER_ERROR_MESSAGES.EXPIRED_CONFIRMATION_REQUIRED) {
-              const values = result.messageValues ?? {};
-              setExpiredPrompt({ data, variantId: String(values.variantId ?? ''), product: String(values.product ?? ''), count: Number(values.count ?? 0), confirmedIds: [] });
-            }
-            return result;
-          }}
-          onSuccess={() => {
-            onOpenChange(false);
-            if (onSuccess) onSuccess();
-          }}
-          contentButton={t("detail.actions.confirmPayment")}
-          defaultValues={{
-            amount: pendingAmount > 0 ? pendingAmount : 0,
-            method: defaultMethod,
-            reference: "",
-          }}
-        >
-          <div className="space-y-4 py-4">
-            <NumberField
-              name="amount"
-              label={t("detail.paymentAmount")}
-              placeholder="0.00"
-              isRequired
-              autoFocus={!lockAmount}
-              disabled={lockAmount}
-              description={lockAmount ? t("detail.lockedAmountHint") : undefined}
-            />
-            <SelectField
-              name="method"
-              label={t("detail.paymentMethod")}
-              options={paymentMethods}
-              description={cashBlocked ? t("detail.cash.counterCashBlocked") : undefined}
-              isRequired
-            />
-            <InputField
-              name="reference"
-              label={t("detail.paymentReference")}
-              placeholder={t("detail.paymentReferencePlaceholder")}
-              maxLength={80}
-            />
-          </div>
-        </Form>
+          <Form<AddOrderPaymentFormValues>
+            resolver={yupResolver(addOrderPaymentSchema) as Resolver<AddOrderPaymentFormValues>}
+            formAction={async (data) => {
+              const result = await addOrderPaymentAction({
+                orderId,
+                payments: [toPayment(data)],
+                reference: data.reference ?? undefined,
+              });
+              if (result.hasError && result.message === ORDER_ERROR_MESSAGES.EXPIRED_CONFIRMATION_REQUIRED) {
+                const values = result.messageValues ?? {};
+                setExpiredPrompt({ data, variantId: String(values.variantId ?? ''), product: String(values.product ?? ''), count: Number(values.count ?? 0), confirmedIds: [] });
+              }
+              return result;
+            }}
+            onSuccess={() => {
+              onOpenChange(false);
+              if (onSuccess) onSuccess();
+            }}
+            contentButton={t("detail.actions.confirmPayment")}
+            footer="dialog"
+            submitAction="confirm"
+            defaultValues={{
+              amount: pendingAmount > 0 ? pendingAmount : 0,
+              method: defaultMethod,
+              reference: "",
+            }}
+          >
+            <div className="space-y-4 py-4">
+              <NumberField
+                name="amount"
+                label={t("detail.paymentAmount")}
+                placeholder="0.00"
+                isRequired
+                autoFocus={!lockAmount}
+                disabled={lockAmount}
+                description={lockAmount ? t("detail.lockedAmountHint") : undefined}
+              />
+              <SelectField
+                name="method"
+                label={t("detail.paymentMethod")}
+                options={paymentMethods}
+                description={cashBlocked ? t("detail.cash.counterCashBlocked") : undefined}
+                isRequired
+              />
+              <InputField
+                name="reference"
+                label={t("detail.paymentReference")}
+                placeholder={t("detail.paymentReferencePlaceholder")}
+                maxLength={80}
+              />
+            </div>
+          </Form>
+        </DialogBody>
       </DialogContent>
 
       <ConfirmDialog

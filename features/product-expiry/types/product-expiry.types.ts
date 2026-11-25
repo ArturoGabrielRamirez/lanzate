@@ -211,16 +211,6 @@ export interface BatchTableProps {
   isOwnerOrAdmin: boolean;
 }
 
-export interface BatchFiltersProps {
-  className?: string;
-}
-
-export interface BatchStatusSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-}
-
 export interface BatchTabContentProps {
   productId: string;
   variantId?: string;
@@ -441,12 +431,18 @@ export type SerializableBatchAdjustmentWithContext = Omit<BatchAdjustmentWithCon
   };
 };
 
+export type ExpiryReportsSort = 'createdAt-desc' | 'createdAt-asc' | 'costAmount-desc';
+
 export interface GetBatchAdjustmentsByStoreFilters {
   status?: BatchAdjustmentStatus;
   type?: BatchAdjustmentType;
   branchId?: string;
   /** Scopes the list to a single batch's full history — "Ver historial de este lote" from batch-row-actions.tsx. */
   batchId?: string;
+  /** Text of the reports page's search box: matches the product name or the batch code. */
+  search?: string;
+  /** One of EXPIRY_REPORTS_SORTS; newest first when absent. */
+  sort?: ExpiryReportsSort;
   page?: number;
   pageSize?: number;
 }
@@ -794,6 +790,19 @@ export interface AlertDaysEditorProps {
   currentDays: number | null;
 }
 
+/** Sort orders of the tracked list of the batches page (`?sort=`), one of EXPIRY_TRACKED_SORTS. */
+export type ExpiryTrackedSort = 'name-asc' | 'name-desc' | 'expiry-asc';
+
+/** Filters of the tracked list of the batches page, applied on the client by filterTrackedProducts. */
+export interface TrackedProductFilters {
+  search?: string;
+  /** '' = every status. */
+  status?: ExpiryStatus | '';
+  /** '' = every branch. */
+  branchId?: string;
+  sort?: ExpiryTrackedSort;
+}
+
 export interface ExpiryTrackedSectionProps {
   products: TrackedProductRow[];
   storeId: string;
@@ -801,8 +810,26 @@ export interface ExpiryTrackedSectionProps {
   isOwnerOrAdmin: boolean;
   /** Can fix stock ↔ lots gaps (can_manage_stock or owner). */
   canManageStock: boolean;
+  /** Search box text, lot status, branch and sort of the filter row; applied on the client. */
+  filters?: TrackedProductFilters;
+}
+
+/** Which list the batches page shows (EXPIRY_LIST_VIEWS). */
+export type ExpiryListView = 'tracked' | 'untracked';
+
+export interface ExpiryListSwitcherProps {
+  trackedProducts: TrackedProductRow[];
+  storeId: string;
+  subdomain: string;
+  isOwnerOrAdmin: boolean;
+  /** Can fix stock ↔ lots gaps (can_manage_stock or owner). */
+  canManageStock: boolean;
   /** Reports waiting for approval, shown on the "Reportes" button. */
-  pendingCount?: number;
+  pendingCount: number;
+  /** Products of the store without expiry tracking (the count on the toggle). */
+  untrackedCount: number;
+  /** The untracked list, rendered by the page on the server (only while that view is on). */
+  untrackedList: ReactNode;
 }
 
 export interface ExpiryUntrackedPanelProps {
