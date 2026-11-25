@@ -4059,7 +4059,7 @@
         "colReportedBy": "Reportado por",
         "colActions": "Acciones",
         "filterStatusLabel": "Estado",
-        "filterStatusPending": "Pendientes ({count})",
+        "filterStatusPending": "Pendientes",
         "filterStatusApproved": "Aprobados",
         "filterStatusRejected": "Rechazados",
         "filterStatusAll": "Todos",
@@ -4324,8 +4324,8 @@
       },
       "listView": {
         "label": "Lista",
-        "tracked": "Con seguimiento ({count})",
-        "untracked": "Sin seguimiento ({count})"
+        "tracked": "Con seguimiento",
+        "untracked": "Sin seguimiento"
       },
       "untrackedPanel": {
         "allTracked": "Todos los productos tienen seguimiento de vencimientos.",

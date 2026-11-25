@@ -181,16 +181,19 @@ export function ExpiryListSwitcher({
         <ToggleGroup
           aria-label={t('listView.label')}
           size="field"
+          fullWidth="mobile"
           value={view}
           onValueChange={handleViewChange}
           options={[
             {
               value: EXPIRY_LIST_VIEWS.TRACKED,
-              label: t('listView.tracked', { count: trackedProducts.length }),
+              label: t('listView.tracked'),
+              count: trackedProducts.length,
             },
             {
               value: EXPIRY_LIST_VIEWS.UNTRACKED,
-              label: t('listView.untracked', { count: untrackedCount }),
+              label: t('listView.untracked'),
+              count: untrackedCount,
             },
           ]}
         />

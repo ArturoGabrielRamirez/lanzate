@@ -171,12 +171,14 @@ export function ExpiryReportsFilters({ pendingCount }: ExpiryReportsFiltersProps
         <ToggleGroup
           aria-label={t('reportsPage.filterStatusLabel')}
           size="field"
+          fullWidth="mobile"
           value={optimisticStatus}
           onValueChange={handleStatusChange}
           options={[
             {
               value: BatchAdjustmentStatus.PENDING,
-              label: t('reportsPage.filterStatusPending', { count: pendingCount }),
+              label: t('reportsPage.filterStatusPending'),
+              count: pendingCount,
             },
             { value: BatchAdjustmentStatus.APPROVED, label: t('reportsPage.filterStatusApproved') },
             { value: BatchAdjustmentStatus.REJECTED, label: t('reportsPage.filterStatusRejected') },

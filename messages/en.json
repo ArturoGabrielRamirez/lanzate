@@ -4050,7 +4050,7 @@
         "colReportedBy": "Reported by",
         "colActions": "Actions",
         "filterStatusLabel": "Status",
-        "filterStatusPending": "Pending ({count})",
+        "filterStatusPending": "Pending",
         "filterStatusApproved": "Approved",
         "filterStatusRejected": "Rejected",
         "filterStatusAll": "All",
@@ -4315,8 +4315,8 @@
       },
       "listView": {
         "label": "List",
-        "tracked": "Tracked ({count})",
-        "untracked": "Untracked ({count})"
+        "tracked": "Tracked",
+        "untracked": "Untracked"
       },
       "untrackedPanel": {
         "allTracked": "All products have expiry tracking enabled.",
