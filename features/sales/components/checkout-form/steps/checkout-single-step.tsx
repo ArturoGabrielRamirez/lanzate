@@ -493,8 +493,8 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                   {tCheckout(`modes.${values.checkoutMode}.label`)}
                 </Button>
               </DropDrawerTrigger>
-              <DropDrawerContent>
-                <div className="px-3 md:px-0">
+              <DropDrawerContent title={tCheckout('order.modeLabel')} description={tCheckout('order.modeHelp')}>
+                <div className="flex flex-col gap-2 px-3 pb-1 md:gap-0 md:px-0 md:pb-0">
                 {availableModes.map((mode, index) => {
                   const Icon = CHECKOUT_MODE_ICONS[mode]
                   const isActive = values.checkoutMode === mode

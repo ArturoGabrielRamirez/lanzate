@@ -10,6 +10,7 @@ import {
   Drawer,
   DrawerClose,
   DrawerContent,
+  DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
@@ -88,10 +89,18 @@ function DropDrawerTrigger({
 function DropDrawerContent({
   className,
   children,
+  title,
+  description,
   ...props
-}:
+}: (
   | React.ComponentProps<typeof DrawerContent>
-  | React.ComponentProps<typeof DropdownMenuContent>) {
+  | React.ComponentProps<typeof DropdownMenuContent>
+) & {
+  /** Heading of the bottom sheet on phones (the desktop menu has none). Without it the sheet keeps a screen-reader-only "Menu". */
+  title?: string;
+  /** Line under the heading of the bottom sheet on phones. */
+  description?: string;
+}) {
   const { isMobile } = useDropDrawerContext();
   const [activeSubmenu, setActiveSubmenu] = React.useState<string | null>(null);
   const [submenuTitle, setSubmenuTitle] = React.useState<string | null>(null);
@@ -336,8 +345,9 @@ function DropDrawerContent({
             </>
           ) : (
             <>
-              <DrawerHeader className="sr-only">
-                <DrawerTitle>Menu</DrawerTitle>
+              <DrawerHeader className={title ? "pb-2" : "sr-only"}>
+                <DrawerTitle>{title ?? "Menu"}</DrawerTitle>
+                {title && description && <DrawerDescription>{description}</DrawerDescription>}
               </DrawerHeader>
               <div className="overflow-y-auto max-h-[70vh]">
                 <AnimatePresence

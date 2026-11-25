@@ -62,6 +62,8 @@ export function BranchItem({ branches, currentBranchId }: BranchItemProps) {
               <SummaryEditButton />
             </DropDrawerTrigger>
             <DropDrawerContent
+              title={tCheckout('fulfillment.branchLabel')}
+              description={tCheckout('fulfillment.branchHelp')}
               onOpenAutoFocus={(e) => {
                 e.preventDefault()
                 requestAnimationFrame(() => {
@@ -71,7 +73,7 @@ export function BranchItem({ branches, currentBranchId }: BranchItemProps) {
               }}
               onCloseAutoFocus={(e) => e.preventDefault()}
             >
-              <div className="px-3 md:px-0">
+              <div className="flex flex-col gap-2 px-3 pb-1 md:gap-0 md:px-0 md:pb-0">
               {pickupBranches.map((branch) => {
                 const isActive = pickupBranchId === branch.id
                 return (

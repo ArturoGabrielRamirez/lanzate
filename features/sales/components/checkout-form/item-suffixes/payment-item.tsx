@@ -111,8 +111,12 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
 
               {/* Single payment mode — method list */}
               {!isMultiPago ? (
-                <DropDrawerContent onCloseAutoFocus={(e) => e.preventDefault()}>
-                  <div className="px-3 md:px-0">
+                <DropDrawerContent
+                  title={tPay('checkout.paymentSectionTitle')}
+                  description={tPay('checkout.paymentHelp')}
+                  onCloseAutoFocus={(e) => e.preventDefault()}
+                >
+                  <div className="flex flex-col gap-2 px-3 pb-1 md:gap-0 md:px-0 md:pb-0">
                   {isLoadingMethods ? (
                     <Item
                       icon={<HelpCircle size={14} />}
@@ -176,6 +180,8 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
               ) : (
                 /* Multi-pago mode — rows with amounts */
                 <DropDrawerContent
+                  title={tPay('checkout.paymentSectionTitle')}
+                  description={tPay('checkout.paymentHelp')}
                   onCloseAutoFocus={(e) => e.preventDefault()}
                   onInteractOutside={(e) => {
                     // Allow interacting with inputs inside without closing
