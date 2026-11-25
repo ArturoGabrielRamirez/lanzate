@@ -9,6 +9,7 @@ import {
     Drawer,
     DrawerClose,
     DrawerContent,
+    DrawerDescription,
     DrawerHeader,
     DrawerTitle,
     DrawerTrigger,
@@ -23,6 +24,7 @@ import { cn } from '@/features/shadcn/utils/cn';
 function PopoverDrawer({
     trigger,
     title,
+    description,
     closeLabel,
     children,
     contentClassName,
@@ -54,6 +56,7 @@ function PopoverDrawer({
                 <DrawerContent>
                     <DrawerHeader className={hideTitle ? 'sr-only' : 'pb-2'}>
                         <DrawerTitle>{title}</DrawerTitle>
+                        {description && <DrawerDescription>{description}</DrawerDescription>}
                     </DrawerHeader>
                     <div className={cn(padded && 'px-4 pb-6')}>
                         {content}
@@ -81,7 +84,10 @@ function PopoverDrawer({
                 onOpenAutoFocus={onOpenAutoFocus}
                 onCloseAutoFocus={onCloseAutoFocus}
             >
-                <h3 className={cn('text-sm font-semibold text-foreground', hideTitle ? 'sr-only' : 'mb-2')}>{title}</h3>
+                <h3 className={cn('text-sm font-semibold text-foreground', hideTitle ? 'sr-only' : description ? 'mb-0.5' : 'mb-2')}>{title}</h3>
+                {description && (
+                    <p className={cn('text-xs text-muted-foreground', hideTitle ? 'sr-only' : 'mb-3')}>{description}</p>
+                )}
                 {content}
             </PopoverContent>
         </Popover>

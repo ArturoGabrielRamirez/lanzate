@@ -3214,10 +3214,12 @@
             "dateLabel": "Fecha",
             "timeLabel": "Hora",
             "today": "Hoy",
+            "dateHelp": "Elegí cuándo se programa el pedido. Si no elegís nada, queda para hoy.",
             "modalityLabel": "Modalidad",
             "notes": "Notas del pedido",
             "noNotes": "Sin notas",
             "notesPlaceholder": "Instrucciones especiales...",
+            "notesHelp": "Aclaraciones o instrucciones para este pedido.",
             "notesRequired": "Las notas del pedido son obligatorias"
           },
           "digital": {
@@ -3233,6 +3235,7 @@
             "anonymous": "Cliente anónimo",
             "name": "Nombre",
             "namePlaceholder": "Nombre del cliente",
+            "help": "Nombre de quien compra, para identificar esta venta.",
             "phone": "Teléfono",
             "phonePlaceholder": "+54 9 11 1234-5678",
             "email": "Email",

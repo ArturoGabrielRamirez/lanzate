@@ -3205,10 +3205,12 @@
             "dateLabel": "Date",
             "timeLabel": "Time",
             "today": "Today",
+            "dateHelp": "Choose when the order is scheduled. If you pick nothing, it is for today.",
             "modalityLabel": "Modality",
             "notes": "Order notes",
             "noNotes": "None",
             "notesPlaceholder": "Special instructions...",
+            "notesHelp": "Remarks or instructions for this order.",
             "notesRequired": "Order notes are required"
           },
           "digital": {
@@ -3224,6 +3226,7 @@
             "anonymous": "Anonymous customer",
             "name": "Name",
             "namePlaceholder": "Customer name",
+            "help": "Name of the buyer, to identify this sale.",
             "phone": "Phone",
             "phonePlaceholder": "+1 555 123-4567",
             "email": "Email",
