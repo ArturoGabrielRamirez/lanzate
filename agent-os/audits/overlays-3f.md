@@ -1,5 +1,7 @@
 # 3f: superficies que se abren encima (diálogos, drawers, lightbox): análisis
 
+> **Estado: terminado** (revisado el 2026-11-25). Las tres ramas están hechas: `confirm-dialog-adoption` (v0.105.6), `confirm-before-destructive` (v0.105.7) e `image-lightbox` (v0.105.8, con el formulario de contacto). Lo que faltaba (`entity-banner`, el panel de Navi y el overlay de cobro) se hizo en la tanda de popups del 2026-11-25. Solo queda el visor de `product-image-gallery`, compartido con la tienda pública.
+
 Análisis hecho el 2026-10-25 sobre `dev` v0.105.5. **No hay código cambiado.** No incluye la tienda pública (`features/storefront`, `app/[locale]/s/`), que queda para el compañero.
 
 ## Estado (2026-11-25): completa

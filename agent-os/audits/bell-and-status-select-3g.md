@@ -1,5 +1,7 @@
 # 3g: campanas de notificación, popover de dirección y selects de filtro: análisis
 
+> **Estado: terminado** (revisado el 2026-11-25). Las tres ramas están hechas: `bell-popover` (v0.105.10), `option-select` (v0.105.11) y `address-popover-drawer` (v0.105.12). Después, `OptionSelect` pasó a `DropDrawer` (tanda de popups, 2026-11-25).
+
 Análisis hecho el 2026-10-26 sobre `dev` v0.105.8. No incluye la tienda pública.
 
 > **Estado (2026-11-24): implementado** en tres ramas (ver sección 6). El texto de las secciones 1 a 5 es el análisis original y se deja como estaba.
