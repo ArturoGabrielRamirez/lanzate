@@ -1,5 +1,19 @@
 "use client";
 
+/**
+ * DropDrawer — NOT part of the official shadcn/ui catalog.
+ *
+ * Community component by jiaweing (https://github.com/jiaweing/DropDrawer): a drop-in replacement for
+ * shadcn's DropdownMenu that becomes a bottom sheet (vaul Drawer) on phones. It was added to the
+ * project on 2025-10-12 (commit 4f532b929) and lives here because this is where the shadcn CLI
+ * installs registry components. It is adapted: it uses the project's `useIsMobile` hook, and
+ * `DropDrawerContent` takes `title` / `description` for the phone sheet and ignores the menu-only
+ * `align` / `sideOffset` there. Re-installing it with the CLI would overwrite those changes.
+ *
+ * Use it through the project's own components when one fits (OptionSelect, NumberFieldUnitSelect,
+ * EntityBanner); see agent-os/refactor-log.md.
+ */
+
 import { Slot } from "@radix-ui/react-slot";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
