@@ -64,14 +64,14 @@ B1 a B4 pasaron a `PopoverDrawer` con título y descripción (`PopoverDrawer` su
 | B4 | `sales/.../item-suffixes/digital-email-item.tsx` | `/new-sale`, fila de email de entrega digital | `DropDrawer` | `PopoverDrawer` | Panel con input |
 | B5 | `product-expiry/components/recent-reports-dialog.tsx` | `/stores/:sub/products/expiry`, botón de reportes recientes | `Dialog` sin `responsive` | `Dialog responsive="drawer-mobile"` | Lista con scroll; único diálogo de negocio que en celular sigue centrado |
 
-## 4. C. Código muerto
+## 4. C. Código muerto (HECHO, 2026-11-25)
 
 | # | Archivo | Qué hacer | Por qué |
 |---|---|---|---|
 | C1 | `products/components/edit-form/edit-product-form-dialog.tsx` (+ su línea en `edit-form/index.ts` y el tipo `EditProductFormDialogProps`) | Borrar | Nadie lo renderiza; el diálogo de edición real es `edit-product-form.tsx` |
 | C2 | `global/components/dialog/dialog.tsx` y `global/types/dialog.types.ts` | Quitar la variante `fullscreen-mobile` | Cero consumidores; deja unas 7 ramas muertas |
 
-## 5. D. Mover `DropDrawer` a la base
+## 5. D. Mover `DropDrawer` a la base (PENDIENTE: Horacio preguntó por qué; no se movió)
 
 Mover `features/shadcn/components/ui/dropdrawer.tsx` a `global/components/drop-drawer/` y actualizar el import en los 23 archivos (solo el import, sin cambio de comportamiento):
 
@@ -115,3 +115,24 @@ Mover `features/shadcn/components/ui/dropdrawer.tsx` a `global/components/drop-d
 | Opcional | `ReasonDialog`, `Tooltip` base, renombres | Bajo |
 
 Al mergear cada rama, sumar su fila al historial de `refactor-log.md` y corregir la lista "Drawers" de ese archivo (§ Drawers), que sigue nombrando como pendientes archivos que ya se migraron.
+
+## 9. Segunda tanda (2026-11-25)
+
+- **C hecha:** `EditProductFormDialog` borrado (con su línea de `index.ts` y su tipo) y variante `fullscreen-mobile` fuera del `Dialog`, de `DialogResponsiveVariant` y de las stories.
+- **E:** se deja todo como está (tienda pública y excepciones).
+- **Tooltip base:** `features/global/components/tooltip/tooltip.tsx` (misma API que el de shadcn, que se borró). Los 37 archivos que lo importaban (incluido uno de la tienda pública, solo el import) apuntan al nuevo. Animación en `app/globals.css` (`.tooltip-content`): entra desde el lado del disparador con un pequeño wiggle, sale con fade y deslizamiento, y con `prefers-reduced-motion: reduce` solo hace fade. Radio 4 px.
+- **`CheckoutSuccessOverlay`:** rehecho con el `Dialog` global (`drawer-mobile`): check con animación, número y total grandes, botón "Listo" y barra que muestra lo que falta para el cierre automático (2 s). Enter y Space siguen cerrándolo.
+- **`ReasonDialog`:** sin tocar. Dónde se usan hoy los diálogos candidatos (para revisarlos en el navegador antes de decidir):
+
+| Diálogo | Archivo | Dónde se ve |
+|---|---|---|
+| `UndoHandoverDialog` | `sales/components/order-detail/undo-handover-dialog.tsx` | `/stores/:sub/orders/:orderId`: botón de deshacer entrega en un pedido ya entregado (no digital), solo owner/admin y dentro de las 48 h |
+| `ReturnToStoreDialog` | `sales/components/order-detail/return-to-store-dialog.tsx` | Mismo detalle de pedido: botón "volver a tienda" cuando el envío está `IN_TRANSIT` |
+| `VoidPaymentReasonDialog` | `sales/components/order-detail/void-payment-reason-dialog.tsx` | Mismo detalle de pedido: anular un pago cobrado (pedido no cancelado ni completado); este diálogo aparece cuando el turno de caja del pago ya está cerrado |
+| `ResendDigitalLinkDialog` | `sales/components/order-detail/resend-digital-link-dialog.tsx` | Mismo detalle de pedido, panel de descargas digitales: botón "Reenviar" (pedido con descargas liberadas) |
+| `CancelSupplierPaymentDialog` | `cash-registers/components/supplier-payments/cancel-supplier-payment-dialog.tsx` | `/stores/:sub/operations/cash-registers`: tabla de pagos a proveedores, acción cancelar |
+| `VoidStoreExpenseDialog` | `cash-registers/components/balance/void-store-expense-dialog.tsx` | `/stores/:sub/analytics/balance`: lista de gastos de la tienda, acción anular |
+| `VoidCashMovementDialog` | `cash-registers/components/void-cash-movement-dialog.tsx` | Lista de movimientos de caja con `canVoid`: panel del turno en el POS (`/new-sale`) y paso de checklist al cerrar el turno. En el detalle de turno del admin la lista no permite anular |
+| `CloseReportButton` | `product-expiry/components/close-report-button.tsx` | Dentro de los diálogos de reportes de lotes de `/stores/:sub/products/expiry` (aprobar/rechazar corrección o renovación, ver reporte y editar reporte: "Rechazar" y "Retirar reporte") |
+
+Las rutas y condiciones salen de leer el código, no se probaron en el navegador.
