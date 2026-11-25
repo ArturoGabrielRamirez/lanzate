@@ -4339,7 +4339,8 @@
           "branch": "Branch",
           "status": "Status",
           "actions": "Actions"
-        }
+        },
+        "alertDaysHint": "Alert N days before expiry (click to change)"
       },
       "listView": {
         "label": "List",
@@ -4449,7 +4450,9 @@
         "salaryLabel": "Salary",
         "cancel": "Cancel",
         "savingPending": "Saving…",
-        "save": "Save changes"
+        "save": "Save changes",
+        "selectAll": "Select all",
+        "clearAll": "Clear all"
       },
       "rowActions": {
         "editAria": "Edit employee",
@@ -4476,7 +4479,10 @@
         "permissionsHint": "You can adjust permissions at any time from the employees table.",
         "cancel": "Cancel",
         "sendingPending": "Sending…",
-        "send": "Send invitation"
+        "send": "Send invitation",
+        "selectAll": "Select all",
+        "clearAll": "Clear all",
+        "emailPlaceholder": "employee@example.com"
       },
       "invitationActions": {
         "resendAria": "Resend invitation",
@@ -4509,6 +4515,23 @@
         "statusActive": "Active",
         "statusInactive": "Inactive",
         "statusPending": "Pending invitation"
+      },
+      "permissions": {
+        "can_create_orders": "Create orders",
+        "can_update_orders": "Edit and cancel orders",
+        "can_create_products": "Create products",
+        "can_update_products": "Edit and delete products",
+        "can_manage_stock": "Manage stock and expiry",
+        "can_approve_batch_adjustments": "Approve batch adjustments and credit holds",
+        "can_process_refunds": "Process refunds",
+        "can_view_reports": "View reports and analytics",
+        "can_manage_employees": "Manage employees",
+        "can_manage_branches": "Manage branches",
+        "can_manage_store": "General store settings",
+        "can_manage_promotions": "Manage campaigns and promotions",
+        "can_operate_cash_register": "Operate cash register",
+        "can_record_cash_movements": "Cash movements",
+        "can_supervise_cash_registers": "Supervise cash registers"
       }
     },
     "appearance": {
@@ -5125,7 +5148,8 @@
         "resendTitle": "Resend download link",
         "resendDescription": "We send the buyer the links of every digital product still available. If you change the email, it is saved on the order.",
         "emailLabel": "Buyer email",
-        "send": "Send"
+        "send": "Send",
+        "emailPlaceholder": "customer@example.com"
       },
       "address": "Address",
       "noFulfillment": "No fulfillment",
@@ -5204,7 +5228,8 @@
         "revokeAccessSuccess": "Access revoked",
         "revokeAccessTitle": "Revoke digital access",
         "revokeAccessDescription": "This will revoke the customer digital access. They will no longer be able to download the product.",
-        "verifyMpPayment": "Verify payment"
+        "verifyMpPayment": "Verify payment",
+        "printRefundReceipt": "Print refund receipt"
       },
       "chargeback": {
         "title": "Chargeback in dispute",
@@ -5359,6 +5384,11 @@
         "expiredTitle": "The reservation expired",
         "expiredHint": "The stock is already released and the order will be cancelled in a few minutes. If the customer still wants it, extend the reservation.",
         "extend": "Extend reservation"
+      },
+      "refundRow": {
+        "label": "Refund",
+        "mpId": "MP op. no.",
+        "viewDetail": "View details"
       }
     },
     "refund": {

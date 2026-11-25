@@ -8,6 +8,8 @@ import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react
 import { Avatar } from '@/features/global/components/avatar/avatar'
 import { Button } from '@/features/global/components/button/button'
 import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts'
+import { Typography } from '@/features/global/components/typography/typography/typography'
+import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { getPosStoresAction } from '@/features/sales/actions'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosStore } from '@/features/sales/types'
@@ -35,6 +37,7 @@ import { cn } from '@/features/shadcn/utils/cn'
  */
 export function PosStoreSelector() {
   const t = useTranslations('store.sales.pos')
+  const isMobile = useIsMobile()
   const { selectedStore, setSelectedStore, setIsLoadingStore } = useSelectedStore()
   const [stores, setStores] = useState<PosStore[]>([])
   const [isPending, startTransition] = useTransition()
@@ -130,8 +133,13 @@ export function PosStoreSelector() {
         <ShortcutBadge letter="Q" />
       </div>
 
-      <DropDrawerContent>
-        <DropDrawerLabel description={t('changeStoreHelp')}>{t('changeStore')}</DropDrawerLabel>
+      {/* Phone: the sheet's title and description. Desktop: the small eyebrow label of the menu */}
+      <DropDrawerContent title={t('changeStore')} description={t('changeStoreHelp')}>
+        {!isMobile && (
+          <DropDrawerLabel>
+            <Typography variant='eyebrow'>{t('changeStore')}</Typography>
+          </DropDrawerLabel>
+        )}
         {stores.map((store) => {
           const isSelected = store.id === displayStore?.id
           return (

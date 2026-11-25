@@ -17,7 +17,7 @@ import { toast } from 'sonner';
 
 import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
 import { editEmployeeAction } from '@/features/employees/actions/edit-employee.action';
-import { CASH_PERMISSION_KEYS, PERMISSION_KEYS, PERMISSION_LABELS } from '@/features/employees/constants';
+import { CASH_PERMISSION_KEYS, PERMISSION_KEYS } from '@/features/employees/constants';
 import { editEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import { StoreEmployeeRole } from '@/features/employees/types';
 import type {
@@ -123,12 +123,12 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
               <div className="flex items-center justify-between">
                 <legend className="text-sm font-medium">{tEmp('permissionsLabel')}</legend>
                 <Button type="button" variant="link" size="xs" onClick={toggleAll}>
-                  {allChecked ? 'Quitar todos' : 'Seleccionar todos'}
+                  {allChecked ? tEmp('clearAll') : tEmp('selectAll')}
                 </Button>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {visiblePermissionKeys.map((key) => (
-                  <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
+                  <CheckboxField key={key} name={key} label={t(`store.employees.permissions.${key}` as never)} />
                 ))}
               </div>
             </fieldset>

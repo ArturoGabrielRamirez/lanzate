@@ -47,7 +47,7 @@ export function ResendDigitalLinkDialog({ orderId, customerEmail, open, onOpenCh
             submitAction="confirm"
           >
             <div className="space-y-4 py-4">
-              <InputField name="email" type="email" label={t("emailLabel")} placeholder="cliente@ejemplo.com" isRequired autoFocus />
+              <InputField name="email" type="email" label={t("emailLabel")} placeholder={t("emailPlaceholder")} isRequired autoFocus />
             </div>
           </Form>
         </DialogBody>

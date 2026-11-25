@@ -228,7 +228,7 @@ function AlertDaysEditor({ productId, subdomain, currentDays }: AlertDaysEditorP
       type="button"
       onClick={handleOpen}
       disabled={isPending}
-      title="Avisar N días antes del vencimiento (clic para cambiar)"
+      title={t("alertDaysHint")}
       className={cn(
         'group inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs transition-colors hover:bg-muted',
         isOverridden ? 'text-primary font-medium' : 'text-muted-foreground',

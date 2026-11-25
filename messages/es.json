@@ -4348,7 +4348,8 @@
           "branch": "Sucursal",
           "status": "Estado",
           "actions": "Acciones"
-        }
+        },
+        "alertDaysHint": "Avisar N días antes del vencimiento (clic para cambiar)"
       },
       "listView": {
         "label": "Lista",
@@ -4453,7 +4454,9 @@
         "salaryLabel": "Salario",
         "cancel": "Cancelar",
         "savingPending": "Guardando…",
-        "save": "Guardar cambios"
+        "save": "Guardar cambios",
+        "selectAll": "Seleccionar todos",
+        "clearAll": "Quitar todos"
       },
       "rowActions": {
         "editAria": "Editar empleado",
@@ -4480,7 +4483,10 @@
         "permissionsHint": "Podés ajustar los permisos en cualquier momento desde la tabla de empleados.",
         "cancel": "Cancelar",
         "sendingPending": "Enviando…",
-        "send": "Enviar invitación"
+        "send": "Enviar invitación",
+        "selectAll": "Seleccionar todos",
+        "clearAll": "Quitar todos",
+        "emailPlaceholder": "empleado@ejemplo.com"
       },
       "invitationActions": {
         "resendAria": "Reenviar invitación",
@@ -4513,6 +4519,23 @@
         "statusActive": "Activos",
         "statusInactive": "Inactivos",
         "statusPending": "Invitación pendiente"
+      },
+      "permissions": {
+        "can_create_orders": "Crear órdenes",
+        "can_update_orders": "Modificar y cancelar órdenes",
+        "can_create_products": "Crear productos",
+        "can_update_products": "Editar y eliminar productos",
+        "can_manage_stock": "Gestionar stock y vencimientos",
+        "can_approve_batch_adjustments": "Aprobar ajustes de lotes y holds de crédito",
+        "can_process_refunds": "Procesar reembolsos",
+        "can_view_reports": "Ver reportes y estadísticas",
+        "can_manage_employees": "Gestionar empleados",
+        "can_manage_branches": "Gestionar sucursales",
+        "can_manage_store": "Configuración general de tienda",
+        "can_manage_promotions": "Gestionar campañas y promociones",
+        "can_operate_cash_register": "Operar caja",
+        "can_record_cash_movements": "Movimientos de caja",
+        "can_supervise_cash_registers": "Supervisar cajas"
       }
     },
     "appearance": {
@@ -5131,7 +5154,8 @@
         "resendTitle": "Reenviar link de descarga",
         "resendDescription": "Le mandamos al comprador los links de todos los productos digitales que siguen disponibles. Si cambiás el email, queda guardado en el pedido.",
         "emailLabel": "Email del comprador",
-        "send": "Enviar"
+        "send": "Enviar",
+        "emailPlaceholder": "cliente@ejemplo.com"
       },
       "address": "Dirección",
       "noFulfillment": "Sin entrega",
