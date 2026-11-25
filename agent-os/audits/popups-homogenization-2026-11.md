@@ -41,7 +41,7 @@ Todo se hizo en `refactor/continue-ui-refactoring-1` (sin versionar todavía) y 
 1. **Nombres que engañan** (opcional): `followers-drawer`, `following-drawer`, `sale-event-detail-sheet`, `cancel-deletion-modal` y `delete-confirmation-modal` son `Dialog` y se llaman drawer, sheet o modal. Renombrarlos a `*-dialog`. No cambia nada visible.
 2. **Tienda pública** (regla del proyecto, espera al compañero): `cart-drawer` (`Sheet`), `storefront-account-menu` y `storefront-product-list-container` (`DropdownMenu`), `checkout-form` (sin `responsive`) y el visor a mano de `product-image-gallery` (compartido con el detalle de producto del admin).
 3. **`entity-banner`:** como nadie le pasa `actionItems`, esa rama (botones en escritorio, `DropDrawer` en celular) es código muerto. Decidir si se borra.
-4. **`Select` de shadcn** (16 archivos lo importan): no es una ventana y no se auditó aquí.
+4. **`Select` de shadcn usado directo:** no es una ventana y no se auditó aquí. Son 14 archivos (los 16 que lo importan incluyen el propio `SelectField` y la tienda pública). Lista y clasificación en `global-components.md` §6d.
 5. **Excepciones que se quedan** (a propósito): `image-lightbox`, el modo pantalla completa del POS (`pos-page-content`) y el `<input type="date">` nativo del selector de edad de los términos.
 
 ## 0. Qué cambió desde 3f

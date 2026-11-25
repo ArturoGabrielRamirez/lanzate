@@ -201,6 +201,34 @@ Escaneo por patrones de uso (conteos de archivos; no se leyó cada uno). Cubre l
 | 3l `refactor/navigation-i18n` | Verificar y migrar `next/link` y `next/navigation` a `@/i18n/navigation`; absorber los 2 paginadores propios | S-M |
 | (rama de tokens) | Escala `text-2xs`, escala `z-*`, radios/sombras y colores `success/warning/info` | M |
 
+## 6d. El `Select` de shadcn usado directo (2026-11-25, sin migrar)
+
+El §4 de arriba cuenta los `<select>` **nativos** (13, hoy 1). Este es otro hueco: el campo global es `SelectField` (`features/global/components/form/select-field.tsx`), que envuelve el `Select` de shadcn y trae etiqueta, asterisco, error, descripción, placeholder traducido, el alto y el radio de 4 px de los demás campos (`FIELD_HEIGHT_CLASSNAME`, `FIELD_RADIUS_CLASSNAME`), y funciona con el formulario global o controlado (`value` + `onChange`). Lo usan 21 archivos. Pero **14 archivos importan el `Select` de shadcn directo** y arman su propia etiqueta, ancho y estilo (más el de la tienda pública, que no se toca, y el propio `SelectField`).
+
+Lo que sale de leer el código; no se miró en el navegador, así que "se ve distinto" es una sospecha (alto y radio propios), no un hecho. La columna "¿Migrar?" queda vacía a propósito: se completa revisando cada caso.
+
+| Archivo | Qué es | ¿Migrar? |
+|---|---|---|
+| `landing/components/contact-form.tsx` | Categoría del contacto, con `Controller` del formulario a mano | |
+| `landing/components/support-reply-form.tsx` | Categoría (opcional) de la respuesta de soporte, igual | |
+| `stores/components/settings/pos/pos-checkout-card.tsx` (2) | Modo de cobro y modalidad por defecto: un select por fila de ajuste | |
+| `stores/components/settings/pos/pos-display-card.tsx` | Notas del pedido en el POS | |
+| `stores/components/settings/pos/pos-permissions-card.tsx` | Requisito de cliente | |
+| `stores/components/delete-branch-dialog.tsx` (2) | Nueva sucursal principal y destino del stock | |
+| `products/components/create-form/add-variant-dialog.tsx` | Valor de cada opción al agregar una variante | |
+| `products/components/create-form/initial-stock-branch-field.tsx` | Sucursal del stock inicial | |
+| `products/components/create-form/steps/options-variants-step.tsx` (2) | Sucursal del lote inicial | |
+| `products/components/inventory/transfer-option-field.tsx` | Variante o sucursal al transferir stock | |
+| `sales/components/checkout-form/steps/checkout-single-step.tsx` (2) | Medio de pago por línea del cobro (uno deshabilitado) | |
+| `sales/components/checkout-form/item-suffixes/payment-item.tsx` | Medio de pago por fila del multi-pago | |
+| `notifications/components/notifications-page-container.tsx` | Filtro de categoría de la página de notificaciones | |
+| `global/components/pagination/list-pagination.tsx` | Tamaño de página (compacto, dentro de la paginación): probable excepción | |
+
+**Para decidir al migrar:**
+- Cuáles son campos de formulario (casi seguro `SelectField`: contacto, ajustes del POS, diálogos, producto) y cuáles son controles chicos dentro de una fila o una paginación (puede que `SelectField` no les sirva tal cual: el cobro y la paginación).
+- Si `SelectField` no alcanza (opciones con ícono o descripción, tamaño compacto), ampliarlo en vez de saltárselo.
+- Excepción conocida: `storefront-product-list-container` (tienda pública, no se toca).
+
 ## 7. Propuesta de recorte de la rama 3
 
 | Sub-rama | Contenido | Tamaño |
