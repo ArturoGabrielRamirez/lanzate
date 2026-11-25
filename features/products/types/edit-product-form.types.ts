@@ -82,15 +82,6 @@ export interface FieldSkeletonProps {
 }
 
 /**
- * Props for EditProductFormDialog
- */
-export interface EditProductFormDialogProps {
-  productId: string;
-  storeId: string;
-  trigger?: React.ReactNode;
-}
-
-/**
  * Props for EditProductFormContent
  */
 export interface EditProductFormContentProps {

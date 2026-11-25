@@ -5,7 +5,7 @@ import type { ActionKind } from "@/features/global/types/action-button.types"
 
 import type * as DialogPrimitive from "@radix-ui/react-dialog"
 
-export type DialogResponsiveVariant = "default" | "fullscreen-mobile" | "drawer-mobile"
+export type DialogResponsiveVariant = "default" | "drawer-mobile"
 
 export interface DialogProps {
     responsive?: DialogResponsiveVariant
