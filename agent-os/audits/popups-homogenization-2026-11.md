@@ -1,5 +1,7 @@
 # Popups: que todo pase por los componentes base (análisis)
 
+> **Estado: terminado** (revisado el 2026-11-25), salvo dos puntos que quedan a propósito: renombrar cinco archivos con nombre engañoso (opcional) y lo de la tienda pública (espera al compañero). Detalle en la sección "Estado".
+
 Análisis hecho el 2026-11-23 sobre la rama `refactor/section-layout-and-ui-polish`. **Categoría A implementada el 2026-11-25 en `refactor/continue-ui-refactoring-1`** (decisiones: A5 sin `BottomSheet`, con `Dialog drawer-mobile` de 70vh también en el dashboard; el anidado de drawers es automático). El resto se hizo el mismo día: ver la sección "Estado" de abajo, que es lo que vale. Continúa y corrige a [`overlays-3f.md`](overlays-3f.md) (2026-10-25), y se apoya en [`bell-and-status-select-3g.md`](bell-and-status-select-3g.md), [`dialog-footers.md`](dialog-footers.md), [`global-components.md`](global-components.md) y el historial de [`../refactor-log.md`](../refactor-log.md).
 
 Objetivo: que ningún archivo fuera de los componentes base importe `features/shadcn/components/ui/{dialog,drawer,sheet,popover,dropdown-menu,command}`. Los únicos que pueden hacerlo son los wrappers (`Dialog`, `DropDrawer`, `PopoverDrawer`, `SheetDrawer` y los base nuevos de abajo).

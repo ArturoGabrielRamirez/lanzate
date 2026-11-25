@@ -1,5 +1,7 @@
 # Código duplicado de la 3e (antes "tanda 5"): análisis
 
+> **Estado: terminado** (revisado el 2026-11-25). Las tres duplicaciones están resueltas: el selector de tienda de Navi (3t, v0.105.2), el editor de markdown de las páginas legales (3u, v0.105.5) y la fila de notificación (`NotificationListRow`, 3g, v0.105.10).
+
 Análisis hecho el 2026-10-24 sobre `dev` v0.105.1. **No hay código cambiado.** Son tres duplicaciones que no se resuelven con "cambiar un botón por otro", sino sacando la parte común. Por eso se analizan antes de tocar nada.
 
 ## 1. Editor de markdown de las páginas legales

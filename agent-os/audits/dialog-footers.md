@@ -1,5 +1,7 @@
 # Pies de diálogos y hojas inferiores: análisis y plan
 
+> **Estado: implementado** (revisado el 2026-11-25). Las cinco ramas están hechas (`dialog-footer-layout`, `-forms`, `-steps`, `-pickers-and-info` y `-default`). El QA visual de las ramas 1 a 4 no figura como cerrado en este documento.
+
 Fecha: 2026-11-22. Rama de partida: `refactor/section-layout-and-ui-polish`.
 
 Alcance: todo `Dialog` global (`features/global/components/dialog/`) en sus tres modos (`default`, `drawer-mobile`, `fullscreen-mobile`), el `Stepper` global y los formularios que se abren en un diálogo. Afuera, como dice `AGENTS.md`: la tienda pública (`features/storefront`, `app/[locale]/s/`). También quedan afuera los paneles que no son diálogos de acción (`SheetDrawer`, `PopoverDrawer`, `BellPopover`, el panel de Navi).
