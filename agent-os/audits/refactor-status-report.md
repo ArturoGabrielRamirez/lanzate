@@ -23,6 +23,7 @@ El objetivo es que botones, campos, badges, tablas y diálogos salgan de los com
 | Editor de markdown | `MarkdownEditor` global para los dos formularios legales | v0.105.5 |
 | Diálogos | 9 confirmaciones hechas a mano pasan a `ConfirmDialog`; ahora se pide confirmación antes de desconectar MercadoPago, borrar una imagen de la galería y borrar un tema; `ImageLightbox` global | v0.105.6 a v0.105.8 |
 | Campanas | `BellPopover`, `PopoverDrawer` y `NotificationListRow` para las tres campanas | v0.105.10 |
+| Popups (2026-11-25, sin versionar) | Nada fuera de los componentes base importa `dialog`, `drawer`, `sheet`, `popover`, `dropdown-menu`, `command` ni `tooltip` de shadcn. `Tooltip`, `AutocompleteField` y `ReasonDialog` globales; `Drawer` anidado automático; paneles del cobro como `PopoverDrawer`; `CheckoutSuccessOverlay` rehecho. Ver `popups-homogenization-2026-11.md` | sin versionar |
 
 Además salieron arreglos que aparecieron en el camino: error de hidratación de fechas en `/orders`, títulos repetidos del editor legal, invitaciones de empleados, lotes sin seguimiento de vencimiento, reseñas falsas de la tienda y el error del menú de avatar en `/u/...`.
 
@@ -35,7 +36,7 @@ Además salieron arreglos que aparecieron en el camino: error de hidratación de
 | `<select>` nativos | 13 | 1 |
 | `<textarea>` nativos | 3 | 0 |
 | `ConfirmDialog` | 6 usos | 15 |
-| `Drawer` crudo fuera de `global` | 8 archivos | 4 |
+| `Drawer` crudo fuera de los componentes base | 8 archivos | 0 (2026-11-25; solo queda `cart-drawer`, un `Sheet` de la tienda pública) |
 
 ## 2. Lo que falta
 
@@ -68,7 +69,7 @@ Además salieron arreglos que aparecieron en el camino: error de hidratación de
 - `feature/follow-requests-in-notifications`: que las solicitudes de seguimiento sean un tipo más de aviso en la campana de la cuenta, con Aceptar y Rechazar. Hoy el perfil propio muestra dos campanas.
 - `feature/action-verification-code`: pedir un código por mail antes de acciones sensibles (reusa el OTP que ya existe), y avisar al dueño cuando un encargado cambia la cuenta de MercadoPago.
 - Método de pago propio con nombre y cuenta corriente de clientes (diferido; análisis en `audits/custom-payment-methods-and-customer-accounts.md`).
-- Una sola mascota de Navi con estados, y pasar el panel móvil de Navi al `Dialog` global.
+- Una sola mascota de Navi con estados (el panel móvil de Navi ya usa el `Dialog` global desde el 2026-11-25).
 
 ## 3. Lo que depende de Horacio o necesita una decisión de ambos
 

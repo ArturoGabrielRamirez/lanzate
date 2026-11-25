@@ -114,6 +114,21 @@ El primer pase solo miraba `button/input/select/textarea`. Este escaneo cubre su
 | `animate-pulse` a mano | 19 archivos | Skeletons ad-hoc; hay `ui/skeleton`. |
 | Badges armados con `<span>` | ≥8 archivos | `product-data-table`, `checkout-payment-step`, `pos-last-orders`, `order-tracking-client`, `card-brand-selector`, `branch-payment-card`, `payment-settings-card`, `payments-branches-section`. Global tiene `badge`. |
 
+**Estado de §6b al 2026-11-25** (el cuadro de arriba es el escaneo original; lo de las filas ya se resolvió salvo lo que dice "tienda pública"):
+
+| Elemento | Hoy |
+|----------|-----|
+| `Dialog` | Sigue limpio. Además `ReasonDialog` (7 diálogos de motivo) y `ConfirmDialog` (21 usos) se apoyan en él |
+| Overlays hechos a mano | Lightbox del admin → `ImageLightbox` (v0.105.8); `checkout-success-overlay` rehecho con el `Dialog` (2026-11-25); `cookie-banner` resuelto en la 3e. Queda `product-image-gallery.tsx` (tienda pública) |
+| `ConfirmDialog` | 21 usos; los 9 confirms a mano y las tres confirmaciones destructivas están hechos (v0.105.6 y v0.105.7) |
+| `Drawer` (ui) directo | 0 fuera de los componentes base (`ai-assistant-panel` y `entity-banner` migraron el 2026-11-25) |
+| `Sheet` (ui) directo | Solo `cart-drawer` (tienda pública) y `SheetDrawer` |
+| `DropDrawer` | 22 archivos. Se decidió **no** crear un wrapper ni moverlo: es un componente de la comunidad (jiaweing/DropDrawer) que vive donde lo instala el CLI de shadcn, con una nota de origen en el archivo. Los componentes de la app lo usan por `OptionSelect`, `NumberFieldUnitSelect`, `EntityBanner` y las hojas del cobro |
+| `Popover` (ui) | `BellPopover`, `PopoverDrawer` y `AutocompleteField` (v0.105.10, v0.105.12 y 2026-11-25) |
+| `DropdownMenu` (ui) | Solo dentro de `DropDrawer` y en la tienda pública |
+| `Tooltip` | `Tooltip` global (`features/global/components/tooltip/`, 2026-11-25); el de shadcn se borró |
+| Sub-ramas 3f y 3g | Cerradas |
+
 **Cubierto en §6c:** formularios (labels/errores), toasts, tabs, paginación, estados vacíos/carga/error, navegación i18n, tipografía, z-index, imágenes y formato de fechas.
 
 **Todavía fuera del audit:** accesibilidad real (foco, `aria-*`, contraste), consistencia de espaciado entre páginas, animaciones (Framer Motion) y responsive mobile. Requieren revisión visual en navegador, no se detectan por grep.

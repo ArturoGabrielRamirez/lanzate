@@ -76,3 +76,10 @@ Respuestas a las preguntas de la sección 5, tal como quedaron en el código:
 Lo que no se hizo, a propósito:
 - La campana del perfil público (`notification-bell.tsx`) usa `BellPopover` pero **no** `NotificationListRow`: sus filas no son notificaciones con fecha, sino solicitudes con avatar y botones de acción.
 - Las fechas de `account-notification-bell.tsx` y `store-notifier-button.tsx` siguen fijas en `es-AR`. Es del tema de formato por idioma (3k, ver `locale-formatting.md`).
+
+### Después de la 3g (2026-11-25, tanda de popups)
+
+- `OptionSelect` ya no usa un `DropdownMenu` crudo: usa `DropDrawer`, así que en celular es una hoja inferior (con tilde en la opción elegida), y se anida solo cuando está dentro de `FiltersDialog`.
+- `PopoverDrawer` suma las props `side` y `description`, y el `Drawer` que usa se anida solo cuando se abre desde otro drawer (era lo que dejaba el selector de tienda de Navi sin verse en celular).
+- `navi-store-selector` ya usa `PopoverDrawer`.
+- Análisis completo: [`popups-homogenization-2026-11.md`](popups-homogenization-2026-11.md).

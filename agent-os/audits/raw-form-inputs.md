@@ -43,6 +43,8 @@ Son la pieza global en sí; no tiene sentido envolverlos en otro campo global.
 
 ## C. Fechas (`type="date"`) → `InputField type="date"`
 
+> **Nota (2026-11-25):** `date-item` del cobro no se migra a `InputField`: es un calendario con hora, y ahora vive en un `PopoverDrawer`. El `<input type="date">` del selector de edad de los términos (`accept-terms-button`) es nativo a propósito: es una fecha de nacimiento y el calendario de la venta no sirve (solo fechas futuras, sin selector de año).
+
 Los filtros de órdenes, historial, historial de turnos, Balance y Analíticas ya lo usan así (dentro de `FiltersDialog`).
 
 | Archivo | Campos |
