@@ -1,6 +1,5 @@
 'use client';
 
-import { Ban } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { ReasonDialog } from '@/features/global/components/dialog/reason-dialog';
@@ -24,7 +23,6 @@ export function VoidPaymentReasonDialog({ orderId, paymentId, closedShift, open,
     <ReasonDialog
       open={open}
       onOpenChange={onOpenChange}
-      icon={<Ban className="h-5 w-5 text-destructive" />}
       title={t('detail.actions.voidPayment')}
       description={t('detail.actions.voidPaymentConfirmation')}
       reasonLabel={t('detail.cash.adjustmentReasonLabel')}

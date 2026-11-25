@@ -13,7 +13,7 @@
 
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Download, ImageDown, Share2 } from 'lucide-react';
+import { Download, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
@@ -164,8 +164,7 @@ export function GenerateFlyerDialog({
     <Dialog open={open} onOpenChange={handleClose} responsive="drawer-mobile">
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <ImageDown className="size-5" />
+          <DialogTitle>
             {t('title')}
           </DialogTitle>
           <DialogDescription>{event.name}</DialogDescription>

@@ -6,10 +6,11 @@ import { useEffect, useMemo, useState } from "react";
 
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { SelectableChip } from "@/features/global/components/selectable-chip/selectable-chip";
@@ -224,6 +225,7 @@ export function ScheduleEditDialog({
                     <DialogTitle>
                         {t("scheduleLabel", { n: titleNumber })}
                     </DialogTitle>
+                    <DialogDescription>{t("scheduleDescription")}</DialogDescription>
                 </DialogHeader>
 
                 <div className="flex-1 min-h-0 overflow-y-auto py-4 space-y-4 max-lg:px-4">

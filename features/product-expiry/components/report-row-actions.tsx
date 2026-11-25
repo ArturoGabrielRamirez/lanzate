@@ -71,7 +71,7 @@ export function ReportRowActions({
               <MoreHorizontal />
             </Button>
           </DropDrawerTrigger>
-          <DropDrawerContent>
+          <DropDrawerContent title={t('actions.reportMenuTitle')} description={t('actions.reportMenuDescription')}>
             {actions.map(({ key, label, icon: Icon, onSelect }) => (
               <DropDrawerItem key={key} onClick={onSelect}>
                 <Icon className="mr-2 size-4" />

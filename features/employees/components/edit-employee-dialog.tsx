@@ -10,7 +10,6 @@
 
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
@@ -100,8 +99,7 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Pencil className="size-5" />
+          <DialogTitle>
             {tEmp('title')}
           </DialogTitle>
           <DialogDescription>

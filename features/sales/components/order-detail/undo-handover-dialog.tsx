@@ -1,6 +1,5 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { ReasonDialog } from "@/features/global/components/dialog/reason-dialog";
@@ -22,7 +21,6 @@ export function UndoHandoverDialog({ orderId, fulfillmentId, open, onOpenChange 
     <ReasonDialog
       open={open}
       onOpenChange={onOpenChange}
-      icon={<RotateCcw className="h-5 w-5 text-primary" />}
       title={t("confirmTitle")}
       description={t("confirmDescription")}
       reasonLabel={t("reasonLabel")}

@@ -134,7 +134,8 @@ function SheetDrawerTitle({
   const { isMobile } = useSheetDrawerContext();
   const Comp = isMobile ? DrawerTitle : SheetTitle;
 
-  return <Comp data-slot="sheet-drawer-title" className={cn("font-mono text-lg", className)} {...props} />;
+  // On a phone the size comes from DrawerTitle (it depends on the sheet variant)
+  return <Comp data-slot="sheet-drawer-title" className={cn("font-mono", !isMobile && "text-lg", className)} {...props} />;
 }
 
 function SheetDrawerDescription({

@@ -14,6 +14,7 @@ import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialo
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -140,6 +141,7 @@ export function MediaSelectorDialog({
       <DialogContent size="xl" className="max-h-[90vh] flex flex-col gap-0 p-0 [--dialog-bleed:0px] [--dialog-gutter:1.5rem]">
         <DialogHeader className="px-6 pt-6 pb-4">
           <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
         <Tabs defaultValue="my-files" className="flex flex-col min-h-0 flex-1">

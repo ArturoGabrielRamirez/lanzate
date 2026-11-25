@@ -423,6 +423,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                 {hasDetails && (
                   <PopoverDrawer
                     title={tCheckout('viewCollectionData')}
+                    description={tCheckout('viewCollectionDataHelp')}
                     side="top"
                     align="end"
                     contentClassName="w-72"

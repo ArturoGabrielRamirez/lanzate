@@ -31,7 +31,6 @@ export function ReasonDialog({
   onOpenChange,
   nested,
   title,
-  icon,
   description,
   reasonLabel,
   reasonPlaceholder = "",
@@ -63,10 +62,7 @@ export function ReasonDialog({
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange} nested={nested}>
       <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle className={icon ? "flex items-center gap-2" : undefined}>
-            {icon}
-            {title}
-          </DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
         <DialogBody>

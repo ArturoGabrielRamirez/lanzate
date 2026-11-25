@@ -1523,7 +1523,8 @@
               "fri": "Friday",
               "sat": "Saturday",
               "sun": "Sunday"
-            }
+            },
+            "scheduleDescription": "Choose the days and hours of this opening shift."
           },
           "paymentMethods": {
             "title": "Payment Methods",
@@ -1622,7 +1623,8 @@
             "storefrontVisibility": {
               "label": "Show in the online store",
               "description": "When off, it's still available at the POS but online buyers don't see it."
-            }
+            },
+            "configDialogDescription": "Set up how this method is charged at the branch."
           }
         },
         "stepIndicator": {
@@ -2080,7 +2082,8 @@
         "blindCloseLabel": "Blind close",
         "blindCloseDescription": "The cashier counts the cash without seeing how much there should be. The owner and register supervisors always see it.",
         "save": "Save",
-        "saved": "Cash settings updated"
+        "saved": "Cash settings updated",
+        "modeHelp": "How cash registers work in this store."
       },
       "formDialog": {
         "createTitle": "New register",
@@ -2236,7 +2239,8 @@
         "pendingSupplierPaymentsTitle": "Pending supplier payments",
         "income": "Income",
         "expense": "Expense",
-        "closeRegister": "Close register"
+        "closeRegister": "Close register",
+        "description": "Summary of the open cash shift."
       },
       "closeShiftDialog": {
         "title": "Close register",
@@ -2555,7 +2559,8 @@
         "EXPIRED": "{productName} expired on {date}",
         "PENDING_CREDIT": "{productName} pending credit",
         "dismiss": "Dismiss"
-      }
+      },
+      "description": "Alerts for this store."
     },
     "comingSoon": {
       "default": "Coming soon"
@@ -3005,7 +3010,8 @@
         "guideHr": "horizontal divider",
         "guideLink": "link",
         "guideTable": "table",
-        "guideTableNote": "in the 2nd row"
+        "guideTableNote": "in the 2nd row",
+        "previewDialogDescription": "This is how the document will look in your store."
       }
     },
     "branchSetup": {
@@ -3312,7 +3318,10 @@
             }
           },
           "surchargeIncluded": "Includes {amount} surcharge",
-          "rowSurcharge": "+ {amount} surcharge"
+          "rowSurcharge": "+ {amount} surcharge",
+          "description": "Review the total and choose how to charge the sale.",
+          "viewCollectionDataHelp": "Details for the customer to pay with this method.",
+          "confirmDescription": "Review the details before charging the sale."
         },
         "payment": {
           "cash": "Cash",
@@ -3356,7 +3365,8 @@
           "openButton": "Today's sales",
           "close": "Close",
           "mpSectionTitle": "MP Payments",
-          "mpEmpty": "No recent payments"
+          "mpEmpty": "No recent payments",
+          "description": "The most recent sales from this point of sale."
         },
         "stockExpiredExtra": "{count, plural, one {+# expired} other {+# expired}}",
         "stockLimitReached": "{count, plural, one {Only # unit left to sell} other {Only # units left to sell}}",
@@ -3367,7 +3377,9 @@
           "line": "{product}: {count, plural, one {# unit comes} other {# units come}} from expired lots.",
           "question": "Sell them anyway?",
           "confirm": "Sell anyway"
-        }
+        },
+        "changeBranchHelp": "Choose the branch you sell from.",
+        "changeStoreHelp": "Choose the store you sell from."
       },
       "offline": {
         "queueWriteFailed": "The sale could not be saved on this device. Don't close the checkout: write the sale down or try again.",
@@ -3443,7 +3455,8 @@
           "removeTitle": "Remove this operation?",
           "removeDescription": "{operation}. It was not recorded on the server and is deleted from this device.",
           "removeConfirm": "Remove"
-        }
+        },
+        "description": "Sales charged offline that haven't been uploaded yet."
       },
       "stock": {
         "alertTitle": "Stock notes for this sale",
@@ -3956,7 +3969,8 @@
         "combinable": "Combining",
         "combinableYes": "Combines with other combinable promotions",
         "combinableNo": "Does not combine: if another promotion applies, the best price wins"
-      }
+      },
+      "detailDescription": "Details and status of this sale event."
     },
     "productExpiry": {
       "reject": {
@@ -4110,7 +4124,11 @@
         "viewClaimApproved": "View supplier claim",
         "viewCorrection": "View correction",
         "resolveHold": "Credit received",
-        "viewBatchHistory": "View this batch's history"
+        "viewBatchHistory": "View this batch's history",
+        "reportMenuTitle": "Report actions",
+        "reportMenuDescription": "Choose what to do with this report.",
+        "batchMenuTitle": "Batch actions",
+        "batchMenuDescription": "Choose what to do with this batch."
       },
       "pendingNotice": {
         "canApprove": "{count, plural, one {# report is waiting for your approval.} other {# reports are waiting for your approval.}}",
@@ -4532,7 +4550,8 @@
         "errorSave": "Error saving theme",
         "errorCreate": "Error creating theme",
         "successSave": "Theme saved",
-        "successCreate": "Theme created"
+        "successCreate": "Theme created",
+        "description": "Set your store's colors and style."
       }
     },
     "createBranch": {
@@ -4811,7 +4830,8 @@
       "editCover": "Edit cover"
     },
     "dialog": {
-      "close": "Close"
+      "close": "Close",
+      "autocompleteDescription": "Type to search and pick an option from the list."
     },
     "actions": {
       "cancel": "Cancel",
@@ -4844,7 +4864,8 @@
       "uploading": "Uploading...",
       "deleteConfirmTitle": "Delete this image?",
       "deleteConfirmDescription": "The file is permanently removed from your gallery and cannot be recovered.",
-      "deleteConfirmAction": "Delete"
+      "deleteConfirmAction": "Delete",
+      "description": "Choose an image from your files, upload a new one or use the gallery."
     },
     "contextualMenu": {
       "edit": "Edit",
@@ -4856,7 +4877,8 @@
       "ariaLabel": "Notifications",
       "ariaLabelWithCount": "{count, plural, one {View # pending request} other {View # pending requests}}",
       "actionError": "An error occurred. Please try again.",
-      "close": "Close"
+      "close": "Close",
+      "description": "Your most recent notices."
     },
     "accountNotifications": {
       "title": "Notifications",
@@ -4902,12 +4924,14 @@
           "MOVEMENTS_AFTER_REVEAL": "At the close of {register} ({branch}) there were movements recorded after seeing the expected cash ({cashier}'s shift).",
           "OFFLINE_OPEN_CONFLICT": "A shift opened offline at {register} ({branch}) clashed with another shift and is in conflict: review it in Cash registers."
         }
-      }
+      },
+      "description": "News about your account."
     },
     "inlineEdit": {
       "save": "Save",
       "cancel": "Cancel",
-      "invalid": "Enter a valid value"
+      "invalid": "Enter a valid value",
+      "description": "Enter the new value and save."
     },
     "detailsItem": {
       "editTooltip": "Edit"
@@ -4923,6 +4947,10 @@
       "active": "{count, plural, one {# active filter} other {# active filters}}",
       "clear": "Clear filters",
       "done": "Done"
+    },
+    "optionSelect": {
+      "title": "Options",
+      "description": "Choose an option from the list."
     }
   },
   "layout": {
@@ -5987,7 +6015,11 @@
           "kindChoiceDrawerTitle": "Simple product or with variants?",
           "typeChoiceDrawerTitle": "Physical or digital?",
           "cancelButton": "Cancel",
-          "saveButton": "Save"
+          "saveButton": "Save",
+          "kindChoiceDrawerDescription": "Choose which kind of option you want to add.",
+          "typeChoiceDrawerDescription": "Choose how this option will be presented.",
+          "variantBatchDrawerDescription": "Add this variant's expiry batches.",
+          "optionDialogDescription": "Set the option name and add its values."
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",
@@ -6151,7 +6183,8 @@
       "duplicateConfirmTitle": "Duplicate product?",
       "duplicateConfirmDescription": "A copy of the product will be created with all its data. You can edit it afterwards.",
       "duplicateConfirmCancel": "Cancel",
-      "duplicateConfirmAction": "Duplicate"
+      "duplicateConfirmAction": "Duplicate",
+      "variantMenuDescription": "Choose what to do with this variant."
     },
     "detail": {
       "imagesTitle": "Images",
@@ -6375,7 +6408,8 @@
       "fileSizeLabel": "File size",
       "downloadLimitLabel": "Download limit",
       "downloadLimitPlaceholder": "No limit",
-      "downloadLimitDescription": "Limits how many times the link we send the buyer works. If the buyer shares the file's real address, we can't control that."
+      "downloadLimitDescription": "Limits how many times the link we send the buyer works. If the buyer shares the file's real address, we can't control that.",
+      "dialogDescription": "Edit this variant's price, stock and details."
     },
     "categoriesCard": {
       "title": "Categories and tags",
@@ -6427,7 +6461,8 @@
       "batchesTitle": "Stock by batches",
       "batchesDescription": "This product tracks expiry: its stock is handled by batches, each with its date. In the \"{tab}\" tab: to add units, use \"{addBatch}\"; to correct a batch that is already loaded, use \"{report}\".",
       "goToBatches": "Go to Batches and Expiry",
-      "savesNow": "The adjustment is saved right away, it does not wait for the \"Save changes\" button of the form."
+      "savesNow": "The adjustment is saved right away, it does not wait for the \"Save changes\" button of the form.",
+      "description": "Adjust the available stock of this variant."
     },
     "inventoryCard": {
       "title": "Inventory",
@@ -6509,7 +6544,8 @@
       "back": "Back",
       "moreOptions": "More options",
       "editProfile": "Edit profile",
-      "settings": "Settings"
+      "settings": "Settings",
+      "moreOptionsHelp": "Your profile actions."
     },
     "sidebar": {
       "myProfile": "My profile",
@@ -6620,7 +6656,8 @@
         "loading": "Processing...",
         "sendingOtp": "Sending...",
         "verifyingOtp": "Verifying...",
-        "reasonMinLength": "Reason must be at least {min} characters (you entered {count})"
+        "reasonMinLength": "Reason must be at least {min} characters (you entered {count})",
+        "description": "This action schedules the deletion of your account and your data."
       },
       "cancelModal": {
         "title": "Cancel deletion",
@@ -6629,7 +6666,8 @@
         "reasonPlaceholder": "What made you change your mind?",
         "closeButton": "Close",
         "confirmButton": "Cancel deletion",
-        "loading": "Cancelling..."
+        "loading": "Cancelling...",
+        "description": "Your account becomes active again and the deletion is cancelled."
       }
     }
   },
@@ -7380,12 +7418,14 @@
         "description": "Enter the code by hand if you can't scan it.",
         "placeholder": "Barcode",
         "submit": "Confirm"
-      }
+      },
+      "dialogDescription": "Point the camera at the product's barcode."
     },
     "camera": {
       "dialogTitle": "Take photo",
       "permissionError": "Could not access the camera. Check your browser permissions.",
-      "deviceNotFoundError": "No camera was found on this device."
+      "deviceNotFoundError": "No camera was found on this device.",
+      "dialogDescription": "Take a photo with your device's camera."
     },
     "uploadZone": {
       "aria": "Image upload area",
@@ -7440,7 +7480,8 @@
       "titleBgRemoval": "Remove background",
       "tabCrop": "Crop",
       "tabBgRemoval": "Remove background",
-      "tabFrame": "Framing"
+      "tabFrame": "Framing",
+      "dialogDescription": "Crop and adjust the image before saving it."
     },
     "gallery": {
       "removeImage": "Remove image",
@@ -7453,7 +7494,8 @@
       "moveUp": "Move earlier",
       "moveDown": "Move later",
       "moreActions": "More actions",
-      "close": "Close"
+      "close": "Close",
+      "moreActionsDescription": "Actions for this file."
     },
     "canvasEditor": {
       "erase": "Erase",
@@ -7636,7 +7678,8 @@
         "pos": "New sale only",
         "profile": "Profile only",
         "store": "Store only"
-      }
+      },
+      "description": "Shortcuts available on this screen. Open this help with the H key."
     },
     "statusBar": {
       "help": "Help",
@@ -7876,7 +7919,8 @@
       "charCount": "{count} characters",
       "markdownSupported": "Markdown supported",
       "previewButton": "Preview",
-      "previewDialogTitle": "{docType} — preview"
+      "previewDialogTitle": "{docType} — preview",
+      "previewDialogDescription": "This is how the published document will look."
     }
   },
   "userProfile": {
@@ -7937,7 +7981,8 @@
       "cancelButton": "Cancel",
       "saveButton": "Save changes",
       "updateError": "Error updating profile.",
-      "successToast": "Profile updated successfully."
+      "successToast": "Profile updated successfully.",
+      "description": "Update the details shown on your public profile."
     },
     "followButton": {
       "follow": "Follow",
@@ -7951,14 +7996,16 @@
       "loading": "Loading…",
       "empty": "No followers yet.",
       "closeButton": "Close",
-      "deletedAccount": "Deleted account"
+      "deletedAccount": "Deleted account",
+      "description": "The people who follow this profile."
     },
     "followingDrawer": {
       "title": "Following",
       "loading": "Loading…",
       "empty": "Not following anyone yet.",
       "closeButton": "Close",
-      "deletedAccount": "Deleted account"
+      "deletedAccount": "Deleted account",
+      "description": "The profiles this person follows."
     },
     "privateCard": {
       "title": "Private profile",
@@ -8207,7 +8254,8 @@
       "employeeSuffix": "(employee)",
       "employee": "Employee",
       "pickerTitle": "Which store do you want to talk about?",
-      "pickerSubtitle": "You can switch at any time from the selector above"
+      "pickerSubtitle": "You can switch at any time from the selector above",
+      "description": "Choose the store you want to ask about."
     },
     "bubble": {
       "closeAria": "Close suggestion",

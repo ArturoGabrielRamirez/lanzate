@@ -1,7 +1,6 @@
 'use client';
 
 
-import { PenLine } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
@@ -66,8 +65,7 @@ export function CorrectionApprovalDialog({
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <PenLine className="size-5" />
+          <DialogTitle>
             {t('correction.dialogTitle')}
           </DialogTitle>
           <DialogDescription>

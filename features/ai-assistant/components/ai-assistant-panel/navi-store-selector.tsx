@@ -21,6 +21,7 @@ export function NaviStoreSelector({
   return (
     <PopoverDrawer
       title={t('title')}
+      description={t('description')}
       align="start"
       contentClassName="w-52"
       open={open}

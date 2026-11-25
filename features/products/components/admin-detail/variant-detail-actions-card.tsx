@@ -149,6 +149,7 @@ export function VariantDetailActionsCard({
         {canManageStock && !product.tracksExpiry && variant.isStockTracked && !variant.isArchived && (
           <PopoverDrawer
             title={t("products.stockAdjust.title")}
+            description={t("products.stockAdjust.description")}
             trigger={
               <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<SlidersHorizontal className="size-3.5" />}>
                 {t("products.stockAdjust.edit")}

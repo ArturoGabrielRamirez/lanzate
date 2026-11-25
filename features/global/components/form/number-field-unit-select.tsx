@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
 import type { NumberFieldUnitSelectProps } from "@/features/global/types/form";
@@ -23,6 +24,7 @@ export function NumberFieldUnitSelect({
   position,
   disabled,
 }: NumberFieldUnitSelectProps) {
+  const t = useTranslations("global.optionSelect");
   const current = unit.options.find((option) => option.value === unit.value);
 
   return (
@@ -42,7 +44,11 @@ export function NumberFieldUnitSelect({
           <ChevronDown className="size-3 opacity-70" aria-hidden="true" />
         </Button>
       </DropDrawerTrigger>
-      <DropDrawerContent align={position === "start" ? "start" : "end"}>
+      <DropDrawerContent
+        title={unit.ariaLabel ?? t("title")}
+        description={t("description")}
+        align={position === "start" ? "start" : "end"}
+      >
         {unit.options.map((option) => (
           <DropDrawerItem
             key={option.value}

@@ -1,7 +1,6 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -31,8 +30,7 @@ export function ResendDigitalLinkDialog({ orderId, customerEmail, open, onOpenCh
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5 text-primary" />
+          <DialogTitle>
             {t("resendTitle")}
           </DialogTitle>
           <DialogDescription>{t("resendDescription")}</DialogDescription>

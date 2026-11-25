@@ -85,7 +85,7 @@ async function HeroSection({ locale }: { locale: string }) {
       overlay: {
         title: t('sections.contact.overlay.title'),
         subtitle: t('sections.contact.overlay.subtitle'),
-        action: <ContactFormDialog ctaLabel={t('sections.contact.form.cta')} dialogTitle={t('sections.contact.overlay.title')} />,
+        action: <ContactFormDialog ctaLabel={t('sections.contact.form.cta')} dialogTitle={t('sections.contact.overlay.title')} dialogDescription={t('sections.contact.overlay.subtitle')} />,
       },
     },
   ];

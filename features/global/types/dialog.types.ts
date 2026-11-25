@@ -109,8 +109,6 @@ export interface ReasonDialogProps {
     /** Only for a dialog opened from inside a drawer that is not detected on its own (see `DialogProps.nested`). */
     nested?: boolean
     title: string
-    /** Icon before the title. */
-    icon?: React.ReactNode
     description?: React.ReactNode
     reasonLabel: string
     reasonPlaceholder?: string

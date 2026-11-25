@@ -333,10 +333,7 @@ export function ProductCardRow({
               </Button>
             </DropDrawerTrigger>
             <DropDrawerContent>
-              <DropDrawerLabel className="flex flex-col">
-                <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{product.name}</Typography>
-                <Typography as="span" variant="muted" className="font-mono text-xs">{product.brand || t('products.cardRow.noBrand')}</Typography>
-              </DropDrawerLabel>
+              <DropDrawerLabel description={product.brand || t('products.cardRow.noBrand')}>{product.name}</DropDrawerLabel>
               <DropDrawerSeparator />
               <DropDrawerGroup>
                 <DropDrawerItem onClick={handleView}>

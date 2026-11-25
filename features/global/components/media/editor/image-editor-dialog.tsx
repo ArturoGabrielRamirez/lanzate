@@ -1,6 +1,5 @@
 'use client'
 
-import { Crop } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState, useCallback, useEffect } from 'react'
 import { toast } from 'sonner'
@@ -8,9 +7,10 @@ import { toast } from 'sonner'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/features/global/components/dialog/dialog'
+} from '@/features/global/components/dialog/dialog';
 import { BackgroundRemoverView } from '@/features/global/components/media/editor/background-remover-view'
 import { CropView } from '@/features/global/components/media/editor/crop-view'
 import { NonDestructiveCropView } from '@/features/global/components/media/editor/non-destructive-crop-view'
@@ -202,10 +202,10 @@ export function ImageEditorDialog({
         )}
       >
         <DialogHeader className={cn("px-6 pt-6 pb-0", showBothTabs && "shrink-0")}>
-          <DialogTitle className="flex items-center gap-2">
-            <Crop className="h-5 w-5" />
+          <DialogTitle>
             {title}
           </DialogTitle>
+          <DialogDescription>{t('dialogDescription')}</DialogDescription>
         </DialogHeader>
 
         <div className={cn("p-6", showBothTabs && "flex-1 min-h-0 flex flex-col")}>

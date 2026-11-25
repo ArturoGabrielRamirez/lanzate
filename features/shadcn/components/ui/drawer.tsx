@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Drawer as DrawerPrimitive } from 'vaul';
 
+import { useIsInStorefront } from '@/features/global/hooks/use-is-in-storefront';
 import { cn } from '@/features/shadcn/utils/cn';
 
 // True inside a DrawerContent: any Drawer rendered there is opened from another drawer, so it must
@@ -44,35 +45,52 @@ const DrawerOverlay = React.forwardRef<
 ));
 DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName;
 
+// Look of the sheet's title block. 'sheet': title and description always centered and small (the
+// private app). 'legacy': the original look, kept for the public store (features/storefront is not
+// touched), which is detected through the storefront context unless a caller passes `variant`.
+type DrawerVariant = 'sheet' | 'legacy';
+const DrawerVariantContext = React.createContext<DrawerVariant>('legacy');
+
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
->(({ className, children, ...props }, ref) => (
-  <DrawerPortal>
-    <DrawerOverlay className=''/>
-    <DrawerPrimitive.Content
-      ref={ref}
-      className={cn(
-        'fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border bg-background',
-        className
-      )}
-      {...props}
-    >
-      <InsideDrawerContext.Provider value={true}>
-        <div className="mx-auto mt-4 h-2 w-25 rounded-full bg-primary/30" />
-        {children}
-      </InsideDrawerContext.Provider>
-    </DrawerPrimitive.Content>
-  </DrawerPortal>
-));
+  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & { variant?: DrawerVariant }
+>(({ className, children, variant, ...props }, ref) => {
+  const inStorefront = useIsInStorefront();
+  const resolvedVariant: DrawerVariant = variant ?? (inStorefront ? 'legacy' : 'sheet');
+  return (
+    <DrawerPortal>
+      <DrawerOverlay className=''/>
+      <DrawerPrimitive.Content
+        ref={ref}
+        className={cn(
+          'fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border bg-background',
+          className
+        )}
+        {...props}
+      >
+        <InsideDrawerContext.Provider value={true}>
+          <DrawerVariantContext.Provider value={resolvedVariant}>
+            <div className="mx-auto mt-4 h-2 w-25 rounded-full bg-primary/30" />
+            {children}
+          </DrawerVariantContext.Provider>
+        </InsideDrawerContext.Provider>
+      </DrawerPrimitive.Content>
+    </DrawerPortal>
+  );
+});
 DrawerContent.displayName = 'DrawerContent';
 
 function DrawerHeader({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
+  const variant = React.useContext(DrawerVariantContext);
   return <div
-    className={cn('grid gap-1.5 p-4 text-center sm:text-left', className)}
+    className={cn(
+      'grid p-4',
+      variant === 'sheet' ? 'gap-1 text-center' : 'gap-1.5 text-center sm:text-left',
+      className
+    )}
     {...props}
   />
 }
@@ -92,28 +110,39 @@ DrawerFooter.displayName = 'DrawerFooter';
 const DrawerTitle = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <DrawerPrimitive.Title
-    ref={ref}
-    className={cn(
-      'text-lg font-semibold leading-none tracking-tight',
-      className
-    )}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const variant = React.useContext(DrawerVariantContext);
+  return (
+    <DrawerPrimitive.Title
+      ref={ref}
+      className={cn(
+        'font-semibold tracking-tight',
+        variant === 'sheet' ? 'text-center text-base leading-tight' : 'text-lg leading-none',
+        className
+      )}
+      {...props}
+    />
+  );
+});
 DrawerTitle.displayName = DrawerPrimitive.Title.displayName;
 
 const DrawerDescription = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Description>,
   React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Description>
->(({ className, ...props }, ref) => (
-  <DrawerPrimitive.Description
-    ref={ref}
-    className={cn('text-sm text-muted-foreground', className)}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const variant = React.useContext(DrawerVariantContext);
+  return (
+    <DrawerPrimitive.Description
+      ref={ref}
+      className={cn(
+        'text-muted-foreground',
+        variant === 'sheet' ? 'text-center text-xs' : 'text-sm',
+        className
+      )}
+      {...props}
+    />
+  );
+});
 DrawerDescription.displayName = DrawerPrimitive.Description.displayName;
 
 export {

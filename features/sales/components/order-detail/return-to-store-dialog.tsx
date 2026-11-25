@@ -1,6 +1,5 @@
 "use client";
 
-import { Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { ReasonDialog } from "@/features/global/components/dialog/reason-dialog";
@@ -18,7 +17,6 @@ export function ReturnToStoreDialog({ orderId, fulfillmentId, open, onOpenChange
     <ReasonDialog
       open={open}
       onOpenChange={onOpenChange}
-      icon={<Undo2 className="h-5 w-5 text-primary" />}
       title={t("button")}
       description={t("confirmDescription")}
       reasonLabel={t("reasonLabel")}

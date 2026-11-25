@@ -14,6 +14,7 @@ import { EmptyState } from '@/features/global/components/empty-state/empty-state
 import {
   SheetDrawer,
   SheetDrawerContent,
+  SheetDrawerDescription,
   SheetDrawerHeader,
   SheetDrawerTitle,
 } from '@/features/global/components/sheet-drawer/sheet-drawer';
@@ -48,10 +49,44 @@ export function PosCashShiftPanel() {
   return (
     <SheetDrawer open={isPanelOpen} onOpenChange={setPanelOpen}>
       <SheetDrawerContent side="right" hideCloseButton className={isMobile ? undefined : 'w-96 p-0 flex flex-col'}>
-        <SheetDrawerHeader className="sr-only">
-          <SheetDrawerTitle>{t('title')}</SheetDrawerTitle>
+        {/* Phone: the standard sheet header (centered), buttons at its edges. Desktop: the panel's own bar
+            below, and this header only for screen readers */}
+        <SheetDrawerHeader className={isMobile ? 'relative' : 'sr-only'}>
+          <SheetDrawerTitle>
+            {shift ? t('heading', { register: shift.register.name, branch: shift.branch.name }) : t('title')}
+          </SheetDrawerTitle>
+          <SheetDrawerDescription>
+            {shift ? t('openedAt', { date: formatShiftOpenedAt(shift.openedAt) }) : t('description')}
+          </SheetDrawerDescription>
+          {isMobile && (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => void refresh()}
+                tooltip={t('refresh')}
+                aria-label={t('refresh')}
+                className="absolute left-3 top-3"
+              >
+                <RefreshCw size={14} className={status === 'loading' ? 'animate-spin' : undefined} />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setPanelOpen(false)}
+                tooltip={t('close')}
+                aria-label={t('close')}
+                className="absolute right-3 top-3"
+              >
+                <X size={14} />
+              </Button>
+            </>
+          )}
         </SheetDrawerHeader>
         <div className={isMobile ? 'flex max-h-[80vh] flex-col' : 'flex min-h-0 flex-1 flex-col'}>
+          {!isMobile && (
           <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-semibold">
@@ -70,6 +105,7 @@ export function PosCashShiftPanel() {
               </Button>
             </div>
           </div>
+          )}
 
           {!shift ? (
             <div className="p-4">

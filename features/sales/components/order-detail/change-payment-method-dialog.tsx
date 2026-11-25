@@ -1,7 +1,6 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { ArrowLeftRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -57,8 +56,7 @@ export function ChangePaymentMethodDialog({
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <ArrowLeftRight className="h-5 w-5 text-primary" />
+          <DialogTitle>
             {t("detail.actions.changePaymentMethod")}
           </DialogTitle>
           <DialogDescription>

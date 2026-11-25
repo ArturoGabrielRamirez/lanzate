@@ -297,7 +297,8 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
                 <DrawerTitle
                     ref={ref}
                     data-slot="dialog-title"
-                    className={cn("font-mono text-lg", className)}
+                    // The size comes from DrawerTitle (it depends on the sheet variant)
+                    className={cn("font-mono", className)}
                     {...props}
                 />
             )

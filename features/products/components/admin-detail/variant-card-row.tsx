@@ -244,7 +244,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
                 <MoreHorizontal className="h-3.5 w-3.5" />
               </Button>
             </DropDrawerTrigger>
-            <DropDrawerContent>
+            <DropDrawerContent title={variant.sku} description={t('products.cardRow.variantMenuDescription')}>
               <DropDrawerGroup>
                 <DropDrawerItem asChild>
                   <Link href={href} className="flex items-center gap-2">

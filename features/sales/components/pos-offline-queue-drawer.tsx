@@ -1,7 +1,7 @@
 'use client'
 
 import { format } from 'date-fns'
-import { CloudUpload, RefreshCw, Trash2, X } from 'lucide-react'
+import { RefreshCw, Trash2, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -12,6 +12,7 @@ import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialo
 import {
   SheetDrawer,
   SheetDrawerContent,
+  SheetDrawerDescription,
   SheetDrawerHeader,
   SheetDrawerTitle,
 } from '@/features/global/components/sheet-drawer/sheet-drawer'
@@ -76,19 +77,34 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
     <>
       <SheetDrawer open={open} onOpenChange={(v) => { if (!v) onClose() }}>
         <SheetDrawerContent side="right" hideCloseButton className={isMobile ? undefined : 'w-96 p-0 flex flex-col'}>
-          <SheetDrawerHeader className="sr-only">
+          {/* Phone: the standard sheet header, with the close button at its edge. Desktop: the panel's own
+              bar below, and this header only for screen readers */}
+          <SheetDrawerHeader className={isMobile ? 'relative' : 'sr-only'}>
             <SheetDrawerTitle>{t('title')}</SheetDrawerTitle>
-          </SheetDrawerHeader>
-          <div className={isMobile ? 'flex flex-col max-h-[80vh]' : 'flex flex-col flex-1 min-h-0'}>
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border/40">
-              <div className="flex items-center gap-2">
-                <CloudUpload size={16} className="text-muted-foreground" />
-                <span className="text-sm font-semibold">{t('title')}</span>
-              </div>
-              <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} tooltip={t('close')} aria-label={t('close')}>
+            <SheetDrawerDescription>{t('description')}</SheetDrawerDescription>
+            {isMobile && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={onClose}
+                tooltip={t('close')}
+                aria-label={t('close')}
+                className="absolute right-3 top-3"
+              >
                 <X size={14} />
               </Button>
-            </div>
+            )}
+          </SheetDrawerHeader>
+          <div className={isMobile ? 'flex flex-col max-h-[80vh]' : 'flex flex-col flex-1 min-h-0'}>
+            {!isMobile && (
+              <div className="flex items-center justify-between px-4 py-3 border-b border-border/40">
+                <span className="text-sm font-semibold">{t('title')}</span>
+                <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} tooltip={t('close')} aria-label={t('close')}>
+                  <X size={14} />
+                </Button>
+              </div>
+            )}
 
             <div className="flex-1 overflow-y-auto px-4 py-2">
               <p className="text-xs text-muted-foreground py-2">{t('explanation')}</p>

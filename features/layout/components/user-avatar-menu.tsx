@@ -27,7 +27,6 @@ import { handleLogoutAction } from '@/features/auth/actions/handle-logout.action
 import { AUTH_DASHBOARD_ROUTE, AUTH_PROFILE_ROUTE } from '@/features/auth/constants';
 import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants';
 import { Avatar } from '@/features/global/components/avatar/avatar';
-import { Typography } from '@/features/global/components/typography/typography/typography';
 import {
   LAYOUT_HOME_ROUTE,
   LAYOUT_LEGAL_EDITOR_ROUTE,
@@ -86,10 +85,7 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
       </DropDrawerTrigger>
 
       <DropDrawerContent>
-        <DropDrawerLabel className="flex flex-col">
-          <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{user.name || t('defaultName')}</Typography>
-          <Typography as="span" variant="muted" className="font-mono text-xs">{user.email}</Typography>
-        </DropDrawerLabel>
+        <DropDrawerLabel description={user.email}>{user.name || t('defaultName')}</DropDrawerLabel>
 
         <DropDrawerSeparator />
 

@@ -7,7 +7,6 @@ import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react
 import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift'
 import { Button } from '@/features/global/components/button/button'
 import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts'
-import { Typography } from '@/features/global/components/typography/typography/typography'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosBranch } from '@/features/sales/types/pos.types'
@@ -169,11 +168,7 @@ export function PosBranchSelector() {
       </div>
 
       <DropDrawerContent>
-        <DropDrawerLabel>
-          <Typography variant='eyebrow'>
-            {t('changeBranch')}
-          </Typography>
-        </DropDrawerLabel>
+        <DropDrawerLabel description={t('changeBranchHelp')}>{t('changeBranch')}</DropDrawerLabel>
         {branches.map((branch) => {
           const isSelected = branch.id === displayBranch?.id
           return (

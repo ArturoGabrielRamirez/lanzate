@@ -87,8 +87,7 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
       <Dialog open={open} onOpenChange={setOpen} responsive="drawer-mobile">
         <DialogContent size="lg">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <ClipboardList className="size-5" />
+            <DialogTitle>
               {t('recentReports.dialogTitle')}
             </DialogTitle>
             <DialogDescription>{t('recentReports.dialogDescription')}</DialogDescription>

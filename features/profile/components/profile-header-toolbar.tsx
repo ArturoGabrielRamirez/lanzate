@@ -67,7 +67,7 @@ export function ProfileHeaderToolbar() {
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropDrawerTrigger>
-          <DropDrawerContent>
+          <DropDrawerContent title={t('moreOptions')} description={t('moreOptionsHelp')}>
             <DropDrawerGroup>
               <DropDrawerItem onClick={handleGoBack}>
                 <ArrowLeft className="h-4 w-4 mr-2" />

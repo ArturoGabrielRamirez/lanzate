@@ -20,6 +20,7 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
@@ -66,9 +67,8 @@ export function CancelDeletionModal({
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-blue-400">
-            {t('title')}
-          </DialogTitle>
+          <DialogTitle>{t('title')}</DialogTitle>
+          <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
         <DialogBody>
 

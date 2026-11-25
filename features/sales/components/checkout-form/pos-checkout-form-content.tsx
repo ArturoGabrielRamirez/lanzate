@@ -531,7 +531,7 @@ export function PosCheckoutFormContent({
         <>
           <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
             <DialogTitle>{selectedStore?.name ?? '—'}</DialogTitle>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 justify-center md:justify-start">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 justify-center lg:justify-start">
               <Text size="xs">{t('store.sales.pos.noAddress')}</Text>
               <Text size="xs">·</Text>
               <Text size="xs">{today}</Text>

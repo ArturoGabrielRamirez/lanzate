@@ -19,7 +19,6 @@ import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
 import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
-import { Typography } from "@/features/global/components/typography/typography/typography";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { deleteProductBySubdomainAction } from "@/features/products/actions/delete-product-by-subdomain.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
@@ -262,10 +261,7 @@ export function StoreHeaderToolbar({
             </Button>
           </DropDrawerTrigger>
           <DropDrawerContent>
-            <DropDrawerLabel className="flex flex-col">
-              <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{store.name}</Typography>
-              <Typography as="span" variant="muted" className="font-mono text-xs">{store.subdomain}</Typography>
-            </DropDrawerLabel>
+            <DropDrawerLabel description={store.subdomain}>{store.name}</DropDrawerLabel>
             <DropDrawerSeparator />
             <DropDrawerGroup>
               <DropDrawerItem onClick={handleGoBack}>

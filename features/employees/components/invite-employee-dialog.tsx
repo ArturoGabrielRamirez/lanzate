@@ -10,7 +10,6 @@
 
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useTransition } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -105,8 +104,7 @@ export function InviteEmployeeDialog({
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <UserPlus className="size-5" />
+          <DialogTitle>
             {tInvD('title')}
           </DialogTitle>
           <DialogDescription>

@@ -8,6 +8,7 @@ import { Badge } from '@/features/global/components/badge/badge'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
@@ -58,10 +59,8 @@ function KeyboardShortcutsHelp({ open, onOpenChange, context }: KeyboardShortcut
         }}
       >
         <DialogHeader className="px-6 pt-5 pb-4 border-b border-border shrink-0">
-          <DialogTitle className="flex items-center gap-2">
-            <kbd className="px-2 py-1 text-xs font-semibold bg-muted border border-border rounded">H</kbd>
-            {t('shortcuts.help.title')}
-          </DialogTitle>
+          <DialogTitle>{t('shortcuts.help.title')}</DialogTitle>
+          <DialogDescription>{t('shortcuts.help.description')}</DialogDescription>
         </DialogHeader>
 
         {/* Body: flex-1 so header stays pinned, scrolls only when content exceeds viewport */}

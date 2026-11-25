@@ -9,6 +9,7 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
@@ -112,6 +113,7 @@ export function AutocompleteField({
           >
             <DialogHeader>
               <DialogTitle>{label}</DialogTitle>
+              <DialogDescription>{tDialog("autocompleteDescription")}</DialogDescription>
             </DialogHeader>
             <DialogBody>
               <InputGroup className="bg-card!">

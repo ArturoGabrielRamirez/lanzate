@@ -11,6 +11,7 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -92,14 +93,10 @@ export function FiltersDialog({
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={setOpen}>
       <WithShortcut letter={FILTERS_DIALOG_HOTKEY.toUpperCase()}>{trigger}</WithShortcut>
 
-      <DialogContent size="sm" className="pb-4" aria-describedby={undefined}>
-        <DialogHeader className="p-0">
-          <DialogTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground lg:px-0 lg:py-0">
-            <span className="font-semibold text-foreground">{t('title')}</span>
-            <span className="text-xs text-muted-foreground">
-              {count > 0 ? t('active', { count }) : t('none')}
-            </span>
-          </DialogTitle>
+      <DialogContent size="sm" className="pb-4">
+        <DialogHeader>
+          <DialogTitle>{t('title')}</DialogTitle>
+          <DialogDescription>{count > 0 ? t('active', { count }) : t('none')}</DialogDescription>
         </DialogHeader>
 
         <DialogBody>

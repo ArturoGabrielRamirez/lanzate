@@ -13,7 +13,6 @@
 
 
 import { format } from 'date-fns';
-import { Boxes } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
@@ -190,8 +189,7 @@ export function CreateBatchDialog({
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Boxes className="size-5" />
+          <DialogTitle>
             {t('create.dialogTitle')}
           </DialogTitle>
           <DialogDescription>

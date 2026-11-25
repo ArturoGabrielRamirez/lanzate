@@ -8,7 +8,6 @@ import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react
 import { Avatar } from '@/features/global/components/avatar/avatar'
 import { Button } from '@/features/global/components/button/button'
 import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts'
-import { Typography } from '@/features/global/components/typography/typography/typography'
 import { getPosStoresAction } from '@/features/sales/actions'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosStore } from '@/features/sales/types'
@@ -132,11 +131,7 @@ export function PosStoreSelector() {
       </div>
 
       <DropDrawerContent>
-        <DropDrawerLabel asChild>
-          <Typography variant='eyebrow'>
-            {t('changeStore')}
-          </Typography>
-        </DropDrawerLabel>
+        <DropDrawerLabel description={t('changeStoreHelp')}>{t('changeStore')}</DropDrawerLabel>
         {stores.map((store) => {
           const isSelected = store.id === displayStore?.id
           return (

@@ -6,6 +6,7 @@ export interface BellPopoverProps {
     /** Accessible label of the bell button. */
     ariaLabel: string
     title: string
+    description: string
     closeLabel: string
     children: ReactNode | ((close: () => void) => ReactNode)
 }

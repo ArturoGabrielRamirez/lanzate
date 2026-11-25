@@ -375,11 +375,8 @@ function TrackedProductCardRow({
               </Button>
             </DropDrawerTrigger>
             <DropDrawerContent>
-              <DropDrawerLabel className="flex flex-col">
-                <span className="text-sm font-semibold">{product.name}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {product.activeBatchCount} {t('columns.batches').toLowerCase()}
-                </span>
+              <DropDrawerLabel description={`${product.activeBatchCount} ${t('columns.batches').toLowerCase()}`}>
+                {product.name}
               </DropDrawerLabel>
               <DropDrawerSeparator />
               <DropDrawerGroup>

@@ -44,6 +44,7 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -1326,6 +1327,7 @@ export function OptionsVariantsStep({
         <DialogContent size="md">
           <DialogHeader>
             <DialogTitle>{t("kindChoiceDrawerTitle")}</DialogTitle>
+            <DialogDescription>{t("kindChoiceDrawerDescription")}</DialogDescription>
           </DialogHeader>
           <DialogBody>
             <RadioGroup
@@ -1380,6 +1382,7 @@ export function OptionsVariantsStep({
         <DialogContent size="md">
           <DialogHeader>
             <DialogTitle>{t("typeChoiceDrawerTitle")}</DialogTitle>
+            <DialogDescription>{t("typeChoiceDrawerDescription")}</DialogDescription>
           </DialogHeader>
           <DialogBody>
             <RadioGroup
@@ -1759,6 +1762,7 @@ export function OptionsVariantsStep({
                   <DialogTitle>
                     {isNewOption ? t("newOptionTitle") : t("editOptionTitle")}
                   </DialogTitle>
+                  <DialogDescription>{t("optionDialogDescription")}</DialogDescription>
                 </DialogHeader>
                 <DialogBody>
 
@@ -1878,6 +1882,7 @@ export function OptionsVariantsStep({
                   <DialogTitle>
                     {t("variantBatchDrawerTitle", { variant: editingBatchVariant?.attributeCombination ?? "" })}
                   </DialogTitle>
+                  <DialogDescription>{t("variantBatchDrawerDescription")}</DialogDescription>
                 </DialogHeader>
                 <DialogBody>
 

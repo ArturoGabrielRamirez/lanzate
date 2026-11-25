@@ -1,6 +1,7 @@
 'use client';
 
 import { Check, ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@/features/global/components/button/button';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
@@ -27,6 +28,7 @@ function OptionSelect({
     disabled,
     'aria-label': ariaLabel,
 }: OptionSelectProps) {
+    const t = useTranslations('global.optionSelect');
     const isMobile = useIsMobile();
     const currentOption = options.find((option) => option.value === value) ?? options[0];
 
@@ -45,7 +47,11 @@ function OptionSelect({
                 </Button>
             </DropDrawerTrigger>
             {/* menuClassName sizes the desktop menu; on phones the sheet always takes the full width. */}
-            <DropDrawerContent className={isMobile ? undefined : cn('w-44', menuClassName)}>
+            <DropDrawerContent
+                title={ariaLabel ?? t('title')}
+                description={t('description')}
+                className={isMobile ? undefined : cn('w-44', menuClassName)}
+            >
                 {options.map((option) => (
                     <DropDrawerItem
                         key={option.value}

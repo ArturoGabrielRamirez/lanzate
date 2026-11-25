@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -102,6 +103,7 @@ export function EditVariantDialog({
             <DialogTitle>
               {t("products.editVariant.dialogTitle")}
             </DialogTitle>
+            <DialogDescription>{t("products.editVariant.dialogDescription")}</DialogDescription>
           </DialogHeader>
           <div className="px-1 pb-2 overflow-y-auto">
             <EditVariantForm

@@ -1,14 +1,14 @@
 'use client'
 
-import { Camera } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/features/global/components/dialog/dialog'
+} from '@/features/global/components/dialog/dialog';
 import { CameraView } from '@/features/global/components/media/camera/camera-view'
 import type { CameraDialogProps } from '@/features/global/types/media.types'
 
@@ -40,10 +40,10 @@ export function CameraDialog({
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="lg" className="p-0 overflow-hidden">
         <DialogHeader className="px-6 pt-6 pb-0">
-          <DialogTitle className="flex items-center gap-2">
-            <Camera className="h-5 w-5" />
+          <DialogTitle>
             {resolvedTitle}
           </DialogTitle>
+          <DialogDescription>{t('dialogDescription')}</DialogDescription>
         </DialogHeader>
 
         <div className="p-6">

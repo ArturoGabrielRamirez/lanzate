@@ -25,6 +25,7 @@ export function CashRegisterModeBadge({ mode, subdomain, canConfigure }: CashReg
   return (
     <PopoverDrawer
       title={t('settings.modeLabel')}
+      description={t('settings.modeHelp')}
       trigger={
         <Button
           type="button"
