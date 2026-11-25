@@ -17,6 +17,7 @@ import { CopyButton } from '@/features/global/components/button/copy-button'
 import { NumberField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
+import { PopoverDrawer } from '@/features/global/components/popover-drawer/popover-drawer'
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group'
 import { Text } from '@/features/global/components/typography/text/text'
 import { Typography } from '@/features/global/components/typography/typography/typography'
@@ -55,7 +56,6 @@ import {
   DropDrawerItem,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer'
-import { Popover, PopoverContent, PopoverTrigger } from '@/features/shadcn/components/ui/popover'
 import {
   Select,
   SelectContent,
@@ -421,26 +421,29 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                   </>
                 )}
                 {hasDetails && (
-                  <Popover>
-                    <PopoverTrigger asChild>
+                  <PopoverDrawer
+                    title={tCheckout('viewCollectionData')}
+                    side="top"
+                    align="end"
+                    contentClassName="w-72"
+                    trigger={
                       <Button variant="link" size="xs" className="ml-auto h-auto p-0 text-muted-foreground!">
-                        ver datos
+                        {tCheckout('viewCollectionData')}
                       </Button>
-                    </PopoverTrigger>
-                    <PopoverContent side="top" align="end" className="w-72 p-3">
-                      <PaymentCollectionCard
-                          method={method}
-                          data={data}
-                          isVisible={true}
-                          amount={orderTotal}
-                          posConfig={{
-                            showCard: data?.posShowCollectionCard ?? true,
-                            showShareButtons: data?.posShowShareButtons ?? true,
-                            showQr: data?.posShowQr ?? true,
-                          }}
-                        />
-                    </PopoverContent>
-                  </Popover>
+                    }
+                  >
+                    <PaymentCollectionCard
+                      method={method}
+                      data={data}
+                      isVisible={true}
+                      amount={orderTotal}
+                      posConfig={{
+                        showCard: data?.posShowCollectionCard ?? true,
+                        showShareButtons: data?.posShowShareButtons ?? true,
+                        showQr: data?.posShowQr ?? true,
+                      }}
+                    />
+                  </PopoverDrawer>
                 )}
               </div>
             )

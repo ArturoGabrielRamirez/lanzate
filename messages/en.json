@@ -3159,6 +3159,7 @@
           "paymentAmount": "Amount",
           "paymentSectionTitle": "Payment method",
           "noPaymentMethodsConfigured": "No payment methods configured",
+          "viewCollectionData": "view details",
           "removePayment": "Remove payment",
           "singleMethod": "Single method",
           "noCharge": "No charge",
@@ -8193,6 +8194,7 @@
       "timeout": "Navi took too long to answer. Try again; if it does not get better, try in a few minutes."
     },
     "storeSelector": {
+      "title": "Change store",
       "employeeSuffix": "(employee)",
       "employee": "Employee",
       "pickerTitle": "Which store do you want to talk about?",

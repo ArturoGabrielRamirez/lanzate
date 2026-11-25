@@ -3168,6 +3168,7 @@
           "paymentAmount": "Monto",
           "paymentSectionTitle": "Medio de pago",
           "noPaymentMethodsConfigured": "Sin medios de pago configurados",
+          "viewCollectionData": "ver datos",
           "removePayment": "Eliminar pago",
           "singleMethod": "Un solo método",
           "noCharge": "Sin cobro",
@@ -8199,6 +8200,7 @@
       "timeout": "Navi tardó demasiado en responder. Intentá de nuevo; si no se arregla, probá en unos minutos."
     },
     "storeSelector": {
+      "title": "Cambiar tienda",
       "employeeSuffix": "(empleado)",
       "employee": "Empleado",
       "pickerTitle": "¿Con cuál tienda querés hablar?",

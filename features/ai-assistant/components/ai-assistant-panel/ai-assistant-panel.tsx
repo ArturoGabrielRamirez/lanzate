@@ -6,7 +6,7 @@
  * Fixed-position floating UI. Follows the same z-index / responsive strategy
  * as `notification-bell`:
  * - Desktop (≥1024px): fixed card panel anchored bottom-right
- * - Mobile (<1024px):  bottom sheet Drawer
+ * - Mobile (<1024px):  bottom sheet (global Dialog as a drawer)
  *
  * Extra behaviours:
  * - Idle timer: after 2 min with the panel closed, mascot enters `dormido` state
@@ -45,14 +45,9 @@ import {
   loadQuotaExhaustedView,
   preloadNaviPanel,
 } from '@/features/ai-assistant/utils/preload-navi-panel.utils';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog';
 import { useIsModalOpen } from '@/features/global/hooks/use-is-modal-open';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from '@/features/shadcn/components/ui/drawer';
 import { cn } from '@/features/shadcn/utils/cn';
 
 // The views only render while the panel is open, so they are loaded on demand: this panel is mounted
@@ -298,21 +293,18 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
         </div>
       )}
 
-      {/* ── Mobile panel (Drawer) ── */}
-      {/* Fullscreen when opened from the dashboard (replaces the inline
-          NaviChatCard there); a 70vh bottom sheet everywhere else. */}
+      {/* ── Mobile panel (bottom sheet) ── */}
+      {/* The global Dialog as a drawer on phones: the same sheet as every other dialog, 70vh tall. */}
       {(!isDashboard || isMobile) && (
         <div className="block lg:hidden">
-          <Drawer open={isOpen && isMobile} onOpenChange={(open) => !open && close()}>
-            <DrawerContent
-              className={cn(
-                'flex flex-col',
-                isDashboard ? 'h-[100dvh] mt-0 rounded-none' : 'h-[70vh]'
-              )}
-              data-testid="ai-panel-mobile"
-            >
-              <DrawerHeader className="pb-0 shrink-0">
-                <DrawerTitle className="sr-only">{panelTitle}</DrawerTitle>
+          <Dialog
+            responsive="drawer-mobile"
+            open={isOpen && isMobile}
+            onOpenChange={(open) => !open && close()}
+          >
+            <DialogContent className="flex h-[70vh] flex-col" data-testid="ai-panel-mobile">
+              <DialogHeader className="mb-0 shrink-0 border-b-0 pb-0">
+                <DialogTitle className="sr-only">{panelTitle}</DialogTitle>
                 <PanelHeaderContent
                   mascotState={displayState}
                   title={panelTitle}
@@ -321,13 +313,13 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
                   onHistory={() => setView('history')}
                   storeSelector={storeSelector}
                 />
-              </DrawerHeader>
-              <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+              </DialogHeader>
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                 {mismatchBanner}
                 {renderPanelContent()}
               </div>
-            </DrawerContent>
-          </Drawer>
+            </DialogContent>
+          </Dialog>
         </div>
       )}
     </>
