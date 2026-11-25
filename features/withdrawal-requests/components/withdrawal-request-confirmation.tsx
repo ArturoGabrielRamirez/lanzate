@@ -16,12 +16,12 @@ import { Button } from '@/features/global/components/button/button'
 import { CopyButton } from '@/features/global/components/button/copy-button'
 import { Text } from '@/features/global/components/typography/text/text'
 import { Title } from '@/features/global/components/typography/title/title'
+import { WITHDRAWAL_PAGE_CARD_STYLE, WITHDRAWAL_PAGE_MUTED_COLOR } from '@/features/withdrawal-requests/constants/withdrawal-page.constants'
 import type { WithdrawalRequestConfirmationProps } from '@/features/withdrawal-requests/types/withdrawal-request.types'
 import { Link } from '@/i18n/navigation'
 
 export function WithdrawalRequestConfirmation({ code, storeName, customerEmail, emailSent, subdomain }: WithdrawalRequestConfirmationProps) {
   const t = useTranslations('storefront.withdrawal.confirmation')
-  const mutedColor = 'color-mix(in srgb, var(--sf-text) 65%, transparent)'
 
   return (
     <div className="space-y-4 text-center" role="status">
@@ -34,14 +34,10 @@ export function WithdrawalRequestConfirmation({ code, storeName, customerEmail, 
       <BaseCard
         padding="none"
         rounded="md"
-        style={{
-          backgroundColor: 'var(--sf-bg)',
-          borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
-          color: 'var(--sf-text)',
-        }}
+        style={WITHDRAWAL_PAGE_CARD_STYLE}
       >
         <BaseCardContent className="space-y-1 py-4">
-          <Text className="text-xs uppercase tracking-wide" style={{ color: mutedColor }}>
+          <Text className="text-xs uppercase tracking-wide" style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>
             {t('codeLabel')}
           </Text>
           <div className="flex items-center justify-center gap-2">
@@ -54,9 +50,9 @@ export function WithdrawalRequestConfirmation({ code, storeName, customerEmail, 
         </BaseCardContent>
       </BaseCard>
 
-      <Text style={{ color: mutedColor }}>{t('keepCode')}</Text>
-      <Text style={{ color: mutedColor }}>{emailSent ? t('emailSent', { email: customerEmail }) : t('emailNotSent')}</Text>
-      <Text style={{ color: mutedColor }}>{t('next', { name: storeName })}</Text>
+      <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{t('keepCode')}</Text>
+      <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{emailSent ? t('emailSent', { email: customerEmail }) : t('emailNotSent')}</Text>
+      <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{t('next', { name: storeName })}</Text>
 
       <Button asChild>
         <Link href={`/s/${subdomain}`}>{t('backToStore')}</Link>

@@ -18,19 +18,12 @@ import { Title } from '@/features/global/components/typography/title/title'
 import { EMAIL_SUPPORT } from '@/features/global/constants/email.constants'
 import { getStorePublicDataAction } from '@/features/stores/actions'
 import { WithdrawalRequestForm } from '@/features/withdrawal-requests/components/withdrawal-request-form'
+import { WITHDRAWAL_PAGE_CARD_STYLE, WITHDRAWAL_PAGE_MUTED_COLOR } from '@/features/withdrawal-requests/constants/withdrawal-page.constants'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'storefront.withdrawal' })
   return { title: t('meta.title') }
-}
-
-const MUTED_COLOR = 'color-mix(in srgb, var(--sf-text) 70%, transparent)'
-// The card sets the text color the field labels inherit: without it they take the app's own (white in dark mode)
-const CARD_STYLE = {
-  backgroundColor: 'var(--sf-bg)',
-  borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
-  color: 'var(--sf-text)',
 }
 
 export default async function WithdrawalPage({
@@ -57,29 +50,29 @@ export default async function WithdrawalPage({
           <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
             {t('page.title')}
           </Title>
-          <Text className="mt-1" style={{ color: MUTED_COLOR }}>
+          <Text className="mt-1" style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>
             {t('page.subtitle', { name: storeName })}
           </Text>
         </div>
 
-        <BaseCard padding="none" rounded="xl" style={CARD_STYLE}>
+        <BaseCard padding="none" rounded="xl" style={WITHDRAWAL_PAGE_CARD_STYLE}>
           <BaseCardHeader title={cardTitle(t('form.title'))} />
           <BaseCardContent className="pt-0">
             <WithdrawalRequestForm subdomain={subdomain} storeName={storeName} initialOrderReference={order} />
           </BaseCardContent>
         </BaseCard>
 
-        <BaseCard padding="none" rounded="xl" style={CARD_STYLE}>
+        <BaseCard padding="none" rounded="xl" style={WITHDRAWAL_PAGE_CARD_STYLE}>
           <BaseCardHeader title={cardTitle(t('right.title'))} />
           <BaseCardContent className="pt-0">
-            <Text style={{ color: MUTED_COLOR }}>{t('right.body', { name: storeName })}</Text>
+            <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{t('right.body', { name: storeName })}</Text>
           </BaseCardContent>
         </BaseCard>
 
-        <BaseCard padding="none" rounded="xl" style={CARD_STYLE}>
+        <BaseCard padding="none" rounded="xl" style={WITHDRAWAL_PAGE_CARD_STYLE}>
           <BaseCardHeader title={cardTitle(t('how.title'))} />
           <BaseCardContent className="pt-0">
-            <ol className="list-decimal space-y-1 pl-5 text-sm" style={{ color: MUTED_COLOR }}>
+            <ol className="list-decimal space-y-1 pl-5 text-sm" style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>
               <li>{t('how.step1')}</li>
               <li>{t('how.step2')}</li>
               <li>{t('how.step3')}</li>
@@ -88,17 +81,17 @@ export default async function WithdrawalPage({
           </BaseCardContent>
         </BaseCard>
 
-        <BaseCard padding="none" rounded="xl" style={CARD_STYLE}>
+        <BaseCard padding="none" rounded="xl" style={WITHDRAWAL_PAGE_CARD_STYLE}>
           <BaseCardHeader title={cardTitle(t('returns.title'))} />
           <BaseCardContent className="pt-0">
-            <Text style={{ color: MUTED_COLOR }}>{t('returns.body')}</Text>
+            <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{t('returns.body')}</Text>
           </BaseCardContent>
         </BaseCard>
 
-        <BaseCard padding="none" rounded="xl" style={CARD_STYLE}>
+        <BaseCard padding="none" rounded="xl" style={WITHDRAWAL_PAGE_CARD_STYLE}>
           <BaseCardHeader title={cardTitle(t('exceptions.title'))} />
           <BaseCardContent className="pt-0">
-            <ul className="list-disc space-y-1 pl-5 text-sm" style={{ color: MUTED_COLOR }}>
+            <ul className="list-disc space-y-1 pl-5 text-sm" style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>
               <li>{t('exceptions.item1')}</li>
               <li>{t('exceptions.item2')}</li>
               <li>{t('exceptions.item3')}</li>
@@ -106,11 +99,11 @@ export default async function WithdrawalPage({
           </BaseCardContent>
         </BaseCard>
 
-        <BaseCard padding="none" rounded="xl" style={CARD_STYLE}>
+        <BaseCard padding="none" rounded="xl" style={WITHDRAWAL_PAGE_CARD_STYLE}>
           <BaseCardHeader title={cardTitle(t('responsibility.title'))} />
           <BaseCardContent className="space-y-2 pt-0">
-            <Text style={{ color: MUTED_COLOR }}>{t('responsibility.body', { name: storeName })}</Text>
-            <Text style={{ color: MUTED_COLOR }}>{t('responsibility.noReply', { email: EMAIL_SUPPORT })}</Text>
+            <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{t('responsibility.body', { name: storeName })}</Text>
+            <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{t('responsibility.noReply', { email: EMAIL_SUPPORT })}</Text>
           </BaseCardContent>
         </BaseCard>
       </div>
