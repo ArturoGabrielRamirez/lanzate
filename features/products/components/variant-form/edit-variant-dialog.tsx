@@ -98,14 +98,14 @@ export function EditVariantDialog({
       {state.isLoading ? (
         <EditVariantLoadingContent />
       ) : state.variant ? (
-        <DialogContent size="md" className="overflow-hidden">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle>
               {t("products.editVariant.dialogTitle")}
             </DialogTitle>
             <DialogDescription>{t("products.editVariant.dialogDescription")}</DialogDescription>
           </DialogHeader>
-          <div className="px-1 pb-2 overflow-y-auto">
+          <div className="px-1 pb-2">
             <EditVariantForm
               variant={state.variant}
               storeId={storeId}
@@ -122,7 +122,7 @@ export function EditVariantDialog({
 function EditVariantLoadingContent() {
   const t = useTranslations();
   return (
-    <DialogContent size="md" className="overflow-hidden">
+    <DialogContent size="md">
       <DialogTitle className="sr-only">
         {t("products.editVariant.dialogTitle")}
       </DialogTitle>

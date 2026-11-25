@@ -52,7 +52,8 @@ function KeyboardShortcutsHelp({ open, onOpenChange, context }: KeyboardShortcut
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-6xl p-0 gap-0 flex flex-col max-h-[90dvh]"
+        scroll="own"
+        className="sm:max-w-6xl p-0 gap-0"
         onOpenAutoFocus={(e) => {
           e.preventDefault()
           bodyRef.current?.focus()

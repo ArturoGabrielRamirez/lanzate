@@ -302,7 +302,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
             open={isOpen && isMobile}
             onOpenChange={(open) => !open && close()}
           >
-            <DialogContent className="flex h-[70dvh] flex-col" data-testid="ai-panel-mobile">
+            <DialogContent scroll="own" className="h-[70dvh]" data-testid="ai-panel-mobile">
               <DialogHeader className="mb-0 shrink-0 border-b-0 pb-0">
                 <DialogTitle className="sr-only">{panelTitle}</DialogTitle>
                 <PanelHeaderContent

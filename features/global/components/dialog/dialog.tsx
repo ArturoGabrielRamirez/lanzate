@@ -6,6 +6,7 @@ import * as React from "react"
 import { dialogContentVariants } from "@/features/global/components/dialog/dialog-variants"
 import { DialogContext } from "@/features/global/contexts/dialog-context"
 import { useDialogContext } from "@/features/global/hooks/use-dialog-context"
+import { useIsInStorefront } from "@/features/global/hooks/use-is-in-storefront"
 import { useIsMobile } from "@/features/global/hooks/use-mobile"
 import { useModalShortcutBlock } from "@/features/global/hooks/use-modal-shortcut-block"
 import type {
@@ -102,21 +103,44 @@ function ModalBlock() {
 
 // ---- Content ----
 
-const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
-    ({ className, size, showClose = true, children, ...props }, ref) => {
-        const { responsive, isMobile } = useDialogContext()
+/**
+ * How a dialog that is taller than the screen behaves (DialogContentProps.scroll):
+ * - "content": the whole content scrolls, with the header and the footer pinned (desktop; a phone's
+ *   sheet does the same by itself);
+ * - "own": the dialog is a flex column that never outgrows the screen and its own body scrolls;
+ * - "off": nothing is added (the public store keeps what it had; features/storefront is not touched).
+ * DialogHeader and DialogFooter read it to pin themselves only when the content is what scrolls.
+ */
+type DialogScrollMode = "content" | "own" | "off"
+const DialogScrollContext = React.createContext<DialogScrollMode>("off")
 
-        // drawer-mobile on mobile → Vaul Drawer
+// The content's padding (p-6) is what the pinned header and footer reach into, so they cover it while
+// the body scrolls under them. A dialog with another padding declares --dialog-bleed (and --dialog-gutter).
+// (Literal class names: Tailwind only generates what it can read in the source.)
+const PINNED_HEADER =
+    "sticky top-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mx-[calc(var(--dialog-bleed,1.5rem)*-1)] mt-[calc(var(--dialog-bleed,1.5rem)*-1)] -mb-4 bg-card px-[var(--dialog-gutter,1.5rem)] pt-[var(--dialog-bleed,1.5rem)] pb-4"
+const PINNED_FOOTER =
+    "sticky bottom-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mb-[calc(var(--dialog-bleed,1.5rem)*-1)] bg-card pb-6 [[data-slot=dialog-content]>&]:pb-6"
+
+const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
+    ({ className, size, showClose = true, scroll = "content", children, ...props }, ref) => {
+        const { responsive, isMobile } = useDialogContext()
+        const inStorefront = useIsInStorefront()
+        const mode: DialogScrollMode = inStorefront ? "off" : scroll
+
+        // drawer-mobile on mobile → Vaul Drawer (it already limits its height and scrolls its content)
         if (responsive === "drawer-mobile" && isMobile) {
             return (
                 <DrawerContent
                     ref={ref}
                     data-slot="dialog-content"
-                    className={cn("bg-card", className)}
+                    className={cn("bg-card", mode === "own" && "flex flex-col overflow-hidden", className)}
                     {...props}
                 >
-                    <ModalBlock />
-                    {children}
+                    <DialogScrollContext.Provider value={mode}>
+                        <ModalBlock />
+                        {children}
+                    </DialogScrollContext.Provider>
                 </DrawerContent>
             )
         }
@@ -127,11 +151,19 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                 ref={ref}
                 data-slot="dialog-content"
                 showCloseButton={showClose}
-                className={cn(dialogContentVariants({ size }), "bg-card shadow-sm", className)}
+                className={cn(
+                    dialogContentVariants({ size }),
+                    "bg-card shadow-sm",
+                    mode === "content" && "max-h-[90dvh] overflow-y-auto",
+                    mode === "own" && "flex max-h-[90dvh] flex-col overflow-hidden",
+                    className,
+                )}
                 {...props}
             >
-                <ModalBlock />
-                {children}
+                <DialogScrollContext.Provider value={mode}>
+                    <ModalBlock />
+                    {children}
+                </DialogScrollContext.Provider>
             </ShadcnDialogContent>
         )
     }
@@ -142,6 +174,7 @@ DialogContent.displayName = "DialogContent"
 
 function DialogHeader({ className, ...props }: DialogHeaderProps) {
     const { responsive, isMobile } = useDialogContext()
+    const scroll = React.useContext(DialogScrollContext)
 
     if (responsive === "drawer-mobile" && isMobile) {
         return (
@@ -153,7 +186,8 @@ function DialogHeader({ className, ...props }: DialogHeaderProps) {
         )
     }
 
-    return <ShadcnDialogHeader data-slot="dialog-header" className={className} {...props} />
+    // Desktop, content that scrolls: the header stays on top (neutral when nothing scrolls)
+    return <ShadcnDialogHeader data-slot="dialog-header" className={cn(scroll === "content" && PINNED_HEADER, className)} {...props} />
 }
 DialogHeader.displayName = "DialogHeader"
 
@@ -199,6 +233,7 @@ DialogBody.displayName = "DialogBody"
  */
 function ActionsFooter({ className, start, separator = true, bleed = true, children, ...props }: Omit<DialogFooterProps, "layout">) {
     const { responsive, isMobile } = useDialogContext()
+    const scroll = React.useContext(DialogScrollContext)
     const sheet = isMobile && responsive === "drawer-mobile"
 
     const modeClasses = (() => {
@@ -235,6 +270,8 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
             bleed && "[[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1.5rem)]",
             bleed && "[[data-slot=dialog-content]>&]:mx-[calc(var(--dialog-bleed,1.5rem)*-1)]",
             bleed && "[[data-slot=dialog-content]>&]:pb-[calc(1.5rem-var(--dialog-bleed,1.5rem))]",
+            // Content that scrolls: the footer stays at the bottom, reaching into the content's padding
+            scroll === "content" && PINNED_FOOTER,
         )
     })()
 

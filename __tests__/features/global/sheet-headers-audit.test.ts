@@ -93,6 +93,21 @@ describe('headers of dialogs and sheets', () => {
   });
 });
 
+describe('DialogContent layout', () => {
+  it('does not repeat what the scroll prop already does', () => {
+    // `scroll` (default "content", or "own") gives the max height, the scroll and the flex column: a
+    // dialog that writes them by hand drifts from the others (and from its phone version)
+    const problems: string[] = [];
+    for (const { path, text } of files) {
+      for (const { index, tag } of tagsOf(text, 'DialogContent')) {
+        const classes = tag.match(/className=("([^"]*)"|\{[^}]*\})/)?.[0] ?? '';
+        if (/flex-col|max-h-\[9\ddvh\]|overflow-y-auto/.test(classes)) problems.push(`${path}:${lineOf(text, index)}`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+});
+
 describe('menus and popovers', () => {
   it('a DropDrawerLabel is plain text with an optional description', () => {
     const problems: string[] = [];

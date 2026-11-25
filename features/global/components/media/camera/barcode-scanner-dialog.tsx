@@ -59,7 +59,7 @@ export function BarcodeScannerDialog({
   const resolvedTitle = title ?? t('dialogTitle');
   return (
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile" nested={nested}>
-      <DialogContent size="md" className="overflow-hidden">
+      <DialogContent size="md">
         <DialogHeader>
           <DialogTitle>
             {resolvedTitle}

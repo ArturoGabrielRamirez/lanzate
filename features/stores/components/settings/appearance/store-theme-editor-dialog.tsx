@@ -97,7 +97,7 @@ export function StoreThemeEditorDialog({
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange} responsive="drawer-mobile">
-            <DialogContent size="md" className="overflow-hidden flex flex-col max-h-[90dvh]">
+            <DialogContent size="md" scroll="own">
                 <DialogHeader className="pt-4 pb-2 shrink-0 max-lg:px-4">
                     <DialogTitle>
                         {isEditing ? t('titleEdit', { name: theme?.name }) : t('titleCreate')}

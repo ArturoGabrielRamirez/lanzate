@@ -129,7 +129,7 @@ function MarkdownEditor({
                                 {labels.previewButton}
                             </Button>
                         </DialogTrigger>
-                        <DialogContent size="full" className="max-h-[90dvh] flex flex-col">
+                        <DialogContent size="full" scroll="own">
                             <DialogHeader>
                                 <DialogTitle>
                                     {labels.previewDialogTitle}

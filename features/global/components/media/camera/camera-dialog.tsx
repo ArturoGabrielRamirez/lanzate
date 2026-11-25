@@ -38,15 +38,15 @@ export function CameraDialog({
   const resolvedTitle = title ?? t('dialogTitle');
   return (
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
-      <DialogContent size="lg" className="p-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-0">
+      <DialogContent size="lg">
+        <DialogHeader>
           <DialogTitle>
             {resolvedTitle}
           </DialogTitle>
           <DialogDescription>{t('dialogDescription')}</DialogDescription>
         </DialogHeader>
 
-        <div className="p-6">
+        <div>
           <CameraView
             onCapture={onCapture}
             onClose={() => onOpenChange(false)}

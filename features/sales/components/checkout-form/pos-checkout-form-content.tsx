@@ -498,7 +498,8 @@ export function PosCheckoutFormContent({
     <DialogContent
       size="lg"
       // No padding of its own: the body uses p-3 / md:px-6, and the footers line up through the gutter vars
-      className="overflow-hidden p-0 gap-0 [--dialog-bleed:0px] [--dialog-gutter:0.75rem] md:[--dialog-gutter:1.5rem]"
+      scroll="own"
+      className="p-0 gap-0 [--dialog-bleed:0px] [--dialog-gutter:0.75rem] md:[--dialog-gutter:1.5rem]"
       onOpenAutoFocus={(e) => {
         // Suppress Radix's default focus; CheckoutSingleStep handles auto-focus on mount.
         e.preventDefault()

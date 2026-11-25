@@ -21,6 +21,15 @@ export interface DialogContentProps
     extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
     VariantProps<typeof dialogContentVariants> {
     showClose?: boolean
+    /**
+     * What happens when the dialog is taller than the screen:
+     * - "content" (default): the content scrolls and the header and the footer stay in view. Needs the
+     *   content's own padding (p-6); a dialog with another one declares `--dialog-bleed` (and `--dialog-gutter`).
+     * - "own": the dialog is a flex column that never outgrows the screen and the caller's own
+     *   body scrolls (`flex-1 min-h-0 overflow-y-auto`), with the header and the footer outside of it.
+     * Inside the public store nothing is added (it keeps its own classes).
+     */
+    scroll?: "content" | "own"
 }
 
 export type DialogHeaderProps = React.HTMLAttributes<HTMLDivElement>
