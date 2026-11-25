@@ -195,6 +195,15 @@ export interface OrderExpiredEmailProps {
   orderUrl: string;
 }
 
+export interface WithdrawalRequestReceivedEmailProps {
+  customerName: string | null;
+  storeName: string;
+  /** The code that proves the request (ARR-XXXXXXXX). */
+  code: string;
+  /** The store's page for the buyer to come back to. */
+  storeUrl: string;
+}
+
 export interface DigitalDownloadEmailProps {
   customerName: string | null;
   storeName: string;

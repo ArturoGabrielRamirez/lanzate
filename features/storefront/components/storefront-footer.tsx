@@ -17,10 +17,12 @@ import { getTranslations } from 'next-intl/server';
 import { Container } from '@/features/global/components/container';
 import { Text } from '@/features/global/components/typography/text/text';
 import { LegalContentDialog } from '@/features/storefront/components/legal-content-dialog';
+import { STOREFRONT_WITHDRAWAL_ROUTE } from '@/features/storefront/constants';
 import type { StorefrontFooterProps } from '@/features/storefront/types/storefront.types';
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action';
 import { getStoreLegalContentAction } from '@/features/stores/actions/get-store-legal-content.action';
 import { getTodaySchedule, isOpenNow, parseOpeningHours } from '@/features/stores/utils/opening-hours.utils';
+import { Link } from '@/i18n/navigation';
 
 const MUTED_TEXT = 'color-mix(in srgb, var(--sf-text) 70%, transparent)';
 
@@ -119,9 +121,18 @@ export async function StorefrontFooter({ store }: StorefrontFooterProps) {
                         {t('rights')}
                     </Text>
 
-                    {legalContent?.content && (
-                        <LegalContentDialog triggerLabel={t('salesTermsLink')} content={legalContent.content} />
-                    )}
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+                        <Link
+                            href={`/s/${store.subdomain}${STOREFRONT_WITHDRAWAL_ROUTE}`}
+                            className="text-sm underline-offset-4 hover:underline"
+                            style={{ color: 'var(--sf-text)' }}
+                        >
+                            {t('withdrawalLink')}
+                        </Link>
+                        {legalContent?.content && (
+                            <LegalContentDialog triggerLabel={t('salesTermsLink')} content={legalContent.content} />
+                        )}
+                    </div>
                 </div>
             </Container>
         </footer>

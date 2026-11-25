@@ -128,3 +128,21 @@ Revisión de qué cubren los textos frente a lo que hace la app. Se cubrió con 
 - Tener la regla en los Términos no reemplaza la casilla: la casilla es la prueba de que la persona lo declaró. Se hace en la misma rama que el registro de aceptación.
 - Para compradores sin cuenta en la tienda pública no se pregunta: la relación es con la tienda y no se piden datos de edad.
 
+## 13. Arrepentimiento: lo implementado y los avisos al comprador (25/11/2026)
+
+Especificación y tareas en `agent-os/specs/withdrawal-button.md` y `withdrawal-button-tasks.md`.
+
+**Etapa 1 (rama `feature/withdrawal-request-form`):** tabla `withdrawal_requests`, página pública `/s/{tienda}/withdrawal` sin cuenta, código `ARR-XXXXXXXX` en pantalla y por mail, límites contra abuso, búsqueda del pedido por email (solo pedidos online de los últimos 30 días, se vincula si hay uno solo), enlaces en el encabezado, el menú del celular y el pie de la tienda.
+
+**Decisiones:**
+1. El enlace del encabezado no se mueve a "Mis pedidos": la Disposición 954/2025 lo pide visible desde el primer ingreso y sin registro. "Mis pedidos" suma un botón por tarjeta (etapa 3), solo si la compra puede devolverse, y muestra el estado y el código si ya se pidió.
+2. La solicitud se acepta siempre. Las que tienen compra encontrada avisan a la tienda; las demás van a "Sin pedido asociado", sin aviso. El comprador ve el mismo mensaje en ambos casos para no revelar quién compró.
+3. Si la persona está logueada y el pedido es suyo, la solicitud queda verificada aunque el email sea distinto.
+4. Los gastos de devolución son de la tienda (art. 34, Ley 24.240); cada tienda debe poder cargar sus instrucciones de devolución (pendiente, es el documento de devoluciones por tienda del punto 1 de este documento).
+
+**Aviso "quién responde" (ya en la página de arrepentimiento):** la venta es entre el comprador y la tienda; Lanzate provee la herramienta y no vende, no entrega ni reintegra; si la tienda no responde, escribir a soporte, y se mencionan los organismos de defensa del consumidor. No promete que Lanzate quede afuera de toda responsabilidad (una cláusula así puede ser abusiva con consumidores); el alcance real es la pregunta 4 del documento 00. **Falta** el mismo aviso en el checkout y en el pie de la tienda (con los enlaces legales de la sección 3).
+
+**Pendiente de decisión:** si el comprador sin cuenta debe aceptar los Términos y la Política de Privacidad de Lanzate en el checkout (casilla con registro de versión y fecha en el pedido). Los compradores con cuenta ya los aceptan al registrarse (cláusula 3.1 bis); el invitado hoy solo ve las condiciones de la tienda. Recomendación: sí, con una casilla única, y validar la redacción con la abogada antes.
+
+**Etapas siguientes:** 2) avisos a la tienda, pestaña "Arrepentimientos", responder por mail con registro, estados y mail al comprador; 3) botón por tarjeta en "Mis pedidos", enlace desde el seguimiento y datos precargados con sesión. No publicar la etapa 1 sola en producción: la tienda no se enteraría de las solicitudes.
+
