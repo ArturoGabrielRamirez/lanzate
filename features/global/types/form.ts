@@ -235,3 +235,26 @@ export type SwitchFieldProps = {
   description?: string;
   disabled?: boolean;
 };
+
+export type AutocompleteOption = {
+  value: string;
+  /** Text shown in the list. */
+  label: string;
+};
+
+export type AutocompleteFieldProps = {
+  label: string;
+  /** Text typed in the input (controlled). */
+  value: string;
+  onValueChange: (value: string) => void;
+  /** Called with the option the user picks from the list. */
+  onSelectOption: (option: AutocompleteOption) => void;
+  /** Suggestions; the list shows the ones whose label contains the typed text. */
+  options: AutocompleteOption[];
+  placeholder?: string;
+  /** Info icon with a tooltip at the end of the input. */
+  tooltip?: string;
+  /** Icon at the start of the input. */
+  icon?: React.ReactNode;
+  autoFocus?: boolean;
+};
