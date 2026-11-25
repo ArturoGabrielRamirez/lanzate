@@ -9,6 +9,7 @@ import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -83,7 +84,7 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
         {t('recentReports.triggerLabel')}
       </Button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={setOpen} responsive="drawer-mobile">
         <DialogContent size="lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -93,6 +94,7 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
             <DialogDescription>{t('recentReports.dialogDescription')}</DialogDescription>
           </DialogHeader>
 
+          <DialogBody>
           <div className="flex flex-col gap-2 py-2 max-h-[60vh] overflow-y-auto">
             {isLoading && (
               <p className="py-6 text-center text-sm text-muted-foreground">{t('recentReports.loading')}</p>
@@ -153,6 +155,7 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
           >
             {t('recentReports.viewAllLink')}
           </Link>
+          </DialogBody>
         </DialogContent>
       </Dialog>
     </>
