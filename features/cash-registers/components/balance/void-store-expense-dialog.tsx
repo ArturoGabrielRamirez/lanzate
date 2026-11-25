@@ -2,9 +2,6 @@
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { voidStoreExpenseAction } from '@/features/cash-registers/actions/void-store-expense.action';
 import { CASH_REGISTERS_ERROR_MESSAGES } from '@/features/cash-registers/constants/messages';
@@ -18,10 +15,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
-import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
-import { InputField } from '@/features/global/components/form/input-field';
+import { Form, InputField } from '@/features/global/components/form';
 import { formatCurrency } from '@/features/global/utils/format-currency';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
+
+import type { Resolver } from 'react-hook-form';
 
 /** Answers that mean the list is stale (voided in another tab, gone): reload it and close. */
 const STALE_LIST_ERRORS: string[] = [
@@ -37,32 +34,8 @@ const STALE_LIST_ERRORS: string[] = [
  * while open; same shape as `VoidCashMovementDialog`.
  */
 export function VoidStoreExpenseDialog({ expense, onOpenChange, onDone }: VoidStoreExpenseDialogProps) {
-  const t = useTranslations();
   const tDialog = useTranslations('store.analytics.balance.storeExpenses.voidDialog');
   const tCategory = useTranslations('store.cashRegisters.categories');
-  const [isPending, startTransition] = useTransition();
-
-  const methods = useForm<VoidStoreExpenseFormValues>({
-    resolver: yupResolver(voidStoreExpenseFormSchema),
-    defaultValues: { reason: '' },
-  });
-
-  function onSubmit(values: VoidStoreExpenseFormValues) {
-    startTransition(async () => {
-      const result = await voidStoreExpenseAction({ expenseId: expense.id, reason: values.reason });
-      if (result.hasError) {
-        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
-        if (STALE_LIST_ERRORS.includes(result.message)) {
-          onDone();
-          onOpenChange(false);
-        }
-        return;
-      }
-      toast.success(translateMessageKey(result.message, t, tDialog('done')));
-      onDone();
-      onOpenChange(false);
-    });
-  }
 
   return (
     <Dialog open onOpenChange={onOpenChange} responsive="drawer-mobile">
@@ -74,28 +47,38 @@ export function VoidStoreExpenseDialog({ expense, onOpenChange, onDone }: VoidSt
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
-
-          <FormProvider {...methods}>
-            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
-              <InputField
-                name="reason"
-                label={tDialog('reasonLabel')}
-                placeholder={tDialog('reasonPlaceholder')}
-                as="textarea"
-                rows={3}
-                maxLength={500}
-                isRequired
-                autoFocus
-              />
-              <DialogFormFooter
-                submit="confirm"
-                submitLabel={tDialog('submit')}
-                submitVariant="destructive"
-                onCancel={() => onOpenChange(false)}
-                isPending={isPending}
-              />
-            </form>
-          </FormProvider>
+          <Form<VoidStoreExpenseFormValues>
+            resolver={yupResolver(voidStoreExpenseFormSchema) as Resolver<VoidStoreExpenseFormValues>}
+            defaultValues={{ reason: '' }}
+            formAction={async (values) => {
+              const result = await voidStoreExpenseAction({ expenseId: expense.id, reason: values.reason });
+              if (result.hasError && STALE_LIST_ERRORS.includes(result.message)) {
+                onDone();
+                onOpenChange(false);
+              }
+              return result;
+            }}
+            onSuccess={() => {
+              onDone();
+              onOpenChange(false);
+            }}
+            successMessage={tDialog('done')}
+            contentButton={tDialog('submit')}
+            footer="dialog"
+            submitAction="confirm"
+            submitButtonVariant="destructive"
+          >
+            <InputField
+              name="reason"
+              label={tDialog('reasonLabel')}
+              placeholder={tDialog('reasonPlaceholder')}
+              as="textarea"
+              rows={3}
+              maxLength={500}
+              isRequired
+              autoFocus
+            />
+          </Form>
         </DialogBody>
       </DialogContent>
     </Dialog>

@@ -11,11 +11,12 @@
  * After it, the lot can be sold again.
  */
 
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Undo2, XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
-import { toast } from 'sonner';
+import { useMemo, useState } from 'react';
+import * as yup from 'yup';
 
 import { Button } from '@/features/global/components/button/button';
 import {
@@ -26,46 +27,32 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
-import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
+import { Form, InputField } from '@/features/global/components/form';
 import { rejectBatchAdjustmentAction } from '@/features/product-expiry/actions/reject-batch-adjustment.action';
 import { withdrawBatchReportAction } from '@/features/product-expiry/actions/withdraw-batch-report.action';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import type { CloseReportButtonProps } from '@/features/product-expiry/types';
-import { Label } from '@/features/shadcn/components/ui/label';
-import { Textarea } from '@/features/shadcn/components/ui/textarea';
+
+import type { Resolver } from 'react-hook-form';
+
+type CloseReportFormValues = { reason: string };
 
 export function CloseReportButton({ adjustmentId, subdomain, mode, disabled, onClosed }: CloseReportButtonProps) {
   const t = useTranslations(`store.productExpiry.${mode}`);
   const tGlobal = useTranslations();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
-  const [isPending, startTransition] = useTransition();
 
   const reasonRequired = mode === 'reject';
-
-  function handleSubmit() {
-    if (reasonRequired && !reason.trim()) {
-      toast.error(tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.REJECTION_REASON_REQUIRED));
-      return;
-    }
-    startTransition(async () => {
-      const action = mode === 'reject' ? rejectBatchAdjustmentAction : withdrawBatchReportAction;
-      const result = await action(subdomain, { adjustmentId, reason: reason.trim() || null });
-      if (result.hasError) {
-        toast.error(translateMessageKey(result.message, tGlobal, tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED), result.messageValues));
-        return;
-      }
-      toast.success(
-        tGlobal(mode === 'reject' ? PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_REJECTED : PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORT_WITHDRAWN),
-      );
-      setOpen(false);
-      setReason('');
-      onClosed?.();
-      router.refresh();
-    });
-  }
+  const schema = useMemo(
+    () =>
+      yup.object({
+        reason: reasonRequired
+          ? yup.string().trim().max(500).required(PRODUCT_EXPIRY_ERROR_MESSAGES.REJECTION_REASON_REQUIRED)
+          : yup.string().trim().max(500).default(''),
+      }),
+    [reasonRequired],
+  );
 
   return (
     <>
@@ -86,29 +73,37 @@ export function CloseReportButton({ adjustmentId, subdomain, mode, disabled, onC
             <DialogDescription>{t('description')}</DialogDescription>
           </DialogHeader>
           <DialogBody>
-
-            <div className="flex flex-col gap-1.5 py-2">
-              <Label htmlFor={`close-report-${adjustmentId}`}>{t('reasonLabel')}</Label>
-              <Textarea
-                id={`close-report-${adjustmentId}`}
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder={t('reasonPlaceholder')}
-                maxLength={500}
-                disabled={isPending}
-              />
-            </div>
-
-            <DialogFormFooter
-              submit="confirm"
-              submitLabel={t('submit')}
-              submitVariant={mode === 'reject' ? 'destructive' : undefined}
-              onSubmit={handleSubmit}
-              submitDisabled={reasonRequired && !reason.trim()}
+            <Form<CloseReportFormValues>
+              resolver={yupResolver(schema) as Resolver<CloseReportFormValues>}
+              defaultValues={{ reason: '' }}
+              formAction={(values) => {
+                const action = mode === 'reject' ? rejectBatchAdjustmentAction : withdrawBatchReportAction;
+                return action(subdomain, { adjustmentId, reason: values.reason.trim() || null });
+              }}
+              onSuccess={() => {
+                setOpen(false);
+                onClosed?.();
+                router.refresh();
+              }}
+              successMessage={tGlobal(
+                mode === 'reject' ? PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_REJECTED : PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORT_WITHDRAWN,
+              )}
+              contentButton={t('submit')}
+              footer="dialog"
+              submitAction="confirm"
+              submitButtonVariant={mode === 'reject' ? 'destructive' : undefined}
               cancelLabel={t('cancel')}
-              onCancel={() => setOpen(false)}
-              isPending={isPending}
-            />
+            >
+              <InputField
+                name="reason"
+                label={t('reasonLabel')}
+                placeholder={t('reasonPlaceholder')}
+                as="textarea"
+                rows={3}
+                maxLength={500}
+                isRequired={reasonRequired}
+              />
+            </Form>
           </DialogBody>
         </DialogContent>
       </Dialog>
