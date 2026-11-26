@@ -280,6 +280,18 @@ export type { LoginFormData, SignupFormData } from './types';
 - **Authentication**: Use Supabase Auth properly
 - **Environment variables**: Never expose secrets to client
 
+## Dependencias congeladas: NO actualizar sin acordarlo (Arturo y Horacio)
+
+**Prisma queda en la versión 7.2.0** (`prisma`, `@prisma/client`, `@prisma/adapter-pg` y `@prisma/nextjs-monorepo-workaround-plugin`). Salió una versión nueva que cambia comportamientos que el proyecto usa, y la actualización se decide entre Arturo y Horacio; hasta entonces **no se sube**.
+
+- No correr `bun update`, `bun add prisma@latest`, `bun add @prisma/client@latest` ni `bunx prisma@latest ...`.
+- No aceptar ni abrir PRs de Renovate, Dependabot o similares que toquen estos paquetes, ni cambiar sus versiones en `package.json` o `bun.lock`.
+- Si un mensaje de la terminal sugiere actualizar Prisma (por ejemplo "npm i @prisma/client@latest"), **ignorarlo**.
+- Los comandos de siempre siguen valiendo con la versión actual: `bunx prisma generate`, `bunx prisma migrate status` y `bunx prisma migrate deploy` (nunca `migrate dev` ni `migrate reset`, ver `agent-os/refactor-log.md`).
+- Si una tarea parece necesitar una versión nueva de Prisma, **parar y avisar** en lugar de actualizar.
+
+Cuando se decida actualizar, se hace en una rama propia, con la lista de cambios de esa versión revisada antes y la suite de tests corrida en un entorno sin la base real. Después se quita esta sección.
+
 ## UI: componentes globales y refactor en curso
 
 Antes de escribir o cambiar interfaz, leé `agent-os/refactor-log.md`: tiene el catálogo "si necesitás X, usá Y" (botones, badges, chips, toggles, tablas, campos), el historial de qué se reemplazó y por qué, las excepciones y lo que viene. No hagas a mano un `<button>`, un badge o una fila de tabla si ya hay un componente global, y no toques la tienda pública (`features/storefront`, `app/[locale]/s/`). Si mergeás una rama de refactor, sumá una fila al historial de ese archivo.
