@@ -81,7 +81,13 @@ export function WithdrawalRequestForm({ subdomain, storeName, initialOrderRefere
         description={t('form.orderReferenceHint')}
         startIcon={<Hash className="h-4 w-4" />}
       />
-      <StorefrontInputField name="comment" as="textarea" label={t('form.comment')} placeholder={t('form.commentPlaceholder')} />
+      <StorefrontInputField
+        name="comment"
+        as="textarea"
+        label={t('form.comment')}
+        placeholder={t('form.commentPlaceholder')}
+        description={t('form.commentHint')}
+      />
     </Form>
   )
 }

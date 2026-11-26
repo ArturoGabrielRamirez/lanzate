@@ -10,7 +10,7 @@ export async function resolveNotificationRecipientsData(
 
   const store = await prisma.store.findUnique({
     where: { id: storeId },
-    select: { ownerId: true, name: true },
+    select: { ownerId: true, name: true, subdomain: true },
   });
   if (!store) return null;
 
@@ -26,5 +26,5 @@ export async function resolveNotificationRecipientsData(
   const recipients = new Set([store.ownerId, ...employeeIds]);
   if (excludeUserId) recipients.delete(excludeUserId);
 
-  return { recipients: Array.from(recipients), storeName: store.name };
+  return { recipients: Array.from(recipients), storeName: store.name, storeSubdomain: store.subdomain };
 }

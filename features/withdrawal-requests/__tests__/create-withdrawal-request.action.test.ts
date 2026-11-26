@@ -10,6 +10,7 @@ const state = {
   emailSent: true,
   serviceCalls: [] as Array<Record<string, unknown>>,
   emailCalls: 0,
+  notifyCalls: 0,
   serviceError: null as Error | null,
 }
 
@@ -32,6 +33,11 @@ mock.module('@/features/withdrawal-requests/services/create-withdrawal-request.s
     }
   },
 }))
+mock.module('@/features/withdrawal-requests/services/notify-store-of-withdrawal.service', () => ({
+  notifyStoreOfWithdrawalService: async () => {
+    state.notifyCalls++
+  },
+}))
 mock.module('@/features/withdrawal-requests/services/send-withdrawal-request-email.service', () => ({
   sendWithdrawalRequestEmailService: async () => {
     state.emailCalls++
@@ -49,6 +55,7 @@ beforeEach(() => {
   state.emailSent = true
   state.serviceCalls = []
   state.emailCalls = 0
+  state.notifyCalls = 0
   state.serviceError = null
 })
 
@@ -58,6 +65,7 @@ describe('createWithdrawalRequestAction', () => {
     expect(result.hasError).toBe(false)
     expect(result.payload).toMatchObject({ code: 'ARR-ABCDEFGH', emailSent: true, storeName: 'Mi Tienda' })
     expect(state.emailCalls).toBe(1)
+    expect(state.notifyCalls).toBe(1)
     expect(state.serviceCalls[0]).toMatchObject({ customerEmail: 'ana@mail.com', clientIpHash: 'ip-hash' })
   })
 
@@ -80,6 +88,7 @@ describe('createWithdrawalRequestAction', () => {
     expect(result.hasError).toBe(true)
     expect(result.message).toBe('errors.withdrawal.botDetected')
     expect(state.serviceCalls).toHaveLength(0)
+    expect(state.notifyCalls).toBe(0)
   })
 
   it('rejects an invalid email with its translation key', async () => {

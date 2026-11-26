@@ -11,6 +11,9 @@ import { OrderListSkeleton } from '@/features/sales/components/order-list-skelet
 import type { OrdersPageProps } from '@/features/sales/types/components';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { getStoreAccessContextData } from '@/features/stores/data';
+import { OrdersViewToggle } from '@/features/withdrawal-requests/components/orders-view-toggle';
+import { countOpenWithdrawalRequestsData } from '@/features/withdrawal-requests/data/count-open-withdrawal-requests.data';
+import { canManageWithdrawals } from '@/features/withdrawal-requests/utils/can-manage-withdrawals';
 
 import type { Metadata } from 'next';
 
@@ -48,8 +51,13 @@ export default async function OrdersPage({ params, searchParams }: OrdersPagePro
     );
   }
 
+  // The owner and whoever can update orders also handle the withdrawal requests: they get the switch
+  const canSeeWithdrawals = canManageWithdrawals(accessContext);
+  const openWithdrawals = canSeeWithdrawals ? await countOpenWithdrawalRequestsData(accessContext.store.id) : 0;
+
   return (
     <ContainerInner className="grow flex flex-col gap-4">
+      {canSeeWithdrawals && <OrdersViewToggle subdomain={subdomain} active="orders" openWithdrawals={openWithdrawals} />}
       <OrderFilters />
       <Suspense fallback={<OrderListSkeleton />}>
         <OrderListFetcher

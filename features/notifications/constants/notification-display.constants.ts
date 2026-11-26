@@ -36,6 +36,7 @@ export const NOTIFICATION_DISPLAY: Record<NotificationType, { icon: LucideIcon; 
   PLAN_ACTIVATED: { icon: Sparkles, variant: 'success' },
   PLAN_CANCELLED: { icon: XCircle, variant: 'destructive' },
   ORDER_RECEIVED: { icon: ShoppingCart, variant: 'info' },
+  WITHDRAWAL_REQUESTED: { icon: Undo2, variant: 'warning' },
   ORDER_CANCELLED: { icon: Ban, variant: 'destructive' },
   REFUND_PROCESSED: { icon: Undo2, variant: 'info' },
   PRODUCT_CREATED: { icon: Package, variant: 'info' },

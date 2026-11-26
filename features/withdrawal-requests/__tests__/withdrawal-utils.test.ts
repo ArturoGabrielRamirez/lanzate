@@ -10,6 +10,7 @@ import {
   WITHDRAWAL_CODE_PREFIX,
 } from '@/features/withdrawal-requests/constants/withdrawal-request.constants'
 import { generateWithdrawalCode } from '@/features/withdrawal-requests/utils/generate-withdrawal-code'
+import { isOrderEmailMatch } from '@/features/withdrawal-requests/utils/is-order-email-match'
 import { isWithdrawalLate } from '@/features/withdrawal-requests/utils/is-withdrawal-late'
 
 describe('generateWithdrawalCode', () => {
@@ -48,5 +49,19 @@ describe('isWithdrawalLate', () => {
 
   it('is not late when there is no reference date', () => {
     expect(isWithdrawalLate(null, now)).toBe(false)
+  })
+})
+
+describe('isOrderEmailMatch', () => {
+  it('matches ignoring case and spaces', () => {
+    expect(isOrderEmailMatch(' Ana@Mail.com ', 'ana@mail.com')).toBe(true)
+  })
+
+  it('does not match another email', () => {
+    expect(isOrderEmailMatch('otra@mail.com', 'ana@mail.com')).toBe(false)
+  })
+
+  it('never matches an order without an email', () => {
+    expect(isOrderEmailMatch(null, 'ana@mail.com')).toBe(false)
   })
 })

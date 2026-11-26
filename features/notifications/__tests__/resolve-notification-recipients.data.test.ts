@@ -24,7 +24,7 @@ const OWNER_ID = 'owner-001';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockStoreFindUnique.mockResolvedValue({ ownerId: OWNER_ID, name: 'Mi Tienda' });
+  mockStoreFindUnique.mockResolvedValue({ ownerId: OWNER_ID, name: 'Mi Tienda', subdomain: 'mi-tienda' });
   mockEmployeeFindMany.mockResolvedValue([]);
 });
 
@@ -32,7 +32,7 @@ describe('resolveNotificationRecipientsData', () => {
   it('returns only the owner when no permission is requested', async () => {
     const result = await resolveNotificationRecipientsData(STORE_ID);
 
-    expect(result).toEqual({ recipients: [OWNER_ID], storeName: 'Mi Tienda' });
+    expect(result).toEqual({ recipients: [OWNER_ID], storeName: 'Mi Tienda', storeSubdomain: 'mi-tienda' });
     expect(mockEmployeeFindMany).not.toHaveBeenCalled();
   });
 

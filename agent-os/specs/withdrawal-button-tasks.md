@@ -113,3 +113,20 @@ Feature nueva: `features/withdrawal-requests/` (`actions/`, `data/`, `services/`
 
 - **Etapa 2:** `NotificationType.WITHDRAWAL_REQUESTED`, aviso (`fireNotification`, `can_update_orders`) y mail al dueño, pestaña "Arrepentimientos" con `ToggleGroup` en pedidos, acciones de estado, marca de 24 h.
 - **Etapa 3:** enlace en el encabezado y el menú móvil, y enlace desde el seguimiento con el pedido precargado (minor al mergear).
+
+
+---
+
+## Etapa 2a (hecha)
+
+- Migración: valor `WITHDRAWAL_REQUESTED` en `NotificationType` (aplicada con `migrate deploy`).
+- `isOrderEmailMatch`, `verified` y `orderNumber` en el servicio de alta; `notifyStoreOfWithdrawalService` (campanita y mail al dueño, solo verificadas y solo la primera vez); mail `WithdrawalRequestStoreEmail`.
+- Datos: `listWithdrawalRequestsData`, `countOpenWithdrawalRequestsData`, `getWithdrawalRequestDetailData` (siempre con `storeId`).
+- Pantallas: `orders/withdrawals` (lista) y `orders/withdrawals/[requestId]` (detalle); selector `OrdersViewToggle` en Pedidos y en Arrepentimientos.
+- Tests: utilidades, servicio de aviso, alta con `verified`, componentes del panel (65 en total del feature).
+
+## Etapa 2b (pendiente)
+
+- Tabla `withdrawal_request_messages` (migración aditiva) y acciones del panel: responder por mail (con `replyTo` del email de la sucursal principal o, si no hay, el del dueño), pasar a en curso, resolver, rechazar con motivo.
+- Mails al comprador en cada cambio de estado y el historial de mensajes dentro del detalle.
+- Rama aparte y prioritaria: cerrar la solicitud al reembolsar el pedido vinculado.
