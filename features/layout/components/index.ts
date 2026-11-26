@@ -11,5 +11,4 @@ export { DesktopNavLinks } from '@/features/layout/components/desktop-nav-links'
 export { UserAvatarSkeleton } from '@/features/layout/components/user-avatar-skeleton';
 export { UserAvatarMenu } from '@/features/layout/components/user-avatar-menu';
 export { UserAvatarContainer } from '@/features/layout/components/user-avatar-container';
-export { DefaultBottomNavRegistrar } from '@/features/layout/components/default-bottom-nav-registrar';
 export { DefaultFloatingNavRegistrar } from '@/features/layout/components/default-floating-nav-registrar';

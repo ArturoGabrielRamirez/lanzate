@@ -7,7 +7,6 @@ export function BranchActivityTimelineBar({
   visibleHours,
   activeHour,
   progress,
-  onHourClick,
 }: BranchActivityTimelineBarProps) {
   return (
     <div className="relative w-72 shrink-0 rounded-md border border-border bg-background/40">
@@ -16,21 +15,19 @@ export function BranchActivityTimelineBar({
         style={{ gridTemplateColumns: `repeat(${visibleHours.length}, 1fr)` }}
       >
         {visibleHours.map((hour) => (
-          <button
+          <div
             key={hour.hour}
-            type="button"
             className={cn(
               "relative flex h-8 items-center justify-center border-r border-border text-[10px] text-muted-foreground last:border-r-0",
               hour.hour === activeHour && "bg-primary/10 text-primary",
               hour.orders.length > 0 && "font-semibold text-foreground",
             )}
-            onClick={onHourClick}
           >
             {hour.label}
             {hour.orders.length > 0 && (
               <span className="absolute bottom-1 h-1 w-1 rounded-full bg-primary" />
             )}
-          </button>
+          </div>
         ))}
       </div>
       <span

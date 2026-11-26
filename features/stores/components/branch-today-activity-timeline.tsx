@@ -78,7 +78,6 @@ export function BranchTodayActivityTimeline({
               visibleHours={visibleHours}
               activeHour={activeHour}
               progress={progress}
-              onHourClick={() => setExpanded(true)}
             />
             <div className="w-px bg-border self-stretch" />
             <TimelineExpandToggle

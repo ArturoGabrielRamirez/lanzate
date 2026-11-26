@@ -37,7 +37,6 @@ export type {
 } from '@/features/layout/types/private-layout.types';
 
 export type {
-    DefaultBottomNavLabels,
     DefaultFloatingNavLabels,
 } from '@/features/layout/types/bottom-nav.types';
 

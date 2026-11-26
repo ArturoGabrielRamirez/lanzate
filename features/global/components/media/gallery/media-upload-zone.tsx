@@ -57,6 +57,8 @@ export function MediaUploadZone({
   }
 
   return (
+    // Exception: a drop zone that also opens the file picker on click. It stays a div because it is a
+    // drag-and-drop target around a hidden file input, not a labelled button
     <div
       role="button"
       tabIndex={disabled || isAtLimit ? -1 : 0}

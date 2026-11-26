@@ -26,7 +26,7 @@ mock.module('@/features/global/components/tooltip/tooltip', () => ({
 }));
 
 mock.module('@/features/global/hooks/use-bottom-nav', () => ({
-  useBottomNav: () => ({ setActivePanel: mock() }),
+  useBottomNav: () => ({}),
 }));
 
 const previewStoreId = PREVIEW_STORE_ID_FOR_TESTS;

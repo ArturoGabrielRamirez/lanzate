@@ -20,6 +20,7 @@ export function PrintPageShell({ children, orderNumber, title }: PrintPageShellP
           {title ?? `Comprobante #${orderNumber}`}
         </span>
         <div className="flex items-center gap-2">
+          {/* Exception: the print page is black and white on purpose, outside the app theme, so it does not use the themed Button */}
           <button
             onClick={() => window.print()}
             className="flex items-center gap-1.5 rounded-md bg-black px-3 py-1.5 text-sm font-medium text-white hover:bg-black/80 transition-colors"
@@ -27,6 +28,7 @@ export function PrintPageShell({ children, orderNumber, title }: PrintPageShellP
             <Printer className="size-3.5" />
             Imprimir / Guardar PDF
           </button>
+          {/* Exception: the print page is black and white on purpose, outside the app theme, so it does not use the themed Button */}
           <button
             onClick={() => window.close()}
             className="flex items-center gap-1.5 rounded-md border border-black/20 px-3 py-1.5 text-sm text-black/60 hover:bg-black/5 transition-colors"

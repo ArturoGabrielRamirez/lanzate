@@ -1,12 +1,5 @@
 import type { ProfileSubNavLabels } from '@/features/profile/constants/profile-side-nav.constants';
 
-export interface DefaultBottomNavLabels {
-    home: string;
-    newSale: string;
-    stores: string;
-    profile: string;
-}
-
 export interface DefaultFloatingNavLabels {
     home: string;
     stores: string;

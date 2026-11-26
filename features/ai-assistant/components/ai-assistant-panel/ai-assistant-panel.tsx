@@ -45,6 +45,7 @@ import {
   loadQuotaExhaustedView,
   preloadNaviPanel,
 } from '@/features/ai-assistant/utils/preload-navi-panel.utils';
+import { Button } from '@/features/global/components/button/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog';
 import { useIsModalOpen } from '@/features/global/hooks/use-is-modal-open';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
@@ -219,12 +220,14 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
 
       {/* ── Trigger button (desktop only) ── */}
       {/* On mobile, Navi is reached via the bottom nav bar's own icon
-          instead (see bottom-nav-bar.tsx), so this floating trigger is
+          instead (see floating-nav-bar.tsx), so this floating trigger is
           desktop-only. On the desktop dashboard, the grid has its own
           inline NaviChatCard, so no trigger is needed there either. */}
       {showFloatingTrigger && (
-        <button
+        <Button
           type="button"
+          variant="outline"
+          rounded
           onClick={() => { wakeUp(); toggle(); }}
           onMouseEnter={() => { wakeUp(); preloadNaviPanel(); }}
           onFocus={preloadNaviPanel}
@@ -234,22 +237,17 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
           className={cn(
             // Below z-50 so dialogs, drawers, popovers and their overlays cover Navi
             // (trigger 45 > panel 44 > bubble 43).
-            'fixed right-4 bottom-6',
-            'z-[45]',
-            'rounded-full shadow-lg',
-            'bg-background border border-border',
-            'flex items-center justify-center',
-            'w-16 h-16',
-            'transition-shadow hover:shadow-xl',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+            'fixed right-4 bottom-6 z-[45]',
+            // Big round button that holds the mascot; opaque because it floats over the page
+            'size-16 p-0 shadow-lg bg-background!',
           )}
         >
           {isOpen ? (
-            <X className="h-5 w-5 text-foreground" aria-hidden="true" />
+            <X className="size-5" aria-hidden="true" />
           ) : (
             <NaviMascot state={displayState} size={54} />
           )}
-        </button>
+        </Button>
       )}
 
       {/* ── Desktop panel ── */}

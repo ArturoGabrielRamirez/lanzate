@@ -1127,6 +1127,7 @@ export function OptionsVariantsStep({
         {stage !== "pick-kind" && (
           <div className="flex flex-wrap items-center gap-2">
             <AnimatePresence initial={false}>
+              {/* Exception: a badge that morphs into place from the chosen card (shared layoutId), so it needs motion.button */}
               <motion.button
                 key="kind-badge"
                 type="button"
@@ -1158,6 +1159,7 @@ export function OptionsVariantsStep({
               </motion.button>
 
               {stage === "resolved" && (
+                // Exception: same as the badge above (shared layoutId with the type card)
                 <motion.button
                   key="type-badge"
                   type="button"

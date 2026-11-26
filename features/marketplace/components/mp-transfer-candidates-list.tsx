@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
+import { Button } from '@/features/global/components/button/button'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { getPosMpTransferCandidatesAction } from '@/features/marketplace/actions/get-pos-mp-transfer-candidates.action'
 import type { MpTransferCandidatesListProps } from '@/features/marketplace/types/components'
@@ -55,20 +56,23 @@ export function MpTransferCandidatesList({ storeId, onSelect }: MpTransferCandid
       ) : (
         <div className="flex flex-col gap-1">
           {candidates.map((candidate) => (
-            <button
+            <Button
               key={candidate.mpPaymentId}
               type="button"
+              variant="row"
+              size="row"
               onClick={() => onSelect(candidate)}
-              className="flex items-center justify-between rounded-lg border border-border/60 bg-background px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted/50"
             >
-              <span className="flex flex-col">
-                <span className="font-mono font-semibold tabular-nums">{formatCurrency(candidate.amount)}</span>
-                <span className="text-muted-foreground">{candidate.payerEmail ?? t('transfersUnknownPayer')}</span>
+              <span className="flex w-full items-center justify-between gap-2">
+                <span className="flex flex-col">
+                  <span className="font-mono font-semibold tabular-nums">{formatCurrency(candidate.amount)}</span>
+                  <span className="text-muted-foreground">{candidate.payerEmail ?? t('transfersUnknownPayer')}</span>
+                </span>
+                <span className="text-muted-foreground">
+                  {new Date(candidate.dateApproved).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
+                </span>
               </span>
-              <span className="text-muted-foreground">
-                {new Date(candidate.dateApproved).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            </button>
+            </Button>
           ))}
         </div>
       )}

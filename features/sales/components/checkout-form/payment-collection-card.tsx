@@ -4,9 +4,9 @@ import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SiWhatsapp } from "react-icons/si";
 
+import { Button } from "@/features/global/components/button/button";
 import { CopyButton } from "@/features/global/components/button/copy-button";
 import type { PaymentCollectionCardProps } from "@/features/sales/types/checkout-form.types";
-import { Button } from "@/features/shadcn/components/ui/button";
 
 /**
  * PaymentCollectionCard
@@ -118,10 +118,9 @@ export function PaymentCollectionCard({
                                 href={waUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5"
                                 data-testid="whatsapp-share-button"
                             >
-                                <SiWhatsapp className="size-3.5 text-green-500" />
+                                <SiWhatsapp className="text-green-500" />
                                 {t("shareWhatsApp")}
                             </a>
                         </Button>

@@ -3,11 +3,10 @@
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { MP_PORTAL_ACTIVITIES_URL } from '@/features/marketplace/constants/mp-account-dashboard.constants';
-import { buttonVariants } from '@/features/shadcn/components/ui/button';
-import { cn } from '@/features/shadcn/utils/cn';
+import { Button } from '@/features/global/components/button/button';
 import { formatAbsoluteDate } from '@/features/global/utils/date-formatting';
 import { formatCurrency } from '@/features/global/utils/format-currency';
+import { MP_PORTAL_ACTIVITIES_URL } from '@/features/marketplace/constants/mp-account-dashboard.constants';
 import type { MpChargebackAlertProps } from '@/features/sales/types/order-detail.types';
 
 export function MpChargebackAlert({ amount, currency, chargebackDate }: MpChargebackAlertProps) {
@@ -29,15 +28,12 @@ export function MpChargebackAlert({ amount, currency, chargebackDate }: MpCharge
         </div>
       </div>
       <div className="flex justify-end">
-        <a
-          href={MP_PORTAL_ACTIVITIES_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(buttonVariants({ variant: 'destructive', size: 'sm' }), 'gap-1.5')}
-        >
-          <ExternalLink className="size-3.5" />
-          {t('cta')}
-        </a>
+        <Button asChild variant="destructive" size="sm">
+          <a href={MP_PORTAL_ACTIVITIES_URL} target="_blank" rel="noopener noreferrer">
+            <ExternalLink />
+            {t('cta')}
+          </a>
+        </Button>
       </div>
     </div>
   );

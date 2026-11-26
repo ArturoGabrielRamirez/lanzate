@@ -25,6 +25,7 @@ export function StoresListKeyboardShortcutsProvider() {
 
   return (
     <div className="hidden">
+      {/* Exception: hidden trigger (no UI) that the keyboard shortcut clicks to open the create dialog */}
       <CreateStoreForm trigger={<button ref={triggerRef} aria-hidden tabIndex={-1} />} />
     </div>
   )

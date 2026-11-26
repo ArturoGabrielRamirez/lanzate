@@ -187,9 +187,6 @@ export interface StoreFloatingNavRegistrarProps {
     accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
 }
 
-/** @deprecated The old bottom bar's registrar (unused, pending deletion — see agent-os/refactor-log.md §6). */
-export type StoreBottomNavRegistrarProps = StoreFloatingNavRegistrarProps;
-
 export interface BranchListContainerProps {
     branches: SerializedBranch[];
     total: number;

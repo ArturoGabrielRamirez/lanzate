@@ -62,6 +62,7 @@ export function LockedEditPencil({ title, description, action }: LockedEditPenci
           subdomain={action.subdomain}
           canManageStock={action.canManageStock}
           section={action.section}
+          // Exception: hidden trigger (no UI) that the code clicks to open the form, like the keyboard-shortcuts one
           trigger={<button ref={formTriggerRef} type="button" hidden aria-hidden tabIndex={-1} />}
         />
       )}

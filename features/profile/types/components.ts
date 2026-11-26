@@ -8,14 +8,6 @@ import type { ReactNode } from 'react';
 
 export type { NavBtn } from '@/features/global/types/sidebar-nav.types';
 
-export interface ProfileBottomNavLabels {
-  back: string;
-  myProfile: string;
-  billing: string;
-  security: string;
-  settings: string;
-}
-
 export interface ProfileSegmentConfig {
   title: string;
   label: string;

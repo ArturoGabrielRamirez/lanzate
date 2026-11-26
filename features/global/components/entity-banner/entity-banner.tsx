@@ -210,6 +210,7 @@ function EntityBanner({
     <div className="relative group/avatar shrink-0">
       {resolvedAvatar}
       {/* Desktop: full hover overlay */}
+      {/* Exception: surface laid over the avatar to edit it, not a labelled button */}
       <button
         type="button"
         onClick={onEditAvatar}
@@ -219,6 +220,7 @@ function EntityBanner({
         <Camera className="h-4 w-4 text-white opacity-0 transition-opacity group-hover/avatar:opacity-100" />
       </button>
       {/* Mobile: tappable area + camera badge indicator at corner */}
+      {/* Exception: surface laid over the avatar to edit it, not a labelled button */}
       <button
         type="button"
         onClick={onEditAvatar}
@@ -280,25 +282,18 @@ function EntityBanner({
 
         {onEditCover && (
           <>
-            {/* Mobile: circular camera button, always visible */}
-            <button
+            {/* Camera only on mobile (always visible); icon and text on desktop, shown while hovering the cover */}
+            <Button
               type="button"
+              size="field"
+              hideTextOnMobile
+              startIcon={<Camera />}
               onClick={onEditCover}
-              className="md:hidden absolute top-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm"
               aria-label={t("editCover")}
+              className="absolute top-2 right-2 z-20 md:opacity-0 md:group-hover/cover:opacity-100"
             >
-              <Camera className="h-4 w-4" />
-            </button>
-            {/* Desktop: text pill on hover */}
-            <button
-              type="button"
-              onClick={onEditCover}
-              className="hidden md:flex absolute top-2 right-2 z-20 items-center gap-1.5 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white opacity-0 transition-opacity group-hover/cover:opacity-100"
-              aria-label={t("editCover")}
-            >
-              <Camera className="h-3.5 w-3.5" />
               {t("editCover")}
-            </button>
+            </Button>
           </>
         )}
 

@@ -224,20 +224,19 @@ function AlertDaysEditor({ productId, subdomain, currentDays }: AlertDaysEditorP
   }
 
   return (
-    <button
+    <Button
       type="button"
+      // A threshold set for this product is highlighted; the default one stays quiet
+      variant={isOverridden ? 'secondary' : 'ghost'}
+      size="xs"
       onClick={handleOpen}
       disabled={isPending}
-      title={t("alertDaysHint")}
-      className={cn(
-        'group inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs transition-colors hover:bg-muted',
-        isOverridden ? 'text-primary font-medium' : 'text-muted-foreground',
-      )}
+      tooltip={t('alertDaysHint')}
+      startIcon={<Bell />}
+      endIcon={<Pencil className="opacity-0 group-hover/button:opacity-50 transition-opacity" />}
     >
-      <Bell className="size-3 shrink-0" />
       {displayDays}d
-      <Pencil className="size-3 shrink-0 opacity-0 group-hover:opacity-50 transition-opacity" />
-    </button>
+    </Button>
   );
 }
 

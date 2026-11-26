@@ -2584,27 +2584,6 @@
       "description": "No tenés permiso para ver esta sección. Pedile al administrador de {storeName} que te habilite el permiso correspondiente.",
       "backToDashboard": "Volver al panel"
     },
-    "bottomNav": {
-      "back": "Atrás",
-      "general": "General",
-      "home": "Inicio",
-      "myStore": "Mi Tienda",
-      "products": "Productos",
-      "orders": "Órdenes",
-      "operations": "Operaciones",
-      "categories": "Categorías",
-      "branches": "Sucursales",
-      "cashRegisters": "Cajas",
-      "cashShifts": "Historial de turnos",
-      "suppliers": "Proveedores",
-      "supplierOrders": "Órdenes de proveedor",
-      "settings": "Configuración",
-      "history": "Historial",
-      "generalSettings": "General",
-      "paymentSettings": "Pagos",
-      "posSettings": "POS",
-      "legalSettings": "Legal"
-    },
     "newStoreCard": {
       "title": "Nueva tienda",
       "subtitle": "¡Crea tu tienda en segundos!"
@@ -5017,9 +4996,6 @@
       "stores": "Tiendas",
       "profile": "Perfil"
     },
-    "bottomNavSearch": {
-      "placeholder": "Buscar..."
-    },
     "floatingNav": {
       "label": "Navegación principal",
       "back": "Volver"
@@ -6690,13 +6666,6 @@
       "notifications": "Notificaciones",
       "dangerZone": "Zona de peligro",
       "myAccount": "Mi cuenta"
-    },
-    "bottomNav": {
-      "back": "Volver",
-      "myProfile": "Mi perfil",
-      "billing": "Facturación",
-      "security": "Seguridad",
-      "settings": "Configuración"
     },
     "deletionStatus": {
       "meta": {

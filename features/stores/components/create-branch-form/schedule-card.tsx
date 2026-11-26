@@ -65,6 +65,7 @@ export function ScheduleCard({
 
     return (
         <>
+        {/* Exception: stays a div with role="button" because the card holds its own buttons (a native button cannot nest another) */}
         <div
             role="button"
             tabIndex={0}
