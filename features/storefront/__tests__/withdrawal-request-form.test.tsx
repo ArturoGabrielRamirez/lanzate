@@ -16,7 +16,7 @@ mock.module('@/features/withdrawal-requests/actions/create-withdrawal-request.ac
 }))
 
 import { cleanup, fireEvent, render, waitFor } from '@/__tests__/helpers/render-with-intl'
-import { WithdrawalRequestForm } from '@/features/withdrawal-requests/components/withdrawal-request-form'
+import { WithdrawalRequestForm } from '@/features/storefront/components/withdrawal-request-form'
 
 const success = {
   hasError: false,
@@ -77,6 +77,7 @@ describe('WithdrawalRequestForm', () => {
 
     await waitFor(() => expect(actionCalls).toHaveLength(1))
     expect(queryByText('ARR-ABCDEFGH')).toBeNull()
-    expect(getByRole('button', { name: 'Enviar solicitud' })).toBeTruthy()
+    // While the request is in flight the button reads "Cargando..."; once it fails it is the send button again
+    await waitFor(() => expect(getByRole('button', { name: 'Enviar solicitud' })).toBeTruthy())
   })
 })

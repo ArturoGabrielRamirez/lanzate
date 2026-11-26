@@ -16,7 +16,7 @@ import { InputField } from '@/features/global/components/form/input-field'
 import { NumberField } from '@/features/global/components/form/number-field'
 import { SelectField } from '@/features/global/components/form/select-field'
 import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from '@/features/global/constants/form-field.constants'
-import { StorefrontInputField } from '@/features/storefront/components/storefront-input-field'
+import { StorefrontInputField } from '@/features/storefront/components/ui/storefront-input-field'
 
 import type { ReactNode } from 'react'
 

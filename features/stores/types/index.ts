@@ -22,8 +22,6 @@ export type {
   AdminCardProps,
   StoreConfigLinkProps,
   StoreComingSoonProps,
-  StoreTabsProps,
-  ReviewCardProps,
   ProductsActionsPanelProps,
   OperationsActionsPanelProps,
   SettingsActionsPanelProps,

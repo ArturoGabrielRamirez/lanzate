@@ -2617,15 +2617,6 @@
       "noDescription": "No description",
       "tag": "STORE"
     },
-    "storeTabs": {
-      "products": "Products",
-      "publications": "Publications",
-      "reviews": "Reviews",
-      "comingSoonPublications": "Coming soon: store publications",
-      "communityReviews": "Community reviews",
-      "noReviews": "No reviews for this store yet",
-      "unknownUser": "User"
-    },
     "storesList": {
       "title": "Your Stores"
     },

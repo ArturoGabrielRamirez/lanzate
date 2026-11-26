@@ -11,19 +11,16 @@
 
 import { getTranslations } from 'next-intl/server'
 
-import { Container } from '@/features/global/components/container'
-import { Text } from '@/features/global/components/typography/text/text'
-import { Title } from '@/features/global/components/typography/title/title'
-import { Button } from '@/features/shadcn/components/ui/button'
-import { Card, CardContent } from '@/features/shadcn/components/ui/card'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontCard, StorefrontCardContent } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title'
 import { getDigitalDownloadPageService } from '@/features/storefront/orders/services/get-digital-download-page.service'
 import type {
   DigitalDownloadPageParams,
   DigitalDownloadPageSearchParams,
 } from '@/features/storefront/orders/types/digital-download.types'
-
-const CARD_STYLE = { backgroundColor: 'var(--sf-bg)', borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }
-const MUTED = { color: 'color-mix(in srgb, var(--sf-text) 65%, transparent)' }
 
 export async function generateMetadata({ params }: { params: Promise<DigitalDownloadPageParams> }) {
   const { locale } = await params
@@ -46,18 +43,16 @@ export default async function DigitalDownloadPage({
 
   if (!view) {
     return (
-      <Container innerClassName="py-8">
-        <Card style={CARD_STYLE}>
-          <CardContent className="py-12 text-center">
-            <p className="text-lg font-semibold" style={{ color: 'var(--sf-text)' }}>
-              {t('notFound.title')}
-            </p>
-            <Text className="mt-2" style={MUTED}>
+      <StorefrontContainer innerClassName="py-8">
+        <StorefrontCard>
+          <StorefrontCardContent className="py-12 text-center">
+            <StorefrontText size="lg">{t('notFound.title')}</StorefrontText>
+            <StorefrontText className="mt-2" muted>
               {t('notFound.description')}
-            </Text>
-          </CardContent>
-        </Card>
-      </Container>
+            </StorefrontText>
+          </StorefrontCardContent>
+        </StorefrontCard>
+      </StorefrontContainer>
     )
   }
 
@@ -67,62 +62,61 @@ export default async function DigitalDownloadPage({
   const failed = error === 'FAILED'
 
   return (
-    <Container innerClassName="py-8">
+    <StorefrontContainer innerClassName="py-8">
       <div className="mx-auto max-w-lg space-y-6">
         <div>
-          <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+          <StorefrontTitle as="h1" size="lg">
             {t('title')}
-          </Title>
-          <Text className="mt-1" style={MUTED}>
+          </StorefrontTitle>
+          <StorefrontText className="mt-1" muted>
             {t('subtitle', { num: view.orderNumber, store: view.storeName })}
-          </Text>
+          </StorefrontText>
         </div>
 
-        <Card style={CARD_STYLE}>
-          <CardContent className="space-y-4 py-6">
+        <StorefrontCard>
+          <StorefrontCardContent className="space-y-4 py-6">
             <div>
-              <p className="text-base font-semibold" style={{ color: 'var(--sf-text)' }}>
+              <StorefrontText size="xs" className="text-base font-semibold">
                 {view.productName}
-              </p>
+              </StorefrontText>
               {view.fileName && (
-                <Text size="sm" style={MUTED}>
+                <StorefrontText size="sm" muted>
                   {t('file', { name: view.fileName })}
-                </Text>
+                </StorefrontText>
               )}
             </div>
 
             {view.block ? (
-              <Text size="sm" role="alert" style={{ color: 'var(--sf-text)' }}>
+              <StorefrontText size="sm" role="alert">
                 {t(`blocked.${view.block}`)}
-              </Text>
+              </StorefrontText>
             ) : (
               <>
                 {failed && (
-                  <Text size="sm" role="alert" style={{ color: 'var(--sf-text)' }}>
+                  <StorefrontText size="sm" role="alert">
                     {t('blocked.FAILED')}
-                  </Text>
+                  </StorefrontText>
                 )}
-                <Text size="sm" style={MUTED}>
+                <StorefrontText size="sm" muted>
                   {view.downloadsLeft === null ? t('unlimited') : t('downloadsLeft', { count: view.downloadsLeft })}
-                </Text>
+                </StorefrontText>
                 <form method="post" action={`/api/storefront/downloads/${encodeURIComponent(token)}`}>
-                  <Button
+                  <StorefrontButton
                     type="submit"
-                    className="w-full text-white"
-                    style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+                    className="w-full"
                   >
                     {t('download')}
-                  </Button>
+                  </StorefrontButton>
                 </form>
               </>
             )}
 
-            <Text size="sm" style={MUTED}>
+            <StorefrontText size="sm" muted>
               {t('keepEmail')}
-            </Text>
-          </CardContent>
-        </Card>
+            </StorefrontText>
+          </StorefrontCardContent>
+        </StorefrontCard>
       </div>
-    </Container>
+    </StorefrontContainer>
   )
 }

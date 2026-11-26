@@ -11,10 +11,12 @@
  */
 
 import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from '@/features/global/components/base-card/base-card'
+  StorefrontCard,
+  StorefrontCardContent,
+  StorefrontCardHeader,
+  StorefrontCardTitle,
+} from '@/features/storefront/components/ui/storefront-card'
+import { STOREFRONT_PRIMARY_COLOR } from '@/features/storefront/constants/storefront-ui.constants'
 
 interface CheckoutStepCardProps {
   step: number
@@ -26,31 +28,23 @@ interface CheckoutStepCardProps {
 
 export function CheckoutStepCard({ step, title, children, isActive = true }: CheckoutStepCardProps) {
   return (
-    <BaseCard
-      padding="none"
-      rounded="xl"
+    <StorefrontCard
       inert={!isActive}
-      className={`transition-opacity duration-300 ${isActive ? '' : 'opacity-50'}`}
-      style={{
-        backgroundColor: 'var(--sf-bg)',
-        borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
-      }}
+      className={`gap-0 py-0 transition-opacity duration-300 ${isActive ? '' : 'opacity-50'}`}
     >
-      <BaseCardHeader
-        icon={
-          <span
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
-            style={{
-              backgroundColor: 'color-mix(in srgb, var(--sf-primary) 15%, transparent)',
-              color: 'var(--sf-primary)',
-            }}
-          >
-            {step}
-          </span>
-        }
-        title={<span style={{ color: 'var(--sf-text)' }}>{title}</span>}
-      />
-      <BaseCardContent className="pt-0">{children}</BaseCardContent>
-    </BaseCard>
+      <StorefrontCardHeader className="flex items-center gap-3 px-5 py-4">
+        <span
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--sf-primary) 15%, transparent)',
+            color: STOREFRONT_PRIMARY_COLOR,
+          }}
+        >
+          {step}
+        </span>
+        <StorefrontCardTitle className="text-base">{title}</StorefrontCardTitle>
+      </StorefrontCardHeader>
+      <StorefrontCardContent className="px-5 pb-4">{children}</StorefrontCardContent>
+    </StorefrontCard>
   )
 }

@@ -17,16 +17,20 @@ import { Star, StarHalf } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useCallback } from 'react';
 
-import { Button } from "@/features/global/components/button/button";
 import { formatNumber } from "@/features/global/utils";
 import { getProductReviewsAction } from '@/features/products/actions/get-product-reviews.action';
 import { PRODUCT_DEFAULT_PAGE_SIZE } from '@/features/products/constants';
-import type {
-  ProductReviewsProps,
-  ReviewSummaryProps
-} from '@/features/products/types/components';
 import type { ProductReviewWithUser } from '@/features/products/types/product.types';
 import { cn } from '@/features/shadcn/utils/cn';
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text';
+import {
+  STOREFRONT_BORDER_COLOR,
+  STOREFRONT_BORDER_STYLE,
+  STOREFRONT_MUTED_TEXT_STYLE,
+  STOREFRONT_TEXT_COLOR,
+} from '@/features/storefront/constants/storefront-ui.constants';
+import type { ProductReviewsProps, ReviewSummaryProps } from '@/features/storefront/types/product-detail.types';
 
 /**
  * Star rating component
@@ -50,7 +54,7 @@ function StarRating({ rating, size = 16 }: { rating: number; size?: number }) {
 
       {/* Empty stars */}
       {Array.from({ length: emptyStars }).map((_, i) => (
-        <Star key={`empty-${i}`} size={size} className="text-muted-foreground/30" />
+        <Star key={`empty-${i}`} size={size} style={{ color: STOREFRONT_BORDER_COLOR }} />
       ))}
     </div>
   );
@@ -65,12 +69,12 @@ function ReviewSummary({ averageRating, totalReviews, className = "" }: ReviewSu
     <div className={cn("flex items-center gap-4 text-sm", className)}>
       <div className="flex items-center gap-2">
         <StarRating rating={averageRating} />
-        <span className="font-medium text-foreground">
+        <span className="font-medium" style={{ color: STOREFRONT_TEXT_COLOR }}>
           {formatNumber(averageRating, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}
         </span>
       </div>
 
-      <span className="text-muted-foreground">
+      <span style={STOREFRONT_MUTED_TEXT_STYLE}>
         ({totalReviews} {totalReviews === 1 ? t("single") : t("plural")})
       </span>
     </div>
@@ -95,21 +99,21 @@ function ReviewItem({
   const authorName =
     !review.user || review.user.isAnonymized ? t("anonymous") : review.user.username;
   return (
-    <div className={cn(
-      "border-b border-muted pb-4",
-      !isLast && "border-b-0"
-    )}>
+    <div
+      className={cn("border-b pb-4", !isLast && "border-b-0")}
+      style={STOREFRONT_BORDER_STYLE}
+    >
       <div className="flex items-start gap-3 mb-2">
         <StarRating rating={review.rating} size={14} />
         <div className="flex-1">
-          <h4 className="font-medium text-foreground">
+          <h4 className="font-medium" style={{ color: STOREFRONT_TEXT_COLOR }}>
             {review.title}
           </h4>
-          <p className="text-sm text-muted-foreground">
+          <StorefrontText size="xs" muted className="text-sm">
             {t("by", { name: authorName })}
-          </p>
+          </StorefrontText>
         </div>
-        <time className="text-sm text-muted-foreground" dateTime={review.createdAt.toISOString()}>
+        <time className="text-sm" style={STOREFRONT_MUTED_TEXT_STYLE} dateTime={review.createdAt.toISOString()}>
           {review.createdAt.toLocaleDateString('es-ES', {
             year: 'numeric',
             month: 'long',
@@ -177,12 +181,12 @@ export function ProductReviews({
       <div className="space-y-6">
         {reviews.length === 0 ? (
           <div className="text-center py-8">
-            <p className="text-muted-foreground">
+            <p style={STOREFRONT_MUTED_TEXT_STYLE}>
               {t("noReviewsText")}
             </p>
-            <p className="text-sm text-muted-foreground mt-2">
+            <StorefrontText size="xs" muted className="text-sm mt-2">
               {t("beFirst")}
-            </p>
+            </StorefrontText>
           </div>
         ) : (
           reviews.map((review, index) => (
@@ -198,13 +202,13 @@ export function ProductReviews({
       {/* Load More Button */}
       {hasMore && reviews.length > 0 && (
         <div className="text-center mt-6">
-          <Button
+          <StorefrontButton
             variant="outline"
             onClick={handleLoadMore}
             disabled={loadingMore}
           >
             {loadingMore ? t("loadingMore") : t("loadMore")}
-          </Button>
+          </StorefrontButton>
         </div>
       )}
     </div>

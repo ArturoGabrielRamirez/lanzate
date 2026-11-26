@@ -49,21 +49,6 @@ function footer() {
 }
 
 describe('DialogFooter', () => {
-  it('layout="legacy" (only the public store) keeps the old footer (no line, no slots)', () => {
-    window.innerWidth = 1400;
-    render(
-      <OpenDialog>
-        <DialogFooter layout="legacy">
-          <button>A</button>
-        </DialogFooter>
-      </OpenDialog>,
-    );
-
-    expect(footer().getAttribute('data-layout')).toBeNull();
-    expect(footer().className).not.toContain('border-t');
-    expect(footer().querySelector('[data-slot="dialog-footer-actions"]')).toBeNull();
-  });
-
   it('desktop: line on top reaching the edges, buttons on the right', () => {
     window.innerWidth = 1400;
     render(

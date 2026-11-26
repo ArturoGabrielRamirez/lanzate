@@ -14,7 +14,7 @@ import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-setti
 import type { PosCheckoutSettingsRow, PosPermissionsSettingsRow, PosDisplaySettingsRow } from '@/features/stores/types/pos-settings.types';
 import type { ProductWithRelations, SerializedStore, SerializedVariant } from '@/features/stores/types/store';
 
-import type { AccountType, ProductReview, SurchargeType } from '@prisma/client';
+import type { AccountType, SurchargeType } from '@prisma/client';
 import type React from 'react';
 
 export type { SerializedVariant };
@@ -157,17 +157,6 @@ export interface StoreConfigLinkProps {
     subdomain: string;
 }
 
-export interface StoreTabsProps {
-    storeSubdomain: string;
-    products: ProductWithRelations[];
-    reviews?: (ProductReview & {
-        user?: {
-            name: string | null;
-            image: string | null;
-        };
-    })[];
-}
-
 export interface ProductsActionsPanelProps {
     storeBase: string;
     labels: Pick<BottomNavStoreLabels, "products" | "categories">;
@@ -200,15 +189,6 @@ export interface StoreFloatingNavRegistrarProps {
 
 /** @deprecated The old bottom bar's registrar (unused, pending deletion — see agent-os/refactor-log.md §6). */
 export type StoreBottomNavRegistrarProps = StoreFloatingNavRegistrarProps;
-
-export interface ReviewCardProps {
-    review: ProductReview & {
-        user?: {
-            name: string | null;
-            image: string | null;
-        };
-    };
-}
 
 export interface BranchListContainerProps {
     branches: SerializedBranch[];

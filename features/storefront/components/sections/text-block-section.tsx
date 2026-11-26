@@ -7,8 +7,8 @@
  * exists — no filler copy is ever generated for a real store.
  */
 
-import { Container } from '@/features/global/components/container';
 import { TaglineRevealText } from '@/features/storefront/components/sections/tagline-reveal-text';
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container';
 import type { TextBlockSettings } from '@/features/storefront/types/storefront-sections.types';
 import type { TextBlockSectionProps } from '@/features/storefront/types/storefront.types';
 
@@ -24,14 +24,14 @@ export function TextBlockSection({ store, settings }: TextBlockSectionProps) {
 
     return (
         <section>
-            <Container innerClassName="py-16 md:py-20">
+            <StorefrontContainer innerClassName="py-16 md:py-20">
                 <p
                     className={`max-w-[680px] text-balance text-3xl font-semibold leading-tight md:text-4xl lg:text-5xl ${ALIGN_CLASSES[settings.alignment]}`}
                     style={{ color: 'var(--sf-text)' }}
                 >
                     <TaglineRevealText text={content} />
                 </p>
-            </Container>
+            </StorefrontContainer>
         </section>
     );
 }

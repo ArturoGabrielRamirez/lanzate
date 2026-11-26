@@ -10,10 +10,7 @@ import type {
   BranchInfo,
   VariantWithInventory,
 } from "@/features/products/types/inventory.types";
-import type {
-  ProductDetail,
-  VariantWithRelations,
-} from "@/features/products/types/product-detail.types";
+import type { ProductDetail } from "@/features/products/types/product-detail.types";
 import type {
   AdminProductDetail,
   AdminProductVariant,
@@ -25,14 +22,10 @@ import type {
   ProductSalesStats,
 } from "@/features/products/types/product-sales.types";
 import type { ProductTimelineItem } from "@/features/products/types/product-timeline.types";
-import type {
-  ProductListItem,
-  ProductReviewWithUser,
-} from "@/features/products/types/product.types";
+import type { ProductListItem } from "@/features/products/types/product.types";
 
 import type {
   AccountType,
-  AttributeType,
   Product,
   ProductImage,
   ProductVariant,
@@ -41,19 +34,6 @@ import type { ReactNode } from "react";
 // ---------------------------------------------------------------------------
 // Admin product detail props
 // ---------------------------------------------------------------------------
-
-/**
- * Minimal serialized variant for storefront card/grid props.
- * Compatible with both stores' SerializedVariant and products' SerializedProductVariant.
- */
-type StorefrontVariant = Omit<
-  ProductVariant,
-  "price" | "promotionalPrice" | "cost"
-> & {
-  price: number;
-  promotionalPrice: number | null;
-  cost: number | null;
-};
 
 /**
  * Raw URL search params shape used by server components.
@@ -230,38 +210,6 @@ export interface ProductCardRowProps {
   canManageStock?: boolean;
 }
 
-// ---------------------------------------------------------------------------
-// Storefront / listing props
-// ---------------------------------------------------------------------------
-
-/**
- * Props for ProductCard component
- *
- * Card displaying a product with image, name, price, and cart button.
- */
-export interface ProductCardProps {
-  product: Product & {
-    images?: ProductImage[];
-    variants?: StorefrontVariant[];
-    hasActiveCampaign?: boolean;
-  };
-  storeSubdomain: string;
-}
-
-/**
- * Props for ProductGrid component
- *
- * Responsive grid layout for displaying product cards.
- */
-export interface ProductGridProps {
-  products: (Product & {
-    images?: ProductImage[];
-    variants?: StorefrontVariant[];
-  })[];
-  storeSubdomain: string;
-  emptyMessage?: string;
-}
-
 /**
  * Props for ProductFilters component
  */
@@ -303,54 +251,6 @@ export interface ProductImageGalleryProps {
   className?: string;
   /** Aspect ratio for the main image display. Defaults to "square". */
   aspectRatio?: "square" | "video";
-}
-
-/**
- * Props for VariantSelector component
- *
- * Client component for selecting product variants
- */
-export interface VariantSelectorProps {
-  variants: VariantWithRelations[];
-  onVariantChange: (variant: VariantWithRelations) => void;
-  className?: string;
-}
-
-/**
- * Props for VariantOption component
- *
- * Individual option within variant selector
- */
-export interface VariantOptionProps {
-  value: string;
-  selected: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  type?: AttributeType;
-}
-
-/**
- * Props for ProductReviews component
- *
- * Component for displaying product reviews
- */
-export interface ProductReviewsProps {
-  productId: string;
-  initialReviews?: ProductReviewWithUser[];
-  averageRating?: number;
-  totalReviews?: number;
-  className?: string;
-}
-
-/**
- * Props for ReviewSummary component
- *
- * Shows average rating and review count
- */
-export interface ReviewSummaryProps {
-  averageRating: number;
-  totalReviews: number;
-  className?: string;
 }
 
 /**
@@ -721,15 +621,6 @@ export interface VariantAdminDetailLayoutProps {
   subdomain: string;
   /** Whether the current user is the store owner or holds `can_approve_batch_adjustments` — gates Approve/Resolve-hold buttons in the batches section */
   isOwnerOrAdmin: boolean;
-}
-
-/**
- * Props for ProductVariantSection component
- *
- * Client component that manages variant selection state and price display.
- */
-export interface ProductVariantSectionProps {
-  variants: VariantWithRelations[];
 }
 
 /**

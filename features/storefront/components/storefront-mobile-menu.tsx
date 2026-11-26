@@ -6,18 +6,11 @@ import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
 import { handleLogoutAction } from '@/features/auth/actions';
-import {
-  DropDrawer,
-  DropDrawerContent,
-  DropDrawerGroup,
-  DropDrawerItem,
-  DropDrawerLabel,
-  DropDrawerSeparator,
-  DropDrawerTrigger,
-} from '@/features/shadcn/components/ui/dropdrawer';
 import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link';
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
+import { StorefrontDropDrawer, StorefrontDropDrawerContent, StorefrontDropDrawerGroup, StorefrontDropDrawerItem, StorefrontDropDrawerLabel, StorefrontDropDrawerTrigger } from '@/features/storefront/components/ui/storefront-drop-drawer';
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link';
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
-import { Link } from '@/i18n/navigation';
 
 interface StorefrontMobileMenuProps {
   subdomain: string;
@@ -45,13 +38,13 @@ export function StorefrontMobileMenu({
   }
 
   return (
-    <DropDrawer shouldScaleBackground={false}>
-      <DropDrawerTrigger asChild>
-        <button
+    <StorefrontDropDrawer>
+      <StorefrontDropDrawerTrigger asChild>
+        <StorefrontButton
           type="button"
+          size="icon"
           aria-label={t('mobileMenu.title')}
-          className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-bold text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          style={!avatarUrl ? { backgroundColor: 'var(--sf-primary)' } : undefined}
+          className="overflow-hidden rounded-full font-bold"
         >
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -61,72 +54,70 @@ export function StorefrontMobileMenu({
           ) : (
             <UserRound className="h-5 w-5" />
           )}
-        </button>
-      </DropDrawerTrigger>
+        </StorefrontButton>
+      </StorefrontDropDrawerTrigger>
 
-      <DropDrawerContent className="bg-[var(--sf-bg)] text-[var(--sf-text)]">
-        <DropDrawerLabel>{t('mobileMenu.title')}</DropDrawerLabel>
+      <StorefrontDropDrawerContent>
+        <StorefrontDropDrawerLabel>{t('mobileMenu.title')}</StorefrontDropDrawerLabel>
 
-        <DropDrawerGroup>
-          <DropDrawerItem asChild>
-            <Link href={`/s/${subdomain}`} className="flex items-center gap-2">
+        <StorefrontDropDrawerGroup>
+          <StorefrontDropDrawerItem asChild>
+            <StorefrontLink variant="plain" href={`/s/${subdomain}`} className="flex items-center gap-2">
               <Home className="h-4 w-4" />
               {t('home')}
-            </Link>
-          </DropDrawerItem>
-          <DropDrawerItem asChild>
-            <Link
+            </StorefrontLink>
+          </StorefrontDropDrawerItem>
+          <StorefrontDropDrawerItem asChild>
+            <StorefrontLink variant="plain"
               href={`/s/${subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}
               className="flex items-center gap-2"
             >
               <Package className="h-4 w-4" />
               {t('products')}
-            </Link>
-          </DropDrawerItem>
-        </DropDrawerGroup>
+            </StorefrontLink>
+          </StorefrontDropDrawerItem>
+        </StorefrontDropDrawerGroup>
 
-        <DropDrawerSeparator />
-
-        <DropDrawerGroup>
+        <StorefrontDropDrawerGroup>
           {isAuthenticated ? (
             <>
-              <DropDrawerItem asChild>
-                <Link
+              <StorefrontDropDrawerItem asChild>
+                <StorefrontLink variant="plain"
                   href={`/s/${subdomain}/my-orders`}
                   className="flex items-center gap-2"
                 >
                   <Package className="h-4 w-4" />
                   {t('accountMenu.myOrders')}
-                </Link>
-              </DropDrawerItem>
-              <DropDrawerItem asChild>
-                <Link
+                </StorefrontLink>
+              </StorefrontDropDrawerItem>
+              <StorefrontDropDrawerItem asChild>
+                <StorefrontLink variant="plain"
                   href={`/s/${subdomain}/profile`}
                   className="flex items-center gap-2"
                 >
                   <UserIcon className="h-4 w-4" />
                   {t('accountMenu.profile')}
-                </Link>
-              </DropDrawerItem>
-              <DropDrawerItem
+                </StorefrontLink>
+              </StorefrontDropDrawerItem>
+              <StorefrontDropDrawerItem
                 variant="destructive"
                 disabled={isPending}
                 onClick={handleLogout}
               >
                 <LogOut className="h-4 w-4" />
                 {t('accountMenu.logout')}
-              </DropDrawerItem>
+              </StorefrontDropDrawerItem>
             </>
           ) : (
-            <DropDrawerItem asChild>
+            <StorefrontDropDrawerItem asChild>
               <StorefrontAuthLink page="login" className="flex items-center gap-2">
                 <LogIn className="h-4 w-4" />
                 {t('mobileMenu.login')}
               </StorefrontAuthLink>
-            </DropDrawerItem>
+            </StorefrontDropDrawerItem>
           )}
-        </DropDrawerGroup>
-      </DropDrawerContent>
-    </DropDrawer>
+        </StorefrontDropDrawerGroup>
+      </StorefrontDropDrawerContent>
+    </StorefrontDropDrawer>
   );
 }

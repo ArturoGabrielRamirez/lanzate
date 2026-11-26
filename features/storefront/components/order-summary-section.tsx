@@ -12,38 +12,33 @@
 import { useTranslations } from 'next-intl'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
-import { Badge } from '@/features/shadcn/components/ui/badge'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/features/shadcn/components/ui/card'
-import { Separator } from '@/features/shadcn/components/ui/separator'
+import { StorefrontBadge } from '@/features/storefront/components/ui/storefront-badge'
+import { StorefrontCard, StorefrontCardContent, StorefrontCardHeader, StorefrontCardTitle } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontSeparator } from '@/features/storefront/components/ui/storefront-separator'
 import type { OrderSummarySectionProps } from '@/features/storefront/types/tracking.types'
 
 export function OrderSummarySection({ data }: OrderSummarySectionProps) {
   const t = useTranslations('storefront.orderTracking.orderSummary')
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
+    <StorefrontCard>
+      <StorefrontCardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle className="text-base">
+          <StorefrontCardTitle className="text-base">
             {t('title')} #{String(data.saleNumber).padStart(4, '0')}
-          </CardTitle>
+          </StorefrontCardTitle>
           {data.fulfillmentType && (
-            <Badge variant="secondary">
+            <StorefrontBadge variant="secondary">
               {data.fulfillmentType === 'PICKUP' ? t('pickup') : t('delivery')}
-            </Badge>
+            </StorefrontBadge>
           )}
         </div>
         {data.branchName && (
           <p className="text-sm text-muted-foreground">{data.branchName}</p>
         )}
-      </CardHeader>
+      </StorefrontCardHeader>
 
-      <CardContent className="space-y-3">
+      <StorefrontCardContent className="space-y-3">
         {/* Line items — list price per line, discount (and campaign) below, like the receipt */}
         <div className="space-y-1">
           {data.items.map((item, idx) => (
@@ -66,7 +61,7 @@ export function OrderSummarySection({ data }: OrderSummarySectionProps) {
           ))}
         </div>
 
-        <Separator />
+        <StorefrontSeparator />
 
         {/* Totals breakdown — subtotal − discount + tax + shipping = total */}
         <div className="space-y-1 text-sm">
@@ -100,7 +95,7 @@ export function OrderSummarySection({ data }: OrderSummarySectionProps) {
           )}
         </div>
 
-        <Separator />
+        <StorefrontSeparator />
 
         {/* Total */}
         <div className="flex justify-between font-semibold">
@@ -109,7 +104,7 @@ export function OrderSummarySection({ data }: OrderSummarySectionProps) {
             {data.currency} ${formatNumber(data.total, { minimumFractionDigits: 2 })}
           </span>
         </div>
-      </CardContent>
-    </Card>
+      </StorefrontCardContent>
+    </StorefrontCard>
   )
 }

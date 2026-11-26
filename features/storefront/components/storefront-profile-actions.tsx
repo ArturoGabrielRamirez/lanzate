@@ -19,12 +19,11 @@
 import { ChevronRight, Package, Settings, UserRound } from 'lucide-react'
 import { getLocale, getTranslations } from 'next-intl/server'
 
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
+import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 import type { StorefrontProfileActionsProps } from '@/features/storefront/types/storefront.types'
 import { getRequestOrigin } from '@/features/storefront/utils/get-request-origin'
 import { buildRootAppUrl } from '@/features/storefront/utils/storefront-auth-url'
-import { Link } from '@/i18n/navigation'
-
-const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
 
 export async function StorefrontProfileActions({ subdomain, username }: StorefrontProfileActionsProps) {
   const [t, locale, origin] = await Promise.all([getTranslations('storefront.profile'), getLocale(), getRequestOrigin()])
@@ -45,18 +44,18 @@ export async function StorefrontProfileActions({ subdomain, username }: Storefro
       {rows.map(({ href, label, icon: Icon, external }) => {
         const content = (
           <>
-            <Icon className="h-4 w-4 shrink-0" style={sfMutedText} />
+            <Icon className="h-4 w-4 shrink-0" style={STOREFRONT_MUTED_TEXT_STYLE} />
             <span className="flex-1 text-sm font-medium" style={{ color: 'var(--sf-text)' }}>
               {label}
             </span>
-            <ChevronRight className="h-4 w-4 shrink-0" style={sfMutedText} />
+            <ChevronRight className="h-4 w-4 shrink-0" style={STOREFRONT_MUTED_TEXT_STYLE} />
           </>
         )
         // Already locale-prefixed, maybe on another host: a plain <a>
-        return external ? (
-          <a key={label} href={href} className={rowClassName}>{content}</a>
-        ) : (
-          <Link key={label} href={href} className={rowClassName}>{content}</Link>
+        return (
+          <StorefrontLink key={label} variant="plain" external={external} href={href} className={rowClassName}>
+            {content}
+          </StorefrontLink>
         )
       })}
     </div>

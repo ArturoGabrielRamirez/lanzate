@@ -2626,15 +2626,6 @@
       "noDescription": "Sin descripción",
       "tag": "TIENDA"
     },
-    "storeTabs": {
-      "products": "Productos",
-      "publications": "Publicaciones",
-      "reviews": "Reseñas",
-      "comingSoonPublications": "Próximamente: publicaciones de la tienda",
-      "communityReviews": "Reseñas de la comunidad",
-      "noReviews": "Aún no hay reseñas para esta tienda",
-      "unknownUser": "Usuario"
-    },
     "storesList": {
       "title": "Tus Tiendas"
     },

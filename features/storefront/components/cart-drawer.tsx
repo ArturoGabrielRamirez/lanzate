@@ -24,22 +24,17 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
-import { Button } from '@/features/shadcn/components/ui/button'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/features/shadcn/components/ui/sheet'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
+import { StorefrontSheet, StorefrontSheetContent, StorefrontSheetHeader, StorefrontSheetTitle } from '@/features/storefront/components/ui/storefront-sheet'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
 import { CART_MAX_QUANTITY } from '@/features/storefront/constants'
+import { STOREFRONT_BORDER_STYLE, STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { useLiveStorefrontAvailability } from '@/features/storefront/hooks/use-live-storefront-availability'
 import type { CartDrawerProps } from '@/features/storefront/types/cart.types'
 import { getStorefrontMaxPerOrder } from '@/features/storefront/utils/storefront-max-per-order'
-import { Link } from '@/i18n/navigation'
 
-const sfBorder = { borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }
-const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
 const NO_AVAILABILITY = {}
 
 export function CartDrawer({ subdomain }: CartDrawerProps) {
@@ -56,22 +51,21 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
   )
 
   return (
-    <Sheet open={isOpen} onOpenChange={(open) => !open && closeCart()}>
-      <SheetContent
+    <StorefrontSheet open={isOpen} onOpenChange={(open) => !open && closeCart()}>
+      <StorefrontSheetContent
         side="right"
         className="flex w-full max-w-md flex-col p-0"
-        style={{ backgroundColor: 'var(--sf-bg)', color: 'var(--sf-text)' }}
       >
-        <SheetHeader className="border-b px-6 py-4" style={sfBorder}>
-          <SheetTitle style={{ color: 'var(--sf-text)' }}>
+        <StorefrontSheetHeader className="border-b px-6 py-4">
+          <StorefrontSheetTitle>
             {t('title')}
             {itemCount > 0 && (
-              <span className="ml-2 text-sm font-normal" style={sfMutedText}>
+              <span className="ml-2 text-sm font-normal" style={STOREFRONT_MUTED_TEXT_STYLE}>
                 {t('itemCount', { count: itemCount })}
               </span>
             )}
-          </SheetTitle>
-        </SheetHeader>
+          </StorefrontSheetTitle>
+        </StorefrontSheetHeader>
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-12 text-center">
@@ -79,9 +73,9 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
               className="flex h-12 w-12 items-center justify-center rounded-full"
               style={{ backgroundColor: 'color-mix(in srgb, var(--sf-text) 6%, transparent)' }}
             >
-              <ShoppingBag className="h-5 w-5" style={sfMutedText} />
+              <ShoppingBag className="h-5 w-5" style={STOREFRONT_MUTED_TEXT_STYLE} />
             </span>
-            <p className="text-sm" style={sfMutedText}>{t('empty')}</p>
+            <StorefrontText size="xs" muted className="text-sm">{t('empty')}</StorefrontText>
           </div>
         ) : (
           <>
@@ -99,7 +93,7 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
                       <div
                         className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md border"
                         style={{
-                          ...sfBorder,
+                          ...STOREFRONT_BORDER_STYLE,
                           backgroundColor: 'color-mix(in srgb, var(--sf-text) 6%, var(--sf-bg))',
                         }}
                       >
@@ -123,51 +117,47 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
                           >
                             {item.productName}
                           </span>
-                          <Button
+                          <StorefrontButton
                             variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 shrink-0 hover:text-destructive"
-                            style={sfMutedText}
+                            size="icon-sm"
+                            className="shrink-0 hover:text-destructive"
+                            style={STOREFRONT_MUTED_TEXT_STYLE}
                             onClick={() => removeItem(item.variantId)}
                             aria-label={t('remove')}
                           >
                             <Trash2 className="h-4 w-4" />
-                          </Button>
+                          </StorefrontButton>
                         </div>
 
-                        <span className="text-xs" style={sfMutedText}>
+                        <span className="text-xs" style={STOREFRONT_MUTED_TEXT_STYLE}>
                           ${formatNumber(item.unitPrice, { minimumFractionDigits: 2 })}
                         </span>
 
                         {/* Quantity stepper */}
                         <div className="flex items-center gap-1.5">
-                          <Button
+                          <StorefrontButton
                             variant="outline"
-                            size="icon"
-                            className="h-7 w-7"
-                            style={{ color: 'var(--sf-text)', ...sfBorder }}
+                            size="icon-sm"
                             onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
                             disabled={item.quantity <= 1}
                             aria-label={t('quantity')}
                           >
                             <Minus className="h-3 w-3" />
-                          </Button>
+                          </StorefrontButton>
                           <span className="w-6 text-center text-sm" style={{ color: 'var(--sf-text)' }}>
                             {item.quantity}
                           </span>
-                          <Button
+                          <StorefrontButton
                             variant="outline"
-                            size="icon"
-                            className="h-7 w-7"
-                            style={{ color: 'var(--sf-text)', ...sfBorder }}
+                            size="icon-sm"
                             onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
                             disabled={item.quantity >= CART_MAX_QUANTITY || isAtMax}
                             aria-label={t('quantity')}
                           >
                             <Plus className="h-3 w-3" />
-                          </Button>
+                          </StorefrontButton>
                           {isAtMax && (
-                            <span className="text-xs" style={sfMutedText}>
+                            <span className="text-xs" style={STOREFRONT_MUTED_TEXT_STYLE}>
                               {t('perOrderLimit', { quantity: maxPerOrder })}
                             </span>
                           )}
@@ -189,7 +179,7 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
             <div
               className="shrink-0 border-t px-6 pb-6 pt-4 space-y-3"
               style={{
-                ...sfBorder,
+                ...STOREFRONT_BORDER_STYLE,
                 backgroundColor: 'color-mix(in srgb, var(--sf-text) 3%, var(--sf-bg))',
                 boxShadow: '0 -6px 16px -8px rgba(0, 0, 0, 0.12)',
               }}
@@ -203,29 +193,29 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
                 </span>
               </div>
 
-              <p className="text-xs" style={sfMutedText}>
+              <StorefrontText size="xs" muted className="text-xs">
                 {t('shippingNote')}
-              </p>
+              </StorefrontText>
 
-              <Button
+              <StorefrontButton
                 asChild
                 size="lg"
-                className="w-full gap-2 text-white"
+                className="w-full gap-2"
                 style={{
                   backgroundColor: 'var(--sf-primary)',
                   borderRadius: 'var(--sf-radius)',
                 }}
                 onClick={closeCart}
               >
-                <Link href={`/s/${subdomain}/checkout`}>
+                <StorefrontLink variant="plain" href={`/s/${subdomain}/checkout`}>
                   {t('checkout')}
                   <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
+                </StorefrontLink>
+              </StorefrontButton>
             </div>
           </>
         )}
-      </SheetContent>
-    </Sheet>
+      </StorefrontSheetContent>
+    </StorefrontSheet>
   )
 }

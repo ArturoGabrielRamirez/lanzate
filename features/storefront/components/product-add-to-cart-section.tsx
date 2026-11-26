@@ -7,8 +7,8 @@
  * on the product detail page. Manages selected variant state so that
  * AddToCartButton receives the current selection.
  *
- * This wrapper keeps both ProductVariantSection (price + selector) and
- * AddToCartButton decoupled from each other while sharing selected variant.
+ * This wrapper keeps both the variant selector (and the price that follows it)
+ * and AddToCartButton decoupled from each other while sharing selected variant.
  *
  * When a variant has an activeEventPrice, the event price is displayed
  * in the primary color and the original price is shown with line-through.
@@ -26,6 +26,7 @@ import { formatNumber } from '@/features/global/utils/format-currency'
 import { AddToCartButton } from '@/features/storefront/components/add-to-cart-button'
 import { StorefrontStockLine } from '@/features/storefront/components/storefront-stock-line'
 import { StorefrontVariantSelector } from '@/features/storefront/components/storefront-variant-selector'
+import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 import { useStorefrontTaxRate } from '@/features/storefront/context/storefront-context'
 import { useLiveStorefrontAvailability } from '@/features/storefront/hooks/use-live-storefront-availability'
 import type { AddToCartVariantProps, ProductAddToCartSectionProps } from '@/features/storefront/types/cart.types'
@@ -113,7 +114,7 @@ export function ProductAddToCartSection({
                   {/* Original price crossed out */}
                   <span
                     className="text-lg line-through"
-                    style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
+                    style={STOREFRONT_MUTED_TEXT_STYLE}
                     aria-label={t('originalPrice', { price: `$${formatNumber(basePrice!, { minimumFractionDigits: 2 })}` })}
                   >
                     ${formatNumber(basePrice!, { minimumFractionDigits: 2 })}
@@ -130,7 +131,7 @@ export function ProductAddToCartSection({
               </span>
             )}
             {taxRate > 0 && (
-              <span className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}>
+              <span className="text-xs" style={STOREFRONT_MUTED_TEXT_STYLE}>
                 {t('plusTax')}
               </span>
             )}
@@ -138,7 +139,7 @@ export function ProductAddToCartSection({
         ) : (
           <span
             className="text-3xl font-bold"
-            style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
+            style={STOREFRONT_MUTED_TEXT_STYLE}
           >
             {t('priceNotAvailable')}
           </span>

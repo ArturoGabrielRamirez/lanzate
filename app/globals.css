@@ -228,21 +228,6 @@
   }
 }
 
-/* Storefront inputs: Chromium paints autofilled fields with its own
-   yellow/blue background (internally `:-internal-autofill-selected`) that
-   can only be overridden via the `:-webkit-autofill` inset box-shadow
-   trick — forces it back to white regardless of theme or browser. */
-.storefront-shell input:-webkit-autofill,
-.storefront-shell input:-webkit-autofill:hover,
-.storefront-shell input:-webkit-autofill:focus,
-.storefront-shell input:-webkit-autofill:active {
-  box-shadow: 0 0 0 1000px white inset !important;
-  -webkit-box-shadow: 0 0 0 1000px white inset !important;
-  -webkit-text-fill-color: var(--sf-text, #000) !important;
-  caret-color: var(--sf-text, #000);
-  transition: background-color 9999s ease-in-out 0s;
-}
-
 /* Tooltip (features/global/components/tooltip): directional enter with a small wiggle, and an exit.
    --tt-x / --tt-y point from the tooltip back to its trigger, so it grows out of the element it
    describes. Only opacity, translate, scale and rotate move: they stay on the compositor. Radix
@@ -418,14 +403,6 @@
   display: contents !important;
 }
 
-/* Grid background pattern keyed to the per-store storefront theme color
-   instead of the app's fixed --primary, so it stays on-brand for each tenant. */
-.bg-grid-pattern-sf {
-  background-image:
-    linear-gradient(to right, oklch(from var(--sf-primary) l c h / 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(from var(--sf-primary) l c h / 0.1) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
 /* Checkout success (features/sales/components/checkout-success-overlay): the check pops in, and the
    bar shows how long is left before the dialog closes by itself (its duration is set inline). */
 @keyframes checkout-success-pop {

@@ -23,8 +23,10 @@ import { X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { Button } from '@/features/shadcn/components/ui/button'
 import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 import type { PostCheckoutBannerProps } from '@/features/storefront/types/buyer-orders.types'
 
 export function PostCheckoutBanner({ orderId, subdomain }: PostCheckoutBannerProps) {
@@ -57,35 +59,37 @@ export function PostCheckoutBanner({ orderId, subdomain }: PostCheckoutBannerPro
       }}
     >
       {/* Dismiss button */}
-      <button
+      <StorefrontButton
+        type="button"
+        variant="ghost"
+        size="icon-xs"
         onClick={handleDismiss}
         aria-label={t('closeAria')}
-        className="absolute right-3 top-3 transition-opacity hover:opacity-70"
-        style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
+        className="absolute right-2 top-2"
+        style={STOREFRONT_MUTED_TEXT_STYLE}
       >
-        <X className="h-4 w-4" />
-      </button>
+        <X className="size-4" />
+      </StorefrontButton>
 
       <div className="flex flex-col gap-3 pr-6 sm:flex-row sm:items-center sm:justify-between">
         {/* Message */}
         <div className="space-y-0.5">
-          <p className="text-sm font-semibold" style={{ color: 'var(--sf-text)' }}>
+          <StorefrontText size="xs" className="text-sm font-semibold">
             {t('heading')}
-          </p>
+          </StorefrontText>
           <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
             {t('body')}
           </p>
         </div>
 
         {/* CTA */}
-        <Button
+        <StorefrontButton
           asChild
           size="sm"
-          className="w-full text-white sm:w-auto sm:flex-shrink-0"
-          style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+          className="w-full sm:w-auto sm:flex-shrink-0"
         >
           <StorefrontAuthLink page="signup" returnPath={returnPath}>{t('ctaButton')}</StorefrontAuthLink>
-        </Button>
+        </StorefrontButton>
       </div>
     </div>
   )
