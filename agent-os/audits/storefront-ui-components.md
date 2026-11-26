@@ -263,6 +263,7 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
   - **Revisión de excepciones en `features/global` y `shadcn` (git y grep):** la única excepción por prop de un global para la tienda era `DialogFooter layout="legacy"` (ya borrada). No hay otros props ni `--sf-*` en componentes globales ni de shadcn.
   - **`AGENTS.md`:** la regla "no toques la tienda pública" ahora dice que la tienda usa sus `Storefront*` y dónde está el catálogo y los grep.
   - **Comprobaciones:** las seis dan vacío salvo lo permitido de la 1 (`Spinner` en `checkout-placing-order` y `WhatsAppIcon` en dos archivos). Los resultados van en la descripción del PR.
+  - **Código sin uso con vocabulario de tienda, borrado:** `StoreTabs` (`stores/components`), `ProductGrid` y `ProductCard` (`products/components`), que solo se usaban entre sí (a `StoreTabs` nadie lo importaba), con sus tipos y las claves `store.storeTabs` de los mensajes. Verificado con grep por cada nombre, `tsc` en 0 errores y ESLint limpio en lo tocado.
 - **Corrección al plan que salió al implementar:** **la comprobación 3 estaba mal escrita.** El patrón `MUTED_TEXT` también encuentra la constante única legítima (`STOREFRONT_MUTED_TEXT_COLOR` y `STOREFRONT_MUTED_TEXT_STYLE`), así que nunca podía dar vacío. Se le agregó `grep -vE "STOREFRONT_MUTED_TEXT_(COLOR|STYLE)"` (sección 8).
 - **Pendiente:** las pruebas manuales 9.2 a 9.5 y el PR.
 

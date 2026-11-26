@@ -36,19 +36,6 @@ import type { ReactNode } from "react";
 // ---------------------------------------------------------------------------
 
 /**
- * Minimal serialized variant for storefront card/grid props.
- * Compatible with both stores' SerializedVariant and products' SerializedProductVariant.
- */
-type StorefrontVariant = Omit<
-  ProductVariant,
-  "price" | "promotionalPrice" | "cost"
-> & {
-  price: number;
-  promotionalPrice: number | null;
-  cost: number | null;
-};
-
-/**
  * Raw URL search params shape used by server components.
  */
 export type RawSearchParams = Record<string, string | string[] | undefined>;
@@ -221,38 +208,6 @@ export interface ProductCardRowProps {
   canDelete?: boolean;
   canDuplicate?: boolean;
   canManageStock?: boolean;
-}
-
-// ---------------------------------------------------------------------------
-// Storefront / listing props
-// ---------------------------------------------------------------------------
-
-/**
- * Props for ProductCard component
- *
- * Card displaying a product with image, name, price, and cart button.
- */
-export interface ProductCardProps {
-  product: Product & {
-    images?: ProductImage[];
-    variants?: StorefrontVariant[];
-    hasActiveCampaign?: boolean;
-  };
-  storeSubdomain: string;
-}
-
-/**
- * Props for ProductGrid component
- *
- * Responsive grid layout for displaying product cards.
- */
-export interface ProductGridProps {
-  products: (Product & {
-    images?: ProductImage[];
-    variants?: StorefrontVariant[];
-  })[];
-  storeSubdomain: string;
-  emptyMessage?: string;
 }
 
 /**

@@ -5,8 +5,6 @@
  */
 
 export { ProductDataTable } from '@/features/products/components/product-data-table';
-export { ProductCard } from '@/features/products/components/product-card';
-export { ProductGrid } from '@/features/products/components/product-grid';
 export { ProductImageGallery } from '@/features/products/components/product-image-gallery';
 export { ProductFilters } from '@/features/products/components/product-filters';
 
