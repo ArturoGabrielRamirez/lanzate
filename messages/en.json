@@ -7434,6 +7434,8 @@
         "chooseWhich": "Choose which ones",
         "notMine": "These aren't my orders",
         "linkSelectedCount": "Link ({count})",
+        "selectOrder": "Select order #{number}",
+        "orderAlt": "Order",
         "cancel": "Cancel"
       },
       "claimedOrdersBanner": {

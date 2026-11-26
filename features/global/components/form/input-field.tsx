@@ -97,6 +97,8 @@ export function InputField({
   min,
   max,
   autoFocus = false,
+  onKeyDown,
+  inputRef,
   as = "input",
   minHeight,
   rows,
@@ -149,6 +151,7 @@ export function InputField({
             maxLength={maxLength}
             autoFocus={autoFocus}
             onChange={handleControlledChange}
+            onKeyDown={onKeyDown}
             className={cn("bg-card", FIELD_RADIUS_CLASSNAME, inputClassName)}
             style={minHeight ? { minHeight } : undefined}
             rows={rows}
@@ -171,7 +174,9 @@ export function InputField({
               min={min}
               max={max}
               autoFocus={autoFocus}
+              ref={inputRef}
               onChange={handleControlledChange}
+              onKeyDown={onKeyDown}
               className={inputClassName}
               tabIndex={readOnly ? -1 : 0}
             />

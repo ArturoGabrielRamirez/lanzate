@@ -10,6 +10,7 @@
  */
 
 import { afterEach, describe, expect, it, mock } from 'bun:test'
+import { createRef } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 
 import { cleanup, fireEvent, render, screen } from '@/__tests__/helpers/render-with-intl'
@@ -61,6 +62,20 @@ describe('InputField in controlled mode', () => {
 
     expect(container.querySelector('label')).toBeNull()
     expect(screen.getByLabelText('Buscar')).toBeTruthy()
+  })
+})
+
+describe('InputField controlled: onKeyDown and inputRef', () => {
+  it('passes the key handler and the ref to the input (the time picker of the POS checkout)', () => {
+    const onKeyDown = mock(() => {})
+    const ref = createRef<HTMLInputElement>()
+    render(<InputField label="Hora" placeholder="" type="time" value="10:30" inputRef={ref} onKeyDown={onKeyDown} onChange={() => {}} />)
+
+    const input = screen.getByLabelText('Hora') as HTMLInputElement
+    expect(ref.current).toBe(input)
+
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
   })
 })
 

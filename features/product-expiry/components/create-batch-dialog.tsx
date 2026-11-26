@@ -201,23 +201,14 @@ export function CreateBatchDialog({
           <div className="flex flex-col gap-4 py-2">
             {/* Variant — only shown when the product has more than one active variant */}
             {needsVariantPicker && (
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="batch-variant">{t('create.variantLabel')}</Label>
-                <select
-                  id="batch-variant"
-                  value={selectedVariantId}
-                  onChange={(e) => setSelectedVariantId(e.target.value)}
-                  disabled={isPending}
-                  className="rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
-                >
-                  <option value="">{t('create.variantPlaceholder')}</option>
-                  {effectiveVariants!.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {formatVariantLabel(v)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <SelectField
+                label={t('create.variantLabel')}
+                value={selectedVariantId}
+                onChange={setSelectedVariantId}
+                placeholder={t('create.variantPlaceholder')}
+                options={effectiveVariants!.map((v) => ({ value: v.id, label: formatVariantLabel(v) }))}
+                disabled={isPending}
+              />
             )}
 
             {/* Branch */}

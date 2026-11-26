@@ -65,6 +65,10 @@ export type InputFieldProps = {
   /** Upper bound of a `date` or `number` input (the native `max`, a `YYYY-MM-DD` for dates). Not on the textarea. */
   max?: string | number;
   autoFocus?: boolean;
+  /** Key handler of the input (controlled mode only), e.g. Enter to close a picker. */
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+  /** Ref to the input element (controlled mode only), for a shortcut that focuses it. */
+  inputRef?: React.Ref<HTMLInputElement>;
   /** Render as textarea instead of input */
   as?: "input" | "textarea";
   /** Minimum height for textarea (only applies when as="textarea") */

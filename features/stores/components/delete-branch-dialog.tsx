@@ -21,10 +21,10 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { InputField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { Spinner } from "@/features/global/components/spinner/spinner";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
-import { Input } from "@/features/shadcn/components/ui/input";
 import {
     Select,
     SelectContent,
@@ -309,16 +309,12 @@ export function DeleteBranchDialog({
                                 />
                                 <BaseCard variant="default" padding="none" rounded="md">
                                     <BaseCardContent className="px-3 py-3 space-y-2">
-                                        <label htmlFor="confirm-branch-name" className="text-sm font-medium">
-                                            {t("confirmLabel", { branchName })}
-                                        </label>
-                                        <Input
-                                            id="confirm-branch-name"
+                                        <InputField
+                                            label={t("confirmLabel", { branchName })}
                                             value={confirmText}
                                             onChange={(e) => setConfirmText(e.target.value)}
                                             placeholder={t("confirmPlaceholder")}
                                             disabled={isPending}
-                                            autoComplete="off"
                                         />
                                     </BaseCardContent>
                                 </BaseCard>

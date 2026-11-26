@@ -1783,7 +1783,8 @@ export function OptionsVariantsStep({
 
                       {/* Values — tag input */}
                       <div className="space-y-1.5">
-                        <label className="text-sm font-medium">{t("valuesLabel")}</label>
+                        {/* Native label on purpose: it names the chips input below (the tag input has no global field) */}
+                        <label htmlFor={`tag-input-${draftOption.id}`} className="text-sm font-medium">{t("valuesLabel")}</label>
                         <div
                           className="flex flex-wrap items-center gap-1.5 min-h-10 px-3 py-2 rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring cursor-text"
                           onClick={() => document.getElementById(`tag-input-${draftOption.id}`)?.focus()}

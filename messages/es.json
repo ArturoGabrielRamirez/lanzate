@@ -7438,6 +7438,8 @@
         "chooseWhich": "Elegir cuáles",
         "notMine": "No son mis pedidos",
         "linkSelectedCount": "Vincular ({count})",
+        "selectOrder": "Seleccionar pedido #{number}",
+        "orderAlt": "Pedido",
         "cancel": "Cancelar"
       },
       "claimedOrdersBanner": {
