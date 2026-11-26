@@ -1,6 +1,6 @@
 # Popups: que todo pase por los componentes base (análisis)
 
-> **Estado: terminado** (revisado el 2026-11-25), salvo dos puntos que quedan a propósito: renombrar cinco archivos con nombre engañoso (opcional) y lo de la tienda pública (espera al compañero). Detalle en la sección "Estado".
+> **Estado: terminado** (revisado el 2026-11-26), salvo tres puntos: renombrar cinco archivos con nombre engañoso (opcional), el visor a mano de la galería del admin y la rama muerta de `entity-banner`. La tienda pública, que antes esperaba al compañero, ya se hizo con sus propios `Storefront*` (ver "Actualización del 2026-11-26" abajo).
 
 Análisis hecho el 2026-11-23 sobre la rama `refactor/section-layout-and-ui-polish`. **Categoría A implementada el 2026-11-25 en `refactor/continue-ui-refactoring-1`** (decisiones: A5 sin `BottomSheet`, con `Dialog drawer-mobile` de 70vh también en el dashboard; el anidado de drawers es automático). El resto se hizo el mismo día: ver la sección "Estado" de abajo, que es lo que vale. Continúa y corrige a [`overlays-3f.md`](overlays-3f.md) (2026-10-25), y se apoya en [`bell-and-status-select-3g.md`](bell-and-status-select-3g.md), [`dialog-footers.md`](dialog-footers.md), [`global-components.md`](global-components.md) y el historial de [`../refactor-log.md`](../refactor-log.md).
 
@@ -8,7 +8,25 @@ Objetivo: que ningún archivo fuera de los componentes base importe `features/sh
 
 Las rutas van sin el prefijo de idioma. `:sub` es el subdominio de la tienda. Los conteos salen de un script sobre los imports (sin `backup/`, `node_modules` ni `.next`); las pantallas salen de seguir quién renderiza cada componente, **no se probaron en el navegador**.
 
+## Actualización del 2026-11-26 (tienda pública con componentes propios, PR #572)
+
+Se revisó este documento contra el código después de mergear `feature/public-global-components` (v0.111.4). La regla "la tienda pública no se toca, espera al compañero" **ya no vale**: la tienda tiene sus `Storefront*` en `features/storefront/components/ui/` (ver [`storefront-ui-components.md`](storefront-ui-components.md)) y sus popups salen de ahí, no de los globales del admin ni de shadcn.
+
+**Verificado con grep sobre los imports:**
+- Los únicos archivos fuera de los base que importan `dialog`, `drawer`, `sheet`, `popover`, `dropdown-menu` o `command` de shadcn son los base: `Dialog`, `PopoverDrawer`, `SheetDrawer`, `AutocompleteField`, `DropDrawer` y, nuevo, **`storefront-dropdown-menu`** (la base de menús de la tienda, que envuelve el `dropdown-menu` de shadcn). `StorefrontDialog`, `StorefrontSheet` y `StorefrontDropDrawer` ya no pasan por shadcn: usan Radix y vaul directo.
+- De lo que figuraba como "tienda pública, no se toca", **todo quedó resuelto**: `cart-drawer` usa `StorefrontSheet`, `storefront-account-menu` y `storefront-product-list-container` usan `StorefrontDropdownMenu` / `StorefrontDropDrawer`, `checkout-form` usa `StorefrontDialog` (con su variante de celular) y `product-image-gallery` de la tienda es `StorefrontImageGallery`, con el zoom como diálogo de verdad.
+- `DropDrawer` lo importan **21** archivos (eran 22: salieron `storefront-mobile-menu` y `storefront-product-list-container`).
+- El `Tooltip` de la tienda es `StorefrontTooltip`; el global sigue en `features/global/components/tooltip/`.
+
+**Lo que sigue pendiente por esta revisión:**
+1. **Visor a mano del admin.** `features/products/components/product-image-gallery.tsx` (solo lo usa `admin-detail/product-hero-card`, ya no la tienda) conserva un zoom armado con un `div role="dialog"`. Debería usar `ImageLightbox`. Se trata en [`native-buttons-c-d.md`](native-buttons-c-d.md), grupo I, porque es también donde quedan cuatro `<button>` nativos.
+2. **Nombres que engañan** (sin cambios): los cinco archivos existen todavía con el nombre viejo.
+3. **`entity-banner` con `actionItems`** (sin cambios): ningún archivo le pasa `actionItems` (grep), esa rama sigue siendo código muerto.
+4. **Excepciones de la tienda, nuevas:** `StorefrontDialog` y `StorefrontSheet` tienen su propia lógica de celular (`useIsMobile` a 1024 px) en vez de usar el `responsive="drawer-mobile"` del `Dialog` global: es duplicación aceptada (decisión de `storefront-ui-components.md`, "duplicar"), pero hay que recordarla si cambia el comportamiento del `Dialog` global.
+
 ## Estado (2026-11-25): qué está hecho y qué ya no se toca
+
+> Las partes de este bloque que hablan de la tienda pública están **superadas por la actualización de arriba**.
 
 Todo se hizo en `refactor/continue-ui-refactoring-1` (sin versionar todavía) y Horacio lo fue revisando en el navegador. **Lo que dice "Hecho" no se vuelve a tocar.** Las secciones de abajo son el análisis original: las tablas A a D siguen sirviendo para saber qué archivo era cada uno.
 
