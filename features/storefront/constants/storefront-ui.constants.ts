@@ -53,6 +53,11 @@ export const STOREFRONT_FIELD_BORDER_CLASSNAME = 'border-[color:color-mix(in_srg
 export const STOREFRONT_HAIRLINE_BORDER_CLASSNAME = 'border-[color:color-mix(in_srgb,var(--sf-text)_12%,transparent)]'
 export const STOREFRONT_HOVER_HAIRLINE_BORDER_CLASSNAME =
   'hover:border-[color:color-mix(in_srgb,var(--sf-text)_12%,transparent)]'
+/** Fill of a selected card: a little of the primary color over the store's background. */
+export const STOREFRONT_SELECTED_FILL_COLOR = 'color-mix(in srgb, var(--sf-primary) 6%, var(--sf-bg))'
+export const STOREFRONT_PLACEHOLDER_CLASSNAME = 'placeholder:text-[color:color-mix(in_srgb,var(--sf-text)_50%,transparent)]'
+export const STOREFRONT_INPUT_FOCUS_CLASSNAME =
+  'focus-visible:border-[color:var(--sf-primary)] focus-visible:ring-[color:color-mix(in_srgb,var(--sf-primary)_50%,transparent)]'
 export const STOREFRONT_SURFACE_CLASSNAME = 'bg-[var(--sf-bg)] text-[var(--sf-text)]'
 export const STOREFRONT_CHECKED_CLASSNAME =
   'data-[state=checked]:border-[color:var(--sf-primary)] data-[state=checked]:bg-[var(--sf-primary)] data-[state=checked]:text-[color:var(--sf-primary-foreground,white)] dark:data-[state=checked]:bg-[var(--sf-primary)]'

@@ -1,9 +1,13 @@
+import type { ServerResponse } from '@/features/global/types/action-wrapper.types'
 import type { Checkbox } from '@/features/shadcn/components/ui/checkbox'
+import type { Input } from '@/features/shadcn/components/ui/input'
 import type { Label } from '@/features/shadcn/components/ui/label'
 import type { SelectContent, SelectItem, SelectTrigger } from '@/features/shadcn/components/ui/select'
 import type { Separator } from '@/features/shadcn/components/ui/separator'
 
 import type { ComponentProps, ElementType, HTMLAttributes, ReactNode } from 'react'
+import type { DefaultValues, FieldValues, Resolver, UseFormReturn } from 'react-hook-form'
+
 
 
 export type StorefrontTextSize = 'lg' | 'base' | 'sm' | 'xs' | '2xs'
@@ -16,11 +20,11 @@ export interface StorefrontTextProps extends HTMLAttributes<HTMLElement> {
   as?: ElementType
 }
 
-export type StorefrontTitleSize = 'lg' | 'md' | 'sm' | 'xs'
+export type StorefrontTitleSize = 'hero' | 'lg' | 'md' | 'sm' | 'xs'
 
 export interface StorefrontTitleProps extends HTMLAttributes<HTMLHeadingElement> {
   size?: StorefrontTitleSize
-  /** Heading level to render; by default it follows `size` (lg h2, md h3, sm h4, xs h5). */
+  /** Heading level to render; by default it follows `size` (hero h1, lg h2, md h3, sm h4, xs h5). */
   as?: ElementType
 }
 
@@ -104,4 +108,61 @@ export type StorefrontSelectItemProps = ComponentProps<typeof SelectItem>
 export interface StorefrontMarkdownProps {
   /** Markdown source, usually a store's published legal document. */
   content: string
+}
+
+export type StorefrontInputProps = ComponentProps<typeof Input>
+
+export interface StorefrontSelectableCardProps extends ComponentProps<'div'> {
+  /** Marks the card as the chosen one (primary border and fill, and `aria-pressed`). */
+  selected?: boolean
+  /** Not clickable and dimmed. */
+  disabled?: boolean
+  /**
+   * Behaves as a toggle button (click, Enter and Space). Turn it off for a card that only
+   * shows something and hosts its own control.
+   */
+  interactive?: boolean
+}
+
+export interface StorefrontCopyButtonProps
+  extends Omit<StorefrontButtonProps, 'onClick' | 'onCopy' | 'children' | 'startIcon' | 'endIcon' | 'asChild' | 'value'> {
+  /** What gets copied. Renders nothing when it is empty. */
+  value: string | null | undefined
+  /** Called with whether the copy worked. */
+  onCopy?: (success: boolean) => void
+  /** Toast text; defaults to the app's "copied" message. */
+  toastMessage?: string
+}
+
+export interface StorefrontSubmitButtonProps {
+  text?: string
+  disabled?: boolean
+  /** The action is in flight (the form's transition). */
+  isPending?: boolean
+  className?: string
+}
+
+export type StorefrontFormProps<T extends FieldValues> = {
+  children: ReactNode
+  resolver?: Resolver<T>
+  /** Text of the submit button. */
+  contentButton?: string
+  formAction?: (data: T) => Promise<ServerResponse<unknown>>
+  successRedirect?: string
+  successMessage?: string
+  loadingMessage?: string
+  className?: string
+  onComplete?: () => void
+  onSuccess?: () => void
+  onError?: () => void
+  disabled?: boolean
+  /** Set to false to render your own submit button (default true). */
+  submitButton?: boolean
+  resetOnSuccess?: boolean
+  submitButtonClassName?: string
+  onSubmitStart?: () => void | Promise<void>
+  onSubmitEnd?: () => void | Promise<void>
+  defaultValues?: DefaultValues<T>
+  /** An outside `useForm` instance; when given, the form does not create its own. */
+  methods?: UseFormReturn<T>
 }

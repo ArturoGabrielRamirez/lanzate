@@ -7,7 +7,7 @@ import type { StorefrontTextProps, StorefrontTextSize } from '@/features/storefr
 
 const SIZE_CLASSNAMES: Record<StorefrontTextSize, string> = {
   lg: 'text-lg font-semibold',
-  base: 'leading-7 [&:not(:first-child)]:mt-6',
+  base: 'leading-7',
   sm: 'text-sm font-medium leading-none',
   xs: 'text-sm',
   '2xs': 'text-2xs',

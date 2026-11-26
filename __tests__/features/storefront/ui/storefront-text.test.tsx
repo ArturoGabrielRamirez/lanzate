@@ -51,6 +51,31 @@ describe('StorefrontText', () => {
     expect(text.className).toContain('mt-2');
   });
 
+  it('adds no margin of its own in any size', () => {
+    render(
+      <>
+        <StorefrontText>first</StorefrontText>
+        <StorefrontText>second</StorefrontText>
+        <StorefrontText size="sm">small</StorefrontText>
+      </>,
+    );
+
+    for (const text of ['first', 'second', 'small']) {
+      expect(screen.getByText(text).className).not.toMatch(/mt-|first-child/);
+    }
+  });
+
+  it('lets the caller set the margin it wants', () => {
+    render(
+      <>
+        <StorefrontText>first</StorefrontText>
+        <StorefrontText className="mt-1">second</StorefrontText>
+      </>,
+    );
+
+    expect(screen.getByText('second').className).toContain('mt-1');
+  });
+
   it('renders the element given in `as` and forwards attributes', () => {
     render(
       <StorefrontText as="span" role="alert">

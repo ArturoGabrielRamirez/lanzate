@@ -3,13 +3,15 @@ import { STOREFRONT_TEXT_COLOR } from '@/features/storefront/constants/storefron
 import type { StorefrontTitleProps, StorefrontTitleSize } from '@/features/storefront/types/storefront-ui.types'
 
 const SIZE_CLASSNAMES: Record<StorefrontTitleSize, string> = {
+  hero: 'text-4xl font-extrabold lg:text-5xl',
   lg: 'text-3xl mb-1',
   md: 'text-2xl',
   sm: 'text-xl',
   xs: 'text-lg',
 }
 
-const DEFAULT_ELEMENTS: Record<StorefrontTitleSize, 'h2' | 'h3' | 'h4' | 'h5'> = {
+const DEFAULT_ELEMENTS: Record<StorefrontTitleSize, 'h1' | 'h2' | 'h3' | 'h4' | 'h5'> = {
+  hero: 'h1',
   lg: 'h2',
   md: 'h3',
   sm: 'h4',

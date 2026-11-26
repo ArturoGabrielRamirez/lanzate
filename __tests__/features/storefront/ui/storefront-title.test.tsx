@@ -13,6 +13,7 @@ import { STOREFRONT_TEXT_COLOR } from '@/features/storefront/constants/storefron
 
 describe('StorefrontTitle', () => {
   it.each([
+    ['hero', 'H1'],
     ['lg', 'H2'],
     ['md', 'H3'],
     ['sm', 'H4'],
