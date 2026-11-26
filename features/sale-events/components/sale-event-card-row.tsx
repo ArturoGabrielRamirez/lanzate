@@ -27,7 +27,7 @@ import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
-import { Typography } from '@/features/global/components/typography/typography/typography';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/global/components/tooltip/tooltip';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { EditSaleEventDialog } from '@/features/sale-events/components/edit-sale-event-dialog';
 import { GenerateFlyerDialog } from '@/features/sale-events/components/generate-flyer-dialog';
@@ -50,7 +50,6 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
 import { Link } from '@/i18n/navigation';
 
 /** How many targeted products the scope cell lists before "y N más". */
@@ -213,10 +212,7 @@ export function SaleEventCardRow({
               </Button>
             </DropDrawerTrigger>
             <DropDrawerContent>
-              <DropDrawerLabel className="flex flex-col">
-                <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{event.name}</Typography>
-                <Typography as="span" variant="muted" className="font-mono text-xs">{startLabel} → {endLabel}</Typography>
-              </DropDrawerLabel>
+              <DropDrawerLabel description={<>{startLabel} → {endLabel}</>}>{event.name}</DropDrawerLabel>
               <DropDrawerSeparator />
               <DropDrawerGroup>
                 <DropDrawerItem onSelect={() => setDetailOpen(true)}>

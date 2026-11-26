@@ -9,6 +9,7 @@ import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -70,27 +71,30 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
 
   return (
     <>
-      <Button type="button" variant="outline" size="field" onClick={() => setOpen(true)}>
-        <ClipboardList className="size-4 mr-2" />
+      <Button
+        type="button"
+        variant="outline"
+        size="field"
+        startIcon={<ClipboardList className="size-4" />}
+        hideTextOnMobile
+        badge={pendingCount}
+        aria-label={t('recentReports.triggerLabel')}
+        onClick={() => setOpen(true)}
+      >
         {t('recentReports.triggerLabel')}
-        {pendingCount > 0 && (
-          <Badge size="sm" variant="info" className="ml-2">
-            {pendingCount}
-          </Badge>
-        )}
       </Button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={setOpen} responsive="drawer-mobile">
         <DialogContent size="lg">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <ClipboardList className="size-5" />
+            <DialogTitle>
               {t('recentReports.dialogTitle')}
             </DialogTitle>
             <DialogDescription>{t('recentReports.dialogDescription')}</DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-col gap-2 py-2 max-h-[60vh] overflow-y-auto">
+          <DialogBody>
+          <div className="flex flex-col gap-2 py-2 max-h-[60dvh] overflow-y-auto">
             {isLoading && (
               <p className="py-6 text-center text-sm text-muted-foreground">{t('recentReports.loading')}</p>
             )}
@@ -150,6 +154,7 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
           >
             {t('recentReports.viewAllLink')}
           </Link>
+          </DialogBody>
         </DialogContent>
       </Dialog>
     </>

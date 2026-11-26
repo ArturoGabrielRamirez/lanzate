@@ -15,4 +15,5 @@ export interface ContactFormProps {
 export interface ContactFormDialogProps {
   ctaLabel: string;
   dialogTitle: string;
+  dialogDescription: string;
 }

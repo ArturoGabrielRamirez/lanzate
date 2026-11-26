@@ -114,11 +114,17 @@ export const lengthUnitField = yup
  * Per-variant digital file fields
  */
 
+/**
+ * What a digital file's "type" may hold: a short name the seller types ("PDF", "zip") or a MIME type
+ * ("application/x-zip-compressed", "image/svg+xml"). Letters in any case, digits and `. + - _`.
+ */
+export const FILE_TYPE_PATTERN = /^[a-z0-9][a-z0-9._+-]*(\/[a-z0-9][a-z0-9._+-]*)?$/i;
+
 export const fileNameField = yup.string().max(255).nullable().optional();
 
 export const fileTypeField = yup
   .string()
-  .matches(/^[a-z0-9\/]+$/, V.FILE_TYPE_INVALID)
+  .matches(FILE_TYPE_PATTERN, V.FILE_TYPE_INVALID)
   .nullable()
   .optional();
 

@@ -11,7 +11,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
 import { ACCOUNT_TYPES, hasReachedEmployeesPerStoreLimit } from "@/features/subscriptions/config";
 
 /**

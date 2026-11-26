@@ -5,11 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import type { NaviStoreSelectorProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/features/shadcn/components/ui/popover';
+import { PopoverDrawer } from '@/features/global/components/popover-drawer/popover-drawer';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function NaviStoreSelector({
@@ -23,8 +19,14 @@ export function NaviStoreSelector({
   const t = useTranslations('aiAssistant.storeSelector');
 
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger asChild>
+    <PopoverDrawer
+      title={t('title')}
+      description={t('description')}
+      align="start"
+      contentClassName="w-52"
+      open={open}
+      onOpenChange={onOpenChange}
+      trigger={
         <Button
           variant="ghost"
           size="xs"
@@ -34,27 +36,26 @@ export function NaviStoreSelector({
           <span className="truncate">{activeStore?.name ?? '...'}</span>
           <ChevronDown className="h-3 w-3 shrink-0" />
         </Button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-52 p-1">
-        <div className="flex flex-col gap-0.5 max-h-48 overflow-y-auto">
-          {stores.map((store) => (
-            <Button
-              key={store.id}
-              variant="ghost"
-              onClick={() => onSelect(store.id)}
-              className={cn(
-                'h-auto w-full flex-col items-start justify-start gap-0 px-2 py-1.5 text-left text-xs active:scale-100',
-                store.id === activeStoreId ? 'bg-muted font-medium' : 'text-muted-foreground! hover:text-foreground!'
-              )}
-            >
-              <span className="w-full truncate">{store.name}</span>
-              {store.role === 'EMPLOYEE' && (
-                <span className="text-[10px] font-normal text-muted-foreground">{t('employeeSuffix')}</span>
-              )}
-            </Button>
-          ))}
-        </div>
-      </PopoverContent>
-    </Popover>
+      }
+    >
+      <div className="flex max-h-[50dvh] flex-col gap-0.5 overflow-y-auto md:max-h-48">
+        {stores.map((store) => (
+          <Button
+            key={store.id}
+            variant="ghost"
+            onClick={() => onSelect(store.id)}
+            className={cn(
+              'h-auto w-full flex-col items-start justify-start gap-0 px-2 py-1.5 text-left text-xs active:scale-100',
+              store.id === activeStoreId ? 'bg-muted font-medium' : 'text-muted-foreground! hover:text-foreground!'
+            )}
+          >
+            <span className="w-full truncate">{store.name}</span>
+            {store.role === 'EMPLOYEE' && (
+              <span className="text-[10px] font-normal text-muted-foreground">{t('employeeSuffix')}</span>
+            )}
+          </Button>
+        ))}
+      </div>
+    </PopoverDrawer>
   );
 }

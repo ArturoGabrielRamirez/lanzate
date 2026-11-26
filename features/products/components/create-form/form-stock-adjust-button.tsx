@@ -20,6 +20,7 @@ export function FormStockAdjustButton({ variantId, storeId, rows, onAdjusted }: 
   return (
     <PopoverDrawer
       title={t("title")}
+      description={t("description")}
       contentClassName="w-80"
       // Inside the dialog of the form: the panel stays in place and not in the body, out of the dialog
       portal={false}

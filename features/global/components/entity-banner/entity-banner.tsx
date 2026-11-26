@@ -27,13 +27,11 @@ import { useCompactScrollGuard } from "@/features/global/hooks/use-compact-scrol
 import { type AvatarSize } from "@/features/global/types/avatar.types";
 import { type EntityBannerProps } from "@/features/global/types/entity-banner.types";
 import {
-  DrawerClose,
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/features/shadcn/components/ui/drawer";
+  DropDrawer,
+  DropDrawerContent,
+  DropDrawerItem,
+  DropDrawerTrigger,
+} from "@/features/shadcn/components/ui/dropdrawer";
 import { cn } from "@/features/shadcn/utils/cn";
 
 function EntityBanner({
@@ -391,8 +389,8 @@ function EntityBanner({
                   </div>
 
                   <div className="md:hidden">
-                    <Drawer>
-                      <DrawerTrigger asChild>
+                    <DropDrawer>
+                      <DropDrawerTrigger asChild>
                         <Button
                           variant="outline"
                           size="icon"
@@ -402,31 +400,22 @@ function EntityBanner({
                         >
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
-                      </DrawerTrigger>
-                      <DrawerContent className="px-4 pb-4">
-                        <DrawerHeader className="px-0">
-                          <DrawerTitle>{t("actions")}</DrawerTitle>
-                        </DrawerHeader>
-                        <div className="flex flex-col gap-2">
-                          {actionItems.map((item) => (
-                            <DrawerClose asChild key={`drawer-${item.label}`}>
-                              <Button
-                                variant={item.buttonProps?.variant ?? "outline"}
-                                className={cn(
-                                  "w-full justify-start",
-                                  item.buttonProps?.className,
-                                )}
-                                startIcon={item.icon}
-                                noTooltip
-                                {...item.buttonProps}
-                              >
-                                {item.label}
-                              </Button>
-                            </DrawerClose>
-                          ))}
-                        </div>
-                      </DrawerContent>
-                    </Drawer>
+                      </DropDrawerTrigger>
+                      <DropDrawerContent>
+                        {actionItems.map((item) => (
+                          <DropDrawerItem
+                            key={`drawer-${item.label}`}
+                            icon={item.icon}
+                            variant={item.buttonProps?.variant === "destructive" ? "destructive" : "default"}
+                            disabled={item.buttonProps?.disabled}
+                            className={item.buttonProps?.className}
+                            onClick={item.buttonProps?.onClick as React.MouseEventHandler<HTMLElement> | undefined}
+                          >
+                            {item.label}
+                          </DropDrawerItem>
+                        ))}
+                      </DropDrawerContent>
+                    </DropDrawer>
                   </div>
                 </>
               ) : (

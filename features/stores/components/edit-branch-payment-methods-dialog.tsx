@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/features/global/components/dialog/dialog";
@@ -20,6 +21,7 @@ export function EditBranchPaymentMethodsDialog({
     storeId,
     trigger,
 }: EditBranchPaymentMethodsDialogProps) {
+    const t = useTranslations("store.create.branch.steps.paymentMethods");
     const [state, setState] = useState<DialogState>({
         isOpen: false,
         isLoading: false,
@@ -96,8 +98,8 @@ export function EditBranchPaymentMethodsDialog({
                 {trigger}
             </DialogTrigger>
 
-            <DialogContent size="lg" className="overflow-hidden flex flex-col p-0 max-h-[90vh]">
-                <DialogTitle className="sr-only">Payment Methods</DialogTitle>
+            <DialogContent size="lg" scroll="own" className="p-0">
+                <DialogTitle className="sr-only">{t("title")}</DialogTitle>
 
                 {state.isLoading ? (
                     <PaymentMethodsDialogSkeleton />

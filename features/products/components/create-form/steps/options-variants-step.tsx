@@ -44,6 +44,7 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -51,6 +52,11 @@ import {
 import { InputField, NumberField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/features/global/components/tooltip/tooltip";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { formatCurrency } from "@/features/global/utils/format-currency";
@@ -89,11 +95,6 @@ import {
   SelectValue,
 } from "@/features/shadcn/components/ui/select";
 import { Switch } from "@/features/shadcn/components/ui/switch";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
 import { getBranchesAction } from "@/features/stores/actions/get-branches.action";
 
 import type { AttributeType } from "@prisma/client";
@@ -1326,6 +1327,7 @@ export function OptionsVariantsStep({
         <DialogContent size="md">
           <DialogHeader>
             <DialogTitle>{t("kindChoiceDrawerTitle")}</DialogTitle>
+            <DialogDescription>{t("kindChoiceDrawerDescription")}</DialogDescription>
           </DialogHeader>
           <DialogBody>
             <RadioGroup
@@ -1380,6 +1382,7 @@ export function OptionsVariantsStep({
         <DialogContent size="md">
           <DialogHeader>
             <DialogTitle>{t("typeChoiceDrawerTitle")}</DialogTitle>
+            <DialogDescription>{t("typeChoiceDrawerDescription")}</DialogDescription>
           </DialogHeader>
           <DialogBody>
             <RadioGroup
@@ -1759,6 +1762,7 @@ export function OptionsVariantsStep({
                   <DialogTitle>
                     {isNewOption ? t("newOptionTitle") : t("editOptionTitle")}
                   </DialogTitle>
+                  <DialogDescription>{t("optionDialogDescription")}</DialogDescription>
                 </DialogHeader>
                 <DialogBody>
 
@@ -1878,6 +1882,7 @@ export function OptionsVariantsStep({
                   <DialogTitle>
                     {t("variantBatchDrawerTitle", { variant: editingBatchVariant?.attributeCombination ?? "" })}
                   </DialogTitle>
+                  <DialogDescription>{t("variantBatchDrawerDescription")}</DialogDescription>
                 </DialogHeader>
                 <DialogBody>
 

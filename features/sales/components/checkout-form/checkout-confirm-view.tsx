@@ -13,6 +13,7 @@ import { useHotkeys } from 'react-hotkeys-hook'
 
 import { ActionButton } from '@/features/global/components/button/action-button'
 import {
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -70,6 +71,7 @@ export function CheckoutConfirmView({
     <>
       <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
         <DialogTitle>{tCheckout('title')}</DialogTitle>
+        <DialogDescription>{tCheckout('confirmDescription')}</DialogDescription>
       </DialogHeader>
 
       <div className="px-3 md:px-6 py-5 flex flex-col gap-0.5">

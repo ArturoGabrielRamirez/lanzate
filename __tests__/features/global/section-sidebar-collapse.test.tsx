@@ -42,7 +42,7 @@ const fireKey = (key: string) =>
   mockHotkeys[key]?.forEach((cb) => cb({ preventDefault: () => {} }))
 
 // Radix tooltips need a provider and portals; the rows' tooltip is not under test.
-mock.module('@/features/shadcn/components/ui/tooltip', () => ({
+mock.module('@/features/global/components/tooltip/tooltip', () => ({
   TooltipProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   Tooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   TooltipTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,

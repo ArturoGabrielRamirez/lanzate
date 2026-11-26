@@ -41,3 +41,60 @@ describe('ToggleGroup size', () => {
     expect(screen.getAllByRole('button')[0].className).toContain('py-2');
   });
 });
+
+describe('ToggleGroup fullWidth', () => {
+  it('does not stretch by default', () => {
+    render(<ToggleGroup aria-label="Grupo" options={options} value="a" onValueChange={() => {}} />);
+
+    expect(screen.getByRole('group', { name: 'Grupo' }).className).not.toContain('w-full');
+    expect(screen.getAllByRole('button')[0].className).not.toContain('flex-auto');
+  });
+
+  it('fills the width and lets the options grow and shrink when "always"', () => {
+    render(<ToggleGroup aria-label="Grupo" options={options} value="a" onValueChange={() => {}} fullWidth="always" />);
+
+    // twMerge drops the base `w-fit` in favor of `w-full`
+    expect(screen.getByRole('group', { name: 'Grupo' }).className.split(' ')).toContain('w-full');
+    for (const option of screen.getAllByRole('button')) {
+      expect(option.className).toContain('flex-auto');
+      expect(option.className).toContain('min-w-0');
+    }
+  });
+
+  it('fills the width only below md when "mobile"', () => {
+    render(<ToggleGroup aria-label="Grupo" options={options} value="a" onValueChange={() => {}} fullWidth="mobile" />);
+
+    const classes = screen.getByRole('group', { name: 'Grupo' }).className.split(' ');
+    expect(classes).toContain('max-md:w-full');
+    expect(classes).not.toContain('w-full');
+    expect(screen.getAllByRole('button')[0].className).toContain('max-md:flex-auto');
+  });
+});
+
+describe('ToggleGroup count', () => {
+  it('shows the count after the label in its own element, so only the label truncates', () => {
+    render(
+      <ToggleGroup
+        aria-label="Grupo"
+        options={[{ value: 'a', label: 'Pendientes', count: 3 }, { value: 'b', label: 'Todos' }]}
+        value="a"
+        onValueChange={() => {}}
+        fullWidth="always"
+      />,
+    );
+
+    const [withCount, withoutCount] = screen.getAllByRole('button');
+    expect(screen.getByText('Pendientes').className).toContain('truncate');
+    expect(screen.getByText('(3)').className).toContain('shrink-0');
+    expect(withCount.textContent).toContain('(3)');
+    expect(withoutCount.textContent).not.toContain('(');
+  });
+
+  it('shows a count of 0', () => {
+    render(
+      <ToggleGroup aria-label="Grupo" options={[{ value: 'a', label: 'Uno', count: 0 }]} value="a" onValueChange={() => {}} />,
+    );
+
+    expect(screen.getByText('(0)')).toBeTruthy();
+  });
+});

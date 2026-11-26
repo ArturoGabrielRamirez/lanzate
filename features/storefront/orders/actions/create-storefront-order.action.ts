@@ -11,6 +11,7 @@ import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { createStorefrontOrderSchema } from '@/features/storefront/orders/schemas/create-storefront-order.schema'
 import { createStorefrontOrderService } from '@/features/storefront/orders/services/create-storefront-order.service'
+import { sendOrderConfirmationEmailService } from '@/features/storefront/orders/services/send-order-confirmation-email.service'
 import type {
   CreateStorefrontOrderInput,
   CreateStorefrontOrderResult,
@@ -58,6 +59,9 @@ export async function createStorefrontOrderAction(
         permission: 'can_update_orders',
         excludeUserId: dbUser.id,
       })
+    
+      // The buyer's copy of the order: the only way a guest can find it again
+      await sendOrderConfirmationEmailService(result.orderId)
     }
 
     return formatSuccess(ORDER_SUCCESS_MESSAGES.CREATED, result)

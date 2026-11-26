@@ -70,10 +70,7 @@ export function StoreCard({
 
   const storeMenuContent = (
     <DropDrawerContent>
-      <DropDrawerLabel className="flex flex-col">
-        <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{store.name}</Typography>
-        <Typography as="span" variant="muted" className="font-mono text-xs">{store.description || "No description yet"}</Typography>
-      </DropDrawerLabel>
+      <DropDrawerLabel description={store.description || t("noDescription")}>{store.name}</DropDrawerLabel>
       <DropDrawerSeparator />
       <DropDrawerGroup>
         <DropDrawerItem asChild>

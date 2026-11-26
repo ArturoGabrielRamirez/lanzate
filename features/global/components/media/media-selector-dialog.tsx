@@ -14,6 +14,7 @@ import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialo
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -137,9 +138,10 @@ export function MediaSelectorDialog({
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       {/* No padding of its own (each part has px-6): the footer lines up through the gutter vars */}
-      <DialogContent size="xl" className="max-h-[90vh] flex flex-col gap-0 p-0 [--dialog-bleed:0px] [--dialog-gutter:1.5rem]">
+      <DialogContent size="xl" scroll="own" className="gap-0 p-0 [--dialog-bleed:0px] [--dialog-gutter:1.5rem]">
         <DialogHeader className="px-6 pt-6 pb-4">
           <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
         <Tabs defaultValue="my-files" className="flex flex-col min-h-0 flex-1">

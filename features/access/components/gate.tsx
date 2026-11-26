@@ -21,7 +21,7 @@ import type {
   ConditionalWrapperProps,
   SessionGuardProps,
 } from '@/features/access/types/components'
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/global/components/tooltip/tooltip"
 import { cn } from '@/features/shadcn/utils/cn'
 
 // Re-export types for backward compatibility

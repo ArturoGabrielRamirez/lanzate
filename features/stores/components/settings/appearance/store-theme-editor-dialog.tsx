@@ -6,7 +6,7 @@ import { useTransition } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/features/global/components/dialog/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/features/global/components/dialog/dialog";
 import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { InputField } from "@/features/global/components/form/input-field";
 import { SelectField } from "@/features/global/components/form/select-field";
@@ -97,11 +97,12 @@ export function StoreThemeEditorDialog({
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange} responsive="drawer-mobile">
-            <DialogContent size="md" className="overflow-hidden flex flex-col max-h-[90vh]">
+            <DialogContent size="md" scroll="own">
                 <DialogHeader className="pt-4 pb-2 shrink-0 max-lg:px-4">
                     <DialogTitle>
                         {isEditing ? t('titleEdit', { name: theme?.name }) : t('titleCreate')}
                     </DialogTitle>
+                    <DialogDescription>{t('description')}</DialogDescription>
                 </DialogHeader>
 
                 <div className="flex-1 overflow-y-auto pb-4 max-lg:px-4">

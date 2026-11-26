@@ -1,7 +1,6 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -116,8 +115,7 @@ export function AddPaymentDialog({
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Wallet className="h-5 w-5 text-primary" />
+          <DialogTitle>
             {t("detail.actions.addPayment")}
           </DialogTitle>
           <DialogDescription>

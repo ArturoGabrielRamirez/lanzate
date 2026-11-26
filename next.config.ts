@@ -18,6 +18,16 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "3mb",
     },
+    // Barrel-heavy packages: only the icons/components actually imported get compiled
+    // (lucide-react, date-fns, recharts and react-icons are already optimized by default).
+    optimizePackageImports: [
+      "@hugeicons/core-free-icons",
+      "@hugeicons/react",
+      "framer-motion",
+      "radix-ui",
+      "@ui-sdk/react",
+      "react-aria-components",
+    ],
   },
 
   // Image configuration for Supabase storage

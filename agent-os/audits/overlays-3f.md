@@ -1,6 +1,27 @@
 # 3f: superficies que se abren encima (diálogos, drawers, lightbox): análisis
 
+> **Estado: terminado** (revisado el 2026-11-25). Las tres ramas están hechas: `confirm-dialog-adoption` (v0.105.6), `confirm-before-destructive` (v0.105.7) e `image-lightbox` (v0.105.8, con el formulario de contacto). Lo que faltaba (`entity-banner`, el panel de Navi y el overlay de cobro) se hizo en la tanda de popups del 2026-11-25. Solo queda el visor de `product-image-gallery`, compartido con la tienda pública.
+
 Análisis hecho el 2026-10-25 sobre `dev` v0.105.5. **No hay código cambiado.** No incluye la tienda pública (`features/storefront`, `app/[locale]/s/`), que queda para el compañero.
+
+## Estado (2026-11-25): completa
+
+Todo lo de esta auditoría quedó hecho, salvo lo que depende de la tienda pública. El texto de abajo es el análisis original y se deja como estaba. Lo que vino después (popups, tooltip, diálogos de motivo) está en [`popups-homogenization-2026-11.md`](popups-homogenization-2026-11.md).
+
+| Sección | Estado | Dónde |
+|---|---|---|
+| 1. Diálogos de confirmación a mano → `ConfirmDialog` | Hecho (v0.105.6). `product-identity-card.tsx` ya no existe. Quedan a propósito `delete-branch-dialog`, `delete-store-button`, `delete-confirmation-modal`, `cancel-order-dialog` y los 4 diálogos de `options-variants-step` | `refactor-log.md` |
+| 1. (mejora futura) `ConfirmDialog` con "escribí el nombre para confirmar" | No se hizo: siguen siendo dos casos | |
+| 2. `contact-form-drawer` | Hecho (v0.105.8): ahora es `contact-form-dialog` (`Dialog`) | |
+| 2. Las tres campanas y `address-item` | Hecho (v0.105.10 y v0.105.12): `BellPopover` y `PopoverDrawer` | `bell-and-status-select-3g.md` |
+| 2. `entity-banner` | Hecho (2026-11-25): `DropDrawer` en celular (nadie le pasa `actionItems`) | popups §Estado A4 |
+| 2. Panel de Navi en celular | Hecho (2026-11-25): `Dialog drawer-mobile` de 70vh. La mascota única de Navi sigue aparte | popups §Estado A5 |
+| 3. Lightbox | Hecho en el panel de administración (v0.105.8, `ImageLightbox`). **Pendiente:** `product-image-gallery.tsx` (compartido con la tienda pública) sigue con su visor a mano | `refactor-status-report.md` §3 |
+| 4. `checkout-success-overlay` | Rehecho (2026-11-25) con el `Dialog` global: ya no es excepción | popups §Estado |
+| 4. Modo pantalla completa del POS | Sigue como excepción (no es un overlay) | |
+| 4. `cookie-banner` | Hecho en la 3e | |
+| 5. Confirmar antes de desconectar MercadoPago, borrar imagen de la galería y borrar tema | Hecho (v0.105.7) | |
+| 5. Carrito y líneas de pago sin confirmación | Se deja a propósito | |
 
 ## 0. Qué hay de global
 

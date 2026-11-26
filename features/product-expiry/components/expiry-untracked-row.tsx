@@ -1,13 +1,18 @@
 'use client';
 
+import { Package } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { Avatar } from '@/features/global/components/avatar/avatar';
+import { BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { handleEnableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-enable-expiry-tracking.action';
 import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
+import { EXPIRY_UNTRACKED_ROW_GRID_CLASSNAME } from '@/features/product-expiry/constants';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import type { ExpiryUntrackedRowProps } from '@/features/product-expiry/types';
 
@@ -31,20 +36,21 @@ export function ExpiryUntrackedRow({ product, subdomain }: ExpiryUntrackedRowPro
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-border/50 first:border-t-0 hover:bg-muted/30 transition-colors">
-      <div className="flex min-w-0 items-center gap-1.5">
-        <span className="text-sm font-medium text-foreground truncate">{product.name}</span>
-        <ProductNotSellableBadge status={product.status} />
-      </div>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={handleActivate}
-        disabled={isPending}
-        className="shrink-0 text-xs h-7"
-      >
-        {isPending ? t('activating') : t('activate')}
-      </Button>
-    </div>
+    <IndustrialTableRow gridClassName={EXPIRY_UNTRACKED_ROW_GRID_CLASSNAME}>
+      <BaseCardHeader
+        icon={<Avatar shape="square" alt={product.name} fallback={<Package className="h-5 w-5 text-muted-foreground" />} />}
+        title={
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <span className="min-w-0 truncate text-sm font-medium">{product.name}</span>
+            <ProductNotSellableBadge status={product.status} />
+          </span>
+        }
+      />
+      <BaseCardFooter align="center">
+        <Button variant="outline" size="sm" onClick={handleActivate} disabled={isPending}>
+          {isPending ? t('activating') : t('activate')}
+        </Button>
+      </BaseCardFooter>
+    </IndustrialTableRow>
   );
 }

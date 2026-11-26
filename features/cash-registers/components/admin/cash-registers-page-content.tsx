@@ -138,13 +138,13 @@ export function CashRegistersPageContent({
             <CashRegisterModeBadge mode={settings.mode} subdomain={subdomain} canConfigure={canConfigure} />
             {canConfigure && createBranchId && (
               <Button
-                variant="default"
                 size="field"
+                startIcon={<Plus className="size-4" />}
+                hideTextOnMobile
                 aria-label={tCash('actions.create')}
                 onClick={() => setFormTarget({ kind: 'create', branchId: createBranchId })}
               >
-                <Plus className="h-4 w-4" />
-                <span className="hidden text-xs font-medium md:block">{tCash('actions.create')}</span>
+                <span className="text-xs font-medium">{tCash('actions.create')}</span>
               </Button>
             )}
           </>

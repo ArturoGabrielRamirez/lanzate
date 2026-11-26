@@ -1,6 +1,10 @@
 # 3g: campanas de notificación, popover de dirección y selects de filtro: análisis
 
-Análisis hecho el 2026-10-26 sobre `dev` v0.105.8. **No hay código cambiado.** No incluye la tienda pública.
+> **Estado: terminado** (revisado el 2026-11-25). Las tres ramas están hechas: `bell-popover` (v0.105.10), `option-select` (v0.105.11) y `address-popover-drawer` (v0.105.12). Después, `OptionSelect` pasó a `DropDrawer` (tanda de popups, 2026-11-25).
+
+Análisis hecho el 2026-10-26 sobre `dev` v0.105.8. No incluye la tienda pública.
+
+> **Estado (2026-11-24): implementado** en tres ramas (ver sección 6). El texto de las secciones 1 a 5 es el análisis original y se deja como estaba.
 
 ## 1. Las tres campanas
 
@@ -54,3 +58,30 @@ Resultado: de unas 800 líneas repetidas en campanas y selects quedan 4 componen
 3. **Negrita en no leídas.** ¿La fila común usa la versión de la tienda (mensaje en negrita si no está leído)?
 4. **Nombre del select.** El plan original lo llamaba `StatusSelect`, pero uno de los tres es de canal, no de estado. Propongo `OptionSelect`. ¿Te parece bien?
 5. **Dirección.** ¿Probamos `PopoverDrawer` con `portal={false}` en el popover de dirección, o preferís dejarlo como excepción y no tocar el POS?
+
+## 6. Resultado
+
+| Rama | Versión | Qué se hizo |
+|---|---|---|
+| `refactor/bell-popover` | v0.105.10 | `PopoverDrawer`, `BellPopover` y `NotificationListRow`. Las tres campanas dibujan un solo botón. Se borra `BellWithBadge` |
+| `refactor/option-select` | v0.105.11 | `OptionSelect`. Los tres selects de filtro de órdenes lo usan, con opciones en `order-filter-options.constants.ts`. Se borran los tres archivos y las props `open` / `onOpenChange` sin uso |
+| `refactor/address-popover-drawer` | v0.105.12 | El popover de dirección de la caja usa `PopoverDrawer` con `portal={false}` y manejo del foco al abrir y cerrar |
+
+Respuestas a las preguntas de la sección 5, tal como quedaron en el código:
+
+1. **Orden y tamaño:** tres ramas, con la de dirección aparte.
+2. **Color del botón:** las tres campanas se ponen `default` si hay algo sin leer y `ghost` si no (también la del perfil público).
+3. **Negrita:** la fila común pone el mensaje en negrita si no está leído.
+4. **Nombre:** `OptionSelect`.
+5. **Dirección:** se migró a `PopoverDrawer` con `portal={false}`; no quedó como excepción.
+
+Lo que no se hizo, a propósito:
+- La campana del perfil público (`notification-bell.tsx`) usa `BellPopover` pero **no** `NotificationListRow`: sus filas no son notificaciones con fecha, sino solicitudes con avatar y botones de acción.
+- Las fechas de `account-notification-bell.tsx` y `store-notifier-button.tsx` siguen fijas en `es-AR`. Es del tema de formato por idioma (3k, ver `locale-formatting.md`).
+
+### Después de la 3g (2026-11-25, tanda de popups)
+
+- `OptionSelect` ya no usa un `DropdownMenu` crudo: usa `DropDrawer`, así que en celular es una hoja inferior (con tilde en la opción elegida), y se anida solo cuando está dentro de `FiltersDialog`.
+- `PopoverDrawer` suma las props `side` y `description`, y el `Drawer` que usa se anida solo cuando se abre desde otro drawer (era lo que dejaba el selector de tienda de Navi sin verse en celular).
+- `navi-store-selector` ya usa `PopoverDrawer`.
+- Análisis completo: [`popups-homogenization-2026-11.md`](popups-homogenization-2026-11.md).

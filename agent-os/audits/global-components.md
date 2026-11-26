@@ -18,7 +18,7 @@ Fecha: 2026-10-19 · Base: dev @ v0.103.3 · Solo lectura, sin cambios de códig
 1. `features/shadcn/components/{bottom-menu,discover-button,dynamic-toolbar}.tsx` **no se importan desde ningún lado** (bottom-menu y discover-button solo entre sí). Son restos de template: borrar (−12 buttons, −3 inputs, −7 colores).
 2. **No existe primitiva `Checkbox`** en `features/shadcn/components/ui/`. Los 6 `<input type="checkbox">` no tienen reemplazo hasta crearla (o usar `SwitchField` si el diseño lo permite).
 3. **No hay tokens semánticos `success` / `warning` / `info`** en `app/globals.css` (solo `destructive` y `chart-*`). Los verdes/ámbar/rojos de estado no se pueden migrar sin crearlos primero → va en la rama de tokens, no en esta.
-4. El `Button` global (`features/global/components/button`) ya cubre `variant="link" | "ghost" | "outline" | "destructive"`, `size="icon-xs" | "icon-sm"`, `tooltip` y `hideTextOnMobile`. Casi todos los botones "sueltos" entran sin extender el componente.
+4. El `Button` global (`features/global/components/button`) ya cubre `variant="link" | "ghost" | "outline" | "destructive"` (y desde la rama `refactor/continue-ui-refactoring-1`, `"warning" | "info" | "success"`), `size="icon-xs" | "icon-sm"`, `tooltip` y `hideTextOnMobile`. Casi todos los botones "sueltos" entran sin extender el componente.
 5. Existen `InputField`, `NumberField`, `SelectField`, `SwitchField` (RHF) en `features/global/components/form/` y `Input`, `Textarea`, `Select`, `Collapsible`, `Tabs`, `Field`, `InputGroup` en `shadcn/ui`.
 
 ## 1. Código muerto (borrar)
@@ -114,6 +114,21 @@ El primer pase solo miraba `button/input/select/textarea`. Este escaneo cubre su
 | `animate-pulse` a mano | 19 archivos | Skeletons ad-hoc; hay `ui/skeleton`. |
 | Badges armados con `<span>` | ≥8 archivos | `product-data-table`, `checkout-payment-step`, `pos-last-orders`, `order-tracking-client`, `card-brand-selector`, `branch-payment-card`, `payment-settings-card`, `payments-branches-section`. Global tiene `badge`. |
 
+**Estado de §6b al 2026-11-25** (el cuadro de arriba es el escaneo original; lo de las filas ya se resolvió salvo lo que dice "tienda pública"):
+
+| Elemento | Hoy |
+|----------|-----|
+| `Dialog` | Sigue limpio. Además `ReasonDialog` (7 diálogos de motivo) y `ConfirmDialog` (21 usos) se apoyan en él |
+| Overlays hechos a mano | Lightbox del admin → `ImageLightbox` (v0.105.8); `checkout-success-overlay` rehecho con el `Dialog` (2026-11-25); `cookie-banner` resuelto en la 3e. Queda `product-image-gallery.tsx` (tienda pública) |
+| `ConfirmDialog` | 21 usos; los 9 confirms a mano y las tres confirmaciones destructivas están hechos (v0.105.6 y v0.105.7) |
+| `Drawer` (ui) directo | 0 fuera de los componentes base (`ai-assistant-panel` y `entity-banner` migraron el 2026-11-25) |
+| `Sheet` (ui) directo | Solo `cart-drawer` (tienda pública) y `SheetDrawer` |
+| `DropDrawer` | 22 archivos. Se decidió **no** crear un wrapper ni moverlo: es un componente de la comunidad (jiaweing/DropDrawer) que vive donde lo instala el CLI de shadcn, con una nota de origen en el archivo. Los componentes de la app lo usan por `OptionSelect`, `NumberFieldUnitSelect`, `EntityBanner` y las hojas del cobro |
+| `Popover` (ui) | `BellPopover`, `PopoverDrawer` y `AutocompleteField` (v0.105.10, v0.105.12 y 2026-11-25) |
+| `DropdownMenu` (ui) | Solo dentro de `DropDrawer` y en la tienda pública |
+| `Tooltip` | `Tooltip` global (`features/global/components/tooltip/`, 2026-11-25); el de shadcn se borró |
+| Sub-ramas 3f y 3g | Cerradas |
+
 **Cubierto en §6c:** formularios (labels/errores), toasts, tabs, paginación, estados vacíos/carga/error, navegación i18n, tipografía, z-index, imágenes y formato de fechas.
 
 **Todavía fuera del audit:** accesibilidad real (foco, `aria-*`, contraste), consistencia de espaciado entre páginas, animaciones (Framer Motion) y responsive mobile. Requieren revisión visual en navegador, no se detectan por grep.
@@ -122,7 +137,7 @@ El primer pase solo miraba `button/input/select/textarea`. Este escaneo cubre su
 | Sub-rama | Contenido | Tamaño |
 |----------|-----------|--------|
 | 3f `refactor/overlays-unify` | Lightbox ×2 → `Dialog`; confirms destructivos → `ConfirmDialog`; `cart-drawer` y drawers de perfil vs regla Dialog/bottom-drawer | M |
-| 3g `refactor/global-bell-and-status-select` | `BellPopover` (3 campanas) + `StatusSelect` (3 selects de orden) | M |
+| 3g `refactor/global-bell-and-status-select` | `BellPopover` (3 campanas) + `OptionSelect` (3 selects de orden) + popover de dirección. **Cerrada** (v0.105.10 a v0.105.12) | M |
 | 3h `refactor/surfaces-badges-skeletons` | Cards/tablas/badges/skeletons ad-hoc → globales | M |
 
 ## 6c. Pase ampliado: formularios, feedback, navegación, tipografía, i18n de formato
@@ -185,6 +200,34 @@ Escaneo por patrones de uso (conteos de archivos; no se leyó cada uno). Cubre l
 | 3k `refactor/locale-aware-formatting` | `toLocale*`, `Intl.*` directos y `es-AR/es-ES` fijos → helpers globales con locale activo | M |
 | 3l `refactor/navigation-i18n` | Verificar y migrar `next/link` y `next/navigation` a `@/i18n/navigation`; absorber los 2 paginadores propios | S-M |
 | (rama de tokens) | Escala `text-2xs`, escala `z-*`, radios/sombras y colores `success/warning/info` | M |
+
+## 6d. El `Select` de shadcn usado directo (2026-11-25, sin migrar)
+
+El §4 de arriba cuenta los `<select>` **nativos** (13, hoy 1). Este es otro hueco: el campo global es `SelectField` (`features/global/components/form/select-field.tsx`), que envuelve el `Select` de shadcn y trae etiqueta, asterisco, error, descripción, placeholder traducido, el alto y el radio de 4 px de los demás campos (`FIELD_HEIGHT_CLASSNAME`, `FIELD_RADIUS_CLASSNAME`), y funciona con el formulario global o controlado (`value` + `onChange`). Lo usan 21 archivos. Pero **14 archivos importan el `Select` de shadcn directo** y arman su propia etiqueta, ancho y estilo (más el de la tienda pública, que no se toca, y el propio `SelectField`).
+
+Lo que sale de leer el código; no se miró en el navegador, así que "se ve distinto" es una sospecha (alto y radio propios), no un hecho. La columna "¿Migrar?" queda vacía a propósito: se completa revisando cada caso.
+
+| Archivo | Qué es | ¿Migrar? |
+|---|---|---|
+| `landing/components/contact-form.tsx` | Categoría del contacto, con `Controller` del formulario a mano | |
+| `landing/components/support-reply-form.tsx` | Categoría (opcional) de la respuesta de soporte, igual | |
+| `stores/components/settings/pos/pos-checkout-card.tsx` (2) | Modo de cobro y modalidad por defecto: un select por fila de ajuste | |
+| `stores/components/settings/pos/pos-display-card.tsx` | Notas del pedido en el POS | |
+| `stores/components/settings/pos/pos-permissions-card.tsx` | Requisito de cliente | |
+| `stores/components/delete-branch-dialog.tsx` (2) | Nueva sucursal principal y destino del stock | |
+| `products/components/create-form/add-variant-dialog.tsx` | Valor de cada opción al agregar una variante | |
+| `products/components/create-form/initial-stock-branch-field.tsx` | Sucursal del stock inicial | |
+| `products/components/create-form/steps/options-variants-step.tsx` (2) | Sucursal del lote inicial | |
+| `products/components/inventory/transfer-option-field.tsx` | Variante o sucursal al transferir stock | |
+| `sales/components/checkout-form/steps/checkout-single-step.tsx` (2) | Medio de pago por línea del cobro (uno deshabilitado) | |
+| `sales/components/checkout-form/item-suffixes/payment-item.tsx` | Medio de pago por fila del multi-pago | |
+| `notifications/components/notifications-page-container.tsx` | Filtro de categoría de la página de notificaciones | |
+| `global/components/pagination/list-pagination.tsx` | Tamaño de página (compacto, dentro de la paginación): probable excepción | |
+
+**Para decidir al migrar:**
+- Cuáles son campos de formulario (casi seguro `SelectField`: contacto, ajustes del POS, diálogos, producto) y cuáles son controles chicos dentro de una fila o una paginación (puede que `SelectField` no les sirva tal cual: el cobro y la paginación).
+- Si `SelectField` no alcanza (opciones con ícono o descripción, tamaño compacto), ampliarlo en vez de saltárselo.
+- Excepción conocida: `storefront-product-list-container` (tienda pública, no se toca).
 
 ## 7. Propuesta de recorte de la rama 3
 

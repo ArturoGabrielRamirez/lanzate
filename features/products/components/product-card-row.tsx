@@ -23,6 +23,7 @@ import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialo
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { Item } from '@/features/global/components/item/item';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/global/components/tooltip/tooltip';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import type { CropCoords } from '@/features/global/types/media.types';
 import { formatCurrency } from '@/features/global/utils/format-currency';
@@ -48,7 +49,6 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
 import { Link, useRouter } from '@/i18n/navigation';
 
 import type { ProductImage } from '@prisma/client';
@@ -333,10 +333,7 @@ export function ProductCardRow({
               </Button>
             </DropDrawerTrigger>
             <DropDrawerContent>
-              <DropDrawerLabel className="flex flex-col">
-                <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{product.name}</Typography>
-                <Typography as="span" variant="muted" className="font-mono text-xs">{product.brand || t('products.cardRow.noBrand')}</Typography>
-              </DropDrawerLabel>
+              <DropDrawerLabel description={product.brand || t('products.cardRow.noBrand')}>{product.name}</DropDrawerLabel>
               <DropDrawerSeparator />
               <DropDrawerGroup>
                 <DropDrawerItem onClick={handleView}>
@@ -554,12 +551,14 @@ export function ProductCardRow({
                     {product.variants.map((variant) => (
                       <div
                         key={variant.id}
-                        className="flex items-center justify-between rounded-none border border-border/50 bg-background/50 p-2 text-sm"
+                        className="flex flex-col gap-3 rounded-none border border-border/50 bg-background/50 p-3 text-sm md:flex-row md:items-center md:justify-between md:gap-4 md:p-2"
                       >
-                        <div className="flex flex-1 flex-wrap items-center gap-2">
+                        {/* On a phone each variant is a small panel: SKU and attributes on top, then stock and price
+                            in two labelled columns and the transfer button; from md up it is one line again */}
+                        <div className="flex min-w-0 flex-col gap-1.5 md:flex-1 md:flex-row md:flex-wrap md:items-center md:gap-2">
                           <Link
                             href={`/stores/${subdomain}/products/${product.id}/variants/${variant.id}`}
-                            className="font-mono text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                            className="truncate font-mono text-sm font-semibold text-foreground underline-offset-2 hover:underline md:text-xs md:font-normal md:text-muted-foreground md:hover:text-foreground"
                             data-row-interactive="true"
                           >
                             {variant.sku}
@@ -577,7 +576,9 @@ export function ProductCardRow({
                           )}
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-3">
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-2 md:flex md:shrink-0 md:items-center md:gap-3">
+                          <div className="flex min-w-0 flex-col md:block">
+                          <span className="text-xs text-muted-foreground md:hidden">{t('products.cardRow.stockLabel')}</span>
                           <VariantStockAdjust variant={toStockAdjustVariant(product, variant)} storeId={storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock} canEdit={canEdit} explainLocked>
                           {!isVariantTracked(variant) ? (
                             <span className="text-xs text-muted-foreground">{t('products.cardRow.unlimitedStock')}</span>
@@ -605,7 +606,29 @@ export function ProductCardRow({
                             </TooltipProvider>
                           )}
                           </VariantStockAdjust>
-                          <VariantPriceInlineEdit variantId={variant.id} storeId={storeId} price={Number(variant.price)} canEdit={canEdit} explainLocked />
+                          </div>
+                          <div className="flex min-w-0 flex-col md:block">
+                            <span className="text-xs text-muted-foreground md:hidden">{t('products.cardRow.priceLabel')}</span>
+                            <VariantPriceInlineEdit variantId={variant.id} storeId={storeId} price={Number(variant.price)} canEdit={canEdit} explainLocked />
+                          </div>
+                          {canManageStock && (
+                            <TransferStockDialog
+                              context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
+                              storeId={storeId}
+                              trigger={
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  startIcon={<ArrowRightLeft className="size-4" />}
+                                  data-row-interactive="true"
+                                  aria-label={t('products.cardRow.transferStockAria', { name: variant.sku })}
+                                  className="col-span-2 md:hidden"
+                                >
+                                  {t('products.cardRow.transferStock')}
+                                </Button>
+                              }
+                            />
+                          )}
                           {canManageStock && (
                             <TransferStockDialog
                               context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
@@ -616,6 +639,7 @@ export function ProductCardRow({
                                   variant="ghost"
                                   data-row-interactive="true"
                                   aria-label={t('products.cardRow.transferStockAria', { name: variant.sku })}
+                                  className="hidden md:inline-flex"
                                 >
                                   <ArrowRightLeft className="h-3.5 w-3.5" />
                                 </Button>

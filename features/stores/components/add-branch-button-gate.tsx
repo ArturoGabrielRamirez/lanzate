@@ -8,7 +8,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
 import { CreateBranchForm } from "@/features/stores/components/create-branch-form/create-branch-form";
 import type { AddBranchButtonGateProps } from "@/features/stores/types/gate";
 import { ACCOUNT_TYPES, hasReachedBranchesPerStoreLimit } from "@/features/subscriptions/config";
@@ -61,8 +61,7 @@ export function AddBranchButtonGate({
       <Tooltip>
         <TooltipTrigger asChild>
           <span tabIndex={0} className="cursor-not-allowed">
-            <Button disabled variant="default" size="field" className={className}>
-              <Plus className="h-4 w-4" />
+            <Button disabled size="field" className={className} startIcon={<Plus className="size-4" />} hideTextOnMobile aria-label={t("button")}>
               <span className="text-xs font-medium">{t("button")}</span>
             </Button>
           </span>
@@ -79,9 +78,8 @@ export function AddBranchButtonGate({
     <CreateBranchForm
       storeId={storeId}
       trigger={
-        <Button variant="default" size="field" className={className}>
-          <Plus className="h-4 w-4" />
-          <span className="text-xs font-medium hidden md:block">{t("button")}</span>
+        <Button size="field" className={className} startIcon={<Plus className="size-4" />} hideTextOnMobile aria-label={t("button")}>
+          <span className="text-xs font-medium">{t("button")}</span>
         </Button>
       }
     />

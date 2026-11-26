@@ -11,7 +11,6 @@
  * - CARGA_ERRONEA: entry error, no financial impact, costAmount hidden
  */
 
-import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -168,8 +167,7 @@ export function ReportBatchDialog({
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="size-5" />
+          <DialogTitle>
             {existingAdjustment ? t('report.dialogTitleEdit') : t('report.dialogTitle')}
           </DialogTitle>
           <DialogDescription>

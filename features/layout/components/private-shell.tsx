@@ -14,6 +14,7 @@ import { getPathnameWithoutLocale, isAllowedDuringPendingDeletion, requireAuth }
 import { FloatingNavBar } from '@/features/global/components/floating-nav/floating-nav-bar';
 import { KeyboardShortcutsProvider } from '@/features/global/components/keyboard-shortcuts';
 import { MainContent } from '@/features/global/components/layout/main-content';
+import { TooltipProvider } from '@/features/global/components/tooltip/tooltip';
 import { BottomNavProvider } from '@/features/global/providers/bottom-nav-provider';
 import { DefaultFloatingNavRegistrar, PrivateHeader } from '@/features/layout/components';
 import { PrivateHeaderProvider } from '@/features/layout/providers/private-header-provider';
@@ -25,7 +26,6 @@ import { OnboardingProvider } from '@/features/onboarding/components/onboarding-
 import { buildOnboardingSteps } from '@/features/onboarding/constants/build-onboarding-steps';
 import { buildOperationsOnboardingSteps } from '@/features/onboarding/constants/build-operations-onboarding-steps';
 import { isPendingDeletion } from '@/features/profile/utils/deletion-calculator';
-import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 import { getUserSubscriptionData } from '@/features/subscriptions/data';
 

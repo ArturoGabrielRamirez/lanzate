@@ -1,7 +1,6 @@
 'use client';
 
 
-import { RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
@@ -70,8 +69,7 @@ export function RenewalApprovalDialog({
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <RefreshCw className="size-5" />
+          <DialogTitle>
             {t('renewal.dialogTitle')}
           </DialogTitle>
           <DialogDescription>

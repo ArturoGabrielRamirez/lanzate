@@ -14,6 +14,9 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost: "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground",
         destructive: "bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-destructive focus-visible:border-destructive/40 dark:hover:bg-destructive/30 border-destructive/30 dark:border-destructive/40",
+        warning: "bg-yellow-500/10 hover:bg-yellow-500/20 focus-visible:ring-yellow-500/20 dark:focus-visible:ring-yellow-500/40 dark:bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 focus-visible:border-yellow-500/40 dark:hover:bg-yellow-500/30 border-yellow-500/30 dark:border-yellow-500/40",
+        info: "bg-blue-500/10 hover:bg-blue-500/20 focus-visible:ring-blue-500/20 dark:focus-visible:ring-blue-500/40 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400 focus-visible:border-blue-500/40 dark:hover:bg-blue-500/30 border-blue-500/30 dark:border-blue-500/40",
+        success: "bg-green-500/10 hover:bg-green-500/20 focus-visible:ring-green-500/20 dark:focus-visible:ring-green-500/40 dark:bg-green-500/20 text-green-700 dark:text-green-400 focus-visible:border-green-500/40 dark:hover:bg-green-500/30 border-green-500/30 dark:border-green-500/40",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

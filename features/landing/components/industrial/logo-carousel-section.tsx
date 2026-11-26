@@ -3,13 +3,13 @@
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 
-import { LogoLoop } from '@/features/landing/components/industrial/logo-loop';
-import type { LogoCarouselSectionProps, LogoId } from '@/features/landing/types/industrial-landing.types';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from '@/features/shadcn/components/ui/tooltip';
+} from '@/features/global/components/tooltip/tooltip';
+import { LogoLoop } from '@/features/landing/components/industrial/logo-loop';
+import type { LogoCarouselSectionProps, LogoId } from '@/features/landing/types/industrial-landing.types';
 
 const LOGOS: Array<{ id: LogoId; light: string; dark: string }> = [
   { id: 'mercadopago', light: '/logos/mercado-pago-wordmark.svg', dark: '/logos/mercado-pago-wordmark.svg' },

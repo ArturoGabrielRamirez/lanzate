@@ -1,7 +1,6 @@
 'use client'
 
 import { yupResolver } from '@hookform/resolvers/yup'
-import { PackageCheck } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useMemo, useTransition } from 'react'
@@ -60,8 +59,7 @@ export function PanelRefundItemsDialog({ orderId, refund, currency, lines, open,
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <PackageCheck className="size-5 text-primary" />
+          <DialogTitle>
             {t('dialogTitle')}
           </DialogTitle>
           <DialogDescription>

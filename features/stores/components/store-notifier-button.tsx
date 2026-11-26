@@ -186,7 +186,7 @@ export function StoreNotifierButton({ notificationsData, subdomain, storeId }: S
     : t('ariaLabel');
 
   return (
-    <BellPopover count={totalCount} ariaLabel={ariaLabel} title={t('title')} closeLabel={t('close')}>
+    <BellPopover count={totalCount} ariaLabel={ariaLabel} title={t('title')} description={t('description')} closeLabel={t('close')}>
       {(close) => (
         <NotificationsPanel
           notificationsData={notificationsData}

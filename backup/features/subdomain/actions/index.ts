@@ -1,1 +1,0 @@
-export * from "@/features/subdomain/actions/validate-subdomain.action"

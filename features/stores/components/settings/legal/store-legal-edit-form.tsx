@@ -42,6 +42,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                 sections: t('sections'),
                 previewButton: t('preview'),
                 previewDialogTitle: t('previewDialogTitle'),
+                previewDialogDescription: t('previewDialogDescription'),
                 previewContents: t('previewContents'),
             }}
             footerStart={

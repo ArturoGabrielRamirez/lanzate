@@ -293,7 +293,7 @@ Cada fila dice cuáles de las seis tienen que devolver vacío para cerrar esa et
 
 ## 6. Qué puede seguir importando la tienda de los globales
 
-Solo piezas que no llevan estilo de marca: `formatCurrency`, hooks, utilidades, `Spinner` (si no se le pisa el color) e íconos (`WhatsAppIcon`). Todo lo visual pasa por `components/ui/`. El archivo `types/storefront-ui.types.ts` queda fuera de la comprobación 1: describe las props de las primitivas y por eso importa tipos de shadcn.
+Solo piezas que no llevan estilo de marca: `formatCurrency`, hooks, utilidades, `Spinner` (si no se le pisa el color), íconos (`WhatsAppIcon`) y las plantillas de mail de `features/global/components/email-templates` (`OrderConfirmationEmail`, que usa `send-order-confirmation-email.service.ts`: es un mail del servidor con colores propios, no interfaz de la tienda). Todo lo visual pasa por `components/ui/`. El archivo `types/storefront-ui.types.ts` queda fuera de la comprobación 1: describe las props de las primitivas y por eso importa tipos de shadcn.
 
 **Dentro de `components/ui/`**, además de `constants/`, `types/`, utilidades y shadcn/Radix, se aceptan excepciones que no pintan con la paleta de la app: `@/i18n/navigation` (el `Link` con prefijo de idioma de `StorefrontLink`), el `InputField` global de `features/global/components/form` (el cableado de react-hook-form de `StorefrontInputField`) y el hook `useIsMobile` (el corte de 1024 px del diálogo). No agregar otras sin anotarlas acá.
 

@@ -75,10 +75,11 @@ export function SaleEventDetailSheet({
       <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
         <DialogContent size="md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 flex-wrap">
+            <DialogTitle className="flex items-center gap-2 flex-wrap max-lg:justify-center">
               {event.name}
               <SaleEventStatusChip displayStatus={displayStatus} />
             </DialogTitle>
+            <DialogDescription>{t('detailDescription')}</DialogDescription>
           </DialogHeader>
           <DialogBody>
 

@@ -65,6 +65,8 @@ export function ModalityItem() {
               <SummaryEditButton />
             </DropDrawerTrigger>
             <DropDrawerContent
+              title={tCheckout('order.modalityLabel')}
+              description={tCheckout('order.modalityHelp')}
               onOpenAutoFocus={(e) => {
                 e.preventDefault()
                 requestAnimationFrame(() => {
@@ -74,6 +76,7 @@ export function ModalityItem() {
               }}
               onCloseAutoFocus={(e) => e.preventDefault()}
             >
+              <div className="flex flex-col gap-2 px-3 pb-1 md:gap-0 md:px-0 md:pb-0">
               {FULFILLMENT_MODALITY_OPTIONS
                 .filter(({ value }) => fulfillmentOptions.allowedModes.includes(value))
                 .map(({ value, icon: Icon, labelKey }) => {
@@ -101,6 +104,7 @@ export function ModalityItem() {
                   </DropDrawerItem>
                 )
               })}
+              </div>
             </DropDrawerContent>
           </DropDrawer>
         ) : (

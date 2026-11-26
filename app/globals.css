@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Tailwind scans every non-gitignored file under the project root. Classes only live in app/ and
+   features/, so skip the dead weight (backup/ alone is ~1500 tracked files) to keep CSS rebuilds fast. */
+@source not "../backup";
+@source not "../agent-os";
+@source not "../docs";
+@source not "../__tests__";
+@source not "../stories";
+@source not "../.agents";
+@source not "../.claude";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -218,6 +228,58 @@
   }
 }
 
+/* Tooltip (features/global/components/tooltip): directional enter with a small wiggle, and an exit.
+   --tt-x / --tt-y point from the tooltip back to its trigger, so it grows out of the element it
+   describes. Only opacity, translate, scale and rotate move: they stay on the compositor. Radix
+   waits for the closing animation to end before it unmounts the content. */
+.tooltip-content {
+  --tt-x: 0px;
+  --tt-y: 0px;
+  &[data-side="top"] { --tt-y: 6px; }
+  &[data-side="bottom"] { --tt-y: -6px; }
+  &[data-side="left"] { --tt-x: 6px; }
+  &[data-side="right"] { --tt-x: -6px; }
+
+  /* Reduced motion (and the base): a plain fade, no movement */
+  &[data-state="delayed-open"],
+  &[data-state="instant-open"] {
+    animation: tooltip-fade-in 120ms ease-out;
+  }
+  &[data-state="closed"] {
+    animation: tooltip-fade-out 100ms ease-in forwards;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-state="delayed-open"],
+    &[data-state="instant-open"] {
+      animation: tooltip-wiggle-in 340ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    &[data-state="closed"] {
+      animation: tooltip-slide-out 130ms ease-in forwards;
+    }
+  }
+}
+
+@keyframes tooltip-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tooltip-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes tooltip-wiggle-in {
+  0% { opacity: 0; translate: var(--tt-x) var(--tt-y); scale: 0.92; rotate: 0deg; }
+  45% { opacity: 1; translate: calc(var(--tt-x) * -0.2) calc(var(--tt-y) * -0.2); scale: 1.03; rotate: -3deg; }
+  70% { scale: 1; rotate: 2deg; }
+  100% { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; }
+}
+
+@keyframes tooltip-slide-out {
+  to { opacity: 0; translate: var(--tt-x) var(--tt-y); scale: 0.95; }
+}
+
 /* Barcode scanner scan line animation */
 @keyframes scan {
   0%, 100% { top: 0; }
@@ -339,4 +401,30 @@
 [data-name='nextstep-wrapper'],
 [data-name='nextstep-site'] {
   display: contents !important;
+}
+
+/* Checkout success (features/sales/components/checkout-success-overlay): the check pops in, and the
+   bar shows how long is left before the dialog closes by itself (its duration is set inline). */
+@keyframes checkout-success-pop {
+  0% { opacity: 0; scale: 0.6; }
+  60% { opacity: 1; scale: 1.08; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes checkout-success-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+.checkout-success-pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: checkout-success-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+}
+
+.checkout-success-countdown {
+  transform-origin: left;
+  animation-name: checkout-success-countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
 }

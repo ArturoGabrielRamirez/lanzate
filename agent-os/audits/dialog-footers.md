@@ -1,10 +1,14 @@
 # Pies de diálogos y hojas inferiores: análisis y plan
 
+> **Estado: implementado** (revisado el 2026-11-25). Las cinco ramas están hechas (`dialog-footer-layout`, `-forms`, `-steps`, `-pickers-and-info` y `-default`). El QA visual de las ramas 1 a 4 no figura como cerrado en este documento.
+
 Fecha: 2026-11-22. Rama de partida: `refactor/section-layout-and-ui-polish`.
 
 Alcance: todo `Dialog` global (`features/global/components/dialog/`) en sus tres modos (`default`, `drawer-mobile`, `fullscreen-mobile`), el `Stepper` global y los formularios que se abren en un diálogo. Afuera, como dice `AGENTS.md`: la tienda pública (`features/storefront`, `app/[locale]/s/`). También quedan afuera los paneles que no son diálogos de acción (`SheetDrawer`, `PopoverDrawer`, `BellPopover`, el panel de Navi).
 
 ---
+
+> **Nota (2026-11-25):** la variante `fullscreen-mobile` del `Dialog` se borró (no la usaba nadie): hoy el `Dialog` tiene solo `default` y `drawer-mobile`, y las partes de este análisis que hablan de tres modos quedan como histórico. Los diálogos nuevos de la tanda de popups usan el pie compartido: `ReasonDialog` (7 diálogos de motivo) lo pone con el `Form` global (`footer="dialog"`), y `CheckoutSuccessOverlay` es un `Dialog` con un solo botón. Las marcas "falta QA visual" de las ramas 1 a 4 siguen como estaban: este documento no tiene constancia de que se hayan cerrado. Ver [`popups-homogenization-2026-11.md`](popups-homogenization-2026-11.md).
 
 ## 1. Cómo funciona hoy
 

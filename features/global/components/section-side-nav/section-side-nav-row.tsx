@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { Item } from "@/features/global/components/item/item";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/global/components/tooltip/tooltip";
 import {
   SECTION_SIDEBAR_ROW_COLLAPSED_CLASSNAME,
   SECTION_SIDEBAR_ROW_EXPANDED_CLASSNAME,
@@ -11,7 +12,6 @@ import {
   SECTION_SIDEBAR_ROW_MIN_WIDTH_CLASSNAME,
 } from "@/features/global/constants/section-layout.constants";
 import type { SectionSideNavRowProps } from "@/features/global/types/section-side-nav.types";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
 import { Link } from "@/i18n/navigation";
 

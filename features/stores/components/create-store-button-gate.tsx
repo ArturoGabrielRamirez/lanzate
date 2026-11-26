@@ -3,12 +3,12 @@
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
+import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { CreateStoreButton } from "@/features/stores/components/create-store-button";
 import type { CreateStoreButtonGateProps } from "@/features/stores/types/gate";
 import { hasReachedStoreLimit, ACCOUNT_TYPES } from "@/features/subscriptions/config";

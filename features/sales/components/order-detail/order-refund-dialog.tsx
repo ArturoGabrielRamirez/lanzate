@@ -1,7 +1,7 @@
 'use client'
 
 import { yupResolver } from '@hookform/resolvers/yup'
-import { ArrowDownCircle, Copy, ExternalLink } from 'lucide-react'
+import { Copy, ExternalLink } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -459,18 +459,8 @@ export function OrderRefundDialog({
         }
       >
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            {hasMpWithId ? (
-              <>
-                <SiMercadopago className="size-5 text-[#009EE3] shrink-0" />
-                <span className="text-[#009EE3]">{t('detail.mpRefund.title')}</span>
-              </>
-            ) : (
-              <>
-                <ArrowDownCircle className="h-5 w-5 text-primary" />
-                {t('detail.actions.refund')}
-              </>
-            )}
+          <DialogTitle>
+            {hasMpWithId ? t('detail.mpRefund.title') : t('detail.actions.refund')}
           </DialogTitle>
           {!hasMpWithId && (
             <DialogDescription>

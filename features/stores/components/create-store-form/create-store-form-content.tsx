@@ -126,7 +126,7 @@ export function CreateStoreFormContent({ onCreated }: CreateStoreFormContentProp
     }, [values, setIsSubmitting, closeDialog, reset, validateAllSteps, setStep, t, onCreated]);
 
     return (
-        <DialogContent size="lg" className="overflow-hidden flex flex-col p-0">
+        <DialogContent size="lg" scroll="own" className="p-0">
             {!redirecting && <CreateStoreDialogHeader />}
 
             {redirecting && (

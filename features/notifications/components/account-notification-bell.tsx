@@ -109,7 +109,7 @@ export function AccountNotificationBell({ data: initialData }: AccountNotificati
     : t('ariaLabel');
 
   return (
-    <BellPopover count={data.unreadCount} ariaLabel={ariaLabel} title={t('title')} closeLabel={t('close')}>
+    <BellPopover count={data.unreadCount} ariaLabel={ariaLabel} title={t('title')} description={t('description')} closeLabel={t('close')}>
       {(close) => <NotificationsPanel data={data} onDataChange={setData} onClose={close} t={t} />}
     </BellPopover>
   );

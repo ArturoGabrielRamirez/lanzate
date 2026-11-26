@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
 import { Item } from '@/features/global/components/item/item'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/global/components/tooltip/tooltip'
 import { Text } from '@/features/global/components/typography/text/text'
 import type { NavBtn } from '@/features/global/types/sidebar-nav.types'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
 import { Link, useRouter } from '@/i18n/navigation'
 
 const containerVariants = {

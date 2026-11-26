@@ -7,7 +7,6 @@
  * server rejects it if stock or lots changed since this screen loaded.
  */
 
-import { Scale } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
@@ -63,8 +62,7 @@ export function ReconcileStockDialog({ gap, subdomain, open, onOpenChange }: Sto
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Scale className="size-5" />
+          <DialogTitle>
             {t('title')}
           </DialogTitle>
           <DialogDescription>{t(gap.stock > gap.lots ? 'descriptionDown' : 'descriptionUp', values)}</DialogDescription>
