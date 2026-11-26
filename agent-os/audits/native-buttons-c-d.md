@@ -47,8 +47,8 @@ Antes de cerrar cada tanda: `git diff` de los archivos tocados buscando `classNa
 | E (hecho) | `conversation-list-view.tsx:48` | Fila de conversación (fecha + badge + texto, en columna) | `Button variant="row" size="row"` sin `className`; el `outline` global pinta borde y texto naranja, no sirve para filas neutras. Variante y tamaño `row` nuevos (`shadcn/button.tsx`, más `active:scale-100` y `text-foreground` en `global/button.tsx`). La etiqueta pasó a `Badge` |
 | E (hecho) | `chat-message-list.tsx:50` | Chips de sugerencia de pregunta (una línea de texto) | `Button variant="row" size="row"`, sin `className` |
 | E (hecho) | `mp-transfer-candidates-list.tsx:58` | Fila de candidato a transferencia (monto, mail, hora) | `Button variant="row" size="row"`; el reparto monto/hora lo hace un `span` interno |
-| A | `expiry-tracked-section.tsx:227` | Disparador "Avisar N días" (campana + días + lápiz al pasar el mouse) | `Button variant="ghost" size="xs"`; el color primario si está modificado se pasa con `!` (el `ghost` fuerza `text-foreground`) |
-| D | `markdown-editor.tsx:59, 88, 151` | Tres botones del índice de secciones (h2, h3 y la vista previa) | Decidir: `Button variant="ghost" size="xs"` con `justify-start`, o excepción comentada. Recomiendo `Button`: son links de texto en una lista, sin estilo propio |
+| A (hecho) | `expiry-tracked-section.tsx:227` | Disparador "Avisar N días" (campana + días + lápiz al pasar el mouse) | `Button size="xs"` con `startIcon`/`endIcon` y `tooltip`; `secondary` si el umbral es propio del producto y `ghost` si es el de por defecto (sin `!` ni colores a mano) |
+| D (hecho) | `markdown-editor.tsx:59, 88, 151` | Tres botones del índice de secciones (h2, h3 y la vista previa) | `Button size="xs"` con `className="w-full justify-start"` (o `justify-between` en el h2); la sección abierta es `secondary` y el resto `ghost`; el título completo va en `tooltip` |
 | I (nuevo) | `product-image-gallery.tsx:151, 161, 181, 230` | Flechas, miniaturas y cerrar el zoom. El zoom es un `div` hecho a mano con `role="dialog"` | Ver abajo |
 
 **Grupo I: galería de imágenes del admin.** Ahora que la tienda tiene la suya, esta es solo del detalle de producto del admin. El zoom a mano duplica lo que ya hace `ImageLightbox` (foco atrapado, Escape, bloqueo de scroll; la tienda ya lo ganó en `StorefrontImageGallery`). Propuesta: reemplazar el `div` del zoom por `ImageLightbox` (se va un botón y el `handleKeyDown` de Escape), las flechas pasan a `Button` de ícono con la clase circular `bg-black/50`, y las miniaturas quedan como excepción comentada (igual que en `product-admin-image-grid`). Revisar antes cómo recibe las imágenes `ImageLightbox` (recorte con `getCropStyle`: el zoom muestra la imagen sin recortar).
@@ -62,7 +62,7 @@ Ninguna de estas tiene todavía el comentario de una línea con el motivo (se co
 | Tanda | Qué | Riesgo |
 |---|---|---|
 | 1 (hecha) | Grupo E: las 3 filas + `variant`/`size` `row` globales | Bajo; cambio de aspecto: radio de 4 px (antes 8 a 12 px), relleno y color de texto unificados |
-| 2 | `expiry-tracked-section:227` y el índice de `markdown-editor` (3) | Bajo |
+| 2 (hecha) | `expiry-tracked-section:227` y el índice de `markdown-editor` (3) | Bajo. Cambio de aspecto: el texto de las secciones del índice pasa a `text-foreground` (antes apagado) y la abierta se marca con el tinte primario |
 | 3 | Grupo I: galería del admin con `ImageLightbox` | Medio (el zoom sin recorte) |
 | 4 | Comentarios de las excepciones (12 archivos más las 5 primitivas, solo texto) | Nulo |
 | 5 | Cierre: `refactor-log.md` (fila nueva) y un grep de control con la lista cerrada de excepciones | Nulo |
