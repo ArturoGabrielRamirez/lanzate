@@ -137,4 +137,6 @@ export interface NotificationsPage {
 export interface ResolvedNotificationRecipients {
   recipients: string[];
   storeName: string;
+  /** Goes into every payload so a notification can lead to its screen when clicked. */
+  storeSubdomain: string;
 }

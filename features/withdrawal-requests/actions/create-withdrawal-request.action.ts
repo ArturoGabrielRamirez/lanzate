@@ -21,6 +21,7 @@ import {
 } from '@/features/withdrawal-requests/constants/withdrawal-request.messages'
 import { createWithdrawalRequestSchema } from '@/features/withdrawal-requests/schemas/create-withdrawal-request.schema'
 import { createWithdrawalRequestService } from '@/features/withdrawal-requests/services/create-withdrawal-request.service'
+import { notifyStoreOfWithdrawalService } from '@/features/withdrawal-requests/services/notify-store-of-withdrawal.service'
 import { sendWithdrawalRequestEmailService } from '@/features/withdrawal-requests/services/send-withdrawal-request-email.service'
 import type { CreateWithdrawalRequestActionResult } from '@/features/withdrawal-requests/types/withdrawal-request.types'
 
@@ -35,6 +36,9 @@ export async function createWithdrawalRequestAction(input: unknown): Promise<Ser
       ...validated,
       clientIpHash: await getClientIpHash(),
     })
+
+    // Only a verified request tells the store (and only the first time): the rest wait in the panel without noise
+    await notifyStoreOfWithdrawalService(request)
 
     // A buyer who asked twice for the same order already got the mail the first time
     const emailSent = request.replayed ? true : await sendWithdrawalRequestEmailService(request)

@@ -132,10 +132,10 @@ Revisión de qué cubren los textos frente a lo que hace la app. Se cubrió con 
 
 Especificación y tareas en `agent-os/specs/withdrawal-button.md` y `withdrawal-button-tasks.md`.
 
-**Etapa 1 (rama `feature/withdrawal-request-form`):** tabla `withdrawal_requests`, página pública `/s/{tienda}/withdrawal` sin cuenta, código `ARR-XXXXXXXX` en pantalla y por mail, límites contra abuso, búsqueda del pedido por email (solo pedidos online de los últimos 30 días, se vincula si hay uno solo), enlaces en el encabezado, el menú del celular y el pie de la tienda.
+**Etapa 1 (rama `feature/withdrawal-request-form`):** tabla `withdrawal_requests`, página pública `/s/{tienda}/withdrawal` sin cuenta, código `ARR-XXXXXXXX` en pantalla y por mail, límites contra abuso, búsqueda del pedido por email (solo pedidos online de los últimos 30 días, se vincula si hay uno solo), enlace en el pie de la tienda (con una franja mínima cuando el pie está apagado, para que el enlace no desaparezca).
 
 **Decisiones:**
-1. El enlace del encabezado no se mueve a "Mis pedidos": la Disposición 954/2025 lo pide visible desde el primer ingreso y sin registro. "Mis pedidos" suma un botón por tarjeta (etapa 3), solo si la compra puede devolverse, y muestra el estado y el código si ya se pidió.
+1. El enlace queda solo en el pie (decisión del titular del 25/11/2026: en el encabezado molestaba y no todos necesitan devolver siempre), no en "Mis pedidos", que exige cuenta. **Riesgo a validar con la abogada (pregunta 5):** la Disposición 954/2025 lo pide visible y destacado desde el primer ingreso; un enlace en el pie podría no alcanzar. El nombre del enlace se mantiene como "Botón de arrepentimiento", que es la denominación de la norma. "Mis pedidos" suma un botón por tarjeta (etapa 3), solo si la compra puede devolverse, y muestra el estado y el código si ya se pidió.
 2. La solicitud se acepta siempre. Las que tienen compra encontrada avisan a la tienda; las demás van a "Sin pedido asociado", sin aviso. El comprador ve el mismo mensaje en ambos casos para no revelar quién compró.
 3. Si la persona está logueada y el pedido es suyo, la solicitud queda verificada aunque el email sea distinto.
 4. Los gastos de devolución son de la tienda (art. 34, Ley 24.240); cada tienda debe poder cargar sus instrucciones de devolución (pendiente, es el documento de devoluciones por tienda del punto 1 de este documento).

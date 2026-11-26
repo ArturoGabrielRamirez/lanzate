@@ -18,6 +18,7 @@ import type {
   CreateWithdrawalRequestServiceInput,
 } from '@/features/withdrawal-requests/types/withdrawal-request.types'
 import { generateWithdrawalCode } from '@/features/withdrawal-requests/utils/generate-withdrawal-code'
+import { isOrderEmailMatch } from '@/features/withdrawal-requests/utils/is-order-email-match'
 import { isWithdrawalLate } from '@/features/withdrawal-requests/utils/is-withdrawal-late'
 
 /**
@@ -68,10 +69,12 @@ export async function createWithdrawalRequestService(
 
   if (order) {
     const open = await findOpenWithdrawalForOrderData(order.id, customerEmail)
-    if (open) return { ...base, requestId: open.id, code: open.code, isLate: open.isLate, replayed: true }
+    if (open) return { ...base, requestId: open.id, code: open.code, isLate: open.isLate, replayed: true, verified: false, orderNumber: order.saleNumber }
   }
 
   const isLate = isWithdrawalLate(order?.referenceDate ?? null, now)
+  // Verified: an order was found, it was paid (there is something to give back) and it carries the buyer's email
+  const verified = Boolean(order) && order?.paymentStatus !== 'UNPAID' && isOrderEmailMatch(order?.customerEmail ?? null, customerEmail)
 
   for (let attempt = 0; attempt < WITHDRAWAL_CODE_MAX_ATTEMPTS; attempt++) {
     const code = generateWithdrawalCode()
@@ -86,7 +89,7 @@ export async function createWithdrawalRequestService(
       isLate,
       clientIpHash: input.clientIpHash ?? null,
     })
-    if (created) return { ...base, requestId: created.id, code, isLate, replayed: false }
+    if (created) return { ...base, requestId: created.id, code, isLate, replayed: false, verified, orderNumber: order?.saleNumber ?? null }
   }
 
   throw new Error(WITHDRAWAL_REQUEST_ERROR_MESSAGES.CODE_GENERATION_FAILED)

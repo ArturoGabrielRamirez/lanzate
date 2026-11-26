@@ -204,6 +204,18 @@ export interface WithdrawalRequestReceivedEmailProps {
   storeUrl: string;
 }
 
+export interface WithdrawalRequestStoreEmailProps {
+  storeName: string;
+  code: string;
+  customerName: string;
+  customerEmail: string;
+  /** Sale number of the buyer's order, when one was found. */
+  orderNumber: number | null;
+  isLate: boolean;
+  /** The store's panel, on the withdrawal requests. */
+  panelUrl: string;
+}
+
 export interface DigitalDownloadEmailProps {
   customerName: string | null;
   storeName: string;

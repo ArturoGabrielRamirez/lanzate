@@ -1,6 +1,6 @@
 'use client';
 
-import { Home, LogIn, LogOut, Package, Undo2, User as UserIcon, UserRound } from 'lucide-react';
+import { Home, LogIn, LogOut, Package, User as UserIcon, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
@@ -16,7 +16,7 @@ import {
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
 import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link';
-import { STOREFRONT_PRODUCTS_ROUTE, STOREFRONT_WITHDRAWAL_ROUTE } from '@/features/storefront/constants';
+import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import { Link } from '@/i18n/navigation';
 
 interface StorefrontMobileMenuProps {
@@ -81,15 +81,6 @@ export function StorefrontMobileMenu({
             >
               <Package className="h-4 w-4" />
               {t('products')}
-            </Link>
-          </DropDrawerItem>
-          <DropDrawerItem asChild>
-            <Link
-              href={`/s/${subdomain}${STOREFRONT_WITHDRAWAL_ROUTE}`}
-              className="flex items-center gap-2"
-            >
-              <Undo2 className="h-4 w-4" />
-              {t('withdrawal')}
             </Link>
           </DropDrawerItem>
         </DropDrawerGroup>

@@ -22,6 +22,7 @@ import {
     StorefrontHeader,
     StorefrontLayout,
 } from '@/features/storefront/components';
+import { StorefrontWithdrawalStrip } from '@/features/storefront/components/storefront-withdrawal-strip';
 import { CartContextProvider } from '@/features/storefront/context/cart-context';
 import { StorefrontContextProvider } from '@/features/storefront/context/storefront-context';
 import { type StorefrontShellLayoutProps } from '@/features/storefront/types/layout.types';
@@ -78,7 +79,8 @@ export default async function StorefrontShellLayout({
                 <StorefrontContextProvider value={{ store, theme, homeSections }}>
                     {children}
                 </StorefrontContextProvider>
-                {theme.showFooter && <StorefrontFooter store={store} />}
+                {/* The withdrawal link must not disappear with the footer */}
+                {theme.showFooter ? <StorefrontFooter store={store} /> : <StorefrontWithdrawalStrip subdomain={store.subdomain} />}
             </CartContextProvider>
         </StorefrontLayout>
     );

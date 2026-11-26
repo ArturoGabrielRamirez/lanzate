@@ -8,8 +8,8 @@ const state = {
   store: { id: 'store-1', name: 'Mi Tienda', subdomain: 'mitienda' } as { id: string; name: string; subdomain: string } | null,
   byIp: 0,
   byEmail: 0,
-  order: null as { id: string; referenceDate: Date } | null,
-  emailOrder: null as { id: string; referenceDate: Date } | null,
+  order: null as { id: string; saleNumber?: number; customerEmail?: string | null; paymentStatus?: string; referenceDate: Date } | null,
+  emailOrder: null as { id: string; saleNumber?: number; customerEmail?: string | null; paymentStatus?: string; referenceDate: Date } | null,
   emailSearches: [] as Array<{ email: string; since: Date }>,
   open: null as { id: string; code: string; isLate: boolean } | null,
   collisions: 0,
@@ -157,5 +157,38 @@ describe('createWithdrawalRequestService', () => {
   it('leaves the request unlinked when the email finds no single order', async () => {
     await createWithdrawalRequestService(baseInput, NOW)
     expect(state.created[0]).toMatchObject({ orderId: null })
+  })
+
+  it('is verified when the linked order was placed with the same email', async () => {
+    state.emailOrder = { id: 'order-9', saleNumber: 7, customerEmail: 'Ana@Mail.com', referenceDate: NOW }
+    const result = await createWithdrawalRequestService(baseInput, NOW)
+    expect(result.verified).toBe(true)
+    expect(result.orderNumber).toBe(7)
+  })
+
+  it('is not verified when the typed order has another email', async () => {
+    state.order = { id: 'order-1', saleNumber: 3, customerEmail: 'otra@mail.com', referenceDate: NOW }
+    const result = await createWithdrawalRequestService({ ...baseInput, orderReference: '3' }, NOW)
+    expect(result.verified).toBe(false)
+    expect(result.orderNumber).toBe(3)
+  })
+
+  it('is not verified, and has no order number, without a linked order', async () => {
+    const result = await createWithdrawalRequestService(baseInput, NOW)
+    expect(result.verified).toBe(false)
+    expect(result.orderNumber).toBeNull()
+  })
+
+  it('is not verified when the linked order was not paid, even with the same email', async () => {
+    state.order = { id: 'order-1', saleNumber: 3, customerEmail: 'ana@mail.com', paymentStatus: 'UNPAID', referenceDate: NOW }
+    const result = await createWithdrawalRequestService({ ...baseInput, orderReference: '3' }, NOW)
+    expect(result.verified).toBe(false)
+    expect(state.created[0]).toMatchObject({ orderId: 'order-1' })
+  })
+
+  it('is verified when the order is paid or partly paid', async () => {
+    state.order = { id: 'order-1', saleNumber: 3, customerEmail: 'ana@mail.com', paymentStatus: 'PARTIALLY_PAID', referenceDate: NOW }
+    const result = await createWithdrawalRequestService({ ...baseInput, orderReference: '3' }, NOW)
+    expect(result.verified).toBe(true)
   })
 })

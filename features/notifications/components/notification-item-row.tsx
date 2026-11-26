@@ -7,11 +7,13 @@ import { formatTimeAgo } from '@/features/global/utils/date-formatting';
 import { NOTIFICATION_DISPLAY } from '@/features/notifications/constants/notification-display.constants';
 import type { NotificationItem } from '@/features/notifications/types/notification.types';
 import { formatNotificationMessage } from '@/features/notifications/utils/format-notification-message';
+import { getNotificationHref } from '@/features/notifications/utils/get-notification-href';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/features/shadcn/components/ui/tooltip';
+import { useRouter } from '@/i18n/navigation';
 
 export interface NotificationItemRowProps {
   item: NotificationItem;
@@ -21,8 +23,10 @@ export interface NotificationItemRowProps {
 export function NotificationItemRow({ item, onMarkRead }: NotificationItemRowProps) {
   const tTypes = useTranslations('global.accountNotifications.types');
   const locale = useLocale();
+  const router = useRouter();
   const message = formatNotificationMessage(item.type, item.payload, tTypes);
   const isUnread = item.readAt === null;
+  const href = getNotificationHref(item.type, item.payload);
   const storeName = item.storeId ? String(item.payload.storeName ?? '') || null : null;
   const display = NOTIFICATION_DISPLAY[item.type];
   const Icon = display?.icon;
@@ -36,8 +40,15 @@ export function NotificationItemRow({ item, onMarkRead }: NotificationItemRowPro
       hover="primary"
       rounded="none"
       padding="md"
-      interactive={isUnread}
-      onClick={isUnread ? () => onMarkRead(item.id) : undefined}
+      interactive={isUnread || href !== null}
+      onClick={
+        isUnread || href
+          ? () => {
+              if (isUnread) onMarkRead(item.id);
+              if (href) router.push(href);
+            }
+          : undefined
+      }
       className="w-full border-0 shadow-none"
       icon={Icon ? <Icon className="h-4 w-4" /> : undefined}
       iconVariant={display?.variant ?? 'default'}
