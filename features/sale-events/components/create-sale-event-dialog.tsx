@@ -7,7 +7,6 @@
  * Delegates form rendering to SaleEventForm and calls createSaleEventAction on submit.
  */
 
-import { Tag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
@@ -53,8 +52,7 @@ export function CreateSaleEventDialog({
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Tag className="size-5" />
+          <DialogTitle>
             {t('form.titleCreate')}
           </DialogTitle>
           <DialogDescription>

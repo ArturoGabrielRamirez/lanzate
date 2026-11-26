@@ -29,9 +29,11 @@ export async function ExpiryUntrackedFetcher({
   }
 
   return (
-    <div>
+    <div className="flex flex-col divide-y divide-border">
       {products.map((product) => (
-        <ExpiryUntrackedRow key={product.id} product={product} subdomain={subdomain} />
+        <div key={product.id}>
+          <ExpiryUntrackedRow product={product} subdomain={subdomain} />
+        </div>
       ))}
     </div>
   );

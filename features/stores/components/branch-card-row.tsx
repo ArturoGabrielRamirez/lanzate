@@ -163,10 +163,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                             </Button>
                         </DropDrawerTrigger>
                         <DropDrawerContent>
-                            <DropDrawerLabel className="flex flex-col">
-                                <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{branch.name}</Typography>
-                                <Typography as="span" variant="muted" className="font-mono text-xs">{branch.address ?? branch.email ?? ''}</Typography>
-                            </DropDrawerLabel>
+                            <DropDrawerLabel description={branch.address || branch.email || t('noAddress')}>{branch.name}</DropDrawerLabel>
                             <DropDrawerSeparator />
                             <DropDrawerGroup>
                                 <DropDrawerItem asChild>

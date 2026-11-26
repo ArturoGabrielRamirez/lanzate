@@ -2,7 +2,54 @@
 
 Análisis hecho el 2026-10-22 sobre `dev` v0.104.8. **No hay código cambiado**: es el insumo para las tandas siguientes de la 3e. Excluye la tienda pública (`features/storefront`, `app/[locale]/s/...`), que se va a rediseñar aparte.
 
-## 1. Dónde estamos
+> **Actualizado el 2026-11-24 sobre v0.110.1.** El análisis de abajo es el original (v0.104.8) y se deja como historia. Casi todas las tandas ya se hicieron: el estado actual de cada punto está en la sección 0. Las secciones 1 a 3 describen el punto de partida, no el estado de hoy.
+
+## 0. Estado actual (2026-11-24)
+
+### Hecho
+
+| Sección | Qué proponía | Resultado | Versión |
+|---|---|---|---|
+| C | Borrar `storefront-home` y los 4 archivos del checkout de varios pasos | Los 5 archivos ya no existen. `ALL_CHECKOUT_MODES` y `CHECKOUT_MODE_ICONS` quedaron porque `checkout-single-step` los usa | v0.104.9 |
+| A | Botones simples a `Button` (cookie-banner ×5, 2 íconos de `navi-chat-card`, "ver datos", nombre de campaña, historial de lotes, X de variantes, guía markdown) | Ninguno de esos archivos tiene `<button>` nativo. El nombre de campaña vive en `sale-events/components/sale-event-card-row.tsx` (el `sale-events-table.tsx` original ya no existe) | v0.104.10 |
+| B | `ToggleGroup` para QR/Transferencia, `SelectableChip` con `tone="warning"` para los días, `Checkbox` en el cookie-banner | Hecho | v0.104.11 |
+| D | Acordeón de la guía a `Collapsible` | Hecho (`guide-item` y `guide-section`) | v0.104.13 |
+| D | `MarkdownOutline` compartido | Hecho con otro nombre: `MarkdownEditor` y el hook `useMarkdownOutline` (`features/global`). Los dos formularios legales pasaron de ~260 a 92 líneas | v0.105.5 |
+| D | Un solo selector de tienda de Navi | Hecho: `NaviStoreSelector` lo usan el panel y `navi-chat-card` | v0.105.2 |
+| D | Fila de notificación | Hecho como `NotificationListRow` (`global/components/bell-popover`), no con `notification-item-row.tsx` | v0.105.10 |
+| F | `NumberStepper` para los días de aviso | Hecho (`features/global/components/number-stepper`) | v0.104.14 |
+| F | `profile-stats` con `IndustrialCard interactive` | Hecho a través de `ProfileStatCard` | v0.104.14 |
+| F | Lightbox de la imagen del producto | Hecho: `ImageLightbox` global. `product-admin-image-grid` pasó de 3 a 2 `<button>` | v0.105.8 |
+| 5 | Las 6 decisiones | Todas aplicadas | — |
+
+### Pendiente
+
+| Qué | Dónde | Propuesta |
+|---|---|---|
+| **Grupo E** (filas clickeables de ancho completo) | `conversation-list-view.tsx:48` y `chat-message-list.tsx:50` siguen con `<button>` nativo. Las listas de tiendas de Navi ya no cuentan (se unificaron) | `Button variant="outline"` con `w-full justify-start h-auto`, como decía el punto E |
+| **Comentarios de las excepciones** (sección G) | Casi ninguna tiene el comentario que explica el motivo: `bottom-nav-item`, `print-page-shell`, `stores-list-keyboard-shortcuts-provider`, `branch-activity-timeline-bar`, `entity-banner` (los comentarios que tiene no dicen por qué), `product-admin-image-grid` (miniaturas) | Sumar un comentario de una línea en cada uno |
+
+### Botones nativos que no estaban en la auditoría original
+
+| Archivo | Qué es | Propuesta |
+|---|---|---|
+| `markdown-editor.tsx` (×3) | Botones del índice de secciones, quedaron al extraer el componente | Decidir: `Button ghost` o excepción comentada |
+| `expiry-tracked-section.tsx:227` | Disparador "Avisar N días" (los steppers ya migraron, este no) | `Button variant="ghost" size="xs"` |
+| `mp-transfer-candidates-list.tsx:58` | Fila de candidato a transferencia de Mercado Pago | Mismo criterio que el grupo E |
+| `notification-list-row.tsx:9` | Botón de la fila, ahora dentro del componente global | Excepción: es el componente global de la fila (comentar) |
+| `dropdrawer.tsx:301` | Botón "volver" del submenú (shadcn) | `Button ghost icon-xs` o dejar, es código de shadcn |
+| `global-error.tsx:27` | Botón de la página de error global | Excepción probable (fuera del tema); verificar |
+| `locked-edit-pencil.tsx:66` | Disparador oculto (`aria-hidden`) | Excepción legítima, igual que el de atajos de teclado |
+
+### Sin cambios (grupo H)
+
+`variant-selector.tsx` y `product-image-gallery.tsx` (×4) los comparte la tienda pública. Se retoman con el estilo nuevo.
+
+El conteo ya no es "67 en 35 archivos": quedan unas 26 líneas en unos 18 archivos (fuera de storefront), y la mayoría son excepciones legítimas.
+
+---
+
+## 1. Dónde estamos (al 2026-10-22)
 
 La auditoría original contaba unos 111 `<button>` nativos. Después de la 3a a la 3d y de la tanda 1 de la 3e (`SelectableChip` y `ToggleGroup`), quedan **67 ocurrencias en 35 archivos** (fuera de storefront y de los componentes globales de botón). Leyendo cada una, no son un solo problema: son siete patrones distintos, y solo uno es "reemplazar por `Button`".
 
@@ -93,6 +140,8 @@ Retomarlos cuando llegue el estilo nuevo de tu compañero.
 | 7 | Stepper de vencimientos, `BaseCard` interactivo | 2 | A decidir |
 
 Orden sugerido: 0, 2, 3, 6, 5, 7 (la tanda 4 original desaparece). Cada tanda en su rama y su PR.
+
+**Estado (2026-11-24):** las tandas 0, 2, 3, 5, 6 y 7 están hechas (v0.104.9 a v0.105.10, ver sección 0). Lo único que queda es el grupo E y los comentarios de las excepciones.
 
 ## 4. Cosas que ya aparecieron en el análisis
 

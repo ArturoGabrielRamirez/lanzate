@@ -3,15 +3,15 @@
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/features/global/components/badge/badge";
-import { INVENTORY_STATUS_MESSAGES } from "@/features/products/constants";
-import type { VariantStockDisplayProps } from "@/features/products/types/variant-stock-display.types";
-import { getInventoryStatus } from "@/features/products/utils";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
+import { INVENTORY_STATUS_MESSAGES } from "@/features/products/constants";
+import type { VariantStockDisplayProps } from "@/features/products/types/variant-stock-display.types";
+import { getInventoryStatus } from "@/features/products/utils";
 
 /**
  * The stock of a variant as the variants table shows it: "Ilimitado" when it does not count its

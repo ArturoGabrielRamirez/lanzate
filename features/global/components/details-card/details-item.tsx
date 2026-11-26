@@ -4,13 +4,13 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Item } from "@/features/global/components/item/item";
-import type { DetailsItemProps, EditTriggerTooltipProps } from "@/features/global/types/details-card.types";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
+import type { DetailsItemProps, EditTriggerTooltipProps } from "@/features/global/types/details-card.types";
 import { cn } from "@/features/shadcn/utils/cn";
 
 

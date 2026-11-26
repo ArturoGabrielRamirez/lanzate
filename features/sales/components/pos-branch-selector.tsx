@@ -8,6 +8,7 @@ import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-sh
 import { Button } from '@/features/global/components/button/button'
 import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts'
 import { Typography } from '@/features/global/components/typography/typography/typography'
+import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosBranch } from '@/features/sales/types/pos.types'
@@ -42,6 +43,7 @@ import { getStoreBranchesAction } from '@/features/stores/actions/get-store-bran
  */
 export function PosBranchSelector() {
   const t = useTranslations('store.sales.pos')
+  const isMobile = useIsMobile()
   const { selectedStore } = useSelectedStore()
   const { selectedBranch, setSelectedBranch, setIsLoadingBranch } = useSelectedBranch()
   const { shift } = usePosCashShift()
@@ -168,12 +170,13 @@ export function PosBranchSelector() {
         <ShortcutBadge letter="W" />
       </div>
 
-      <DropDrawerContent>
-        <DropDrawerLabel>
-          <Typography variant='eyebrow'>
-            {t('changeBranch')}
-          </Typography>
-        </DropDrawerLabel>
+      {/* Phone: the sheet's title and description. Desktop: the small eyebrow label of the menu */}
+      <DropDrawerContent title={t('changeBranch')} description={t('changeBranchHelp')}>
+        {!isMobile && (
+          <DropDrawerLabel>
+            <Typography variant='eyebrow'>{t('changeBranch')}</Typography>
+          </DropDrawerLabel>
+        )}
         {branches.map((branch) => {
           const isSelected = branch.id === displayBranch?.id
           return (

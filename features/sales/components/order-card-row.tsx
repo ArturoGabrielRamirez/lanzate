@@ -17,7 +17,6 @@ import { ExpandToggleButton } from '@/features/global/components/button/expand-t
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
-import { Typography } from '@/features/global/components/typography/typography/typography';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { ChannelBadge } from '@/features/sales/components/channel-badge';
 import { OfflineSaleIcon } from '@/features/sales/components/offline-sale-icon';
@@ -121,10 +120,7 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
             </Button>
           </DropDrawerTrigger>
           <DropDrawerContent>
-            <DropDrawerLabel className="flex flex-col">
-              <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">#{String(order.saleNumber).padStart(4, '0')}</Typography>
-              <Typography as="span" variant="muted" className="font-mono text-xs">{order.customerName ?? t('unknownCustomer')}</Typography>
-            </DropDrawerLabel>
+            <DropDrawerLabel description={order.customerName ?? t('unknownCustomer')}>#{String(order.saleNumber).padStart(4, '0')}</DropDrawerLabel>
             <DropDrawerSeparator />
             <DropDrawerGroup>
               <DropDrawerItem onClick={handleView}>

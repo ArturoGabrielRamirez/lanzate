@@ -116,7 +116,7 @@ export function CashSettingsPanel({ storeId, settings, onSaved, isExpanded, onTo
                 <ToggleGroup<CashRegisterMode>
                   aria-label={tSettings('modeLabel')}
                   size="sm"
-                  className="w-full sm:w-fit [&>button]:flex-1"
+                  fullWidth="mobile"
                   value={mode}
                   onValueChange={(next) => setValue('mode', next, { shouldDirty: true })}
                   options={CASH_REGISTER_MODE_ORDER.map((value) => ({ value, label: tModes(`${value}.label`) }))}

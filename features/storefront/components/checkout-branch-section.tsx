@@ -4,15 +4,15 @@ import { CheckCircle2, Store } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Item } from '@/features/global/components/item/item'
-import { Button } from '@/features/shadcn/components/ui/button'
-import { Label } from '@/features/shadcn/components/ui/label'
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@/features/shadcn/components/ui/tooltip'
+} from '@/features/global/components/tooltip/tooltip'
+import { Button } from '@/features/shadcn/components/ui/button'
+import { Label } from '@/features/shadcn/components/ui/label'
+import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import type { CheckoutBranchSectionProps } from '@/features/storefront/types/checkout.types'
 
 const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }

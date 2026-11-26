@@ -133,7 +133,7 @@ export function BatchRowActions({
                 <MoreHorizontal className="size-4" />
               </Button>
             </DropDrawerTrigger>
-            <DropDrawerContent>
+            <DropDrawerContent title={t('actions.batchMenuTitle')} description={t('actions.batchMenuDescription')}>
               {/* Lote en espera de crédito del proveedor */}
               {showClaimApproved && (
                 <DropDrawerItem onClick={() => setAdjustmentOpen(true)}>

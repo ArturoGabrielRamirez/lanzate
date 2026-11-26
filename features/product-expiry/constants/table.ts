@@ -1,6 +1,9 @@
 /** Grid templates shared by the expiry tables' headers and rows. */
 export const EXPIRY_REPORT_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1fr_1fr_1.5fr_160px]';
 
+/** Row of the "Sin seguimiento" list: product and the activate button. */
+export const EXPIRY_UNTRACKED_ROW_GRID_CLASSNAME = 'md:grid-cols-[1fr_160px]';
+
 /** Number of columns of BatchTable (product, variant, branch, code, quantity, status, expiry, received, actions); its skeleton draws as many. */
 export const BATCH_TABLE_COLUMNS = 9;
 

@@ -78,7 +78,7 @@ Hoy los 6 archivos con `timeZone: 'UTC'` ya resolvieron el segundo caso a mano. 
 
 ### 4.1 Núcleo (todo en `features/global/`, nada suelto en componentes)
 
-- **`constants/locale-format.constants.ts`**: `INTL_LOCALE_BY_APP_LOCALE` (`es → es-AR`, `en → en-US`), `BUSINESS_TIME_ZONE`, y los presets de formato (`numeric`: `20/10/2026`, `short`: `20 oct 2026`, `long`: `20 de octubre de 2026`, `dateTime`: con hora).
+- **`constants/locale-format.constants.ts`**: `INTL_LOCALE_BY_APP_LOCALE` (`es → es-AR`; `en` usa la región de formato fija `AR` según las secciones 7 y 9, no `en-US`: a decidir en 3k-a qué etiqueta de `Intl` lo implementa, y como los presets llevan el mes escrito el orden día/mes no se confunde), `BUSINESS_TIME_ZONE`, y los presets de formato (`numeric`: `20/10/2026`, `short`: `20 oct 2026`, `long`: `20 de octubre de 2026`, `dayMonth`: `20 oct`, sin año, para listas compactas como las campanas, `dateTime`: con hora).
 - **`utils/date-formatting.ts`** (ampliar el existente): una función base `formatDate(value, { preset, kind: 'instant' | 'calendar', locale })`. La zona sale de `kind`. Normaliza los espacios especiales (`\s`). Las funciones actuales (`formatShortDate`, etc.) se mantienen como atajos para no romper a los 9 usuarios.
 - **`hooks/use-date-formatter.ts`**: devuelve el formateador ya atado a `useLocale()`, para componentes cliente. Para servidor, una versión que recibe el locale de `getLocale()`.
 - **Fecha relativa**: un `formatRelative(value, locale)` con `Intl.RelativeTimeFormat` para reemplazar `date-fns formatDistanceToNow` ("hace 1 día" en vez de "1 day ago"), y evitar cargar los locales de `date-fns`.
@@ -91,6 +91,7 @@ Hoy los 6 archivos con `timeZone: 'UTC'` ya resolvieron el segundo caso a mano. 
 | 3k-b | Reemplazar copias locales (`formatDate` ×5, `formatEventDate`, `formatOrderDate`, `format.utils`) por el global, **manteniendo el formato visible de cada tabla** | Medio, muchas pantallas |
 | 3k-c | `date-fns` → `formatRelative` (Historial, notificaciones, POS) | Bajo |
 | 3k-d | Los 14 archivos sin locale y los 5 con `es-ES` | Medio |
+| 3k-g | Los 29 archivos con `es-AR` escrito a mano (sección 2.2) que 3k-b no reemplaza por tener su propio formato inline, incluidas las campanas `account-notification-bell` y `store-notifier-button`: pasan al formateador con `useLocale()`, preset `dayMonth` y `kind: 'instant'` (`createdAt`) o `'calendar'` (`expiryDate`, UTC fija) | Medio |
 | 3k-e | Números: unificar `Intl.NumberFormat` y revisar los `.toFixed(` en UI | Bajo-medio |
 
 ### 4.3 Fuera de alcance (decidir antes)
@@ -105,7 +106,8 @@ Hoy los 6 archivos con `timeZone: 'UTC'` ya resolvieron el segundo caso a mano. 
 2. Buscar errores de hidratación en la consola al cargar con la ventana en ancho móvil y en escritorio.
 3. Probar con una orden creada entre las 21:00 y las 23:59 (Argentina): tiene que mostrar el día correcto en servidor y cliente.
 4. Probar un vencimiento (fecha de calendario): no tiene que correrse un día.
-5. Correr los tests nuevos de 3k-a.
+5. Campanas (3k-g): con `/en` la fecha sale "Nov 24" y con `/es` "24 nov"; una notificación creada entre las 21:00 y las 23:59 (Argentina) muestra el día correcto; un vencimiento no se corre un día.
+6. Correr los tests nuevos de 3k-a.
 
 ## 6. Decisiones que faltan
 

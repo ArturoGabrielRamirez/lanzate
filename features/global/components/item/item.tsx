@@ -17,12 +17,12 @@ import {
   itemVariants,
 } from "@/features/global/components/item/item-variants";
 import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
-import type { ItemProps } from "@/features/global/types/item.types";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
+import type { ItemProps } from "@/features/global/types/item.types";
 import { cn } from "@/features/shadcn/utils/cn";
 
 const statusDotColors = {

@@ -1,13 +1,12 @@
 "use client"
 
-import { X } from "lucide-react"
-import { useTranslations } from "next-intl"
 import * as React from "react"
 
 
 import { dialogContentVariants } from "@/features/global/components/dialog/dialog-variants"
 import { DialogContext } from "@/features/global/contexts/dialog-context"
 import { useDialogContext } from "@/features/global/hooks/use-dialog-context"
+import { useIsInStorefront } from "@/features/global/hooks/use-is-in-storefront"
 import { useIsMobile } from "@/features/global/hooks/use-mobile"
 import { useModalShortcutBlock } from "@/features/global/hooks/use-modal-shortcut-block"
 import type {
@@ -27,8 +26,6 @@ import {
     DialogDescription as ShadcnDialogDescription,
     DialogFooter as ShadcnDialogFooter,
     DialogHeader as ShadcnDialogHeader,
-    DialogOverlay as ShadcnDialogOverlay,
-    DialogPortal as ShadcnDialogPortal,
     DialogTitle as ShadcnDialogTitle,
     DialogTrigger as ShadcnDialogTrigger,
 } from "@/features/shadcn/components/ui/dialog"
@@ -47,7 +44,7 @@ import { cn } from "@/features/shadcn/utils/cn"
 
 // ---- Root ----
 
-function Dialog({ responsive = "default", nested = false, children, open: openProp, onOpenChange, ...props }: DialogProps) {
+function Dialog({ responsive = "default", nested, children, open: openProp, onOpenChange, ...props }: DialogProps) {
     const isMobile = useIsMobile()
     const useDrawer = responsive === "drawer-mobile" && isMobile
 
@@ -106,55 +103,45 @@ function ModalBlock() {
 
 // ---- Content ----
 
-const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
-    ({ className, size, showClose = true, children, ...props }, ref) => {
-        const { responsive, isMobile } = useDialogContext()
-        const t = useTranslations("global.dialog")
+/**
+ * How a dialog that is taller than the screen behaves (DialogContentProps.scroll):
+ * - "content": the whole content scrolls, with the header and the footer pinned (desktop; a phone's
+ *   sheet does the same by itself);
+ * - "own": the dialog is a flex column that never outgrows the screen and its own body scrolls;
+ * - "off": nothing is added (the public store keeps what it had; features/storefront is not touched).
+ * DialogHeader and DialogFooter read it to pin themselves only when the content is what scrolls.
+ */
+type DialogScrollMode = "content" | "own" | "off"
+const DialogScrollContext = React.createContext<DialogScrollMode>("off")
 
-        // drawer-mobile on mobile → Vaul Drawer
+// The content's padding (p-6) is what the pinned header and footer reach into, so they cover it while
+// the body scrolls under them. A dialog with another padding declares --dialog-bleed (and --dialog-gutter).
+// (Literal class names: Tailwind only generates what it can read in the source.)
+const PINNED_HEADER =
+    "sticky top-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mx-[calc(var(--dialog-bleed,1.5rem)*-1)] mt-[calc(var(--dialog-bleed,1.5rem)*-1)] -mb-4 bg-card px-[var(--dialog-gutter,1.5rem)] pt-[var(--dialog-bleed,1.5rem)] pb-4"
+const PINNED_FOOTER =
+    "sticky bottom-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mb-[calc(var(--dialog-bleed,1.5rem)*-1)] bg-card pb-6 [[data-slot=dialog-content]>&]:pb-6"
+
+const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
+    ({ className, size, showClose = true, scroll = "content", children, ...props }, ref) => {
+        const { responsive, isMobile } = useDialogContext()
+        const inStorefront = useIsInStorefront()
+        const mode: DialogScrollMode = inStorefront ? "off" : scroll
+
+        // drawer-mobile on mobile → Vaul Drawer (it already limits its height and scrolls its content)
         if (responsive === "drawer-mobile" && isMobile) {
             return (
                 <DrawerContent
                     ref={ref}
                     data-slot="dialog-content"
-                    className={cn("max-h-[90vh] bg-card", className)}
+                    className={cn("bg-card", mode === "own" && "flex flex-col overflow-hidden", className)}
                     {...props}
                 >
-                    <ModalBlock />
-                    {children}
-                </DrawerContent>
-            )
-        }
-
-        // fullscreen-mobile on mobile → full-screen Radix Dialog
-        if (responsive === "fullscreen-mobile" && isMobile) {
-            // Strip Radix-specific handlers before spreading onto a plain div.
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, onPointerDownOutside, onInteractOutside, forceMount, ...divProps } = props
-            return (
-                <ShadcnDialogPortal>
-                    <ShadcnDialogOverlay className="backdrop-blur-2xl" />
-                    <div
-                        ref={ref}
-                        role="dialog"
-                        data-slot="dialog-content"
-                        className={cn(
-                            "fixed inset-0 z-50 flex flex-col bg-card",
-                            "animate-in fade-in-0 slide-in-from-bottom-4 duration-200",
-                            className
-                        )}
-                        {...divProps}
-                    >
+                    <DialogScrollContext.Provider value={mode}>
                         <ModalBlock />
-                        {showClose && (
-                            <ShadcnDialogClose className="absolute right-4 top-4 z-10 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-                                <X className="h-4 w-4" />
-                                <span className="sr-only">{t("close")}</span>
-                            </ShadcnDialogClose>
-                        )}
                         {children}
-                    </div>
-                </ShadcnDialogPortal>
+                    </DialogScrollContext.Provider>
+                </DrawerContent>
             )
         }
 
@@ -164,11 +151,19 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                 ref={ref}
                 data-slot="dialog-content"
                 showCloseButton={showClose}
-                className={cn(dialogContentVariants({ size }), "bg-card shadow-sm", className)}
+                className={cn(
+                    dialogContentVariants({ size }),
+                    "bg-card shadow-sm",
+                    mode === "content" && "max-h-[90dvh] overflow-y-auto",
+                    mode === "own" && "flex max-h-[90dvh] flex-col overflow-hidden",
+                    className,
+                )}
                 {...props}
             >
-                <ModalBlock />
-                {children}
+                <DialogScrollContext.Provider value={mode}>
+                    <ModalBlock />
+                    {children}
+                </DialogScrollContext.Provider>
             </ShadcnDialogContent>
         )
     }
@@ -179,6 +174,7 @@ DialogContent.displayName = "DialogContent"
 
 function DialogHeader({ className, ...props }: DialogHeaderProps) {
     const { responsive, isMobile } = useDialogContext()
+    const scroll = React.useContext(DialogScrollContext)
 
     if (responsive === "drawer-mobile" && isMobile) {
         return (
@@ -190,17 +186,8 @@ function DialogHeader({ className, ...props }: DialogHeaderProps) {
         )
     }
 
-    if (responsive === "fullscreen-mobile" && isMobile) {
-        return (
-            <div
-                data-slot="dialog-header"
-                className={cn("flex flex-col space-y-1.5 p-6 pb-0", className)}
-                {...props}
-            />
-        )
-    }
-
-    return <ShadcnDialogHeader data-slot="dialog-header" className={className} {...props} />
+    // Desktop, content that scrolls: the header stays on top (neutral when nothing scrolls)
+    return <ShadcnDialogHeader data-slot="dialog-header" className={cn(scroll === "content" && PINNED_HEADER, className)} {...props} />
 }
 DialogHeader.displayName = "DialogHeader"
 
@@ -213,7 +200,6 @@ DialogHeader.displayName = "DialogHeader"
  *   header and footer do), so the body adds `px-4` (and `pb-4`, so the content never touches the
  *   footer's line; none when the footer is inside the body) and stays a flex column
  *   (a scrolling child with `flex-1 min-h-0` and a footer with `mt-auto` still work);
- * - fullscreen-mobile on mobile: `px-6`, like its header and footer;
  * - desktop: `display: contents`, so its children stay items of the dialog's
  *   own grid (the dialog already has `p-6` and `gap-4`). `className` has no
  *   effect there.
@@ -225,11 +211,9 @@ function DialogBody({ className, ...props }: DialogBodyProps) {
     // pb-4: the content never touches the footer's line. When a footer is inside the body (even
     // inside its <form>) the body adds none: that footer puts the space above its line itself (mt-4).
     if (responsive === "drawer-mobile" && isMobile) {
-        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col px-4 pb-4 has-[[data-slot=dialog-footer]]:pb-0", className)} {...props} />
-    }
-
-    if (responsive === "fullscreen-mobile" && isMobile) {
-        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col px-6 pb-4 has-[[data-slot=dialog-footer]]:pb-0", className)} {...props} />
+        // overflow-y-auto: the body is the part that scrolls when the sheet is taller than the screen, so a
+        // footer that is a sibling of the body (not inside it) stays in view under it
+        return <div data-slot="dialog-body" className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 has-[[data-slot=dialog-footer]]:pb-0", className)} {...props} />
     }
 
     return <div data-slot="dialog-body" className="contents" {...props} />
@@ -244,41 +228,34 @@ DialogBody.displayName = "DialogBody"
  *   bleed={false} for the rare footer inside a wrapper with its own side padding or a dialog with p-0;
  * - desktop: `start` on the left, the buttons (children) together on the right; a button with
  *   data-footer-align="start" goes to the left edge (Cancel of a step footer) and stays in the row;
- * - bottom sheet / fullscreen on a phone: `start` on its own row, then the buttons in one row that
+ * - bottom sheet on a phone: `start` on its own row, then the buttons in one row that
  *   share the width (an icon-only button, data-icon-only, keeps its size).
  */
 function ActionsFooter({ className, start, separator = true, bleed = true, children, ...props }: Omit<DialogFooterProps, "layout">) {
     const { responsive, isMobile } = useDialogContext()
-    const sheet = isMobile && (responsive === "drawer-mobile" || responsive === "fullscreen-mobile")
+    const scroll = React.useContext(DialogScrollContext)
+    const sheet = isMobile && responsive === "drawer-mobile"
 
     const modeClasses = (() => {
         // --dialog-gutter: a dialog whose header and content use another side margin than the standard
         // (the product form, px-3 inside the content) declares it on DialogContent, and a footer that is a
         // direct child lines up with it. Side padding on a phone, so the buttons line up with the content:
         // - a direct child of the sheet (which has no padding of its own) pads like the header and
-        //   DialogBody (px-4; px-6 fullscreen);
+        //   DialogBody (px-4);
         // - nested (in DialogBody, a <form>, a padded wrapper): with bleed, a negative margin and the
         //   same padding cancel out (buttons aligned with the wrapper's content, line to the edges);
         //   without bleed, no side padding at all (it would add to the wrapper's own).
         if (responsive === "drawer-mobile" && isMobile) {
             return cn(
                 // Inside the body (often inside its <form>) the footer brings the space above its line itself
-                "mt-auto flex-col items-stretch py-4 in-data-[slot=dialog-body]:mt-4",
+                // sticky: when the sheet scrolls, the buttons stay in view (also nested in a <form> inside the body)
+                "sticky bottom-0 z-10 mt-auto flex-col items-stretch bg-card py-4 in-data-[slot=dialog-body]:mt-4",
                 separator && "border-t border-border",
                 // The sheet's header already has a bottom line: right after it (no body) a second line would double it
                 "[[data-slot=dialog-header]+&]:border-t-0",
                 bleed
                     ? "-mx-4 px-4 [[data-slot=dialog-content]>&]:mx-0 [[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1rem)]"
                     : "px-0 [[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1rem)]",
-            )
-        }
-        if (responsive === "fullscreen-mobile" && isMobile) {
-            return cn(
-                "mt-auto flex-col items-stretch py-4 in-data-[slot=dialog-body]:mt-4",
-                separator && "border-t border-border",
-                bleed
-                    ? "-mx-6 px-6 [[data-slot=dialog-content]>&]:mx-0 [[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1.5rem)]"
-                    : "px-0 [[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1.5rem)]",
             )
         }
         // Desktop: DialogContent is a grid with p-6; the line reaches its edges at any depth (a footer
@@ -293,6 +270,8 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
             bleed && "[[data-slot=dialog-content]>&]:px-[var(--dialog-gutter,1.5rem)]",
             bleed && "[[data-slot=dialog-content]>&]:mx-[calc(var(--dialog-bleed,1.5rem)*-1)]",
             bleed && "[[data-slot=dialog-content]>&]:pb-[calc(1.5rem-var(--dialog-bleed,1.5rem))]",
+            // Content that scrolls: the footer stays at the bottom, reaching into the content's padding
+            scroll === "content" && PINNED_FOOTER,
         )
     })()
 
@@ -343,16 +322,6 @@ function DialogFooter({ className, layout = "actions", start, separator, bleed, 
         return <DrawerFooter data-slot="dialog-footer" className={cn("in-data-[slot=dialog-body]:px-0", className)} {...props} />
     }
 
-    if (responsive === "fullscreen-mobile" && isMobile) {
-        return (
-            <div
-                data-slot="dialog-footer"
-                className={cn("mt-auto flex flex-col gap-2 p-6 pt-0 in-data-[slot=dialog-body]:px-0", className)}
-                {...props}
-            />
-        )
-    }
-
     return <ShadcnDialogFooter data-slot="dialog-footer" className={className} {...props} />
 }
 DialogFooter.displayName = "DialogFooter"
@@ -368,7 +337,8 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
                 <DrawerTitle
                     ref={ref}
                     data-slot="dialog-title"
-                    className={cn("font-mono text-lg", className)}
+                    // The size comes from DrawerTitle (it depends on the sheet variant)
+                    className={cn("font-mono", className)}
                     {...props}
                 />
             )

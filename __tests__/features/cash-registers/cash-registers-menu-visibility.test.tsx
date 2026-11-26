@@ -18,7 +18,7 @@ mock.module('@/features/landing/components/industrial/blueprint-frame', () => ({
   BlueprintFrame: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-mock.module('@/features/shadcn/components/ui/tooltip', () => ({
+mock.module('@/features/global/components/tooltip/tooltip', () => ({
   TooltipProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   Tooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   TooltipTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,

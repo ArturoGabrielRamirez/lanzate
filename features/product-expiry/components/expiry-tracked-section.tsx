@@ -17,7 +17,6 @@ import { ExpandToggleButton } from '@/features/global/components/button/expand-t
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table/industrial-table-shell';
-import { Item } from '@/features/global/components/item/item';
 import { NumberStepper } from '@/features/global/components/number-stepper/number-stepper';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
@@ -120,50 +119,53 @@ function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowP
 }
 
 function BatchItemRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowProps) {
+  const t = useTranslations('store.productExpiry.trackedSection.subColumns');
   const dateLabel = formatBatchExpiryDate(batch.expiryDate);
 
-  const title = (
-    <>
-      {batch.batchCode ?? '—'}
-      {batch.variant && (
-        <Link
-          href={`/stores/${subdomain}/products/${batch.productId}/variants/${batch.variant.id}`}
-          className="font-normal text-muted-foreground hover:underline underline-offset-2"
-        >
-          {' '}
-          ({getVariantDisplayLabel(batch.variant)})
-        </Link>
-      )}
-    </>
-  );
+  const details: { key: string; label: string; value: string; className?: string }[] = [
+    { key: 'qty', label: t('qty'), value: `${batch.quantity} u.` },
+    { key: 'expiry', label: t('expiry'), value: dateLabel },
+    { key: 'branch', label: t('branch'), value: batch.branchName, className: 'col-span-2' },
+  ];
 
-  // On a phone the actions have their own line under the batch (a button needs the width), with the
-  // sentence that says what to do
+  // A phone has no room for columns, so each lot is a small panel, the same boxed look as the
+  // variants of /products: code and variant on top, the status badges under them, the data in a
+  // two-column grid, and the actions (with the sentence that says what to do) on their own lines
   return (
-    <div>
-      <Item
-        layout="horizontal"
-        size="sm"
-        padding="md"
-        rounded="none"
-        label={title}
-        description={`${batch.branchName} · ${batch.quantity} u. · ${dateLabel}`}
-        suffix={
-          <div className="flex flex-wrap items-center justify-end gap-1.5">
-            <ExpiryStatusBadge status={batch.expiryStatus} />
-            <BatchReportChip batch={batch} />
-          </div>
-        }
-      />
-      <div className="flex flex-col gap-2 px-3 pb-3 empty:hidden">
-        <BatchReportHint batch={batch} />
-        <BatchRowActions
-          batch={batch}
-          storeId={storeId}
-          subdomain={subdomain}
-          isOwnerOrAdmin={isOwnerOrAdmin}
-        />
+    <div className="flex flex-col gap-3 rounded-none border border-border/50 bg-background/50 p-3">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="truncate font-mono text-sm font-semibold text-foreground">{batch.batchCode ?? '—'}</span>
+        {batch.variant && (
+          <Link
+            href={`/stores/${subdomain}/products/${batch.productId}/variants/${batch.variant.id}`}
+            className="truncate text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          >
+            {getVariantDisplayLabel(batch.variant)}
+          </Link>
+        )}
       </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <ExpiryStatusBadge status={batch.expiryStatus} />
+        <BatchReportChip batch={batch} />
+      </div>
+
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
+        {details.map((detail) => (
+          <div key={detail.key} className={cn('flex min-w-0 flex-col', detail.className)}>
+            <dt className="text-xs text-muted-foreground">{detail.label}</dt>
+            <dd className="truncate text-sm font-medium text-foreground">{detail.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <BatchReportHint batch={batch} />
+      <BatchRowActions
+        batch={batch}
+        storeId={storeId}
+        subdomain={subdomain}
+        isOwnerOrAdmin={isOwnerOrAdmin}
+      />
     </div>
   );
 }
@@ -226,7 +228,7 @@ function AlertDaysEditor({ productId, subdomain, currentDays }: AlertDaysEditorP
       type="button"
       onClick={handleOpen}
       disabled={isPending}
-      title="Avisar N días antes del vencimiento (clic para cambiar)"
+      title={t("alertDaysHint")}
       className={cn(
         'group inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs transition-colors hover:bg-muted',
         isOverridden ? 'text-primary font-medium' : 'text-muted-foreground',
@@ -373,11 +375,8 @@ function TrackedProductCardRow({
               </Button>
             </DropDrawerTrigger>
             <DropDrawerContent>
-              <DropDrawerLabel className="flex flex-col">
-                <span className="text-sm font-semibold">{product.name}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {product.activeBatchCount} {t('columns.batches').toLowerCase()}
-                </span>
+              <DropDrawerLabel description={`${product.activeBatchCount} ${t('columns.batches').toLowerCase()}`}>
+                {product.name}
               </DropDrawerLabel>
               <DropDrawerSeparator />
               <DropDrawerGroup>
@@ -457,7 +456,7 @@ function TrackedProductCardRow({
           ) : (
             <>
               {/* Mobile: lista compacta de Items en vez de tabla con scroll horizontal */}
-              <div className="flex flex-col divide-y divide-border rounded-none border border-border/50 md:hidden">
+              <div className="flex flex-col gap-2 md:hidden">
                 {product.batches.map((batch) => (
                   <BatchItemRow
                     key={batch.id}
@@ -554,14 +553,15 @@ export function ExpiryTrackedSection({
             <ExpiryTrackedColumnHeader />
             <div className="flex flex-col divide-y divide-border">
               {filtered.map((product) => (
-                <TrackedProductCardRow
-                  key={product.id}
-                  product={product}
-                  subdomain={subdomain}
-                  isOwnerOrAdmin={isOwnerOrAdmin}
-                  canManageStock={canManageStock}
-                  onAddBatch={handleAddBatch}
-                />
+                <div key={product.id}>
+                  <TrackedProductCardRow
+                    product={product}
+                    subdomain={subdomain}
+                    isOwnerOrAdmin={isOwnerOrAdmin}
+                    canManageStock={canManageStock}
+                    onAddBatch={handleAddBatch}
+                  />
+                </div>
               ))}
             </div>
           </IndustrialTableShell>

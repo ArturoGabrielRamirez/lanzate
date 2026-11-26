@@ -9,9 +9,10 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/features/global/components/dialog/dialog'
+} from '@/features/global/components/dialog/dialog';
 import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer'
 import { SelectField } from '@/features/global/components/form/select-field'
 import { formatCurrency } from '@/features/global/utils/format-currency'
@@ -101,6 +102,7 @@ export function PosCheckoutDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t('store.sales.pos.checkout.title')}</DialogTitle>
+          <DialogDescription>{t('store.sales.pos.checkout.description')}</DialogDescription>
         </DialogHeader>
         <DialogBody>
 

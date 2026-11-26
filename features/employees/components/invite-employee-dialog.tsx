@@ -10,7 +10,6 @@
 
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useTransition } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -105,8 +104,7 @@ export function InviteEmployeeDialog({
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <UserPlus className="size-5" />
+          <DialogTitle>
             {tInvD('title')}
           </DialogTitle>
           <DialogDescription>
@@ -122,7 +120,7 @@ export function InviteEmployeeDialog({
               type="email"
               inputMode="email"
               label={tInvD('emailLabel')}
-              placeholder="empleado@ejemplo.com"
+              placeholder={tInvD('emailPlaceholder')}
             />
 
             <SelectField
@@ -138,12 +136,12 @@ export function InviteEmployeeDialog({
               <div className="flex items-center justify-between">
                 <legend className="text-sm font-medium">{tInvD('permissionsLabel')}</legend>
                 <Button type="button" variant="link" size="xs" onClick={toggleAll}>
-                  {allChecked ? 'Quitar todos' : 'Seleccionar todos'}
+                  {allChecked ? tInvD('clearAll') : tInvD('selectAll')}
                 </Button>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {visiblePermissionKeys.map((key) => (
-                  <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
+                  <CheckboxField key={key} name={key} label={t(`store.employees.permissions.${key}` as never)} />
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">

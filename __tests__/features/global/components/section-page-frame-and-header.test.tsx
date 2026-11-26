@@ -19,7 +19,7 @@ import { SectionPageFrame } from '@/features/global/components/section-page-fram
 import { SectionSideNavRow } from '@/features/global/components/section-side-nav/section-side-nav-row'
 
 // Radix tooltips need a provider and portals; the rows' tooltip is not under test.
-mock.module('@/features/shadcn/components/ui/tooltip', () => ({
+mock.module('@/features/global/components/tooltip/tooltip', () => ({
   TooltipProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   Tooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   TooltipTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,

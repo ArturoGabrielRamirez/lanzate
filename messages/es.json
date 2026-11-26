@@ -1537,7 +1537,8 @@
               "fri": "Viernes",
               "sat": "Sábado",
               "sun": "Domingo"
-            }
+            },
+            "scheduleDescription": "Elegí los días y el horario de este turno de atención."
           },
           "paymentMethods": {
             "title": "Métodos de Pago",
@@ -1636,7 +1637,8 @@
             "storefrontVisibility": {
               "label": "Mostrar en la tienda online",
               "description": "Si lo apagás, se sigue usando en la caja pero los compradores online no lo ven."
-            }
+            },
+            "configDialogDescription": "Configurá cómo se cobra con este método en la sucursal."
           }
         },
         "stepIndicator": {
@@ -2094,7 +2096,8 @@
         "blindCloseLabel": "Cierre ciego",
         "blindCloseDescription": "El cajero cuenta el efectivo sin ver cuánto debería haber. El dueño y quienes supervisan cajas lo ven siempre.",
         "save": "Guardar",
-        "saved": "Ajustes de caja actualizados"
+        "saved": "Ajustes de caja actualizados",
+        "modeHelp": "Cómo se manejan las cajas en esta tienda."
       },
       "formDialog": {
         "createTitle": "Nueva caja",
@@ -2250,7 +2253,8 @@
         "pendingSupplierPaymentsTitle": "Pagos pendientes a proveedor",
         "income": "Ingreso",
         "expense": "Egreso",
-        "closeRegister": "Cerrar caja"
+        "closeRegister": "Cerrar caja",
+        "description": "Resumen del turno de caja abierto."
       },
       "closeShiftDialog": {
         "title": "Cerrar caja",
@@ -2569,7 +2573,8 @@
         "EXPIRED": "{productName} venció el {date}",
         "PENDING_CREDIT": "{productName} en crédito pendiente",
         "dismiss": "Descartar"
-      }
+      },
+      "description": "Alertas de esta tienda."
     },
     "comingSoon": {
       "default": "Próximamente"
@@ -3024,7 +3029,8 @@
         "guideHr": "separador horizontal",
         "guideLink": "enlace",
         "guideTable": "tabla",
-        "guideTableNote": "en la 2ª fila"
+        "guideTableNote": "en la 2ª fila",
+        "previewDialogDescription": "Así se verá el documento en tu tienda."
       }
     },
     "branchSetup": {
@@ -3177,7 +3183,9 @@
           "addPayment": "Agregar pago",
           "paymentAmount": "Monto",
           "paymentSectionTitle": "Medio de pago",
+          "paymentHelp": "Con qué se paga esta venta.",
           "noPaymentMethodsConfigured": "Sin medios de pago configurados",
+          "viewCollectionData": "ver datos",
           "removePayment": "Eliminar pago",
           "singleMethod": "Un solo método",
           "noCharge": "Sin cobro",
@@ -3219,14 +3227,18 @@
           },
           "order": {
             "modeLabel": "Tipo de venta",
+            "modeHelp": "Si se cobra ahora, se guarda sin pagar o se reserva.",
             "typeLabel": "Tipo de orden",
             "dateLabel": "Fecha",
             "timeLabel": "Hora",
             "today": "Hoy",
+            "dateHelp": "Elegí cuándo se programa el pedido. Si no elegís nada, queda para hoy.",
             "modalityLabel": "Modalidad",
+            "modalityHelp": "Cómo se entrega o se retira este pedido.",
             "notes": "Notas del pedido",
             "noNotes": "Sin notas",
             "notesPlaceholder": "Instrucciones especiales...",
+            "notesHelp": "Aclaraciones o instrucciones para este pedido.",
             "notesRequired": "Las notas del pedido son obligatorias"
           },
           "digital": {
@@ -3242,6 +3254,7 @@
             "anonymous": "Cliente anónimo",
             "name": "Nombre",
             "namePlaceholder": "Nombre del cliente",
+            "help": "Nombre de quien compra, para identificar esta venta.",
             "phone": "Teléfono",
             "phonePlaceholder": "+54 9 11 1234-5678",
             "email": "Email",
@@ -3260,6 +3273,7 @@
             "optional": "opcional",
             "pickupBranch": "Sucursal de retiro",
             "sameBranch": "Misma sucursal",
+            "branchHelp": "Sucursal donde se retira el pedido.",
             "main": "Principal",
             "address": {
               "title": "Dirección de envío",
@@ -3295,6 +3309,7 @@
             "itemPlural": "artículos"
           },
           "processed": "Venta procesada",
+          "successDone": "Listo",
           "collectionCard": {
             "title": "Datos de cobro",
             "alias": "Alias",
@@ -3322,7 +3337,10 @@
             }
           },
           "surchargeIncluded": "Incluye {amount} de recargo",
-          "rowSurcharge": "+ {amount} de recargo"
+          "rowSurcharge": "+ {amount} de recargo",
+          "description": "Revisá el total y elegí cómo cobrar la venta.",
+          "viewCollectionDataHelp": "Datos para que el cliente pague con este método.",
+          "confirmDescription": "Revisá los datos antes de cobrar la venta."
         },
         "payment": {
           "cash": "Efectivo",
@@ -3366,7 +3384,8 @@
           "openButton": "Últimas ventas",
           "close": "Cerrar",
           "mpSectionTitle": "Cobros MP",
-          "mpEmpty": "No hay cobros recientes"
+          "mpEmpty": "No hay cobros recientes",
+          "description": "Las ventas más recientes de este punto de venta."
         },
         "stockExpiredExtra": "{count, plural, one {+# vencida} other {+# vencidas}}",
         "stockLimitReached": "{count, plural, one {Solo hay # unidad para vender} other {Solo hay # unidades para vender}}",
@@ -3377,7 +3396,9 @@
           "line": "{product}: {count, plural, one {# unidad sale} other {# unidades salen}} de lotes vencidos.",
           "question": "¿Querés venderlas igual?",
           "confirm": "Vender igual"
-        }
+        },
+        "changeBranchHelp": "Elegí la sucursal desde la que vendés.",
+        "changeStoreHelp": "Elegí la tienda desde la que vendés."
       },
       "offline": {
         "queueWriteFailed": "No se pudo guardar la venta en este dispositivo. No cierres el cobro: anotá la venta o reintentá.",
@@ -3453,7 +3474,8 @@
           "removeTitle": "¿Quitar esta operación?",
           "removeDescription": "{operation}. No se registró en el servidor y se borra de este dispositivo.",
           "removeConfirm": "Quitar"
-        }
+        },
+        "description": "Ventas cobradas sin conexión que todavía no se subieron."
       },
       "stock": {
         "alertTitle": "Avisos de stock de esta venta",
@@ -3966,7 +3988,8 @@
         "combinable": "Combinación",
         "combinableYes": "Se combina con otras promos combinables",
         "combinableNo": "No se combina: si hay otra promo, se aplica la de mejor precio"
-      }
+      },
+      "detailDescription": "Detalle y estado de este evento de venta."
     },
     "productExpiry": {
       "reject": {
@@ -4069,7 +4092,7 @@
         "colReportedBy": "Reportado por",
         "colActions": "Acciones",
         "filterStatusLabel": "Estado",
-        "filterStatusPending": "Pendientes ({count})",
+        "filterStatusPending": "Pendientes",
         "filterStatusApproved": "Aprobados",
         "filterStatusRejected": "Rechazados",
         "filterStatusAll": "Todos",
@@ -4109,6 +4132,7 @@
       },
       "actions": {
         "viewRejected": "Ver reporte cerrado",
+        "moreActions": "Más acciones",
         "report": "Reportar",
         "editReport": "Editar reporte",
         "registerWriteOff": "Registrar baja",
@@ -4119,7 +4143,11 @@
         "viewClaimApproved": "Ver reclamo al proveedor",
         "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
-        "viewBatchHistory": "Ver historial de este lote"
+        "viewBatchHistory": "Ver historial de este lote",
+        "reportMenuTitle": "Acciones del reporte",
+        "reportMenuDescription": "Elegí qué querés hacer con este reporte.",
+        "batchMenuTitle": "Acciones del lote",
+        "batchMenuDescription": "Elegí qué querés hacer con este lote."
       },
       "pendingNotice": {
         "canApprove": "{count, plural, one {Hay # reporte esperando tu aprobación.} other {Hay # reportes esperando tu aprobación.}}",
@@ -4330,12 +4358,13 @@
           "branch": "Sucursal",
           "status": "Estado",
           "actions": "Acciones"
-        }
+        },
+        "alertDaysHint": "Avisar N días antes del vencimiento (clic para cambiar)"
       },
       "listView": {
         "label": "Lista",
-        "tracked": "Con seguimiento ({count})",
-        "untracked": "Sin seguimiento ({count})"
+        "tracked": "Con seguimiento",
+        "untracked": "Sin seguimiento"
       },
       "untrackedPanel": {
         "allTracked": "Todos los productos tienen seguimiento de vencimientos.",
@@ -4435,7 +4464,9 @@
         "salaryLabel": "Salario",
         "cancel": "Cancelar",
         "savingPending": "Guardando…",
-        "save": "Guardar cambios"
+        "save": "Guardar cambios",
+        "selectAll": "Seleccionar todos",
+        "clearAll": "Quitar todos"
       },
       "rowActions": {
         "editAria": "Editar empleado",
@@ -4462,7 +4493,10 @@
         "permissionsHint": "Podés ajustar los permisos en cualquier momento desde la tabla de empleados.",
         "cancel": "Cancelar",
         "sendingPending": "Enviando…",
-        "send": "Enviar invitación"
+        "send": "Enviar invitación",
+        "selectAll": "Seleccionar todos",
+        "clearAll": "Quitar todos",
+        "emailPlaceholder": "empleado@ejemplo.com"
       },
       "invitationActions": {
         "resendAria": "Reenviar invitación",
@@ -4495,6 +4529,23 @@
         "statusActive": "Activos",
         "statusInactive": "Inactivos",
         "statusPending": "Invitación pendiente"
+      },
+      "permissions": {
+        "can_create_orders": "Crear órdenes",
+        "can_update_orders": "Modificar y cancelar órdenes",
+        "can_create_products": "Crear productos",
+        "can_update_products": "Editar y eliminar productos",
+        "can_manage_stock": "Gestionar stock y vencimientos",
+        "can_approve_batch_adjustments": "Aprobar ajustes de lotes y holds de crédito",
+        "can_process_refunds": "Procesar reembolsos",
+        "can_view_reports": "Ver reportes y estadísticas",
+        "can_manage_employees": "Gestionar empleados",
+        "can_manage_branches": "Gestionar sucursales",
+        "can_manage_store": "Configuración general de tienda",
+        "can_manage_promotions": "Gestionar campañas y promociones",
+        "can_operate_cash_register": "Operar caja",
+        "can_record_cash_movements": "Movimientos de caja",
+        "can_supervise_cash_registers": "Supervisar cajas"
       }
     },
     "appearance": {
@@ -4536,7 +4587,8 @@
         "errorSave": "Error al guardar el tema",
         "errorCreate": "Error al crear el tema",
         "successSave": "Tema guardado",
-        "successCreate": "Tema creado"
+        "successCreate": "Tema creado",
+        "description": "Definí los colores y el estilo de tu tienda."
       }
     },
     "createBranch": {
@@ -4815,7 +4867,8 @@
       "editCover": "Editar portada"
     },
     "dialog": {
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "autocompleteDescription": "Escribí para buscar y elegí una opción de la lista."
     },
     "actions": {
       "cancel": "Cancelar",
@@ -4848,7 +4901,8 @@
       "uploading": "Subiendo...",
       "deleteConfirmTitle": "¿Eliminar esta imagen?",
       "deleteConfirmDescription": "El archivo se elimina de tu galería de forma permanente y no se puede recuperar.",
-      "deleteConfirmAction": "Eliminar"
+      "deleteConfirmAction": "Eliminar",
+      "description": "Elegí una imagen de tus archivos, subí una nueva o usá la galería."
     },
     "contextualMenu": {
       "edit": "Editar",
@@ -4860,7 +4914,8 @@
       "ariaLabel": "Notificaciones",
       "ariaLabelWithCount": "{count, plural, one {Ver # solicitud pendiente} other {Ver # solicitudes pendientes}}",
       "actionError": "Ha ocurrido un error. Intentá de nuevo.",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "description": "Tus avisos más recientes."
     },
     "accountNotifications": {
       "title": "Notificaciones",
@@ -4908,12 +4963,14 @@
         },
         "WITHDRAWAL_REQUESTED": "Solicitud de arrepentimiento {code} (pedido #{orderNumber}) en {storeName}",
         "ORDER_RECEIVED_ONLINE": "Nuevo pedido online #{orderNumber} en {storeName}"
-      }
+      },
+      "description": "Novedades de tu cuenta."
     },
     "inlineEdit": {
       "save": "Guardar",
       "cancel": "Cancelar",
-      "invalid": "Ingresá un valor válido"
+      "invalid": "Ingresá un valor válido",
+      "description": "Ingresá el nuevo valor y guardá."
     },
     "detailsItem": {
       "editTooltip": "Editar"
@@ -4929,6 +4986,10 @@
       "active": "{count, plural, one {# filtro activo} other {# filtros activos}}",
       "clear": "Limpiar filtros",
       "done": "Listo"
+    },
+    "optionSelect": {
+      "title": "Opciones",
+      "description": "Elegí una opción de la lista."
     }
   },
   "layout": {
@@ -5105,7 +5166,8 @@
         "resendTitle": "Reenviar link de descarga",
         "resendDescription": "Le mandamos al comprador los links de todos los productos digitales que siguen disponibles. Si cambiás el email, queda guardado en el pedido.",
         "emailLabel": "Email del comprador",
-        "send": "Enviar"
+        "send": "Enviar",
+        "emailPlaceholder": "cliente@ejemplo.com"
       },
       "address": "Dirección",
       "noFulfillment": "Sin entrega",
@@ -6064,7 +6126,11 @@
           "kindChoiceDrawerTitle": "¿Producto simple o con variantes?",
           "typeChoiceDrawerTitle": "¿Físico o digital?",
           "cancelButton": "Cancelar",
-          "saveButton": "Guardar"
+          "saveButton": "Guardar",
+          "kindChoiceDrawerDescription": "Elegí qué tipo de opción querés agregar.",
+          "typeChoiceDrawerDescription": "Elegí cómo se va a presentar esta opción.",
+          "variantBatchDrawerDescription": "Cargá los lotes con vencimiento de esta variante.",
+          "optionDialogDescription": "Poné el nombre de la opción y cargá sus valores."
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",
@@ -6207,6 +6273,8 @@
       "outOfStock": "Sin stock",
       "unlimitedStock": "Ilimitado",
       "variantsTitle": "Variantes del producto",
+      "stockLabel": "Stock",
+      "priceLabel": "Precio",
       "noVariants": "Este producto no tiene variantes configuradas.",
       "selectAria": "Seleccionar {name}",
       "unitsAbbr": "{count} uds.",
@@ -6226,7 +6294,8 @@
       "duplicateConfirmTitle": "¿Duplicar producto?",
       "duplicateConfirmDescription": "Se creará una copia del producto con todos sus datos. Podrás editarla después.",
       "duplicateConfirmCancel": "Cancelar",
-      "duplicateConfirmAction": "Duplicar"
+      "duplicateConfirmAction": "Duplicar",
+      "variantMenuDescription": "Elegí qué querés hacer con esta variante."
     },
     "detail": {
       "imagesTitle": "Imágenes",
@@ -6450,7 +6519,8 @@
       "fileSizeLabel": "Tamaño del archivo",
       "downloadLimitLabel": "Límite de descargas",
       "downloadLimitPlaceholder": "Sin límite",
-      "downloadLimitDescription": "Limita las veces que funciona el link que le mandamos al comprador. Si el comprador comparte la dirección real del archivo, no lo podemos controlar."
+      "downloadLimitDescription": "Limita las veces que funciona el link que le mandamos al comprador. Si el comprador comparte la dirección real del archivo, no lo podemos controlar.",
+      "dialogDescription": "Modificá el precio, el stock y los datos de esta variante."
     },
     "categoriesCard": {
       "title": "Categorías y etiquetas",
@@ -6502,7 +6572,9 @@
       "batchesTitle": "Stock por lotes",
       "batchesDescription": "Este producto controla vencimientos: su stock se maneja por lotes, cada uno con su fecha. En la pestaña «{tab}»: para sumar unidades, usá «{addBatch}»; para corregir un lote ya cargado, usá «{report}».",
       "goToBatches": "Ir a Lotes y Vencimientos",
-      "savesNow": "El ajuste se guarda al instante, no espera al botón \"Guardar cambios\" del formulario."
+      "savesNow": "El ajuste se guarda al instante, no espera al botón \"Guardar cambios\" del formulario.",
+      "description": "Ajustá el stock disponible de esta variante.",
+      "batchesPopoverDescription": "El stock de esta variante se carga por lotes."
     },
     "inventoryCard": {
       "title": "Inventario",
@@ -6584,7 +6656,8 @@
       "back": "Volver",
       "moreOptions": "Más opciones",
       "editProfile": "Editar perfil",
-      "settings": "Configuración"
+      "settings": "Configuración",
+      "moreOptionsHelp": "Acciones de tu perfil."
     },
     "sidebar": {
       "myProfile": "Mi perfil",
@@ -6695,7 +6768,8 @@
         "loading": "Procesando...",
         "sendingOtp": "Enviando...",
         "verifyingOtp": "Verificando...",
-        "reasonMinLength": "El motivo debe tener al menos {min} caracteres (ingresaste {count})"
+        "reasonMinLength": "El motivo debe tener al menos {min} caracteres (ingresaste {count})",
+        "description": "Esta acción programa la eliminación de tu cuenta y de tus datos."
       },
       "cancelModal": {
         "title": "Cancelar eliminación",
@@ -6704,7 +6778,8 @@
         "reasonPlaceholder": "¿Qué te hizo cambiar de opinión?",
         "closeButton": "Cerrar",
         "confirmButton": "Cancelar eliminación",
-        "loading": "Cancelando..."
+        "loading": "Cancelando...",
+        "description": "Tu cuenta vuelve a estar activa y se cancela la eliminación."
       }
     }
   },
@@ -7531,12 +7606,14 @@
         "description": "Ingresá el código manualmente si no podés escanearlo.",
         "placeholder": "Código de barras",
         "submit": "Confirmar"
-      }
+      },
+      "dialogDescription": "Apuntá la cámara al código de barras del producto."
     },
     "camera": {
       "dialogTitle": "Tomar foto",
       "permissionError": "No se pudo acceder a la cámara. Verificá los permisos del navegador.",
-      "deviceNotFoundError": "No se encontró ninguna cámara en este dispositivo."
+      "deviceNotFoundError": "No se encontró ninguna cámara en este dispositivo.",
+      "dialogDescription": "Sacá una foto con la cámara de tu dispositivo."
     },
     "uploadZone": {
       "aria": "Zona de carga de imágenes",
@@ -7591,7 +7668,8 @@
       "titleBgRemoval": "Quitar fondo",
       "tabCrop": "Recortar",
       "tabBgRemoval": "Quitar fondo",
-      "tabFrame": "Encuadre"
+      "tabFrame": "Encuadre",
+      "dialogDescription": "Recortá y ajustá la imagen antes de guardarla."
     },
     "gallery": {
       "removeImage": "Eliminar imagen",
@@ -7604,7 +7682,8 @@
       "moveUp": "Mover antes",
       "moveDown": "Mover después",
       "moreActions": "Más acciones",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "moreActionsDescription": "Acciones para este archivo."
     },
     "canvasEditor": {
       "erase": "Borrar",
@@ -7787,7 +7866,8 @@
         "pos": "Solo en Nueva Venta",
         "profile": "Solo en Perfil",
         "store": "Solo en Tienda"
-      }
+      },
+      "description": "Atajos disponibles en esta pantalla. Abrí esta ayuda con la tecla H."
     },
     "statusBar": {
       "help": "Ayuda",
@@ -8023,7 +8103,8 @@
       "charCount": "{count} caracteres",
       "markdownSupported": "Markdown soportado",
       "previewButton": "Vista previa",
-      "previewDialogTitle": "{docType} — vista previa"
+      "previewDialogTitle": "{docType} — vista previa",
+      "previewDialogDescription": "Así se verá el documento publicado."
     }
   },
   "userProfile": {
@@ -8084,7 +8165,8 @@
       "cancelButton": "Cancelar",
       "saveButton": "Guardar cambios",
       "updateError": "Error al actualizar el perfil.",
-      "successToast": "Perfil actualizado correctamente."
+      "successToast": "Perfil actualizado correctamente.",
+      "description": "Actualizá los datos que se ven en tu perfil público."
     },
     "followButton": {
       "follow": "Seguir",
@@ -8098,14 +8180,16 @@
       "loading": "Cargando…",
       "empty": "Aún no hay seguidores.",
       "closeButton": "Cerrar",
-      "deletedAccount": "Cuenta eliminada"
+      "deletedAccount": "Cuenta eliminada",
+      "description": "Las personas que siguen este perfil."
     },
     "followingDrawer": {
       "title": "Siguiendo",
       "loading": "Cargando…",
       "empty": "Aún no sigue a nadie.",
       "closeButton": "Cerrar",
-      "deletedAccount": "Cuenta eliminada"
+      "deletedAccount": "Cuenta eliminada",
+      "description": "Los perfiles que sigue esta persona."
     },
     "privateCard": {
       "title": "Perfil privado",
@@ -8350,10 +8434,12 @@
       "timeout": "Navi tardó demasiado en responder. Intentá de nuevo; si no se arregla, probá en unos minutos."
     },
     "storeSelector": {
+      "title": "Cambiar tienda",
       "employeeSuffix": "(empleado)",
       "employee": "Empleado",
       "pickerTitle": "¿Con cuál tienda querés hablar?",
-      "pickerSubtitle": "Podés cambiar en cualquier momento desde el selector de arriba"
+      "pickerSubtitle": "Podés cambiar en cualquier momento desde el selector de arriba",
+      "description": "Elegí la tienda sobre la que querés consultar."
     },
     "bubble": {
       "closeAria": "Cerrar sugerencia",

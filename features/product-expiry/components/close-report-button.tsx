@@ -14,104 +14,70 @@
 import { Undo2, XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
-import { toast } from 'sonner';
+import { useState } from 'react';
+import * as yup from 'yup';
 
 import { Button } from '@/features/global/components/button/button';
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/features/global/components/dialog/dialog';
-import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
+import { ReasonDialog } from '@/features/global/components/dialog/reason-dialog';
 import { rejectBatchAdjustmentAction } from '@/features/product-expiry/actions/reject-batch-adjustment.action';
 import { withdrawBatchReportAction } from '@/features/product-expiry/actions/withdraw-batch-report.action';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import type { CloseReportButtonProps } from '@/features/product-expiry/types';
-import { Label } from '@/features/shadcn/components/ui/label';
-import { Textarea } from '@/features/shadcn/components/ui/textarea';
+
+import type { AnyObjectSchema } from 'yup';
+
+const rejectSchema = yup.object({
+  reason: yup.string().trim().max(500).required(PRODUCT_EXPIRY_ERROR_MESSAGES.REJECTION_REASON_REQUIRED),
+});
+const withdrawSchema = yup.object({
+  reason: yup.string().trim().max(500).default(''),
+});
 
 export function CloseReportButton({ adjustmentId, subdomain, mode, disabled, onClosed }: CloseReportButtonProps) {
   const t = useTranslations(`store.productExpiry.${mode}`);
   const tGlobal = useTranslations();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
-  const [isPending, startTransition] = useTransition();
 
-  const reasonRequired = mode === 'reject';
-
-  function handleSubmit() {
-    if (reasonRequired && !reason.trim()) {
-      toast.error(tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.REJECTION_REASON_REQUIRED));
-      return;
-    }
-    startTransition(async () => {
-      const action = mode === 'reject' ? rejectBatchAdjustmentAction : withdrawBatchReportAction;
-      const result = await action(subdomain, { adjustmentId, reason: reason.trim() || null });
-      if (result.hasError) {
-        toast.error(translateMessageKey(result.message, tGlobal, tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED), result.messageValues));
-        return;
-      }
-      toast.success(
-        tGlobal(mode === 'reject' ? PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_REJECTED : PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORT_WITHDRAWN),
-      );
-      setOpen(false);
-      setReason('');
-      onClosed?.();
-      router.refresh();
-    });
-  }
+  const isReject = mode === 'reject';
 
   return (
     <>
       <Button
         type="button"
         variant="outline"
-        startIcon={mode === 'reject' ? <XCircle /> : <Undo2 />}
+        startIcon={isReject ? <XCircle /> : <Undo2 />}
         onClick={() => setOpen(true)}
         disabled={disabled}
       >
         {t('button')}
       </Button>
 
-      <Dialog open={open} onOpenChange={setOpen} responsive="drawer-mobile">
-        <DialogContent size="sm">
-          <DialogHeader>
-            <DialogTitle>{t('title')}</DialogTitle>
-            <DialogDescription>{t('description')}</DialogDescription>
-          </DialogHeader>
-          <DialogBody>
-
-            <div className="flex flex-col gap-1.5 py-2">
-              <Label htmlFor={`close-report-${adjustmentId}`}>{t('reasonLabel')}</Label>
-              <Textarea
-                id={`close-report-${adjustmentId}`}
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder={t('reasonPlaceholder')}
-                maxLength={500}
-                disabled={isPending}
-              />
-            </div>
-
-            <DialogFormFooter
-              submit="confirm"
-              submitLabel={t('submit')}
-              submitVariant={mode === 'reject' ? 'destructive' : undefined}
-              onSubmit={handleSubmit}
-              submitDisabled={reasonRequired && !reason.trim()}
-              cancelLabel={t('cancel')}
-              onCancel={() => setOpen(false)}
-              isPending={isPending}
-            />
-          </DialogBody>
-        </DialogContent>
-      </Dialog>
+      <ReasonDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={t('title')}
+        description={t('description')}
+        reasonLabel={t('reasonLabel')}
+        reasonPlaceholder={t('reasonPlaceholder')}
+        required={isReject}
+        maxLength={500}
+        schema={(isReject ? rejectSchema : withdrawSchema) as AnyObjectSchema}
+        submitLabel={t('submit')}
+        cancelLabel={t('cancel')}
+        destructive={isReject}
+        successMessage={tGlobal(
+          isReject ? PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_REJECTED : PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORT_WITHDRAWN,
+        )}
+        onSubmit={(reason) => {
+          const action = isReject ? rejectBatchAdjustmentAction : withdrawBatchReportAction;
+          return action(subdomain, { adjustmentId, reason: reason || null });
+        }}
+        onSuccess={() => {
+          onClosed?.();
+          router.refresh();
+        }}
+      />
     </>
   );
 }

@@ -1,15 +1,16 @@
 'use client';
 
-import { ChevronDown, Eye, FileText } from 'lucide-react';
+import { ChevronDown, Eye } from 'lucide-react';
 import { useRef } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { useMarkdownOutline } from '@/features/global/hooks/use-markdown-outline';
@@ -128,12 +129,12 @@ function MarkdownEditor({
                                 {labels.previewButton}
                             </Button>
                         </DialogTrigger>
-                        <DialogContent size="full" className="max-h-[90vh] flex flex-col">
+                        <DialogContent size="full" scroll="own">
                             <DialogHeader>
-                                <DialogTitle className="flex items-center gap-2 text-base">
-                                    <FileText className="h-4 w-4 text-primary" />
+                                <DialogTitle>
                                     {labels.previewDialogTitle}
                                 </DialogTitle>
+                                <DialogDescription>{labels.previewDialogDescription}</DialogDescription>
                             </DialogHeader>
 
                             {/* Simulated public page layout — scrollable body */}

@@ -11,6 +11,7 @@ import { BaseSurface } from "@/features/global/components/base-surface/base-surf
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
@@ -28,7 +29,6 @@ import { AdvancedPaymentSection } from "@/features/stores/components/create-bran
 import { CardBrandSelector } from "@/features/stores/components/create-branch-form/card-brand-selector";
 import { PaymentCollectionDataFields } from "@/features/stores/components/create-branch-form/payment-collection-data-fields";
 import { PosVisibilitySection } from "@/features/stores/components/create-branch-form/pos-visibility-section";
-import { METHOD_META } from "@/features/stores/constants/branch-payment-methods.constants";
 import type {
     BranchPaymentMethodConfig,
     PaymentMethodConfigDialogProps,
@@ -77,8 +77,6 @@ export function PaymentMethodConfigDialog({
     const isPercentage = draft.surchargeType === SurchargeType.PERCENTAGE;
 
     // Derive display name: custom label > translated OTHER > translated method name.
-    const methodKey = isCustom ? OrderPaymentMethod.OTHER : config.method;
-    const { Icon, className: iconClassName } = METHOD_META[methodKey];
     const methodName = isCustom
         ? (config.label || t("methods.OTHER"))
         : t(`methods.${config.method}`);
@@ -127,12 +125,8 @@ export function PaymentMethodConfigDialog({
         >
             <DialogContent size="md">
                 <DialogHeader>
-                    <DialogTitle>
-                        <span className="flex items-center gap-2">
-                            <Icon className={`size-5 shrink-0 ${iconClassName}`} />
-                            {methodName}
-                        </span>
-                    </DialogTitle>
+                    <DialogTitle>{methodName}</DialogTitle>
+                    <DialogDescription>{t("configDialogDescription")}</DialogDescription>
                 </DialogHeader>
 
                 {/* Scrollable config body */}

@@ -1,5 +1,7 @@
 # Auditoría: 404, sin acceso y errores generales
 
+> **Estado: terminado** (revisado el 2026-11-25). `route-boundaries` (v0.105.22), `permission-denied-coverage` (v0.105.24) y `not-found-unmatched-urls` (v0.105.25) están hechas. Lo único que queda es el `not-found` y el `error` de la tienda pública (`/s/...`), que son del compañero.
+
 Informe del 2026-10-29, sobre `dev` v0.105.21 más `feature/route-boundaries`. Nació de que "Volver al inicio" llevaba a la landing y de la pregunta de si quedan 404 nativos de Next.
 
 ## 1. Qué cubre `feature/route-boundaries`

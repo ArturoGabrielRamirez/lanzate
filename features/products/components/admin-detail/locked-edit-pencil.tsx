@@ -39,10 +39,9 @@ export function LockedEditPencil({ title, description, action }: LockedEditPenci
 
   return (
     <>
-      <PopoverDrawer title={title} closeLabel={t("close")} contentClassName="w-80" trigger={pencil}>
+      <PopoverDrawer title={title} description={description} closeLabel={t("close")} contentClassName="w-80" trigger={pencil}>
         {(close) => (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">{description}</p>
             {action && (
               <Button
                 onClick={() => {

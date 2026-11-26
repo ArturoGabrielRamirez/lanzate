@@ -122,9 +122,9 @@ export function ExpiryReportsFilters({ pendingCount }: ExpiryReportsFiltersProps
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-1 flex-wrap items-center gap-3">
-          <div className="w-full md:w-55">
+      <div className="flex flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+        <div className="flex w-full flex-1 items-center gap-2 md:w-auto">
+          <div className="flex-1 md:flex-none md:w-55">
             <SearchField
               label={t('reportsPage.searchLabel')}
               placeholder={t('reportsPage.searchPlaceholder')}
@@ -171,12 +171,14 @@ export function ExpiryReportsFilters({ pendingCount }: ExpiryReportsFiltersProps
         <ToggleGroup
           aria-label={t('reportsPage.filterStatusLabel')}
           size="field"
+          fullWidth="mobile"
           value={optimisticStatus}
           onValueChange={handleStatusChange}
           options={[
             {
               value: BatchAdjustmentStatus.PENDING,
-              label: t('reportsPage.filterStatusPending', { count: pendingCount }),
+              label: t('reportsPage.filterStatusPending'),
+              count: pendingCount,
             },
             { value: BatchAdjustmentStatus.APPROVED, label: t('reportsPage.filterStatusApproved') },
             { value: BatchAdjustmentStatus.REJECTED, label: t('reportsPage.filterStatusRejected') },

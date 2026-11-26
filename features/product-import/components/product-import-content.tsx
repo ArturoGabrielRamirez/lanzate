@@ -81,7 +81,7 @@ export function ProductImportContent({ storeId, onGoBack, onCancel }: ProductImp
       </DialogHeader>
 
       <DialogBody>
-      <div className="max-h-[60vh] overflow-y-auto px-1">
+      <div className="max-h-[60dvh] overflow-y-auto px-1">
         {stage === "pick" && (
           <ImportPickStep
             context={flow.context}

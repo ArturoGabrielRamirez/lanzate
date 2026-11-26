@@ -128,7 +128,7 @@ export function NotificationBell({ items, count }: NotificationBellProps) {
     : t('ariaLabel');
 
   return (
-    <BellPopover count={count} ariaLabel={ariaLabel} title={t('title')} closeLabel={t('close')}>
+    <BellPopover count={count} ariaLabel={ariaLabel} title={t('title')} description={t('description')} closeLabel={t('close')}>
       <NotificationPanel items={items} />
     </BellPopover>
   );

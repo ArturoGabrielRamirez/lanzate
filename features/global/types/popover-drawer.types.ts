@@ -5,6 +5,8 @@ export interface PopoverDrawerProps {
     trigger: ReactNode
     /** Heading of the panel (popover heading on desktop, drawer title on phones). */
     title: string
+    /** Optional line under the title (popover and drawer): what the panel is for. */
+    description?: string
     /** Label of the full-width close button at the bottom of the phone drawer. Without it there is no close button. */
     closeLabel?: string
     /** Panel content. Pass a function to receive `close` (e.g. to close on link click). */
@@ -12,6 +14,8 @@ export interface PopoverDrawerProps {
     /** Extra classes for the desktop popover (default width is `w-80`). */
     contentClassName?: string
     align?: 'start' | 'center' | 'end'
+    /** Side of the trigger where the desktop popover opens. Default `bottom`. */
+    side?: 'top' | 'right' | 'bottom' | 'left'
     /** Controlled open state. When omitted the component keeps its own. */
     open?: boolean
     onOpenChange?: (open: boolean) => void

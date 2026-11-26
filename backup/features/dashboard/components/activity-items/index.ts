@@ -1,7 +1,0 @@
-export * from "@/features/dashboard/components/activity-items/activity-feed-skeleton"
-export * from "@/features/dashboard/components/activity-items/activity-feed"
-export * from "@/features/dashboard/components/activity-items/empty-feed-item"
-export * from "@/features/dashboard/components/activity-items/feed-error"
-export * from "@/features/dashboard/components/activity-items/feed-item"
-export * from "@/features/dashboard/components/activity-items/new-activity-feed"
-export * from "@/features/dashboard/components/activity-items/infinite-scroll"

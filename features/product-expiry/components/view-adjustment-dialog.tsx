@@ -1,6 +1,5 @@
 'use client';
 
-import { ClipboardCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
@@ -85,8 +84,7 @@ export function ViewAdjustmentDialog({
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <ClipboardCheck className="size-5" />
+          <DialogTitle>
             {isRejected
               ? t(isWithdrawn ? 'viewAdjustment.dialogTitleWithdrawn' : 'viewAdjustment.dialogTitleRejected')
               : variant === 'claim'

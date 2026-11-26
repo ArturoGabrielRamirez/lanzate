@@ -67,6 +67,7 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
                     sections: tForm('sectionsNavHeading'),
                     previewButton: tForm('previewButton'),
                     previewDialogTitle: tForm('previewDialogTitle', { docType: DOC_TYPE_LABELS[docType] }),
+                    previewDialogDescription: tForm('previewDialogDescription'),
                     previewContents: tForm('previewTocHeading'),
                 }}
                 footerStart={

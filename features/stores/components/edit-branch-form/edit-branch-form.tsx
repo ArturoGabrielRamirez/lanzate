@@ -102,7 +102,8 @@ export function EditBranchForm({ branchId, storeId, trigger, initialStep }: Edit
             {/* Single DialogContent prevents unmount/remount flash during loading→loaded transition */}
             <DialogContent
                 size="lg"
-                className="overflow-hidden flex flex-col p-0 max-h-[90vh]"
+                scroll="own"
+                className="p-0"
             >
                 {state.isLoading ? (
                     <EditBranchLoadingContent />

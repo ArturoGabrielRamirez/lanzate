@@ -116,9 +116,9 @@ export function ExpiryListSwitcher({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-1 flex-wrap items-center gap-3">
-          <div className="w-full md:w-55">
+      <div className="flex flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+        <div className="flex w-full flex-1 items-center gap-2 md:w-auto">
+          <div className="flex-1 md:flex-none md:w-55">
             <SearchField
               label={t('trackedSection.searchLabel')}
               placeholder={t('trackedSection.searchPlaceholder')}
@@ -181,16 +181,19 @@ export function ExpiryListSwitcher({
         <ToggleGroup
           aria-label={t('listView.label')}
           size="field"
+          fullWidth="mobile"
           value={view}
           onValueChange={handleViewChange}
           options={[
             {
               value: EXPIRY_LIST_VIEWS.TRACKED,
-              label: t('listView.tracked', { count: trackedProducts.length }),
+              label: t('listView.tracked'),
+              count: trackedProducts.length,
             },
             {
               value: EXPIRY_LIST_VIEWS.UNTRACKED,
-              label: t('listView.untracked', { count: untrackedCount }),
+              label: t('listView.untracked'),
+              count: untrackedCount,
             },
           ]}
         />

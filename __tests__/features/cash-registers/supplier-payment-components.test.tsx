@@ -67,7 +67,7 @@ const toastError = mock((message: string) => {
 const toastSuccess = mock((message: string) => {
   void message;
 });
-mock.module('sonner', () => ({ toast: { error: toastError, success: toastSuccess, warning: () => {} } }));
+mock.module('sonner', () => ({ toast: { error: toastError, success: toastSuccess, warning: () => {}, promise: (p: Promise<unknown>, opts: { success?: (r: unknown) => string; error?: (e: Error) => string }) => { p.then((r) => { toastSuccess(opts.success?.(r) ?? ''); }).catch((e) => { toastError(opts.error?.(e) ?? ''); }); return p }, } }));
 
 const money = (amount: number) => formatCurrency(amount).replace(/\s+/g, ' ');
 /** The text of an element, with every run of spaces (nbsp included) as one plain space. */

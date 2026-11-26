@@ -5,13 +5,13 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 
-import { Badge } from '@/features/global/components/badge/badge';
 import { ActionButton } from '@/features/global/components/button/action-button';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
   DialogBody,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -76,20 +76,15 @@ export function FiltersDialog({
 
   const trigger = (
     <DialogTrigger asChild>
-      <Button variant="outline" size="field" className="relative gap-2" aria-label={t('buttonAria')}>
-        <Filter className="size-4" />
-        <span className="text-xs font-medium max-md:hidden">{t('button')}</span>
-        {count > 0 && (
-          <Badge
-            shape="circle"
-            size="sm"
-            variant="default"
-            aria-hidden="true"
-            className="absolute -right-1.5 -top-1.5 h-4 w-4 text-[10px]"
-          >
-            {count}
-          </Badge>
-        )}
+      <Button
+        variant="outline"
+        size="field"
+        startIcon={<Filter className="size-4" />}
+        hideTextOnMobile
+        badge={count}
+        aria-label={t('buttonAria')}
+      >
+        <span className="text-xs font-medium">{t('button')}</span>
       </Button>
     </DialogTrigger>
   );
@@ -98,14 +93,10 @@ export function FiltersDialog({
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={setOpen}>
       <WithShortcut letter={FILTERS_DIALOG_HOTKEY.toUpperCase()}>{trigger}</WithShortcut>
 
-      <DialogContent size="sm" className="pb-4" aria-describedby={undefined}>
-        <DialogHeader className="p-0">
-          <DialogTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground lg:px-0 lg:py-0">
-            <span className="font-semibold text-foreground">{t('title')}</span>
-            <span className="text-xs text-muted-foreground">
-              {count > 0 ? t('active', { count }) : t('none')}
-            </span>
-          </DialogTitle>
+      <DialogContent size="sm" className="max-lg:pb-4">
+        <DialogHeader>
+          <DialogTitle>{t('title')}</DialogTitle>
+          <DialogDescription>{count > 0 ? t('active', { count }) : t('none')}</DialogDescription>
         </DialogHeader>
 
         <DialogBody>

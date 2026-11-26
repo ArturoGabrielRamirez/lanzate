@@ -52,6 +52,9 @@ export const baseSurfaceSizeVariants = cva("", {
         },
         rounded: {
             none: "rounded-none",
+            // Same 4px as the form fields and buttons (FIELD_RADIUS_CLASSNAME), for compact
+            // surfaces that sit next to them: notices, strips.
+            control: "rounded-[4px]",
             sm: "rounded-md",
             md: "rounded-lg",
             lg: "rounded-xl",

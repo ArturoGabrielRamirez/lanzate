@@ -182,18 +182,9 @@ export function TransferStockDialog({
         </DialogTrigger>
       )}
       <DialogContent size="md">
-        <DialogHeader className="border-b bg-linear-to-r from-background via-background to-muted/20 pb-4">
-          <div className="flex items-start gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10">
-              <ArrowRightLeft className="size-5 text-primary" />
-            </div>
-            <div className="flex-1">
-              <DialogTitle className="text-xl">{dialogTitle}</DialogTitle>
-              <DialogDescription className="mt-1 leading-relaxed">
-                {t("description")}
-              </DialogDescription>
-            </div>
-          </div>
+        <DialogHeader>
+          <DialogTitle>{dialogTitle}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <DialogBody>
 

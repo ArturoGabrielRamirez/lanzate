@@ -17,6 +17,7 @@ import { CopyButton } from '@/features/global/components/button/copy-button'
 import { NumberField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
+import { PopoverDrawer } from '@/features/global/components/popover-drawer/popover-drawer'
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group'
 import { Text } from '@/features/global/components/typography/text/text'
 import { Typography } from '@/features/global/components/typography/typography/typography'
@@ -55,7 +56,6 @@ import {
   DropDrawerItem,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer'
-import { Popover, PopoverContent, PopoverTrigger } from '@/features/shadcn/components/ui/popover'
 import {
   Select,
   SelectContent,
@@ -358,7 +358,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
   }, [values.payments.length])
 
   return (
-    <div className="p-3 md:px-6 md:py-6 overflow-y-auto max-h-[62vh] flex flex-col gap-2">
+    <div className="p-3 md:px-6 md:py-6 overflow-y-auto max-h-[62dvh] flex flex-col gap-2">
 
       <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] gap-6 border-b pb-4 md:pb-6">
 
@@ -421,26 +421,30 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                   </>
                 )}
                 {hasDetails && (
-                  <Popover>
-                    <PopoverTrigger asChild>
+                  <PopoverDrawer
+                    title={tCheckout('viewCollectionData')}
+                    description={tCheckout('viewCollectionDataHelp')}
+                    side="top"
+                    align="end"
+                    contentClassName="w-72"
+                    trigger={
                       <Button variant="link" size="xs" className="ml-auto h-auto p-0 text-muted-foreground!">
-                        ver datos
+                        {tCheckout('viewCollectionData')}
                       </Button>
-                    </PopoverTrigger>
-                    <PopoverContent side="top" align="end" className="w-72 p-3">
-                      <PaymentCollectionCard
-                          method={method}
-                          data={data}
-                          isVisible={true}
-                          amount={orderTotal}
-                          posConfig={{
-                            showCard: data?.posShowCollectionCard ?? true,
-                            showShareButtons: data?.posShowShareButtons ?? true,
-                            showQr: data?.posShowQr ?? true,
-                          }}
-                        />
-                    </PopoverContent>
-                  </Popover>
+                    }
+                  >
+                    <PaymentCollectionCard
+                      method={method}
+                      data={data}
+                      isVisible={true}
+                      amount={orderTotal}
+                      posConfig={{
+                        showCard: data?.posShowCollectionCard ?? true,
+                        showShareButtons: data?.posShowShareButtons ?? true,
+                        showQr: data?.posShowQr ?? true,
+                      }}
+                    />
+                  </PopoverDrawer>
                 )}
               </div>
             )
@@ -490,7 +494,8 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                   {tCheckout(`modes.${values.checkoutMode}.label`)}
                 </Button>
               </DropDrawerTrigger>
-              <DropDrawerContent>
+              <DropDrawerContent title={tCheckout('order.modeLabel')} description={tCheckout('order.modeHelp')}>
+                <div className="flex flex-col gap-2 px-3 pb-1 md:gap-0 md:px-0 md:pb-0">
                 {availableModes.map((mode, index) => {
                   const Icon = CHECKOUT_MODE_ICONS[mode]
                   const isActive = values.checkoutMode === mode
@@ -514,6 +519,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                     </DropDrawerItem>
                   )
                 })}
+                </div>
               </DropDrawerContent>
             </DropDrawer>
           </WithShortcut>
@@ -652,7 +658,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                         <ToggleGroup
                           size="sm"
                           aria-label={tMpQr('tabsLabel')}
-                          className="w-full [&>button]:flex-1"
+                          fullWidth="always"
                           options={[
                             {
                               value: 'qr',
