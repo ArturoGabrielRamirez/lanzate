@@ -166,3 +166,48 @@ export type StorefrontFormProps<T extends FieldValues> = {
   /** An outside `useForm` instance; when given, the form does not create its own. */
   methods?: UseFormReturn<T>
 }
+
+export type StorefrontDialogResponsive = 'default' | 'drawer-mobile'
+
+export interface StorefrontDialogProps {
+  children: ReactNode
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** `drawer-mobile` turns the dialog into a bottom sheet on a phone or tablet (under 1024 px). */
+  responsive?: StorefrontDialogResponsive
+}
+
+export type StorefrontDialogSize = 'sm' | 'md' | 'lg' | 'full'
+
+export interface StorefrontDialogContentProps extends ComponentProps<'div'> {
+  size?: StorefrontDialogSize
+  /** The X in the corner (default true). A bottom sheet has none: it closes by swiping or by its overlay. */
+  showClose?: boolean
+}
+
+export type StorefrontSheetSide = 'top' | 'right' | 'bottom' | 'left'
+
+export interface StorefrontSheetContentProps extends ComponentProps<'div'> {
+  side?: StorefrontSheetSide
+  showClose?: boolean
+}
+
+export interface StorefrontDropDrawerProps {
+  children: ReactNode
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  shouldScaleBackground?: boolean
+}
+
+export interface StorefrontDropDrawerContentProps extends ComponentProps<'div'> {
+  /** Title read by screen readers when the content has no visible `StorefrontDropDrawerLabel`. */
+  title?: string
+}
+
+export interface StorefrontDropDrawerItemProps extends ComponentProps<'div'> {
+  asChild?: boolean
+  variant?: 'default' | 'destructive'
+  disabled?: boolean
+}

@@ -58,6 +58,18 @@ export const STOREFRONT_SELECTED_FILL_COLOR = 'color-mix(in srgb, var(--sf-prima
 export const STOREFRONT_PLACEHOLDER_CLASSNAME = 'placeholder:text-[color:color-mix(in_srgb,var(--sf-text)_50%,transparent)]'
 export const STOREFRONT_INPUT_FOCUS_CLASSNAME =
   'focus-visible:border-[color:var(--sf-primary)] focus-visible:ring-[color:color-mix(in_srgb,var(--sf-primary)_50%,transparent)]'
+/** Focus and press fills of a menu entry. The `default` variant only, so a destructive entry keeps its own red. */
+export const STOREFRONT_MENU_ITEM_CLASSNAME =
+  'data-[variant=default]:focus:bg-[color-mix(in_srgb,var(--sf-text)_8%,transparent)] data-[variant=default]:focus:text-[var(--sf-text)]'
+export const STOREFRONT_PRESS_FILL_CLASSNAME = 'active:bg-[color-mix(in_srgb,var(--sf-text)_8%,transparent)]'
+
+/** A tooltip is the inverse of the store: its text color as background and its background as text. */
+export const STOREFRONT_TOOLTIP_CLASSNAME = 'bg-[var(--sf-text)] text-[var(--sf-bg)]'
+export const STOREFRONT_TOOLTIP_ARROW_CLASSNAME = 'bg-[var(--sf-text)] fill-[var(--sf-text)]'
+
+/** Dim layer behind a dialog, a sheet or a drawer. Neutral on purpose: it covers the whole page. */
+export const STOREFRONT_OVERLAY_CLASSNAME = 'fixed inset-0 z-50 bg-black/70 backdrop-blur-xs'
+
 export const STOREFRONT_SURFACE_CLASSNAME = 'bg-[var(--sf-bg)] text-[var(--sf-text)]'
 export const STOREFRONT_CHECKED_CLASSNAME =
   'data-[state=checked]:border-[color:var(--sf-primary)] data-[state=checked]:bg-[var(--sf-primary)] data-[state=checked]:text-[color:var(--sf-primary-foreground,white)] dark:data-[state=checked]:bg-[var(--sf-primary)]'
