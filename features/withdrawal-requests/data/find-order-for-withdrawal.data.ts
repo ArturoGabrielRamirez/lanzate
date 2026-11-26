@@ -12,9 +12,9 @@ export async function findOrderForWithdrawalData(storeId: string, reference: str
   const isSaleNumber = /^\d{1,9}$/.test(cleaned)
   const order = await prisma.order.findFirst({
     where: isSaleNumber ? { storeId, saleNumber: Number(cleaned) } : { storeId, id: cleaned },
-    select: { id: true, createdAt: true, completedAt: true },
+    select: { id: true, saleNumber: true, customerEmail: true, paymentStatus: true, createdAt: true, completedAt: true },
   })
   if (!order) return null
 
-  return { id: order.id, referenceDate: order.completedAt ?? order.createdAt }
+  return { id: order.id, saleNumber: order.saleNumber, customerEmail: order.customerEmail, paymentStatus: order.paymentStatus, referenceDate: order.completedAt ?? order.createdAt }
 }

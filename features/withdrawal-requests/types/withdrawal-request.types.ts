@@ -1,3 +1,5 @@
+import type { OrderPaymentStatus } from '@prisma/client'
+
 export interface CreateWithdrawalRequestServiceInput {
   subdomain: string
   customerName: string
@@ -14,6 +16,10 @@ export interface CreateWithdrawalRequestResult {
   isLate: boolean
   /** True when the buyer already had an open request for that order and got its code back. */
   replayed: boolean
+  /** An order of the store is linked AND it was placed with the same email: only these notify the store. */
+  verified: boolean
+  /** Sale number of the linked order, as shown to the store. */
+  orderNumber: number | null
   storeId: string
   storeName: string
   storeSubdomain: string
@@ -23,6 +29,11 @@ export interface CreateWithdrawalRequestResult {
 
 export interface WithdrawalOrderMatch {
   id: string
+  saleNumber: number
+  /** The email the order was placed with: a request is verified when it matches the buyer's. */
+  customerEmail: string | null
+  /** An order still UNPAID has nothing to give back: it is never linked by email and never alerts the store. */
+  paymentStatus: OrderPaymentStatus
   /** Contract date, or the completion date when the order has one (the delivery is not recorded). */
   referenceDate: Date
 }

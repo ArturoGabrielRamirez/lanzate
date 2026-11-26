@@ -276,6 +276,8 @@ enum NotificationType {
   CASH_REGISTER_ALERT
   // A product file import finished: one summary per import, payload.count = products created (R-17)
   PRODUCTS_IMPORTED
+  // A buyer asked for the right of withdrawal and the request is verified (an order of theirs was found by email): payload has code, orderNumber, customerName
+  WITHDRAWAL_REQUESTED
 }
 
 model User {

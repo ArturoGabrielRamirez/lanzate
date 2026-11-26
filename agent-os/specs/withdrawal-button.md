@@ -96,3 +96,29 @@ Todo en i18n (`es` y `en`). Los textos legales de la página salen de `agent-os/
 1. La obligación de las 24 horas para el código y el alcance sobre plataformas están en la lista de dudas para la abogada; el código se entrega en el momento, así que se cumple de todos modos.
 2. Sin mail de confirmación de pedido al comprador: el enlace por mail del documento 05 (C.1.2) depende de crear ese mail, que queda fuera de esta serie.
 3. Tiendas solo presenciales: el botón igual se muestra (decisión de alcance); si la abogada dice otra cosa, se agrega una opción por tienda.
+
+
+---
+
+## Etapa 2a: avisos y lista en el panel (`feature/withdrawal-request-panel`)
+
+Decisiones aprobadas el 25/11/2026: la etapa 2 se parte en 2a (ver y enterarse) y 2b (actuar); la lista vive en una subruta de Pedidos con un selector de dos opciones; el mail de aviso va solo al dueño (los empleados lo ven en la campanita y en la lista); el historial de mensajes se guarda en una tabla propia en 2b y se ve en el detalle de la solicitud; cerrar la solicitud sola al reembolsar el pedido queda para una rama aparte y prioritaria.
+
+**Qué hace**
+- **Verificada:** una solicitud está verificada cuando tiene un pedido de la tienda vinculado y ese pedido se hizo con el mismo email (sin mayúsculas ni espacios). Solo las verificadas avisan; las demás esperan sin ruido en "Sin pedido".
+- **Aviso:** tipo `WITHDRAWAL_REQUESTED` (campanita del dueño y los empleados con `can_update_orders`) y mail al dueño con código, comprador, pedido y enlace a la solicitud. Una solicitud repetida del mismo comprador no vuelve a avisar.
+- **Lista:** `/stores/{tienda}/orders/withdrawals`, con selector Pedidos / Arrepentimientos (la pestaña muestra cuántas esperan su primera respuesta), filtro Todas / Con pedido / Sin pedido en la URL, tabla industrial, paginación, estado vacío y carga. Marcas: "Sin respuesta +24 h" (calculada al leer, sin cron), "Fuera de plazo" y "Email distinto al del pedido".
+- **Detalle:** `/orders/withdrawals/{id}` con los datos de la solicitud, el pedido vinculado y, si no hay, los pedidos online del mismo email de los últimos 90 días.
+- **Acceso:** el dueño y quien tenga `can_update_orders`. Todo se lee acotado a la tienda: una solicitud de otra tienda da 404.
+
+**Qué no hace todavía (2b):** responder al comprador, cambiar el estado (en curso, resuelta, rechazada con motivo), los mails de cada cambio y el historial de mensajes.
+
+
+### Ajustes tras la primera prueba (25/11/2026)
+
+- El enlace sale del encabezado y del menú del celular y queda en el pie; si la tienda apaga el pie, una franja mínima (`StorefrontWithdrawalStrip`) conserva el enlace. Nombre: "Botón de arrepentimiento" (denominación de la norma).
+- El campo de comentario guía al comprador que no recuerda el número de pedido (qué compró, fecha aproximada, medio de pago, nombre o email).
+- En el detalle, los pedidos candidatos son solo los anteriores a la solicitud (una compra posterior no se puede devolver).
+- Las notificaciones llevan el subdomain de la tienda y, al tocarlas, abren su pantalla (pedido o solicitud); el aviso de pedido nuevo dice "online" cuando viene de la tienda pública.
+- Checkout de la tienda: entre confirmar y llegar al seguimiento (o a Mercado Pago) se muestra "Estamos confirmando tu pedido" en lugar de "carrito vacío".
+- **Pedidos sin pagar:** un pedido online sin pagar (`UNPAID`) no tiene nada para devolver. No se vincula solo por email, no aparece como candidato y no dispara el aviso a la tienda aunque el email coincida; si el comprador puso su número, la solicitud se registra y el panel marca "Pedido sin pagar" con la nota de que corresponde cancelarlo.

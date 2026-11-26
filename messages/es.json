@@ -4960,7 +4960,9 @@
           "SUPPLIER_PAYMENT_DIFFERENCE": "Se pagó a {supplier} desde {register} ({branch}): {difference} respecto de lo asignado (se pagaron {amount}), en el turno de {cashier}.",
           "MOVEMENTS_AFTER_REVEAL": "En el cierre de {register} ({branch}) hubo movimientos cargados después de ver el esperado (turno de {cashier}).",
           "OFFLINE_OPEN_CONFLICT": "Un turno abierto sin conexión en {register} ({branch}) chocó con otro turno y quedó en conflicto: revisalo en Cajas."
-        }
+        },
+        "WITHDRAWAL_REQUESTED": "Solicitud de arrepentimiento {code} (pedido #{orderNumber}) en {storeName}",
+        "ORDER_RECEIVED_ONLINE": "Nuevo pedido online #{orderNumber} en {storeName}"
       },
       "description": "Novedades de tu cuenta."
     },
@@ -5451,6 +5453,71 @@
       "EXPIRED": "Vencido",
       "REVOKED": "Revocado",
       "COMPLETED": "Completado"
+    },
+    "viewToggle": {
+      "ariaLabel": "Qué ver",
+      "orders": "Pedidos",
+      "withdrawals": "Arrepentimientos",
+      "withdrawalsWithCount": "Arrepentimientos ({count})"
+    },
+    "withdrawals": {
+      "pageTitle": "Arrepentimientos",
+      "orderShort": "Pedido {order}",
+      "noOrder": "Sin pedido asociado",
+      "scope": {
+        "ariaLabel": "Qué solicitudes ver",
+        "all": "Todas",
+        "linked": "Con pedido",
+        "unlinked": "Sin pedido"
+      },
+      "columns": {
+        "request": "Solicitud",
+        "order": "Pedido",
+        "status": "Estado",
+        "date": "Recibida",
+        "actions": "Acciones"
+      },
+      "status": {
+        "RECEIVED": "Recibida",
+        "IN_PROGRESS": "En curso",
+        "RESOLVED": "Resuelta",
+        "REJECTED": "Rechazada"
+      },
+      "flags": {
+        "unanswered": "Sin respuesta +24 h",
+        "late": "Fuera de plazo",
+        "emailMismatch": "Email distinto al del pedido",
+        "orderUnpaid": "Pedido sin pagar"
+      },
+      "empty": {
+        "title": "Todavía no hay solicitudes de arrepentimiento",
+        "description": "Cuando un comprador pida arrepentirse de una compra, la solicitud aparece acá y te avisamos.",
+        "filtered": "No hay solicitudes con este filtro."
+      },
+      "detail": {
+        "pageTitle": "Solicitud de arrepentimiento",
+        "headerTitle": "Arrepentimiento {code}",
+        "receivedAt": "Recibida el {date}",
+        "buyer": "Comprador",
+        "email": "Email",
+        "orderReference": "Pedido indicado",
+        "comment": "Comentario",
+        "noComment": "Sin comentario",
+        "rejectionReason": "Motivo del rechazo",
+        "unansweredNote": "Pasaron más de 24 horas sin una respuesta. Conviene contestarle al comprador cuanto antes.",
+        "lateNote": "El pedido tiene más de 10 días desde que se hizo o se completó, así que puede estar fuera de plazo. La decisión es tuya.",
+        "emailMismatchNote": "El pedido indicado se hizo con otro email. Revisá que la persona sea la compradora antes de avanzar.",
+        "orderTitle": "Pedido",
+        "orderNumber": "Número",
+        "orderTotal": "Total",
+        "orderDate": "Fecha",
+        "orderCompleted": "Completado",
+        "viewOrder": "Ver pedido",
+        "noOrder": "No encontramos un pedido de este comprador. Podés escribirle para pedirle más datos.",
+        "candidatesTitle": "Pedidos online con este email",
+        "noCandidates": "No hay pedidos online con este email en los 90 días anteriores a la solicitud.",
+        "orderUnpaidNote": "El pedido indicado todavía no se pagó, así que no hay nada para devolver. Si el comprador no llegó a pagar, corresponde cancelar el pedido."
+      }
     }
   },
   "productImport": {
@@ -7019,8 +7086,7 @@
         "myOrders": "Mis pedidos",
         "profile": "Perfil",
         "logout": "Cerrar sesión"
-      },
-      "withdrawal": "Botón de arrepentimiento"
+      }
     },
     "product": {
       "startingAt": "Desde",
@@ -7238,6 +7304,10 @@
         "expiredAccountRequiredDescription": "Esta tienda pide una cuenta para comprar. Iniciá sesión de nuevo: tu carrito te espera, pero vas a tener que completar tus datos otra vez.",
         "continueAsGuest": "Seguir como invitado",
         "login": "Iniciar sesión de nuevo"
+      },
+      "placingOrder": {
+        "title": "Estamos confirmando tu pedido",
+        "description": "Tu pedido ya está registrado. Te llevamos a su página de seguimiento: guardá ese enlace para ver cómo avanza."
       }
     },
     "digitalDownload": {
@@ -7488,9 +7558,10 @@
         "orderReferencePlaceholder": "Por ejemplo, 0123",
         "orderReferenceHint": "Opcional. Lo encontrás en el seguimiento de tu pedido.",
         "comment": "Comentario",
-        "commentPlaceholder": "Si querés, contanos algo más",
+        "commentPlaceholder": "Por ejemplo: compré dos remeras rojas hace una semana, pagué con tarjeta",
         "submit": "Enviar solicitud",
-        "submitting": "Enviando..."
+        "submitting": "Enviando...",
+        "commentHint": "Si no recordás el número de pedido, ayudá a la tienda a encontrarlo: qué producto compraste, la fecha aproximada, el medio de pago y el nombre o email con el que compraste."
       },
       "errors": {
         "nameRequired": "Ingresá tu nombre.",

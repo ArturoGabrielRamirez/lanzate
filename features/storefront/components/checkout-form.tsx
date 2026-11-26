@@ -30,6 +30,7 @@ import { CheckoutCustomerInfoSection } from '@/features/storefront/components/ch
 import { CheckoutDeliveryAddressSection } from '@/features/storefront/components/checkout-delivery-address-section'
 import { CheckoutOrderSummary } from '@/features/storefront/components/checkout-order-summary'
 import { CheckoutPaymentSection } from '@/features/storefront/components/checkout-payment-section'
+import { CheckoutPlacingOrder } from '@/features/storefront/components/checkout-placing-order'
 import { CheckoutSessionNotice } from '@/features/storefront/components/checkout-session-notice'
 import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants'
@@ -120,6 +121,8 @@ export function CheckoutForm({
   const [methodsLoading, setMethodsLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [branchSelectionChanged, setBranchSelectionChanged] = useState(false)
+  // Set when the order exists and the cart is emptied: until the page changes, show "placing your order", not "empty cart"
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false)
   // Session closed after the page opened, or the store asks for an account:
   // shown instead of the plain error, with its own buttons
   const [sessionNotice, setSessionNotice] = useState<CheckoutSessionOutcome | null>(null)
@@ -370,6 +373,7 @@ export function CheckoutForm({
         handleOrderError(result.message, result.messageValues)
         return
       }
+      setIsPlacingOrder(true)
       clearCart()
       router.push(`/s/${subdomain}/orders/${result.payload!.orderId}`)
     })
@@ -383,6 +387,7 @@ export function CheckoutForm({
         handleOrderError(result.message, result.messageValues)
         return
       }
+      setIsPlacingOrder(true)
       clearCart()
       const orderId = result.payload!.orderId
       // Pay on Mercado Pago (block 2): no card form here. If the link can't be
@@ -415,6 +420,7 @@ export function CheckoutForm({
   }
 
   // ── Empty cart — nothing to check out, send the buyer back to the catalog ──
+  if (items.length === 0 && isPlacingOrder) return <CheckoutPlacingOrder />
   if (items.length === 0) {
     return (
       <>

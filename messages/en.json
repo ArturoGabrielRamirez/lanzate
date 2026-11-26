@@ -4956,7 +4956,9 @@
           "SUPPLIER_PAYMENT_DIFFERENCE": "{supplier} was paid from {register} ({branch}): {difference} against the assigned amount ({amount} paid), in {cashier}'s shift.",
           "MOVEMENTS_AFTER_REVEAL": "At the close of {register} ({branch}) there were movements recorded after seeing the expected cash ({cashier}'s shift).",
           "OFFLINE_OPEN_CONFLICT": "A shift opened offline at {register} ({branch}) clashed with another shift and is in conflict: review it in Cash registers."
-        }
+        },
+        "WITHDRAWAL_REQUESTED": "Withdrawal request {code} (order #{orderNumber}) in {storeName}",
+        "ORDER_RECEIVED_ONLINE": "New online order #{orderNumber} in {storeName}"
       },
       "description": "News about your account."
     },
@@ -5447,6 +5449,71 @@
       "EXPIRED": "Expired",
       "REVOKED": "Revoked",
       "COMPLETED": "Completed"
+    },
+    "viewToggle": {
+      "ariaLabel": "What to show",
+      "orders": "Orders",
+      "withdrawals": "Withdrawals",
+      "withdrawalsWithCount": "Withdrawals ({count})"
+    },
+    "withdrawals": {
+      "pageTitle": "Withdrawals",
+      "orderShort": "Order {order}",
+      "noOrder": "No linked order",
+      "scope": {
+        "ariaLabel": "Which requests to show",
+        "all": "All",
+        "linked": "With order",
+        "unlinked": "No order"
+      },
+      "columns": {
+        "request": "Request",
+        "order": "Order",
+        "status": "Status",
+        "date": "Received",
+        "actions": "Actions"
+      },
+      "status": {
+        "RECEIVED": "Received",
+        "IN_PROGRESS": "In progress",
+        "RESOLVED": "Resolved",
+        "REJECTED": "Rejected"
+      },
+      "flags": {
+        "unanswered": "Unanswered 24 h+",
+        "late": "Out of time",
+        "emailMismatch": "Email differs from the order",
+        "orderUnpaid": "Order unpaid"
+      },
+      "empty": {
+        "title": "No withdrawal requests yet",
+        "description": "When a buyer asks to withdraw from a purchase, the request shows up here and we let you know.",
+        "filtered": "No requests with this filter."
+      },
+      "detail": {
+        "pageTitle": "Withdrawal request",
+        "headerTitle": "Withdrawal {code}",
+        "receivedAt": "Received on {date}",
+        "buyer": "Buyer",
+        "email": "Email",
+        "orderReference": "Order given",
+        "comment": "Comment",
+        "noComment": "No comment",
+        "rejectionReason": "Reason for rejection",
+        "unansweredNote": "More than 24 hours passed without an answer. It is best to reply to the buyer as soon as possible.",
+        "lateNote": "The order is more than 10 days old since it was placed or completed, so it may be out of time. The decision is yours.",
+        "emailMismatchNote": "The order given was placed with another email. Check that the person is the buyer before going on.",
+        "orderTitle": "Order",
+        "orderNumber": "Number",
+        "orderTotal": "Total",
+        "orderDate": "Date",
+        "orderCompleted": "Completed",
+        "viewOrder": "View order",
+        "noOrder": "We did not find an order from this buyer. You can write to ask for more details.",
+        "candidatesTitle": "Online orders with this email",
+        "noCandidates": "There are no online orders with this email in the 90 days before the request.",
+        "orderUnpaidNote": "The order given has not been paid yet, so there is nothing to give back. If the buyer never paid, the order should be cancelled."
+      }
     }
   },
   "productImport": {
@@ -7009,8 +7076,7 @@
         "myOrders": "My orders",
         "profile": "Profile",
         "logout": "Log out"
-      },
-      "withdrawal": "Withdrawal button"
+      }
     },
     "meta": {
       "storeNotFound": "Store not found",
@@ -7234,6 +7300,10 @@
         "expiredAccountRequiredDescription": "This store asks for an account to buy. Sign in again: your cart is waiting, but you'll need to fill in your details again.",
         "continueAsGuest": "Continue as a guest",
         "login": "Sign in again"
+      },
+      "placingOrder": {
+        "title": "We are confirming your order",
+        "description": "Your order is already registered. We are taking you to its tracking page: save that link to follow its progress."
       }
     },
     "digitalDownload": {
@@ -7484,9 +7554,10 @@
         "orderReferencePlaceholder": "For example, 0123",
         "orderReferenceHint": "Optional. You can find it in your order tracking page.",
         "comment": "Comment",
-        "commentPlaceholder": "If you wish, tell us more",
+        "commentPlaceholder": "For example: I bought two red T-shirts a week ago, paid by card",
         "submit": "Send request",
-        "submitting": "Sending..."
+        "submitting": "Sending...",
+        "commentHint": "If you do not remember the order number, help the store find it: what you bought, the approximate date, the payment method and the name or email you used."
       },
       "errors": {
         "nameRequired": "Enter your name.",
