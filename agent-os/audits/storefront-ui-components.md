@@ -502,3 +502,20 @@ Se prueba en **escritorio y en celular**, con mouse y con teclado.
 | 6.3 | Recorrido final | Repetir 2.1, 3.5, 4.6, 4.7 y 5.1 a 5.3 | Todo igual que en las pruebas de cada etapa | |
 | 6.4 | Documentos al día | Abrir `refactor-log.md`, `AGENTS.md`, este audit y la página de Notion | No quedan excepciones de la tienda, la regla de "no tocar la tienda" ya no figura y el estado dice "implementado" | |
 | 6.5 | El PR | Revisar la descripción del PR | Lista las seis etapas, pega los greps y enlaza esta guía con lo probado | |
+
+### 9.7 Orden recomendado de las pruebas
+
+Con cuatro recorridos se cubre lo más riesgoso. El resto se hace después o se reparte. Los números son los de las tablas de arriba.
+
+**Prioridad 1 (bloquean el PR: dinero, foco y lógica que no se debía tocar):**
+
+| Recorrido | Pruebas | Qué cubre |
+|---|---|---|
+| A. Compra de invitado con producto físico, tienda clara, escritorio y después celular | 4.5, 4.6, 5.1, 5.2 | Carrito (hoja lateral), checkout completo y su confirmación |
+| B. Compra solo digital y después digital con físico | 4.7, 4.8 | Lógica de productos digitales y descargas |
+| C. Overlays con teclado, recarga y tienda oscura | 5.11, 5.13, 5.14, 5.10 | Portales con el tema sin ayuda previa, zoom de la galería, foco en los diálogos |
+| D. Pasada por el administrador | 2.23, 3.2, 3.8, 3.12, 4.13, 5.12 | Apariencia y su vista previa, galería y detalle de producto del admin, markdown del editor legal, diálogo con pie del admin |
+
+**Prioridad 2 (cambios de comportamiento nuevos y flujos con cuenta):** 4.14; 3.5, 4.16, 2.21 y 3.6 (arrepentimiento de punta a punta); 3.7, 5.3 y 2.7 (términos); 2.9 a 2.15, 5.7 y 5.9 (filtros y variantes); 2.16 a 2.19 (reclamo de pedidos); 5.4 a 5.6 (menús y orden); 4.11 (radios). Más una prueba nueva del CSS que se movió a `features/storefront/styles/storefront.css`: con el navegador autocompletando un campo del checkout (fondo blanco forzado) y el hero con cuadrícula en una tienda con color principal distinto al del admin, se ven igual que antes.
+
+**Prioridad 3 (confirmación rápida, se pueden repartir):** 2.1 a 2.6, 2.20, 2.22, 3.1, 3.3, 3.4, 3.9, 3.10, 3.11, 4.1 a 4.4, 4.9, 4.10, 4.12, 4.15, 4.17, 5.8 y 6.1 a 6.5.
