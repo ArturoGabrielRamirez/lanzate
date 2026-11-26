@@ -25,7 +25,6 @@ import {
     DialogClose as ShadcnDialogClose,
     DialogContent as ShadcnDialogContent,
     DialogDescription as ShadcnDialogDescription,
-    DialogFooter as ShadcnDialogFooter,
     DialogHeader as ShadcnDialogHeader,
     DialogOverlay as ShadcnDialogOverlay,
     DialogPortal as ShadcnDialogPortal,
@@ -37,7 +36,6 @@ import {
     DrawerClose,
     DrawerContent,
     DrawerDescription,
-    DrawerFooter,
     DrawerHeader,
     DrawerTitle,
     DrawerTrigger,
@@ -247,7 +245,7 @@ DialogBody.displayName = "DialogBody"
  * - bottom sheet / fullscreen on a phone: `start` on its own row, then the buttons in one row that
  *   share the width (an icon-only button, data-icon-only, keeps its size).
  */
-function ActionsFooter({ className, start, separator = true, bleed = true, children, ...props }: Omit<DialogFooterProps, "layout">) {
+function ActionsFooter({ className, start, separator = true, bleed = true, children, ...props }: DialogFooterProps) {
     const { responsive, isMobile } = useDialogContext()
     const sheet = isMobile && (responsive === "drawer-mobile" || responsive === "fullscreen-mobile")
 
@@ -328,32 +326,8 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
     )
 }
 
-function DialogFooter({ className, layout = "actions", start, separator, bleed, ...props }: DialogFooterProps) {
-    const { responsive, isMobile } = useDialogContext()
-
-    if (layout === "actions") {
-        return <ActionsFooter className={className} start={start} separator={separator} bleed={bleed} {...props} />
-    }
-
-    // layout="legacy": the old stacked shadcn footer, kept only for the public store's checkout
-    // confirmation (features/storefront is not touched)
-
-    if (responsive === "drawer-mobile" && isMobile) {
-        // Inside a DialogBody the body already pads the sides
-        return <DrawerFooter data-slot="dialog-footer" className={cn("in-data-[slot=dialog-body]:px-0", className)} {...props} />
-    }
-
-    if (responsive === "fullscreen-mobile" && isMobile) {
-        return (
-            <div
-                data-slot="dialog-footer"
-                className={cn("mt-auto flex flex-col gap-2 p-6 pt-0 in-data-[slot=dialog-body]:px-0", className)}
-                {...props}
-            />
-        )
-    }
-
-    return <ShadcnDialogFooter data-slot="dialog-footer" className={className} {...props} />
+function DialogFooter(props: DialogFooterProps) {
+    return <ActionsFooter {...props} />
 }
 DialogFooter.displayName = "DialogFooter"
 

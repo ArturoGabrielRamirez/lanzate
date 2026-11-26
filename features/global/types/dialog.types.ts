@@ -25,20 +25,17 @@ export interface DialogContentProps
 export type DialogHeaderProps = React.HTMLAttributes<HTMLDivElement>
 export interface DialogFooterProps extends React.HTMLAttributes<HTMLDivElement> {
     /**
-     * "actions" (default) is the shared footer (agent-os/audits/dialog-footers.md): a line on top, the
-     * buttons (children) on the right on desktop and in one row that shares the width on a phone.
-     * "legacy" is the old stacked shadcn footer, kept only for the public store's checkout
-     * confirmation (features/storefront is not touched). Do not use it anywhere else.
+     * The shared footer (agent-os/audits/dialog-footers.md): a line on top, the buttons (children) on
+     * the right on desktop and in one row that shares the width on a phone.
      */
-    layout?: "legacy" | "actions"
-    /** Only with layout="actions": what goes on the left (Clear filters, a preview, Delete option...). On a phone it takes its own row above the buttons. */
+    /** What goes on the left (Clear filters, a preview, Delete option...). On a phone it takes its own row above the buttons. */
     start?: React.ReactNode
-    /** Only with layout="actions": the line on top of the footer (default true). */
+    /** The line on top of the footer (default true). */
     separator?: boolean
     /**
-     * Only with layout="actions": the line reaches the dialog's edges even when the footer is nested
-     * (default true). false for a footer inside a wrapper with its own side padding, or in a dialog
-     * whose content has no padding (p-0), where the negative margins would overflow.
+     * The line reaches the dialog's edges even when the footer is nested (default true). false for a
+     * footer inside a wrapper with its own side padding, or in a dialog whose content has no padding
+     * (p-0), where the negative margins would overflow.
      */
     bleed?: boolean
 }

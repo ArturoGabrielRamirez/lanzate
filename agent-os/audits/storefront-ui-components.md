@@ -1,6 +1,6 @@
 # Componentes propios de la tienda pública (`Storefront*`)
 
-**Fecha:** 2026-11-25 · **Estado:** etapas 1 a 3 hechas y commiteadas, la 4 hecha (sin commitear), 5 y 6 pendientes · **Rama de origen:** `feature/public-global-components`
+**Fecha:** 2026-11-25 · **Estado:** etapas 1 a 4 hechas y commiteadas, la 5 hecha (sin commitear), la 6 pendiente · **Rama de origen:** `feature/public-global-components`
 
 **Cómo se hizo:** grep sobre los 74 `.tsx` de `features/storefront/components` y `app/[locale]/s`, más lectura a mano de los archivos clave (`storefront-input-field`, `storefront-theme-vars`, `dialog.tsx`, `refactor-log.md`). No se leyó cada línea de los 184 archivos del feature. Antes de migrar un archivo, leerlo entero.
 
@@ -90,7 +90,7 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
 | `WhatsAppIcon` | `storefront/components/` (la landing lo importa) | Pasa a `global/components/icons/` |
 | `StorefrontPreviewContainer` / `Content` | `storefront/components/preview/` (los usa Apariencia del admin) | Se dejan, sin nada que migrar: no importan nada de `global/` ni de shadcn, fijan `--sf-*` por su cuenta y usan sus propias piezas `Preview*`. Que el admin los importe es legítimo (son la vista previa de la tienda). Solo se verifica a mano después de la etapa 4 |
 | `DialogFooter layout="legacy"` | `global/components/dialog/` | **Se borra** al terminar la etapa 5 (ya nadie lo usa) |
-| `StorefrontThemeVars` | `storefront/components/` | Se evalúa borrarlo si `StorefrontDialog`/`Sheet` llevan el tema solos (etapa 5) |
+| `StorefrontThemeVars` | `storefront/components/` | **Se queda** (etapa 5): es lo que hace que los seis portales (diálogo, hoja, menú, orden, tooltip y cajón) vean `--sf-*`. Quitarlo obligaría a montar cada portal dentro del contenedor de la tienda, uno por uno |
 
 ## 5. Etapas (todo en una sola rama)
 
@@ -223,11 +223,26 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
   - Migrar la confirmación del checkout (`checkout-form`, que todavía usa el `Dialog` y el `CancelButton` globales), `legal-content-dialog`, `cart-drawer`, menú de cuenta, menú del celular, filtros y ordenar, el tooltip de sucursal y el colapsable de filtros.
   - Reemplazar el visor de zoom de `StorefrontImageGallery` (un `div` fijo con `role="dialog"`, sin foco atrapado ni bloqueo de scroll) por `StorefrontDialog`.
   - Borrar `DialogFooter layout="legacy"` y su rama de código en `dialog.tsx`, junto con su tipo en `dialog.types.ts`.
-  - Si los overlays ya llevan el tema, borrar `StorefrontThemeVars` y su uso en el layout; si algún portal sigue necesitándolo, dejarlo y anotar cuál.
+  - `StorefrontThemeVars` se queda: todos los portales lo siguen necesitando (ver abajo).
 - **Tests:** actualizar `checkout-dialog-flow` y los que dependan del pie viejo.
 - **Comprobaciones:** la 1 debe dar vacío (salvo lo permitido en la sección 6); la 5 (`layout="legacy"`) debe dar vacío.
 - **Prueba manual:** ver la guía 9.5 (sección 9).
 - **Commit sugerido:** `refactor: tienda pública, etapa 5: diálogos, hojas y menús propios; se borra el pie legacy`
+- **Hecho (2026-11-26), sin commitear:**
+  - **Primitivas nuevas en `components/ui/`:** `StorefrontDialog` (con `Trigger`, `Content`, `Header`, `Body`, `Footer`, `Title`, `Description` y `Close`; con `responsive="drawer-mobile"` es una hoja inferior de `vaul` por debajo de 1024 px), `StorefrontSheet` (panel lateral), `StorefrontDropdownMenu`, `StorefrontDropDrawer` (hoja inferior con entradas), `StorefrontTooltip` y `StorefrontCollapsible`. Un test por cada una.
+  - **Migrado:** el carrito (`cart-drawer`), la confirmación del checkout (`checkout-form`), el diálogo de términos (`legal-content-dialog`), el menú de cuenta, el menú del celular, el orden de escritorio y los filtros del celular (`storefront-product-list-container`), el tooltip de sucursal (`checkout-branch-section`), el colapsable de filtros (`storefront-filter-sidebar`) y el zoom de la galería (`storefront-image-gallery`).
+  - **Borrado:** el pie `layout="legacy"` del `Dialog` global (rama de código, tipo y su test). Ya nadie lo usa.
+  - **Verificación:** `tsc` en 0 errores; ESLint limpio en lo tocado (solo los problemas previos de `checkout-form` y de dos tests de pedidos); `bun run test storefront withdrawal dialog`: 584 tests en verde y solo los 6 fallos previos; `bun run test storefront/ui`: 24 archivos y 144 tests. Comprobaciones: 2 a 6 vacías; la 1 solo muestra `Spinner` e íconos (lo permitido).
+- **Decisiones y correcciones al plan que salieron al implementar:**
+  - **`StorefrontThemeVars` se queda.** El plan decía "borrarlo si los overlays llevan el tema solos". No pueden sin él: cada overlay abre en un portal sobre `<body>`, fuera del contenedor donde la tienda pone `--sf-*`, y lo único que lo cubre es la copia en la raíz del documento. Evitarlo exigiría montar cada uno de los seis portales dentro del contenedor de la tienda (`container` de Radix y de `vaul`). La copia resuelve los seis a la vez. Queda como mecanismo oficial.
+  - **`StorefrontDropDrawer` no es el híbrido de la app.** El `DropDrawer` de shadcn son 875 líneas: menú desplegable en pantalla ancha, hoja en pantalla angosta y submenús. La tienda solo lo abre desde controles ocultos desde 1024 px, que es justo donde ese híbrido pasa a hoja, así que se escribió solo la hoja (sin submenús). Es el mismo comportamiento y mucho menos código.
+  - **Diálogo, hoja, tooltip y cajón se escribieron sobre Radix y `vaul` y no envolviendo a shadcn,** porque shadcn deja pasar la paleta de la app donde una clase no llega: el fondo del botón X abierto (`data-[state=open]:bg-accent`), la flecha del tooltip (`bg-primary`) y el asa del cajón (`bg-primary/30`). El menú desplegable sí envuelve a shadcn con las clases de la tienda encima.
+  - **Excepción nueva dentro de `ui/`:** el hook global `useIsMobile` (el corte de 1024 px del diálogo y del cajón). Es un hook, no estilo de marca, y entra en lo permitido de la sección 6.
+  - **Cancelar del checkout deja de ser rojo.** Era el `CancelButton` global (rojo con una X); ahora es un `StorefrontButton` con borde. Decisión mía por ser el que sigue el tema: se puede cambiar en un solo lugar.
+  - **El zoom de la galería ahora es un diálogo de verdad:** foco atrapado, la página de atrás no se desplaza y Escape lo cierra (antes era un `div` armado a mano). Se quitó de la galería su manejo propio de Escape.
+  - **Un test del formulario de arrepentimiento era inestable** por mi cambio de la etapa 4 (mientras el envío está en curso el botón dice "Cargando..."): ahora espera a que vuelva a decir "Enviar solicitud". Corrió 6 veces seguidas en verde.
+  - **El test del colapsable necesita definir `requestAnimationFrame`** (el entorno de tests no lo tiene y Radix lo usa para animar); se define solo en ese archivo.
+- **Pendiente de la etapa:** la prueba manual (guía 9.5, la más delicada), que necesita abrir la tienda en escritorio y en celular.
 
 ### Etapa 6: limpieza y cierre
 
@@ -270,7 +285,7 @@ Cada fila dice cuáles de las seis tienen que devolver vacío para cerrar esa et
 
 Solo piezas que no llevan estilo de marca: `formatCurrency`, hooks, utilidades, `Spinner` (si no se le pisa el color) e íconos (`WhatsAppIcon`). Todo lo visual pasa por `components/ui/`. El archivo `types/storefront-ui.types.ts` queda fuera de la comprobación 1: describe las props de las primitivas y por eso importa tipos de shadcn.
 
-**Dentro de `components/ui/`**, además de `constants/`, `types/`, utilidades y shadcn/Radix, se aceptan dos excepciones que no pintan con la paleta de la app: `@/i18n/navigation` (el `Link` con prefijo de idioma de `StorefrontLink`) y el `InputField` global de `features/global/components/form` (el cableado de react-hook-form de `StorefrontInputField`). No agregar otras sin anotarlas acá.
+**Dentro de `components/ui/`**, además de `constants/`, `types/`, utilidades y shadcn/Radix, se aceptan excepciones que no pintan con la paleta de la app: `@/i18n/navigation` (el `Link` con prefijo de idioma de `StorefrontLink`), el `InputField` global de `features/global/components/form` (el cableado de react-hook-form de `StorefrontInputField`) y el hook `useIsMobile` (el corte de 1024 px del diálogo). No agregar otras sin anotarlas acá.
 
 ## 7. Riesgos y pendientes
 
@@ -444,10 +459,17 @@ Es la etapa con más cambios a la vista. Se prueba al cerrar cada sub-paso (4a a
 
 Se prueba en **escritorio y en celular**, con mouse y con teclado.
 
+**Cambios a propósito (no son fallos):**
+- **Cancelar** en la confirmación del checkout ahora es un botón con borde, no el rojo con una X de antes.
+- El **zoom de la galería** es un diálogo: el foco queda adentro, la página de atrás no se desplaza y Escape lo cierra.
+- El **tooltip** es el inverso de la tienda (su color de texto de fondo y su fondo de texto), incluida la flecha.
+- Las entradas del **menú de cuenta** y del **orden** se resaltan con un relleno suave del color de la tienda (antes el gris de la app).
+- En la **hoja de filtros y en la del menú del celular** el asa de arriba y las líneas entre entradas toman el color de la tienda.
+
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
 | 5.1 | Carrito (hoja lateral) | Abrir el carrito con el ícono. Cerrar con la X, con Escape y con un clic afuera | Se abre y cierra de las tres formas. Con la hoja abierta, Tab no sale de ella y la página de atrás no se desplaza | |
-| 5.2 | Confirmación del checkout | Completar un checkout y llegar a la confirmación | El diálogo muestra su pie con los botones en el orden y la disposición nuevos. Confirmar termina el pedido. Cancelar cierra sin crearlo | |
+| 5.2 | Confirmación del checkout | Completar un checkout y llegar a la confirmación | El diálogo se ve con los colores de la tienda. Abajo hay "Cancelar" (con borde) y el botón de aceptar. Aceptar termina el pedido y cierra; Cancelar cierra sin crearlo. Escape y la X también cierran. En celular los botones quedan uno sobre otro, con el de aceptar arriba | |
 | 5.3 | Términos legales | Abrir los términos desde el pie y desde el checkout, en escritorio y en celular | En escritorio es un diálogo y en celular una hoja inferior. Se cierra con Escape y con la X; el texto hace scroll adentro | |
 | 5.4 | Menú de cuenta | Escritorio con sesión: abrir con clic y con Enter, moverse con las flechas, cerrar con Escape | Las opciones se resaltan con el color de la tienda y el menú se cierra bien. Cerrar sesión funciona | |
 | 5.5 | Menú del celular | Menos de 1024 px: abrirlo, tocar una opción, cerrarlo | Se abre como hoja inferior ("Navegación") con el color de la tienda y las opciones navegan | |
@@ -458,6 +480,8 @@ Se prueba en **escritorio y en celular**, con mouse y con teclado.
 | 5.10 | Colores dentro de los overlays | Repetir 5.1 a 5.7 con la tienda oscura | Todos los overlays toman los colores de la tienda; ninguno aparece blanco o gris | |
 | 5.11 | Recarga con un overlay | Recargar una página y abrir un overlay sin navegar antes | También tiene los colores de la tienda (comprueba que los portales ven el tema sin la ayuda previa) | |
 | 5.12 | Diálogos del admin intactos | En el admin, abrir un diálogo con Cancelar y Guardar (por ejemplo crear una sucursal) | El pie del diálogo se ve como antes | |
+| 5.13 | Zoom de la galería | En el detalle de un producto con imágenes, hacer clic en la imagen principal | Se abre ampliada sobre un fondo oscuro. Tab no sale del diálogo, la página de atrás no se desplaza, Escape y la X lo cierran, y al cerrar el foco vuelve a la imagen | |
+| 5.14 | Teclado en los diálogos | En el checkout y en los términos del pie, abrir con Enter, recorrer con Tab y cerrar con Escape | El foco entra al diálogo, no sale mientras está abierto y vuelve al botón que lo abrió al cerrar | |
 
 ### 9.6 Etapa 6: limpieza y cierre
 
