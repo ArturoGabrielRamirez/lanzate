@@ -111,8 +111,8 @@ Se volvió a buscar en todo el repo (sin `node_modules`, `.next`, `backup` ni te
 
 | Archivo | Qué es | Propuesta |
 |---|---|---|
-| `global/components/stepper/step-indicator.tsx:121` | Indicador de paso clickeable (`motion.div`) | Decidir con `generic-step-indicator`: igual que él, o `Button` |
-| `landing/components/hero-section-client.tsx:154` | Puntitos del carrusel de la portada (un `Badge` clickeable) | Revisar: son controles de carrusel; con `Button size="icon-xs"` o excepción comentada |
+| `global/components/stepper/step-indicator.tsx:121` | Indicador de paso clickeable (`motion.div`). Lo usa el `Stepper` global de 4 formularios (producto, sucursal nueva, tienda nueva y editar sucursal) | Decidir con `generic-step-indicator`: igual que él, o `Button` |
+| `landing/components/hero-section-client.tsx:154` | Puntitos del carrusel de la landing **vieja** (un `Badge` clickeable) | **Código sin uso, no se migra.** Solo lo importa `hero-section.tsx`, y ese solo `page.legacy.tsx`, que no es una ruta (la landing real es `IndustrialLanding` en `page.tsx`). `refactor-status-report.md` y `refactor-log.md` ya la dan por candidata a borrarse junto con `contact-form-dialog` |
 | `products/components/product-image-gallery.tsx:120` y `storefront/components/storefront-image-gallery.tsx:118` | La imagen principal clickeable (abre el zoom) | Excepción: la imagen entera es el objetivo del clic |
 | `stores/components/create-branch-form/schedule-card.tsx:69` | Tarjeta entera clickeable con botones dentro (no puede ser `<button>` anidado) | Excepción, ya documentada en el propio archivo |
 | `global/components/media/gallery/media-upload-zone.tsx:61` | Zona para arrastrar y soltar archivos | Excepción: es una zona de carga, no un botón |
