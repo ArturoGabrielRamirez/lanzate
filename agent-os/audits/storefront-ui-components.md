@@ -1,6 +1,6 @@
 # Componentes propios de la tienda pública (`Storefront*`)
 
-**Fecha:** 2026-11-25 · **Estado:** etapas 1 a 4 hechas y commiteadas, la 5 hecha (sin commitear), la 6 pendiente · **Rama de origen:** `feature/public-global-components`
+**Fecha:** 2026-11-25 · **Estado:** implementado (etapas 1 a 6 hechas y commiteadas, la 6 se commitea al cerrar). Faltan las pruebas manuales de la sección 9 (2 a 5) y el PR a `dev` · **Rama de origen:** `feature/public-global-components`
 
 **Cómo se hizo:** grep sobre los 74 `.tsx` de `features/storefront/components` y `app/[locale]/s`, más lectura a mano de los archivos clave (`storefront-input-field`, `storefront-theme-vars`, `dialog.tsx`, `refactor-log.md`). No se leyó cada línea de los 184 archivos del feature. Antes de migrar un archivo, leerlo entero.
 
@@ -194,7 +194,7 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
 - **Comprobaciones al cerrar la etapa:** la 3 (copias del color) debe dar vacío; la 1 solo puede mostrar imports de los overlays, `Spinner` e íconos.
 - **Prueba manual:** ver la guía 9.4 (sección 9).
 - **Commits sugeridos:** uno previo con las primitivas nuevas (`refactor: tienda pública, etapa 4: primitivas que faltaban (tarjeta seleccionable, input, botón de copiar, título hero)`) y después `refactor: tienda pública, etapa 4a: páginas y arrepentimiento con componentes propios`, y así 4b–4g.
-- **Hecho (2026-11-26), sin commitear:**
+- **Hecho (2026-11-26), commiteado:**
   - **Primitivas que faltaban y se sumaron antes de migrar:** `StorefrontSelectableCard` (reemplaza al `Item` global como fila que se elige: es un botón de alternancia con foco, Enter, Espacio y `aria-pressed`; el `Item` era un `div` con `onClick`), `StorefrontInput` (reemplaza al `Input` de shadcn del buscador), `StorefrontCopyButton` (reemplaza al `CopyButton` global del código de arrepentimiento), `StorefrontForm` (reemplaza al `Form` global del formulario de arrepentimiento; ver abajo) y el tamaño `hero` de `StorefrontTitle` (reemplaza a `HeroText`).
   - **Archivos por sub-paso** (sirven para partir el trabajo en un commit por sub-paso):
     - **4a, páginas y arrepentimiento:** las 8 páginas con componentes de `app/[locale]/s/[subdomain]/` (las otras dos, el inicio y el layout, no tenían nada que migrar), `withdrawal-request-confirmation.tsx` y `withdrawal-request-form.tsx` (pasa a `StorefrontForm`), y se borra `constants/withdrawal-page.constants.ts` (ya nadie lo usa). La página de arrepentimiento se reescribió con `StorefrontCard` y `StorefrontList`.
@@ -228,7 +228,7 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
 - **Comprobaciones:** la 1 debe dar vacío (salvo lo permitido en la sección 6); la 5 (`layout="legacy"`) debe dar vacío.
 - **Prueba manual:** ver la guía 9.5 (sección 9).
 - **Commit sugerido:** `refactor: tienda pública, etapa 5: diálogos, hojas y menús propios; se borra el pie legacy`
-- **Hecho (2026-11-26), sin commitear:**
+- **Hecho (2026-11-26), commiteado:**
   - **Primitivas nuevas en `components/ui/`:** `StorefrontDialog` (con `Trigger`, `Content`, `Header`, `Body`, `Footer`, `Title`, `Description` y `Close`; con `responsive="drawer-mobile"` es una hoja inferior de `vaul` por debajo de 1024 px), `StorefrontSheet` (panel lateral), `StorefrontDropdownMenu`, `StorefrontDropDrawer` (hoja inferior con entradas), `StorefrontTooltip` y `StorefrontCollapsible`. Un test por cada una.
   - **Migrado:** el carrito (`cart-drawer`), la confirmación del checkout (`checkout-form`), el diálogo de términos (`legal-content-dialog`), el menú de cuenta, el menú del celular, el orden de escritorio y los filtros del celular (`storefront-product-list-container`), el tooltip de sucursal (`checkout-branch-section`), el colapsable de filtros (`storefront-filter-sidebar`) y el zoom de la galería (`storefront-image-gallery`).
   - **Borrado:** el pie `layout="legacy"` del `Dialog` global (rama de código, tipo y su test). Ya nadie lo usa.
@@ -256,6 +256,15 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
 - **Cierre:** abrir el PR a `dev` con la lista de etapas y las pruebas manuales hechas.
 - **Prueba manual:** ver la guía 9.6 (sección 9).
 - **Commit sugerido:** `refactor: tienda pública, etapa 6: limpieza, documentación y comprobaciones`
+- **Hecho (2026-11-26):**
+  - **`refactor-log.md`:** la regla "tienda pública excluida" pasa a "la tienda usa sus propios `Storefront*`"; se quitaron las excepciones (el `layout="legacy"` del catálogo, el radio propio de los campos, el `Badge` de shadcn "para la tienda", el "fuera de alcance" de la sección 5 y la nota de la galería compartida); se agregó al catálogo la fila "Tienda pública: cualquier pieza visual" con todas las primitivas; las tres filas de "Lo que viene" sobre la tienda (el plan, el color apagado y el enlace y la lista) salieron de la sección 6 y se sumó la fila al historial (sección 3, sin versión todavía).
+  - **`form-field.constants.ts`:** el comentario ahora dice que el radio puede reemplazarse con un `className` y que el único que lo hace es `StorefrontInputField` (primero lo había quitado y se restauró: la excepción sigue en el código, solo que por `className` y no por prop).
+  - **CSS de la tienda fuera del global:** las reglas `.storefront-shell input:-webkit-autofill…` y `.bg-grid-pattern-sf` pasan de `app/globals.css` a `features/storefront/styles/storefront.css`, importado desde `storefront-layout.tsx`.
+  - **Revisión de excepciones en `features/global` y `shadcn` (git y grep):** la única excepción por prop de un global para la tienda era `DialogFooter layout="legacy"` (ya borrada). No hay otros props ni `--sf-*` en componentes globales ni de shadcn.
+  - **`AGENTS.md`:** la regla "no toques la tienda pública" ahora dice que la tienda usa sus `Storefront*` y dónde está el catálogo y los grep.
+  - **Comprobaciones:** las seis dan vacío salvo lo permitido de la 1 (`Spinner` en `checkout-placing-order` y `WhatsAppIcon` en dos archivos). Los resultados van en la descripción del PR.
+- **Corrección al plan que salió al implementar:** **la comprobación 3 estaba mal escrita.** El patrón `MUTED_TEXT` también encuentra la constante única legítima (`STOREFRONT_MUTED_TEXT_COLOR` y `STOREFRONT_MUTED_TEXT_STYLE`), así que nunca podía dar vacío. Se le agregó `grep -vE "STOREFRONT_MUTED_TEXT_(COLOR|STYLE)"` (sección 8).
+- **Pendiente:** las pruebas manuales 9.2 a 9.5 y el PR.
 
 ### Resumen de comprobaciones por etapa
 
@@ -314,7 +323,7 @@ grep -rnE "from '@/features/storefront/components/" features/storefront/componen
 # 3. Sin copias del color apagado (no debe devolver nada; la única copia está en constants/)
 grep -rnE "sfMutedText|MUTED_TEXT|WITHDRAWAL_PAGE_MUTED" \
   features "app/[locale]/s" --include=*.ts --include=*.tsx \
-  | grep -v "constants/storefront-ui.constants.ts"
+  | grep -v "constants/storefront-ui.constants.ts" | grep -vE "STOREFRONT_MUTED_TEXT_(COLOR|STYLE)"
 
 # 4. Sin elementos nativos fuera de ui/ (no debe devolver nada). Un `\b` y no `[ >]`: un `<button`
 #    seguido de un salto de línea también cuenta. Los `<input type="hidden">` no son interfaz

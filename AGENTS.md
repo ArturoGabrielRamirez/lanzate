@@ -282,7 +282,7 @@ export type { LoginFormData, SignupFormData } from './types';
 
 ## UI: componentes globales y refactor en curso
 
-Antes de escribir o cambiar interfaz, leé `agent-os/refactor-log.md`: tiene el catálogo "si necesitás X, usá Y" (botones, badges, chips, toggles, tablas, campos), el historial de qué se reemplazó y por qué, las excepciones y lo que viene. No hagas a mano un `<button>`, un badge o una fila de tabla si ya hay un componente global, y no toques la tienda pública (`features/storefront`, `app/[locale]/s/`). Si mergeás una rama de refactor, sumá una fila al historial de ese archivo.
+Antes de escribir o cambiar interfaz, leé `agent-os/refactor-log.md`: tiene el catálogo "si necesitás X, usá Y" (botones, badges, chips, toggles, tablas, campos), el historial de qué se reemplazó y por qué, las excepciones y lo que viene. No hagas a mano un `<button>`, un badge o una fila de tabla si ya hay un componente global. **La tienda pública** (`features/storefront`, `app/[locale]/s/`) tiene sus propios componentes `Storefront*` en `features/storefront/components/ui/`: ahí se usan solo esos (nada de globales del admin ni de shadcn directo, ni elementos nativos), y el color apagado sale de `STOREFRONT_MUTED_TEXT_COLOR`. El catálogo "si necesitás X en la tienda, usá Y" está en el refactor-log y las comprobaciones con grep en la sección 8 de `agent-os/audits/storefront-ui-components.md`. Si mergeás una rama de refactor, sumá una fila al historial de ese archivo.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -3,8 +3,9 @@
  * SelectField, NumberField), so they all read as the same control.
  *
  * Each field puts it before its `className`, without `!`: `cn` keeps the last
- * radius class, so a screen that truly needs another radius (the public
- * storefront's StorefrontInputField) can still pass its own.
+ * radius class, so a `className` can replace it. The only consumer that does is
+ * the public storefront's StorefrontInputField (`rounded-md`, its own design);
+ * admin screens should not. Covered by field-radius.test.tsx.
  */
 export const FIELD_RADIUS_CLASSNAME = 'rounded-[4px]'
 
