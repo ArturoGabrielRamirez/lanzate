@@ -11,11 +11,11 @@
 import { ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 
-import { HeroText } from '@/features/global/components/typography/hero-text/hero-text';
-import { Text } from '@/features/global/components/typography/text/text';
-import { Button } from '@/features/shadcn/components/ui/button';
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link';
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text';
+import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title';
 import type { HeroContentProps } from '@/features/storefront/types/storefront.types';
-import { Link } from '@/i18n/navigation';
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 
@@ -29,10 +29,9 @@ export function HeroContent({ title, subtitle, showCoverImage, features, ctaLabe
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.8, ease: EASE }}
         >
-            <HeroText
-                size="lg"
-                align="center"
-                className="text-balance"
+            <StorefrontTitle
+                size="hero"
+                className="text-balance text-center"
                 style={
                     showCoverImage
                         ? { color: '#ffffff' }
@@ -46,19 +45,15 @@ export function HeroContent({ title, subtitle, showCoverImage, features, ctaLabe
                 }
             >
                 {title}
-            </HeroText>
+            </StorefrontTitle>
             {subtitle && (
-                <Text
-                    align="center"
-                    className="mx-auto mt-4 text-balance text-lg font-normal"
-                    style={{
-                        color: showCoverImage
-                            ? 'rgba(255,255,255,0.85)'
-                            : 'color-mix(in srgb, var(--sf-text) 70%, transparent)',
-                    }}
+                <StorefrontText
+                    className="mx-auto mt-4 text-balance text-lg font-normal text-center"
+                    muted={!showCoverImage}
+                    style={showCoverImage ? { color: 'rgba(255,255,255,0.85)' } : undefined}
                 >
                     {subtitle}
-                </Text>
+                </StorefrontText>
             )}
 
             {features.length > 0 && (
@@ -87,12 +82,12 @@ export function HeroContent({ title, subtitle, showCoverImage, features, ctaLabe
             )}
 
             <div className="mt-10">
-                <Button asChild size="lg" style={{ backgroundColor: 'var(--sf-primary)' }}>
-                    <Link href={ctaHref}>
+                <StorefrontButton asChild size="lg">
+                    <StorefrontLink variant="plain" href={ctaHref}>
                         {ctaLabel}
                         <ArrowRight className="h-4 w-4" />
-                    </Link>
-                </Button>
+                    </StorefrontLink>
+                </StorefrontButton>
             </div>
         </motion.div>
     );

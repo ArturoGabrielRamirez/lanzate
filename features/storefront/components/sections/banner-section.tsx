@@ -7,8 +7,8 @@
 
 import Image from 'next/image';
 
-import { Container } from '@/features/global/components/container';
 import { SectionReveal } from '@/features/storefront/components/sections/section-reveal';
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container';
 import type { BannerSectionProps } from '@/features/storefront/types/storefront.types';
 
 export function BannerSection({ settings }: BannerSectionProps) {
@@ -32,7 +32,7 @@ export function BannerSection({ settings }: BannerSectionProps) {
     return (
         <section>
             <SectionReveal>
-                <Container innerClassName="py-8">
+                <StorefrontContainer innerClassName="py-8">
                     {settings.linkUrl ? (
                         // Plain <a> — linkUrl may be an external URL, not a typed app route
                         <a
@@ -44,7 +44,7 @@ export function BannerSection({ settings }: BannerSectionProps) {
                     ) : (
                         image
                     )}
-                </Container>
+                </StorefrontContainer>
             </SectionReveal>
         </section>
     );
