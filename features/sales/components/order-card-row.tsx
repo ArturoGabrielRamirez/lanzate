@@ -110,7 +110,7 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
           <DropDrawerTrigger asChild>
             <Button
               variant="outline"
-              size="icon-sm"
+              size="icon-xs"
               aria-label={t('moreActionsAria')}
               className="md:hidden"
               data-row-interactive="true"
@@ -139,7 +139,7 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
         <div className="relative hidden md:inline-flex">
           <Button
             data-row-interactive="true"
-            size="icon-sm"
+            size="icon-xs"
             variant="outline"
             aria-label={t('printReceipt')}
             tooltip={t('printReceipt')}
@@ -167,6 +167,7 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
         {/* Mobile: expand chevron */}
         <ExpandToggleButton
           variant="outline"
+          size="icon-xs"
           isExpanded={expanded}
           onToggle={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
           aria-label={expanded ? t('collapseAria') : t('expandAria')}

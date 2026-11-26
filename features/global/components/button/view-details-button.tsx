@@ -14,7 +14,7 @@ import { Link } from "@/i18n/navigation";
 export function ViewDetailsButton({
   href,
   label,
-  size = "icon-sm",
+  size = "icon-xs",
   variant = "outline",
   onClick,
   ...rest
@@ -25,7 +25,7 @@ export function ViewDetailsButton({
   return (
     <Button size={size} variant={variant} aria-label={text} tooltip={text} asChild {...rest}>
       <Link href={href} onClick={onClick}>
-        <Eye className="h-4 w-4" />
+        <Eye />
       </Link>
     </Button>
   );

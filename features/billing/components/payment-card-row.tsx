@@ -92,14 +92,14 @@ export function PaymentCardRow({ payment }: { payment: Payment }) {
       {/* Col 3: Actions */}
       <BaseCardFooter align="center" className="gap-1.5">
         <Button
-          size="icon-sm"
+          size="icon-xs"
           variant="outline"
           tooltip={t('downloadInvoice')}
           aria-label={t('downloadInvoice')}
           data-row-interactive="true"
           onClick={(e) => { e.stopPropagation(); handleDownloadInvoice(); }}
         >
-          <Download className="h-4 w-4" />
+          <Download />
         </Button>
         <ExpandToggleButton
           variant="outline"

@@ -69,8 +69,8 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
         storeId={storeId}
         initialStep={step}
         trigger={
-          <Button size="icon-sm" variant="ghost" aria-label={editTooltip} className="size-6">
-            <Pencil className="size-3.5" />
+          <Button size="icon-xs" variant="ghost" aria-label={editTooltip}>
+            <Pencil />
           </Button>
         }
       />

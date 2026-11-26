@@ -153,7 +153,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                         <DropDrawerTrigger asChild>
                             <Button
                                 variant="outline"
-                                size="icon-sm"
+                                size="icon-xs"
                                 aria-label={t('moreOptionsAria')}
                                 className="md:hidden"
                                 data-row-interactive="true"
@@ -221,7 +221,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                                         data-keyboard-edit="true"
                                         onClick={(e) => e.stopPropagation()}
                                     >
-                                        <Edit className="h-3.5 w-3.5" />
+                                        <Edit />
                                     </Button>
                                 }
                             />
@@ -235,7 +235,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                                 data-row-interactive="true"
                                 onClick={(e) => { e.stopPropagation(); setTransferOpen(true); }}
                             >
-                                <ArrowRightLeft className="h-3.5 w-3.5" />
+                                <ArrowRightLeft />
                             </Button>
                         )}
                         {!branch.isMain && (
@@ -248,7 +248,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                                 disabled={isSettingMain}
                                 onClick={(e) => { e.stopPropagation(); handleSetMain(); }}
                             >
-                                <Star className="h-3.5 w-3.5" />
+                                <Star />
                             </Button>
                         )}
                         <Button
@@ -260,7 +260,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                             data-row-interactive="true"
                             onClick={(e) => { e.stopPropagation(); setDeleteOpen(true); }}
                         >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 />
                         </Button>
                     </div>
 
@@ -275,6 +275,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                     {/* Mobile: expand chevron — always rightmost */}
                     <ExpandToggleButton
                       variant="outline"
+                      size="icon-xs"
                       isExpanded={expanded}
                       onToggle={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
                       aria-label={expanded ? t('collapseAria') : t('expandAria')}

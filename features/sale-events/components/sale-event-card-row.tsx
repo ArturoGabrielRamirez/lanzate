@@ -202,7 +202,7 @@ export function SaleEventCardRow({
             <DropDrawerTrigger asChild>
               <Button
                 variant="outline"
-                size="icon-sm"
+                size="icon-xs"
                 aria-label={t('table.moreActions')}
                 className="md:hidden"
                 data-row-interactive="true"
@@ -271,7 +271,7 @@ export function SaleEventCardRow({
                   data-keyboard-edit="true"
                   onClick={(e) => { e.stopPropagation(); setEditOpen(true); }}
                 >
-                  <Pencil className="h-3.5 w-3.5" />
+                  <Pencil />
                 </Button>
                 {isSelected && <ShortcutBadge letter="E" />}
               </div>
@@ -285,7 +285,7 @@ export function SaleEventCardRow({
                 data-row-interactive="true"
                 onClick={(e) => { e.stopPropagation(); setFlyerOpen(true); }}
               >
-                <ImageDown className="h-3.5 w-3.5" />
+                <ImageDown />
               </Button>
             )}
             {actions.canPause && (
@@ -298,7 +298,7 @@ export function SaleEventCardRow({
                 disabled={actions.isPending}
                 onClick={(e) => { e.stopPropagation(); actions.pause(); }}
               >
-                <Pause className="h-3.5 w-3.5" />
+                <Pause />
               </Button>
             )}
             {actions.canResume && (
@@ -311,7 +311,7 @@ export function SaleEventCardRow({
                 disabled={actions.isPending}
                 onClick={(e) => { e.stopPropagation(); actions.resume(); }}
               >
-                <Play className="h-3.5 w-3.5" />
+                <Play />
               </Button>
             )}
             {actions.canArchive && (
@@ -325,7 +325,7 @@ export function SaleEventCardRow({
                 disabled={actions.isPending}
                 onClick={(e) => { e.stopPropagation(); actions.archive(); }}
               >
-                <Archive className="h-3.5 w-3.5" />
+                <Archive />
               </Button>
             )}
           </div>
@@ -334,14 +334,14 @@ export function SaleEventCardRow({
           <div className="relative">
             <Button
               variant="outline"
-              size="icon-sm"
+              size="icon-xs"
               aria-label={t('table.viewDetail')}
               tooltip={t('table.viewDetail')}
               data-row-interactive="true"
               data-keyboard-view="true"
               onClick={(e) => { e.stopPropagation(); setDetailOpen(true); }}
             >
-              <Eye className="h-4 w-4" />
+              <Eye />
             </Button>
             {isSelected && <ShortcutBadge letter="↵" />}
           </div>
@@ -349,6 +349,7 @@ export function SaleEventCardRow({
           {/* Mobile: expand chevron — always rightmost */}
           <ExpandToggleButton
             variant="outline"
+            size="icon-xs"
             isExpanded={expanded}
             onToggle={(e) => { e.stopPropagation(); setExpanded((v) => !v); }}
             className="md:hidden"

@@ -133,11 +133,12 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
             onClick={(e) => e.stopPropagation()}
           />
         ) : (
-          <span className="size-7" />
+          <span className="size-6" />
         )}
 
         <ExpandToggleButton
           variant="outline"
+          size="icon-xs"
           isExpanded={expanded}
           onToggle={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
           data-row-interactive="true"

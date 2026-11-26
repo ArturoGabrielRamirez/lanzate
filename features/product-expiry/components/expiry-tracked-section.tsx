@@ -366,7 +366,7 @@ function TrackedProductCardRow({
               <Button
                 type="button"
                 variant="outline"
-                size="icon-sm"
+                size="icon-xs"
                 aria-label={t('moreActionsAria')}
                 data-row-interactive="true"
               >
@@ -405,18 +405,18 @@ function TrackedProductCardRow({
           <Button
             type="button"
             data-testid={`add-batch-btn-${product.id}`}
-            size="icon-sm"
+            size="icon-xs"
             variant="outline"
             data-row-interactive="true"
             aria-label={t('addBatchAria')}
             tooltip={t('addBatchAria')}
             onClick={() => onAddBatch(product)}
           >
-            <Plus className="size-4" />
+            <Plus />
           </Button>
           <Button
             type="button"
-            size="icon-sm"
+            size="icon-xs"
             variant="outline"
             data-row-interactive="true"
             disabled={product.activeBatchCount > 0}
@@ -424,7 +424,7 @@ function TrackedProductCardRow({
             tooltip={product.activeBatchCount > 0 ? t('disableTooltip') : t('disableAria')}
             onClick={handleDisable}
           >
-            <BellOff className="size-4" />
+            <BellOff />
           </Button>
         </div>
 
