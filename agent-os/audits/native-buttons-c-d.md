@@ -91,6 +91,34 @@ Se discutió cada excepción del grupo G. Resultado:
 
 **Pendiente que apareció al revisar en pantalla (2026-11-26): el botón de editar portada de `/profile` no es igual al de las tiendas.** En `/stores/:sub/*` la cámara es un `Button variant="default" size="icon"` con tooltip dentro de la barra de acciones del encabezado (`store-header-toolbar.tsx`), y `store-header-visual.tsx` **no** le pasa `onEditCover` al `EntityBanner`. En `/profile`, en cambio, `profile-header-visual.tsx` pasa `onEditCover` al `EntityBanner` y el botón sale encima de la portada (el que se migró en la tanda 4, un `Button size="field"` con ícono y texto al pasar el mouse). Lo pedido: que `/profile` tenga la misma interfaz, ubicación y comportamiento que las tiendas, es decir, la cámara en `profile-header-toolbar.tsx`. Para hacerlo cuando termine la rama: (1) sumar el botón de cámara a `ProfileHeaderToolbar` (necesita recibir `onEditCover`), (2) dejar de pasar `onEditCover` al banner en `profile-header-visual.tsx`, (3) como ningún otro lugar usa `onEditCover` del `EntityBanner` (`/u/:username` solo pasa `onEditAvatar`), borrar esa prop y su botón de `entity-banner.tsx`, y (4) mirar `/profile` en celular, donde la barra de acciones es un menú. No se hizo todavía.
 
+### Segunda búsqueda (2026-11-26): lo que no es un `<button>` literal pero cumple el mismo papel
+
+Se volvió a buscar en todo el repo (sin `node_modules`, `.next`, `backup` ni tests). **Los `<button>` nativos son exactamente los 18 documentados**, sin ninguno suelto. Pero aparecieron dos familias parecidas que esta auditoría no cubría:
+
+**Grupo J: `Button` de shadcn usado directo, sin pasar por el global** (no lleva el radio de 4 px ni `tooltip`, `isLoading`, `startIcon`...):
+
+| Archivo | Qué usa |
+|---|---|
+| `auth/components/claimed-orders-banner.tsx` (2), `EmailConfirmedHandler.tsx` (1), `PasswordResetHandler.tsx` (1) | `Button` de shadcn |
+| `products/components/inventory/transfer-stock-dialog.tsx` (1) | `Button` de shadcn |
+| `profile/components/danger-zone-container.tsx` (1), `deletion-countdown.tsx` (2) | `Button` de shadcn |
+| `sales/components/checkout-form/payment-collection-card.tsx` (2), `sales/components/pos-checkout-dialog.tsx` (4) | `Button` de shadcn |
+| `marketplace/components/mercadopago-connect-card.tsx:175`, `sales/components/order-detail/mp-chargeback-alert.tsx:36`, `stores/components/create-branch-form/payment-method-config-dialog.tsx:163` | `buttonVariants(...)` aplicado a un `<a>` o `Link` en vez de `<Button asChild>` |
+
+Propuesta: cambiar el import a `@/features/global/components/button/button` (misma API) y los tres `buttonVariants` a `<Button asChild variant=... size=...>`. `calendar.tsx` es shadcn por dentro y queda. Riesgo bajo, pero cambia el radio de esos botones a 4 px.
+
+**Grupo K: `div` o `Badge` con `role="button"`** (no son `<button>` pero hacen de botón):
+
+| Archivo | Qué es | Propuesta |
+|---|---|---|
+| `global/components/stepper/step-indicator.tsx:121` | Indicador de paso clickeable (`motion.div`) | Decidir con `generic-step-indicator`: igual que él, o `Button` |
+| `landing/components/hero-section-client.tsx:154` | Puntitos del carrusel de la portada (un `Badge` clickeable) | Revisar: son controles de carrusel; con `Button size="icon-xs"` o excepción comentada |
+| `products/components/product-image-gallery.tsx:120` y `storefront/components/storefront-image-gallery.tsx:118` | La imagen principal clickeable (abre el zoom) | Excepción: la imagen entera es el objetivo del clic |
+| `stores/components/create-branch-form/schedule-card.tsx:69` | Tarjeta entera clickeable con botones dentro (no puede ser `<button>` anidado) | Excepción, ya documentada en el propio archivo |
+| `global/components/media/gallery/media-upload-zone.tsx:61` | Zona para arrastrar y soltar archivos | Excepción: es una zona de carga, no un botón |
+
+No cuentan: `edit-store-images-button.tsx:53` y `create-store-button-gate.tsx:66` (un `span` que solo envuelve al disparador real) ni el `div` con `cursor-text` de `options-variants-step.tsx:1785` (da foco al input de etiquetas).
+
 **Conteo después de la tanda 4:** 18 `<button>` nativos en 14 archivos (eran 35 en 23 al empezar la rama). De esos, 3 son del código sin uso de la barra inferior, 3 son primitivas y el resto son las excepciones de la tabla.
 
 **Cambios de aspecto de la tanda 4:** botón flotante de Navi con borde y texto primarios; notificaciones sin leer con el tinte `secondary`; borrar de la galería de fotos con el estilo `destructive` sobre fondo opaco; "volver" de los menús sin la sombra al pasar el mouse; botón de portada primario.
