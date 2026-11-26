@@ -266,8 +266,8 @@ Después, `feature/eslint-conventions` fija las reglas (con la lista de excepcio
 |---|---|---|
 | `<select>` nativo (1) | `product-expiry/create-batch-dialog.tsx:206` | `SelectField` |
 | `<input>` nativo (3) | `auth/ResendConfirmationForm.tsx:47` (email), `sales/.../item-suffixes/date-item.tsx:153` (`type="time"`), `auth/claimable-order-card.tsx:25` (checkbox → `Checkbox`) | `InputField` / `Checkbox` |
-| `Select` de shadcn directo (5, de los 14 del §6d) | `notifications-page-container`, `checkout-single-step`, `payment-item`, `landing/contact-form`, `landing/support-reply-form` | `SelectField`; en el cobro puede hacer falta ampliarlo (tamaño compacto). Decidir caso por caso |
-| `ui/input` / `ui/textarea` / `ui/input-group` fuera de los campos globales (14) | `chat-input` (Navi), `edit-profile-dialog`, `markdown-editor`, `report-batch-dialog`, `renewal-approval-dialog`, `barcode-scanner-button`, `barcode-manual-entry-dialog`, `create-batch-dialog`, `declare-untracked-stock-dialog`, `delete-store-button`, `sale-event-form`, `delete-confirmation-modal`, `cancel-deletion-modal`, `email-field` | La lista y los grupos de `raw-form-inputs.md` (C fechas, D números, E texto, F textareas). Varios son excepción: chat de Navi, `markdown-editor` y `barcode-scanner-button` |
+| `Select` de shadcn directo (**13** fuera de `global`; la primera versión de este recuento decía 5 porque solo buscaba imports con comillas simples) | Los 5 de antes más `add-variant-dialog`, `transfer-option-field`, `initial-stock-branch-field`, `options-variants-step`, `delete-branch-dialog`, `pos-checkout-card`, `pos-permissions-card`, `pos-display-card` (el §6d original tenía razón) | `SelectField`, `OptionSelect` o ampliar el global. Ver §9 |
+| `ui/input` / `ui/textarea` / `ui/label` / `ui/switch` / `ui/checkbox` / `ui/radio-group` directos | `input` 18 archivos, `label` 17, `textarea` 7, **`switch` 19 (≈40 usos)**, `checkbox` 3, `radio-group` 2 | Ver §9: faltan en el global un `Switch` y un `Checkbox` controlados y una etiqueta suelta |
 | `<label>` nativo (4) | `options-variants-step`, `delete-store-button`, `delete-branch-dialog`, `pos-visibility-section` | `FieldLabel` / `Label` |
 | `<form>` nativo (18 sin contar `Form.tsx` ni `Dialog`) | 9 diálogos de cajas (`cash-registers`), `sale-event-form`, `generate-flyer-dialog`, `edit-profile-dialog`, `invite/edit-employee-dialog`, `edit-variant-form`, `store-theme-editor-dialog`, `accept-terms-button` | **A revisar:** ver si ya usan el `Form` global por dentro. Es la 3j |
 | Errores de campo a mano (`<p className="text-destructive">`, 14 archivos) | sin lista | `FieldError`; en listas, `ErrorState` (ya existe) |
@@ -337,3 +337,61 @@ Análisis hecho en `locale-formatting.md`, **sin código**. Hoy: `'es-AR'`/`'es-
 4. §8.7 tokens (con decisión previa de utilidades `bg-success` y de los 10 px), luego colores y `z-index`.
 5. §8.5 navegación e §8.6 fechas: tocan idioma y rutas, y 8.6 espera decisiones de Arturo y Horacio.
 6. §8.8 tipos, §8.9 media y, al final, §8.10.
+
+## 9. Análisis de controles de formulario (2026-11-26, antes de la rama `refactor/native-form-controls-sweep`)
+
+Búsqueda de `<select>`, `<input>`, `<label>` y primitivas de shadcn usadas sin pasar por el global. Sin la tienda pública. **Se corrigió un error de método del §8.1:** los imports con comillas dobles no se contaban; los números de arriba ya son los buenos.
+
+### 9.1 Nativos que quedan
+| Archivo | Qué es | Veredicto |
+|---|---|---|
+| `product-expiry/create-batch-dialog.tsx:206` | `<select>` de variante con `<option>`, estado con `useState`, estilo propio (`rounded-md`) | Migrar a `SelectField` controlado (el mismo diálogo ya usa `SelectField` para la sucursal) |
+| `auth/ResendConfirmationForm.tsx:47` | `<input type="email">` suelto, `h-10 rounded-md` | Migrar a `InputField` controlado (los otros formularios de `auth` ya lo usan con `className="bg-input"`) |
+| `auth/claimable-order-card.tsx:25` | `<input type="checkbox">` controlado por props, posición absoluta | Migrar a `Checkbox` (el de shadcn). Además tiene textos fijos ("Seleccionar pedido", "Pedido", "producto/productos") y `'es-AR'` |
+| `sales/.../item-suffixes/date-item.tsx:153` | `<input type="time">` dentro del popover del calendario, con ref y `onKeyDown` propios | A decidir: `InputField type="time"` no expone `ref` ni `onKeyDown`. Candidato a excepción comentada |
+| `products/.../options-variants-step.tsx:1814` y `<label>:1786` | Campo de etiquetas (chips + `<input>` sin borde dentro de una caja) | Excepción (patrón *tag input*, no hay global). El `<label>` sí pasa a `Label` o a texto con `aria`; el botón de quitar usa `aria-label` fijo en español ("Eliminar …") |
+| `stores/.../delete-store-button.tsx:118` y `delete-branch-dialog.tsx:312` | `<label>` + `Input` de "escribí el nombre para confirmar" (mismo patrón ×2) | Migrar a `InputField` controlado. El patrón está en 2 archivos (no en 3: `delete-confirmation-modal` pide motivo, contraseña y código, no el nombre), así que no justifica un diálogo global |
+| `stores/.../pos-visibility-section.tsx:68–104` | 4 `<label>` envolviendo un `<Switch>` | Pide un `Switch` controlado global (ver 9.3) |
+| `employees/edit-employee-dialog.tsx:122`, `invite-employee-dialog.tsx:135` | `<fieldset>` + `<legend>` con `CheckboxField`, más `<h4>` | Bien semánticamente. `field.tsx` ya exporta `FieldSet` / `FieldLegend`; cambio menor |
+| Excepciones que se quedan | `file` (`import-pick-step`, `media-upload-zone`, `store-header-visual` ×2, `edit-store-images-button`), `range` (`crop-view`, `canvas-editor-view` ×2, `background-remover-view`), `color` (`store-theme-color-field`), `pos-page-content:572` (`sr-only`), `number-stepper` (interno del componente global) | Documentadas en §3; sumar el comentario `eslint-disable` cuando exista la regla |
+
+Sin `<textarea>` nativo, `<datalist>`, `type="radio"` ni `contentEditable`. Tampoco hay `<select>`/`<input>`/`<label>` con `createElement` o `motion.*`.
+
+### 9.2 Lo que el campo global todavía no cubre
+- **`InputField` en modo controlado no asocia la etiqueta con el campo:** sin `name`, el `FieldLabel` no lleva `htmlFor` y el input no tiene `id` (líneas 133 y 157 de `input-field.tsx`). Migrar los diálogos de vencimientos o de borrado a ese modo dejaría etiquetas sin asociar: **hay que arreglarlo antes** (un `useId`) y de paso cubre `SearchField` y los que ya lo usan.
+- **No hay `Switch` ni `Checkbox` controlados.** `SwitchField` y `CheckboxField` exigen un `FormProvider` (usan `useFormContext`). Por eso 19 archivos (≈40 usos) usan el `Switch` de shadcn con su `<Label>` o `<label>` a mano, y `sale-event-product-target-row` / `refund-items-picker` arman `<Label><Checkbox/></Label>`.
+- **`SelectField` no tiene tamaño compacto, `id`, `aria-label` ni etiqueta a la izquierda.** Las filas de ajustes (POS ×4, `w-44`) y el cobro (`checkout-single-step`, `payment-item`) usan el `Select` crudo con `rounded-md` / `rounded-lg` / `bg-input` propios, que contradicen `FIELD_RADIUS_CLASSNAME`.
+- **No hay `RadioGroup` global** (2 usos, uno de ellos las tarjetas de método de creación de producto).
+- **El asterisco de obligatorio está en `text-red-500`** en `input-field`, `select-field` y `number-field`: un color de paleta dentro de los componentes globales. Debería usar `text-destructive`.
+
+### 9.3 `Select` de shadcn directo (13 archivos)
+| Archivo | Uso | Camino |
+|---|---|---|
+| `notifications-page-container` | Filtro de categoría, `h-8 w-36 rounded-[4px] text-xs` | `OptionSelect` (es un filtro, y ya existe) |
+| `landing/contact-form`, `support-reply-form` | Categoría con `Controller` a mano y `bg-card/75` | `SelectField` (con `className` para el fondo) |
+| `add-variant-dialog`, `initial-stock-branch-field`, `delete-branch-dialog` ×2, `options-variants-step` ×2 | Etiqueta + `Select` de formulario | `SelectField` |
+| `transfer-option-field` | Etiqueta mono en mayúsculas, con opciones con detalle | Ampliar `SelectField` (descripción en la opción) o dejar como componente propio de la transferencia |
+| `pos-checkout-card` ×2, `pos-display-card`, `pos-permissions-card` | Una fila de ajuste con el select a la derecha (`w-44`) | `OptionSelect` o un `SelectField` con `inline` |
+| `checkout-single-step` ×2, `payment-item` | Medio de pago por línea del cobro, uno deshabilitado | Decidir si el cobro va con `SelectField` compacto |
+| `global/pagination/list-pagination` | Tamaño de página, dentro del global | Excepción probable |
+
+### 9.4 Campos de shadcn con su etiqueta a mano (`Input` + `Label`)
+Mismo patrón (`<div className="flex flex-col gap-1.5"><Label/><Input/></div>`) en: `create-batch-dialog`, `report-batch-dialog`, `renewal-approval-dialog`, `declare-untracked-stock-dialog`, `edit-profile-dialog` (con `<form>` propio), `delete-confirmation-modal`, `cancel-deletion-modal`, `stock-adjust-form`, `edit-product-form-content` (lote en línea), `sale-event-form` (`Field` + `Input` para la fecha de inicio), `email-field`, `alert-settings-content` ×2, `store-fulfillment-step` ×2, `inventory-step` ×2, `inventory-list-container` (buscador → `SearchField`), `share-store-dialog` (link de solo lectura sin etiqueta ni nombre accesible; `InputField readOnly hideLabel` lo cubre: candidato, no excepción). `Textarea`: `report-batch-dialog`, `edit-profile-dialog`, `delete-confirmation-modal`, `cancel-deletion-modal`, `advanced-payment-section`, `ai-create-product-content`; `chat-input` de Navi es excepción.
+
+### 9.5 Otros hallazgos
+- `Badge` de shadcn directo en `options-variants-step`; `Card` en 7 archivos; `Collapsible` en 8 (patrón del catálogo, válido); `RadioGroup` en 2; `Alert` en 2 (`post-payment-banner`, `plan-limit-overage-banner`).
+- `radix`/`cmdk`/`vaul` directo: solo `@radix-ui/react-slot` en `access/gate.tsx` (aceptable). `sonner` se importa directo en ~70 archivos para `toast`: es el uso normal, no hace falta wrapper.
+- Tests que tocan archivos de la lista: `delete-store-button.test.ts`, `danger-page.test.ts`, `delete-branch-dialog-cash-blockers.test.tsx`, `expiry-components.test.tsx`, `config-dialog-components.test.ts`. No hay e2e.
+- `options-variants-step.tsx` (2.2 mil líneas) concentra 6 hallazgos: nativos, `Select`, `Switch`, `RadioGroup`, `Badge` y `InputGroup`.
+
+### 9.6 Revisión del 2026-11-26 (alcance "núcleo + global" y todo lo que no pasa por el global)
+- **Switch sin nombre accesible:** de ≈38 `<Switch>` fuera del global, solo 1 lleva `aria-label` o `id` con etiqueta; el resto va en el `suffix` de un `Item` con el texto al lado pero sin asociarlo (conteo con regex, aproximado). El `Switch` global nuevo tiene que **exigir** la etiqueta.
+- **Filas de ajuste con `Item suffix`:** 6 selects (POS ×4 en `Item`) y todos los switches de `settings/*` comparten el patrón "texto a la izquierda, control a la derecha". Para el select va `OptionSelect`; para el switch, `SwitchField` controlado con `hideLabel`.
+- **`SelectField` no deja darle estilo al trigger** (su `className` va al `Field`, no al trigger): `contact-form` y `support-reply-form` pasan `bg-card/75` al trigger. Hace falta `triggerClassName`.
+- **`transfer-option-field.tsx`** usa `h-11 rounded-xl border-2` con hover, sombra y anillo propios: está fuera del estilo industrial. Hay que alinearlo, no solo cambiar el componente.
+- **Primitivas de shadcn fuera del global que no son de formulario:** `Card` (7 archivos → `BaseCard`/`IndustrialCard`), `Alert` (2 → `Item variant="warning"` o un `Alert` global), `Tabs` (2 fuera, 3 dentro del global), `Badge` (1 → `Badge` global), `Calendar` (1, `date-item`), `Chart` (4, analytics), `RadioGroup` (2, con `Item asChild`), `Collapsible` (8) y `Skeleton` (41). Con el catálogo del `refactor-log` quedan **permitidos** `Skeleton`, `Collapsible`, `DropDrawer`, `Calendar` y `Chart`.
+
+### 9.7 Regla de la rama: CSS propio al mínimo (pedido de Arturo, 2026-11-26)
+En toda migración se usa el componente global con sus opciones (`variant`, `size`, `hideLabel`, `description`, `startIcon`, etc.). Un `className` solo vale para layout (`w-full`, posición, ancho de una columna). **No** se pasan color, fondo, borde, radio, alto ni tamaño de letra: si falta algo, se agrega una opción al global. Se aceptan excepciones solo si son estrictamente necesarias y quedan anotadas en `refactor-log.md` §5.
+
+Puntos de partida (revisar uno por uno, sin asumir): 11 archivos pasan `className` a `InputField`/`SelectField`/`NumberField` (`LoginForm`, `ChangePasswordForm`, `EmailChangeForm`, `PasswordResetForm`, `SetupPasswordForm`, `support-reply-form`, `edit-variant-form`, `options-variants-step`, `store-contact-step`, `store-basic-info-step`, `alert-settings-content`), con fondos como `bg-input` o `dark:bg-input! bg-card/75`; y 6 archivos pasan `className` a `Input`/`Textarea`/`SelectTrigger`/`Switch` de shadcn. Si el fondo de los formularios de auth y de la landing es una decisión de diseño real, va como variante del campo (por ejemplo `variant="surface"`), no repetido en cada uso.
