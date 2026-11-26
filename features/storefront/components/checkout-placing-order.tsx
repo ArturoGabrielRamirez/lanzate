@@ -11,38 +11,30 @@
 
 import { useTranslations } from 'next-intl'
 
-import { BaseCard, BaseCardContent } from '@/features/global/components/base-card/base-card'
 import { Spinner } from '@/features/global/components/spinner/spinner'
-import { Text } from '@/features/global/components/typography/text/text'
-import { Title } from '@/features/global/components/typography/title/title'
+import { StorefrontCard, StorefrontCardContent } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title'
 
 export function CheckoutPlacingOrder() {
   const t = useTranslations('storefront.checkout')
 
   return (
     <>
-      <Title as="h1" size="lg" className="mb-6 border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+      <StorefrontTitle as="h1" size="lg" className="mb-6">
         {t('pageTitle')}
-      </Title>
-      <BaseCard
-        padding="none"
-        rounded="xl"
-        style={{
-          backgroundColor: 'var(--sf-bg)',
-          borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
-          color: 'var(--sf-text)',
-        }}
-      >
-        <BaseCardContent className="flex flex-col items-center gap-3 py-16 text-center">
+      </StorefrontTitle>
+      <StorefrontCard className="gap-0 py-0">
+        <StorefrontCardContent className="flex flex-col items-center gap-3 px-5 py-16 text-center">
           <Spinner size="lg" label={t('placingOrder.title')} />
-          <Text className="text-lg font-semibold" style={{ color: 'var(--sf-text)' }}>
+          <StorefrontText className="text-lg font-semibold">
             {t('placingOrder.title')}
-          </Text>
-          <Text className="max-w-sm text-sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 70%, transparent)' }}>
+          </StorefrontText>
+          <StorefrontText className="max-w-sm text-sm" muted>
             {t('placingOrder.description')}
-          </Text>
-        </BaseCardContent>
-      </BaseCard>
+          </StorefrontText>
+        </StorefrontCardContent>
+      </StorefrontCard>
     </>
   )
 }

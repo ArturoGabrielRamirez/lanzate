@@ -15,14 +15,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
-import { Title } from '@/features/global/components/typography/title/title'
 import { randomUuid } from '@/features/global/utils/random-uuid'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { resolveStorefrontCartPricesAction } from '@/features/sale-events/actions'
 import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { resolvePosOrderErrorAction } from '@/features/sales/utils/resolve-pos-order-error'
-import { Button } from '@/features/shadcn/components/ui/button'
-import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { CheckoutAccountRequired } from '@/features/storefront/components/checkout-account-required'
 import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
 import { CheckoutCustomerInfoSection } from '@/features/storefront/components/checkout-customer-info-section'
@@ -32,7 +29,12 @@ import { CheckoutPaymentSection } from '@/features/storefront/components/checkou
 import { CheckoutPlacingOrder } from '@/features/storefront/components/checkout-placing-order'
 import { CheckoutSessionNotice } from '@/features/storefront/components/checkout-session-notice'
 import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontCard, StorefrontCardContent } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
 import { StorefrontMarkdown } from '@/features/storefront/components/ui/storefront-markdown'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title'
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { useLiveStorefrontAvailability } from '@/features/storefront/hooks/use-live-storefront-availability'
@@ -51,7 +53,6 @@ import { resolveCheckoutSessionOutcome } from '@/features/storefront/utils/check
 import type { CheckoutSessionOutcome } from '@/features/storefront/utils/checkout-session-outcome'
 import { buildStorefrontCheckoutTotals } from '@/features/storefront/utils/checkout-totals'
 import { resolveCheckoutBranchSelection } from '@/features/storefront/utils/resolve-checkout-branch-selection'
-import { Link } from '@/i18n/navigation'
 
 /** Nothing known yet: the live read fills it in (a stable object, not a new one per render) */
 const NO_AVAILABILITY: StorefrontAvailabilityMap = {}
@@ -424,32 +425,29 @@ export function CheckoutForm({
   if (items.length === 0) {
     return (
       <>
-        <Title as="h1" size="lg" className="border-none pb-0 mb-6" style={{ color: 'var(--sf-text)' }}>
+        <StorefrontTitle as="h1" size="lg" className="mb-6">
           {t('pageTitle')}
-        </Title>
-        <Card
-          style={{ backgroundColor: 'var(--sf-bg)', borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
-        >
-          <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
+        </StorefrontTitle>
+        <StorefrontCard>
+          <StorefrontCardContent className="flex flex-col items-center gap-3 py-16 text-center">
             <ShoppingBag
               className="h-10 w-10"
               style={{ color: 'color-mix(in srgb, var(--sf-text) 35%, transparent)' }}
             />
-            <p className="text-lg font-semibold" style={{ color: 'var(--sf-text)' }}>
+            <StorefrontText size="xs" className="text-lg font-semibold">
               {t('emptyCart.title')}
-            </p>
+            </StorefrontText>
             <p className="max-w-xs text-sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
               {t('emptyCart.description')}
             </p>
-            <Button
+            <StorefrontButton
               asChild
-              className="mt-2 text-white"
-              style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+              className="mt-2"
             >
-              <Link href={`/s/${subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}>{t('emptyCart.cta')}</Link>
-            </Button>
-          </CardContent>
-        </Card>
+              <StorefrontLink variant="plain" href={`/s/${subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}>{t('emptyCart.cta')}</StorefrontLink>
+            </StorefrontButton>
+          </StorefrontCardContent>
+        </StorefrontCard>
       </>
     )
   }
@@ -502,9 +500,9 @@ export function CheckoutForm({
     <>
       {/* Page title sits above both columns so the form column and the
           order summary column start flush at the same top edge. */}
-      <Title as="h1" size="lg" className="border-none pb-0 mb-6" style={{ color: 'var(--sf-text)' }}>
+      <StorefrontTitle as="h1" size="lg" className="mb-6">
         {t('pageTitle')}
-      </Title>
+      </StorefrontTitle>
 
       <FormProvider {...formMethods}>
       {/* No `items-start` here: the summary column's wrapper div is the actual
@@ -591,11 +589,10 @@ export function CheckoutForm({
 
           {/* Hidden while a session notice is up: the buyer picks one of its buttons */}
           {selectedPaymentMethodId && !sessionNotice && (
-            <Button
+            <StorefrontButton
               type="submit"
               size="lg"
-              className="w-full text-white"
-              style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+              className="w-full"
               disabled={isPending || checkoutTotals.belowMinimum || checkoutTotals.aboveMaximum}
             >
               {isPending
@@ -603,7 +600,7 @@ export function CheckoutForm({
                 : selectedMethod?.type === 'MERCADOPAGO'
                 ? t('payment.proceedToPayment')
                 : t('payment.placeOrder')}
-            </Button>
+            </StorefrontButton>
           )}
         </form>
         )}
@@ -647,12 +644,12 @@ export function CheckoutForm({
               disabled={isPending}
               label={t('confirmationDialog.cancelButton')}
             />
-            <Button
+            <StorefrontButton
               onClick={handleConfirmAccept}
               disabled={isPending}
             >
               {isPending ? t('payment.loading') : t('confirmationDialog.acceptButton')}
-            </Button>
+            </StorefrontButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

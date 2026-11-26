@@ -1,6 +1,6 @@
 # Componentes propios de la tienda pública (`Storefront*`)
 
-**Fecha:** 2026-11-25 · **Estado:** etapas 1, 2 y 3 hechas (la 3 sin commitear), 4 a 6 pendientes · **Rama de origen:** `feature/public-global-components`
+**Fecha:** 2026-11-25 · **Estado:** etapas 1 a 3 hechas y commiteadas, la 4 hecha (sin commitear), 5 y 6 pendientes · **Rama de origen:** `feature/public-global-components`
 
 **Cómo se hizo:** grep sobre los 74 `.tsx` de `features/storefront/components` y `app/[locale]/s`, más lectura a mano de los archivos clave (`storefront-input-field`, `storefront-theme-vars`, `dialog.tsx`, `refactor-log.md`). No se leyó cada línea de los 184 archivos del feature. Antes de migrar un archivo, leerlo entero.
 
@@ -191,16 +191,36 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
   - En cada uno: reemplazar `Card`, `BaseCard`, `Container`, `Text`, `Title`, `Badge`, `Skeleton`, `Separator`, `Button`, `Select` y `Label` por su `Storefront*`; borrar el `sfMutedText`, `MUTED_TEXT` o `WITHDRAWAL_PAGE_MUTED_COLOR` del archivo y usar la constante única.
   - Los overlays (`Dialog`, `Sheet`, `DropDrawer`, `DropdownMenu`, `Tooltip`, `Collapsible`) quedan para la etapa 5: no tocarlos acá.
 - **Tests:** correr `bun run test storefront` al cerrar cada sub-paso; actualizar los que dependan de clases o estructura.
-- **Comprobaciones al cerrar la etapa:** la 3 (copias del color) debe dar vacío; la 1 solo puede mostrar imports de los seis overlays, `Spinner` e íconos.
+- **Comprobaciones al cerrar la etapa:** la 3 (copias del color) debe dar vacío; la 1 solo puede mostrar imports de los overlays, `Spinner` e íconos.
 - **Prueba manual:** ver la guía 9.4 (sección 9).
-- **Commits sugeridos:** `refactor: tienda pública, etapa 4a: páginas de app/s con componentes propios`, y así 4b–4g.
+- **Commits sugeridos:** uno previo con las primitivas nuevas (`refactor: tienda pública, etapa 4: primitivas que faltaban (tarjeta seleccionable, input, botón de copiar, título hero)`) y después `refactor: tienda pública, etapa 4a: páginas y arrepentimiento con componentes propios`, y así 4b–4g.
+- **Hecho (2026-11-26), sin commitear:**
+  - **Primitivas que faltaban y se sumaron antes de migrar:** `StorefrontSelectableCard` (reemplaza al `Item` global como fila que se elige: es un botón de alternancia con foco, Enter, Espacio y `aria-pressed`; el `Item` era un `div` con `onClick`), `StorefrontInput` (reemplaza al `Input` de shadcn del buscador), `StorefrontCopyButton` (reemplaza al `CopyButton` global del código de arrepentimiento), `StorefrontForm` (reemplaza al `Form` global del formulario de arrepentimiento; ver abajo) y el tamaño `hero` de `StorefrontTitle` (reemplaza a `HeroText`).
+  - **Archivos por sub-paso** (sirven para partir el trabajo en un commit por sub-paso):
+    - **4a, páginas y arrepentimiento:** las 8 páginas con componentes de `app/[locale]/s/[subdomain]/` (las otras dos, el inicio y el layout, no tenían nada que migrar), `withdrawal-request-confirmation.tsx` y `withdrawal-request-form.tsx` (pasa a `StorefrontForm`), y se borra `constants/withdrawal-page.constants.ts` (ya nadie lo usa). La página de arrepentimiento se reescribió con `StorefrontCard` y `StorefrontList`.
+    - **4b, inicio:** `sections/banner-section`, `featured-products-section`, `hero-content`, `hero-section`, `promotions-section` y `text-block-section`.
+    - **4c, encabezado y menús:** `storefront-header`, `storefront-footer`, `storefront-withdrawal-strip`, `cart-header-button`, `storefront-mobile-menu` y `storefront-account-menu` (los enlaces pasan a `StorefrontLink`).
+    - **4d, listado:** `storefront-product-list-container` y `storefront-variant-card`.
+    - **4e, detalle:** `add-to-cart-button`, `product-add-to-cart-section`, `storefront-stock-line` y `product-reviews`.
+    - **4f, pedidos y perfil:** `buyer-orders-container`, `buyer-orders-list`, `storefront-order-card`, `storefront-order-summary`, `storefront-membership-card`, `storefront-profile-actions`, `storefront-claimable-order-card` y `storefront-claim-orders-panel`.
+    - **4g, checkout y seguimiento:** `cart-drawer`, `checkout-account-required`, `checkout-branch-section`, `checkout-form`, `checkout-order-summary`, `checkout-payment-section`, `checkout-placing-order`, `checkout-session-notice`, `checkout-step-card`, `mp-pay-card`, `order-downloads-section`, `order-status-timeline`, `order-summary-section`, `order-tracking-client`, `payment-instructions-card` y `post-checkout-banner`.
+  - **Verificación:** `tsc` en 0 errores; ESLint limpio en lo tocado (queda la advertencia previa de `checkout-form`); `bun run test storefront withdrawal`: solo los 6 fallos previos; `bun run test storefront/ui`: 18 archivos y 109 tests en verde (incluye los de la tarjeta seleccionable, el input, el botón de copiar, el formulario y el tamaño `hero`), más 11 tests de las secciones de selección del checkout. Comprobaciones: 2, 3 y 4 vacías; la 1 solo muestra overlays, `Spinner` e íconos (ver sección 6).
+- **Correcciones al plan que salieron al implementar:**
+  - **Faltaban cuatro primitivas** que el plan dejó en "evaluar caso por caso" (sección 2): las de arriba.
+  - **La comprobación 1 estaba mal escrita:** solo buscaba imports con comillas simples y se le escapaba `product-reviews` (comillas dobles); y contaba el archivo de tipos de `ui/`, que importa tipos de shadcn por diseño. Corregida (sección 8).
+  - **`Form` global migrado a `StorefrontForm`** (en `components/ui/`). Es una copia de su lógica (react-hook-form con acciones del servidor, avisos de carga y resultado, redirección y reinicio) con el botón de envío de la tienda: color principal, radio de la tienda, deshabilitado mientras hay errores de validación y con spinner mientras se envía. Se dejaron afuera el pie de diálogo, el botón Cancelar y las variantes del botón, que la tienda no usa. **Costo:** quedan dos copias de esa lógica (la global y la de la tienda): un arreglo en una hay que mirar si aplica a la otra. Ya no queda ningún `Form` global en la tienda.
+  - **Las tarjetas que eran `BaseCard`** reproducen su relleno (`gap-0 py-0` y `px-5`) para no mover el contenido, y ahora siguen el radio de la tienda.
+  - **El medio de pago elegido ya no muestra el punto verde** del `Item` (quedan el borde, el relleno y el tilde): es lo único que se perdió. Antes ninguna opción del checkout se podía elegir con el teclado (eran `div` con `onClick`, sin foco); ahora sí, salvo las sucursales sin stock, que siguen sin poder elegirse.
+  - **`StorefrontText` ya no trae el margen superior del `Text` global** (`[&:not(:first-child)]:mt-6`): era un defecto heredado, no estilo. Ese margen ganaba en especificidad a cualquier `mt-*` del llamador, así que los subtítulos escritos con `mt-1` o `mt-2` se veían a 24 px. Ahora se ven a lo que dice su clase (4 u 8 px). Además se convirtieron a `StorefrontText` 34 `<p>` crudos que eran equivalentes (mismo tamaño y color apagado o de texto) en 20 archivos.
+  - **Los estilos en línea con `var(--sf-*)` bajaron de 363 líneas en 62 archivos a 179 en 44.** Desaparecieron las copias del color apagado y los estilos de componentes; quedan los de elementos crudos (`<span>`, títulos, íconos) que ya usan las variables de la tienda. Reducirlos más es opcional y no bloquea ninguna comprobación.
+- **Pendiente de la etapa:** la prueba manual (guía 9.4), que necesita abrir la tienda.
 
 ### Etapa 5: overlays
 
 - **Objetivo:** que los diálogos, hojas y menús lleven el tema solos y desaparezcan las excepciones de los globales.
 - **Tareas:**
   - `StorefrontDialog`, `StorefrontSheet`, `StorefrontDropDrawer`, `StorefrontDropdownMenu`, `StorefrontTooltip`, `StorefrontCollapsible`, con el tema aplicado dentro del portal.
-  - Migrar la confirmación del checkout (`checkout-form`), `legal-content-dialog`, `cart-drawer`, menú de cuenta, menú del celular, filtros y ordenar, el tooltip de sucursal y el colapsable de filtros.
+  - Migrar la confirmación del checkout (`checkout-form`, que todavía usa el `Dialog` y el `CancelButton` globales), `legal-content-dialog`, `cart-drawer`, menú de cuenta, menú del celular, filtros y ordenar, el tooltip de sucursal y el colapsable de filtros.
   - Reemplazar el visor de zoom de `StorefrontImageGallery` (un `div` fijo con `role="dialog"`, sin foco atrapado ni bloqueo de scroll) por `StorefrontDialog`.
   - Borrar `DialogFooter layout="legacy"` y su rama de código en `dialog.tsx`, junto con su tipo en `dialog.types.ts`.
   - Si los overlays ya llevan el tema, borrar `StorefrontThemeVars` y su uso en el layout; si algún portal sigue necesitándolo, dejarlo y anotar cuál.
@@ -242,13 +262,13 @@ Cada fila dice cuáles de las seis tienen que devolver vacío para cerrar esa et
 | 1 | 2 | No hay nada migrado: 1, 3, 4, 5 y 6 se cumplen recién más adelante |
 | 2 | 2 y 4 | 1 y 3 esperan a la migración de pantallas (etapa 4), 5 a la de overlays (etapa 5) y 6 a la de lo compartido (etapa 3) |
 | 3 | 2, 4 y 6 | 1 y 3 esperan a la etapa 4 y 5 a la etapa 5 |
-| 4 | 2, 3, 4 y 6 | La 1 todavía puede mostrar los seis overlays (diálogo, hoja, menús, tooltip y colapsable), `Spinner` e íconos hasta la etapa 5; la 5 es de la etapa 5 |
+| 4 | 2, 3, 4 y 6 | La 1 todavía puede mostrar los overlays (diálogo, hoja, menús, tooltip y colapsable), `Spinner` e íconos hasta la etapa 5 (los overlays); la 5 es de la etapa 5 |
 | 5 | 1, 2, 3, 4, 5 y 6 | Ninguna: ya deben dar vacío las seis |
 | 6 | 1, 2, 3, 4, 5 y 6 | Ninguna: se pegan los resultados en el PR |
 
 ## 6. Qué puede seguir importando la tienda de los globales
 
-Solo piezas que no llevan estilo de marca: `formatCurrency`, hooks, utilidades, `Spinner` (si no se le pisa el color) e íconos. Todo lo visual pasa por `components/ui/`.
+Solo piezas que no llevan estilo de marca: `formatCurrency`, hooks, utilidades, `Spinner` (si no se le pisa el color) e íconos (`WhatsAppIcon`). Todo lo visual pasa por `components/ui/`. El archivo `types/storefront-ui.types.ts` queda fuera de la comprobación 1: describe las props de las primitivas y por eso importa tipos de shadcn.
 
 **Dentro de `components/ui/`**, además de `constants/`, `types/`, utilidades y shadcn/Radix, se aceptan dos excepciones que no pintan con la paleta de la app: `@/i18n/navigation` (el `Link` con prefijo de idioma de `StorefrontLink`) y el `InputField` global de `features/global/components/form` (el cableado de react-hook-form de `StorefrontInputField`). No agregar otras sin anotarlas acá.
 
@@ -268,9 +288,9 @@ Se corren desde la raíz del repo. Las que dicen "no debe devolver nada" son el 
 ```bash
 # 1. Fuera de components/ui/ nadie importa shadcn ni los globales visuales (no debe devolver nada,
 #    salvo lo permitido en la sección 6: Spinner sin color pisado e íconos)
-grep -rnE "from '@/features/(shadcn/components/ui|global/components)/" \
+grep -rnE "from ['\"]@/features/(shadcn/components/ui|global/components)/" \
   features/storefront "app/[locale]/s" --include=*.ts --include=*.tsx \
-  --exclude-dir=__tests__ | grep -v "^features/storefront/components/ui/"
+  --exclude-dir=__tests__ | grep -v "^features/storefront/components/ui/" | grep -v "storefront-ui.types.ts"
 
 # 2. components/ui/ no importa del resto de components/ (no debe devolver nada)
 grep -rnE "from '@/features/storefront/components/" features/storefront/components/ui \
@@ -395,6 +415,10 @@ Es la etapa con más cambios a la vista. Se prueba al cerrar cada sub-paso (4a a
 - El **texto apagado** pasa a 60 % en el pie y en la página de arrepentimiento (era 70 %).
 - El **borde** del resumen de pedido pasa de 10 % a 12 %.
 - Las **etiquetas de estado** (verde y rojo) usan colores fijos y no se tiñen con la tienda.
+- La **selección de sucursal y de medio de pago** ahora funciona con el teclado (Tab, Enter y Espacio; antes solo con el mouse), las sucursales sin stock siguen sin poder elegirse ni enfocarse, y el medio de pago elegido ya no muestra el punto verde (quedan el borde, el relleno y el tilde).
+- Las **reseñas** y la **página de arrepentimiento** usan los colores de la tienda (antes mezclaban los de la app).
+- El **espaciado de los textos** cambia: `StorefrontText` ya no suma 24 px de margen superior. Los subtítulos bajo los títulos (Mis pedidos, Perfil, Productos, descargas, arrepentimiento) quedan a 4 u 8 px, y los textos apilados de la confirmación de arrepentimiento y del cobro se ven más juntos.
+- El **botón "Enviar solicitud"** del formulario de arrepentimiento ahora es el de la tienda (antes era el de la app).
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
@@ -411,6 +435,10 @@ Es la etapa con más cambios a la vista. Se prueba al cerrar cada sub-paso (4a a
 | 4.11 | Radios | Probar una tienda con esquinas rectas y otra con las más redondeadas | Botones, tarjetas, campos y etiquetas siguen el radio elegido | |
 | 4.12 | Tienda oscura | Repetir 4.1, 4.3, 4.6 y 4.9 | Sin cuadros blancos ni grises de Lanzate | |
 | 4.13 | Vista previa del admin | Configuración, Apariencia | La vista previa se ve y cambia con el tema como antes | |
+| 4.14 | Elegir sucursal y medio de pago con teclado (4g) | En el checkout, con Tab llegar a una sucursal, pulsar Enter; después a un medio de pago, pulsar Espacio | Quedan marcados (borde y relleno del color principal y tilde). Una sucursal sin stock no se puede enfocar ni elegir (igual que antes). Al pasar el mouse sobre ella aparece el aviso de stock | |
+| 4.15 | Reseñas y detalle (4e) | Abrir un producto con reseñas en la tienda oscura | Estrellas, títulos, fechas y "Cargar más" con los colores de la tienda | |
+| 4.16 | Botón de envío del arrepentimiento (4a) | En `/withdrawal`, completar el formulario con un error (email inválido) y después bien; enviar | El botón usa el color principal de la tienda y su radio. Con un error de validación queda deshabilitado. Al enviar muestra el spinner y "Cargando..." y vuelve a la normalidad; sale la confirmación con el código | |
+| 4.17 | Espaciado de los textos | Mirar el subtítulo bajo el título en Mis pedidos, Perfil, Productos y descargas, y el texto del hero del inicio | Están pegados al título (4 a 8 px) en vez de a 24 px, y el hero deja 16 px entre el título y el subtítulo | |
 
 ### 9.5 Etapa 5: overlays (la más delicada)
 

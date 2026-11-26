@@ -3,19 +3,19 @@
 import { CheckCircle2, Store } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { Item } from '@/features/global/components/item/item'
-import { Button } from '@/features/shadcn/components/ui/button'
-import { Label } from '@/features/shadcn/components/ui/label'
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@/features/shadcn/components/ui/tooltip'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontLabel } from '@/features/storefront/components/ui/storefront-label'
+import { StorefrontSelectableCard } from '@/features/storefront/components/ui/storefront-selectable-card'
+import { StorefrontSkeleton } from '@/features/storefront/components/ui/storefront-skeleton'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 import type { CheckoutBranchSectionProps } from '@/features/storefront/types/checkout.types'
-
-const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
 
 export function CheckoutBranchSection({
   branches,
@@ -38,11 +38,11 @@ export function CheckoutBranchSection({
     <div className="space-y-4">
       {branchesLoading ? (
         <div className="space-y-2">
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
+          <StorefrontSkeleton className="h-14 w-full" />
+          <StorefrontSkeleton className="h-14 w-full" />
         </div>
       ) : cartEmpty ? (
-        <p className="text-sm" style={sfMutedText}>{t('branch.emptyCart')}</p>
+        <StorefrontText size="xs" muted className="text-sm">{t('branch.emptyCart')}</StorefrontText>
       ) : (
         <div className="space-y-2">
           {allBranchesDisabled && (
@@ -65,23 +65,10 @@ export function CheckoutBranchSection({
               return (
                 <Tooltip key={branch.branchId} delayDuration={200}>
                   <TooltipTrigger asChild>
-                    <Item
-                      interactive={!branch.disabled}
-                      hover="none"
-                      padding="sm"
-                      rounded="lg"
-                      className={branch.disabled ? 'cursor-not-allowed opacity-50' : undefined}
-                      onClick={() => {
-                        if (!branch.disabled) onBranchSelect(branch.branchId)
-                      }}
-                      style={{
-                        backgroundColor: isSelected
-                          ? 'color-mix(in srgb, var(--sf-primary) 6%, var(--sf-bg))'
-                          : 'var(--sf-bg)',
-                        borderColor: isSelected
-                          ? 'var(--sf-primary)'
-                          : 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
-                      }}
+                    <StorefrontSelectableCard
+                      selected={isSelected}
+                      disabled={branch.disabled}
+                      onClick={() => onBranchSelect(branch.branchId)}
                     >
                       <span
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md"
@@ -101,7 +88,7 @@ export function CheckoutBranchSection({
                           {branch.name || fulfillmentLabel}
                         </span>
                         {branch.name && (
-                          <span className="text-xs truncate" style={sfMutedText}>
+                          <span className="text-xs truncate" style={STOREFRONT_MUTED_TEXT_STYLE}>
                             {fulfillmentLabel}
                           </span>
                         )}
@@ -113,7 +100,7 @@ export function CheckoutBranchSection({
                           style={{ color: 'var(--sf-primary)' }}
                         />
                       )}
-                    </Item>
+                    </StorefrontSelectableCard>
                   </TooltipTrigger>
                   {branch.disabled && branch.disabledReason && (
                     <TooltipContent>
@@ -132,12 +119,12 @@ export function CheckoutBranchSection({
 
       {selectedBranch && (
         <div className="space-y-2">
-          <Label style={{ color: 'var(--sf-text)' }}>{t('fulfillment.title')}</Label>
+          <StorefrontLabel>{t('fulfillment.title')}</StorefrontLabel>
           <div className="flex gap-2">
             {selectedBranch.fulfillmentTypes.map((type) => {
               const isActive = selectedFulfillmentType === type
               return (
-                <Button
+                <StorefrontButton
                   key={type}
                   type="button"
                   variant={isActive ? 'default' : 'outline'}
@@ -149,7 +136,7 @@ export function CheckoutBranchSection({
                   onClick={() => onFulfillmentSelect(type)}
                 >
                   {type === 'PICKUP' ? t('fulfillment.pickup') : t('fulfillment.delivery')}
-                </Button>
+                </StorefrontButton>
               )
             })}
           </div>

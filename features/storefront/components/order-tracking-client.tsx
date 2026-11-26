@@ -18,14 +18,16 @@ import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
 import { WhatsAppIcon } from '@/features/global/components/icons/whatsapp-icon'
 import { formatNumber } from '@/features/global/utils/format-currency'
-import { Button } from '@/features/shadcn/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/features/shadcn/components/ui/card'
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import { MpPayCard } from '@/features/storefront/components/mp-pay-card'
 import { OrderDownloadsSection } from '@/features/storefront/components/order-downloads-section'
 import { OrderStatusTimeline } from '@/features/storefront/components/order-status-timeline'
 import { PaymentInstructionsCard } from '@/features/storefront/components/payment-instructions-card'
 import { PostCheckoutBanner } from '@/features/storefront/components/post-checkout-banner'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontCard, StorefrontCardContent, StorefrontCardHeader, StorefrontCardTitle } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontSkeleton } from '@/features/storefront/components/ui/storefront-skeleton'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { STOREFRONT_BORDER_STYLE, STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 import { confirmStorefrontMpReturnAction } from '@/features/storefront/orders/actions/confirm-storefront-mp-return.action'
 import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
 import type { MpReturnNotice, OrderTrackingClientProps, OrderTrackingData } from '@/features/storefront/types/tracking.types'
@@ -185,16 +187,15 @@ export function OrderTrackingClient({ initialData, subdomain, mpReturn }: OrderT
           {isPolling ? t('status.refreshing') : getStatusLabel()}
         </span>
         {!isTerminal && (
-          <Button
+          <StorefrontButton
             variant="ghost"
             size="sm"
             onClick={handleRefresh}
             disabled={isPolling}
-            style={{ color: 'var(--sf-text)' }}
           >
             <RefreshCw className={`mr-1 h-3 w-3 ${isPolling ? 'animate-spin' : ''}`} />
             {t('status.refresh')}
-          </Button>
+          </StorefrontButton>
         )}
       </div>
 
@@ -242,7 +243,7 @@ export function OrderTrackingClient({ initialData, subdomain, mpReturn }: OrderT
 
           {/* ── Order summary ──────────────────────────────────── */}
           {isPolling ? (
-            <Skeleton className="h-48 w-full" />
+            <StorefrontSkeleton className="h-48 w-full" />
           ) : (
             <OrderSummarySectionClient data={data} />
           )}
@@ -273,19 +274,18 @@ export function OrderTrackingClient({ initialData, subdomain, mpReturn }: OrderT
         </div>
 
         {/* ── Status timeline ─────────────────────────────────── */}
-        <Card
+        <StorefrontCard
           className="lg:sticky lg:top-20"
-          style={{ backgroundColor: 'var(--sf-bg)', borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
         >
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base" style={{ color: 'var(--sf-text)' }}>
+          <StorefrontCardHeader className="pb-3">
+            <StorefrontCardTitle className="text-base">
               {t('timeline.title')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </StorefrontCardTitle>
+          </StorefrontCardHeader>
+          <StorefrontCardContent>
             <OrderStatusTimeline events={data.events} fulfillmentType={data.fulfillmentType} />
-          </CardContent>
-        </Card>
+          </StorefrontCardContent>
+        </StorefrontCard>
       </div>
     </div>
   )
@@ -297,9 +297,6 @@ export function OrderTrackingClient({ initialData, subdomain, mpReturn }: OrderT
  */
 function OrderSummarySectionClient({ data }: { data: OrderTrackingData }) {
   const t = useTranslations('storefront.orderTracking.orderSummary')
-  const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
-  const sfBorder = { borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }
-
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -318,12 +315,12 @@ function OrderSummarySectionClient({ data }: { data: OrderTrackingData }) {
           </span>
         )}
       </div>
-      <p className="text-sm" style={sfMutedText}>{data.branchName}</p>
+      <StorefrontText size="xs" muted className="text-sm">{data.branchName}</StorefrontText>
 
       <div className="space-y-1">
         {data.items.map((item, idx) => (
           <div key={idx} className="flex justify-between text-sm">
-            <span style={sfMutedText}>
+            <span style={STOREFRONT_MUTED_TEXT_STYLE}>
               {item.productName} × {item.quantity}
             </span>
             <span style={{ color: 'var(--sf-text)' }}>
@@ -333,7 +330,7 @@ function OrderSummarySectionClient({ data }: { data: OrderTrackingData }) {
         ))}
       </div>
 
-      <div className="flex justify-between border-t pt-2 font-semibold" style={sfBorder}>
+      <div className="flex justify-between border-t pt-2 font-semibold" style={STOREFRONT_BORDER_STYLE}>
         <span style={{ color: 'var(--sf-text)' }}>{t('total')}</span>
         <span style={{ color: 'var(--sf-primary)' }}>
           {data.currency} ${formatNumber(data.total, { minimumFractionDigits: 2 })}
