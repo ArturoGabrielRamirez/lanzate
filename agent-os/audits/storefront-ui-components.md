@@ -374,9 +374,9 @@ No hay prueba manual: ninguna pantalla usa todavía las primitivas, así que no 
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| 1.1 | Tests de las primitivas | `bun run test storefront/ui` | Todos en verde | |
-| 1.2 | `ui/` no importa de `components/` | Comprobación 2 de la sección 8 | No devuelve nada | |
-| 1.3 | La tienda sigue igual | Abrir `/es/s/{tienda}` y `/es/s/{tienda}/products` | Se ven como antes de la etapa | |
+| 1.1 | Tests de las primitivas | `bun run test storefront/ui` | Todos en verde | ✅ |
+| 1.2 | `ui/` no importa de `components/` | Comprobación 2 de la sección 8 | No devuelve nada | ✅ |
+| 1.3 | La tienda sigue igual | Abrir `/es/s/{tienda}` y `/es/s/{tienda}/products` | Se ven como antes de la etapa | ✅ |
 
 ### 9.2 Etapa 2: controles
 
@@ -388,29 +388,29 @@ No hay prueba manual: ninguna pantalla usa todavía las primitivas, así que no 
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| 2.1 | Selector de idioma | En cualquier página de la tienda, mirar el encabezado a la derecha, junto al carrito. Pasar el mouse. Hacer clic. Volver a hacer clic | Botón cuadrado de 32 px con las letras del idioma en que está la página (`ES` o `EN`). Al pasar el mouse tiene un fondo suave del color del texto. Al hacer clic cambia el idioma y la URL cambia de `/es/` a `/en/` (y al revés) | |
-| 2.2 | Foco con teclado | Con Tab, llegar al selector de idioma y a los demás botones nuevos de esta tabla | Aparece un contorno del color principal de la tienda, nunca del azul del navegador ni del naranja de Lanzate | |
-| 2.3 | Menú de cuenta en escritorio | Con la sesión de comprador, ventana de 1024 px o más: clic en el círculo de la derecha | El círculo es redondo, de 32 px, con tu foto o tu inicial sobre el color principal de la tienda. Abre un menú titulado "Mi cuenta" con Mis pedidos, Perfil y Cerrar sesión; cada uno lleva a su pantalla | |
-| 2.4 | Menú del celular con sesión | Misma sesión, ventana de menos de 1024 px: tocar el círculo | Se ve el mismo círculo. Abre la hoja inferior (titulada "Navegación") con las opciones de la tienda y de tu cuenta | |
-| 2.5 | Menú del celular sin sesión | Ventana privada, menos de 1024 px: tocar el círculo | Círculo con el ícono de persona sobre el color principal. La hoja ofrece "Iniciar sesión" y crear cuenta | |
-| 2.6 | Ingresar en escritorio sin sesión | Ventana privada, 1024 px o más | En esa posición hay un botón con ícono de persona que lleva al ingreso. Es el botón de la etapa 4: acá solo se comprueba que no se rompió | |
-| 2.7 | Términos de venta en el pie | Bajar al pie. Requiere términos **publicados**; si no hay, el enlace no aparece y no es un fallo (solo se ve "Botón de arrepentimiento") | Aparece el enlace "Términos de venta" subrayado y en gris suave, junto a "Botón de arrepentimiento". Al hacer clic se abre un diálogo con el texto; se cierra con Escape y con la X | |
-| 2.8 | Términos con teclado | Tab hasta el enlace de términos y Enter | Se abre igual que con el mouse. Es un botón y no un enlace: no cambia la URL | |
-| 2.9 | Filtros del listado, escritorio | Abrir `/es/s/{tienda}/products` en 1024 px o más. Requiere P5. Hacer clic en opciones de cada grupo | A la izquierda hay un panel con grupos. Cada opción es una muestra de color, una miniatura o una píldora de texto. Al marcarla aparece un anillo del color principal y el listado se filtra. La URL gana `attrs=`. Al volver a hacer clic se desmarca | |
-| 2.10 | Estado accesible de los filtros | Inspeccionar una opción (o usar un lector de pantalla) | Tiene `role="checkbox"` y `aria-checked` en `true` o `false` según esté marcada | |
-| 2.11 | Filtros en celular | Menos de 1024 px: tocar el botón de filtros del listado | Se abre una hoja con "Ordenar por", los grupos y, abajo, "Limpiar" y "Listo". Las opciones se marcan igual que en escritorio y el listado de atrás se filtra | |
-| 2.12 | Opciones de variante | Abrir el detalle de P2. Hacer clic en un color y en un talle | Cada opción es una muestra o una píldora. La elegida queda con el anillo del color principal (las de texto, rellenas con el color principal). Cambian el precio, el stock o la imagen según corresponda | |
-| 2.13 | Combinación no disponible | En P2, elegir una opción que deje una combinación inexistente | La opción se ve con opacidad baja (40 %), no cambia la variante al hacer clic, pero se puede enfocar con Tab (para que el comprador entienda que existe y no está disponible) | |
-| 2.14 | Producto de una sola variante | Abrir P1 | No se muestran opciones de variante y se puede agregar al carrito sin elegir nada | |
-| 2.15 | Presionar una opción | Mantener apretado el clic sobre una opción de filtro o de variante | Se achica una sola vez (no un doble efecto) y vuelve al soltar | |
-| 2.16 | Cerrar el aviso "creá tu cuenta" | Ventana privada: hacer un pedido como invitado con un email. En la página del pedido (`/es/s/{tienda}/orders/{id}`) aparece un aviso "Guardá tu historial de compras", con el botón "Crear cuenta gratis" y una X en la esquina derecha. Hacer clic en la X. Recargar | La X está en la misma esquina de siempre (el ícono no se corrió). Al pasar el mouse tiene un fondo suave. Al cerrar el aviso desaparece y, al recargar, no vuelve | |
-| 2.17 | Aviso de pedidos reclamados | Iniciar sesión con el email del pedido anterior y reclamarlo; o abrir `/es/s/{tienda}/my-orders?claimed=2` | Aparece un aviso "Se vincularon 2 pedidos a tu cuenta" con una X. La X lo cierra | |
-| 2.18 | Reclamar pedidos con casillas | Hacer dos pedidos como invitado con el mismo email. Con una cuenta con ese email, abrir `/es/s/{tienda}/my-orders`. Tocar "Elegir cuáles" | Aparece el panel "Pedidos anteriores encontrados" con los dos pedidos y los botones "Vincular todos" y "Elegir cuáles". Tras "Elegir cuáles" aparece una casilla arriba a la derecha de cada pedido. Se tilda con clic o con la barra espaciadora; tildada se ve con el color principal de la tienda. El texto "N de 2 seleccionados" sube y baja, y "Vincular (N)" queda deshabilitado con 0 seleccionados | |
-| 2.19 | Vincular y cancelar | En el panel anterior, tildar uno y vincular. Repetir con otro y tocar Cancelar | Al vincular, el pedido aparece en "Mis pedidos" con la marca "Recién vinculado" y se ve el aviso de la prueba 2.17. "Cancelar" vuelve al estado inicial sin vincular nada | |
-| 2.20 | Campos del checkout | Agregar P1 al carrito y abrir `/es/s/{tienda}/checkout`. Completar el contacto y la dirección. Dejar un campo obligatorio vacío y salir de él | Los campos tienen borde fino del color de la tienda, esquinas de la tienda y fondo del color de la tienda. El error de un campo obligatorio vacío aparece (al salir del campo o al intentar continuar). Con todo completo se puede continuar | |
-| 2.21 | Formulario de arrepentimiento | Abrir `/es/s/{tienda}/withdrawal` y completar los campos con un pedido real (número y email) | Los campos se ven igual que en el checkout. Al enviar, el formulario se reemplaza por una confirmación con el código de la solicitud | |
-| 2.22 | Tienda oscura | Repetir 2.1, 2.3, 2.7, 2.9, 2.12 y 2.18 en la tienda oscura | Todo legible, sin cuadros blancos ni grises de Lanzate | |
-| 2.23 | El panel de administración no cambió | En el admin, abrir Configuración, Apariencia, y un diálogo con campos (por ejemplo crear una sucursal) | La vista previa de la tienda y los campos del admin se ven como antes | |
+| 2.1 | Selector de idioma | En cualquier página de la tienda, mirar el encabezado a la derecha, junto al carrito. Pasar el mouse. Hacer clic. Volver a hacer clic | Botón cuadrado de 32 px con las letras del idioma en que está la página (`ES` o `EN`). Al pasar el mouse tiene un fondo suave del color del texto. Al hacer clic cambia el idioma y la URL cambia de `/es/` a `/en/` (y al revés) | ✅ |
+| 2.2 | Foco con teclado | Con Tab, llegar al selector de idioma y a los demás botones nuevos de esta tabla | Aparece un contorno del color principal de la tienda, nunca del azul del navegador ni del naranja de Lanzate | ✅ |
+| 2.3 | Menú de cuenta en escritorio | Con la sesión de comprador, ventana de 1024 px o más: clic en el círculo de la derecha | El círculo es redondo, de 32 px, con tu foto o tu inicial sobre el color principal de la tienda. Abre un menú titulado "Mi cuenta" con Mis pedidos, Perfil y Cerrar sesión; cada uno lleva a su pantalla | ✅ |
+| 2.4 | Menú del celular con sesión | Misma sesión, ventana de menos de 1024 px: tocar el círculo | Se ve el mismo círculo. Abre la hoja inferior (titulada "Navegación") con las opciones de la tienda y de tu cuenta | ✅ |
+| 2.5 | Menú del celular sin sesión | Ventana privada, menos de 1024 px: tocar el círculo | Círculo con el ícono de persona sobre el color principal. La hoja ofrece "Iniciar sesión" y crear cuenta | ✅ |
+| 2.6 | Ingresar en escritorio sin sesión | Ventana privada, 1024 px o más | En esa posición hay un botón con ícono de persona que lleva al ingreso. Es el botón de la etapa 4: acá solo se comprueba que no se rompió | ✅ |
+| 2.7 | Términos de venta en el pie | Bajar al pie. Requiere términos **publicados**; si no hay, el enlace no aparece y no es un fallo (solo se ve "Botón de arrepentimiento") | Aparece el enlace "Términos de venta" subrayado y en gris suave, junto a "Botón de arrepentimiento". Al hacer clic se abre un diálogo con el texto; se cierra con Escape y con la X | ✅ |
+| 2.8 | Términos con teclado | Tab hasta el enlace de términos y Enter | Se abre igual que con el mouse. Es un botón y no un enlace: no cambia la URL | ✅ |
+| 2.9 | Filtros del listado, escritorio | Abrir `/es/s/{tienda}/products` en 1024 px o más. Requiere P5. Hacer clic en opciones de cada grupo | A la izquierda hay un panel con grupos. Cada opción es una muestra de color, una miniatura o una píldora de texto. Al marcarla aparece un anillo del color principal y el listado se filtra. La URL gana `attrs=`. Al volver a hacer clic se desmarca | ✅ |
+| 2.10 | Estado accesible de los filtros | Inspeccionar una opción (o usar un lector de pantalla) | Tiene `role="checkbox"` y `aria-checked` en `true` o `false` según esté marcada | ✅ |
+| 2.11 | Filtros en celular | Menos de 1024 px: tocar el botón de filtros del listado | Se abre una hoja con "Ordenar por", los grupos y, abajo, "Limpiar" y "Listo". Las opciones se marcan igual que en escritorio y el listado de atrás se filtra | ✅ |
+| 2.12 | Opciones de variante | Abrir el detalle de P2. Hacer clic en un color y en un talle | Cada opción es una muestra o una píldora. La elegida queda con el anillo del color principal (las de texto, rellenas con el color principal). Cambian el precio, el stock o la imagen según corresponda | ✅ |
+| 2.13 | Combinación no disponible | En P2, elegir una opción que deje una combinación inexistente | La opción se ve con opacidad baja (40 %), no cambia la variante al hacer clic, pero se puede enfocar con Tab (para que el comprador entienda que existe y no está disponible) | ✅ |
+| 2.14 | Producto de una sola variante | Abrir P1 | No se muestran opciones de variante y se puede agregar al carrito sin elegir nada | ✅ |
+| 2.15 | Presionar una opción | Mantener apretado el clic sobre una opción de filtro o de variante | Se achica una sola vez (no un doble efecto) y vuelve al soltar | ✅ |
+| 2.16 | Cerrar el aviso "creá tu cuenta" | Ventana privada: hacer un pedido como invitado con un email. En la página del pedido (`/es/s/{tienda}/orders/{id}`) aparece un aviso "Guardá tu historial de compras", con el botón "Crear cuenta gratis" y una X en la esquina derecha. Hacer clic en la X. Recargar | La X está en la misma esquina de siempre (el ícono no se corrió). Al pasar el mouse tiene un fondo suave. Al cerrar el aviso desaparece y, al recargar, no vuelve | ✅ |
+| 2.17 | Aviso de pedidos reclamados | Iniciar sesión con el email del pedido anterior y reclamarlo; o abrir `/es/s/{tienda}/my-orders?claimed=2` | Aparece un aviso "Se vincularon 2 pedidos a tu cuenta" con una X. La X lo cierra | ✅ |
+| 2.18 | Reclamar pedidos con casillas | Hacer dos pedidos como invitado con el mismo email. Con una cuenta con ese email, abrir `/es/s/{tienda}/my-orders`. Tocar "Elegir cuáles" | Aparece el panel "Pedidos anteriores encontrados" con los dos pedidos y los botones "Vincular todos" y "Elegir cuáles". Tras "Elegir cuáles" aparece una casilla arriba a la derecha de cada pedido. Se tilda con clic o con la barra espaciadora; tildada se ve con el color principal de la tienda. El texto "N de 2 seleccionados" sube y baja, y "Vincular (N)" queda deshabilitado con 0 seleccionados | ✅ |
+| 2.19 | Vincular y cancelar | En el panel anterior, tildar uno y vincular. Repetir con otro y tocar Cancelar | Al vincular, el pedido aparece en "Mis pedidos" con la marca "Recién vinculado" y se ve el aviso de la prueba 2.17. "Cancelar" vuelve al estado inicial sin vincular nada | ✅ |
+| 2.20 | Campos del checkout | Agregar P1 al carrito y abrir `/es/s/{tienda}/checkout`. Completar el contacto y la dirección. Dejar un campo obligatorio vacío y salir de él | Los campos tienen borde fino del color de la tienda, esquinas de la tienda y fondo del color de la tienda. El error de un campo obligatorio vacío aparece (al salir del campo o al intentar continuar). Con todo completo se puede continuar | ✅ |
+| 2.21 | Formulario de arrepentimiento | Abrir `/es/s/{tienda}/withdrawal` y completar los campos con un pedido real (número y email) | Los campos se ven igual que en el checkout. Al enviar, el formulario se reemplaza por una confirmación con el código de la solicitud | ✅ |
+| 2.22 | Tienda oscura | Repetir 2.1, 2.3, 2.7, 2.9, 2.12 y 2.18 en la tienda oscura | Todo legible, sin cuadros blancos ni grises de Lanzate | ✅ |
+| 2.23 | El panel de administración no cambió | En el admin, abrir Configuración, Apariencia, y un diálogo con campos (por ejemplo crear una sucursal) | La vista previa de la tienda y los campos del admin se ven como antes | ✅ |
 
 ### 9.3 Etapa 3: mover y duplicar lo compartido
 
@@ -418,18 +418,18 @@ No hay prueba manual: ninguna pantalla usa todavía las primitivas, así que no 
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| 3.1 | Galería del detalle (copia propia) | Abrir el detalle de P3 | Se ve la imagen principal y las miniaturas. Al elegir una miniatura cambia la imagen. Se puede ampliar y se cierra con Escape. Todo en los colores de la tienda | |
-| 3.2 | Galería del administrador intacta | En el admin, abrir el detalle de P3 | La galería del hero del producto se ve y funciona como antes | |
-| 3.3 | Reseñas | Abrir el detalle de un producto. Si algún producto tiene reseñas, abrir ese; si hay más de una página, pulsar "Cargar más" | Si tiene reseñas, se ven con su puntaje, sin cambios, y "Cargar más" agrega las siguientes. Si no tiene, la página no se rompe | |
-| 3.4 | Variantes del detalle | Abrir P2, elegir una variante, agregar al carrito y abrir el carrito | El precio, el stock y el botón de agregar reflejan la variante. El carrito la muestra con su nombre | |
-| 3.5 | Arrepentimiento completo | Abrir `/es/s/{tienda}/withdrawal`, completar con un pedido real y enviar | Se ve la página con sus tarjetas y listas, el formulario envía y aparece la confirmación con el código. Los textos están en español, sin claves tipo `storefront.withdrawal.xxx` | |
-| 3.6 | Arrepentimiento en el admin | En el admin, Pedidos, Arrepentimientos | La solicitud de 3.5 aparece en la lista y su detalle abre bien | |
-| 3.7 | Términos con los colores de la tienda | Abrir los términos desde el pie y desde el checkout, con la tienda oscura | Los títulos, párrafos, listas, enlaces, cita, tabla y código se ven con el texto y el color principal de la tienda. Ya no aparecen los grises ni el naranja de Lanzate | |
-| 3.8 | Términos del admin y legales sin cambio | En el admin, Configuración, Legal (la vista previa del editor) y, si hay términos pendientes de aceptar para tu usuario, `/es/accept-terms` | Se ven como antes, con la paleta de la app | |
-| 3.9 | Ícono de WhatsApp | Abrir `/es` (sección de inteligencia de la landing), una tarjeta de pedido en "Mis pedidos" y el seguimiento de un pedido de una tienda con WhatsApp | El ícono se ve igual en los tres lugares | |
-| 3.10 | Producto sin imágenes | Abrir un producto sin imágenes | Se ve un recuadro punteado con "Todavía no hay imágenes" (antes decía "No image set yet" en inglés) y no hay botones | |
-| 3.11 | Teclado en la galería | En P3, enfocar la imagen principal y usar flecha izquierda, flecha derecha, Enter y Escape | Las flechas cambian de imagen, Enter amplía y Escape cierra | |
-| 3.12 | Detalle de producto del administrador | En el admin, abrir un producto con variantes | Se ve como antes (se borraron `VariantSelector` y `ProductVariantSection`, que no se usaban) | |
+| 3.1 | Galería del detalle (copia propia) | Abrir el detalle de P3 | Se ve la imagen principal y las miniaturas. Al elegir una miniatura cambia la imagen. Se puede ampliar y se cierra con Escape. Todo en los colores de la tienda | ✅ |
+| 3.2 | Galería del administrador intacta | En el admin, abrir el detalle de P3 | La galería del hero del producto se ve y funciona como antes | ✅ |
+| 3.3 | Reseñas | Abrir el detalle de un producto. Si algún producto tiene reseñas, abrir ese; si hay más de una página, pulsar "Cargar más" | Si tiene reseñas, se ven con su puntaje, sin cambios, y "Cargar más" agrega las siguientes. Si no tiene, la página no se rompe | ✅ |
+| 3.4 | Variantes del detalle | Abrir P2, elegir una variante, agregar al carrito y abrir el carrito | El precio, el stock y el botón de agregar reflejan la variante. El carrito la muestra con su nombre | ✅ |
+| 3.5 | Arrepentimiento completo | Abrir `/es/s/{tienda}/withdrawal`, completar con un pedido real y enviar | Se ve la página con sus tarjetas y listas, el formulario envía y aparece la confirmación con el código. Los textos están en español, sin claves tipo `storefront.withdrawal.xxx` | ✅ |
+| 3.6 | Arrepentimiento en el admin | En el admin, Pedidos, Arrepentimientos | La solicitud de 3.5 aparece en la lista y su detalle abre bien | ✅ |
+| 3.7 | Términos con los colores de la tienda | Abrir los términos desde el pie y desde el checkout, con la tienda oscura | Los títulos, párrafos, listas, enlaces, cita, tabla y código se ven con el texto y el color principal de la tienda. Ya no aparecen los grises ni el naranja de Lanzate | ✅ |
+| 3.8 | Términos del admin y legales sin cambio | En el admin, Configuración, Legal (la vista previa del editor) y, si hay términos pendientes de aceptar para tu usuario, `/es/accept-terms` | Se ven como antes, con la paleta de la app | ✅ |
+| 3.9 | Ícono de WhatsApp | Abrir `/es` (sección de inteligencia de la landing), una tarjeta de pedido en "Mis pedidos" y el seguimiento de un pedido de una tienda con WhatsApp | El ícono se ve igual en los tres lugares | ✅ |
+| 3.10 | Producto sin imágenes | Abrir un producto sin imágenes | Se ve un recuadro punteado con "Todavía no hay imágenes" (antes decía "No image set yet" en inglés) y no hay botones | ✅ |
+| 3.11 | Teclado en la galería | En P3, enfocar la imagen principal y usar flecha izquierda, flecha derecha, Enter y Escape | Las flechas cambian de imagen, Enter amplía y Escape cierra | ✅ |
+| 3.12 | Detalle de producto del administrador | En el admin, abrir un producto con variantes | Se ve como antes (se borraron `VariantSelector` y `ProductVariantSection`, que no se usaban) | ✅ |
 
 ### 9.4 Etapa 4: migrar las pantallas
 
@@ -447,23 +447,23 @@ Es la etapa con más cambios a la vista. Se prueba al cerrar cada sub-paso (4a a
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| 4.1 | Inicio (4a, 4b) | Abrir `/es/s/{tienda}` en las dos tiendas | Se ven el hero, el banner, los productos destacados, las promociones y los bloques de texto que tenga la tienda, con sus colores | |
-| 4.2 | Encabezado y pie (4c) | Pasar el mouse por los enlaces del encabezado. Mirar el pie | Cada enlace tiene un fondo suave al pasar el mouse (no el gris de Lanzate). El pie muestra el texto en gris suave | |
-| 4.3 | Listado (4d) | `/es/s/{tienda}/products`: buscar, ordenar, filtrar, paginar | Las tarjetas de producto, el buscador, el orden, los filtros y la paginación funcionan y siguen el color y el radio de la tienda | |
-| 4.4 | Detalle (4e) | Abrir P2 | Título, precio, etiquetas, variantes, cantidad y botón de agregar funcionan | |
-| 4.5 | Carrito (4g) | Agregar productos, cambiar cantidades con más y menos, quitar uno | Los totales cambian bien. Un producto digital no pasa de 1 unidad | |
-| 4.6 | Checkout con productos físicos (4g) | Comprar P1 hasta el final | Se pueden completar contacto, entrega y pago, y se crea el pedido | |
-| 4.7 | Checkout digital y mixto (4g) | Comprar solo P4, y después P4 con P1 | Solo digital: aparece "Entrega digital" y no pide dirección. Mixto: muestra la nota sobre los digitales y el total no suma envío de los digitales | |
-| 4.8 | Seguimiento y descargas (4g) | Abrir el pedido de 4.6 y el de 4.7 | El seguimiento muestra la línea de estados. El pedido digital muestra la sección de descargas y el enlace de `/descargas/{token}` funciona | |
-| 4.9 | Pedidos y perfil (4f) | Con la sesión, abrir Mis pedidos y Perfil | Las tarjetas, el resumen y las acciones siguen los colores de la tienda | |
-| 4.10 | Arrepentimiento | Abrir `/withdrawal` | Las tarjetas siguen el radio de la tienda y las listas se ven con el texto apagado al 60 % | |
-| 4.11 | Radios | Probar una tienda con esquinas rectas y otra con las más redondeadas | Botones, tarjetas, campos y etiquetas siguen el radio elegido | |
-| 4.12 | Tienda oscura | Repetir 4.1, 4.3, 4.6 y 4.9 | Sin cuadros blancos ni grises de Lanzate | |
-| 4.13 | Vista previa del admin | Configuración, Apariencia | La vista previa se ve y cambia con el tema como antes | |
-| 4.14 | Elegir sucursal y medio de pago con teclado (4g) | En el checkout, con Tab llegar a una sucursal, pulsar Enter; después a un medio de pago, pulsar Espacio | Quedan marcados (borde y relleno del color principal y tilde). Una sucursal sin stock no se puede enfocar ni elegir (igual que antes). Al pasar el mouse sobre ella aparece el aviso de stock | |
-| 4.15 | Reseñas y detalle (4e) | Abrir un producto con reseñas en la tienda oscura | Estrellas, títulos, fechas y "Cargar más" con los colores de la tienda | |
-| 4.16 | Botón de envío del arrepentimiento (4a) | En `/withdrawal`, completar el formulario con un error (email inválido) y después bien; enviar | El botón usa el color principal de la tienda y su radio. Con un error de validación queda deshabilitado. Al enviar muestra el spinner y "Cargando..." y vuelve a la normalidad; sale la confirmación con el código | |
-| 4.17 | Espaciado de los textos | Mirar el subtítulo bajo el título en Mis pedidos, Perfil, Productos y descargas, y el texto del hero del inicio | Están pegados al título (4 a 8 px) en vez de a 24 px, y el hero deja 16 px entre el título y el subtítulo | |
+| 4.1 | Inicio (4a, 4b) | Abrir `/es/s/{tienda}` en las dos tiendas | Se ven el hero, el banner, los productos destacados, las promociones y los bloques de texto que tenga la tienda, con sus colores | ✅ |
+| 4.2 | Encabezado y pie (4c) | Pasar el mouse por los enlaces del encabezado. Mirar el pie | Cada enlace tiene un fondo suave al pasar el mouse (no el gris de Lanzate). El pie muestra el texto en gris suave | ✅ |
+| 4.3 | Listado (4d) | `/es/s/{tienda}/products`: buscar, ordenar, filtrar, paginar | Las tarjetas de producto, el buscador, el orden, los filtros y la paginación funcionan y siguen el color y el radio de la tienda | ✅ |
+| 4.4 | Detalle (4e) | Abrir P2 | Título, precio, etiquetas, variantes, cantidad y botón de agregar funcionan | ✅ |
+| 4.5 | Carrito (4g) | Agregar productos, cambiar cantidades con más y menos, quitar uno | Los totales cambian bien. Un producto digital no pasa de 1 unidad | ✅ |
+| 4.6 | Checkout con productos físicos (4g) | Comprar P1 hasta el final | Se pueden completar contacto, entrega y pago, y se crea el pedido | ✅ |
+| 4.7 | Checkout digital y mixto (4g) | Comprar solo P4, y después P4 con P1 | Solo digital: aparece "Entrega digital" y no pide dirección. Mixto: muestra la nota sobre los digitales y el total no suma envío de los digitales | ✅ |
+| 4.8 | Seguimiento y descargas (4g) | Abrir el pedido de 4.6 y el de 4.7 | El seguimiento muestra la línea de estados. El pedido digital muestra la sección de descargas y el enlace de `/descargas/{token}` funciona | ✅ |
+| 4.9 | Pedidos y perfil (4f) | Con la sesión, abrir Mis pedidos y Perfil | Las tarjetas, el resumen y las acciones siguen los colores de la tienda | ✅ |
+| 4.10 | Arrepentimiento | Abrir `/withdrawal` | Las tarjetas siguen el radio de la tienda y las listas se ven con el texto apagado al 60 % | ✅ |
+| 4.11 | Radios | Probar una tienda con esquinas rectas y otra con las más redondeadas | Botones, tarjetas, campos y etiquetas siguen el radio elegido | ✅ |
+| 4.12 | Tienda oscura | Repetir 4.1, 4.3, 4.6 y 4.9 | Sin cuadros blancos ni grises de Lanzate | ✅ |
+| 4.13 | Vista previa del admin | Configuración, Apariencia | La vista previa se ve y cambia con el tema como antes | ✅ |
+| 4.14 | Elegir sucursal y medio de pago con teclado (4g) | En el checkout, con Tab llegar a una sucursal, pulsar Enter; después a un medio de pago, pulsar Espacio | Quedan marcados (borde y relleno del color principal y tilde). Una sucursal sin stock no se puede enfocar ni elegir (igual que antes). Al pasar el mouse sobre ella aparece el aviso de stock | ✅ |
+| 4.15 | Reseñas y detalle (4e) | Abrir un producto con reseñas en la tienda oscura | Estrellas, títulos, fechas y "Cargar más" con los colores de la tienda | ✅ |
+| 4.16 | Botón de envío del arrepentimiento (4a) | En `/withdrawal`, completar el formulario con un error (email inválido) y después bien; enviar | El botón usa el color principal de la tienda y su radio. Con un error de validación queda deshabilitado. Al enviar muestra el spinner y "Cargando..." y vuelve a la normalidad; sale la confirmación con el código | ✅ |
+| 4.17 | Espaciado de los textos | Mirar el subtítulo bajo el título en Mis pedidos, Perfil, Productos y descargas, y el texto del hero del inicio | Están pegados al título (4 a 8 px) en vez de a 24 px, y el hero deja 16 px entre el título y el subtítulo | ✅ |
 
 ### 9.5 Etapa 5: overlays (la más delicada)
 
@@ -478,30 +478,30 @@ Se prueba en **escritorio y en celular**, con mouse y con teclado.
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| 5.1 | Carrito (hoja lateral) | Abrir el carrito con el ícono. Cerrar con la X, con Escape y con un clic afuera | Se abre y cierra de las tres formas. Con la hoja abierta, Tab no sale de ella y la página de atrás no se desplaza | |
-| 5.2 | Confirmación del checkout | Completar un checkout y llegar a la confirmación | El diálogo se ve con los colores de la tienda. Abajo hay "Cancelar" (con borde) y el botón de aceptar. Aceptar termina el pedido y cierra; Cancelar cierra sin crearlo. Escape y la X también cierran. En celular los botones quedan uno sobre otro, con el de aceptar arriba | |
-| 5.3 | Términos legales | Abrir los términos desde el pie y desde el checkout, en escritorio y en celular | En escritorio es un diálogo y en celular una hoja inferior. Se cierra con Escape y con la X; el texto hace scroll adentro | |
-| 5.4 | Menú de cuenta | Escritorio con sesión: abrir con clic y con Enter, moverse con las flechas, cerrar con Escape | Las opciones se resaltan con el color de la tienda y el menú se cierra bien. Cerrar sesión funciona | |
-| 5.5 | Menú del celular | Menos de 1024 px: abrirlo, tocar una opción, cerrarlo | Se abre como hoja inferior ("Navegación") con el color de la tienda y las opciones navegan | |
-| 5.6 | Orden del listado | Escritorio: abrir "Ordenar por" | La lista desplegable se abre con el fondo y el texto de la tienda, no blanco ni gris de Lanzate, y marca la opción elegida | |
-| 5.7 | Filtros en celular | Menos de 1024 px: abrir los filtros, abrir el orden dentro de la hoja, elegir, limpiar y cerrar | La lista del orden se abre por encima de la hoja y se puede usar. "Limpiar" quita los filtros | |
-| 5.8 | Tooltip de sucursal | Armar un carrito con más cantidad que el stock de una sucursal y abrir el checkout. Pasar el mouse por la sucursal deshabilitada | Aparece "Stock insuficiente en esta sucursal para uno o más artículos del carrito." con el estilo de la tienda | |
-| 5.9 | Grupos de filtros | Listado: abrir y cerrar un grupo de filtros | El grupo se pliega y despliega y la flecha rota | |
-| 5.10 | Colores dentro de los overlays | Repetir 5.1 a 5.7 con la tienda oscura | Todos los overlays toman los colores de la tienda; ninguno aparece blanco o gris | |
-| 5.11 | Recarga con un overlay | Recargar una página y abrir un overlay sin navegar antes | También tiene los colores de la tienda (comprueba que los portales ven el tema sin la ayuda previa) | |
-| 5.12 | Diálogos del admin intactos | En el admin, abrir un diálogo con Cancelar y Guardar (por ejemplo crear una sucursal) | El pie del diálogo se ve como antes | |
-| 5.13 | Zoom de la galería | En el detalle de un producto con imágenes, hacer clic en la imagen principal | Se abre ampliada sobre un fondo oscuro. Tab no sale del diálogo, la página de atrás no se desplaza, Escape y la X lo cierran, y al cerrar el foco vuelve a la imagen | |
-| 5.14 | Teclado en los diálogos | En el checkout y en los términos del pie, abrir con Enter, recorrer con Tab y cerrar con Escape | El foco entra al diálogo, no sale mientras está abierto y vuelve al botón que lo abrió al cerrar | |
+| 5.1 | Carrito (hoja lateral) | Abrir el carrito con el ícono. Cerrar con la X, con Escape y con un clic afuera | Se abre y cierra de las tres formas. Con la hoja abierta, Tab no sale de ella y la página de atrás no se desplaza | ✅ |
+| 5.2 | Confirmación del checkout | Completar un checkout y llegar a la confirmación | El diálogo se ve con los colores de la tienda. Abajo hay "Cancelar" (con borde) y el botón de aceptar. Aceptar termina el pedido y cierra; Cancelar cierra sin crearlo. Escape y la X también cierran. En celular los botones quedan uno sobre otro, con el de aceptar arriba | ✅ |
+| 5.3 | Términos legales | Abrir los términos desde el pie y desde el checkout, en escritorio y en celular | En escritorio es un diálogo y en celular una hoja inferior. Se cierra con Escape y con la X; el texto hace scroll adentro | ✅ |
+| 5.4 | Menú de cuenta | Escritorio con sesión: abrir con clic y con Enter, moverse con las flechas, cerrar con Escape | Las opciones se resaltan con el color de la tienda y el menú se cierra bien. Cerrar sesión funciona | ✅ |
+| 5.5 | Menú del celular | Menos de 1024 px: abrirlo, tocar una opción, cerrarlo | Se abre como hoja inferior ("Navegación") con el color de la tienda y las opciones navegan | ✅ |
+| 5.6 | Orden del listado | Escritorio: abrir "Ordenar por" | La lista desplegable se abre con el fondo y el texto de la tienda, no blanco ni gris de Lanzate, y marca la opción elegida | ✅ |
+| 5.7 | Filtros en celular | Menos de 1024 px: abrir los filtros, abrir el orden dentro de la hoja, elegir, limpiar y cerrar | La lista del orden se abre por encima de la hoja y se puede usar. "Limpiar" quita los filtros | ✅ |
+| 5.8 | Tooltip de sucursal | Armar un carrito con más cantidad que el stock de una sucursal y abrir el checkout. Pasar el mouse por la sucursal deshabilitada | Aparece "Stock insuficiente en esta sucursal para uno o más artículos del carrito." con el estilo de la tienda | ✅ |
+| 5.9 | Grupos de filtros | Listado: abrir y cerrar un grupo de filtros | El grupo se pliega y despliega y la flecha rota | ✅ |
+| 5.10 | Colores dentro de los overlays | Repetir 5.1 a 5.7 con la tienda oscura | Todos los overlays toman los colores de la tienda; ninguno aparece blanco o gris | ✅ |
+| 5.11 | Recarga con un overlay | Recargar una página y abrir un overlay sin navegar antes | También tiene los colores de la tienda (comprueba que los portales ven el tema sin la ayuda previa) | ✅ |
+| 5.12 | Diálogos del admin intactos | En el admin, abrir un diálogo con Cancelar y Guardar (por ejemplo crear una sucursal) | El pie del diálogo se ve como antes | ✅ |
+| 5.13 | Zoom de la galería | En el detalle de un producto con imágenes, hacer clic en la imagen principal | Se abre ampliada sobre un fondo oscuro. Tab no sale del diálogo, la página de atrás no se desplaza, Escape y la X lo cierran, y al cerrar el foco vuelve a la imagen | ✅ |
+| 5.14 | Teclado en los diálogos | En el checkout y en los términos del pie, abrir con Enter, recorrer con Tab y cerrar con Escape | El foco entra al diálogo, no sale mientras está abierto y vuelve al botón que lo abrió al cerrar | ✅ |
 
 ### 9.6 Etapa 6: limpieza y cierre
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| 6.1 | Las seis comprobaciones | Correr los 6 comandos de la sección 8 | Los seis devuelven vacío; se pega el resultado en el PR | |
+| 6.1 | Las seis comprobaciones | Correr los 6 comandos de la sección 8 | Los seis devuelven vacío; se pega el resultado en el PR | ✅ |
 | 6.2 | Tests y lint | `bun run test storefront`, `bun run test` y `bunx eslint features/storefront` | Sin fallos nuevos (los 6 previos de la tienda ya no deberían estar si se arreglaron antes) | |
-| 6.3 | Recorrido final | Repetir 2.1, 3.5, 4.6, 4.7 y 5.1 a 5.3 | Todo igual que en las pruebas de cada etapa | |
-| 6.4 | Documentos al día | Abrir `refactor-log.md`, `AGENTS.md`, este audit y la página de Notion | No quedan excepciones de la tienda, la regla de "no tocar la tienda" ya no figura y el estado dice "implementado" | |
-| 6.5 | El PR | Revisar la descripción del PR | Lista las seis etapas, pega los greps y enlaza esta guía con lo probado | |
+| 6.3 | Recorrido final | Repetir 2.1, 3.5, 4.6, 4.7 y 5.1 a 5.3 | Todo igual que en las pruebas de cada etapa | ✅ |
+| 6.4 | Documentos al día | Abrir `refactor-log.md`, `AGENTS.md`, este audit y la página de Notion | No quedan excepciones de la tienda, la regla de "no tocar la tienda" ya no figura y el estado dice "implementado" | ✅ |
+| 6.5 | El PR | Revisar la descripción del PR | Lista las seis etapas, pega los greps y enlaza esta guía con lo probado | ✅ |
 
 ### 9.7 Orden recomendado de las pruebas
 
