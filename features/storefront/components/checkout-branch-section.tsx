@@ -3,17 +3,12 @@
 import { CheckCircle2, Store } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/features/shadcn/components/ui/tooltip'
 import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
 import { StorefrontLabel } from '@/features/storefront/components/ui/storefront-label'
 import { StorefrontSelectableCard } from '@/features/storefront/components/ui/storefront-selectable-card'
 import { StorefrontSkeleton } from '@/features/storefront/components/ui/storefront-skeleton'
 import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { StorefrontTooltip, StorefrontTooltipContent, StorefrontTooltipProvider, StorefrontTooltipTrigger } from '@/features/storefront/components/ui/storefront-tooltip'
 import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 import type { CheckoutBranchSectionProps } from '@/features/storefront/types/checkout.types'
 
@@ -55,7 +50,7 @@ export function CheckoutBranchSection({
               {t('branch.selectionChanged')}
             </p>
           )}
-          <TooltipProvider>
+          <StorefrontTooltipProvider>
             {branches.map((branch) => {
               const isSelected = selectedBranchId === branch.branchId
               const fulfillmentLabel = branch.fulfillmentTypes
@@ -63,8 +58,8 @@ export function CheckoutBranchSection({
                 .join(' · ')
 
               return (
-                <Tooltip key={branch.branchId} delayDuration={200}>
-                  <TooltipTrigger asChild>
+                <StorefrontTooltip key={branch.branchId} delayDuration={200}>
+                  <StorefrontTooltipTrigger asChild>
                     <StorefrontSelectableCard
                       selected={isSelected}
                       disabled={branch.disabled}
@@ -101,16 +96,16 @@ export function CheckoutBranchSection({
                         />
                       )}
                     </StorefrontSelectableCard>
-                  </TooltipTrigger>
+                  </StorefrontTooltipTrigger>
                   {branch.disabled && branch.disabledReason && (
-                    <TooltipContent>
+                    <StorefrontTooltipContent>
                       <p>{t('branch.disabledTooltip')}</p>
-                    </TooltipContent>
+                    </StorefrontTooltipContent>
                   )}
-                </Tooltip>
+                </StorefrontTooltip>
               )
             })}
-          </TooltipProvider>
+          </StorefrontTooltipProvider>
           {branchIdError && (
             <p className="text-xs text-destructive">{branchIdError}</p>
           )}

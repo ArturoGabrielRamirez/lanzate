@@ -77,6 +77,7 @@ describe('WithdrawalRequestForm', () => {
 
     await waitFor(() => expect(actionCalls).toHaveLength(1))
     expect(queryByText('ARR-ABCDEFGH')).toBeNull()
-    expect(getByRole('button', { name: 'Enviar solicitud' })).toBeTruthy()
+    // While the request is in flight the button reads "Cargando..."; once it fails it is the send button again
+    await waitFor(() => expect(getByRole('button', { name: 'Enviar solicitud' })).toBeTruthy())
   })
 })

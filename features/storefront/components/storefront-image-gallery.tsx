@@ -21,6 +21,12 @@ import type { CropCoords } from '@/features/global/types/media.types'
 import { getCropStyle } from '@/features/global/utils/media/crop-css'
 import { cn } from '@/features/shadcn/utils/cn'
 import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import {
+  StorefrontDialog,
+  StorefrontDialogClose,
+  StorefrontDialogContent,
+  StorefrontDialogTitle,
+} from '@/features/storefront/components/ui/storefront-dialog'
 import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
 import {
   STOREFRONT_FIELD_BORDER_COLOR,
@@ -71,15 +77,13 @@ export function StorefrontImageGallery({
   }, [images.length])
 
   const handleMainImageClick = useCallback(() => setIsZoomed(true), [])
-  const handleZoomClose = useCallback(() => setIsZoomed(false), [])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Escape' && isZoomed) setIsZoomed(false)
       if (e.key === 'ArrowLeft') handlePrevious()
       if (e.key === 'ArrowRight') handleNext()
     },
-    [isZoomed, handlePrevious, handleNext],
+    [handlePrevious, handleNext],
   )
 
   if (!images || images.length === 0) {
@@ -205,36 +209,34 @@ export function StorefrontImageGallery({
         </div>
       )}
 
-      {/* Zoom: shows the uncropped image for inspection */}
-      {isZoomed && selectedImage && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
-          onClick={handleZoomClose}
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('expandedAria')}
-        >
-          <div className="max-w-90vw max-h-90vh relative">
-            <Image
-              src={selectedImage.url}
-              alt={selectedImage.altText || productName}
-              width={1200}
-              height={1200}
-              className="max-h-full max-w-full object-contain"
-              priority
-            />
-            <StorefrontButton
-              variant="bare"
-              type="button"
-              className={cn('absolute right-2 top-2', OVERLAY_BUTTON_CLASSNAME)}
-              onClick={handleZoomClose}
-              aria-label={t('closeExpandedAria')}
-            >
-              <X className="h-4 w-4" />
-            </StorefrontButton>
-          </div>
-        </div>
-      )}
+      {/* Zoom: shows the uncropped image for inspection. A real dialog: focus stays inside, the page behind cannot scroll and Escape closes it */}
+      <StorefrontDialog open={isZoomed} onOpenChange={setIsZoomed}>
+        <StorefrontDialogContent size="full" showClose={false} className="w-auto max-w-[90vw] gap-0 border-0 bg-transparent p-0 shadow-none">
+          <StorefrontDialogTitle className="sr-only">{t('expandedAria')}</StorefrontDialogTitle>
+          {selectedImage && (
+            <div className="relative">
+              <Image
+                src={selectedImage.url}
+                alt={selectedImage.altText || productName}
+                width={1200}
+                height={1200}
+                className="max-h-[85vh] max-w-full object-contain"
+                priority
+              />
+              <StorefrontDialogClose asChild>
+                <StorefrontButton
+                  variant="bare"
+                  type="button"
+                  className={cn('absolute right-2 top-2', OVERLAY_BUTTON_CLASSNAME)}
+                  aria-label={t('closeExpandedAria')}
+                >
+                  <X className="h-4 w-4" />
+                </StorefrontButton>
+              </StorefrontDialogClose>
+            </div>
+          )}
+        </StorefrontDialogContent>
+      </StorefrontDialog>
     </div>
   )
 }

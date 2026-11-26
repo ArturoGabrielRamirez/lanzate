@@ -18,14 +18,8 @@ import { useTranslations } from 'next-intl'
 import { useTransition } from 'react'
 
 import { handleLogoutAction } from '@/features/auth/actions'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/features/shadcn/components/ui/dropdown-menu'
 import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontDropdownMenu, StorefrontDropdownMenuContent, StorefrontDropdownMenuItem, StorefrontDropdownMenuSeparator, StorefrontDropdownMenuTrigger } from '@/features/storefront/components/ui/storefront-dropdown-menu'
 import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
 import type { StorefrontAccountMenuProps } from '@/features/storefront/types/storefront.types'
 
@@ -47,8 +41,8 @@ export function StorefrontAccountMenu({
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <StorefrontDropdownMenu>
+      <StorefrontDropdownMenuTrigger asChild>
         <StorefrontButton
           type="button"
           size="icon"
@@ -62,22 +56,22 @@ export function StorefrontAccountMenu({
             accountInitial ?? <UserRound className="h-4 w-4" />
           )}
         </StorefrontButton>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuItem asChild>
+      </StorefrontDropdownMenuTrigger>
+      <StorefrontDropdownMenuContent align="end" className="w-48">
+        <StorefrontDropdownMenuItem asChild>
           <StorefrontLink variant="plain" href={`/s/${subdomain}/my-orders`} className="cursor-pointer">
             <Package className="h-4 w-4" />
             {t('myOrders')}
           </StorefrontLink>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
+        </StorefrontDropdownMenuItem>
+        <StorefrontDropdownMenuItem asChild>
           <StorefrontLink variant="plain" href={`/s/${subdomain}/profile`} className="cursor-pointer">
             <UserIcon className="h-4 w-4" />
             {t('profile')}
           </StorefrontLink>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
+        </StorefrontDropdownMenuItem>
+        <StorefrontDropdownMenuSeparator />
+        <StorefrontDropdownMenuItem
           variant="destructive"
           disabled={isPending}
           onClick={handleLogout}
@@ -85,8 +79,8 @@ export function StorefrontAccountMenu({
         >
           <LogOut className="h-4 w-4" />
           {t('logout')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </StorefrontDropdownMenuItem>
+      </StorefrontDropdownMenuContent>
+    </StorefrontDropdownMenu>
   )
 }

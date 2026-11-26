@@ -7,14 +7,6 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { FormProvider, useForm, type Resolver } from 'react-hook-form'
 
-import { CancelButton } from '@/features/global/components/button/cancel-button'
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/features/global/components/dialog/dialog'
 import { randomUuid } from '@/features/global/utils/random-uuid'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { resolveStorefrontCartPricesAction } from '@/features/sale-events/actions'
@@ -31,6 +23,13 @@ import { CheckoutSessionNotice } from '@/features/storefront/components/checkout
 import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
 import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
 import { StorefrontCard, StorefrontCardContent } from '@/features/storefront/components/ui/storefront-card'
+import {
+  StorefrontDialog,
+  StorefrontDialogContent,
+  StorefrontDialogFooter,
+  StorefrontDialogHeader,
+  StorefrontDialogTitle,
+} from '@/features/storefront/components/ui/storefront-dialog'
 import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
 import { StorefrontMarkdown } from '@/features/storefront/components/ui/storefront-markdown'
 import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
@@ -621,11 +620,11 @@ export function CheckoutForm({
       </FormProvider>
 
       {/* Confirmation dialog — shown when buyer submits the form and all validations pass */}
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent size="md">
-          <DialogHeader>
-            <DialogTitle>{t('confirmationDialog.title')}</DialogTitle>
-          </DialogHeader>
+      <StorefrontDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <StorefrontDialogContent size="md">
+          <StorefrontDialogHeader>
+            <StorefrontDialogTitle>{t('confirmationDialog.title')}</StorefrontDialogTitle>
+          </StorefrontDialogHeader>
 
           {/* T&C content or generic fallback */}
           {storeLegalContent ? (
@@ -633,26 +632,29 @@ export function CheckoutForm({
               <StorefrontMarkdown content={storeLegalContent} />
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <StorefrontText size="xs" muted>
               {t('confirmationDialog.fallbackContent', { storeName })}
-            </p>
+            </StorefrontText>
           )}
 
-          <DialogFooter layout="legacy" className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <CancelButton
+          <StorefrontDialogFooter>
+            <StorefrontButton
+              type="button"
+              variant="outline"
               onClick={() => setConfirmOpen(false)}
               disabled={isPending}
-              label={t('confirmationDialog.cancelButton')}
-            />
+            >
+              {t('confirmationDialog.cancelButton')}
+            </StorefrontButton>
             <StorefrontButton
               onClick={handleConfirmAccept}
               disabled={isPending}
             >
               {isPending ? t('payment.loading') : t('confirmationDialog.acceptButton')}
             </StorefrontButton>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </StorefrontDialogFooter>
+        </StorefrontDialogContent>
+      </StorefrontDialog>
     </>
   )
 }

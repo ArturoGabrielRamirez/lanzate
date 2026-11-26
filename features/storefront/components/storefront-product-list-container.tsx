@@ -22,21 +22,12 @@ import { useState, useTransition } from 'react';
 import { PRODUCT_DEFAULT_SORT } from '@/features/products/constants';
 import { getProductSortOptions } from '@/features/products/constants/product-sort.constants';
 import type { ProductAttributeFilter } from '@/features/products/types/product.types';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/features/shadcn/components/ui/dropdown-menu';
-import {
-    DropDrawer,
-    DropDrawerContent,
-    DropDrawerTrigger,
-} from '@/features/shadcn/components/ui/dropdrawer';
 import { StorefrontFilterSidebar } from '@/features/storefront/components/storefront-filter-sidebar';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
 import { StorefrontBadge } from '@/features/storefront/components/ui/storefront-badge';
 import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
+import { StorefrontDropDrawer, StorefrontDropDrawerContent, StorefrontDropDrawerTrigger } from '@/features/storefront/components/ui/storefront-drop-drawer';
+import { StorefrontDropdownMenu, StorefrontDropdownMenuContent, StorefrontDropdownMenuItem, StorefrontDropdownMenuTrigger } from '@/features/storefront/components/ui/storefront-dropdown-menu';
 import { StorefrontInput } from '@/features/storefront/components/ui/storefront-input';
 import { StorefrontSelect, StorefrontSelectContent, StorefrontSelectItem, StorefrontSelectTrigger, StorefrontSelectValue } from '@/features/storefront/components/ui/storefront-select';
 import { StorefrontText } from '@/features/storefront/components/ui/storefront-text';
@@ -156,12 +147,12 @@ export function StorefrontProductListContainer({
 
                             {/* Mobile filter trigger */}
                             {facets.length > 0 && (
-                                <DropDrawer
+                                <StorefrontDropDrawer
                                     open={isMobileFiltersOpen}
                                     onOpenChange={setIsMobileFiltersOpen}
                                     shouldScaleBackground={false}
                                 >
-                                    <DropDrawerTrigger asChild>
+                                    <StorefrontDropDrawerTrigger asChild>
                                         <StorefrontButton
                                             variant="outline"
                                             size="icon"
@@ -179,8 +170,8 @@ export function StorefrontProductListContainer({
                                                 </StorefrontBadge>
                                             )}
                                         </StorefrontButton>
-                                    </DropDrawerTrigger>
-                                    <DropDrawerContent className="bg-[var(--sf-bg)] text-[var(--sf-text)]">
+                                    </StorefrontDropDrawerTrigger>
+                                    <StorefrontDropDrawerContent title={tFilters('title')}>
                                         <div className="px-4 pb-4 pt-2">
                                             <label
                                                 htmlFor="storefront-mobile-sort"
@@ -231,15 +222,15 @@ export function StorefrontProductListContainer({
                                                 {tFilters('done')}
                                             </StorefrontButton>
                                         </div>
-                                    </DropDrawerContent>
-                                </DropDrawer>
+                                    </StorefrontDropDrawerContent>
+                                </StorefrontDropDrawer>
                             )}
                         </div>
 
                         <div className="hidden items-center gap-2 lg:flex">
                             {/* Sort dropdown */}
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
+                            <StorefrontDropdownMenu>
+                                <StorefrontDropdownMenuTrigger asChild>
                                     <StorefrontButton
                                         variant="outline"
                                         className="justify-between gap-2 min-w-[160px]"
@@ -251,19 +242,19 @@ export function StorefrontProductListContainer({
                                         <span className="truncate">{currentSortLabel}</span>
                                         <ChevronDown className="h-4 w-4 shrink-0" />
                                     </StorefrontButton>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-48">
+                                </StorefrontDropdownMenuTrigger>
+                                <StorefrontDropdownMenuContent align="end" className="w-48">
                                     {sortOptions.map((option) => (
-                                        <DropdownMenuItem
+                                        <StorefrontDropdownMenuItem
                                             key={option.value}
                                             onClick={() => handleSortChange(option.value)}
                                             className={sort === option.value ? 'bg-accent text-accent-foreground' : ''}
                                         >
                                             {option.label}
-                                        </DropdownMenuItem>
+                                        </StorefrontDropdownMenuItem>
                                     ))}
-                                </DropdownMenuContent>
-                            </DropdownMenu>
+                                </StorefrontDropdownMenuContent>
+                            </StorefrontDropdownMenu>
 
                             {/* Clear filters */}
                             {hasActiveFilters && (

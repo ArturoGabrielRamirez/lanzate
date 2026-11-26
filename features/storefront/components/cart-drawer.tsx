@@ -24,14 +24,9 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/features/shadcn/components/ui/sheet'
 import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
 import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
+import { StorefrontSheet, StorefrontSheetContent, StorefrontSheetHeader, StorefrontSheetTitle } from '@/features/storefront/components/ui/storefront-sheet'
 import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
 import { CART_MAX_QUANTITY } from '@/features/storefront/constants'
 import { STOREFRONT_BORDER_STYLE, STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
@@ -56,22 +51,21 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
   )
 
   return (
-    <Sheet open={isOpen} onOpenChange={(open) => !open && closeCart()}>
-      <SheetContent
+    <StorefrontSheet open={isOpen} onOpenChange={(open) => !open && closeCart()}>
+      <StorefrontSheetContent
         side="right"
         className="flex w-full max-w-md flex-col p-0"
-        style={{ backgroundColor: 'var(--sf-bg)', color: 'var(--sf-text)' }}
       >
-        <SheetHeader className="border-b px-6 py-4" style={STOREFRONT_BORDER_STYLE}>
-          <SheetTitle style={{ color: 'var(--sf-text)' }}>
+        <StorefrontSheetHeader className="border-b px-6 py-4">
+          <StorefrontSheetTitle>
             {t('title')}
             {itemCount > 0 && (
               <span className="ml-2 text-sm font-normal" style={STOREFRONT_MUTED_TEXT_STYLE}>
                 {t('itemCount', { count: itemCount })}
               </span>
             )}
-          </SheetTitle>
-        </SheetHeader>
+          </StorefrontSheetTitle>
+        </StorefrontSheetHeader>
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-12 text-center">
@@ -221,7 +215,7 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
             </div>
           </>
         )}
-      </SheetContent>
-    </Sheet>
+      </StorefrontSheetContent>
+    </StorefrontSheet>
   )
 }
