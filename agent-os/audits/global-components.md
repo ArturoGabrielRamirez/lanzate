@@ -4,7 +4,22 @@ Fecha: 2026-10-19 · Base: dev @ v0.103.3 · Solo lectura, sin cambios de códig
 
 **Método y límites.** Inventario por script sobre `features/` y `app/` (excluye `features/shadcn/components/ui/`). Cada ocurrencia se clasificó por su `className`, rol y nombre de archivo; **no se leyó línea a línea**. Confirmar el caso al implementar. Los números salen del script y reemplazan los del informe anterior (que usaba un regex más angosto para colores).
 
-## 0. Resumen
+> **Actualizado el 2026-11-26 sobre `dev` v0.111.5 (rama `refactor/global-components-closeout`).** Este documento es el análisis original (v0.103.3); casi todo lo que listan las secciones 1 a 6d **ya está hecho**. Cada sección lleva ahora una línea "Estado 2026-11-26". Lo que **todavía falta**, recontado contra el código, está en la **§8**. Para el detalle de qué se hizo en cada versión, ver `agent-os/refactor-log.md` §3; para las excepciones, §5 de ese archivo.
+
+| Bloque de la auditoría | Estado 2026-11-26 |
+|---|---|
+| §1 Código muerto | Hecho (v0.103.4, v0.104.9) |
+| §2 `<button>` | Hecho: quedan 16 `<button>` + 3 `motion.button` + 3 `div role="button"`, todos documentados como excepción (`native-buttons-c-d.md`) |
+| §3 `<input>` | Casi hecho: quedan 3 a migrar (§8.1) |
+| §4 `<select>` / `<textarea>` | Casi hecho: 1 `<select>` y 0 `<textarea>` |
+| §5 Colores | **Pendiente** (la rama de tokens crea las variables, falta migrar los usos) |
+| §6 Tipos en `.tsx` | **Pendiente** |
+| §6b Overlays | Hecho salvo 4 cabos sueltos (§8.3) |
+| §6c Formularios, estados, navegación, tipografía, i18n de formato | Estados hechos (3i); el resto **pendiente** (§8.4 a §8.8) |
+| §6d `Select` de shadcn directo | 14 → 5 archivos (§8.1) |
+| §7 Sub-ramas 3a a 3e | Hechas (3a v0.103.4, 3b v0.103.5, 3c v0.104.1, 3d v0.104.7, 3e tandas hasta `native-buttons-remaining` v0.111.5) |
+
+## 0. Resumen (de la auditoría original, v0.103.3)
 
 | Tipo | Ocurrencias | Archivos | Migrar | Excepción legítima | Código muerto |
 |------|------------|----------|--------|--------------------|---------------|
@@ -17,7 +32,7 @@ Fecha: 2026-10-19 · Base: dev @ v0.103.3 · Solo lectura, sin cambios de códig
 **Hallazgos que condicionan el plan:**
 1. `features/shadcn/components/{bottom-menu,discover-button,dynamic-toolbar}.tsx` **no se importan desde ningún lado** (bottom-menu y discover-button solo entre sí). Son restos de template: borrar (−12 buttons, −3 inputs, −7 colores).
 2. **No existe primitiva `Checkbox`** en `features/shadcn/components/ui/`. Los 6 `<input type="checkbox">` no tienen reemplazo hasta crearla (o usar `SwitchField` si el diseño lo permite).
-3. **No hay tokens semánticos `success` / `warning` / `info`** en `app/globals.css` (solo `destructive` y `chart-*`). Los verdes/ámbar/rojos de estado no se pueden migrar sin crearlos primero → va en la rama de tokens, no en esta.
+3. **No hay tokens semánticos `success` / `warning` / `info`** en `app/globals.css` (solo `destructive` y `chart-*`). Los verdes/ámbar/rojos de estado no se pueden migrar sin crearlos primero → va en la rama de tokens, no en esta. *(2026-11-26: las variables ya existen, claro y oscuro; faltan las utilidades de color y la migración. Ver §8.7.)*
 4. El `Button` global (`features/global/components/button`) ya cubre `variant="link" | "ghost" | "outline" | "destructive"` (y desde la rama `refactor/continue-ui-refactoring-1`, `"warning" | "info" | "success"`), `size="icon-xs" | "icon-sm"`, `tooltip` y `hideTextOnMobile`. Casi todos los botones "sueltos" entran sin extender el componente.
 5. Existen `InputField`, `NumberField`, `SelectField`, `SwitchField` (RHF) en `features/global/components/form/` y `Input`, `Textarea`, `Select`, `Collapsible`, `Tabs`, `Field`, `InputGroup` en `shadcn/ui`.
 
@@ -241,3 +256,84 @@ Lo que sale de leer el código; no se miró en el navegador, así que "se ve dis
 
 Orden: 3a → 3b → 3c (+3j) → 3d → 3e → 3f → 3g → 3h; 3i–3l y la rama de tokens son independientes y pueden intercalarse. 3k y 3l tocan comportamiento (idioma/ruta): probar en es y en antes de mergear.
 Después, `feature/eslint-conventions` fija las reglas (con la lista de excepciones del grupo E y §3) para que no se reacumule.
+
+## 8. Lo que falta (recuento del 2026-11-26, `dev` v0.111.5)
+
+**Cómo se contó.** `rg` sobre `features/` y `app/` (`*.tsx`), **sin** la tienda pública (`features/storefront`, `app/[locale]/s/`, que usa sus propios `Storefront*`), sin `features/shadcn/components/ui/` y sin `backup/`. Son conteos de archivos, no de líneas, y **no se leyó cada caso**: lo marcado "a revisar" puede resultar excepción legítima. Las auditorías cruzadas son `native-buttons-c-d`, `popups-homogenization-2026-11`, `global-states-3i`, `skeletons`, `not-found-and-errors`, `dialog-footers`, `raw-form-inputs`, `locale-formatting` y `media-unification`.
+
+### 8.1 Controles de formulario
+| Qué | Dónde | Acción |
+|---|---|---|
+| `<select>` nativo (1) | `product-expiry/create-batch-dialog.tsx:206` | `SelectField` |
+| `<input>` nativo (3) | `auth/ResendConfirmationForm.tsx:47` (email), `sales/.../item-suffixes/date-item.tsx:153` (`type="time"`), `auth/claimable-order-card.tsx:25` (checkbox → `Checkbox`) | `InputField` / `Checkbox` |
+| `Select` de shadcn directo (5, de los 14 del §6d) | `notifications-page-container`, `checkout-single-step`, `payment-item`, `landing/contact-form`, `landing/support-reply-form` | `SelectField`; en el cobro puede hacer falta ampliarlo (tamaño compacto). Decidir caso por caso |
+| `ui/input` / `ui/textarea` / `ui/input-group` fuera de los campos globales (14) | `chat-input` (Navi), `edit-profile-dialog`, `markdown-editor`, `report-batch-dialog`, `renewal-approval-dialog`, `barcode-scanner-button`, `barcode-manual-entry-dialog`, `create-batch-dialog`, `declare-untracked-stock-dialog`, `delete-store-button`, `sale-event-form`, `delete-confirmation-modal`, `cancel-deletion-modal`, `email-field` | La lista y los grupos de `raw-form-inputs.md` (C fechas, D números, E texto, F textareas). Varios son excepción: chat de Navi, `markdown-editor` y `barcode-scanner-button` |
+| `<label>` nativo (4) | `options-variants-step`, `delete-store-button`, `delete-branch-dialog`, `pos-visibility-section` | `FieldLabel` / `Label` |
+| `<form>` nativo (18 sin contar `Form.tsx` ni `Dialog`) | 9 diálogos de cajas (`cash-registers`), `sale-event-form`, `generate-flyer-dialog`, `edit-profile-dialog`, `invite/edit-employee-dialog`, `edit-variant-form`, `store-theme-editor-dialog`, `accept-terms-button` | **A revisar:** ver si ya usan el `Form` global por dentro. Es la 3j |
+| Errores de campo a mano (`<p className="text-destructive">`, 14 archivos) | sin lista | `FieldError`; en listas, `ErrorState` (ya existe) |
+
+### 8.2 Botones
+Terminado (ver `native-buttons-c-d.md`). Quedan dos tareas anotadas en el `refactor-log`: la **portada de `/profile`** igual a la de las tiendas (cámara en `profile-header-toolbar.tsx`, borrar `onEditCover` del `EntityBanner`) y la **cantidad del carrito del POS** (`pos-cart-items`: evaluar un stepper global).
+
+### 8.3 Overlays: cabos sueltos
+| Qué | Acción |
+|---|---|
+| `product-image-gallery.tsx` (admin) con visor a mano | Cambiarlo por `ImageLightbox` |
+| Renombrar a `*-dialog`: `followers-drawer`, `following-drawer`, `sale-event-detail-sheet`, `cancel-deletion-modal`, `delete-confirmation-modal` | Opcional (el nombre engaña, no el comportamiento) |
+| Rama `actionItems` de `entity-banner.tsx` (sin callers) | Decidir: borrar |
+| Landing vieja: `page.legacy.tsx`, `hero-section.tsx`, `hero-section-client.tsx`, `hero-section.types.ts`, `hero-section.svg`, `contact-form-dialog.tsx` | Borrar (código sin uso) |
+
+### 8.4 Superficies, tablas, skeletons y badges (3h)
+| Qué | Hoy | Acción |
+|---|---|---|
+| `<table>` a mano | 9 archivos; 4 son impresión o markdown (`cash-shift-receipt`, `order-receipt`, `order-refund-receipt`, `markdown-renderer`: excepción) | A revisar los otros 5: `mp-recent-payments-table`, `cash-shift-detail`, `expiry-report-card-row`, `expiry-tracked-section`, `options-variants-step` → `IndustrialTable*` o `data-table` |
+| `Card` de shadcn fuera de `global` | 5: `user-profile-not-found`, `profile-tabs`, `private-profile-card`, `subscription-status-card`, `plan-card` | `BaseCard` / `IndustrialCard` |
+| `animate-pulse` a mano | 7; `badge` y `search-field` son el pulso intencional | A revisar: `chat-message-list`, `batch-tab-content`, `payment-item`, `camera-view`, `barcode-scanner-view` → `Skeleton` / `Spinner` |
+| Badges armados con `<span>` | No recontado (eran ≥8 archivos en la auditoría) | Recontar al arrancar y migrar a `Badge` |
+| Avisos "sin resultados" a mano en `pos-search-results.tsx` | 2 | `EmptyState` |
+
+### 8.5 Navegación con idioma (3l)
+| Qué | Hoy | Acción |
+|---|---|---|
+| `next/link` directo | 11: `mp-reauth-alert-banner`, `guide-item`, `mercadopago-connect-card`, `pos-store-selector`, `following-drawer`, `followers-drawer`, `private-profile-card`, `profile-tabs`, `user-profile-not-found`, `notification-bell`, `store-access-denied` | `Link` de `@/i18n/navigation` (verificar que la ruta no pierda el idioma) |
+| `useRouter` / `usePathname` / `redirect` de `next/navigation` | 39 archivos | Auditar uno por uno; `language-switcher` y similares son legítimos |
+| Paginadores propios | `my-orders-paginator`, `billing-history-paginator`, `product-pagination` | Absorber en el `ListPagination` global |
+| `PageHeader` en las páginas | 1 de 86 `page.tsx`; `<h1>`–`<h6>` nativos en 56 archivos | Definir primero si cada página debe usar `PageHeader` |
+
+### 8.6 Fechas, números e idioma (3k)
+Análisis hecho en `locale-formatting.md`, **sin código**. Hoy: `'es-AR'`/`'es-ES'` fijos en 28 `.tsx` (40 archivos contando `.ts`), `toLocale*String` en 31, `new Intl.NumberFormat/DateTimeFormat` en 9. Falta `resolveDisplayTimeZone()` y los helpers. **Decisiones abiertas** (Arturo y Horacio): zona fija (Buenos Aires) o la de cada persona, y si la cookie `tz` cuenta como funcional en el cartel de cookies. Probar en `es` y `en`.
+
+### 8.7 Tokens y escalas
+| Qué | Hoy | Acción |
+|---|---|---|
+| `--success` / `--warning` / `--info` | **Existen** en `globals.css` (claro y oscuro, con `-foreground` y `-text`) y los usan `Button` y `Badge`. No hay utilidades de color (`bg-success`, `border-success`): solo `text-*-text`. Esto cambia lo que decía el §0 (hallazgo 3) | Decidir si se mapean a `--color-success` etc. en `@theme` |
+| Colores de paleta/hex en `.tsx` | 90 archivos (fuera de emails, impresión y flyer), 84 sin contar la tienda. Mayores: `deletion-countdown` (18), `options-variants-step` (14), `schedule-edit-dialog` (13), `cancel-order-dialog` (9), `pos-header-indicators`, `balance-bar`, `stock-availability-card` (6 c/u) | Migrar a los tokens. `navi-overlays` (mascota) probablemente excepción |
+| Escalón de texto | `--text-2xs` (11 px) ya existe y se usa en 4 archivos; siguen `text-[10px]`/`text-[11px]` en 53 archivos (126 usos). El de 10 px no tiene token | Decidir si 10 px entra a la escala; reemplazar |
+| Escala de `z-index` | No hay. Hoy: `z-10` ×63, `z-50` ×15, `z-20` ×9, y sueltos `z-[300]` ×4, `z-[150]`, `z-200`, `z-[43]`, `z-[44]`, `z-[45]` | Definir `z-dropdown` / `z-modal` / `z-toast` y reemplazar los sueltos |
+| `rounded-[..]` / `shadow-[..]` | No recontado | Mapear a `--radius-*` / `--shadow-*` |
+| `agent-os/standards/frontend/css.md` | Líneas 23, 25 y 77 siguen con `bg-gray-100` / `bg-blue-500` como ejemplo "Correcto" | Corregir junto con los tokens |
+
+### 8.8 Tipos, imágenes y estilos en línea
+| Qué | Hoy | Acción |
+|---|---|---|
+| `interface` / `type` dentro de `.tsx` | ~42 archivos por regex (incluye `Props`, que es válido: el número real es menor). ESLint ya avisa de interfaces exportadas que no son `Props` | Medir con `bun lint` y mover a `types/` (`refactor/design-tokens-and-types`, rama 4 del plan) |
+| `<img>` nativo | 16 archivos (legítimos probables: avatar, QR, blob/canvas, logos) | Revisar `payment-collection-card`, `profile-header-visual`, `preview-header` |
+| `style={{}}` en línea | No recontado | Revisar los estáticos |
+
+### 8.9 Media (rama 5) y deuda anotada
+- `refactor/media-industrial-audit`: auditar los componentes de medios contra el estilo industrial (`media-unification.md`, `refactor-log.md` §6). **Pendiente.**
+- `media-unification.md` §7: el diálogo de recorte del banner no muestra qué franja se ve. **A estudiar.**
+- `get-nearest-expiry-batch.action.ts` usa Prisma directo: pasarlo a `data` y `service`.
+- ~42 tests viejos que fallan en `dev` (`fix/stale-tests`).
+- `refactor-log.md` dice "Última actualización: v0.111.4" y `dev` está en v0.111.5: se corrige al cerrar la rama.
+
+### 8.10 Cierre
+`feature/eslint-conventions` (reglas para que los nativos no se vuelvan a acumular) sigue diferida con el compañero senior. Hoy `eslint.config.mjs` solo prohíbe imports relativos y avisa de interfaces fuera de `types/`: **nada impide** un `<button>`, `<input>` o `<select>` nativo nuevo.
+
+### 8.11 Orden sugerido para esta rama
+1. Cabos sueltos baratos: §8.1 (1 `<select>`, 3 `<input>`, 4 `<label>`), §8.3 (borrar landing vieja, `actionItems`, visor de `ProductImageGallery`).
+2. §8.4 (`Card`, `<table>`, `animate-pulse`, badges, `EmptyState` del POS).
+3. §8.1 `Select` directo (5) y campos crudos (grupos C a F de `raw-form-inputs`).
+4. §8.7 tokens (con decisión previa de utilidades `bg-success` y de los 10 px), luego colores y `z-index`.
+5. §8.5 navegación e §8.6 fechas: tocan idioma y rutas, y 8.6 espera decisiones de Arturo y Horacio.
+6. §8.8 tipos, §8.9 media y, al final, §8.10.
