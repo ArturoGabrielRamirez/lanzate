@@ -18,6 +18,7 @@ import {
     DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
 
 interface LegalContentDialogProps {
     triggerLabel: string;
@@ -28,13 +29,9 @@ export function LegalContentDialog({ triggerLabel, content }: LegalContentDialog
     return (
         <Dialog responsive="drawer-mobile">
             <DialogTrigger asChild>
-                <button
-                    type="button"
-                    className="text-sm underline underline-offset-4 transition-opacity hover:opacity-80"
-                    style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
-                >
+                <StorefrontButton type="button" variant="link">
                     {triggerLabel}
-                </button>
+                </StorefrontButton>
             </DialogTrigger>
             <DialogContent size="full" className="flex max-h-[85vh] flex-col">
                 <DialogHeader>

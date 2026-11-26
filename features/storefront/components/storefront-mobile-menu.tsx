@@ -16,6 +16,7 @@ import {
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
 import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link';
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import { Link } from '@/i18n/navigation';
 
@@ -47,11 +48,11 @@ export function StorefrontMobileMenu({
   return (
     <DropDrawer shouldScaleBackground={false}>
       <DropDrawerTrigger asChild>
-        <button
+        <StorefrontButton
           type="button"
+          size="icon"
           aria-label={t('mobileMenu.title')}
-          className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-bold text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          style={!avatarUrl ? { backgroundColor: 'var(--sf-primary)' } : undefined}
+          className="overflow-hidden rounded-full font-bold"
         >
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -61,7 +62,7 @@ export function StorefrontMobileMenu({
           ) : (
             <UserRound className="h-5 w-5" />
           )}
-        </button>
+        </StorefrontButton>
       </DropDrawerTrigger>
 
       <DropDrawerContent className="bg-[var(--sf-bg)] text-[var(--sf-text)]">

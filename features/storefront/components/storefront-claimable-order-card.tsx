@@ -12,6 +12,7 @@ import { ShoppingBag } from 'lucide-react'
 import type { ClaimableOrder } from '@/features/auth/types'
 import { Item } from '@/features/global/components/item/item'
 import { formatNumber } from '@/features/global/utils/format-currency'
+import { StorefrontCheckbox } from '@/features/storefront/components/ui/storefront-checkbox'
 
 interface StorefrontClaimableOrderCardProps {
   order: ClaimableOrder
@@ -46,13 +47,11 @@ export function StorefrontClaimableOrderCard({
       }}
     >
       {hasCheckbox && (
-        <input
-          type="checkbox"
+        <StorefrontCheckbox
           checked={checked}
-          onChange={(e) => onCheckedChange(e.target.checked)}
+          onCheckedChange={(value) => onCheckedChange(value === true)}
           aria-label={`#${orderNumber}`}
-          className="absolute right-3 top-3 h-4 w-4 cursor-pointer rounded"
-          style={{ accentColor: 'var(--sf-primary)' }}
+          className="absolute right-3 top-3 cursor-pointer"
         />
       )}
 

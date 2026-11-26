@@ -25,6 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/features/shadcn/components/ui/dropdown-menu'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
 import type { StorefrontAccountMenuProps } from '@/features/storefront/types/storefront.types'
 import { Link } from '@/i18n/navigation'
 
@@ -48,11 +49,11 @@ export function StorefrontAccountMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
+        <StorefrontButton
           type="button"
+          size="icon"
           aria-label={t('title')}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full overflow-hidden text-sm font-bold text-white transition-opacity hover:opacity-80"
-          style={!avatarUrl ? { backgroundColor: 'var(--sf-primary)' } : undefined}
+          className="overflow-hidden rounded-full font-bold"
         >
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -60,7 +61,7 @@ export function StorefrontAccountMenu({
           ) : (
             accountInitial ?? <UserRound className="h-4 w-4" />
           )}
-        </button>
+        </StorefrontButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuItem asChild>

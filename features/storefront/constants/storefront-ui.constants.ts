@@ -1,4 +1,7 @@
-import type { StorefrontBadgeVariant } from '@/features/storefront/types/storefront-ui.types'
+import type {
+  StorefrontBadgeVariant,
+  StorefrontButtonVariant,
+} from '@/features/storefront/types/storefront-ui.types'
 
 import type { CSSProperties } from 'react'
 
@@ -20,6 +23,9 @@ export const STOREFRONT_BORDER_PERCENT = 12
 /** Share of the text color kept for soft fills (skeletons, secondary badges). */
 export const STOREFRONT_SOFT_FILL_PERCENT = 10
 
+/** Share of the text color kept for the border of fields and outline buttons (stronger than a hairline). */
+export const STOREFRONT_FIELD_BORDER_PERCENT = 20
+
 export const STOREFRONT_TEXT_COLOR = 'var(--sf-text)'
 export const STOREFRONT_BACKGROUND_COLOR = 'var(--sf-bg)'
 export const STOREFRONT_PRIMARY_COLOR = 'var(--sf-primary)'
@@ -33,6 +39,21 @@ export function mixStorefrontText(percent: number): string {
 export const STOREFRONT_MUTED_TEXT_COLOR = mixStorefrontText(STOREFRONT_MUTED_TEXT_PERCENT)
 export const STOREFRONT_BORDER_COLOR = mixStorefrontText(STOREFRONT_BORDER_PERCENT)
 export const STOREFRONT_SOFT_FILL_COLOR = mixStorefrontText(STOREFRONT_SOFT_FILL_PERCENT)
+export const STOREFRONT_FIELD_BORDER_COLOR = mixStorefrontText(STOREFRONT_FIELD_BORDER_PERCENT)
+
+/**
+ * Tailwind classes for states that cannot be inline styles (hover, focus, checked). They are
+ * written out in full, and not built from the percentages above, so Tailwind can find them.
+ * The `color:` hint tells tailwind-merge the value is a color and not a width.
+ */
+export const STOREFRONT_HOVER_FILL_CLASSNAME = 'hover:bg-[color-mix(in_srgb,var(--sf-text)_8%,transparent)]'
+export const STOREFRONT_FOCUS_RING_CLASSNAME =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--sf-primary)]'
+export const STOREFRONT_FIELD_BORDER_CLASSNAME = 'border-[color:color-mix(in_srgb,var(--sf-text)_20%,transparent)]'
+export const STOREFRONT_HAIRLINE_BORDER_CLASSNAME = 'border-[color:color-mix(in_srgb,var(--sf-text)_12%,transparent)]'
+export const STOREFRONT_SURFACE_CLASSNAME = 'bg-[var(--sf-bg)] text-[var(--sf-text)]'
+export const STOREFRONT_CHECKED_CLASSNAME =
+  'data-[state=checked]:border-[color:var(--sf-primary)] data-[state=checked]:bg-[var(--sf-primary)] data-[state=checked]:text-[color:var(--sf-primary-foreground,white)] dark:data-[state=checked]:bg-[var(--sf-primary)]'
 
 /** Corner radius chosen in the store's appearance settings; the fallback is `rounded-xl`. */
 export const STOREFRONT_RADIUS_CLASSNAME = 'rounded-[var(--sf-radius,0.75rem)]'
@@ -69,4 +90,24 @@ export const STOREFRONT_BADGE_STYLES: Record<StorefrontBadgeVariant, CSSProperti
   },
   destructive: {},
   success: {},
+}
+
+/** Colors of each button variant that come from the store's theme (hover is in the component). */
+export const STOREFRONT_BUTTON_STYLES: Record<StorefrontButtonVariant, CSSProperties> = {
+  default: {
+    backgroundColor: STOREFRONT_PRIMARY_COLOR,
+    borderColor: 'transparent',
+    color: STOREFRONT_PRIMARY_FOREGROUND_COLOR,
+  },
+  outline: {
+    borderColor: STOREFRONT_FIELD_BORDER_COLOR,
+    color: STOREFRONT_TEXT_COLOR,
+  },
+  ghost: {
+    color: STOREFRONT_TEXT_COLOR,
+  },
+  link: {
+    color: STOREFRONT_MUTED_TEXT_COLOR,
+  },
+  bare: {},
 }

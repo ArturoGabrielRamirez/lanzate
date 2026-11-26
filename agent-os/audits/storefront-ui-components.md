@@ -1,6 +1,6 @@
 # Componentes propios de la tienda pública (`Storefront*`)
 
-**Fecha:** 2026-11-25 · **Estado:** etapa 1 hecha (sin commitear), etapas 2 a 6 pendientes · **Rama de origen:** `feature/public-global-components`
+**Fecha:** 2026-11-25 · **Estado:** etapas 1 y 2 hechas, 3 a 6 pendientes · **Rama de origen:** `feature/public-global-components`
 
 **Cómo se hizo:** grep sobre los 74 `.tsx` de `features/storefront/components` y `app/[locale]/s`, más lectura a mano de los archivos clave (`storefront-input-field`, `storefront-theme-vars`, `dialog.tsx`, `refactor-log.md`). No se leyó cada línea de los 184 archivos del feature. Antes de migrar un archivo, leerlo entero.
 
@@ -138,6 +138,18 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
 - **Comprobaciones:** la 4 (nativos fuera de `ui/`) debe dar vacío; la 2 sigue vacía.
 - **Prueba manual:** abrir carrito, checkout y formulario de arrepentimiento y comprobar que los botones y campos se ven y se comportan igual.
 - **Commit sugerido:** `refactor: tienda pública, etapa 2: botón, enlace, lista, select y campo propios; sin elementos nativos`
+- **Hecho (2026-11-26):**
+  - **Primitivas nuevas en `components/ui/`:** `StorefrontButton` (variantes `default`, `outline`, `ghost`, `link` y `bare`; tamaños `default`, `sm`, `lg`, `icon`, `icon-sm`, `icon-xs` y `none`; `asChild`, `isLoading`, `startIcon`, `endIcon`), `StorefrontLink` (`text`, `nav`, `plain`, `muted`, `external`), `StorefrontList`, `StorefrontLabel`, `StorefrontCheckbox` y `StorefrontSelect` (con Trigger, Content, Item y Value). `StorefrontInputField` se movió con `git mv` y se actualizaron sus 4 importadores (3 archivos y el test de `field-radius`).
+  - **Nativos reemplazados (12 `<button>` y 1 `<input type="checkbox">`):** `legal-content-dialog` (enlace), `post-checkout-banner` y `storefront-claimed-orders-banner` (la X de cerrar), `storefront-account-menu` y `storefront-mobile-menu` (avatar), `storefront-language-switcher`, `storefront-claimable-order-card` (checkbox), y las 3 opciones de `storefront-facet-option` y las 3 de `storefront-variant-selector` (variante `bare`).
+  - **Tests:** 6 archivos nuevos (button, link, list, label, checkbox y select) y los 7 de la etapa 1: 13 archivos y 66 tests, todos en verde. La suite de la tienda sigue con los mismos 6 fallos previos.
+  - **Comprobaciones:** la 2 y la 4 dan vacío. ESLint limpio sobre todo lo tocado y sin errores de `tsc` en archivos de la tienda.
+- **Correcciones al plan que salieron al implementar:**
+  - **La comprobación 4 estaba mal escrita.** Con `[ >]` no detectaba `<button` seguido de un salto de línea, así que daba 4 y no 15. Con `\b` da los 15 de verdad. Además hay dos `<input type="hidden">` en `storefront-variant-selector` que no son interfaz (guardan el id de variante): se excluyen en la comprobación y se dejan como están.
+  - **Excepciones a la regla de imports de `ui/` (sección 6):** `StorefrontInputField` sigue envolviendo el `InputField` global, porque trae el cableado de react-hook-form (etiqueta, errores, `Controller`), que es lógica de formulario y no estilo de marca; `StorefrontLink` usa el `Link` de `@/i18n/navigation`, que pone el prefijo de idioma. Ninguno de los dos pinta con la paleta de la app.
+  - Las opciones de variante y de filtro (`bare`) dejaron de pegar `active:scale-95` también en el círculo interior: antes se escalaban dos veces, ahora una (la del botón).
+  - Los botones nuevos siguen el radio de la tienda (`--sf-radius`) en vez de `rounded-sm` de shadcn: el selector de idioma pasa de `rounded-md` al radio de la tienda y las X de cerrar ganan un fondo suave al pasar el mouse.
+  - El cuadro de la X de cerrar mide ahora 24 px (antes solo el ícono de 16 px): se movió de `right-3 top-3` a `right-2 top-2` para que el ícono quede donde estaba.
+- **Pendiente de la etapa (prueba manual, requiere abrir la tienda):** carrito, checkout y formulario de arrepentimiento; menú del celular y de cuenta; selector de idioma; filtros y variantes de un producto; cerrar el banner de después del pago y el de pedidos reclamados; tildar un pedido en la pantalla de reclamo.
 
 ### Etapa 3: mover y duplicar lo compartido
 
@@ -210,6 +222,8 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
 
 Solo piezas que no llevan estilo de marca: `formatCurrency`, hooks, utilidades, `Spinner` (si no se le pisa el color) e íconos. Todo lo visual pasa por `components/ui/`.
 
+**Dentro de `components/ui/`**, además de `constants/`, `types/`, utilidades y shadcn/Radix, se aceptan dos excepciones que no pintan con la paleta de la app: `@/i18n/navigation` (el `Link` con prefijo de idioma de `StorefrontLink`) y el `InputField` global de `features/global/components/form` (el cableado de react-hook-form de `StorefrontInputField`). No agregar otras sin anotarlas acá.
+
 ## 7. Riesgos y pendientes
 
 - **Decidido (2026-11-25):** carpeta `features/storefront/components/ui/` (reusando `constants/` y `types/` del feature) y color apagado al 60 %. El pie y la página de arrepentimiento cambian de 70 % a 60 %: mirarlos a mano en la etapa 4.
@@ -239,9 +253,11 @@ grep -rnE "sfMutedText|MUTED_TEXT|WITHDRAWAL_PAGE_MUTED" \
   features "app/[locale]/s" --include=*.ts --include=*.tsx \
   | grep -v "constants/storefront-ui.constants.ts"
 
-# 4. Sin elementos nativos fuera de ui/ (no debe devolver nada)
-grep -rnE "<(button|input|select|textarea)[ >]" features/storefront "app/[locale]/s" \
-  --include=*.tsx | grep -v "^features/storefront/components/ui/"
+# 4. Sin elementos nativos fuera de ui/ (no debe devolver nada). Un `\b` y no `[ >]`: un `<button`
+#    seguido de un salto de línea también cuenta. Los `<input type="hidden">` no son interfaz
+#    (guardan un dato en un formulario) y se excluyen.
+grep -rnE "<(button|input|select|textarea)\b" features/storefront "app/[locale]/s" \
+  --include=*.tsx | grep -v "^features/storefront/components/ui/" | grep -v 'type="hidden"'
 
 # 5. El pie "legacy" ya no existe (etapa 5; no debe devolver nada)
 grep -rn 'layout="legacy"\|"legacy" | "actions"' features app --include=*.ts --include=*.tsx

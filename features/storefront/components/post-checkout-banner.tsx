@@ -25,6 +25,8 @@ import { useState } from 'react'
 
 import { Button } from '@/features/shadcn/components/ui/button'
 import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 import type { PostCheckoutBannerProps } from '@/features/storefront/types/buyer-orders.types'
 
 export function PostCheckoutBanner({ orderId, subdomain }: PostCheckoutBannerProps) {
@@ -57,14 +59,17 @@ export function PostCheckoutBanner({ orderId, subdomain }: PostCheckoutBannerPro
       }}
     >
       {/* Dismiss button */}
-      <button
+      <StorefrontButton
+        type="button"
+        variant="ghost"
+        size="icon-xs"
         onClick={handleDismiss}
         aria-label={t('closeAria')}
-        className="absolute right-3 top-3 transition-opacity hover:opacity-70"
-        style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
+        className="absolute right-2 top-2"
+        style={STOREFRONT_MUTED_TEXT_STYLE}
       >
-        <X className="h-4 w-4" />
-      </button>
+        <X className="size-4" />
+      </StorefrontButton>
 
       <div className="flex flex-col gap-3 pr-6 sm:flex-row sm:items-center sm:justify-between">
         {/* Message */}

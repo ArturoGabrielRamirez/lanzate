@@ -16,7 +16,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { Form } from '@/features/global/components/form/Form'
-import { StorefrontInputField } from '@/features/storefront/components/storefront-input-field'
+import { StorefrontInputField } from '@/features/storefront/components/ui/storefront-input-field'
 import { createWithdrawalRequestAction } from '@/features/withdrawal-requests/actions/create-withdrawal-request.action'
 import { WithdrawalRequestConfirmation } from '@/features/withdrawal-requests/components/withdrawal-request-confirmation'
 import { withdrawalRequestFormSchema } from '@/features/withdrawal-requests/schemas/create-withdrawal-request.schema'
