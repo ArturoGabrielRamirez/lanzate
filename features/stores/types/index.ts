@@ -26,7 +26,6 @@ export type {
   OperationsActionsPanelProps,
   SettingsActionsPanelProps,
   BuildStoreNavConfigOptions,
-  StoreBottomNavRegistrarProps,
   StoreFloatingNavRegistrarProps,
   SerializedVariant,
   CreateStoreFormProps,

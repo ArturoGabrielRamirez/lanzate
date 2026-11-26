@@ -12,8 +12,8 @@ export const ONBOARDING_IDS = {
   naviCardDesktop: 'onboarding-navi-card-desktop',
   naviBottomNav: 'onboarding-navi-bottom-nav',
   newSaleDesktopLink: 'onboarding-new-sale-desktop-link',
-  /** Matches BottomNavItem's generic `bottom-nav-item-${item.id}` pattern
-   *  for the "new-sale" primary item (see bottom-nav-item.tsx). */
+  /** Matches the floating nav's generic `bottom-nav-item-${id}` pattern
+   *  for the "new-sale" item (see floating-nav.constants.ts). */
   newSaleBottomNav: 'bottom-nav-item-new-sale',
   shortcutsToggle: 'onboarding-shortcuts-toggle',
 
@@ -26,7 +26,7 @@ export const ONBOARDING_IDS = {
   operationsSettingsTab: 'onboarding-operations-settings-tab',
   /** Floating bottom-nav icons for the operations section (mobile). Same
    *  `bottom-nav-item-${item.id}` generic pattern as newSaleBottomNav, ids
-   *  from buildStoreNavConfig (bottom-nav-store.constants.tsx). No mobile
+   *  from the store's floating toolbar config. No mobile
    *  equivalent exists for "Empleados" — it isn't reachable from the
    *  floating toolbar at all, so that step is desktop-only. */
   operationsHomeBottomNav: 'bottom-nav-item-store-operations',

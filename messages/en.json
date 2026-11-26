@@ -2575,27 +2575,6 @@
     "comingSoon": {
       "default": "Coming soon"
     },
-    "bottomNav": {
-      "back": "Back",
-      "general": "General",
-      "home": "Home",
-      "myStore": "My Store",
-      "products": "Products",
-      "orders": "Orders",
-      "operations": "Operations",
-      "categories": "Categories",
-      "branches": "Branches",
-      "cashRegisters": "Cash registers",
-      "cashShifts": "Shift history",
-      "suppliers": "Suppliers",
-      "supplierOrders": "Supplier orders",
-      "settings": "Settings",
-      "history": "History",
-      "generalSettings": "General",
-      "paymentSettings": "Payments",
-      "posSettings": "POS",
-      "legalSettings": "Legal"
-    },
     "newStoreCard": {
       "title": "New store",
       "subtitle": "Create your store in seconds!"
@@ -5013,9 +4992,6 @@
       "stores": "Stores",
       "profile": "Profile"
     },
-    "bottomNavSearch": {
-      "placeholder": "Search..."
-    },
     "floatingNav": {
       "label": "Main navigation",
       "back": "Back"
@@ -6686,13 +6662,6 @@
       "notifications": "Notifications",
       "dangerZone": "Danger Zone",
       "myAccount": "My account"
-    },
-    "bottomNav": {
-      "back": "Back",
-      "myProfile": "My profile",
-      "billing": "Billing",
-      "security": "Security",
-      "settings": "Settings"
     },
     "deletionStatus": {
       "meta": {
