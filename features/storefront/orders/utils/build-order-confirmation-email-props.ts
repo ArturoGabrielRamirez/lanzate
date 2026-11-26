@@ -31,14 +31,16 @@ function buildPayment(tracking: OrderTrackingData): OrderConfirmationPayment {
   if (tracking.canPayWithMercadoPago) return { kind: 'MERCADOPAGO', amount, deadline }
 
   const method = tracking.paymentMethod
-  const rows = method
+  // Typed wide on purpose: the labels are literals and the values can be null until the empty ones are filtered out
+  const accountRows: { label: string; value: string | null }[] = method
     ? [
         { label: ORDER_CONFIRMATION_ACCOUNT_LABELS.alias, value: method.alias },
         { label: ORDER_CONFIRMATION_ACCOUNT_LABELS.cbu, value: method.cbu },
         { label: ORDER_CONFIRMATION_ACCOUNT_LABELS.bank, value: method.bank },
         { label: ORDER_CONFIRMATION_ACCOUNT_LABELS.accountHolder, value: method.accountHolder },
-      ].filter((row): row is { label: string; value: string } => Boolean(row.value))
+      ]
     : []
+  const rows = accountRows.filter((row): row is { label: string; value: string } => Boolean(row.value))
   if (rows.length > 0) return { kind: 'TRANSFER', amount, deadline, rows }
 
   return { kind: 'ON_DELIVERY', amount }
