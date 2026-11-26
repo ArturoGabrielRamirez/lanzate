@@ -18,6 +18,12 @@ export const FIELD_RADIUS_CLASSNAME = 'rounded-[4px]'
 export const FIELD_HEIGHT_CLASSNAME = 'h-9'
 
 /**
+ * Radius of the options menu of SelectField / OptionSelect: the same 4px as the control that opens it
+ * (the base menus are `rounded-md`, 8px). Its items go 2px, the radius left inside the menu's 4px padding.
+ */
+export const FIELD_MENU_ITEM_RADIUS_CLASSNAME = 'rounded-[2px]'
+
+/**
  * Background of a field that sits on a translucent card instead of the page (the landing's contact
  * forms): `variant="surface"` of InputField and SelectField. One value here, not a class repeated
  * in every field.

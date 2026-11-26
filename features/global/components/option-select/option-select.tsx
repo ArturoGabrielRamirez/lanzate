@@ -4,6 +4,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/features/global/components/button/button';
+import { FIELD_MENU_ITEM_RADIUS_CLASSNAME, FIELD_RADIUS_CLASSNAME } from '@/features/global/constants/form-field.constants';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import type { OptionSelectProps } from '@/features/global/types/option-select.types';
 import {
@@ -50,14 +51,14 @@ function OptionSelect({
             <DropDrawerContent
                 title={ariaLabel ?? t('title')}
                 description={t('description')}
-                className={isMobile ? undefined : cn('w-44', menuClassName)}
+                className={isMobile ? undefined : cn(FIELD_RADIUS_CLASSNAME, 'w-44', menuClassName)}
             >
                 {options.map((option) => (
                     <DropDrawerItem
                         key={option.value}
                         onClick={() => onChange(option.value)}
                         icon={option.value === currentOption?.value ? <Check className="h-4 w-4" /> : undefined}
-                        className={cn(option.value === currentOption?.value && 'bg-accent text-accent-foreground')}
+                        className={cn(FIELD_MENU_ITEM_RADIUS_CLASSNAME, option.value === currentOption?.value && 'bg-accent text-accent-foreground')}
                     >
                         {option.description ? (
                             <div>

@@ -101,7 +101,8 @@ export function StoreFulfillmentStep() {
                                     placeholder="—"
                                     min={0}
                                     step={0.01}
-                                    className="w-28"
+                                    prefix="$"
+                                    className="w-32"
                                     value={deliveryFlatRate ?? null}
                                     controlledOnChange={(value) =>
                                         setValue("deliveryFlatRate", value, { shouldValidate: true })
@@ -123,7 +124,8 @@ export function StoreFulfillmentStep() {
                                     placeholder="—"
                                     min={0}
                                     step={0.01}
-                                    className="w-28"
+                                    prefix="$"
+                                    className="w-32"
                                     value={deliveryFreeAbove ?? null}
                                     controlledOnChange={(value) =>
                                         setValue("deliveryFreeAbove", value, { shouldValidate: true })

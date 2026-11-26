@@ -5,7 +5,7 @@ import { useId } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
 import { RequiredMark } from "@/features/global/components/form/required-mark";
-import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME, FIELD_SURFACE_CLASSNAME } from "@/features/global/constants/form-field.constants";
+import { FIELD_HEIGHT_CLASSNAME, FIELD_MENU_ITEM_RADIUS_CLASSNAME, FIELD_RADIUS_CLASSNAME, FIELD_SURFACE_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import type { SelectFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
@@ -93,9 +93,9 @@ export function SelectField({
         >
           <SelectValue placeholder={placeholder ?? t('global.form.selectPlaceholder')} />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className={FIELD_RADIUS_CLASSNAME}>
           {options.map((option) => (
-            <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
+            <SelectItem key={option.value} value={option.value} disabled={option.disabled} className={FIELD_MENU_ITEM_RADIUS_CLASSNAME}>
               {option.label}
               {option.description && (
                 <span className="ml-2 text-xs text-muted-foreground">({option.description})</span>
