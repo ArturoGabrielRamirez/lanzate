@@ -49,7 +49,7 @@ Antes de cerrar cada tanda: `git diff` de los archivos tocados buscando `classNa
 | E (hecho) | `mp-transfer-candidates-list.tsx:58` | Fila de candidato a transferencia (monto, mail, hora) | `Button variant="row" size="row"`; el reparto monto/hora lo hace un `span` interno |
 | A (hecho) | `expiry-tracked-section.tsx:227` | Disparador "Avisar N días" (campana + días + lápiz al pasar el mouse) | `Button size="xs"` con `startIcon`/`endIcon` y `tooltip`; `secondary` si el umbral es propio del producto y `ghost` si es el de por defecto (sin `!` ni colores a mano) |
 | D (hecho) | `markdown-editor.tsx:59, 88, 151` | Tres botones del índice de secciones (h2, h3 y la vista previa) | `Button size="xs"` con `className="w-full justify-start"` (o `justify-between` en el h2); la sección abierta es `secondary` y el resto `ghost`; el título completo va en `tooltip` |
-| I (nuevo) | `product-image-gallery.tsx:151, 161, 181, 230` | Flechas, miniaturas y cerrar el zoom. El zoom es un `div` hecho a mano con `role="dialog"` | Ver abajo |
+| I (hecho, miniaturas a decidir) | `product-image-gallery.tsx:151, 161, 181, 230` | Flechas, miniaturas y cerrar el zoom. El zoom era un `div` hecho a mano con `role="dialog"` | El zoom pasa a `ImageLightbox` (ya muestra la imagen sin recorte, así que no hizo falta cuidar eso); las flechas son `Button size="icon-sm" rounded` y salen de la imagen clickeable (antes eran botones dentro de un `role="button"`). Las miniaturas siguen como `<button>` con comentario: ver la decisión pendiente |
 
 **Grupo I: galería de imágenes del admin.** Ahora que la tienda tiene la suya, esta es solo del detalle de producto del admin. El zoom a mano duplica lo que ya hace `ImageLightbox` (foco atrapado, Escape, bloqueo de scroll; la tienda ya lo ganó en `StorefrontImageGallery`). Propuesta: reemplazar el `div` del zoom por `ImageLightbox` (se va un botón y el `handleKeyDown` de Escape), las flechas pasan a `Button` de ícono con la clase circular `bg-black/50`, y las miniaturas quedan como excepción comentada (igual que en `product-admin-image-grid`). Revisar antes cómo recibe las imágenes `ImageLightbox` (recorte con `getCropStyle`: el zoom muestra la imagen sin recortar).
 
@@ -63,7 +63,7 @@ Ninguna de estas tiene todavía el comentario de una línea con el motivo (se co
 |---|---|---|
 | 1 (hecha) | Grupo E: las 3 filas + `variant`/`size` `row` globales | Bajo; cambio de aspecto: radio de 4 px (antes 8 a 12 px), relleno y color de texto unificados |
 | 2 (hecha) | `expiry-tracked-section:227` y el índice de `markdown-editor` (3) | Bajo. Cambio de aspecto: el texto de las secciones del índice pasa a `text-foreground` (antes apagado) y la abierta se marca con el tinte primario |
-| 3 | Grupo I: galería del admin con `ImageLightbox` | Medio (el zoom sin recorte) |
+| 3 (hecha) | Grupo I: galería del admin con `ImageLightbox` | Medio. Cambio de aspecto: las flechas pasan de negro translúcido a `Button` primario. Test nuevo `product-image-gallery.test.tsx` |
 | 4 | Comentarios de las excepciones (12 archivos más las 5 primitivas, solo texto) | Nulo |
 | 5 | Cierre: `refactor-log.md` (fila nueva) y un grep de control con la lista cerrada de excepciones | Nulo |
 
