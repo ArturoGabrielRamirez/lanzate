@@ -6,6 +6,20 @@ Análisis hecho el 2026-10-22 sobre `dev` v0.104.8. **No hay código cambiado**:
 
 > **Revisado el 2026-11-26 sobre v0.111.4**, después de mergear `feature/public-global-components` (PR #572, la tienda pública con sus propios `Storefront*`). Se volvió a contar contra el código y cambia el grupo H (ver sección 0.1). La sección 0 de abajo es el estado del 2026-11-24 y se corrige donde la 0.1 lo dice.
 
+## Estado final (2026-11-26): terminado
+
+Rama `refactor/native-buttons-remaining`. **Todos los `<button>` nativos que quedan están documentados** (16 `<button>` y 3 `motion.button` —el de `step-indicator` y los dos de `options-variants-step`—, en 14 archivos; más 3 `div role="button"` con comentario). Se hizo: tandas 1 a 4, grupo J (el `Button` de shadcn directo) y grupo K (`role="button"`), y se borró el código sin uso (barra inferior vieja entera y `pos-checkout-dialog`). El detalle de lo que queda y por qué está en la sección "Tanda 4" y en la sección 5 de `refactor-log.md`. **Pendientes fuera de esta rama:** la portada de `/profile` y borrar la landing vieja. Las secciones de abajo conservan el análisis por fecha: donde dicen "pendiente", mirá esta nota primero.
+
+**Lista cerrada de `<button>` nativos** (grep de control, ver el PR): `selectable-chip`, `toggle-group`, `storefront-button` (primitivas); `generic-step-indicator`, `step-indicator` (indicadores de paso); `locked-edit-pencil`, `stores-list-keyboard-shortcuts-provider` (disparadores ocultos); `product-image-gallery` (×2), `product-admin-image-grid` (×2), `selectable-tile`, `entity-banner` (avatar, ×2) (la imagen es el botón); `options-variants-step` (×2, `motion.button` que se desliza con un `layoutId`); `print-page-shell` (×2) y `app/global-error.tsx` (sin tema).
+
+**Grep de control** (desde la raíz; no debe devolver nada. Si devuelve algo, hay un `<button>` nuevo que migrar a `Button` o sumar a la lista cerrada con su comentario de motivo):
+
+```bash
+grep -rnE "<button\b|<motion\.button" features app --include=*.tsx \
+  | grep -vE ":[0-9]+:\s*(\*|//|/\*)" \
+  | grep -vE "(selectable-chip|toggle-group|storefront-button|generic-step-indicator|step-indicator|locked-edit-pencil|stores-list-keyboard-shortcuts-provider|product-image-gallery|product-admin-image-grid|selectable-tile|entity-banner|options-variants-step|print-page-shell|global-error)\.tsx"
+```
+
 ## 0.1 Revisión del 2026-11-26 (tras la tienda pública con componentes propios)
 
 **Qué cambió para esta auditoría:**
@@ -49,11 +63,11 @@ Antes de cerrar cada tanda: `git diff` de los archivos tocados buscando `classNa
 | E (hecho) | `mp-transfer-candidates-list.tsx:58` | Fila de candidato a transferencia (monto, mail, hora) | `Button variant="row" size="row"`; el reparto monto/hora lo hace un `span` interno |
 | A (hecho) | `expiry-tracked-section.tsx:227` | Disparador "Avisar N días" (campana + días + lápiz al pasar el mouse) | `Button size="xs"` con `startIcon`/`endIcon` y `tooltip`; `secondary` si el umbral es propio del producto y `ghost` si es el de por defecto (sin `!` ni colores a mano) |
 | D (hecho) | `markdown-editor.tsx:59, 88, 151` | Tres botones del índice de secciones (h2, h3 y la vista previa) | `Button size="xs"` con `className="w-full justify-start"` (o `justify-between` en el h2); la sección abierta es `secondary` y el resto `ghost`; el título completo va en `tooltip` |
-| I (hecho, miniaturas a decidir) | `product-image-gallery.tsx:151, 161, 181, 230` | Flechas, miniaturas y cerrar el zoom. El zoom era un `div` hecho a mano con `role="dialog"` | El zoom pasa a `ImageLightbox` (ya muestra la imagen sin recorte, así que no hizo falta cuidar eso); las flechas son `Button size="icon-sm" rounded` y salen de la imagen clickeable (antes eran botones dentro de un `role="button"`). Las miniaturas siguen como `<button>` con comentario: ver la decisión pendiente |
+| I (hecho; las miniaturas quedan como excepción) | `product-image-gallery.tsx:151, 161, 181, 230` | Flechas, miniaturas y cerrar el zoom. El zoom era un `div` hecho a mano con `role="dialog"` | El zoom pasa a `ImageLightbox` (ya muestra la imagen sin recorte, así que no hizo falta cuidar eso); las flechas son `Button size="icon-sm" rounded` y salen de la imagen clickeable (antes eran botones dentro de un `role="button"`). Las miniaturas siguen como `<button>` con comentario |
 
 **Grupo I: galería de imágenes del admin.** Ahora que la tienda tiene la suya, esta es solo del detalle de producto del admin. El zoom a mano duplica lo que ya hace `ImageLightbox` (foco atrapado, Escape, bloqueo de scroll; la tienda ya lo ganó en `StorefrontImageGallery`). Propuesta: reemplazar el `div` del zoom por `ImageLightbox` (se va un botón y el `handleKeyDown` de Escape), las flechas pasan a `Button` de ícono con la clase circular `bg-black/50`, y las miniaturas quedan como excepción comentada (igual que en `product-admin-image-grid`). Revisar antes cómo recibe las imágenes `ImageLightbox` (recorte con `getCropStyle`: el zoom muestra la imagen sin recortar).
 
-### Excepciones que solo necesitan un comentario (grupo G, sigue pendiente)
+### Excepciones que solo necesitan un comentario (grupo G, hecho)
 
 Ninguna de estas tiene todavía el comentario de una línea con el motivo (se comprobó con grep): `bottom-nav-item`, `bottom-nav-bar`, `print-page-shell`, `stores-list-keyboard-shortcuts-provider`, `branch-activity-timeline-bar`, `entity-banner` (los comentarios que tiene describen el diseño, no el motivo), `product-admin-image-grid` (miniaturas), `notification-list-row`, `locked-edit-pencil`, `dropdrawer` (back del submenú), `global-error` (reemplaza el layout raíz: sin estilos ni providers a propósito), `ai-assistant-panel` (animaciones de la mascota). Las primitivas (`selectable-chip` y compañía) tampoco lo llevan: basta una línea tipo "este es el botón de la primitiva".
 
@@ -65,7 +79,10 @@ Ninguna de estas tiene todavía el comentario de una línea con el motivo (se co
 | 2 (hecha) | `expiry-tracked-section:227` y el índice de `markdown-editor` (3) | Bajo. Cambio de aspecto: el texto de las secciones del índice pasa a `text-foreground` (antes apagado) y la abierta se marca con el tinte primario |
 | 3 (hecha) | Grupo I: galería del admin con `ImageLightbox` | Medio. Cambio de aspecto: las flechas pasan de negro translúcido a `Button` primario. Test nuevo `product-image-gallery.test.tsx` |
 | 4 (hecha) | Revisar cada excepción: comentarios de motivo en las que quedan y migrar o borrar las que no se justifican (ver tabla arriba) | Medio: tocó `dropdrawer` (22 archivos lo usan) y el botón flotante de Navi |
-| 5 | Cierre: `refactor-log.md` (fila nueva) y un grep de control con la lista cerrada de excepciones | Nulo |
+| 5 (hecha) | Cierre: fila en `refactor-log.md`, catálogo (`row`, sin `Button` de shadcn directo, menos CSS a mano) y grep de control con la lista cerrada | Nulo |
+| J (hecha) | `Button` de shadcn directo (8 archivos) y `buttonVariants` sobre links (3) pasan al `Button` global | Bajo; cambia el `outline` a primario y el radio a 4 px |
+| K (hecha) | `role="button"`: imágenes de las galerías y `step-indicator` a `<button>`; `schedule-card` y `media-upload-zone` con comentario; puntitos de la landing vieja descartados | Bajo |
+| Borrado | Barra inferior vieja entera, `pos-checkout-dialog` y la prop `onHourClick` | Medio (muchos archivos, sin consumidores) |
 
 ### Tanda 4: las excepciones se revisaron una por una (2026-11-26)
 
@@ -116,6 +133,8 @@ Se volvió a buscar en todo el repo (sin `node_modules`, `.next`, `backup` ni te
 | `products/components/product-image-gallery.tsx:120` y `storefront/components/storefront-image-gallery.tsx:118` | La imagen principal clickeable (abre el zoom) | **Hecho:** el admin usa un `<button>` nativo con comentario de excepción; la tienda un `StorefrontButton variant="bare"` (la regla de la tienda no permite `<button>` fuera de `ui/`). En la tienda las flechas dejaron de estar dentro de la imagen, como ya en el admin, y se fue el `stopPropagation`. Sin el `onKeyDown` a mano: Enter y Espacio los resuelve el `<button>` |
 | `stores/components/create-branch-form/schedule-card.tsx:69` | Tarjeta entera clickeable con botones dentro (no puede ser `<button>` anidado) | Excepción con comentario en el archivo (hecho) |
 | `global/components/media/gallery/media-upload-zone.tsx:61` | Zona para arrastrar y soltar archivos | Excepción con comentario en el archivo (hecho): zona de arrastrar y soltar alrededor de un input oculto |
+
+**Aparecieron al final** (el grep del `<button` literal no los veía): `options-variants-step.tsx:1130 y 1161`, dos `motion.button` que son las etiquetas "con variantes" y "tipo" que se deslizan con un `layoutId` compartido con las tarjetas. Excepción comentada: hace falta `motion.button` para esa animación.
 
 No cuentan: `edit-store-images-button.tsx:53` y `create-store-button-gate.tsx:66` (un `span` que solo envuelve al disparador real) ni el `div` con `cursor-text` de `options-variants-step.tsx:1785` (da foco al input de etiquetas).
 
