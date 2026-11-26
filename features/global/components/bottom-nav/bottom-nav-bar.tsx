@@ -101,6 +101,7 @@ export function BottomNavBar() {
         ))}
 
         {/* Navi — AI assistant */}
+        {/* Exception: the Navi tab of the bottom bar, same as the other tabs (see bottom-nav-item.tsx) */}
         <button
           id={ONBOARDING_IDS.naviBottomNav}
           onClick={() => { setActivePanel(null); toggleNavi(); }}

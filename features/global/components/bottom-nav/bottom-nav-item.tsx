@@ -62,6 +62,7 @@ export function BottomNavItem({
 
   if (item.panel) {
     return (
+      // Exception: a tab of the bottom bar, whose look (icon over label, full height) is the bar's own and not a Button's
       <button id={domId} onClick={() => onPanelToggle(item.id)} className="cursor-pointer flex-1 h-full flex">
         {content}
       </button>
@@ -70,6 +71,7 @@ export function BottomNavItem({
 
   if (item.onClick) {
     return (
+      // Exception: a tab of the bottom bar, whose look (icon over label, full height) is the bar's own and not a Button's
       <button id={domId} onClick={item.onClick} className="cursor-pointer flex-1 h-full flex">
         {content}
       </button>

@@ -74,6 +74,7 @@ export function StorefrontButton({
   }
 
   return (
+    // This is the storefront Button's own element (the primitive), so it is native on purpose
     <button {...commonProps} disabled={disabled || isLoading} aria-busy={isLoading || undefined} {...props}>
       {isLoading ? <Loader2 className="animate-spin" aria-hidden="true" /> : startIcon}
       {children}

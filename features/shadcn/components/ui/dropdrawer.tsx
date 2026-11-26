@@ -19,6 +19,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import * as React from "react";
 
+import { Button } from "@/features/global/components/button/button";
 import { useIsInStorefront } from "@/features/global/hooks/use-is-in-storefront";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import {
@@ -331,12 +332,17 @@ function DropDrawerContent({
             <>
               {/* Title centered like every other sheet; the back button sits at the left edge */}
               <DrawerHeader>
-                <button
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  rounded
                   onClick={goBack}
-                  className="hover:bg-muted/50 absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-1"
+                  aria-label="Back"
+                  className="absolute left-4 top-1/2 -translate-y-1/2"
                 >
-                  <ChevronLeftIcon className="h-5 w-5" />
-                </button>
+                  <ChevronLeftIcon />
+                </Button>
                 <DrawerTitle className="px-8">{submenuTitle || "Submenu"}</DrawerTitle>
               </DrawerHeader>
               <div className="flex-1 relative overflow-y-auto max-h-[70dvh]">

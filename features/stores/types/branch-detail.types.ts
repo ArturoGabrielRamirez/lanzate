@@ -126,7 +126,6 @@ export interface BranchActivityTimelineBarProps {
     visibleHours: BranchActivityHour[];
     activeHour: number;
     progress: number;
-    onHourClick: () => void;
 }
 
 export interface TimelineOrderRowProps {

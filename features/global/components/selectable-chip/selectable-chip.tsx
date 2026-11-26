@@ -10,6 +10,7 @@ import { cn } from "@/features/shadcn/utils/cn"
  */
 function SelectableChip({ className, selected, selectedDot = true, size, tone, children, ...props }: SelectableChipProps) {
     return (
+        // This is the chip's own button (the primitive), so it is native on purpose
         <button
             type="button"
             aria-pressed={selected}

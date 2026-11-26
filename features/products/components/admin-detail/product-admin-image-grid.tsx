@@ -66,6 +66,7 @@ export function ProductAdminImageGrid({
         className={cn("grid", showThumbnails && "grid-cols-[5fr_1fr] gap-3")}
       >
         {/* Hero image — overflow-hidden already present on button */}
+        {/* Exception: the whole image is the click target (it opens the zoom) */}
         <button
           className="relative w-full aspect-video overflow-hidden rounded-xl bg-muted"
           onClick={() => setIsZoomed(true)}
@@ -90,6 +91,7 @@ export function ProductAdminImageGrid({
               const isSelected = index === selectedIndex;
 
               return (
+                // Exception: a thumbnail is an image that selects itself, not a labelled button
                 <button
                   key={image.id}
                   className={cn(

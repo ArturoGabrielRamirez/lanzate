@@ -64,8 +64,34 @@ Ninguna de estas tiene todavía el comentario de una línea con el motivo (se co
 | 1 (hecha) | Grupo E: las 3 filas + `variant`/`size` `row` globales | Bajo; cambio de aspecto: radio de 4 px (antes 8 a 12 px), relleno y color de texto unificados |
 | 2 (hecha) | `expiry-tracked-section:227` y el índice de `markdown-editor` (3) | Bajo. Cambio de aspecto: el texto de las secciones del índice pasa a `text-foreground` (antes apagado) y la abierta se marca con el tinte primario |
 | 3 (hecha) | Grupo I: galería del admin con `ImageLightbox` | Medio. Cambio de aspecto: las flechas pasan de negro translúcido a `Button` primario. Test nuevo `product-image-gallery.test.tsx` |
-| 4 | Comentarios de las excepciones (12 archivos más las 5 primitivas, solo texto) | Nulo |
+| 4 (hecha) | Revisar cada excepción: comentarios de motivo en las que quedan y migrar o borrar las que no se justifican (ver tabla arriba) | Medio: tocó `dropdrawer` (22 archivos lo usan) y el botón flotante de Navi |
 | 5 | Cierre: `refactor-log.md` (fila nueva) y un grep de control con la lista cerrada de excepciones | Nulo |
+
+### Tanda 4: las excepciones se revisaron una por una (2026-11-26)
+
+Se discutió cada excepción del grupo G. Resultado:
+
+| Archivo | Decisión |
+|---|---|
+| `selectable-chip`, `toggle-group`, `storefront-button` | Excepción: son la primitiva (el botón nativo que usa el resto) |
+| `stores-list-keyboard-shortcuts-provider`, `locked-edit-pencil` | Excepción: disparador oculto, sin interfaz |
+| `global-error` | Excepción: reemplaza el layout raíz, sin providers ni estilos |
+| `product-admin-image-grid` (hero y miniaturas), miniaturas de `product-image-gallery` | Excepción: la imagen entera es el objetivo del clic |
+| `entity-banner`, avatar (×2) | Excepción: superficie transparente sobre la foto |
+| `selectable-tile` (elegir) | Excepción: imagen que se elige a sí misma |
+| `print-page-shell` (×2) | Excepción: página blanco y negro fuera del tema |
+| `generic-step-indicator` | Excepción aclarada: el `<button>` es el elemento donde se renderiza el `Item` global (`asChild`); el aspecto es del `Item` |
+| `ai-assistant-panel` (botón flotante de Navi) | **Migrado** a `Button variant="outline" rounded` (solo posición, tamaño 64 px y fondo opaco por `className`). También se corrigió un comentario que citaba `bottom-nav-bar.tsx` |
+| `notification-list-row` | **Migrado** a `Button size="row"` (`secondary` si no está leída, `ghost` si sí) |
+| `selectable-tile` (borrar) | **Migrado** a `Button variant="destructive" size="icon-xs" rounded` |
+| `dropdrawer` (volver del submenú) | **Migrado** a `Button variant="ghost" size="icon-sm" rounded`, y ahora tiene `aria-label` (antes no tenía) |
+| `entity-banner` (portada, ×2) | **Migrado** a un solo `Button size="field" hideTextOnMobile` con la cámara: en celular queda el ícono de 36×36 y en escritorio ícono y texto al pasar el mouse. Pasa del negro translúcido al botón primario |
+| `branch-activity-timeline-bar` | **Cambiado a `div`**: eran 5 botones que hacían lo mismo (`setExpanded(true)`) y el botón de expandir está al lado. Se borró la prop `onHourClick` |
+| `bottom-nav-bar`, `bottom-nav-item` (×3) | **Código sin uso.** La barra inferior vieja ya no la importa nadie (la reemplazó `FloatingNavBar`); su borrado figura como "Pendiente" en `refactor-log.md` (sección "Lo que viene"). Se resuelve borrándolos, no con un comentario |
+
+**Conteo después de la tanda 4:** 18 `<button>` nativos en 14 archivos (eran 35 en 23 al empezar la rama). De esos, 3 son del código sin uso de la barra inferior, 3 son primitivas y el resto son las excepciones de la tabla.
+
+**Cambios de aspecto de la tanda 4:** botón flotante de Navi con borde y texto primarios; notificaciones sin leer con el tinte `secondary`; borrar de la galería de fotos con el estilo `destructive` sobre fondo opaco; "volver" de los menús sin la sombra al pasar el mouse; botón de portada primario.
 
 ## 0. Estado actual (2026-11-24)
 

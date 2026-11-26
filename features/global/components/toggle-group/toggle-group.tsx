@@ -26,6 +26,7 @@ function ToggleGroup<TValue extends string>({
             {options.map((option) => {
                 const selected = option.value === value
                 return (
+                    // This is the toggle's own button (the primitive), so it is native on purpose
                     <button
                         key={option.value}
                         type="button"
