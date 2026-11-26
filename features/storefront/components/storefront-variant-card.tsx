@@ -3,14 +3,12 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
-import {
-    BaseCard,
-    BaseCardHeader,
-} from '@/features/global/components/base-card/base-card';
 import { formatNumber } from '@/features/global/utils/format-currency';
+import { StorefrontCard, StorefrontCardHeader } from '@/features/storefront/components/ui/storefront-card';
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link';
+import { STOREFRONT_MUTED_TEXT_STYLE, STOREFRONT_PRIMARY_COLOR } from '@/features/storefront/constants/storefront-ui.constants';
 import { useStorefrontTaxRate } from '@/features/storefront/context/storefront-context';
 import type { StorefrontVariantCardProps } from '@/features/storefront/types/storefront.types';
-import { Link } from '@/i18n/navigation';
 
 export function StorefrontVariantCard({
     card,
@@ -35,22 +33,13 @@ export function StorefrontVariantCard({
     const showOriginalPrice = hasEventPrice;
 
     return (
-        <Link
+        <StorefrontLink
+            variant="plain"
             href={`/s/${storeSubdomain}/products/${card.productSlug}?variant=${card.variantId}`}
             className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
             style={{ borderRadius: 'var(--sf-radius)' }}
         >
-            <BaseCard
-                layout="column"
-                hover="none"
-                size="sm"
-                className="h-full overflow-hidden transition-shadow hover:shadow-md"
-                style={{
-                    borderRadius: 'var(--sf-radius)',
-                    backgroundColor: 'var(--sf-bg)',
-                    borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
-                } as React.CSSProperties}
-            >
+            <StorefrontCard className="h-full gap-0 overflow-hidden py-0 transition-shadow hover:shadow-md">
                 {/* Variant image */}
                 <div
                     className="relative aspect-square w-full overflow-hidden"
@@ -102,52 +91,34 @@ export function StorefrontVariantCard({
                 </div>
 
                 {/* Card content: name + attribute label + price */}
-                <BaseCardHeader
-                    title={
-                        <span
-                            className="line-clamp-2 text-sm font-medium leading-snug"
-                            style={{ color: 'var(--sf-text)' }}
-                        >
-                            {card.productName}
-                        </span>
-                    }
-                    description={
-                        <div className="flex flex-col gap-0.5">
-                            {card.attributeLabel && (
-                                <span
-                                    className="text-xs"
-                                    style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
-                                >
-                                    {card.attributeLabel}
-                                </span>
-                            )}
-                            {showOriginalPrice && (
-                                <span
-                                    className="text-xs line-through"
-                                    style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
-                                    aria-label={t('originalPrice', { price: `$${formatNumber(price, priceOptions)}` })}
-                                >
-                                    ${formatNumber(price, priceOptions)}
-                                </span>
-                            )}
-                            <span
-                                className="text-sm font-semibold"
-                                style={{ color: 'var(--sf-primary)' }}
-                            >
-                                {displayPrice}
+                <StorefrontCardHeader className="gap-1 px-3 py-2.5">
+                    <span className="line-clamp-2 text-sm font-medium leading-snug">{card.productName}</span>
+                    <div className="flex flex-col gap-0.5">
+                        {card.attributeLabel && (
+                            <span className="text-xs" style={STOREFRONT_MUTED_TEXT_STYLE}>
+                                {card.attributeLabel}
                             </span>
-                            {taxRate > 0 && (
-                                <span
-                                    className="text-xs"
-                                    style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
-                                >
-                                    {t('plusTax')}
-                                </span>
-                            )}
-                        </div>
-                    }
-                />
-            </BaseCard>
-        </Link>
+                        )}
+                        {showOriginalPrice && (
+                            <span
+                                className="text-xs line-through"
+                                style={STOREFRONT_MUTED_TEXT_STYLE}
+                                aria-label={t('originalPrice', { price: `$${formatNumber(price, priceOptions)}` })}
+                            >
+                                ${formatNumber(price, priceOptions)}
+                            </span>
+                        )}
+                        <span className="text-sm font-semibold" style={{ color: STOREFRONT_PRIMARY_COLOR }}>
+                            {displayPrice}
+                        </span>
+                        {taxRate > 0 && (
+                            <span className="text-xs" style={STOREFRONT_MUTED_TEXT_STYLE}>
+                                {t('plusTax')}
+                            </span>
+                        )}
+                    </div>
+                </StorefrontCardHeader>
+            </StorefrontCard>
+        </StorefrontLink>
     );
 }

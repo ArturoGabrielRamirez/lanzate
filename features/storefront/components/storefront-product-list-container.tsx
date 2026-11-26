@@ -22,7 +22,6 @@ import { useState, useTransition } from 'react';
 import { PRODUCT_DEFAULT_SORT } from '@/features/products/constants';
 import { getProductSortOptions } from '@/features/products/constants/product-sort.constants';
 import type { ProductAttributeFilter } from '@/features/products/types/product.types';
-import { Button } from '@/features/shadcn/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -34,17 +33,15 @@ import {
     DropDrawerContent,
     DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
-import { Input } from '@/features/shadcn/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/features/shadcn/components/ui/select';
 import { StorefrontFilterSidebar } from '@/features/storefront/components/storefront-filter-sidebar';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
+import { StorefrontBadge } from '@/features/storefront/components/ui/storefront-badge';
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
+import { StorefrontInput } from '@/features/storefront/components/ui/storefront-input';
+import { StorefrontSelect, StorefrontSelectContent, StorefrontSelectItem, StorefrontSelectTrigger, StorefrontSelectValue } from '@/features/storefront/components/ui/storefront-select';
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text';
 import { STOREFRONT_SEARCH_DEBOUNCE_MS } from '@/features/storefront/constants';
+import { STOREFRONT_BORDER_STYLE, STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants';
 import type { StorefrontProductListContainerProps } from '@/features/storefront/types/storefront.types';
 import { isAttributeFilterArray } from '@/features/storefront/utils/parse-attrs-param';
 
@@ -142,7 +139,7 @@ export function StorefrontProductListContainer({
                                     className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 pointer-events-none"
                                     style={{ color: 'color-mix(in srgb, var(--sf-text) 50%, transparent)' }}
                                 />
-                                <Input
+                                <StorefrontInput
                                     type="search"
                                     placeholder={t('searchPlaceholder')}
                                     defaultValue={search}
@@ -153,10 +150,6 @@ export function StorefrontProductListContainer({
                                         (window as typeof window & { _sfSearchTimeout?: ReturnType<typeof setTimeout> })._sfSearchTimeout = setTimeout(() => handleSearchChange(val), STOREFRONT_SEARCH_DEBOUNCE_MS);
                                     }}
                                     className="pl-10"
-                                    style={{
-                                        color: 'var(--sf-text)',
-                                        borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
-                                    }}
                                     aria-label={t('searchLabel')}
                                 />
                             </div>
@@ -169,7 +162,7 @@ export function StorefrontProductListContainer({
                                     shouldScaleBackground={false}
                                 >
                                     <DropDrawerTrigger asChild>
-                                        <Button
+                                        <StorefrontButton
                                             variant="outline"
                                             size="icon"
                                             className="relative shrink-0 lg:hidden"
@@ -181,14 +174,11 @@ export function StorefrontProductListContainer({
                                         >
                                             <Filter className="h-4 w-4" />
                                             {activeFilterCount > 0 && (
-                                                <span
-                                                    className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white"
-                                                    style={{ backgroundColor: 'var(--sf-primary)' }}
-                                                >
+                                                <StorefrontBadge className="absolute -right-1.5 -top-1.5 h-4 min-w-4 justify-center px-1 text-[10px] font-bold">
                                                     {activeFilterCount}
-                                                </span>
+                                                </StorefrontBadge>
                                             )}
-                                        </Button>
+                                        </StorefrontButton>
                                     </DropDrawerTrigger>
                                     <DropDrawerContent className="bg-[var(--sf-bg)] text-[var(--sf-text)]">
                                         <div className="px-4 pb-4 pt-2">
@@ -199,29 +189,25 @@ export function StorefrontProductListContainer({
                                             >
                                                 {t('sortBy')}
                                             </label>
-                                            <Select value={sort} onValueChange={handleSortChange}>
-                                                <SelectTrigger
+                                            <StorefrontSelect value={sort} onValueChange={handleSortChange}>
+                                                <StorefrontSelectTrigger
                                                     id="storefront-mobile-sort"
                                                     className="w-full"
-                                                    style={{
-                                                        borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
-                                                        color: 'var(--sf-text)',
-                                                    }}
                                                 >
-                                                    <SelectValue>{currentSortLabel}</SelectValue>
-                                                </SelectTrigger>
-                                                <SelectContent>
+                                                    <StorefrontSelectValue>{currentSortLabel}</StorefrontSelectValue>
+                                                </StorefrontSelectTrigger>
+                                                <StorefrontSelectContent>
                                                     {sortOptions.map((option) => (
-                                                        <SelectItem key={option.value} value={option.value}>
+                                                        <StorefrontSelectItem key={option.value} value={option.value}>
                                                             {option.label}
-                                                        </SelectItem>
+                                                        </StorefrontSelectItem>
                                                     ))}
-                                                </SelectContent>
-                                            </Select>
+                                                </StorefrontSelectContent>
+                                            </StorefrontSelect>
                                         </div>
                                         <div
                                             className="mx-4 border-t"
-                                            style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
+                                            style={STOREFRONT_BORDER_STYLE}
                                         />
                                         <div className="px-4">
                                             <StorefrontFilterSidebar
@@ -232,26 +218,18 @@ export function StorefrontProductListContainer({
                                         </div>
                                         <div
                                             className="flex items-center justify-between gap-3 border-t px-4 py-3"
-                                            style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
+                                            style={STOREFRONT_BORDER_STYLE}
                                         >
-                                            <Button
+                                            <StorefrontButton
                                                 variant="ghost"
                                                 disabled={activeFilterCount === 0}
                                                 onClick={() => setQuery({ attrs: null, page: 1 })}
-                                                style={{ color: 'var(--sf-text)' }}
                                             >
                                                 {tFilters('clear')}
-                                            </Button>
-                                            <Button
-                                                onClick={() => setIsMobileFiltersOpen(false)}
-                                                className="rounded-md border-0 px-4 py-2 text-sm font-medium"
-                                                style={{
-                                                    backgroundColor: 'var(--sf-primary)',
-                                                    color: 'var(--sf-primary-foreground, white)',
-                                                }}
-                                            >
+                                            </StorefrontButton>
+                                            <StorefrontButton onClick={() => setIsMobileFiltersOpen(false)} className="px-4">
                                                 {tFilters('done')}
-                                            </Button>
+                                            </StorefrontButton>
                                         </div>
                                     </DropDrawerContent>
                                 </DropDrawer>
@@ -262,7 +240,7 @@ export function StorefrontProductListContainer({
                             {/* Sort dropdown */}
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button
+                                    <StorefrontButton
                                         variant="outline"
                                         className="justify-between gap-2 min-w-[160px]"
                                         style={{
@@ -272,7 +250,7 @@ export function StorefrontProductListContainer({
                                     >
                                         <span className="truncate">{currentSortLabel}</span>
                                         <ChevronDown className="h-4 w-4 shrink-0" />
-                                    </Button>
+                                    </StorefrontButton>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="w-48">
                                     {sortOptions.map((option) => (
@@ -289,26 +267,22 @@ export function StorefrontProductListContainer({
 
                             {/* Clear filters */}
                             {hasActiveFilters && (
-                                <Button
+                                <StorefrontButton
                                     variant="ghost"
                                     size="sm"
                                     onClick={handleClearFilters}
                                     aria-label={t('clearFilters')}
-                                    style={{ color: 'var(--sf-text)' }}
                                 >
                                     <X className="h-4 w-4" />
                                     <span className="ml-1 text-xs">{t('clear')}</span>
-                                </Button>
+                                </StorefrontButton>
                             )}
                         </div>
 
                         {/* Result count */}
-                        <p
-                            className="text-sm sm:ml-auto"
-                            style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
-                        >
+                        <StorefrontText size="xs" muted className="text-sm sm:ml-auto">
                             {t('resultCount', { count: totalCount })}
-                        </p>
+                        </StorefrontText>
                     </div>
 
                     {/* ── Products grid ── */}
@@ -321,32 +295,30 @@ export function StorefrontProductListContainer({
                     {/* ── Pagination ── */}
                     {totalPages > 1 && (
                         <div className="mt-10 flex items-center justify-center gap-3">
-                            <Button
+                            <StorefrontButton
                                 variant="outline"
                                 size="sm"
                                 disabled={page <= 1}
                                 onClick={() => handlePageChange(page - 1)}
-                                style={{ color: 'var(--sf-text)' }}
                             >
                                 {t('previous')}
-                            </Button>
+                            </StorefrontButton>
 
                             <span
                                 className="text-sm"
-                                style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
+                                style={STOREFRONT_MUTED_TEXT_STYLE}
                             >
                                 {t('pagination', { page, totalPages })}
                             </span>
 
-                            <Button
+                            <StorefrontButton
                                 variant="outline"
                                 size="sm"
                                 disabled={page >= totalPages}
                                 onClick={() => handlePageChange(page + 1)}
-                                style={{ color: 'var(--sf-text)' }}
                             >
                                 {t('next')}
-                            </Button>
+                            </StorefrontButton>
                         </div>
                     )}
                 </div>
