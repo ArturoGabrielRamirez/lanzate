@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
 import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 
 interface StorefrontClaimedOrdersBannerProps {
@@ -46,9 +47,9 @@ export function StorefrontClaimedOrdersBanner({ claimedCount }: StorefrontClaime
       </StorefrontButton>
 
       <div className="pr-6">
-        <p className="text-sm font-semibold" style={{ color: 'var(--sf-text)' }}>
+        <StorefrontText size="xs" className="text-sm font-semibold">
           {t('message', { count: claimedCount })}
-        </p>
+        </StorefrontText>
         <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
           {t('description')}
         </p>

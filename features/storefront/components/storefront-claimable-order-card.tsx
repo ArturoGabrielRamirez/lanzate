@@ -10,17 +10,16 @@
 import { ShoppingBag } from 'lucide-react'
 
 import type { ClaimableOrder } from '@/features/auth/types'
-import { Item } from '@/features/global/components/item/item'
 import { formatNumber } from '@/features/global/utils/format-currency'
 import { StorefrontCheckbox } from '@/features/storefront/components/ui/storefront-checkbox'
+import { StorefrontSelectableCard } from '@/features/storefront/components/ui/storefront-selectable-card'
+import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 
 interface StorefrontClaimableOrderCardProps {
   order: ClaimableOrder
   checked?: boolean
   onCheckedChange?: (checked: boolean) => void
 }
-
-const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
 
 export function StorefrontClaimableOrderCard({
   order,
@@ -37,15 +36,7 @@ export function StorefrontClaimableOrderCard({
   const hasCheckbox = checked !== undefined && onCheckedChange !== undefined
 
   return (
-    <Item
-      padding="sm"
-      rounded="md"
-      className="relative"
-      style={{
-        backgroundColor: 'var(--sf-bg)',
-        borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
-      }}
-    >
+    <StorefrontSelectableCard interactive={false} className="relative">
       {hasCheckbox && (
         <StorefrontCheckbox
           checked={checked}
@@ -69,7 +60,7 @@ export function StorefrontClaimableOrderCard({
         <span className="font-mono text-sm font-bold" style={{ color: 'var(--sf-text)' }}>
           #{orderNumber}
         </span>
-        <span className="text-xs" style={sfMutedText}>
+        <span className="text-xs" style={STOREFRONT_MUTED_TEXT_STYLE}>
           {order.branch.name} · {order.itemCount}{' '}
           {order.itemCount === 1 ? 'producto' : 'productos'}
         </span>
@@ -79,8 +70,8 @@ export function StorefrontClaimableOrderCard({
         <span className="text-sm font-semibold" style={{ color: 'var(--sf-text)' }}>
           {formattedTotal}
         </span>
-        <span className="text-xs" style={sfMutedText}>{formattedDate}</span>
+        <span className="text-xs" style={STOREFRONT_MUTED_TEXT_STYLE}>{formattedDate}</span>
       </div>
-    </Item>
+    </StorefrontSelectableCard>
   )
 }

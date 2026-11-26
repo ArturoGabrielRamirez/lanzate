@@ -15,15 +15,14 @@
 
 import { useTranslations } from 'next-intl'
 
-import { BaseCard, BaseCardContent } from '@/features/global/components/base-card/base-card'
 import { WhatsAppIcon } from '@/features/global/components/icons/whatsapp-icon'
 import { formatNumber } from '@/features/global/utils/format-currency'
-import { Badge } from '@/features/shadcn/components/ui/badge'
-import { Button } from '@/features/shadcn/components/ui/button'
+import { StorefrontBadge } from '@/features/storefront/components/ui/storefront-badge'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontCard, StorefrontCardContent } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
 import type { StorefrontOrderCardProps } from '@/features/storefront/types/buyer-orders.types'
-import { Link } from '@/i18n/navigation'
-
-const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
 
 export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardProps) {
   const t = useTranslations('storefront.myOrders')
@@ -53,13 +52,8 @@ export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardPro
     : null
 
   return (
-    <BaseCard
-      style={{
-        backgroundColor: 'var(--sf-bg)',
-        borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
-      }}
-    >
-      <BaseCardContent>
+    <StorefrontCard className="gap-0 py-0">
+      <StorefrontCardContent className="px-5 py-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           {/* Order info */}
           <div className="space-y-1">
@@ -67,22 +61,24 @@ export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardPro
               <span className="font-semibold" style={{ color: 'var(--sf-text)' }}>
                 {t('orderNumber', { num: orderNumber })}
               </span>
-              <Badge variant="secondary">
+              <StorefrontBadge variant="secondary">
                 {order.expiredUnpaid ? tStatus('EXPIRED_UNPAID') : getStatusLabel(order.lifecycleStatus)}
-              </Badge>
+              </StorefrontBadge>
             </div>
-            <p className="text-sm" style={sfMutedText}>{formattedDate}</p>
-            <p className="text-sm font-medium" style={{ color: 'var(--sf-text)' }}>
+            <StorefrontText size="xs" muted className="text-sm">{formattedDate}</StorefrontText>
+            <StorefrontText size="xs" className="text-sm font-medium">
               {formattedTotal}
-            </p>
-            <p className="text-xs" style={sfMutedText}>{order.branch.name}</p>
+            </StorefrontText>
+            <StorefrontText size="xs" muted className="text-xs">{order.branch.name}</StorefrontText>
           </div>
 
           {/* Actions */}
           <div className="flex flex-wrap items-center gap-2 sm:flex-shrink-0">
             {/* WhatsApp contact — only shown when the branch has a phone number */}
             {whatsappUrl && (
-              <a
+              <StorefrontLink
+                external
+                variant="plain"
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -90,26 +86,22 @@ export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardPro
               >
                 <WhatsAppIcon className="h-3.5 w-3.5" />
                 {t('contact')}
-              </a>
+              </StorefrontLink>
             )}
 
             {/* Ver pedido */}
-            <Button
+            <StorefrontButton
               asChild
               variant="outline"
               size="sm"
-              style={{
-                color: 'var(--sf-text)',
-                borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
-              }}
             >
-              <Link href={`/s/${subdomain}/orders/${order.id}`}>
+              <StorefrontLink variant="plain" href={`/s/${subdomain}/orders/${order.id}`}>
                 {t('viewOrder')}
-              </Link>
-            </Button>
+              </StorefrontLink>
+            </StorefrontButton>
           </div>
         </div>
-      </BaseCardContent>
-    </BaseCard>
+      </StorefrontCardContent>
+    </StorefrontCard>
   )
 }

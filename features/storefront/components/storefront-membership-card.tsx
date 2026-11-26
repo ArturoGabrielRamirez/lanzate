@@ -20,12 +20,11 @@
 import { Calendar, Heart, UserCheck, Users } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 
-import { BaseCard, BaseCardContent } from '@/features/global/components/base-card/base-card'
 import { StorefrontProfileActions } from '@/features/storefront/components/storefront-profile-actions'
+import { StorefrontCard, StorefrontCardContent } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { STOREFRONT_BORDER_STYLE, STOREFRONT_MUTED_TEXT_STYLE, STOREFRONT_PRIMARY_COLOR } from '@/features/storefront/constants/storefront-ui.constants'
 import type { StorefrontMembershipCardProps } from '@/features/storefront/types/storefront.types'
-
-const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
-const sfHairline = { borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }
 
 export async function StorefrontMembershipCard({
   displayName,
@@ -48,19 +47,9 @@ export async function StorefrontMembershipCard({
   ]
 
   return (
-    <BaseCard
-      style={{
-        backgroundColor: 'var(--sf-bg)',
-        borderRadius: 'var(--sf-radius)',
-        borderTopColor: sfHairline.borderColor,
-        borderRightColor: sfHairline.borderColor,
-        borderBottomColor: sfHairline.borderColor,
-        borderLeftWidth: '4px',
-        borderLeftColor: 'var(--sf-primary)',
-      }}
-    >
+    <StorefrontCard className="gap-0 border-l-4 py-0" style={{ borderLeftColor: STOREFRONT_PRIMARY_COLOR }}>
       {/* Identity */}
-      <BaseCardContent className="flex items-center gap-3 py-5">
+      <StorefrontCardContent className="flex items-center gap-3 px-5 py-5">
         <span
           className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-xl font-bold text-white"
           style={!avatarUrl ? { backgroundColor: 'var(--sf-primary)' } : undefined}
@@ -73,32 +62,32 @@ export async function StorefrontMembershipCard({
           )}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-lg font-semibold" style={{ color: 'var(--sf-text)' }}>
+          <StorefrontText size="xs" className="truncate text-lg font-semibold">
             {displayName}
-          </p>
-          <p className="truncate text-sm" style={sfMutedText}>@{username}</p>
+          </StorefrontText>
+          <StorefrontText size="xs" muted className="truncate text-sm">@{username}</StorefrontText>
         </div>
-      </BaseCardContent>
+      </StorefrontCardContent>
 
       {/* Stats */}
-      <BaseCardContent className="grid grid-cols-2 gap-y-4 gap-x-3 py-5 border-t" style={sfHairline}>
+      <StorefrontCardContent className="grid grid-cols-2 gap-x-3 gap-y-4 border-t px-5 py-5" style={STOREFRONT_BORDER_STYLE}>
         {stats.map(({ icon: Icon, value, label }) => (
           <div key={label} className="flex items-center gap-2.5 min-w-0">
-            <Icon className="h-4 w-4 shrink-0" style={sfMutedText} />
+            <Icon className="h-4 w-4 shrink-0" style={STOREFRONT_MUTED_TEXT_STYLE} />
             <div className="min-w-0">
-              <p className="text-sm font-semibold leading-tight truncate" style={{ color: 'var(--sf-text)' }}>
+              <StorefrontText size="xs" className="text-sm font-semibold leading-tight truncate">
                 {value}
-              </p>
-              <p className="truncate text-xs leading-tight" style={sfMutedText}>{label}</p>
+              </StorefrontText>
+              <StorefrontText size="xs" muted className="truncate text-xs leading-tight">{label}</StorefrontText>
             </div>
           </div>
         ))}
-      </BaseCardContent>
+      </StorefrontCardContent>
 
       {/* Actions */}
-      <BaseCardContent className="py-2 border-t" style={sfHairline}>
+      <StorefrontCardContent className="border-t px-5 py-2" style={STOREFRONT_BORDER_STYLE}>
         <StorefrontProfileActions subdomain={subdomain} username={username} />
-      </BaseCardContent>
-    </BaseCard>
+      </StorefrontCardContent>
+    </StorefrontCard>
   )
 }
