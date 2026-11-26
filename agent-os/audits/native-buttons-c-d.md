@@ -4,6 +4,69 @@ Análisis hecho el 2026-10-22 sobre `dev` v0.104.8. **No hay código cambiado**:
 
 > **Actualizado el 2026-11-24 sobre v0.110.1.** El análisis de abajo es el original (v0.104.8) y se deja como historia. Casi todas las tandas ya se hicieron: el estado actual de cada punto está en la sección 0. Las secciones 1 a 3 describen el punto de partida, no el estado de hoy.
 
+> **Revisado el 2026-11-26 sobre v0.111.4**, después de mergear `feature/public-global-components` (PR #572, la tienda pública con sus propios `Storefront*`). Se volvió a contar contra el código y cambia el grupo H (ver sección 0.1). La sección 0 de abajo es el estado del 2026-11-24 y se corrige donde la 0.1 lo dice.
+
+## 0.1 Revisión del 2026-11-26 (tras la tienda pública con componentes propios)
+
+**Qué cambió para esta auditoría:**
+
+- La tienda ya no importa ningún componente del admin ni de shadcn: usa `features/storefront/components/ui/` (`StorefrontButton`, `StorefrontDialog`, etc.). Por eso el grupo H ("lo comparte la tienda pública") **deja de existir**:
+  - `variant-selector.tsx` y `ProductVariantSection` **se borraron** (nadie los importaba; la tienda usa `StorefrontVariantSelector`).
+  - `product-image-gallery.tsx` (×4 `<button>`) **ya es solo del admin**: la tienda tiene `StorefrontImageGallery`. Lo único que lo usa es `admin-detail/product-hero-card.tsx`. Pasa de "fuera de alcance" a **pendiente (grupo I, abajo)**.
+- Hay un `<button>` nativo que es legítimo y nuevo en la lista: el de `storefront-button.tsx`. Es la primitiva de la tienda (equivale al `Button` global), igual que `selectable-chip`, `toggle-group`, `selectable-tile` y `generic-step-indicator`.
+- La tienda pública ya no tiene `<button>` nativos fuera de `ui/` (comprobación 4 de `storefront-ui-components.md`). El conteo de abajo no la excluye porque ya no hace falta.
+
+**Conteo actual (grep de `<button` en `features/` y `app/`, sin comentarios):** 35 líneas en 23 archivos.
+
+| Tipo | Líneas | Archivos |
+|---|---|---|
+| Primitivas que son el botón (`selectable-chip`, `toggle-group`, `selectable-tile` ×2, `generic-step-indicator`, `storefront-button`) | 6 | 5 |
+| Excepciones legítimas (grupo G: `entity-banner` ×4, `bottom-nav-bar`, `bottom-nav-item` ×2, `print-page-shell` ×2, `ai-assistant-panel`, `stores-list-keyboard-shortcuts-provider`, `locked-edit-pencil`, `branch-activity-timeline-bar`, `notification-list-row`, `global-error`, `dropdrawer`, `product-admin-image-grid` hero y miniaturas) | 18 | 12 |
+| Pendientes de migrar (ver abajo) | 11 | 6 |
+
+**Se verificó contra el código que lo marcado como "Hecho" sigue hecho:** `cookie-banner`, `navi-chat-card`, `batch-table`, `options-variants-step`, `store-legal-edit-form`, `legal-edit-form`, `guide-item`, `guide-section`, `schedule-edit-dialog`, `checkout-single-step` y `sale-event-card-row` no tienen `<button>`; existen `NumberStepper`, `ImageLightbox`, `MarkdownEditor`, `NotificationListRow` y `NaviStoreSelector`.
+
+**Correcciones a la sección 0:** `dropdrawer.tsx:301` es ahora `:334`; el botón flotante de `ai-assistant-panel` es `:226` (no `:207`); `conversation-list-view` es `:48` y `chat-message-list` `:50` (correcto).
+
+### Criterio general para todas las tandas: lo mínimo de CSS a mano
+
+Migrar a `Button` **no es** pasarle las mismas clases del `<button>` viejo en `className`: eso deja el estilo repartido y cada pantalla se ve distinta. Orden de decisión para cada botón:
+
+1. **Usar variante y tamaño que ya existen** (`ghost`, `link`, `xs`, `icon-xs`...) y las props del `Button` (`startIcon`, `endIcon`, `tooltip`, `badge`). Si el botón encaja, `className` queda vacío.
+2. **Si el patrón se repite** (3 o más lugares, o va a repetirse), crear una variante o un tamaño global en vez de repetir clases. Ejemplo de la tanda 1: `variant="row"` + `size="row"` para filas anchas clickeables.
+3. **`className` solo para layout propio del componente** (`w-full`, `justify-between`, márgenes) o algo estrictamente particular. Nunca para color, borde, radio, tamaño de letra ni relleno que ya define el `Button`.
+4. **Colores y radios: los del sistema.** Si el diseño viejo tenía un radio o un color propio (`rounded-xl`, `bg-muted/50`, `text-foreground/80`), se pierde a propósito y se anota en el commit como cambio de aspecto. Los íconos o textos con color propio son el único caso para `!`.
+5. **El contenido interno** (qué va dentro del botón) lo arma el componente, con piezas globales cuando existan: por ejemplo la etiqueta "Activa/Cerrada" ahora es un `Badge`, no un `span` con clases.
+
+Antes de cerrar cada tanda: `git diff` de los archivos tocados buscando `className` con `bg-`, `border-`, `text-[`, `rounded-`, `px-`/`py-` en un `Button`, y justificar o quitar cada uno.
+
+### Pendientes reales (lo que se va a hacer)
+
+| Grupo | Archivo | Qué es | Propuesta |
+|---|---|---|---|
+| E (hecho) | `conversation-list-view.tsx:48` | Fila de conversación (fecha + badge + texto, en columna) | `Button variant="row" size="row"` sin `className`; el `outline` global pinta borde y texto naranja, no sirve para filas neutras. Variante y tamaño `row` nuevos (`shadcn/button.tsx`, más `active:scale-100` y `text-foreground` en `global/button.tsx`). La etiqueta pasó a `Badge` |
+| E (hecho) | `chat-message-list.tsx:50` | Chips de sugerencia de pregunta (una línea de texto) | `Button variant="row" size="row"`, sin `className` |
+| E (hecho) | `mp-transfer-candidates-list.tsx:58` | Fila de candidato a transferencia (monto, mail, hora) | `Button variant="row" size="row"`; el reparto monto/hora lo hace un `span` interno |
+| A | `expiry-tracked-section.tsx:227` | Disparador "Avisar N días" (campana + días + lápiz al pasar el mouse) | `Button variant="ghost" size="xs"`; el color primario si está modificado se pasa con `!` (el `ghost` fuerza `text-foreground`) |
+| D | `markdown-editor.tsx:59, 88, 151` | Tres botones del índice de secciones (h2, h3 y la vista previa) | Decidir: `Button variant="ghost" size="xs"` con `justify-start`, o excepción comentada. Recomiendo `Button`: son links de texto en una lista, sin estilo propio |
+| I (nuevo) | `product-image-gallery.tsx:151, 161, 181, 230` | Flechas, miniaturas y cerrar el zoom. El zoom es un `div` hecho a mano con `role="dialog"` | Ver abajo |
+
+**Grupo I: galería de imágenes del admin.** Ahora que la tienda tiene la suya, esta es solo del detalle de producto del admin. El zoom a mano duplica lo que ya hace `ImageLightbox` (foco atrapado, Escape, bloqueo de scroll; la tienda ya lo ganó en `StorefrontImageGallery`). Propuesta: reemplazar el `div` del zoom por `ImageLightbox` (se va un botón y el `handleKeyDown` de Escape), las flechas pasan a `Button` de ícono con la clase circular `bg-black/50`, y las miniaturas quedan como excepción comentada (igual que en `product-admin-image-grid`). Revisar antes cómo recibe las imágenes `ImageLightbox` (recorte con `getCropStyle`: el zoom muestra la imagen sin recortar).
+
+### Excepciones que solo necesitan un comentario (grupo G, sigue pendiente)
+
+Ninguna de estas tiene todavía el comentario de una línea con el motivo (se comprobó con grep): `bottom-nav-item`, `bottom-nav-bar`, `print-page-shell`, `stores-list-keyboard-shortcuts-provider`, `branch-activity-timeline-bar`, `entity-banner` (los comentarios que tiene describen el diseño, no el motivo), `product-admin-image-grid` (miniaturas), `notification-list-row`, `locked-edit-pencil`, `dropdrawer` (back del submenú), `global-error` (reemplaza el layout raíz: sin estilos ni providers a propósito), `ai-assistant-panel` (animaciones de la mascota). Las primitivas (`selectable-chip` y compañía) tampoco lo llevan: basta una línea tipo "este es el botón de la primitiva".
+
+### Plan de tandas (reemplaza a las tandas viejas)
+
+| Tanda | Qué | Riesgo |
+|---|---|---|
+| 1 (hecha) | Grupo E: las 3 filas + `variant`/`size` `row` globales | Bajo; cambio de aspecto: radio de 4 px (antes 8 a 12 px), relleno y color de texto unificados |
+| 2 | `expiry-tracked-section:227` y el índice de `markdown-editor` (3) | Bajo |
+| 3 | Grupo I: galería del admin con `ImageLightbox` | Medio (el zoom sin recorte) |
+| 4 | Comentarios de las excepciones (12 archivos más las 5 primitivas, solo texto) | Nulo |
+| 5 | Cierre: `refactor-log.md` (fila nueva) y un grep de control con la lista cerrada de excepciones | Nulo |
+
 ## 0. Estado actual (2026-11-24)
 
 ### Hecho
@@ -43,7 +106,7 @@ Análisis hecho el 2026-10-22 sobre `dev` v0.104.8. **No hay código cambiado**:
 
 ### Sin cambios (grupo H)
 
-`variant-selector.tsx` y `product-image-gallery.tsx` (×4) los comparte la tienda pública. Se retoman con el estilo nuevo.
+**Obsoleto desde el 2026-11-26** (ver 0.1): `variant-selector.tsx` se borró y `product-image-gallery.tsx` (×4) ya es solo del admin; pasa al grupo I.
 
 El conteo ya no es "67 en 35 archivos": quedan unas 26 líneas en unos 18 archivos (fuera de storefront), y la mayoría son excepciones legítimas.
 

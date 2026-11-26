@@ -28,9 +28,9 @@ import type {
   ConversationListItemProps,
   ConversationListViewProps,
 } from '@/features/ai-assistant/types/ai-assistant.types';
+import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { Spinner } from '@/features/global/components/spinner/spinner';
-import { cn } from '@/features/shadcn/utils/cn';
 
 // ---------------------------------------------------------------------------
 // ConversationListItemRow — a single row in the history list
@@ -45,38 +45,22 @@ function ConversationListItemRow({ item, onSelect }: ConversationListItemProps) 
   ).format(new Date(item.createdAt));
 
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(item.id)}
-      className={cn(
-        'w-full text-left',
-        'flex flex-col gap-1',
-        'px-3 py-2.5',
-        'rounded-xl border border-border',
-        'bg-muted/50 hover:bg-muted transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-      )}
-    >
-      {/* Date + badge row */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-muted-foreground">{formattedDate}</span>
-        <span
-          className={cn(
-            'text-[10px] font-medium px-1.5 py-0.5 rounded-full',
-            isClosed
-              ? 'bg-muted text-muted-foreground border border-border'
-              : 'bg-primary/10 text-primary border border-primary/20',
-          )}
-        >
-          {isClosed ? 'Cerrada' : 'Activa'}
+    <Button type="button" variant="row" size="row" onClick={() => onSelect(item.id)}>
+      <span className="flex w-full flex-col gap-1">
+        {/* Date + badge row */}
+        <span className="flex items-center justify-between gap-2">
+          <span className="text-xs text-muted-foreground">{formattedDate}</span>
+          <Badge size="sm" variant={isClosed ? 'muted' : 'primary'}>
+            {isClosed ? 'Cerrada' : 'Activa'}
+          </Badge>
         </span>
-      </div>
 
-      {/* Preview text */}
-      <p className="text-xs text-foreground/80 leading-snug line-clamp-2">
-        {item.preview || <span className="italic text-muted-foreground">Sin mensajes</span>}
-      </p>
-    </button>
+        {/* Preview text */}
+        <span className="text-xs text-foreground/80 leading-snug line-clamp-2">
+          {item.preview || <span className="italic text-muted-foreground">Sin mensajes</span>}
+        </span>
+      </span>
+    </Button>
   );
 }
 

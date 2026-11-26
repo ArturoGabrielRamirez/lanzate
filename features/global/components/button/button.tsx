@@ -58,6 +58,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         classes.push("text-foreground");
       }
 
+      // A wide row should not shrink when pressed (the 0.9 scale is meant for compact buttons)
+      if (variant === "row") {
+        classes.push("text-foreground active:scale-100");
+      }
+
       if (variant === "outline") {
         classes.push(
           "border border-primary text-primary bg-transparent dark:border-primary dark:text-primary",

@@ -26,6 +26,7 @@ import { ProductCardArtifact } from '@/features/ai-assistant/components/ai-assis
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot';
 import { SUGGESTION_CHIP_KEYS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type { ChatMessageListProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { Button } from '@/features/global/components/button/button';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }: ChatMessageListProps) {
@@ -47,14 +48,15 @@ export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }:
         {onSend && (
           <div className="w-full flex flex-col gap-2">
             {SUGGESTION_CHIP_KEYS.map((key) => (
-              <button
+              <Button
                 key={key}
                 type="button"
+                variant="row"
+                size="row"
                 onClick={() => onSend(t(`suggestions.${key}`))}
-                className="w-full text-left text-xs text-foreground/80 bg-muted hover:bg-muted/70 border border-border/60 rounded-lg px-3 py-2 transition-colors leading-snug"
               >
                 {t(`suggestions.${key}`)}
-              </button>
+              </Button>
             ))}
           </div>
         )}
