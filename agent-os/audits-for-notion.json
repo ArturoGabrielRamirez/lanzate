@@ -1,0 +1,1280 @@
+[
+  {
+    "Name": "Análisis: historial de actividad legible",
+    "File Path": "agent-os/audits/activity-log-readable.md",
+    "Description": "Informe del 2026-10-28, sobre `dev` v0.105.15. Nació de una captura del historial (`/stores/<tienda>/history`) en español con textos en inglés y columnas poco útiles.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Audit: Barcode Cache",
+    "File Path": "agent-os/audits/barcode-cache.md",
+    "Description": "",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Feature Audit — Barcode Lookup",
+    "File Path": "agent-os/audits/barcode-lookup.md",
+    "Description": "",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "3g: campanas de notificación, popover de dirección y selects de filtro: análisis",
+    "File Path": "agent-os/audits/bell-and-status-select-3g.md",
+    "Description": "Análisis hecho el 2026-10-26 sobre `dev` v0.105.8. No incluye la tienda pública.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Contexto para Horacio (y su IA): qué se tocó entre v0.105.53 y v0.105.65, y por qué hay un barrido de integridad",
+    "File Path": "agent-os/audits/context-for-horacio-stock-refactor-2026-11.md",
+    "Description": "Escrito el 2026-11-01 por Arturo y Claude. Está pensado para que lo lean Horacio y su asistente **antes de mergear o de tocar** flujos de compra, caja, stock o la tienda pública, y así evitar choques ",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Métodos de pago propios y cuenta corriente de clientes (análisis, diferido)",
+    "File Path": "agent-os/audits/custom-payment-methods-and-customer-accounts.md",
+    "Description": "Análisis hecho el 2026-10-24 sobre `dev` v0.104.17. **No hay código cambiado.** Queda diferido hasta terminar el plan de componentes globales (3e, 3f y siguientes). Se anota ahora para no perder el hi",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Barrido de integridad de datos: stock, formularios y reglas repetidas",
+    "File Path": "agent-os/audits/data-integrity-sweep-2026-11.md",
+    "Description": "Auditoría del 2026-11-01, **solo lectura de código** (más lo que ya se probó en el navegador durante la rama `refactor/product-form-stock-by-adjustment`). No se tocó código ni datos. Cada hallazgo dic",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Pies de diálogos y hojas inferiores: análisis y plan",
+    "File Path": "agent-os/audits/dialog-footers.md",
+    "Description": "Fecha: 2026-11-22. Rama de partida: `refactor/section-layout-and-ui-polish`.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Código duplicado de la 3e (antes \"tanda 5\"): análisis",
+    "File Path": "agent-os/audits/duplications-tanda-5.md",
+    "Description": "Análisis hecho el 2026-10-24 sobre `dev` v0.105.1. **No hay código cambiado.** Son tres duplicaciones que no se resuelven con \"cambiar un botón por otro\", sino sacando la parte común. Por eso se anali",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Editar imágenes ya subidas — análisis (rama 3 del plan de imágenes)",
+    "File Path": "agent-os/audits/edit-uploaded-images.md",
+    "Description": "Fecha: 2026-10-31, `dev` v0.105.42. Continúa `agent-os/audits/media-unification.md`. Solo lectura: no se cambió código ni datos.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Análisis: logo y estilo de los mails",
+    "File Path": "agent-os/audits/email-templates.md",
+    "Description": "Informe del 2026-10-29, sobre `dev` v0.105.22. La galería de las 23 plantillas renderizadas está en el artefacto \"Mails de Lanzate\" (se genera con `@react-email/render` y datos de ejemplo).",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Audit: Employee Lifecycle",
+    "File Path": "agent-os/audits/employee-lifecycle.md",
+    "Description": "Documento vivo. Generado en rama `audit/employee-lifecycle`.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Auditoría: componentes nativos vs. globales (insumo de `refactor/global-components-sweep`)",
+    "File Path": "agent-os/audits/global-components.md",
+    "Description": "Fecha: 2026-10-19 · Base: dev @ v0.103.3 · Solo lectura, sin cambios de código.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Análisis 3i: estados globales (vacío, error, carga)",
+    "File Path": "agent-os/audits/global-states-3i.md",
+    "Description": "Informe del 2026-10-28, sobre `dev` v0.105.12. Los conteos salen de `grep` sobre `features/` y `app/` (sin `features/shadcn/components/ui/` y sin la tienda pública): son aproximados, sirven para ver e",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Dónde la sucursal es implícita (R-66)",
+    "File Path": "agent-os/audits/implicit-branch-2026-11.md",
+    "Description": "Auditoría del 2026-11-09 sobre `dev` v0.105.91. Pregunta: ¿en qué lugares de la app una sucursal se elige \"sola\" (la principal, la primera, la más vieja) sin que la persona la elija ni la vea?",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Edición directa en tablas y modelo de stock ilimitado",
+    "File Path": "agent-os/audits/inline-editing-and-stock-model.md",
+    "Description": "Análisis del 2026-11-01. Solo código y base de datos en lectura; no se probó nada con usuarios. Sigue a `product-management-ux.md` (la etapa B de ese informe es el modo \"una sección\").",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Feature Audit — inventory-flux",
+    "File Path": "agent-os/audits/inventory-flux.md",
+    "Description": "",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Hoja de ruta compartida al lanzamiento (borrador para acordar con Horacio)",
+    "File Path": "agent-os/audits/launch-roadmap-2026-11.md",
+    "Description": "Escrito el 2026-11-08 por Arturo y Claude. Estado del código: `dev` y `main` en **v0.105.75** (PR #499).",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Formateo de fechas y números por idioma (rama 3k)",
+    "File Path": "agent-os/audits/locale-formatting.md",
+    "Description": "Análisis hecho el 2026-10-21 sobre `dev` v0.104.6. **No hay código cambiado todavía**: este documento es el insumo para la rama `refactor/locale-formatting` (3k). Excluye la tienda pública (`features/",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Auditoría de imágenes: edición, quitafondos y recorte",
+    "File Path": "agent-os/audits/media-unification.md",
+    "Description": "Informe del 2026-10-31, sobre `dev` v0.105.40. Nació de varios pedidos del 2026-10-29 y 2026-10-30: editar imágenes ya subidas, restaurar y pincel en el quitafondos, progreso real, y el banner que se ",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Auditoría: Integración MercadoPago",
+    "File Path": "agent-os/audits/mp-integration.md",
+    "Description": "**Rama:** `audit/mp-integration` **Fecha:** 2026-10-10",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Feature",
+    "Tags": [
+      "Payments"
+    ]
+  },
+  {
+    "Name": "Feature Audit — MP Order Refund",
+    "File Path": "agent-os/audits/mp-order-refund.md",
+    "Description": "---",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Feature",
+    "Tags": [
+      "Payments"
+    ]
+  },
+  {
+    "Name": "Feature Audit: MP + POS Improvements",
+    "File Path": "agent-os/audits/mp-pos-improvements.md",
+    "Description": "Documento generado al cierre de la rama antes del merge a dev.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Feature",
+    "Tags": [
+      "Payments"
+    ]
+  },
+  {
+    "Name": "Feature Audit — mp-pos-media",
+    "File Path": "agent-os/audits/mp-pos-media.md",
+    "Description": "",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Feature",
+    "Tags": [
+      "Payments"
+    ]
+  },
+  {
+    "Name": "Botones nativos restantes: grupos C y D (rama 3e, tandas 2 en adelante)",
+    "File Path": "agent-os/audits/native-buttons-c-d.md",
+    "Description": "Análisis hecho el 2026-10-22 sobre `dev` v0.104.8. **No hay código cambiado**: es el insumo para las tandas siguientes de la 3e. Excluye la tienda pública (`features/storefront`, `app/[locale]/s/...`)",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Feature Audit — navi-bubble-lies",
+    "File Path": "agent-os/audits/navi-bubble-lies.md",
+    "Description": "---",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Feature Audit — navi-guide",
+    "File Path": "agent-os/audits/navi-guide.md",
+    "Description": "Documento vivo. Completar al cerrar cada rama antes del merge a dev.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Auditoría: 404, sin acceso y errores generales",
+    "File Path": "agent-os/audits/not-found-and-errors.md",
+    "Description": "Informe del 2026-10-29, sobre `dev` v0.105.21 más `feature/route-boundaries`. Nació de que \"Volver al inicio\" llevaba a la landing y de la pregunta de si quedan 404 nativos de Next.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Audit: Orders Lifecycle",
+    "File Path": "agent-os/audits/orders-lifecycle.md",
+    "Description": "Documento vivo. Generado en rama `audit/orders-lifecycle`.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "3f: superficies que se abren encima (diálogos, drawers, lightbox): análisis",
+    "File Path": "agent-os/audits/overlays-3f.md",
+    "Description": "Análisis hecho el 2026-10-25 sobre `dev` v0.105.5. **No hay código cambiado.** No incluye la tienda pública (`features/storefront`, `app/[locale]/s/`), que queda para el compañero.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Revisión de pendientes — 2026-10-19 (dev @ v0.103.0)",
+    "File Path": "agent-os/audits/pending-review-2026-10-19.md",
+    "Description": "Cruce de `branch-plan.md`, audits, memoria y `docs/` (compañero) contra el código real tras traer v0.103.0. Conteos aproximados (grep), no auditoría línea a línea.",
+    "Status": "Not Started",
+    "Priority": "Medium",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Popups: que todo pase por los componentes base (análisis)",
+    "File Path": "agent-os/audits/popups-homogenization-2026-11.md",
+    "Description": "Análisis hecho el 2026-11-23 sobre la rama `refactor/section-layout-and-ui-polish`. **Categoría A implementada el 2026-11-25 en `refactor/continue-ui-refactoring-1`** (decisiones: A5 sin `BottomSheet`",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Pruebas manuales — Integridad de dinero (POS + tienda online)",
+    "File Path": "agent-os/audits/pos-manual-test-plan.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` Cubre los puntos **1 a 7**. Cada punto que se termine suma su sección acá.",
+    "Status": "Not Started",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Guía: que el POS (y la tienda) cobren bien",
+    "File Path": "agent-os/audits/pos-money-integrity-plan.md",
+    "Description": "Fecha: 2026-10-25 · Rama: `refactor/pos-and-promotions` Contexto completo de los problemas: `agent-os/audits/pos-full-audit.md`.",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Pendiente — La fecha de una campaña se corre al editarla",
+    "File Path": "agent-os/audits/pos-pending-campaign-dates.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` (pendientes sueltos, \"Campañas\") · Estado: **implementado (2026-10-28), falta la prueba manual**.",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Pendiente — Verificar los pagos de Mercado Pago del POS",
+    "File Path": "agent-os/audits/pos-pending-mp-verification.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` (pendientes sueltos, \"Mercado Pago\") · Estado: **implementado (2026-10-28), A–D hechos. Pregunta 3 (aviso del webhook por pago huérfano) dec",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Pendiente — Que las reservas de la tienda online venzan",
+    "File Path": "agent-os/audits/pos-pending-reservation-expiry.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` (pendientes sueltos) · Estado: **plan, falta aprobar las decisiones de abajo.**",
+    "Status": "Not Started",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 1 — Sacar el precio promocional",
+    "File Path": "agent-os/audits/pos-point-1-remove-promotional-price.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-25), sin commit**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 10 — Campañas por variante",
+    "File Path": "agent-os/audits/pos-point-10-variant-campaigns.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-26), falta la prueba manual**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 11 — Stock y lotes iguales en los dos canales",
+    "File Path": "agent-os/audits/pos-point-11-stock-batches.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-26), falta la prueba manual**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 12 — Unificar la creación de ventas",
+    "File Path": "agent-os/audits/pos-point-12-unified-order-creation.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-27), falta la prueba manual**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 13 — Pagos posteriores",
+    "File Path": "agent-os/audits/pos-point-13-later-payments.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-28), falta la prueba manual**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 14 — Recargos por medio de pago",
+    "File Path": "agent-os/audits/pos-point-14-payment-surcharges.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-28), falta la prueba manual**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 2 — Regla única de precio",
+    "File Path": "agent-os/audits/pos-point-2-single-price-rule.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-25)**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 3 — Calculadora única de totales",
+    "File Path": "agent-os/audits/pos-point-3-totals-calculator.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-25)**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 4 — Servidor del POS",
+    "File Path": "agent-os/audits/pos-point-4-pos-server.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-25), sin publicar: sale junto con el punto 5**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 5 — Pantalla del POS",
+    "File Path": "agent-os/audits/pos-point-5-pos-screen.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-26), falta la prueba manual**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 6 — Tienda online",
+    "File Path": "agent-os/audits/pos-point-6-storefront.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-26), falta la prueba manual**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 7 — Ticket y detalle de la orden",
+    "File Path": "agent-os/audits/pos-point-7-receipt-detail.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-26), falta la prueba manual**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 8 — Ventas sin internet",
+    "File Path": "agent-os/audits/pos-point-8-offline-sales.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-26), falta la prueba manual**.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Punto 9 — Corregir el subtotal de las ventas viejas",
+    "File Path": "agent-os/audits/pos-point-9-legacy-subtotal.md",
+    "Description": "Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **descartado (2026-10-26)**: la app todavía no está en producción y las órdenes afectadas son de prueba. Queda como referencia por",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "POS · Producto digital",
+    "File Path": "agent-os/audits/pos-test-matrix/pos-digital.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "POS · Producto simple",
+    "File Path": "agent-os/audits/pos-test-matrix/pos-simple.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "POS · Producto con variantes",
+    "File Path": "agent-os/audits/pos-test-matrix/pos-variantes.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "POS · Producto con vencimiento (desfase sin lote)",
+    "File Path": "agent-os/audits/pos-test-matrix/pos-vencimiento-desfase.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "POS · Producto con vencimiento (lotes normales)",
+    "File Path": "agent-os/audits/pos-test-matrix/pos-vencimiento-normal.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "POS · Producto con vencimiento (lote en reclamo)",
+    "File Path": "agent-os/audits/pos-test-matrix/pos-vencimiento-reclamo.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "POS · Producto con vencimiento (pide confirmar vencidas)",
+    "File Path": "agent-os/audits/pos-test-matrix/pos-vencimiento-vencidas.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "POS"
+    ]
+  },
+  {
+    "Name": "Tienda online · Producto digital",
+    "File Path": "agent-os/audits/pos-test-matrix/tienda-digital.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Tienda online · Producto simple",
+    "File Path": "agent-os/audits/pos-test-matrix/tienda-simple.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Tienda online · Producto con variantes",
+    "File Path": "agent-os/audits/pos-test-matrix/tienda-variantes.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Tienda online · Producto con vencimiento (desfase sin lote)",
+    "File Path": "agent-os/audits/pos-test-matrix/tienda-vencimiento-desfase.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Tienda online · Producto con vencimiento (lotes normales)",
+    "File Path": "agent-os/audits/pos-test-matrix/tienda-vencimiento-normal.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Tienda online · Producto con vencimiento (lote en reclamo)",
+    "File Path": "agent-os/audits/pos-test-matrix/tienda-vencimiento-reclamo.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Tienda online · Producto con vencimiento (pide confirmar vencidas)",
+    "File Path": "agent-os/audits/pos-test-matrix/tienda-vencimiento-vencidas.md",
+    "Description": "Ver `README.md` de esta carpeta para los ejes, la leyenda de tags y la preparación de datos.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "PR #497 (`refactor/pos-storefront-sales`) ↔ `dev`: informe del merge",
+    "File Path": "agent-os/audits/pr-497-merge-dev-report.md",
+    "Description": "Fecha: 2026-11-06 · Hecho por: Claude (sesión de Arturo) · Rama: `fix/pr-497-merge-dev`",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Feature Audit — product-expiry",
+    "File Path": "agent-os/audits/product-expiry.md",
+    "Description": "",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Feature",
+    "Tags": [
+      "Products"
+    ]
+  },
+  {
+    "Name": "Feature Audit — product-form-polish",
+    "File Path": "agent-os/audits/product-form-polish.md",
+    "Description": "Documento vivo. Completar al cerrar cada rama antes del merge a dev.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Feature",
+    "Tags": [
+      "Products"
+    ]
+  },
+  {
+    "Name": "Importar productos desde archivo (R-17 y R-64)",
+    "File Path": "agent-os/audits/product-import-2026-11.md",
+    "Description": "Escrito el 2026-11-11 sobre `dev` v0.107.0. Reúne las decisiones tomadas, lo que ya está hecho, lo que falta y lo que se sabe de la plantilla de Tienda Nube. La entrada de la hoja de ruta es `launch-r",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Feature",
+    "Tags": [
+      "Products"
+    ]
+  },
+  {
+    "Name": "Gestión de producto: qué se puede hacer y qué tan claro es (informe de UX)",
+    "File Path": "agent-os/audits/product-management-ux.md",
+    "Description": "Fecha: 2026-10-31, `dev` v0.105.51. Solo lectura: no se cambió código. Está hecho **leyendo el código** de la lista y del detalle de producto; no abrí cada pantalla en el navegador para este informe, ",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "Feature",
+    "Tags": [
+      "Products"
+    ]
+  },
+  {
+    "Name": "Campos que no usan los componentes globales",
+    "File Path": "agent-os/audits/raw-form-inputs.md",
+    "Description": "Fecha: 2026-11-21, sobre `refactor/section-layout-and-ui-polish`.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Estado del refactor de componentes globales: qué se hizo y qué falta",
+    "File Path": "agent-os/audits/refactor-status-report.md",
+    "Description": "Informe del 2026-10-26, sobre `dev` v0.105.10. Es un resumen de `agent-os/refactor-log.md` y `agent-os/branch-plan.md` pensado para quien retome el estilo de la interfaz, en particular para coordinar ",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Feature Audit: refund-polish",
+    "File Path": "agent-os/audits/refund-polish.md",
+    "Description": "**Branch:** `feature/refund-polish` **Date:** 2026-10-16",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "A6 — Datos de compradores expuestos en la tienda online",
+    "File Path": "agent-os/audits/sales-a6-buyer-data-exposure.md",
+    "Description": "Origen: `sales-full-audit-2026-10-28.md`, hallazgo A6 · Estado: **implementado (2026-10-29)**, falta la prueba manual.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Órdenes y stock): el registro de actividad que falla en segundo plano no se atrapa",
+    "File Path": "agent-os/audits/sales-bajo-activity-log-firelog.md",
+    "Description": "**Estado: implementado (2026-11-05).** Se siguió el plan tal cual, salvo lo anotado al final (\"Lo que cambió al implementar\").",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (lotes) — Los lotes de un producto archivado siguen en Vencimientos y en las alertas sin decir que no se venden",
+    "File Path": "agent-os/audits/sales-bajo-archived-product-lots.md",
+    "Description": "**Estado: implementado (2026-11-09).**",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Órdenes y stock): archivar una variante con ventas deja su stock sin lotes inmóvil",
+    "File Path": "agent-os/audits/sales-bajo-archived-variant-stock.md",
+    "Description": "**Estado: implementado (2026-11-09).** El producto archivado por \"Eliminar producto\" se hizo el mismo día con la opción (a) de la decisión 4, y después las decisiones 5 (un producto eliminado archiva ",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Lotes): aprobar un lote y vender a la vez podía trabarse (deadlock)",
+    "File Path": "agent-os/audits/sales-bajo-batch-approval-deadlock.md",
+    "Description": "**Estado: implementado (2026-11-07). Cerrado sin cambio de código (decisión 1 a), con los dos tests (decisión 2 a). Ver \"Lo que cambió al implementar\".**",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Lotes): dos lotes con el mismo vencimiento salen en cualquier orden",
+    "File Path": "agent-os/audits/sales-bajo-batch-tiebreak.md",
+    "Description": "**Estado: implementado (2026-11-07).**",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Tienda): si la sesión se cierra en el checkout, la compra falla en vez de seguir",
+    "File Path": "agent-os/audits/sales-bajo-checkout-session-expired.md",
+    "Description": "**Estado: implementado (2026-11-08).** El usuario aprobó el plan el 2026-11-08 con las opciones recomendadas: D1(b) aviso con dos botones, D2(a) sin guardar los datos (el aviso dice que hay que volver",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Medios de pago): el monto máximo y la compra de invitado están en la configuración pero no hacen nada",
+    "File Path": "agent-os/audits/sales-bajo-checkout-unused-settings.md",
+    "Description": "**Estado: implementado (2026-11-08).** El usuario aprobó el plan el 2026-11-08: las partes A, B y C como están, M6 con \"mayor\" estricto, los opcionales O1, O2 y O3, y el login reutilizando las páginas",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Órdenes y stock): por HTTP, el `clientReferenceId` falla en el POS y en la tienda",
+    "File Path": "agent-os/audits/sales-bajo-client-reference-uuid.md",
+    "Description": "**Estado: implementado (2026-11-05), con la opción A.** Se siguió el plan, salvo lo anotado al final (\"Lo que cambió al implementar\").",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Medios de pago): los medios propios cobran recargo en la tienda pero no en el POS",
+    "File Path": "agent-os/audits/sales-bajo-custom-method-surcharge.md",
+    "Description": "**Estado: implementado (2026-11-08).** El usuario aprobó el camino A \"tal cual\": las decisiones 2 a 9 como se propusieron, y los opcionales O1, O2 y O3. O4 queda afuera, como mejora futura (ver \"Fuera",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Órdenes y stock): los eventos de pago guardan `paidTotal: 0`",
+    "File Path": "agent-os/audits/sales-bajo-event-paid-total.md",
+    "Description": "**Estado: implementado (2026-11-05).** Se siguió el plan tal cual, salvo lo anotado al final (\"Lo que cambió al implementar\").",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Medios de pago): un pago cambiado a Mercado Pago no tiene vuelta atrás",
+    "File Path": "agent-os/audits/sales-bajo-mp-payment-change.md",
+    "Description": "**Estado: implementado (2026-11-07).** El usuario aprobó las cinco decisiones tal cual se propusieron. Se siguió el plan, salvo lo anotado al final (\"Lo que cambió al implementar\").",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Órdenes y stock) — La línea de la orden no guarda costo, nombre de variante, id de promo ni tasa de impuesto",
+    "File Path": "agent-os/audits/sales-bajo-order-item-snapshots.md",
+    "Description": "**Estado: implementado (2026-11-05).** Se siguió el plan tal cual, salvo lo anotado al final (\"Lo que cambió al implementar\").",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Órdenes y stock): el servidor no limita la cantidad por línea ni las líneas por venta",
+    "File Path": "agent-os/audits/sales-bajo-order-limits.md",
+    "Description": "**Estado: implementado (2026-11-07). Decisiones confirmadas el 2026-11-07: tienda 99 por línea y 50 líneas; POS 9.999 por línea y 300 líneas; el total se valida.**",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajos (lotes) — Borrar un producto sin ventas se lleva sus lotes con unidades, y cargar un lote no espera a que se archive la variante",
+    "File Path": "agent-os/audits/sales-bajo-product-delete-lots-and-batch-lock.md",
+    "Description": "**Estado: implementado (2026-11-09).**",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Órdenes y stock): cancelar no repone si después se apagó el control de stock",
+    "File Path": "agent-os/audits/sales-bajo-restock-untracked.md",
+    "Description": "**Estado: implementado (2026-11-07), con la opción Y y las decisiones 1-A (\"Digital\" pone las variantes en ∞) y 2-A (las variantes nuevas heredan el ∞). Ver \"Lo que cambió al implementar\" al final.**",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Lotes): la sucursal de la venta en `FOR KEY SHARE`, el retiro en otra sucursal en orden, y la sucursal releída al cargar un lote o ajustar stock",
+    "File Path": "agent-os/audits/sales-bajo-sale-branch-locks.md",
+    "Description": "**Estado: implementado (2026-11-09).** Ver \"Lo que cambió al implementar\". El hallazgo que salió de acá (el stock inicial al crear, duplicar y con Lanzatito) también quedó implementado el mismo día: s",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Tienda): comprar con sesión valida menos que comprar como invitado",
+    "File Path": "agent-os/audits/sales-bajo-signed-in-checkout-schema.md",
+    "Description": "**Estado: implementado (2026-11-08).** Decisiones confirmadas por el usuario el 2026-11-08: las dos (a) — sacar `DIGITAL` de lo que manda el comprador, y nombre y email obligatorios con un solo esquem",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Órdenes y stock): el SKU es único en toda la base, no por tienda",
+    "File Path": "agent-os/audits/sales-bajo-sku-per-store.md",
+    "Description": "**Estado: implementado (2026-11-09).** Se siguió el plan; ver \"Lo que cambió al implementar\".",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Lotes): un solo orden de candados para todo lo que escribe stock",
+    "File Path": "agent-os/audits/sales-bajo-stock-lock-order.md",
+    "Description": "**Estado: implementado (2026-11-09).** Ver \"Lo que cambió al implementar\".",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Órdenes y stock): \"stock ilimitado\" tiene un tope de 9999 en las reservas",
+    "File Path": "agent-os/audits/sales-bajo-unlimited-9999.md",
+    "Description": "**Estado: implementado (2026-11-07).** Se siguió el plan tal cual (ver \"Lo que cambió al implementar\").",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Lotes): borrar una variante sin ventas deja sus lotes sueltos, con unidades y sin variante",
+    "File Path": "agent-os/audits/sales-bajo-variant-delete-orphan-lots.md",
+    "Description": "**Estado: implementado (2026-11-07).** Decisiones confirmadas: (b) bloquear con unidades o en revisión y borrar los lotes en 0 (1); el mismo bloqueo al archivar (2).",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo (Órdenes y stock): borrar de verdad una variante sin ventas se lleva su historial de stock y la saca de promos y combos sin aviso",
+    "File Path": "agent-os/audits/sales-bajo-variant-hard-delete-history.md",
+    "Description": "**Estado: implementado (2026-11-09).** Opción A elegida por el usuario antes de este plan.",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bloque 1 — Que los avisos de Mercado Pago sean confiables",
+    "File Path": "agent-os/audits/sales-block1-mp-webhooks.md",
+    "Description": "Origen: `sales-full-audit-2026-10-28.md` (C2, A4, C3, M19 y las tareas programadas de \"Fuera de alcance\" de `pos-pending-reservation-expiry.md`), orden acordado el 2026-10-29 · Estado: **implementado ",
+    "Status": "Completed",
+    "Priority": "High",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bloque 2 — La tienda online cobra con Mercado Pago, sin formulario de tarjeta",
+    "File Path": "agent-os/audits/sales-block2-storefront-mp-redirect.md",
+    "Description": "Origen: `sales-full-audit-2026-10-28.md` (C1, A5, M24, M26 y, de paso, M18), orden acordado el 2026-10-29 · Estado: **implementado (2026-10-29)**, falta la prueba manual y en sandbox.",
+    "Status": "Completed",
+    "Priority": "High",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bloque 3 — Que las reservas venzan, y que no se pueda vaciar la tienda con pedidos falsos",
+    "File Path": "agent-os/audits/sales-block3-reservations-and-abuse.md",
+    "Description": "Origen: `sales-full-audit-2026-10-28.md` (C4, M1, M2, M4, M23) · Base: `pos-pending-reservation-expiry.md`, actualizado con lo que ya resolvieron los bloques 1 y 2 · Estado: **implementado (2026-10-29",
+    "Status": "Completed",
+    "Priority": "High",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "C3 (resto) — Avisar al dueño de un pago del QR del POS que queda sin venta",
+    "File Path": "agent-os/audits/sales-c3-orphan-pos-payment-notice.md",
+    "Description": "**Estado: implementado (2026-11-04).** Se siguió el plan tal cual, sin desvíos.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "C4 (resto) — Subir el tope por IP, y que no acuse al comprador",
+    "File Path": "agent-os/audits/sales-c4-ip-order-limit.md",
+    "Description": "**Estado: implementado (2026-11-03).** Se siguió el plan tal cual, sin ajustes al código — el único cambio fue en el test (ver abajo).",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "D1 — Promociones que se combinan",
+    "File Path": "agent-os/audits/sales-d1-combinable-promotions.md",
+    "Description": "Origen: `sales-full-audit-2026-10-28.md`, decisión D1 · Estado: **implementado (2026-10-29)**, falta la prueba manual.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "D5 y D6 — Precio fijo en toda la tienda, 100% de descuento, y fechas de promo",
+    "File Path": "agent-os/audits/sales-d5-d6-promotions.md",
+    "Description": "**Estado: implementado (2026-11-03).** Se confirmó el único punto abierto del plan (sección \"⚠️ Un alcance...\"): el inicio pasa a ser fecha de calendario igual que el fin, por consistencia. El resto s",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "D7 — Entregar un pedido sin cobrar",
+    "File Path": "agent-os/audits/sales-d7-unpaid-handover.md",
+    "Description": "**Estado: implementado (2026-11-03).** Lo que sigue es el plan original (2026-11-01, revisado dos veces contra el código); se implementó tal cual, salvo lo anotado al final.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "D9 — ¿Se puede liberar la descarga de un producto digital sin cobrar?",
+    "File Path": "agent-os/audits/sales-d9-digital-unpaid-handover.md",
+    "Description": "**Estado: implementado (2026-11-04).** Lo que sigue es el plan original (2026-11-04); se implementó tal cual, con las tres preguntas de \"Decisiones\" confirmadas por Horacio antes de escribir código. A",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Bajo \"seña al cancelar\" — Obligar a elegir qué pasa con la plata cobrada en el local",
+    "File Path": "agent-os/audits/sales-deposit-on-cancel.md",
+    "Description": "**Estado: implementado (2026-11-03).** Se siguió el plan tal cual, con una decisión tomada al implementar (sección 6: se eligió la opción (b)).",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Entrega de productos digitales — el servidor decide, no el comprador",
+    "File Path": "agent-os/audits/sales-digital-delivery-design.md",
+    "Description": "**Estado: diseño cerrado (2026-11-08), todas las preguntas respondidas (ver \"Respuestas\" y \"Cierre de lo pendiente\"). Implementado (2026-11-08) según [`sales-digital-delivery-plan.md`](sales-digital-d",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Entrega de productos digitales — plan técnico",
+    "File Path": "agent-os/audits/sales-digital-delivery-plan.md",
+    "Description": "**Estado: las 7 fases hechas (2026-11-08); los cuatro pendientes cerrados (2026-11-09, ver \"Pendientes cerrados\" al final). Falta la prueba manual (sección DG de `pos-manual-test-plan.md`, DG.1 a DG.2",
+    "Status": "Not Started",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "M17 — \"Pagar después\" se controla también en el servidor",
+    "File Path": "agent-os/audits/sales-m17-pay-later-server.md",
+    "Description": "**Estado: implementado 2026-10-31.** Tests en verde (`pos-order-rules.test.ts`, `later-payments.test.ts`); falta QA manual (sección M17 de `pos-manual-test-plan.md`).",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "M17 (resto) — Interruptor \"Reservas\" nuevo, y el bug que encontramos al planificarlo",
+    "File Path": "agent-os/audits/sales-m17-reservations-toggle.md",
+    "Description": "**Estado: implementado (2026-11-03).** Se siguió el plan tal cual, sin ajustes.",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "M21 — Guardar los medios de pago sin cambiarles el ID, y sin dejar medios que no se pueden cobrar",
+    "File Path": "agent-os/audits/sales-m21-payment-methods-save.md",
+    "Description": "**Estado: implementado 2026-10-31.** QA manual pendiente. Tests: `__tests__/features/stores/branch-payment-methods-stable-ids.integration.test.ts` (14, contra la base de dev). La pantalla del POS (C2)",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "M25 (resto) — El stock total del panel suma sucursales cerradas",
+    "File Path": "agent-os/audits/sales-m25-admin-stock-closed-branches.md",
+    "Description": "**Estado: implementado (2026-11-04).** Se siguió el plan tal cual, incluido el hallazgo relacionado (`get-variant-admin-detail.data.ts`) confirmado por el usuario. Diferencias respecto del plan al fin",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "M25 — Un solo \"disponible\" en la tienda online (grilla, ficha y checkout)",
+    "File Path": "agent-os/audits/sales-m25-storefront-availability.md",
+    "Description": "**Estado: implementado 2026-10-30.** QA manual pendiente. Falta instalar el pg_cron `revalidate-campaigns` (`docs/webhooks-and-crons.md` §3).",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "M27 — El checkout no cambia la sucursal ni el tipo de entrega por su cuenta",
+    "File Path": "agent-os/audits/sales-m27-checkout-selection-reset.md",
+    "Description": "**Estado: implementado 2026-10-31.** Tests unitarios en verde; falta QA manual (ver abajo).",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "M29 (resto) — Un producto digital revocado deja el pedido abierto para siempre",
+    "File Path": "agent-os/audits/sales-m29-digital-revoke-completion.md",
+    "Description": "**Estado: implementado (2026-11-04).** Se siguió el plan tal cual, salvo lo anotado al final (\"Lo que cambió al implementar\").",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "M29 — El envío de un pedido solo se mueve por los pasos permitidos, y solo el de ese pedido",
+    "File Path": "agent-os/audits/sales-m29-fulfillment-transitions.md",
+    "Description": "**Estado: implementado 2026-10-31.** Tests en verde (`fulfillment-transitions.test.ts`, `update-order-fulfillment-guards.integration.test.ts`, y los que ya pasaban por el service: `pickup-branch-stock",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "M29 (resto) — \"Volvió al local\" y \"Deshacer retiro/entrega\"",
+    "File Path": "agent-os/audits/sales-m29-undo-fulfillment.md",
+    "Description": "**Estado: implementado (2026-11-03).**",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "M3 — Retirar en otra sucursal desde el POS",
+    "File Path": "agent-os/audits/sales-m3-pickup-branch.md",
+    "Description": "Fecha: 2026-10-30 · Rama: `refactor/pos-storefront-sales` · Estado: **✅ implementado (2026-10-30), falta la prueba manual** (`pos-manual-test-plan.md`, sección M3). Las 5 decisiones se aprobaron como ",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "M4 (resto) — Anular un pago bloquea el pedido",
+    "File Path": "agent-os/audits/sales-m4-void-payment-lock.md",
+    "Description": "**Estado: implementado (2026-11-04).** Se siguió el plan tal cual, salvo lo anotado al final (\"Lo que cambió al implementar\").",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "M6, M7 y M8 — Ventas sin conexión",
+    "File Path": "agent-os/audits/sales-m6-m8-offline-sales.md",
+    "Description": "Fecha: 2026-10-30 · Rama: `refactor/pos-storefront-sales` · Estado: **✅ implementado (2026-10-30), falta la prueba manual** (`pos-manual-test-plan.md`, sección M6 + M7 + M8). Las 9 decisiones se aprob",
+    "Status": "Completed",
+    "Priority": "Medium",
+    "Category": "Business Logic",
+    "Tags": [
+      "Sales"
+    ]
+  },
+  {
+    "Name": "Auditoría de skeletons",
+    "File Path": "agent-os/audits/skeletons.md",
+    "Description": "Informe del 2026-10-30, sobre `dev` v0.105.26. Nació de que el skeleton de la búsqueda del POS no se parece a lo que carga después y de la sospecha de que la mayoría ya no cubre bien su pantalla.",
+    "Status": "Completed",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Feature Audit — social-login-guard",
+    "File Path": "agent-os/audits/social-login-guard.md",
+    "Description": "",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Corrección de datos: productos ilimitados guardados como \"controlados\"",
+    "File Path": "agent-os/audits/stock-unlimited-data-fix.md",
+    "Description": "Aplicada el 2026-11-01 sobre la tienda `test` (Maxikiosco El Rincón, de jiamafox). Contexto en `inline-editing-and-stock-model.md` §1.",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "General",
+    "Tags": []
+  },
+  {
+    "Name": "Audit: UI Permissions Global",
+    "File Path": "agent-os/audits/ui-permissions-global.md",
+    "Description": "**Rama:** `audit/ui-permissions-global` **Fecha:** 2026-10-11",
+    "Status": "Not Started",
+    "Priority": "Low",
+    "Category": "UX/UI",
+    "Tags": []
+  }
+]
