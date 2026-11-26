@@ -1,6 +1,6 @@
 # Componentes propios de la tienda pública (`Storefront*`)
 
-**Fecha:** 2026-11-25 · **Estado:** plan, nada implementado · **Rama de origen:** `feature/public-global-components`
+**Fecha:** 2026-11-25 · **Estado:** etapa 1 hecha (sin commitear), etapas 2 a 6 pendientes · **Rama de origen:** `feature/public-global-components`
 
 **Cómo se hizo:** grep sobre los 74 `.tsx` de `features/storefront/components` y `app/[locale]/s`, más lectura a mano de los archivos clave (`storefront-input-field`, `storefront-theme-vars`, `dialog.tsx`, `refactor-log.md`). No se leyó cada línea de los 184 archivos del feature. Antes de migrar un archivo, leerlo entero.
 
@@ -117,6 +117,15 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
 - **Prueba manual:** ninguna, no hay cambio visible.
 - **Cierre:** las siete primitivas existen y están exportadas desde `ui/index.ts`; ninguna pantalla las usa todavía.
 - **Commit sugerido:** `refactor: tienda pública, etapa 1: components/ui con texto, tarjeta, badge y tema`
+- **Hecho (2026-11-25):** `components/ui/` con `StorefrontText`, `StorefrontTitle`, `StorefrontContainer`, `StorefrontCard` (más Header, Title, Description, Action, Content y Footer), `StorefrontBadge`, `StorefrontSeparator` y `StorefrontSkeleton`; `constants/storefront-ui.constants.ts` (color apagado al 60 %, borde al 12 %, relleno suave al 10 %, estilos de superficie y de badge) y `types/storefront-ui.types.ts`; 7 archivos de test en `__tests__/features/storefront/ui/` (32 tests). Verificado: tests de la etapa en verde, ESLint limpio sobre los archivos nuevos, sin errores de `tsc` en ellos y comprobación 2 vacía.
+- **Decisiones que salieron al implementar** (a tener en cuenta en la etapa 4):
+  - `StorefrontCard` toma el radio de la tienda (`--sf-radius`, con `0.75rem` de respaldo) en todos los casos. Hoy algunas tarjetas usan `rounded-xl` fijo (la página de arrepentimiento y otras) y otras `--sf-radius`: las primeras van a seguir el radio de la tienda.
+  - El borde se unifica en 12 %. `storefront-order-summary` usa 10 % hoy.
+  - `StorefrontText size="xs"` ya no es gris por sí solo (el `Text` global lo era por su variante `muted`): para texto apagado se pasa `muted`.
+  - `StorefrontTitle` no lleva borde inferior ni `pb-2`: al migrar se borran los `className="border-none pb-0"`. Conserva `mb-1` en `lg`, como el `Title` global.
+  - `StorefrontBadge` solo tiene `default`, `secondary`, `outline`, `destructive` y `success`; `size` `sm` y `md`. Las variantes de estado usan colores fijos (`bg-destructive`, `bg-emerald-600`) y no el tema.
+  - Los colores con `color-mix(...)` se prueban sobre el markup renderizado en servidor porque happy-dom los descarta al asignarlos al estilo (los navegadores no).
+- **Fallos previos a esta etapa (no los causa):** 6 tests rojos en `features/storefront/__tests__/buyer-orders-data.test.ts` y `server-actions.test.ts`, que fallan igual en `HEAD`; y 18 errores de `tsc` en `withdrawal-requests` y `notifications` por el cliente de Prisma sin regenerar (`WithdrawalRequest`, `WITHDRAWAL_REQUESTED`).
 
 ### Etapa 2: controles
 
@@ -158,7 +167,7 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
   - Los overlays (`Dialog`, `Sheet`, `DropDrawer`, `DropdownMenu`, `Tooltip`, `Collapsible`) quedan para la etapa 5: no tocarlos acá.
 - **Tests:** correr `bun run test storefront` al cerrar cada sub-paso; actualizar los que dependan de clases o estructura.
 - **Comprobaciones al cerrar la etapa:** la 3 (copias del color) debe dar vacío; la 1 solo puede mostrar imports de los seis overlays, `Spinner` e íconos.
-- **Prueba manual:** recorrer la tienda de punta a punta (home, listado, detalle, carrito, checkout, pedido, perfil) en escritorio y celular, con dos tiendas de colores distintos. Mirar el pie y la página de arrepentimiento, que pasan de 70 % a 60 %. Abrir Apariencia en el admin y comprobar que la vista previa sigue igual.
+- **Prueba manual:** recorrer la tienda de punta a punta (home, listado, detalle, carrito, checkout, pedido, perfil) en escritorio y celular, con dos tiendas de colores distintos. Mirar el pie y la página de arrepentimiento (70 % a 60 %), las tarjetas (ahora siguen el radio de la tienda) y el resumen de pedido (borde de 10 % a 12 %). Abrir Apariencia en el admin y comprobar que la vista previa sigue igual.
 - **Commits sugeridos:** `refactor: tienda pública, etapa 4a: páginas de app/s con componentes propios`, y así 4b–4g.
 
 ### Etapa 5: overlays
