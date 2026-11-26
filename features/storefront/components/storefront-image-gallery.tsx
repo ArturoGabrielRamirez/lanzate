@@ -106,70 +106,63 @@ export function StorefrontImageGallery({
 
   return (
     <div className={className} onKeyDown={handleKeyDown}>
-      {/* Main image */}
-      <div
-        className={cn(
-          'relative w-full cursor-zoom-in overflow-hidden',
-          STOREFRONT_RADIUS_CLASSNAME,
-          aspectClassName,
-        )}
-        style={{ backgroundColor: STOREFRONT_SOFT_FILL_COLOR }}
-        onClick={handleMainImageClick}
-        role="button"
-        tabIndex={0}
-        aria-label={t('expandedImageAria', { name: productName })}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') handleMainImageClick()
-        }}
-      >
-        {selectedImage ? (
+      {/* Main image: the arrows sit next to the clickable image, not inside it */}
+      <div className="relative">
+        <StorefrontButton
+          variant="bare"
+          type="button"
+          className={cn(
+            'relative block w-full cursor-zoom-in overflow-hidden active:scale-100',
+            STOREFRONT_RADIUS_CLASSNAME,
+            aspectClassName,
+          )}
+          style={{ backgroundColor: STOREFRONT_SOFT_FILL_COLOR }}
+          onClick={handleMainImageClick}
+          aria-label={t('expandedImageAria', { name: productName })}
+        >
+          {selectedImage ? (
+            <>
+              <Image
+                src={selectedImage.url}
+                alt={selectedImage.altText || productName}
+                fill
+                className={
+                  resolveCropCoords(selectedImage)
+                    ? 'transition-transform duration-200 group-hover:scale-105'
+                    : 'object-cover transition-transform duration-200 group-hover:scale-105'
+                }
+                style={getCropStyle(resolveCropCoords(selectedImage))}
+                priority={selectedImageIndex === 0}
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              />
+              <span className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                <ZoomIn className="h-8 w-8 text-white" />
+              </span>
+            </>
+          ) : null}
+        </StorefrontButton>
+        {images.length > 1 && (
           <>
-            <Image
-              src={selectedImage.url}
-              alt={selectedImage.altText || productName}
-              fill
-              className={
-                resolveCropCoords(selectedImage)
-                  ? 'transition-transform duration-200 group-hover:scale-105'
-                  : 'object-cover transition-transform duration-200 group-hover:scale-105'
-              }
-              style={getCropStyle(resolveCropCoords(selectedImage))}
-              priority={selectedImageIndex === 0}
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            />
-            <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-              <ZoomIn className="h-8 w-8 text-white" />
-            </div>
-            {images.length > 1 && (
-              <>
-                <StorefrontButton
-                  variant="bare"
-                  type="button"
-                  className={cn('absolute left-2 top-1/2 -translate-y-1/2', OVERLAY_BUTTON_CLASSNAME)}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handlePrevious()
-                  }}
-                  aria-label={t('prevImageAria')}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </StorefrontButton>
-                <StorefrontButton
-                  variant="bare"
-                  type="button"
-                  className={cn('absolute right-2 top-1/2 -translate-y-1/2', OVERLAY_BUTTON_CLASSNAME)}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleNext()
-                  }}
-                  aria-label={t('nextImageAria')}
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </StorefrontButton>
-              </>
-            )}
+            <StorefrontButton
+              variant="bare"
+              type="button"
+              className={cn('absolute left-2 top-1/2 -translate-y-1/2', OVERLAY_BUTTON_CLASSNAME)}
+              onClick={handlePrevious}
+              aria-label={t('prevImageAria')}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </StorefrontButton>
+            <StorefrontButton
+              variant="bare"
+              type="button"
+              className={cn('absolute right-2 top-1/2 -translate-y-1/2', OVERLAY_BUTTON_CLASSNAME)}
+              onClick={handleNext}
+              aria-label={t('nextImageAria')}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </StorefrontButton>
           </>
-        ) : null}
+        )}
       </div>
 
       {/* Thumbnails */}

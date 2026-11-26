@@ -109,8 +109,11 @@ export function StepIndicator({
   };
 
   return (
-    <motion.div
+    // Exception: an animated circle (colors and check drawn by motion), not a labelled button
+    <motion.button
+      type="button"
       onClick={handleClick}
+      disabled={disabled}
       className={cn(
         "step-indicator",
         disabled && "disabled",
@@ -118,8 +121,6 @@ export function StepIndicator({
       )}
       animate={status}
       initial={false}
-      role="button"
-      tabIndex={disabled ? -1 : 0}
       aria-label={config?.label ?? t("step", { step })}
       aria-current={status === "active" ? "step" : undefined}
     >
@@ -130,6 +131,6 @@ export function StepIndicator({
       >
         {renderContent()}
       </motion.div>
-    </motion.div>
+    </motion.button>
   );
 }

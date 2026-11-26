@@ -114,17 +114,12 @@ export function ProductImageGallery({
     <div className={className} onKeyDown={handleKeyDown}>
       {/* Main Image Display — the arrows sit next to the clickable area, not inside it */}
       <div className="relative">
-        <div
-          className={`relative ${aspectClassName} w-full overflow-hidden rounded-lg bg-muted cursor-zoom-in`}
+        {/* Exception: the whole image is the click target (it opens the zoom), not a labelled button */}
+        <button
+          type="button"
+          className={`relative block ${aspectClassName} w-full overflow-hidden rounded-lg bg-muted cursor-zoom-in`}
           onClick={handleMainImageClick}
-          role="button"
-          tabIndex={0}
           aria-label={t("expandedImageAria", { name: productName })}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              handleMainImageClick();
-            }
-          }}
         >
           {selectedImage ? (
             <>
@@ -138,12 +133,12 @@ export function ProductImageGallery({
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               />
               {/* Zoom Icon Overlay */}
-              <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+              <span className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                 <ZoomIn className="h-8 w-8 text-white" />
-              </div>
+              </span>
             </>
           ) : null}
-        </div>
+        </button>
         {/* Navigation Arrows */}
         {images.length > 1 && (
           <>
