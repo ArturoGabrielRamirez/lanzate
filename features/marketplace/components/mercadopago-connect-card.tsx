@@ -19,8 +19,6 @@ import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions
 import { MARKETPLACE_COMMISSION_BY_PLAN } from '@/features/marketplace/constants/commission.constants'
 import { MP_CONNECTION_BADGE_VARIANTS } from '@/features/marketplace/constants/mp-connection.constants'
 import type { MercadoPagoConnectCardProps } from '@/features/marketplace/types/components'
-import { buttonVariants } from '@/features/shadcn/components/ui/button'
-import { cn } from '@/features/shadcn/utils/cn'
 
 
 
@@ -170,13 +168,12 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
         <div className="flex items-center gap-2">
           {status.status === 'CONNECTED' ? (
             <>
-              <Link
-                href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}
-                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-1.5')}
-              >
-                <ExternalLink className="size-4" />
-                {t('viewAccountButton')}
-              </Link>
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}>
+                  <ExternalLink />
+                  {t('viewAccountButton')}
+                </Link>
+              </Button>
               <Button
                 variant="outline"
                 size="sm"

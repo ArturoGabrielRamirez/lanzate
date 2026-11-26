@@ -31,6 +31,7 @@ import {
   BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
+import { Button } from '@/features/global/components/button/button';
 import { finalizeAccountDeletionAction } from '@/features/profile/actions/finalize-account-deletion.action';
 import { getDeletionStatusAction } from '@/features/profile/actions/get-deletion-status.action';
 import { CancelDeletionModal } from '@/features/profile/components/cancel-deletion-modal';
@@ -38,7 +39,6 @@ import { DeleteConfirmationModal } from '@/features/profile/components/delete-co
 import { DeletionCountdown } from '@/features/profile/components/deletion-countdown';
 import { useDeletionPoll } from '@/features/profile/hooks/use-deletion-poll';
 import type { DeletionStatus } from '@/features/profile/types/deletion.types';
-import { Button } from '@/features/shadcn/components/ui/button';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';

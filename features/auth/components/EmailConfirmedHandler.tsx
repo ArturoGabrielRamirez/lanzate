@@ -6,8 +6,8 @@ import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import type { EmailConfirmedHandlerState } from "@/features/auth/types/components";
+import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
-import { Button } from "@/features/shadcn/components/ui/button";
 import { Link } from "@/i18n/navigation";
 
 /**

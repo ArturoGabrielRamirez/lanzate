@@ -105,7 +105,7 @@ Se volvió a buscar en todo el repo (sin `node_modules`, `.next`, `backup` ni te
 | `sales/components/checkout-form/payment-collection-card.tsx` (2), `sales/components/pos-checkout-dialog.tsx` (4) | `Button` de shadcn |
 | `marketplace/components/mercadopago-connect-card.tsx:175`, `sales/components/order-detail/mp-chargeback-alert.tsx:36`, `stores/components/create-branch-form/payment-method-config-dialog.tsx:163` | `buttonVariants(...)` aplicado a un `<a>` o `Link` en vez de `<Button asChild>` |
 
-Propuesta: cambiar el import a `@/features/global/components/button/button` (misma API) y los tres `buttonVariants` a `<Button asChild variant=... size=...>`. `calendar.tsx` es shadcn por dentro y queda. Riesgo bajo, pero cambia el radio de esos botones a 4 px.
+**Hecho (grupo J):** los 7 archivos con `Button` de shadcn importan ahora el global, y los tres `buttonVariants` pasaron a `<Button asChild>`. `pos-checkout-dialog.tsx` (4 usos) era **código sin uso** (ya figuraba como tal en `dialog-footers.md`): se borró junto con `PosCheckoutDialogProps`. `calendar.tsx` es shadcn por dentro y queda. Cambios de aspecto: los `outline` pasan del gris de shadcn al borde y texto primarios del `Button` global (transferir stock, ver pedidos reclamados, compartir por WhatsApp, cuenta de Mercado Pago); "cancelar eliminación" de la cuenta pasa a `variant="destructive"` (antes un `outline` con clases rojas a mano); el botón de cerrar del aviso de pedidos reclamados pasa a `icon-sm`; y todos toman el radio de 4 px.
 
 **Grupo K: `div` o `Badge` con `role="button"`** (no son `<button>` pero hacen de botón):
 

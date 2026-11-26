@@ -9,10 +9,10 @@ import type {
   PasswordResetHandlerState,
   PasswordResetHandlerErrorInfo,
 } from "@/features/auth/types/components";
+import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import { Spinner } from "@/features/global/components/spinner/spinner";
 import { Text } from "@/features/global/components/typography/text/text";
-import { Button } from "@/features/shadcn/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 

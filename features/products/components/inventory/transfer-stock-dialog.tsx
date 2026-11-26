@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 
+import { Button } from "@/features/global/components/button/button";
 import {
   Dialog,
   DialogBody,
@@ -35,7 +36,6 @@ import type {
   TransferStockDialogProps,
   VariantWithInventory,
 } from "@/features/products/types";
-import { Button } from "@/features/shadcn/components/ui/button";
 
 function formatProductVariantLabel(variant: ProductListItem["variants"][number]): string {
   const attrs = variant.attributeValues
@@ -175,7 +175,7 @@ export function TransferStockDialog({
         <DialogTrigger asChild>
           {trigger || (
             <Button variant="outline" size="sm">
-              <ArrowRightLeft className="size-4" />
+              <ArrowRightLeft />
               {t("transferButton")}
             </Button>
           )}

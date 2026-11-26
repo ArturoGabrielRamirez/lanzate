@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
+import { Button } from "@/features/global/components/button/button";
 import {
     Dialog,
     DialogContent,
@@ -22,9 +23,7 @@ import { MediaGrid } from "@/features/global/components/media/gallery/media-grid
 import { MediaUploadZone } from "@/features/global/components/media/gallery/media-upload-zone";
 import { useMediaManager } from "@/features/global/hooks/media/use-media-manager";
 import { MEDIA_CONFIGS, type MediaItem } from "@/features/global/types/media.types";
-import { buttonVariants } from "@/features/shadcn/components/ui/button";
 import { Switch } from "@/features/shadcn/components/ui/switch";
-import { cn } from "@/features/shadcn/utils/cn";
 import { AdvancedPaymentSection } from "@/features/stores/components/create-branch-form/advanced-payment-section";
 import { CardBrandSelector } from "@/features/stores/components/create-branch-form/card-brand-selector";
 import { PaymentCollectionDataFields } from "@/features/stores/components/create-branch-form/payment-collection-data-fields";
@@ -158,12 +157,11 @@ export function PaymentMethodConfigDialog({
                             <div className="flex flex-col gap-1">
                                 <span>{t("warnings.mpNotConnected")}</span>
                                 {subdomain && (
-                                    <Link
-                                        href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}
-                                        className={cn(buttonVariants({ variant: "link", size: "xs" }), "h-auto self-start p-0")}
-                                    >
-                                        {t("warnings.connectMp")}
-                                    </Link>
+                                    <Button asChild variant="link" size="xs" className="h-auto self-start p-0">
+                                        <Link href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}>
+                                            {t("warnings.connectMp")}
+                                        </Link>
+                                    </Button>
                                 )}
                             </div>
                         </BaseSurface>

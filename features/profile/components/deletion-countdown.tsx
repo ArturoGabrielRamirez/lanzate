@@ -16,11 +16,11 @@ import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
 import { useEffect } from 'react';
 
+import { Button } from '@/features/global/components/button/button';
 import { Spinner } from '@/features/global/components/spinner/spinner';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { useCountdown } from '@/features/profile/hooks/use-countdown';
 import type { DeletionCountdownProps, DeletionUrgencyLevel, TimeBlockProps } from '@/features/profile/types/deletion.types';
-import { Button } from '@/features/shadcn/components/ui/button';
 
 // ── Colour helpers ────────────────────────────────────────────────────────────
 
@@ -116,11 +116,7 @@ export function DeletionCountdown({ deletionScheduledAt, onCancelClick, onExpire
             {t('countdown.processingSubtext')}
           </p>
         </div>
-        <Button
-          variant="outline"
-          className="w-full border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
-          onClick={onCancelClick}
-        >
+        <Button variant="destructive" className="w-full" onClick={onCancelClick}>
           {t('countdown.cancelButton')}
         </Button>
       </div>
@@ -161,11 +157,7 @@ export function DeletionCountdown({ deletionScheduledAt, onCancelClick, onExpire
       </p>
 
       {/* Cancel button — always visible */}
-      <Button
-        variant="outline"
-        className="w-full border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
-        onClick={onCancelClick}
-      >
+      <Button variant="destructive" className="w-full" onClick={onCancelClick}>
         {t('countdown.cancelButton')}
       </Button>
     </div>

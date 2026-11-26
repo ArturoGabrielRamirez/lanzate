@@ -6,7 +6,7 @@
 
 import type { PaymentMethodKey } from '@/features/sales/types/checkout-form.types'
 import type { OrderListItem } from '@/features/sales/types/order-listing.types'
-import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
+import type { PosPaymentMethod } from '@/features/sales/types/order-management.types'
 import type { CartItem, PosBranch, PosVariantResult } from '@/features/sales/types/pos.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 
@@ -145,16 +145,6 @@ export interface BranchItemProps {
 
 export interface AddressItemProps {
   showDeliveryError: boolean
-}
-
-export interface PosCheckoutDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  cartItems: CartItem[]
-  onConfirm: (
-    mode: CheckoutMode,
-    payments: Array<{ method: PosPaymentMethod; amount: number }>
-  ) => void
 }
 
 export interface PosOfflineQueueBannerProps {
