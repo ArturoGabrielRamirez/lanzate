@@ -17,8 +17,8 @@ import {
 } from '@/features/shadcn/components/ui/dropdrawer';
 import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link';
 import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link';
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
-import { Link } from '@/i18n/navigation';
 
 interface StorefrontMobileMenuProps {
   subdomain: string;
@@ -70,19 +70,19 @@ export function StorefrontMobileMenu({
 
         <DropDrawerGroup>
           <DropDrawerItem asChild>
-            <Link href={`/s/${subdomain}`} className="flex items-center gap-2">
+            <StorefrontLink variant="plain" href={`/s/${subdomain}`} className="flex items-center gap-2">
               <Home className="h-4 w-4" />
               {t('home')}
-            </Link>
+            </StorefrontLink>
           </DropDrawerItem>
           <DropDrawerItem asChild>
-            <Link
+            <StorefrontLink variant="plain"
               href={`/s/${subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}
               className="flex items-center gap-2"
             >
               <Package className="h-4 w-4" />
               {t('products')}
-            </Link>
+            </StorefrontLink>
           </DropDrawerItem>
         </DropDrawerGroup>
 
@@ -92,22 +92,22 @@ export function StorefrontMobileMenu({
           {isAuthenticated ? (
             <>
               <DropDrawerItem asChild>
-                <Link
+                <StorefrontLink variant="plain"
                   href={`/s/${subdomain}/my-orders`}
                   className="flex items-center gap-2"
                 >
                   <Package className="h-4 w-4" />
                   {t('accountMenu.myOrders')}
-                </Link>
+                </StorefrontLink>
               </DropDrawerItem>
               <DropDrawerItem asChild>
-                <Link
+                <StorefrontLink variant="plain"
                   href={`/s/${subdomain}/profile`}
                   className="flex items-center gap-2"
                 >
                   <UserIcon className="h-4 w-4" />
                   {t('accountMenu.profile')}
-                </Link>
+                </StorefrontLink>
               </DropDrawerItem>
               <DropDrawerItem
                 variant="destructive"

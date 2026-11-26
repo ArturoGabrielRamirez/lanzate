@@ -9,24 +9,20 @@
 
 import { getTranslations } from 'next-intl/server'
 
-import { Container } from '@/features/global/components/container'
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container'
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
 import { STOREFRONT_WITHDRAWAL_ROUTE } from '@/features/storefront/constants'
-import { Link } from '@/i18n/navigation'
 
 export async function StorefrontWithdrawalStrip({ subdomain }: { subdomain: string }) {
   const t = await getTranslations('storefront.footer')
 
   return (
     <div className="border-t" style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}>
-      <Container innerClassName="flex justify-center py-4">
-        <Link
-          href={`/s/${subdomain}${STOREFRONT_WITHDRAWAL_ROUTE}`}
-          className="text-sm underline-offset-4 hover:underline"
-          style={{ color: 'var(--sf-text)' }}
-        >
+      <StorefrontContainer innerClassName="flex justify-center py-4">
+        <StorefrontLink href={`/s/${subdomain}${STOREFRONT_WITHDRAWAL_ROUTE}`} className="font-normal">
           {t('withdrawalLink')}
-        </Link>
-      </Container>
+        </StorefrontLink>
+      </StorefrontContainer>
     </div>
   )
 }

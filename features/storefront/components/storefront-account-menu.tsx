@@ -26,8 +26,8 @@ import {
   DropdownMenuTrigger,
 } from '@/features/shadcn/components/ui/dropdown-menu'
 import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
 import type { StorefrontAccountMenuProps } from '@/features/storefront/types/storefront.types'
-import { Link } from '@/i18n/navigation'
 
 export function StorefrontAccountMenu({
   subdomain,
@@ -65,16 +65,16 @@ export function StorefrontAccountMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuItem asChild>
-          <Link href={`/s/${subdomain}/my-orders`} className="cursor-pointer">
+          <StorefrontLink variant="plain" href={`/s/${subdomain}/my-orders`} className="cursor-pointer">
             <Package className="h-4 w-4" />
             {t('myOrders')}
-          </Link>
+          </StorefrontLink>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href={`/s/${subdomain}/profile`} className="cursor-pointer">
+          <StorefrontLink variant="plain" href={`/s/${subdomain}/profile`} className="cursor-pointer">
             <UserIcon className="h-4 w-4" />
             {t('profile')}
-          </Link>
+          </StorefrontLink>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
