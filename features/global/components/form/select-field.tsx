@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
+import { RequiredMark } from "@/features/global/components/form/required-mark";
 import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import type { SelectFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
@@ -64,7 +65,7 @@ export function SelectField({
       {!hideLabel && (
         <FieldLabel htmlFor={fieldId}>
           {label}
-          {isRequired && <span className="text-red-500 ml-1">*</span>}
+          {isRequired && <RequiredMark />}
         </FieldLabel>
       )}
       <Select
@@ -81,8 +82,11 @@ export function SelectField({
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
+            <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
               {option.label}
+              {option.description && (
+                <span className="ml-2 text-xs text-muted-foreground">({option.description})</span>
+              )}
             </SelectItem>
           ))}
         </SelectContent>

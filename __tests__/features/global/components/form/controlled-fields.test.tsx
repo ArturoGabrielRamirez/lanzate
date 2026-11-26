@@ -1,0 +1,149 @@
+/**
+ * Global fields used without a form (controlled mode)
+ *
+ * Covers what the native-controls sweep relies on:
+ * - InputField (controlled) links its label to the input, so getByLabelText finds it
+ * - SwitchField / CheckboxField work with `checked` + `onCheckedChange` and no FormProvider
+ * - the label is the accessible name, also with `hideLabel`
+ * - they still work inside a form (React Hook Form mode)
+ * - the required asterisk uses the destructive token, not a palette color
+ */
+
+import { afterEach, describe, expect, it, mock } from 'bun:test'
+import { FormProvider, useForm } from 'react-hook-form'
+
+import { cleanup, fireEvent, render, screen } from '@/__tests__/helpers/render-with-intl'
+import { CheckboxField } from '@/features/global/components/form/checkbox-field'
+import { InputField } from '@/features/global/components/form/input-field'
+import { NumberField } from '@/features/global/components/form/number-field'
+import { SelectField } from '@/features/global/components/form/select-field'
+import { SwitchField } from '@/features/global/components/form/switch-field'
+
+import type { ReactNode } from 'react'
+
+afterEach(() => {
+  cleanup()
+})
+
+function WithForm({ children, defaults }: { children: ReactNode; defaults: Record<string, unknown> }) {
+  const methods = useForm({ defaultValues: defaults })
+  return <FormProvider {...methods}>{children}</FormProvider>
+}
+
+describe('InputField in controlled mode', () => {
+  it('links the label to the input', () => {
+    render(<InputField label="Código" placeholder="" value="A1" onChange={() => {}} />)
+
+    const input = screen.getByLabelText('Código') as HTMLInputElement
+    expect(input.tagName).toBe('INPUT')
+    expect(input.value).toBe('A1')
+  })
+
+  it('links the label to the textarea', () => {
+    render(<InputField label="Motivo" placeholder="" as="textarea" value="x" onChange={() => {}} />)
+
+    expect((screen.getByLabelText('Motivo') as HTMLTextAreaElement).tagName).toBe('TEXTAREA')
+  })
+
+  it('gives two fields on the same screen different ids', () => {
+    render(
+      <>
+        <InputField label="Uno" placeholder="" value="" onChange={() => {}} />
+        <InputField label="Dos" placeholder="" value="" onChange={() => {}} />
+      </>,
+    )
+
+    expect(screen.getByLabelText('Uno').id).not.toBe(screen.getByLabelText('Dos').id)
+  })
+
+  it('does not draw a label when hideLabel is set but keeps the accessible name', () => {
+    const { container } = render(<InputField label="Buscar" placeholder="" hideLabel value="" onChange={() => {}} />)
+
+    expect(container.querySelector('label')).toBeNull()
+    expect(screen.getByLabelText('Buscar')).toBeTruthy()
+  })
+})
+
+describe('required asterisk', () => {
+  const isDestructive = (container: HTMLElement) => {
+    const mark = Array.from(container.querySelectorAll('span')).find((span) => span.textContent === '*')
+    return mark?.classList.contains('text-destructive') === true && !mark.className.includes('text-red-')
+  }
+
+  it('uses the destructive color on InputField, SelectField and NumberField', () => {
+    const input = render(<InputField label="A" placeholder="" isRequired value="" onChange={() => {}} />)
+    expect(isDestructive(input.container)).toBe(true)
+
+    const select = render(<SelectField label="B" isRequired options={[]} value="" onChange={() => {}} />)
+    expect(isDestructive(select.container)).toBe(true)
+
+    const number = render(<NumberField label="C" isRequired value={null} controlledOnChange={() => {}} />)
+    expect(isDestructive(number.container)).toBe(true)
+  })
+})
+
+describe('SwitchField', () => {
+  it('works with checked + onCheckedChange and no form', () => {
+    const onCheckedChange = mock(() => {})
+    render(<SwitchField label="Activo" checked={false} onCheckedChange={onCheckedChange} />)
+
+    const toggle = screen.getByRole('switch', { name: 'Activo' })
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+
+    fireEvent.click(toggle)
+    expect(onCheckedChange).toHaveBeenCalledWith(true)
+  })
+
+  it('with hideLabel draws only the switch and keeps the label as its name', () => {
+    const { container } = render(<SwitchField label="Tienda abierta" hideLabel checked onCheckedChange={() => {}} />)
+
+    expect(container.querySelector('label')).toBeNull()
+    expect(screen.getByRole('switch', { name: 'Tienda abierta' }).getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('still works inside a form', () => {
+    render(
+      <WithForm defaults={{ blindClose: true }}>
+        <SwitchField name="blindClose" label="Cierre a ciegas" description="Sin saldo esperado" />
+      </WithForm>,
+    )
+
+    const toggle = screen.getByRole('switch', { name: 'Cierre a ciegas' })
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByText('Sin saldo esperado')).toBeTruthy()
+
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+  })
+})
+
+describe('CheckboxField', () => {
+  it('works with checked + onCheckedChange and no form', () => {
+    const onCheckedChange = mock(() => {})
+    render(<CheckboxField label="Elegir pedido" checked={false} onCheckedChange={onCheckedChange} />)
+
+    const box = screen.getByRole('checkbox', { name: 'Elegir pedido' })
+    fireEvent.click(box)
+    expect(onCheckedChange).toHaveBeenCalledWith(true)
+  })
+
+  it('with hideLabel draws only the checkbox and keeps the label as its name', () => {
+    const { container } = render(<CheckboxField label="Seleccionar pedido #1" hideLabel checked onCheckedChange={() => {}} />)
+
+    expect(container.querySelector('label')).toBeNull()
+    expect(screen.getByRole('checkbox', { name: 'Seleccionar pedido #1' })).toBeTruthy()
+  })
+
+  it('still works inside a form', () => {
+    render(
+      <WithForm defaults={{ confirmed: false }}>
+        <CheckboxField name="confirmed" label="Confirmo" />
+      </WithForm>,
+    )
+
+    const box = screen.getByRole('checkbox', { name: 'Confirmo' })
+    expect(box.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(box)
+    expect(box.getAttribute('aria-checked')).toBe('true')
+  })
+})

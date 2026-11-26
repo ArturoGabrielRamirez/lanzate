@@ -2,9 +2,10 @@
 
 import { EyeIcon, EyeOffIcon, InfoIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
+import { RequiredMark } from "@/features/global/components/form/required-mark";
 import {
   Tooltip,
   TooltipContent,
@@ -105,6 +106,8 @@ export function InputField({
   const control = context?.control || undefined;
   const backupControl = useForm().control;
   const [showPassword, setShowPassword] = useState(false);
+  // Links the label to the input when there is no form field name to use as the id (controlled mode)
+  const controlledId = useId();
 
   // Cleans what was typed before it leaves the field (the form, or the `onChange` of the parent)
   const filterNumeric = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -130,13 +133,14 @@ export function InputField({
     return (
       <Field>
         {!hideLabel && (
-          <FieldLabel>
+          <FieldLabel htmlFor={controlledId}>
             {label}
-            {isRequired && <span className="text-red-500">*</span>}
+            {isRequired && <RequiredMark />}
           </FieldLabel>
         )}
         {isTextarea ? (
           <Textarea
+            id={controlledId}
             placeholder={placeholder}
             value={value ?? ""}
             aria-label={resolvedAriaLabel}
@@ -155,6 +159,7 @@ export function InputField({
             {startIcon && <InputGroupAddon>{startIcon}</InputGroupAddon>}
             {startText && <InputGroupText className="pl-2">{startText}</InputGroupText>}
             <InputGroupInput
+              id={controlledId}
               placeholder={placeholder}
               value={value ?? ""}
               type={showPassword ? "text" : type}
@@ -233,7 +238,7 @@ export function InputField({
             {!hideLabel && (
               <FieldLabel htmlFor={field.name}>
                 {label}
-                {isRequired && <span className="text-red-500">*</span>}
+                {isRequired && <RequiredMark />}
               </FieldLabel>
             )}
             {isTextarea ? (

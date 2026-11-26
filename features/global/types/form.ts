@@ -204,6 +204,9 @@ export type LoadingSubmitButtonProps = {
 export type SelectFieldOption = {
   label: string;
   value: string;
+  /** Muted detail shown next to the label, in parentheses (a branch's city, a method's fee). */
+  description?: string;
+  disabled?: boolean;
 };
 
 export type SelectFieldProps = {
@@ -223,15 +226,29 @@ export type SelectFieldProps = {
 };
 
 export type CheckboxFieldProps = {
-  name: string;
+  /** React Hook Form mode: the field name (needs a `Form`/`FormProvider` ancestor). Absent with `checked` = controlled mode. */
+  name?: string;
+  /** Visible text, or the accessible name when `hideLabel` is set. */
   label: string;
+  /** Controlled mode: current value. When provided (or `name` is absent) the field does not use React Hook Form. */
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  /** Keeps the label as the accessible name only (the row already shows the text next to it). */
+  hideLabel?: boolean;
   disabled?: boolean;
   className?: string;
 };
 
 export type SwitchFieldProps = {
-  name: string;
-  label?: string;
+  /** React Hook Form mode: the field name (needs a `Form`/`FormProvider` ancestor). Absent with `checked` = controlled mode. */
+  name?: string;
+  /** Visible text, or the accessible name when `hideLabel` is set. Always required so the switch has a name. */
+  label: string;
+  /** Controlled mode: current value. When provided (or `name` is absent) the field does not use React Hook Form. */
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  /** Draws only the switch, with the label as its accessible name (for a row that shows the text itself). */
+  hideLabel?: boolean;
   description?: string;
   disabled?: boolean;
 };
