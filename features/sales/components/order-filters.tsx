@@ -21,7 +21,7 @@ import type { OrderFiltersProps } from '@/features/sales/types/components';
 import type { OrderFilterOptionDefinition } from '@/features/sales/types/order-filter-options.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
-export function OrderFilters({ className = '' }: OrderFiltersProps) {
+export function OrderFilters({ className = '', trailingActions }: OrderFiltersProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
 
@@ -122,10 +122,9 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
   }, []);
 
   return (
-    <div className={cn('flex flex-col gap-4', className)}>
-      <div className="flex gap-3">
-        {/* Left side: Search */}
-        <div className="flex flex-1 items-center gap-2">
+    <div className={cn('flex flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between', className)}>
+      {/* Left side: search, filters and the active-filters marker */}
+      <div className="flex w-full flex-1 items-center gap-2 md:w-auto">
             <div className="flex-1 md:flex-none md:w-55" data-keyboard-search="orders">
               <WithShortcut letter="B">
                 <SearchField
@@ -188,8 +187,9 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
             </FiltersDialog>
 
             <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
-        </div>
       </div>
+
+      {trailingActions}
     </div>
   );
 }
