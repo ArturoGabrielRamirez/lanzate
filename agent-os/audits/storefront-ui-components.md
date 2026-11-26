@@ -114,7 +114,7 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
   - `StorefrontText`, `StorefrontTitle` (variante `muted`), `StorefrontContainer`, `StorefrontCard` (reemplazará a `Card` y `BaseCard`), `StorefrontBadge`, `StorefrontSeparator`, `StorefrontSkeleton`. Cada uno envuelve el primitivo de shadcn/Radix y fija color, radio y fuente con `--sf-*`.
 - **Tests:** uno por wrapper en `__tests__/features/storefront/ui/` (renderiza, aplica `--sf-*`, acepta `className`).
 - **Comprobaciones:** ninguna de la sección 8 cambia todavía; la 2 (`ui/` no importa de `components/`) ya debe dar vacío.
-- **Prueba manual:** ninguna, no hay cambio visible.
+- **Prueba manual:** ver la guía 9.1 (sección 9).
 - **Cierre:** las siete primitivas existen y están exportadas desde `ui/index.ts`; ninguna pantalla las usa todavía.
 - **Commit sugerido:** `refactor: tienda pública, etapa 1: components/ui con texto, tarjeta, badge y tema`
 - **Hecho (2026-11-25):** `components/ui/` con `StorefrontText`, `StorefrontTitle`, `StorefrontContainer`, `StorefrontCard` (más Header, Title, Description, Action, Content y Footer), `StorefrontBadge`, `StorefrontSeparator` y `StorefrontSkeleton`; `constants/storefront-ui.constants.ts` (color apagado al 60 %, borde al 12 %, relleno suave al 10 %, estilos de superficie y de badge) y `types/storefront-ui.types.ts`; 7 archivos de test en `__tests__/features/storefront/ui/` (32 tests). Verificado: tests de la etapa en verde, ESLint limpio sobre los archivos nuevos, sin errores de `tsc` en ellos y comprobación 2 vacía.
@@ -136,7 +136,7 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
   - Reemplazar los `<button>` y `<input/select/textarea>` nativos de la tienda por estas primitivas (12 y 3 al inicio; hoy el grep da 4 etiquetas abiertas).
 - **Tests:** uno por primitiva nueva; actualizar los tests que importan `StorefrontInputField` de la ruta vieja.
 - **Comprobaciones:** la 4 (nativos fuera de `ui/`) debe dar vacío; la 2 sigue vacía.
-- **Prueba manual:** abrir carrito, checkout y formulario de arrepentimiento y comprobar que los botones y campos se ven y se comportan igual.
+- **Prueba manual:** ver la guía 9.2 (sección 9).
 - **Commit sugerido:** `refactor: tienda pública, etapa 2: botón, enlace, lista, select y campo propios; sin elementos nativos`
 - **Hecho (2026-11-26):**
   - **Primitivas nuevas en `components/ui/`:** `StorefrontButton` (variantes `default`, `outline`, `ghost`, `link` y `bare`; tamaños `default`, `sm`, `lg`, `icon`, `icon-sm`, `icon-xs` y `none`; `asChild`, `isLoading`, `startIcon`, `endIcon`), `StorefrontLink` (`text`, `nav`, `plain`, `muted`, `external`), `StorefrontList`, `StorefrontLabel`, `StorefrontCheckbox` y `StorefrontSelect` (con Trigger, Content, Item y Value). `StorefrontInputField` se movió con `git mv` y se actualizaron sus 4 importadores (3 archivos y el test de `field-radius`).
@@ -149,7 +149,6 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
   - Las opciones de variante y de filtro (`bare`) dejaron de pegar `active:scale-95` también en el círculo interior: antes se escalaban dos veces, ahora una (la del botón).
   - Los botones nuevos siguen el radio de la tienda (`--sf-radius`) en vez de `rounded-sm` de shadcn: el selector de idioma pasa de `rounded-md` al radio de la tienda y las X de cerrar ganan un fondo suave al pasar el mouse.
   - El cuadro de la X de cerrar mide ahora 24 px (antes solo el ícono de 16 px): se movió de `right-3 top-3` a `right-2 top-2` para que el ícono quede donde estaba.
-- **Pendiente de la etapa (prueba manual, requiere abrir la tienda):** carrito, checkout y formulario de arrepentimiento; menú del celular y de cuenta; selector de idioma; filtros y variantes de un producto; cerrar el banner de después del pago y el de pedidos reclamados; tildar un pedido en la pantalla de reclamo.
 
 ### Etapa 3: mover y duplicar lo compartido
 
@@ -161,7 +160,7 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
   - Mover `WhatsAppIcon` a `features/global/components/icons/` y actualizar la landing.
   - Actualizar imports y los tests que apuntan a las rutas viejas. Los mensajes de `next-intl` (`storefront.withdrawal`) no se mueven.
 - **Comprobaciones:** la 6 (rutas viejas) debe dar vacío.
-- **Prueba manual:** detalle de producto (galería, variantes, reseñas), `/withdrawal` completo y el diálogo de términos legales del checkout; la landing con el ícono de WhatsApp; el admin: detalle de producto, que debe seguir igual.
+- **Prueba manual:** ver la guía 9.3 (sección 9).
 - **Commit sugerido:** `refactor: tienda pública, etapa 3: reseñas, variantes, arrepentimiento y galería pasan a la tienda; StorefrontMarkdown`
 
 ### Etapa 4: migrar las pantallas
@@ -179,7 +178,7 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
   - Los overlays (`Dialog`, `Sheet`, `DropDrawer`, `DropdownMenu`, `Tooltip`, `Collapsible`) quedan para la etapa 5: no tocarlos acá.
 - **Tests:** correr `bun run test storefront` al cerrar cada sub-paso; actualizar los que dependan de clases o estructura.
 - **Comprobaciones al cerrar la etapa:** la 3 (copias del color) debe dar vacío; la 1 solo puede mostrar imports de los seis overlays, `Spinner` e íconos.
-- **Prueba manual:** recorrer la tienda de punta a punta (home, listado, detalle, carrito, checkout, pedido, perfil) en escritorio y celular, con dos tiendas de colores distintos. Mirar el pie y la página de arrepentimiento (70 % a 60 %), las tarjetas (ahora siguen el radio de la tienda) y el resumen de pedido (borde de 10 % a 12 %). Abrir Apariencia en el admin y comprobar que la vista previa sigue igual.
+- **Prueba manual:** ver la guía 9.4 (sección 9).
 - **Commits sugeridos:** `refactor: tienda pública, etapa 4a: páginas de app/s con componentes propios`, y así 4b–4g.
 
 ### Etapa 5: overlays
@@ -192,7 +191,7 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
   - Si los overlays ya llevan el tema, borrar `StorefrontThemeVars` y su uso en el layout; si algún portal sigue necesitándolo, dejarlo y anotar cuál.
 - **Tests:** actualizar `checkout-dialog-flow` y los que dependan del pie viejo.
 - **Comprobaciones:** la 1 debe dar vacío (salvo lo permitido en la sección 6); la 5 (`layout="legacy"`) debe dar vacío.
-- **Prueba manual (la más delicada):** en escritorio y celular, abrir y cerrar cada overlay con mouse, teclado y Escape; comprobar foco atrapado, scroll bloqueado detrás, que el color de la tienda aparezca dentro del portal y que la confirmación del checkout complete una compra de prueba.
+- **Prueba manual:** ver la guía 9.5 (sección 9).
 - **Commit sugerido:** `refactor: tienda pública, etapa 5: diálogos, hojas y menús propios; se borra el pie legacy`
 
 ### Etapa 6: limpieza y cierre
@@ -205,18 +204,32 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
   - Actualizar este audit (estado: implementado) y la página de Notion.
 - **Comprobaciones:** las seis de la sección 8 deben dar vacío. Pegar el resultado en la descripción del PR.
 - **Cierre:** abrir el PR a `dev` con la lista de etapas y las pruebas manuales hechas.
+- **Prueba manual:** ver la guía 9.6 (sección 9).
 - **Commit sugerido:** `refactor: tienda pública, etapa 6: limpieza, documentación y comprobaciones`
 
 ### Resumen de comprobaciones por etapa
 
-| Etapa | Qué debe dar vacío |
+Las seis comprobaciones son los comandos de la sección 8. Los números de las tablas son **el número de la comprobación**, no cantidades:
+
+| N° | Qué comprueba |
 |---|---|
-| 1 | 2 |
-| 2 | 2 y 4 |
-| 3 | 2, 4 y 6 |
-| 4 | 2, 3, 4 y 6; la 1 solo muestra overlays, `Spinner` e íconos |
-| 5 | 1, 2, 3, 4, 5 y 6 |
-| 6 | 1 a 6 |
+| 1 | Fuera de `components/ui/` nadie importa shadcn ni los globales visuales |
+| 2 | `components/ui/` no importa del resto de `components/` |
+| 3 | No quedan copias del color apagado (`sfMutedText`, `MUTED_TEXT`...) |
+| 4 | No quedan `button`, `input`, `select` ni `textarea` nativos fuera de `ui/` |
+| 5 | No queda `layout="legacy"` en el pie de los diálogos |
+| 6 | Nadie importa las rutas viejas de lo que se movió |
+
+Cada fila dice cuáles de las seis tienen que devolver vacío para cerrar esa etapa. Las que no figuran todavía no pueden dar vacío, porque lo que revisan se hace en una etapa posterior:
+
+| Etapa | Deben dar vacío | Las demás todavía no, porque |
+|---|---|---|
+| 1 | 2 | No hay nada migrado: 1, 3, 4, 5 y 6 se cumplen recién más adelante |
+| 2 | 2 y 4 | 1 y 3 esperan a la migración de pantallas (etapa 4), 5 a la de overlays (etapa 5) y 6 a la de lo compartido (etapa 3) |
+| 3 | 2, 4 y 6 | 1 y 3 esperan a la etapa 4 y 5 a la etapa 5 |
+| 4 | 2, 3, 4 y 6 | La 1 todavía puede mostrar los seis overlays (diálogo, hoja, menús, tooltip y colapsable), `Spinner` e íconos hasta la etapa 5; la 5 es de la etapa 5 |
+| 5 | 1, 2, 3, 4, 5 y 6 | Ninguna: ya deben dar vacío las seis |
+| 6 | 1, 2, 3, 4, 5 y 6 | Ninguna: se pegan los resultados en el PR |
 
 ## 6. Qué puede seguir importando la tienda de los globales
 
@@ -268,3 +281,140 @@ grep -rnE "products/components/(product-reviews|product-variant-section|variant-
 ```
 
 Notas: la 1 usa `^features/storefront/components/ui/` porque `grep -r` imprime la ruta relativa; las páginas de `app/[locale]/s` sí cuentan y no deben importar shadcn ni globales visuales. Si una comprobación da un falso positivo legítimo (por ejemplo `StorefrontMarkdown`, si algún día importa algo del renderer original), anotarlo en la sección 6 en vez de ignorar el resultado.
+
+## 9. Guía de prueba manual
+
+**Cómo usarla:** hay una tabla por etapa. Cada fila es una prueba: se hacen los pasos, se compara con el resultado esperado y se marca ✅ o ❌ en la última columna. Una prueba en ❌ no se cierra: se anota qué se vio y la etapa vuelve a revisión.
+
+**Estado de las guías:** las de las etapas 1 y 2 describen código que ya existe, con las rutas y condiciones leídas del código. Las de las etapas 3 a 6 se escribieron desde el plan y **se ajustan al terminar cada etapa**: los pasos exactos pueden cambiar con lo que se encuentre al implementar. La guía de una etapa se revisa antes de probarla.
+
+### 9.0 Preparación común
+
+- **Servidor:** `bun dev`. La tienda se abre sin subdominio real en `http://localhost:3000/es/s/{tienda}`, donde `{tienda}` es el subdominio de la tienda de prueba. En inglés, `/en/s/{tienda}`.
+- **Dos tiendas de colores muy distintos** (Configuración, Apariencia): una clara (fondo blanco, color principal azul) y una oscura (fondo casi negro, texto claro, color principal verde). Si hay una sola, se cambia el tema entre pruebas. Para el radio, probar también con esquinas rectas y con las más redondeadas.
+- **Productos de la tienda de prueba:**
+  - **P1:** simple, con stock.
+  - **P2:** con variantes de Color (atributo de tipo color) y Talle (atributo de texto), con una combinación que no exista o sin stock.
+  - **P3:** con tres imágenes o más.
+  - **P4:** digital (para la etapa 4).
+  - **P5:** con atributos de variantes cargados, para que el listado muestre filtros. Si ningún producto los tiene, no hay barra de filtros.
+- **Pagos y legales:** un método de pago activo (Configuración, Pagos) para poder terminar un pedido. Términos de venta **publicados** (Configuración, Legal, botón Publicar), con markdown que incluya un título, una lista, un enlace, una cita, una tabla y un trozo de código. Guardar sin publicar no alcanza: el pie solo muestra el enlace si hay un documento publicado con contenido. Si el enlace no aparece, primero revisar eso. En producción las páginas de la tienda se regeneran cada 10 minutos y publicar no las invalida, así que puede tardar en verse (en `bun dev` es inmediato).
+- **Dos sesiones:** una ventana normal con la cuenta de comprador y una ventana privada como invitado.
+- **Celular:** no hace falta uno. Alcanza con achicar la ventana a menos de 1024 px de ancho (o usar el modo dispositivo de las herramientas del navegador). Desde 1024 px se ve la versión de escritorio.
+- **Regla para todas las pruebas:** ningún elemento de la tienda debe verse con los colores de Lanzate (el naranja y los grises del panel de administración). Todo sigue el color, el texto y el radio de la tienda, en la clara y en la oscura.
+- **Antes de empezar:** `git status` limpio y los tests de la etapa en verde (`bun run test storefront`; los 6 fallos de `buyer-orders-data` y `server-actions` son previos y no cuentan).
+
+### 9.1 Etapa 1: base
+
+No hay prueba manual: ninguna pantalla usa todavía las primitivas, así que no hay nada nuevo que ver en el navegador. Se verifica con comandos:
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 1.1 | Tests de las primitivas | `bun run test storefront/ui` | Todos en verde | |
+| 1.2 | `ui/` no importa de `components/` | Comprobación 2 de la sección 8 | No devuelve nada | |
+| 1.3 | La tienda sigue igual | Abrir `/es/s/{tienda}` y `/es/s/{tienda}/products` | Se ven como antes de la etapa | |
+
+### 9.2 Etapa 2: controles
+
+**Cambios a propósito (no son fallos):**
+- Los botones y los menús siguen el **radio de la tienda** y no el borde fijo de antes.
+- Las **X de cerrar** de los dos banners ahora tienen un fondo suave al pasar el mouse y un área de clic de 24 px.
+- Las opciones de **filtro y de variante** se achican **una sola vez** al presionarlas (antes se achicaban dos).
+- El selector de idioma ya no tiene el radio fijo de antes: usa el de la tienda.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 2.1 | Selector de idioma | En cualquier página de la tienda, mirar el encabezado a la derecha, junto al carrito. Pasar el mouse. Hacer clic. Volver a hacer clic | Botón cuadrado de 32 px con las letras del idioma en que está la página (`ES` o `EN`). Al pasar el mouse tiene un fondo suave del color del texto. Al hacer clic cambia el idioma y la URL cambia de `/es/` a `/en/` (y al revés) | |
+| 2.2 | Foco con teclado | Con Tab, llegar al selector de idioma y a los demás botones nuevos de esta tabla | Aparece un contorno del color principal de la tienda, nunca del azul del navegador ni del naranja de Lanzate | |
+| 2.3 | Menú de cuenta en escritorio | Con la sesión de comprador, ventana de 1024 px o más: clic en el círculo de la derecha | El círculo es redondo, de 32 px, con tu foto o tu inicial sobre el color principal de la tienda. Abre un menú titulado "Mi cuenta" con Mis pedidos, Perfil y Cerrar sesión; cada uno lleva a su pantalla | |
+| 2.4 | Menú del celular con sesión | Misma sesión, ventana de menos de 1024 px: tocar el círculo | Se ve el mismo círculo. Abre la hoja inferior (titulada "Navegación") con las opciones de la tienda y de tu cuenta | |
+| 2.5 | Menú del celular sin sesión | Ventana privada, menos de 1024 px: tocar el círculo | Círculo con el ícono de persona sobre el color principal. La hoja ofrece "Iniciar sesión" y crear cuenta | |
+| 2.6 | Ingresar en escritorio sin sesión | Ventana privada, 1024 px o más | En esa posición hay un botón con ícono de persona que lleva al ingreso. Es el botón de la etapa 4: acá solo se comprueba que no se rompió | |
+| 2.7 | Términos de venta en el pie | Bajar al pie. Requiere términos **publicados**; si no hay, el enlace no aparece y no es un fallo (solo se ve "Botón de arrepentimiento") | Aparece el enlace "Términos de venta" subrayado y en gris suave, junto a "Botón de arrepentimiento". Al hacer clic se abre un diálogo con el texto; se cierra con Escape y con la X | |
+| 2.8 | Términos con teclado | Tab hasta el enlace de términos y Enter | Se abre igual que con el mouse. Es un botón y no un enlace: no cambia la URL | |
+| 2.9 | Filtros del listado, escritorio | Abrir `/es/s/{tienda}/products` en 1024 px o más. Requiere P5. Hacer clic en opciones de cada grupo | A la izquierda hay un panel con grupos. Cada opción es una muestra de color, una miniatura o una píldora de texto. Al marcarla aparece un anillo del color principal y el listado se filtra. La URL gana `attrs=`. Al volver a hacer clic se desmarca | |
+| 2.10 | Estado accesible de los filtros | Inspeccionar una opción (o usar un lector de pantalla) | Tiene `role="checkbox"` y `aria-checked` en `true` o `false` según esté marcada | |
+| 2.11 | Filtros en celular | Menos de 1024 px: tocar el botón de filtros del listado | Se abre una hoja con "Ordenar por", los grupos y, abajo, "Limpiar" y "Listo". Las opciones se marcan igual que en escritorio y el listado de atrás se filtra | |
+| 2.12 | Opciones de variante | Abrir el detalle de P2. Hacer clic en un color y en un talle | Cada opción es una muestra o una píldora. La elegida queda con el anillo del color principal (las de texto, rellenas con el color principal). Cambian el precio, el stock o la imagen según corresponda | |
+| 2.13 | Combinación no disponible | En P2, elegir una opción que deje una combinación inexistente | La opción se ve con opacidad baja (40 %), no cambia la variante al hacer clic, pero se puede enfocar con Tab (para que el comprador entienda que existe y no está disponible) | |
+| 2.14 | Producto de una sola variante | Abrir P1 | No se muestran opciones de variante y se puede agregar al carrito sin elegir nada | |
+| 2.15 | Presionar una opción | Mantener apretado el clic sobre una opción de filtro o de variante | Se achica una sola vez (no un doble efecto) y vuelve al soltar | |
+| 2.16 | Cerrar el aviso "creá tu cuenta" | Ventana privada: hacer un pedido como invitado con un email. En la página del pedido (`/es/s/{tienda}/orders/{id}`) aparece un aviso "Guardá tu historial de compras", con el botón "Crear cuenta gratis" y una X en la esquina derecha. Hacer clic en la X. Recargar | La X está en la misma esquina de siempre (el ícono no se corrió). Al pasar el mouse tiene un fondo suave. Al cerrar el aviso desaparece y, al recargar, no vuelve | |
+| 2.17 | Aviso de pedidos reclamados | Iniciar sesión con el email del pedido anterior y reclamarlo; o abrir `/es/s/{tienda}/my-orders?claimed=2` | Aparece un aviso "Se vincularon 2 pedidos a tu cuenta" con una X. La X lo cierra | |
+| 2.18 | Reclamar pedidos con casillas | Hacer dos pedidos como invitado con el mismo email. Con una cuenta con ese email, abrir `/es/s/{tienda}/my-orders`. Tocar "Elegir cuáles" | Aparece el panel "Pedidos anteriores encontrados" con los dos pedidos y los botones "Vincular todos" y "Elegir cuáles". Tras "Elegir cuáles" aparece una casilla arriba a la derecha de cada pedido. Se tilda con clic o con la barra espaciadora; tildada se ve con el color principal de la tienda. El texto "N de 2 seleccionados" sube y baja, y "Vincular (N)" queda deshabilitado con 0 seleccionados | |
+| 2.19 | Vincular y cancelar | En el panel anterior, tildar uno y vincular. Repetir con otro y tocar Cancelar | Al vincular, el pedido aparece en "Mis pedidos" con la marca "Recién vinculado" y se ve el aviso de la prueba 2.17. "Cancelar" vuelve al estado inicial sin vincular nada | |
+| 2.20 | Campos del checkout | Agregar P1 al carrito y abrir `/es/s/{tienda}/checkout`. Completar el contacto y la dirección. Dejar un campo obligatorio vacío y salir de él | Los campos tienen borde fino del color de la tienda, esquinas de la tienda y fondo del color de la tienda. El error de un campo obligatorio vacío aparece (al salir del campo o al intentar continuar). Con todo completo se puede continuar | |
+| 2.21 | Formulario de arrepentimiento | Abrir `/es/s/{tienda}/withdrawal` y completar los campos con un pedido real (número y email) | Los campos se ven igual que en el checkout. Al enviar, el formulario se reemplaza por una confirmación con el código de la solicitud | |
+| 2.22 | Tienda oscura | Repetir 2.1, 2.3, 2.7, 2.9, 2.12 y 2.18 en la tienda oscura | Todo legible, sin cuadros blancos ni grises de Lanzate | |
+| 2.23 | El panel de administración no cambió | En el admin, abrir Configuración, Apariencia, y un diálogo con campos (por ejemplo crear una sucursal) | La vista previa de la tienda y los campos del admin se ven como antes | |
+
+### 9.3 Etapa 3: mover y duplicar lo compartido
+
+**Se espera que no cambie nada a la vista**: son piezas que cambian de carpeta, salvo `StorefrontMarkdown`, que sí cambia colores. La prueba es que **nada se rompa** después de mover.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 3.1 | Galería del detalle (copia propia) | Abrir el detalle de P3 | Se ve la imagen principal y las miniaturas. Al elegir una miniatura cambia la imagen. Se puede ampliar y se cierra con Escape. Todo en los colores de la tienda | |
+| 3.2 | Galería del administrador intacta | En el admin, abrir el detalle de P3 | La galería del hero del producto se ve y funciona como antes | |
+| 3.3 | Reseñas | Abrir el detalle de un producto. Si algún producto tiene reseñas, abrir ese | Si tiene reseñas, se ven con su puntaje, sin cambios. Si no tiene, la página no se rompe | |
+| 3.4 | Variantes del detalle | Abrir P2, elegir una variante, agregar al carrito y abrir el carrito | El precio, el stock y el botón de agregar reflejan la variante. El carrito la muestra con su nombre | |
+| 3.5 | Arrepentimiento completo | Abrir `/es/s/{tienda}/withdrawal`, completar con un pedido real y enviar | Se ve la página con sus tarjetas y listas, el formulario envía y aparece la confirmación con el código. Los textos están en español, sin claves tipo `storefront.withdrawal.xxx` | |
+| 3.6 | Arrepentimiento en el admin | En el admin, Pedidos, Arrepentimientos | La solicitud de 3.5 aparece en la lista y su detalle abre bien | |
+| 3.7 | Términos con los colores de la tienda | Abrir los términos desde el pie y desde el checkout, con la tienda oscura | Los títulos, párrafos, listas, enlaces, cita, tabla y código se ven con el texto y el color principal de la tienda. Ya no aparecen los grises ni el naranja de Lanzate | |
+| 3.8 | Términos del admin y legales sin cambio | En el admin, Configuración, Legal (la vista previa del editor) y, si hay términos pendientes de aceptar para tu usuario, `/es/accept-terms` | Se ven como antes, con la paleta de la app | |
+| 3.9 | Ícono de WhatsApp de la landing | Abrir `/es` y buscar la sección de inteligencia | El ícono de WhatsApp se ve igual que antes | |
+
+### 9.4 Etapa 4: migrar las pantallas
+
+Es la etapa con más cambios a la vista. Se prueba al cerrar cada sub-paso (4a a 4g) y de punta a punta al final.
+
+**Cambios a propósito:**
+- Las **tarjetas** siguen el radio de la tienda; las que hoy tienen esquinas fijas cambian.
+- El **texto apagado** pasa a 60 % en el pie y en la página de arrepentimiento (era 70 %).
+- El **borde** del resumen de pedido pasa de 10 % a 12 %.
+- Las **etiquetas de estado** (verde y rojo) usan colores fijos y no se tiñen con la tienda.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 4.1 | Inicio (4a, 4b) | Abrir `/es/s/{tienda}` en las dos tiendas | Se ven el hero, el banner, los productos destacados, las promociones y los bloques de texto que tenga la tienda, con sus colores | |
+| 4.2 | Encabezado y pie (4c) | Pasar el mouse por los enlaces del encabezado. Mirar el pie | Cada enlace tiene un fondo suave al pasar el mouse (no el gris de Lanzate). El pie muestra el texto en gris suave | |
+| 4.3 | Listado (4d) | `/es/s/{tienda}/products`: buscar, ordenar, filtrar, paginar | Las tarjetas de producto, el buscador, el orden, los filtros y la paginación funcionan y siguen el color y el radio de la tienda | |
+| 4.4 | Detalle (4e) | Abrir P2 | Título, precio, etiquetas, variantes, cantidad y botón de agregar funcionan | |
+| 4.5 | Carrito (4g) | Agregar productos, cambiar cantidades con más y menos, quitar uno | Los totales cambian bien. Un producto digital no pasa de 1 unidad | |
+| 4.6 | Checkout con productos físicos (4g) | Comprar P1 hasta el final | Se pueden completar contacto, entrega y pago, y se crea el pedido | |
+| 4.7 | Checkout digital y mixto (4g) | Comprar solo P4, y después P4 con P1 | Solo digital: aparece "Entrega digital" y no pide dirección. Mixto: muestra la nota sobre los digitales y el total no suma envío de los digitales | |
+| 4.8 | Seguimiento y descargas (4g) | Abrir el pedido de 4.6 y el de 4.7 | El seguimiento muestra la línea de estados. El pedido digital muestra la sección de descargas y el enlace de `/descargas/{token}` funciona | |
+| 4.9 | Pedidos y perfil (4f) | Con la sesión, abrir Mis pedidos y Perfil | Las tarjetas, el resumen y las acciones siguen los colores de la tienda | |
+| 4.10 | Arrepentimiento | Abrir `/withdrawal` | Las tarjetas siguen el radio de la tienda y las listas se ven con el texto apagado al 60 % | |
+| 4.11 | Radios | Probar una tienda con esquinas rectas y otra con las más redondeadas | Botones, tarjetas, campos y etiquetas siguen el radio elegido | |
+| 4.12 | Tienda oscura | Repetir 4.1, 4.3, 4.6 y 4.9 | Sin cuadros blancos ni grises de Lanzate | |
+| 4.13 | Vista previa del admin | Configuración, Apariencia | La vista previa se ve y cambia con el tema como antes | |
+
+### 9.5 Etapa 5: overlays (la más delicada)
+
+Se prueba en **escritorio y en celular**, con mouse y con teclado.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 5.1 | Carrito (hoja lateral) | Abrir el carrito con el ícono. Cerrar con la X, con Escape y con un clic afuera | Se abre y cierra de las tres formas. Con la hoja abierta, Tab no sale de ella y la página de atrás no se desplaza | |
+| 5.2 | Confirmación del checkout | Completar un checkout y llegar a la confirmación | El diálogo muestra su pie con los botones en el orden y la disposición nuevos. Confirmar termina el pedido. Cancelar cierra sin crearlo | |
+| 5.3 | Términos legales | Abrir los términos desde el pie y desde el checkout, en escritorio y en celular | En escritorio es un diálogo y en celular una hoja inferior. Se cierra con Escape y con la X; el texto hace scroll adentro | |
+| 5.4 | Menú de cuenta | Escritorio con sesión: abrir con clic y con Enter, moverse con las flechas, cerrar con Escape | Las opciones se resaltan con el color de la tienda y el menú se cierra bien. Cerrar sesión funciona | |
+| 5.5 | Menú del celular | Menos de 1024 px: abrirlo, tocar una opción, cerrarlo | Se abre como hoja inferior ("Navegación") con el color de la tienda y las opciones navegan | |
+| 5.6 | Orden del listado | Escritorio: abrir "Ordenar por" | La lista desplegable se abre con el fondo y el texto de la tienda, no blanco ni gris de Lanzate, y marca la opción elegida | |
+| 5.7 | Filtros en celular | Menos de 1024 px: abrir los filtros, abrir el orden dentro de la hoja, elegir, limpiar y cerrar | La lista del orden se abre por encima de la hoja y se puede usar. "Limpiar" quita los filtros | |
+| 5.8 | Tooltip de sucursal | Armar un carrito con más cantidad que el stock de una sucursal y abrir el checkout. Pasar el mouse por la sucursal deshabilitada | Aparece "Stock insuficiente en esta sucursal para uno o más artículos del carrito." con el estilo de la tienda | |
+| 5.9 | Grupos de filtros | Listado: abrir y cerrar un grupo de filtros | El grupo se pliega y despliega y la flecha rota | |
+| 5.10 | Colores dentro de los overlays | Repetir 5.1 a 5.7 con la tienda oscura | Todos los overlays toman los colores de la tienda; ninguno aparece blanco o gris | |
+| 5.11 | Recarga con un overlay | Recargar una página y abrir un overlay sin navegar antes | También tiene los colores de la tienda (comprueba que los portales ven el tema sin la ayuda previa) | |
+| 5.12 | Diálogos del admin intactos | En el admin, abrir un diálogo con Cancelar y Guardar (por ejemplo crear una sucursal) | El pie del diálogo se ve como antes | |
+
+### 9.6 Etapa 6: limpieza y cierre
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 6.1 | Las seis comprobaciones | Correr los 6 comandos de la sección 8 | Los seis devuelven vacío; se pega el resultado en el PR | |
+| 6.2 | Tests y lint | `bun run test storefront`, `bun run test` y `bunx eslint features/storefront` | Sin fallos nuevos (los 6 previos de la tienda ya no deberían estar si se arreglaron antes) | |
+| 6.3 | Recorrido final | Repetir 2.1, 3.5, 4.6, 4.7 y 5.1 a 5.3 | Todo igual que en las pruebas de cada etapa | |
+| 6.4 | Documentos al día | Abrir `refactor-log.md`, `AGENTS.md`, este audit y la página de Notion | No quedan excepciones de la tienda, la regla de "no tocar la tienda" ya no figura y el estado dice "implementado" | |
+| 6.5 | El PR | Revisar la descripción del PR | Lista las seis etapas, pega los greps y enlaza esta guía con lo probado | |
