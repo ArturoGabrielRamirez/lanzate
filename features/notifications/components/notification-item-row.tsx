@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Item } from '@/features/global/components/item/item';
 import { formatTimeAgo } from '@/features/global/utils/date-formatting';
 import { NOTIFICATION_DISPLAY } from '@/features/notifications/constants/notification-display.constants';
-import type { NotificationItem } from '@/features/notifications/types/notification.types';
+import type { NotificationItemRowProps } from '@/features/notifications/types/notification.types';
 import { formatNotificationMessage } from '@/features/notifications/utils/format-notification-message';
 import { getNotificationHref } from '@/features/notifications/utils/get-notification-href';
 import {
@@ -14,11 +14,6 @@ import {
   TooltipTrigger,
 } from '@/features/shadcn/components/ui/tooltip';
 import { useRouter } from '@/i18n/navigation';
-
-export interface NotificationItemRowProps {
-  item: NotificationItem;
-  onMarkRead: (id: string) => void;
-}
 
 export function NotificationItemRow({ item, onMarkRead }: NotificationItemRowProps) {
   const tTypes = useTranslations('global.accountNotifications.types');

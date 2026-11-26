@@ -140,3 +140,9 @@ export interface ResolvedNotificationRecipients {
   /** Goes into every payload so a notification can lead to its screen when clicked. */
   storeSubdomain: string;
 }
+
+/** Props of one row of the notifications feed: the notification and what to do when it is read. */
+export interface NotificationItemRowProps {
+  item: NotificationItem;
+  onMarkRead: (id: string) => void;
+}
