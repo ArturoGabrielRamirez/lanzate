@@ -18,8 +18,6 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
-import { Container } from '@/features/global/components/container';
-import { Title } from '@/features/global/components/typography/title/title';
 import { getProductBySlugAction } from '@/features/products/actions';
 import { getProductReviewsData } from '@/features/products/data/get-product-reviews.data';
 import type { ProductDetailPageProps } from '@/features/products/types/components';
@@ -27,6 +25,9 @@ import { resolveEffectivePricesBatch } from '@/features/sale-events/services/res
 import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
 import { ProductReviews } from '@/features/storefront/components/product-reviews';
 import { StorefrontImageGallery } from '@/features/storefront/components/storefront-image-gallery';
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container';
+import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title';
+import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants';
 import { getStorefrontAvailabilityData } from '@/features/storefront/orders/data/get-storefront-availability.data';
 import type { StorefrontVariant } from '@/features/storefront/types/storefront.types';
 import { toStorefrontVariant } from '@/features/storefront/utils/to-storefront-variant';
@@ -161,7 +162,7 @@ export default async function ProductDetailPage({
   const reviewsPage = await getProductReviewsData(product.id);
 
   return (
-    <Container innerClassName="py-8">
+    <StorefrontContainer innerClassName="py-8">
       <div className="grid gap-8 lg:grid-cols-2">
         {/* Left Column - Images and Gallery */}
         <div className="space-y-4">
@@ -179,9 +180,9 @@ export default async function ProductDetailPage({
         <div className="space-y-6">
           {/* Product Name and Variant + Cart section */}
           <div>
-            <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+            <StorefrontTitle as="h1" size="lg">
               {product.name}
-            </Title>
+            </StorefrontTitle>
 
             {/* Variant selector + Add to Cart as a composed client section */}
             <ProductAddToCartSection
@@ -195,16 +196,10 @@ export default async function ProductDetailPage({
           {/* Description */}
           {product.description && (
             <div>
-              <h2
-                className="text-lg font-semibold mb-2"
-                style={{ color: 'var(--sf-text)' }}
-              >
+              <StorefrontTitle as="h2" size="xs" className="mb-2">
                 {t('product.descriptionHeading')}
-              </h2>
-              <div
-                className="prose prose-sm"
-                style={{ color: 'color-mix(in srgb, var(--sf-text) 70%, transparent)' }}
-              >
+              </StorefrontTitle>
+              <div className="prose prose-sm" style={STOREFRONT_MUTED_TEXT_STYLE}>
                 <p>{product.description}</p>
               </div>
             </div>
@@ -229,7 +224,7 @@ export default async function ProductDetailPage({
           </div>
         </div>
       </div>
-    </Container>
+    </StorefrontContainer>
   );
 }
 

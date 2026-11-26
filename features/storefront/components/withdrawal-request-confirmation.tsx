@@ -11,52 +11,46 @@
 import { Check } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { BaseCard, BaseCardContent } from '@/features/global/components/base-card/base-card'
-import { Button } from '@/features/global/components/button/button'
-import { CopyButton } from '@/features/global/components/button/copy-button'
-import { Text } from '@/features/global/components/typography/text/text'
-import { Title } from '@/features/global/components/typography/title/title'
-import { WITHDRAWAL_PAGE_CARD_STYLE, WITHDRAWAL_PAGE_MUTED_COLOR } from '@/features/storefront/constants/withdrawal-page.constants'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontCard, StorefrontCardContent } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontCopyButton } from '@/features/storefront/components/ui/storefront-copy-button'
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title'
+import { STOREFRONT_PRIMARY_COLOR } from '@/features/storefront/constants/storefront-ui.constants'
 import type { WithdrawalRequestConfirmationProps } from '@/features/storefront/types/withdrawal-request-ui.types'
-import { Link } from '@/i18n/navigation'
 
 export function WithdrawalRequestConfirmation({ code, storeName, customerEmail, emailSent, subdomain }: WithdrawalRequestConfirmationProps) {
   const t = useTranslations('storefront.withdrawal.confirmation')
 
   return (
     <div className="space-y-4 text-center" role="status">
-      <Check className="mx-auto h-10 w-10" style={{ color: 'var(--sf-primary)' }} aria-hidden="true" />
-      <Title as="h2" size="md" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+      <Check className="mx-auto h-10 w-10" style={{ color: STOREFRONT_PRIMARY_COLOR }} aria-hidden="true" />
+      <StorefrontTitle as="h2" size="md">
         {t('title')}
-      </Title>
+      </StorefrontTitle>
 
-      {/* The card's own background is the app's (dark in dark mode): it must take the store's, or the code vanishes */}
-      <BaseCard
-        padding="none"
-        rounded="md"
-        style={WITHDRAWAL_PAGE_CARD_STYLE}
-      >
-        <BaseCardContent className="space-y-1 py-4">
-          <Text className="text-xs uppercase tracking-wide" style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>
+      <StorefrontCard className="gap-0 py-0">
+        <StorefrontCardContent className="space-y-1 py-4">
+          <StorefrontText className="text-xs uppercase tracking-wide" muted>
             {t('codeLabel')}
-          </Text>
+          </StorefrontText>
           <div className="flex items-center justify-center gap-2">
-            <Text className="select-all font-mono text-3xl font-bold tracking-widest" style={{ color: 'var(--sf-text)' }}>
-              {code}
-            </Text>
-            {/* Outline and the store's text color: the default ghost takes the app's foreground and fades on the store's background */}
-            <CopyButton value={code} variant="outline" className="text-[var(--sf-text)]" aria-label={t('copyCode')} toastMessage={t('copied')} />
+            <StorefrontText className="select-all font-mono text-3xl font-bold tracking-widest">{code}</StorefrontText>
+            <StorefrontCopyButton value={code} aria-label={t('copyCode')} toastMessage={t('copied')} />
           </div>
-        </BaseCardContent>
-      </BaseCard>
+        </StorefrontCardContent>
+      </StorefrontCard>
 
-      <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{t('keepCode')}</Text>
-      <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{emailSent ? t('emailSent', { email: customerEmail }) : t('emailNotSent')}</Text>
-      <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{t('next', { name: storeName })}</Text>
+      <StorefrontText muted>{t('keepCode')}</StorefrontText>
+      <StorefrontText muted>{emailSent ? t('emailSent', { email: customerEmail }) : t('emailNotSent')}</StorefrontText>
+      <StorefrontText muted>{t('next', { name: storeName })}</StorefrontText>
 
-      <Button asChild>
-        <Link href={`/s/${subdomain}`}>{t('backToStore')}</Link>
-      </Button>
+      <StorefrontButton asChild>
+        <StorefrontLink variant="plain" href={`/s/${subdomain}`}>
+          {t('backToStore')}
+        </StorefrontLink>
+      </StorefrontButton>
     </div>
   )
 }

@@ -15,7 +15,7 @@ import { Hash, Mail, User } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { Form } from '@/features/global/components/form/Form'
+import { StorefrontForm } from '@/features/storefront/components/ui/storefront-form'
 import { StorefrontInputField } from '@/features/storefront/components/ui/storefront-input-field'
 import { WithdrawalRequestConfirmation } from '@/features/storefront/components/withdrawal-request-confirmation'
 import type { WithdrawalRequestFormProps } from '@/features/storefront/types/withdrawal-request-ui.types'
@@ -50,7 +50,7 @@ export function WithdrawalRequestForm({ subdomain, storeName, initialOrderRefere
   }
 
   return (
-    <Form<WithdrawalRequestFormValues>
+    <StorefrontForm<WithdrawalRequestFormValues>
       resolver={yupResolver(withdrawalRequestFormSchema) as never}
       defaultValues={{ customerName: '', customerEmail: '', orderReference: initialOrderReference ?? '', comment: '' }}
       formAction={handleCreate}
@@ -88,6 +88,6 @@ export function WithdrawalRequestForm({ subdomain, storeName, initialOrderRefere
         placeholder={t('form.commentPlaceholder')}
         description={t('form.commentHint')}
       />
-    </Form>
+    </StorefrontForm>
   )
 }

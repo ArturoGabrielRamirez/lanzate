@@ -4,26 +4,45 @@
  * Public server component, no auth: the Disposición 954/2025 forbids asking the
  * buyer for an account or any other step. Shows the form first and, below, the
  * buyer's right and how to use it. `?order=` prefills the order number (the
- * tracking page links here with it). Cards are the global BaseCard, dressed
- * with the store's colors like the checkout steps.
+ * tracking page links here with it). Cards are the store's own StorefrontCard,
+ * so the whole page follows each store's colors and radius.
  */
 
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
-import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card/base-card'
-import { Container } from '@/features/global/components/container'
-import { Text } from '@/features/global/components/typography/text/text'
-import { Title } from '@/features/global/components/typography/title/title'
 import { EMAIL_SUPPORT } from '@/features/global/constants/email.constants'
+import { StorefrontCard, StorefrontCardContent, StorefrontCardHeader, StorefrontCardTitle } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container'
+import { StorefrontList } from '@/features/storefront/components/ui/storefront-list'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title'
 import { WithdrawalRequestForm } from '@/features/storefront/components/withdrawal-request-form'
-import { WITHDRAWAL_PAGE_CARD_STYLE, WITHDRAWAL_PAGE_MUTED_COLOR } from '@/features/storefront/constants/withdrawal-page.constants'
 import { getStorePublicDataAction } from '@/features/stores/actions'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'storefront.withdrawal' })
   return { title: t('meta.title') }
+}
+
+function WithdrawalSection({
+  title,
+  children,
+  contentClassName,
+}: {
+  title: string
+  children: React.ReactNode
+  contentClassName?: string
+}) {
+  return (
+    <StorefrontCard className="gap-0 py-0">
+      <StorefrontCardHeader className="px-5 py-4">
+        <StorefrontCardTitle className="text-base">{title}</StorefrontCardTitle>
+      </StorefrontCardHeader>
+      <StorefrontCardContent className={`px-5 pb-4 ${contentClassName ?? ''}`}>{children}</StorefrontCardContent>
+    </StorefrontCard>
+  )
 }
 
 export default async function WithdrawalPage({
@@ -41,72 +60,52 @@ export default async function WithdrawalPage({
   if (storeResult.hasError || !storeResult.payload) notFound()
   const storeName = storeResult.payload.store.name
 
-  const cardTitle = (text: string) => <span style={{ color: 'var(--sf-text)' }}>{text}</span>
-
   return (
-    <Container innerClassName="py-8">
+    <StorefrontContainer innerClassName="py-8">
       <div className="mx-auto max-w-2xl space-y-6">
         <div>
-          <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+          <StorefrontTitle as="h1" size="lg">
             {t('page.title')}
-          </Title>
-          <Text className="mt-1" style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>
+          </StorefrontTitle>
+          <StorefrontText className="mt-1" muted>
             {t('page.subtitle', { name: storeName })}
-          </Text>
+          </StorefrontText>
         </div>
 
-        <BaseCard padding="none" rounded="xl" style={WITHDRAWAL_PAGE_CARD_STYLE}>
-          <BaseCardHeader title={cardTitle(t('form.title'))} />
-          <BaseCardContent className="pt-0">
-            <WithdrawalRequestForm subdomain={subdomain} storeName={storeName} initialOrderReference={order} />
-          </BaseCardContent>
-        </BaseCard>
+        <WithdrawalSection title={t('form.title')}>
+          <WithdrawalRequestForm subdomain={subdomain} storeName={storeName} initialOrderReference={order} />
+        </WithdrawalSection>
 
-        <BaseCard padding="none" rounded="xl" style={WITHDRAWAL_PAGE_CARD_STYLE}>
-          <BaseCardHeader title={cardTitle(t('right.title'))} />
-          <BaseCardContent className="pt-0">
-            <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{t('right.body', { name: storeName })}</Text>
-          </BaseCardContent>
-        </BaseCard>
+        <WithdrawalSection title={t('right.title')}>
+          <StorefrontText muted>{t('right.body', { name: storeName })}</StorefrontText>
+        </WithdrawalSection>
 
-        <BaseCard padding="none" rounded="xl" style={WITHDRAWAL_PAGE_CARD_STYLE}>
-          <BaseCardHeader title={cardTitle(t('how.title'))} />
-          <BaseCardContent className="pt-0">
-            <ol className="list-decimal space-y-1 pl-5 text-sm" style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>
-              <li>{t('how.step1')}</li>
-              <li>{t('how.step2')}</li>
-              <li>{t('how.step3')}</li>
-              <li>{t('how.step4')}</li>
-            </ol>
-          </BaseCardContent>
-        </BaseCard>
+        <WithdrawalSection title={t('how.title')}>
+          <StorefrontList ordered muted>
+            <li>{t('how.step1')}</li>
+            <li>{t('how.step2')}</li>
+            <li>{t('how.step3')}</li>
+            <li>{t('how.step4')}</li>
+          </StorefrontList>
+        </WithdrawalSection>
 
-        <BaseCard padding="none" rounded="xl" style={WITHDRAWAL_PAGE_CARD_STYLE}>
-          <BaseCardHeader title={cardTitle(t('returns.title'))} />
-          <BaseCardContent className="pt-0">
-            <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{t('returns.body')}</Text>
-          </BaseCardContent>
-        </BaseCard>
+        <WithdrawalSection title={t('returns.title')}>
+          <StorefrontText muted>{t('returns.body')}</StorefrontText>
+        </WithdrawalSection>
 
-        <BaseCard padding="none" rounded="xl" style={WITHDRAWAL_PAGE_CARD_STYLE}>
-          <BaseCardHeader title={cardTitle(t('exceptions.title'))} />
-          <BaseCardContent className="pt-0">
-            <ul className="list-disc space-y-1 pl-5 text-sm" style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>
-              <li>{t('exceptions.item1')}</li>
-              <li>{t('exceptions.item2')}</li>
-              <li>{t('exceptions.item3')}</li>
-            </ul>
-          </BaseCardContent>
-        </BaseCard>
+        <WithdrawalSection title={t('exceptions.title')}>
+          <StorefrontList muted>
+            <li>{t('exceptions.item1')}</li>
+            <li>{t('exceptions.item2')}</li>
+            <li>{t('exceptions.item3')}</li>
+          </StorefrontList>
+        </WithdrawalSection>
 
-        <BaseCard padding="none" rounded="xl" style={WITHDRAWAL_PAGE_CARD_STYLE}>
-          <BaseCardHeader title={cardTitle(t('responsibility.title'))} />
-          <BaseCardContent className="space-y-2 pt-0">
-            <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{t('responsibility.body', { name: storeName })}</Text>
-            <Text style={{ color: WITHDRAWAL_PAGE_MUTED_COLOR }}>{t('responsibility.noReply', { email: EMAIL_SUPPORT })}</Text>
-          </BaseCardContent>
-        </BaseCard>
+        <WithdrawalSection title={t('responsibility.title')} contentClassName="space-y-2">
+          <StorefrontText muted>{t('responsibility.body', { name: storeName })}</StorefrontText>
+          <StorefrontText muted>{t('responsibility.noReply', { email: EMAIL_SUPPORT })}</StorefrontText>
+        </WithdrawalSection>
       </div>
-    </Container>
+    </StorefrontContainer>
   )
 }
