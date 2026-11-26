@@ -5,7 +5,7 @@
  * clientReferenceId sent again), the actions must not repeat what follows a new
  * sale:
  * - POS: alias snapshot, activity log and the ORDER_RECEIVED notification;
- * - storefront (logged-in and guest): the ORDER_RECEIVED notification.
+ * - storefront (logged-in and guest): the ORDER_RECEIVED notification and the buyer's confirmation email.
  *
  * All dependencies are mocked — no DB.
  */
@@ -18,6 +18,11 @@ const mockFireNotification = mock((_params: unknown) => {})
 mock.module('@/features/notifications/utils/fire-notification', () => ({
   fireNotification: mockFireNotification,
   fireNotificationTo: mock(() => {}),
+}))
+
+const mockSendOrderConfirmation = mock(async (_orderId: string) => true)
+mock.module('@/features/storefront/orders/services/send-order-confirmation-email.service', () => ({
+  sendOrderConfirmationEmailService: mockSendOrderConfirmation,
 }))
 
 const mockInsertActivityLog = mock(async (_params: unknown) => ({}))
@@ -34,6 +39,15 @@ mock.module('next/cache', () => ({ revalidatePath: mock(() => {}) }))
 
 mock.module('@/features/auth/utils', () => ({
   requireAuth: mock(async () => ({ dbUser: { id: 'user-1' } })),
+}))
+
+// The storefront actions read the session with getAuthUser: the logged-in test signs in, the guest one does not
+let signedIn = false
+mock.module('@/features/auth/utils/getAuthUser', () => ({
+  getAuthUser: mock(async () => (signedIn ? { id: 'auth-1' } : null)),
+}))
+mock.module('@/features/auth/data/getUserBySupabaseId.data', () => ({
+  getUserBySupabaseId: mock(async () => ({ id: 'user-1' })),
 }))
 
 mock.module('@/features/stores/services/require-store-access.service', () => ({
@@ -98,6 +112,8 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 beforeEach(() => {
   mockFireNotification.mockClear()
+  mockSendOrderConfirmation.mockClear()
+  signedIn = false
   mockInsertActivityLog.mockClear()
   mockSnapshot.mockClear()
 })
@@ -133,13 +149,16 @@ describe('storefront order actions (M30)', () => {
   it('logged-in: notifies a new order, not a replay', async () => {
     const { createStorefrontOrderAction } = await import('@/features/storefront/orders/actions/create-storefront-order.action')
 
+    signedIn = true
     replayed = false
     expect((await createStorefrontOrderAction(storefrontInput)).hasError).toBe(false)
     expect(mockFireNotification).toHaveBeenCalledTimes(1)
+    expect(mockSendOrderConfirmation).toHaveBeenCalledTimes(1)
 
     replayed = true
     expect((await createStorefrontOrderAction(storefrontInput)).hasError).toBe(false)
     expect(mockFireNotification).toHaveBeenCalledTimes(1)
+    expect(mockSendOrderConfirmation).toHaveBeenCalledTimes(1)
   })
 
   it('guest: notifies a new order, not a replay', async () => {
@@ -150,9 +169,11 @@ describe('storefront order actions (M30)', () => {
     replayed = false
     expect((await createGuestStorefrontOrderAction(storefrontInput)).hasError).toBe(false)
     expect(mockFireNotification).toHaveBeenCalledTimes(1)
+    expect(mockSendOrderConfirmation).toHaveBeenCalledTimes(1)
 
     replayed = true
     expect((await createGuestStorefrontOrderAction(storefrontInput)).hasError).toBe(false)
     expect(mockFireNotification).toHaveBeenCalledTimes(1)
+    expect(mockSendOrderConfirmation).toHaveBeenCalledTimes(1)
   })
 })
