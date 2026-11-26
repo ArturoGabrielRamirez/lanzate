@@ -14,7 +14,7 @@ import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
 import { CopyButton } from '@/features/global/components/button/copy-button'
-import { NumberField } from '@/features/global/components/form'
+import { NumberField, SelectField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { PopoverDrawer } from '@/features/global/components/popover-drawer/popover-drawer'
@@ -56,13 +56,6 @@ import {
   DropDrawerItem,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/features/shadcn/components/ui/select'
 import { cn } from '@/features/shadcn/utils/cn'
 
 
@@ -544,16 +537,14 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
           </CollapsibleTrigger>
           <CollapsibleContent className="flex flex-col gap-3 pt-2">
             {activeMethods.length === 0 ? (
-              <Select disabled>
-                <SelectTrigger size="default" className="w-full rounded-md bg-input opacity-60">
-                  <SelectValue placeholder={tPay('checkout.noPaymentMethodsConfigured')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__" disabled>
-                    {tPay('checkout.noPaymentMethodsConfigured')}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+              <SelectField
+                hideLabel
+                label={tPay('checkout.paymentSectionTitle')}
+                value=""
+                options={[]}
+                placeholder={tPay('checkout.noPaymentMethodsConfigured')}
+                disabled
+              />
             ) : (
               <>
                 {values.payments.map((row, idx) => {
@@ -575,22 +566,14 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                       isHighlighted ? 'border-primary' : 'border-border/50'
                     )}
                   >
-                    <Select
+                    <SelectField
+                      hideLabel
+                      label={tPay('checkout.paymentSectionTitle')}
                       // By key: each custom "Otro" method is its own choice
                       value={paymentMethodKey(row)}
-                      onValueChange={(value) => updatePaymentRow(row.id, { key: value })}
-                    >
-                      <SelectTrigger size="default" className="w-full rounded-lg bg-background">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {activeMethods.map((m) => (
-                          <SelectItem key={m} value={m}>
-                            {methodLabels[m]}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      onChange={(value) => updatePaymentRow(row.id, { key: value })}
+                      options={activeMethods.map((m) => ({ value: m, label: methodLabels[m] }))}
+                    />
                     <NumberField
                       value={parseFloat(row.amount) || null}
                       controlledOnChange={(val) =>
@@ -600,7 +583,6 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                       step={1}
                       hideLabel
                       label={tPay('checkout.paymentAmount')}
-                      className="rounded-lg bg-background"
                       onFocus={(e) => {
                         e.target.select()
                         setFocusedAmountRowId(row.id)

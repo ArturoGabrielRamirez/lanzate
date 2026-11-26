@@ -16,3 +16,10 @@ export const FIELD_RADIUS_CLASSNAME = 'rounded-[4px]'
  * search box, the selects and the buttons line up. Textareas grow instead.
  */
 export const FIELD_HEIGHT_CLASSNAME = 'h-9'
+
+/**
+ * Background of a field that sits on a translucent card instead of the page (the landing's contact
+ * forms): `variant="surface"` of InputField and SelectField. One value here, not a class repeated
+ * in every field.
+ */
+export const FIELD_SURFACE_CLASSNAME = 'dark:bg-input! bg-card/75'

@@ -21,17 +21,10 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import { InputField } from "@/features/global/components/form";
+import { InputField, SelectField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { Spinner } from "@/features/global/components/spinner/spinner";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/features/shadcn/components/ui/select";
 import { deleteBranchAction } from "@/features/stores/actions/delete-branch.action";
 import { getBranchCashBlockersAction } from "@/features/stores/actions/get-branch-cash-blockers.action";
 import { getBranchHasOpenOrdersAction } from "@/features/stores/actions/get-branch-has-open-orders.action";
@@ -266,23 +259,13 @@ export function DeleteBranchDialog({
                             <DialogDescription>{t("chooseMainDescription", { branchName })}</DialogDescription>
                         </DialogHeader>
                         <DialogBody>
-                            <div className="flex flex-col gap-2">
-                                <span className="text-xs font-medium text-muted-foreground">
-                                    {t("chooseMainSelectLabel")}
-                                </span>
-                                <Select value={selectedNewMain} onValueChange={setSelectedNewMain}>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder={t("chooseMainSelectPlaceholder")} />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {otherBranches.map((b) => (
-                                            <SelectItem key={b.id} value={b.id}>
-                                                {b.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                            <SelectField
+                                label={t("chooseMainSelectLabel")}
+                                value={selectedNewMain}
+                                onChange={setSelectedNewMain}
+                                placeholder={t("chooseMainSelectPlaceholder")}
+                                options={otherBranches.map((b) => ({ value: b.id, label: b.name }))}
+                            />
                         </DialogBody>
                         <DialogFooter>
                             <CancelButton onClick={() => handleOpenChange(false)} label={t("cancel")} data-footer-align="start" />
@@ -386,23 +369,13 @@ export function DeleteBranchDialog({
                                     onClick={() => setStockChoice("transfer")}
                                 />
                                 {stockChoice === "transfer" && (
-                                    <div className="flex flex-col gap-2 pl-1">
-                                        <span className="text-xs font-medium text-muted-foreground">
-                                            {t("stockTransferSelectLabel")}
-                                        </span>
-                                        <Select value={destinationBranchId} onValueChange={setDestinationBranchId}>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder={t("stockTransferSelectPlaceholder")} />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {otherBranches.map((b) => (
-                                                    <SelectItem key={b.id} value={b.id}>
-                                                        {b.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
+                                    <SelectField
+                                        label={t("stockTransferSelectLabel")}
+                                        value={destinationBranchId}
+                                        onChange={setDestinationBranchId}
+                                        placeholder={t("stockTransferSelectPlaceholder")}
+                                        options={otherBranches.map((b) => ({ value: b.id, label: b.name }))}
+                                    />
                                 )}
                                 <Item
                                     interactive

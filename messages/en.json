@@ -4892,6 +4892,7 @@
       "close": "Close",
       "viewAll": "View all",
       "categoryAll": "All",
+      "categoryLabel": "Category",
       "categoryAccount": "Account",
       "categoryOperational": "Operations",
       "types": {

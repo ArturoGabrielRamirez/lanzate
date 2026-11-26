@@ -14,13 +14,7 @@ import {
 import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { Item } from "@/features/global/components/item/item";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
+import { OptionSelect } from "@/features/global/components/option-select/option-select";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { updateStorePosPermissionsSettingsAction } from "@/features/stores/actions/update-store-pos-permissions-settings.action";
 import { POS_CUSTOMER_REQUIREMENTS } from "@/features/stores/constants/pos-settings.constants";
@@ -72,20 +66,14 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
             label={t("permissions.customerRequirement.label")}
             description={t("permissions.customerRequirement.description")}
             suffix={
-              <Select
+              <OptionSelect
+                className="w-44"
+                aria-label={t("permissions.customerRequirement.label")}
                 value={form.customerRequirement}
-                onValueChange={(v) => setForm((prev) => ({ ...prev, customerRequirement: v }))}
+                onChange={(v) => setForm((prev) => ({ ...prev, customerRequirement: v }))}
                 disabled={isPending}
-              >
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {POS_CUSTOMER_REQUIREMENTS.map((req) => (
-                    <SelectItem key={req} value={req}>
-                      {t(`permissions.customerRequirements.${req}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                options={POS_CUSTOMER_REQUIREMENTS.map((req) => ({ value: req, label: t(`permissions.customerRequirements.${req}`) }))}
+              />
             }
           />
           <Item

@@ -79,6 +79,49 @@ describe('InputField controlled: onKeyDown and inputRef', () => {
   })
 })
 
+describe('SelectField options of the sweep', () => {
+  it('takes the surface look from `variant`, not from a className', () => {
+    render(<SelectField label="Categoría" options={[]} value="" onChange={() => {}} variant="surface" />)
+
+    const trigger = screen.getByRole('combobox')
+    expect(trigger.className).toContain('bg-card/75')
+    expect(trigger.className).toContain('dark:bg-input!')
+  })
+
+  it('keeps the default look without it', () => {
+    render(<SelectField label="Categoría" options={[]} value="" onChange={() => {}} />)
+
+    expect(screen.getByRole('combobox').className).not.toContain('bg-card/75')
+  })
+
+  it('shows the error message in controlled mode', () => {
+    render(<SelectField label="Sucursal" options={[]} value="" onChange={() => {}} errorMessage="Elegí una sucursal" />)
+
+    expect(screen.getByText('Elegí una sucursal')).toBeTruthy()
+  })
+
+  it('draws a skeleton instead of the select while loading', () => {
+    const { container } = render(<SelectField label="Sucursal" options={[]} value="" onChange={() => {}} isLoading />)
+
+    expect(screen.queryByRole('combobox')).toBeNull()
+    expect(container.querySelector('[data-slot="skeleton"]')).toBeTruthy()
+  })
+})
+
+describe('InputField variant', () => {
+  it('surface paints the box with the surface background in both modes', () => {
+    const controlled = render(<InputField label="A" placeholder="" value="" onChange={() => {}} variant="surface" />)
+    expect(controlled.container.querySelector('input')?.parentElement?.className).toContain('bg-card/75')
+
+    const inForm = render(
+      <WithForm defaults={{ name: '' }}>
+        <InputField name="name" label="B" placeholder="" variant="surface" />
+      </WithForm>,
+    )
+    expect(inForm.container.querySelector('input')?.parentElement?.className).toContain('bg-card/75')
+  })
+})
+
 describe('required asterisk', () => {
   const isDestructive = (container: HTMLElement) => {
     const mark = Array.from(container.querySelectorAll('span')).find((span) => span.textContent === '*')

@@ -6,7 +6,7 @@ import { useCallback, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
-import { NumberField } from '@/features/global/components/form'
+import { NumberField, SelectField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
@@ -28,13 +28,6 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/features/shadcn/components/ui/select'
 import { cn } from '@/features/shadcn/utils/cn'
 
 
@@ -201,21 +194,13 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
                     />
                     {values.payments.map((row) => (
                       <div key={row.id} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
-                        <Select
+                        <SelectField
+                          hideLabel
+                          label={tPay('checkout.paymentSectionTitle')}
                           value={paymentMethodKey(row)}
-                          onValueChange={(value) => updatePaymentRow(row.id, { key: value })}
-                        >
-                          <SelectTrigger size="default" className="flex-1 w-full rounded-md">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {activeMethods.map((m) => (
-                              <SelectItem key={m} value={m}>
-                                {methodLabels[m] ?? m}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                          onChange={(value) => updatePaymentRow(row.id, { key: value })}
+                          options={activeMethods.map((m) => ({ value: m, label: methodLabels[m] ?? m }))}
+                        />
                         <NumberField
                           value={parseFloat(row.amount) || null}
                           controlledOnChange={(val) =>
@@ -225,7 +210,7 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
                           step={1}
                           hideLabel
                           label=""
-                          className="rounded-md w-24"
+                          className="w-24"
                         />
                         <Button
                           type="button"

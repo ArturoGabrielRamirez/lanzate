@@ -49,7 +49,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import { InputField, NumberField } from "@/features/global/components/form";
+import { InputField, NumberField, SelectField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import {
@@ -87,13 +87,6 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@/features/shadcn/components/ui/radio-group";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { getBranchesAction } from "@/features/stores/actions/get-branches.action";
 
@@ -1891,22 +1884,13 @@ export function OptionsVariantsStep({
 
                   {editingBatchVariant && (
                     <div key={editingBatchVariant.id} className="space-y-4">
-                      <div className="space-y-1.5">
-                        <Label className="text-sm">{tConfig("initialBatchBranchLabel")}</Label>
-                        <Select
-                          value={editingBatchVariant.initialBatch?.branchId ?? ""}
-                          onValueChange={(val) => updateVariantInitialBatch(editingBatchVariant.id, { branchId: val })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder={tConfig("initialBatchBranchPlaceholder")} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {branches.map((b) => (
-                              <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                      <SelectField
+                        label={tConfig("initialBatchBranchLabel")}
+                        value={editingBatchVariant.initialBatch?.branchId ?? ""}
+                        onChange={(val) => updateVariantInitialBatch(editingBatchVariant.id, { branchId: val })}
+                        placeholder={tConfig("initialBatchBranchPlaceholder")}
+                        options={branches.map((b) => ({ value: b.id, label: b.name }))}
+                      />
 
                       <div className="space-y-1.5">
                         <Label className="text-sm">{tConfig("initialBatchExpiryLabel")}</Label>
@@ -2240,22 +2224,13 @@ export function OptionsVariantsStep({
                   <p className="text-xs text-muted-foreground">{tConfig("initialBatchDescription")}</p>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label className="text-sm">{tConfig("initialBatchBranchLabel")}</Label>
-                      <Select
-                        value={initialBatch?.branchId ?? ""}
-                        onValueChange={(val) => updateInitialBatch({ branchId: val })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder={tConfig("initialBatchBranchPlaceholder")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {branches.map((b) => (
-                            <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    <SelectField
+                      label={tConfig("initialBatchBranchLabel")}
+                      value={initialBatch?.branchId ?? ""}
+                      onChange={(val) => updateInitialBatch({ branchId: val })}
+                      placeholder={tConfig("initialBatchBranchPlaceholder")}
+                      options={branches.map((b) => ({ value: b.id, label: b.name }))}
+                    />
                     <InputField
                       value={initialBatch?.quantity == null ? "" : String(initialBatch.quantity)}
                       onChange={(e) => updateInitialBatch({ quantity: e.target.value.trim() === "" ? null : Number(e.target.value) })}

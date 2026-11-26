@@ -5,7 +5,7 @@ import { useId } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
 import { RequiredMark } from "@/features/global/components/form/required-mark";
-import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
+import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME, FIELD_SURFACE_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import type { SelectFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/features/shadcn/components/ui/select";
+import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { cn } from "@/features/shadcn/utils/cn";
 
 /**
@@ -31,7 +32,7 @@ import { cn } from "@/features/shadcn/utils/cn";
  * Supports two modes:
  * - **RHF mode** (default): pass `name` and use inside a `FormProvider`.
  * - **Controlled mode**: pass `value` + `onChange` (or omit `name`).
- *   The RHF Controller is skipped and no validation errors are shown.
+ *   The RHF Controller is skipped; an error comes only from `errorMessage`.
  */
 export function SelectField({
   name,
@@ -44,6 +45,9 @@ export function SelectField({
   disabled = false,
   hideLabel = false,
   className,
+  variant = "default",
+  errorMessage,
+  isLoading = false,
   onChange,
 }: SelectFieldProps) {
   const t = useTranslations();
@@ -68,6 +72,9 @@ export function SelectField({
           {isRequired && <RequiredMark />}
         </FieldLabel>
       )}
+      {isLoading ? (
+        <Skeleton className={cn("w-full", FIELD_RADIUS_CLASSNAME, FIELD_HEIGHT_CLASSNAME)} />
+      ) : (
       <Select
         onValueChange={onValueChange}
         value={currentValue}
@@ -76,7 +83,13 @@ export function SelectField({
         <SelectTrigger
           id={fieldId}
           aria-label={hideLabel ? label : undefined}
-          className={cn("bg-background", FIELD_RADIUS_CLASSNAME, FIELD_HEIGHT_CLASSNAME, isInvalid && "border-destructive")}
+          className={cn(
+            "bg-background",
+            variant === "surface" && FIELD_SURFACE_CLASSNAME,
+            FIELD_RADIUS_CLASSNAME,
+            FIELD_HEIGHT_CLASSNAME,
+            isInvalid && "border-destructive",
+          )}
         >
           <SelectValue placeholder={placeholder ?? t('global.form.selectPlaceholder')} />
         </SelectTrigger>
@@ -91,6 +104,7 @@ export function SelectField({
           ))}
         </SelectContent>
       </Select>
+      )}
       {description && <FieldDescription>{description}</FieldDescription>}
       {isInvalid && (
         <FieldError
@@ -112,7 +126,7 @@ export function SelectField({
   );
 
   if (isControlledMode) {
-    return renderUI(controlledId, value, (val) => onChange?.(val), false);
+    return renderUI(controlledId, value, (val) => onChange?.(val), Boolean(errorMessage), errorMessage ? { message: errorMessage } : undefined);
   }
 
   return (

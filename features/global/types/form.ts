@@ -65,6 +65,7 @@ export type InputFieldProps = {
   /** Upper bound of a `date` or `number` input (the native `max`, a `YYYY-MM-DD` for dates). Not on the textarea. */
   max?: string | number;
   autoFocus?: boolean;
+  variant?: FieldVariant;
   /** Key handler of the input (controlled mode only), e.g. Enter to close a picker. */
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement | HTMLTextAreaElement>;
   /** Ref to the input element (controlled mode only), for a shortcut that focuses it. */
@@ -205,6 +206,9 @@ export type LoadingSubmitButtonProps = {
   variant?: "default" | "destructive" | "secondary" | "outline";
 };
 
+/** `surface`: the field sits on a translucent card (the landing's contact forms). */
+export type FieldVariant = "default" | "surface";
+
 export type SelectFieldOption = {
   label: string;
   value: string;
@@ -220,12 +224,18 @@ export type SelectFieldProps = {
   /** Controlled mode: current value (empty string shows the placeholder). */
   value?: string;
   placeholder?: string;
-  options: SelectFieldOption[];
+  options: readonly SelectFieldOption[];
   description?: string | React.ReactNode;
   isRequired?: boolean;
   disabled?: boolean;
   hideLabel?: boolean;
+  /** Classes of the field wrapper (layout: width, flex). The look of the select comes from `variant`. */
   className?: string;
+  variant?: FieldVariant;
+  /** Controlled mode: error text under the select (the RHF mode takes it from the form). */
+  errorMessage?: string;
+  /** Draws a skeleton of the select while its options load. */
+  isLoading?: boolean;
   onChange?: (value: string) => void;
 };
 

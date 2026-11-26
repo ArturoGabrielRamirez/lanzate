@@ -4896,6 +4896,7 @@
       "close": "Cerrar",
       "viewAll": "Ver todas",
       "categoryAll": "Todas",
+      "categoryLabel": "Categoría",
       "categoryAccount": "Cuenta",
       "categoryOperational": "Operación",
       "types": {
