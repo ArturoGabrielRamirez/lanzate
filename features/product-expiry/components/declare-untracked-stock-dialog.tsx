@@ -21,14 +21,13 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
+import { InputField } from '@/features/global/components/form';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { declareUntrackedStockAction } from '@/features/product-expiry/actions/declare-untracked-stock.action';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import type { StockLotGapDialogProps } from '@/features/product-expiry/types';
 import { describeGapTarget } from '@/features/product-expiry/utils/describe-gap-target';
-import { Input } from '@/features/shadcn/components/ui/input';
-import { Label } from '@/features/shadcn/components/ui/label';
 
 /** Same auto code as a new lot (create-batch-dialog), e.g. LOT-2026-12-31 */
 function autoCodeFromDate(dateStr: string): string {
@@ -119,28 +118,23 @@ export function DeclareUntrackedStockDialog({ gap, subdomain, open, onOpenChange
               disabled={isPending}
             />
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="untracked-expiry">{t('expiryDateLabel')}</Label>
-              <Input
-                id="untracked-expiry"
-                type="date"
-                value={expiryDate}
-                onChange={(e) => handleExpiryDateChange(e.target.value)}
-                disabled={isPending}
-              />
-            </div>
+            <InputField
+              label={t('expiryDateLabel')}
+              placeholder=""
+              type="date"
+              value={expiryDate}
+              onChange={(e) => handleExpiryDateChange(e.target.value)}
+              disabled={isPending}
+            />
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="untracked-code">{t('batchCodeLabel')}</Label>
-              <Input
-                id="untracked-code"
-                type="text"
-                value={batchCode}
-                onChange={(e) => handleBatchCodeChange(e.target.value)}
-                placeholder={t('batchCodePlaceholder')}
-                disabled={isPending}
-              />
-            </div>
+            <InputField
+              label={t('batchCodeLabel')}
+              type="text"
+              value={batchCode}
+              onChange={(e) => handleBatchCodeChange(e.target.value)}
+              placeholder={t('batchCodePlaceholder')}
+              disabled={isPending}
+            />
           </div>
 
           <DialogFormFooter

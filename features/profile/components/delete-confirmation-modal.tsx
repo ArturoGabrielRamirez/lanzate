@@ -39,13 +39,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { InputField } from '@/features/global/components/form';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
 import { MIN_DELETION_REASON_LENGTH } from '@/features/profile/constants';
 import type { DeleteConfirmationModalProps, DeleteModalStep } from '@/features/profile/types/deletion.types';
-import { Input } from '@/features/shadcn/components/ui/input';
-import { Label } from '@/features/shadcn/components/ui/label';
-import { Textarea } from '@/features/shadcn/components/ui/textarea';
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -192,46 +190,35 @@ export function DeleteConfirmationModal({
             {step === 'form' && (
               <>
                 {/* Reason */}
-                <div className="space-y-1.5">
-                  <Label htmlFor="deletion-reason">
-                    {t('reasonLabel')} <span className="text-destructive">*</span>
-                  </Label>
-                  <Textarea
-                    id="deletion-reason"
-                    value={reason}
-                    onChange={(e) => {
-                      setReason(e.target.value);
-                      if (reasonError) setReasonError('');
-                    }}
-                    placeholder={t('reasonPlaceholder')}
-                    rows={3}
-                    className={reasonError ? 'border-destructive' : ''}
-                    disabled={isPending}
-                  />
-                  {reasonError ? (
-                    <p className="text-xs text-destructive">{reasonError}</p>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">
-                      {t('reasonCount', { count: reason.length, min: MIN_DELETION_REASON_LENGTH })}
-                    </p>
-                  )}
-                </div>
+                <InputField
+                  as="textarea"
+                  label={t('reasonLabel')}
+                  isRequired
+                  value={reason}
+                  onChange={(e) => {
+                    setReason(e.target.value);
+                    if (reasonError) setReasonError('');
+                  }}
+                  placeholder={t('reasonPlaceholder')}
+                  rows={3}
+                  disabled={isPending}
+                  description={
+                    reasonError ? undefined : t('reasonCount', { count: reason.length, min: MIN_DELETION_REASON_LENGTH })
+                  }
+                  errorMessage={reasonError || undefined}
+                />
 
                 {/* Password field (email/password users) */}
                 {hasPassword && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="deletion-password">
-                      {t('passwordLabel')} <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="deletion-password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder={t('passwordPlaceholder')}
-                      disabled={isPending}
-                    />
-                  </div>
+                  <InputField
+                    type="password"
+                    label={t('passwordLabel')}
+                    isRequired
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t('passwordPlaceholder')}
+                    disabled={isPending}
+                  />
                 )}
 
                 {/* Grace period info */}
@@ -263,24 +250,20 @@ export function DeleteConfirmationModal({
                   {t('otpSent', { email: otpSentEmail })}
                 </p>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="deletion-otp">
-                    {t('otpLabel')} <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    id="deletion-otp"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={6}
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                    placeholder={t('otpPlaceholder')}
-                    className="text-center text-xl tracking-[0.5em] font-mono"
-                    disabled={isPending}
-                    autoFocus
-                  />
-                </div>
+                {/* The one-time code keeps its spaced, centered look: it is read digit by digit */}
+                <InputField
+                  label={t('otpLabel')}
+                  isRequired
+                  inputMode="numeric"
+                  numericFilter="integer"
+                  maxLength={6}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  placeholder={t('otpPlaceholder')}
+                  inputClassName="text-center text-xl tracking-[0.5em] font-mono"
+                  disabled={isPending}
+                  autoFocus
+                />
 
                 <DialogFooter>
                   <CancelButton

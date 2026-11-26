@@ -5,13 +5,12 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/features/global/components/button/button";
+import { InputField } from '@/features/global/components/form';
 import {
     Collapsible,
     CollapsibleContent,
     CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
-import { Field, FieldDescription, FieldLabel } from "@/features/shadcn/components/ui/field";
-import { Textarea } from "@/features/shadcn/components/ui/textarea";
 import { SurchargeField } from "@/features/stores/components/create-branch-form/surcharge-field";
 import { MAX_SURCHARGE_PERCENTAGE } from "@/features/stores/constants/branch-payment-methods.constants";
 import type { AdvancedSectionProps } from "@/features/stores/types/branch-payment-methods.types";
@@ -70,18 +69,16 @@ export function AdvancedPaymentSection({
                         }
                         onValueChange={(val) => onChange({ surchargeValue: val })}
                     />
-                    <Field>
-                        <FieldLabel>{t("advanced.internalNoteLabel")}</FieldLabel>
-                        <Textarea
-                            value={config.internalNote ?? ""}
-                            onChange={(e) => onChange({ internalNote: e.target.value || undefined })}
-                            placeholder={t("advanced.internalNoteHint")}
-                            maxLength={500}
-                            rows={2}
-                            data-testid="internal-note-textarea"
-                        />
-                        <FieldDescription>{t("advanced.internalNoteHint")}</FieldDescription>
-                    </Field>
+                    <InputField
+                        as="textarea"
+                        label={t("advanced.internalNoteLabel")}
+                        value={config.internalNote ?? ""}
+                        onChange={(e) => onChange({ internalNote: e.target.value || undefined })}
+                        placeholder={t("advanced.internalNoteHint")}
+                        description={t("advanced.internalNoteHint")}
+                        maxLength={500}
+                        rows={2}
+                    />
                 </div>
             </CollapsibleContent>
         </Collapsible>

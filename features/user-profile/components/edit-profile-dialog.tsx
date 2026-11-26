@@ -16,9 +16,7 @@ import {
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
 import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
-import { Input } from '@/features/shadcn/components/ui/input';
-import { Label } from '@/features/shadcn/components/ui/label';
-import { Textarea } from '@/features/shadcn/components/ui/textarea';
+import { InputField } from '@/features/global/components/form';
 import { updatePublicProfileAction } from '@/features/user-profile/actions/update-public-profile.action';
 import { PrivacyToggleRow } from '@/features/user-profile/components/privacy-toggle-row';
 import { BIO_MAX_CHARS } from '@/features/user-profile/constants';
@@ -84,49 +82,37 @@ export function EditProfileDialog({ user }: EditProfileDialogProps) {
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {/* displayName */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="edit-displayName">{t('displayNameLabel')}</Label>
-              <Input
-                id="edit-displayName"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder={t('displayNamePlaceholder')}
-                maxLength={100}
-                disabled={isPending}
-              />
-            </div>
+            <InputField
+              label={t('displayNameLabel')}
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              placeholder={t('displayNamePlaceholder')}
+              maxLength={100}
+              disabled={isPending}
+            />
 
             {/* profileBio */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="edit-profileBio">{t('bioLabel')}</Label>
-              <Textarea
-                id="edit-profileBio"
-                value={profileBio}
-                onChange={(e) => setProfileBio(e.target.value)}
-                placeholder={t('bioPlaceholder')}
-                rows={4}
-                disabled={isPending}
-                className={bioOverLimit ? 'border-destructive' : undefined}
-              />
-              <p
-                className={`text-xs text-right ${bioOverLimit ? 'text-destructive' : 'text-muted-foreground'}`}
-              >
-                {profileBio.length} / {BIO_MAX_CHARS}
-              </p>
-            </div>
+            <InputField
+              as="textarea"
+              label={t('bioLabel')}
+              value={profileBio}
+              onChange={(e) => setProfileBio(e.target.value)}
+              placeholder={t('bioPlaceholder')}
+              rows={4}
+              disabled={isPending}
+              description={`${profileBio.length} / ${BIO_MAX_CHARS}`}
+              errorMessage={bioOverLimit ? t('bioOverLimit', { max: BIO_MAX_CHARS }) : undefined}
+            />
 
             {/* location */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="edit-location">{t('locationLabel')}</Label>
-              <Input
-                id="edit-location"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder={t('locationPlaceholder')}
-                maxLength={100}
-                disabled={isPending}
-              />
-            </div>
+            <InputField
+              label={t('locationLabel')}
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder={t('locationPlaceholder')}
+              maxLength={100}
+              disabled={isPending}
+            />
 
             {/* Privacy toggles */}
             <div className="flex flex-col gap-3 border-t border-border pt-4">

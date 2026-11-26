@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
+import { InputField } from '@/features/global/components/form';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
@@ -35,9 +36,6 @@ import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '
 import { useExpiryPermissions } from '@/features/product-expiry/hooks/use-expiry-permissions';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchDialogProps } from '@/features/product-expiry/types';
-import { Input } from '@/features/shadcn/components/ui/input';
-import { Label } from '@/features/shadcn/components/ui/label';
-import { Textarea } from '@/features/shadcn/components/ui/textarea';
 import { useRouter } from '@/i18n/navigation';
 
 export function ReportBatchDialog({
@@ -202,41 +200,36 @@ export function ReportBatchDialog({
             </div>
 
             {/* Reason */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="report-reason">{t('report.reasonLabel')}</Label>
-              <Textarea
-                id="report-reason"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder={t('report.reasonPlaceholder')}
-                disabled={isPending}
-                rows={3}
-              />
-            </div>
+            <InputField
+              as="textarea"
+              label={t('report.reasonLabel')}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder={t('report.reasonPlaceholder')}
+              disabled={isPending}
+              rows={3}
+            />
 
             {/* Cost amount — only shown for PERDIDA_TOTAL */}
             {showCostAmount && (
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="report-cost">{t('report.costAmountLabel')}</Label>
-                <Input
-                  id="report-cost"
-                  type="text"
-                  inputMode="decimal"
-                  value={costAmount}
-                  onChange={(e) => setCostAmount(e.target.value)}
-                  placeholder="0,00"
-                  disabled={isPending}
-                />
-                {suggestedAmount > 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    {t('report.costAmountHint', {
-                      qty: formatNumber(batch.quantity),
-                      price: formatCurrency(unitValue),
-                      total: formatCurrency(suggestedAmount),
-                    })}
-                  </p>
-                )}
-              </div>
+              <InputField
+                label={t('report.costAmountLabel')}
+                type="text"
+                inputMode="decimal"
+                value={costAmount}
+                onChange={(e) => setCostAmount(e.target.value)}
+                placeholder="0,00"
+                disabled={isPending}
+                description={
+                  suggestedAmount > 0
+                    ? t('report.costAmountHint', {
+                        qty: formatNumber(batch.quantity),
+                        price: formatCurrency(unitValue),
+                        total: formatCurrency(suggestedAmount),
+                      })
+                    : undefined
+                }
+              />
             )}
           </div>
 

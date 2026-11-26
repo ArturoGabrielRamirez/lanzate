@@ -15,11 +15,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { InputField } from '@/features/global/components/form';
 import { Spinner } from "@/features/global/components/spinner/spinner";
 import { aiCreateProductAction } from "@/features/products/actions/ai-create-product.action";
 import { MAX_DESCRIPTION_LENGTH, MIN_DESCRIPTION_LENGTH } from "@/features/products/constants/ai-create-product";
 import type { AiCreateProductContentProps, AiCreateProductPhase } from "@/features/products/types/ai-create-product.types";
-import { Textarea } from "@/features/shadcn/components/ui/textarea";
 
 export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCreateProductContentProps) {
   const t = useTranslations("products.create.ai");
@@ -70,21 +70,18 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
             </div>
           )}
 
-          <Textarea
+          <InputField
+            as="textarea"
+            hideLabel
+            label={t("title")}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={t("placeholder")}
             rows={5}
             maxLength={MAX_DESCRIPTION_LENGTH}
-            className="resize-none bg-card"
+            description={`${charCount}/${MAX_DESCRIPTION_LENGTH}`}
             autoFocus
           />
-
-          <div className="flex justify-end">
-            <span className={`text-xs ${charCount > MAX_DESCRIPTION_LENGTH * 0.9 ? "text-destructive" : "text-muted-foreground"}`}>
-              {charCount}/{MAX_DESCRIPTION_LENGTH}
-            </span>
-          </div>
         </div>
         </DialogBody>
 

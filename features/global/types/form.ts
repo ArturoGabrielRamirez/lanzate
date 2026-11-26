@@ -66,6 +66,8 @@ export type InputFieldProps = {
   max?: string | number;
   autoFocus?: boolean;
   variant?: FieldVariant;
+  /** Controlled mode: error text under the field (the RHF mode takes it from the form). */
+  errorMessage?: string;
   /** Key handler of the input (controlled mode only), e.g. Enter to close a picker. */
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement | HTMLTextAreaElement>;
   /** Ref to the input element (controlled mode only), for a shortcut that focuses it. */

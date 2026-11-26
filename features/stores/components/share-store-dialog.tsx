@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import { Input } from "@/features/shadcn/components/ui/input";
+import { InputField } from '@/features/global/components/form';
 import type { ShareStoreDialogProps } from "@/features/stores/types/components";
 
 export function ShareStoreDialog({
@@ -33,11 +33,9 @@ export function ShareStoreDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="flex items-center gap-2 px-4 pb-6">
-          <Input
-            value={storeUrl}
-            readOnly
-            className="flex-1 font-mono text-sm"
-          />
+          <div className="min-w-0 flex-1">
+            <InputField hideLabel label={t("title")} placeholder="" value={storeUrl} readOnly />
+          </div>
           <CopyButton
             value={storeUrl}
             size="icon"

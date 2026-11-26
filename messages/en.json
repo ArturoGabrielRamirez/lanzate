@@ -5814,6 +5814,8 @@
     "inventory": {
       "title": "Inventory Management",
       "searchPlaceholder": "Search products, variants, SKU...",
+      "searchLabel": "Search inventory",
+      "searchClear": "Clear search",
       "noResults": "No products match your search",
       "noInventory": "No inventory found",
       "product": "Product",
@@ -8112,6 +8114,7 @@
       "displayNamePlaceholder": "How you want others to see you",
       "bioLabel": "Bio",
       "bioPlaceholder": "Tell us something about you…",
+      "bioOverLimit": "The bio cannot exceed {max} characters.",
       "locationLabel": "Location",
       "locationPlaceholder": "Your city or region",
       "privacyLabel": "Privacy",

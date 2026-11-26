@@ -100,6 +100,7 @@ export function InputField({
   onKeyDown,
   inputRef,
   variant = "default",
+  errorMessage,
   as = "input",
   minHeight,
   rows,
@@ -134,7 +135,7 @@ export function InputField({
     const resolvedAriaLabel = ariaLabel ?? (hideLabel ? label : undefined);
 
     return (
-      <Field>
+      <Field data-invalid={Boolean(errorMessage)}>
         {!hideLabel && (
           <FieldLabel htmlFor={controlledId}>
             {label}
@@ -147,6 +148,7 @@ export function InputField({
             placeholder={placeholder}
             value={value ?? ""}
             aria-label={resolvedAriaLabel}
+            aria-invalid={Boolean(errorMessage) || undefined}
             disabled={disabled}
             readOnly={readOnly}
             maxLength={maxLength}
@@ -168,6 +170,7 @@ export function InputField({
               value={value ?? ""}
               type={showPassword ? "text" : type}
               aria-label={resolvedAriaLabel}
+              aria-invalid={Boolean(errorMessage) || undefined}
               disabled={disabled}
               readOnly={readOnly}
               inputMode={inputMode}
@@ -216,6 +219,7 @@ export function InputField({
           </InputGroup>
         )}
         {description && <FieldDescription>{description}</FieldDescription>}
+        {errorMessage && <FieldError errors={[{ message: errorMessage }]} />}
       </Field>
     );
   }

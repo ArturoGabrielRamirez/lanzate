@@ -25,11 +25,10 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
+import { InputField } from '@/features/global/components/form';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { cancelDeletionAction } from '@/features/profile/actions/cancel-deletion.action';
 import type { CancelDeletionModalProps } from '@/features/profile/types/deletion.types';
-import { Label } from '@/features/shadcn/components/ui/label';
-import { Textarea } from '@/features/shadcn/components/ui/textarea';
 
 export function CancelDeletionModal({
   open,
@@ -82,19 +81,15 @@ export function CancelDeletionModal({
             </div>
 
             {/* Optional reason */}
-            <div className="space-y-1.5">
-              <Label htmlFor="cancel-reason" className="text-muted-foreground">
-                {t('reasonLabel')}
-              </Label>
-              <Textarea
-                id="cancel-reason"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder={t('reasonPlaceholder')}
-                rows={3}
-                disabled={isPending}
-              />
-            </div>
+            <InputField
+              as="textarea"
+              label={t('reasonLabel')}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder={t('reasonPlaceholder')}
+              rows={3}
+              disabled={isPending}
+            />
 
             <DialogFormFooter
               submit="confirm"

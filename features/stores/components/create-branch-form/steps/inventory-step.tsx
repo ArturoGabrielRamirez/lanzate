@@ -4,9 +4,9 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslations } from "next-intl";
 import { useForm, FormProvider } from "react-hook-form";
 
+import { NumberField } from '@/features/global/components/form';
 import { Text } from "@/features/global/components/typography/text/text";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
-import { Input } from "@/features/shadcn/components/ui/input";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { branchFulfillmentSchema } from "@/features/stores/schemas/branch.schema";
@@ -94,20 +94,17 @@ export function InventoryStep() {
                                     <Text size="sm" className="font-medium">{t("deliveryRate.label")}</Text>
                                     <Text size="xs" className="text-muted-foreground">{t("deliveryRate.description")}</Text>
                                 </div>
-                                <Input
-                                    type="number"
+                                <NumberField
+                                    hideLabel
+                                    label={t("deliveryRate.label")}
+                                    placeholder="—"
                                     min={0}
                                     step={0.01}
-                                    className="w-28 text-right"
-                                    value={deliveryFlatRate ?? ""}
-                                    onChange={(e) =>
-                                        setValue(
-                                            "deliveryFlatRate",
-                                            e.target.value === "" ? null : parseFloat(e.target.value),
-                                            { shouldValidate: true }
-                                        )
+                                    className="w-28"
+                                    value={deliveryFlatRate ?? null}
+                                    controlledOnChange={(value) =>
+                                        setValue("deliveryFlatRate", value, { shouldValidate: true })
                                     }
-                                    placeholder="—"
                                 />
                             </div>
                         </div>
@@ -118,22 +115,20 @@ export function InventoryStep() {
                                     <Text size="sm" className="font-medium">{t("deliveryFreeAbove.label")}</Text>
                                     <Text size="xs" className="text-muted-foreground">{t("deliveryFreeAbove.description")}</Text>
                                 </div>
-                                <Input
-                                    type="number"
+                                <div data-testid="delivery-free-above-input">
+                                <NumberField
+                                    hideLabel
+                                    label={t("deliveryFreeAbove.label")}
+                                    placeholder="—"
                                     min={0}
                                     step={0.01}
-                                    className="w-28 text-right"
-                                    value={deliveryFreeAbove ?? ""}
-                                    onChange={(e) =>
-                                        setValue(
-                                            "deliveryFreeAbove",
-                                            e.target.value === "" ? null : parseFloat(e.target.value),
-                                            { shouldValidate: true }
-                                        )
+                                    className="w-28"
+                                    value={deliveryFreeAbove ?? null}
+                                    controlledOnChange={(value) =>
+                                        setValue("deliveryFreeAbove", value, { shouldValidate: true })
                                     }
-                                    placeholder="—"
-                                    data-testid="delivery-free-above-input"
                                 />
+                                </div>
                             </div>
                         </div>
                     </>

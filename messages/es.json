@@ -5818,6 +5818,8 @@
     "inventory": {
       "title": "Gestión de Inventario",
       "searchPlaceholder": "Buscar productos, variantes, SKU...",
+      "searchLabel": "Buscar en el inventario",
+      "searchClear": "Limpiar búsqueda",
       "noResults": "Ningún producto coincide con tu búsqueda",
       "noInventory": "No se encontró inventario",
       "product": "Producto",
@@ -8112,6 +8114,7 @@
       "displayNamePlaceholder": "Cómo querés que te vean",
       "bioLabel": "Biografía",
       "bioPlaceholder": "Contanos algo sobre vos…",
+      "bioOverLimit": "La biografía no puede superar los {max} caracteres.",
       "locationLabel": "Ubicación",
       "locationPlaceholder": "Tu ciudad o región",
       "privacyLabel": "Privacidad",

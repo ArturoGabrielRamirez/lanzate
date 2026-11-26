@@ -19,9 +19,9 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { NumberField } from '@/features/global/components/form';
 import { SelectField } from "@/features/global/components/form/select-field";
 import { Item } from "@/features/global/components/item/item";
-import { Input } from "@/features/shadcn/components/ui/input";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { updateStoreAlertSettingsAction } from "@/features/stores/actions/update-store-alert-settings.action";
 import { EmailField } from "@/features/stores/components/settings/alerts/email-field";
@@ -212,17 +212,16 @@ export function AlertSettingsContent({
                     {t("lowStock.threshold.description")}
                   </p>
                 </div>
-                <Input
-                  type="number"
+                <NumberField
+                  hideLabel
+                  label={t("lowStock.threshold.label")}
+                  placeholder="—"
                   min={1}
                   step={1}
-                  className="w-24 text-right"
-                  value={form.lowStockThresholdOverride ?? ""}
-                  placeholder="—"
-                  onChange={(e) => {
-                    const v = parseInt(e.target.value);
-                    set("lowStockThresholdOverride", isNaN(v) ? null : v);
-                  }}
+                  allowDecimals={false}
+                  className="w-24"
+                  value={form.lowStockThresholdOverride ?? null}
+                  controlledOnChange={(value) => set("lowStockThresholdOverride", value)}
                   disabled
                 />
               </div>
@@ -349,17 +348,17 @@ export function AlertSettingsContent({
           label={t("expiryThreshold.label")}
           description={t("expiryThreshold.description")}
           suffix={
-            <Input
-              type="number"
+            <NumberField
+              hideLabel
+              showStepper
+              label={t("expiryThreshold.label")}
               min={1}
               max={90}
               step={1}
-              className="w-24 text-right"
+              allowDecimals={false}
+              className="w-36"
               value={form.expiryAlertDaysThreshold}
-              onChange={(e) => {
-                const v = parseInt(e.target.value);
-                set("expiryAlertDaysThreshold", isNaN(v) ? 7 : v);
-              }}
+              controlledOnChange={(value) => set("expiryAlertDaysThreshold", value ?? 7)}
               disabled={isPending}
             />
           }

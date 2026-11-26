@@ -122,6 +122,29 @@ describe('InputField variant', () => {
   })
 })
 
+describe('InputField controlled: errorMessage', () => {
+  it('shows the error under the field and marks the input invalid', () => {
+    render(<InputField label="Motivo" placeholder="" as="textarea" value="" onChange={() => {}} errorMessage="Escribí un motivo" />)
+
+    expect(screen.getByText('Escribí un motivo')).toBeTruthy()
+    expect(screen.getByLabelText('Motivo').getAttribute('aria-invalid')).toBe('true')
+  })
+
+  it('does not mark the input invalid without an error', () => {
+    render(<InputField label="Motivo" placeholder="" value="" onChange={() => {}} />)
+
+    expect(screen.getByLabelText('Motivo').getAttribute('aria-invalid')).toBeNull()
+  })
+
+  it('cleans non numeric characters with numericFilter before onChange (the one-time code)', () => {
+    const onChange = mock((e: { target: { value: string } }) => e.target.value)
+    render(<InputField label="Código" placeholder="" value="" numericFilter="integer" onChange={onChange} />)
+
+    fireEvent.change(screen.getByLabelText('Código'), { target: { value: '12ab3' } })
+    expect(onChange.mock.results[0]?.value).toBe('123')
+  })
+})
+
 describe('required asterisk', () => {
   const isDestructive = (container: HTMLElement) => {
     const mark = Array.from(container.querySelectorAll('span')).find((span) => span.textContent === '*')

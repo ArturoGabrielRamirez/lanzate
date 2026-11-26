@@ -39,8 +39,6 @@ import type { SaleEventFormProps, SelectedProductDetail } from '@/features/sale-
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 import { buildSaleEventTargets } from '@/features/sale-events/utils/build-sale-event-targets';
 import { Checkbox } from '@/features/shadcn/components/ui/checkbox';
-import { Field, FieldError, FieldLabel } from '@/features/shadcn/components/ui/field';
-import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
@@ -115,7 +113,6 @@ export function SaleEventForm({
   });
 
   const {
-    register,
     handleSubmit,
     control,
     setValue,
@@ -268,14 +265,10 @@ export function SaleEventForm({
       {/* Product multi-select — only when scope=SPECIFIC_PRODUCTS */}
       {scope === SaleEventScope.SPECIFIC_PRODUCTS && (
         <div className="space-y-1">
-          <Label>
-            {t('form.productIds')} <span className="text-destructive">*</span>
-          </Label>
-
           {/* Search input — drives the lazy product search hook */}
           <InputField
             label={t('form.productIds')}
-            hideLabel
+            isRequired
             value={query}
             onChange={(e) => setQuery(e.currentTarget.value)}
             placeholder={t('form.productSearchPlaceholder')}
@@ -360,31 +353,8 @@ export function SaleEventForm({
           each one to the start/end of that day in Argentina, never the
           browser's own time zone. */}
       <div className="grid grid-cols-2 gap-3">
-        <Field data-invalid={!!errors.startAt}>
-          <FieldLabel htmlFor="se-startAt">
-            {t('form.startAt')} <span className="text-destructive">*</span>
-          </FieldLabel>
-          <Input
-            id="se-startAt"
-            type="date"
-            aria-invalid={!!errors.startAt}
-            {...register('startAt')}
-            defaultValue={defaultValues?.startAt ?? ''}
-          />
-          <FieldError errors={[errors.startAt]} />
-        </Field>
-
-        <Field data-invalid={!!errors.endAt}>
-          <FieldLabel htmlFor="se-endAt">{t('form.endAt')}</FieldLabel>
-          <Input
-            id="se-endAt"
-            type="date"
-            aria-invalid={!!errors.endAt}
-            {...register('endAt')}
-            defaultValue={defaultValues?.endAt ?? ''}
-          />
-          <FieldError errors={[errors.endAt]} />
-        </Field>
+        <InputField name="startAt" label={t('form.startAt')} placeholder="" type="date" isRequired />
+        <InputField name="endAt" label={t('form.endAt')} placeholder="" type="date" />
       </div>
     </form>
 

@@ -80,9 +80,7 @@ import type { InitialStockBranchOption } from "@/features/products/types/initial
 import type { FormStockAdjust, StockBranchRow } from "@/features/products/types/product-form-stock.types";
 import { combinationKey, mergeVariantCombinations } from "@/features/products/utils";
 import { Badge } from "@/features/shadcn/components/ui/badge";
-import { Input } from "@/features/shadcn/components/ui/input";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
-import { Label } from "@/features/shadcn/components/ui/label";
 import {
   RadioGroup,
   RadioGroupItem,
@@ -1892,31 +1890,22 @@ export function OptionsVariantsStep({
                         options={branches.map((b) => ({ value: b.id, label: b.name }))}
                       />
 
-                      <div className="space-y-1.5">
-                        <Label className="text-sm">{tConfig("initialBatchExpiryLabel")}</Label>
-                        <div className="relative">
-                          <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input
-                            type="date"
-                            className="pl-9"
-                            value={editingBatchVariant.initialBatch?.expiryDate ?? ""}
-                            onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { expiryDate: e.target.value || null })}
-                          />
-                        </div>
-                      </div>
+                      <InputField
+                        label={tConfig("initialBatchExpiryLabel")}
+                        placeholder=""
+                        type="date"
+                        startIcon={<CalendarDays />}
+                        value={editingBatchVariant.initialBatch?.expiryDate ?? ""}
+                        onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { expiryDate: e.target.value || null })}
+                      />
 
-                      <div className="space-y-1.5">
-                        <Label className="text-sm">{tConfig("initialBatchCodeLabel")}</Label>
-                        <div className="relative">
-                          <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input
-                            className="pl-9"
-                            placeholder={tConfig("initialBatchCodePlaceholder")}
-                            value={editingBatchVariant.initialBatch?.batchCode ?? ""}
-                            onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { batchCode: e.target.value || null })}
-                          />
-                        </div>
-                      </div>
+                      <InputField
+                        label={tConfig("initialBatchCodeLabel")}
+                        startIcon={<Hash />}
+                        placeholder={tConfig("initialBatchCodePlaceholder")}
+                        value={editingBatchVariant.initialBatch?.batchCode ?? ""}
+                        onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { batchCode: e.target.value || null })}
+                      />
 
                       {variantsList.filter((v) => v.id !== editingBatchVariant.id && v.trackInventory && (v.stock ?? 0) > 0).length > 0 && (
                         <div className="space-y-1.5 border-t pt-4">
@@ -2243,30 +2232,21 @@ export function OptionsVariantsStep({
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label className="text-sm">{tConfig("initialBatchExpiryLabel")}</Label>
-                      <div className="relative">
-                        <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                        <Input
-                          type="date"
-                          className="pl-9"
-                          value={initialBatch?.expiryDate ?? ""}
-                          onChange={(e) => handleExpiryDateChange(e.target.value)}
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-sm">{tConfig("initialBatchCodeLabel")}</Label>
-                      <div className="relative">
-                        <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                        <Input
-                          className="pl-9"
-                          placeholder={tConfig("initialBatchCodePlaceholder")}
-                          value={initialBatch?.batchCode ?? ""}
-                          onChange={(e) => handleBatchCodeChange(e.target.value)}
-                        />
-                      </div>
-                    </div>
+                    <InputField
+                      label={tConfig("initialBatchExpiryLabel")}
+                      placeholder=""
+                      type="date"
+                      startIcon={<CalendarDays />}
+                      value={initialBatch?.expiryDate ?? ""}
+                      onChange={(e) => handleExpiryDateChange(e.target.value)}
+                    />
+                    <InputField
+                      label={tConfig("initialBatchCodeLabel")}
+                      startIcon={<Hash />}
+                      placeholder={tConfig("initialBatchCodePlaceholder")}
+                      value={initialBatch?.batchCode ?? ""}
+                      onChange={(e) => handleBatchCodeChange(e.target.value)}
+                    />
                   </div>
                 </div>
               </motion.div>
