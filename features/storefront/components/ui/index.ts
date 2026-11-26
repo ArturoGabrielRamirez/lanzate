@@ -15,6 +15,7 @@ export { StorefrontInputField } from '@/features/storefront/components/ui/storef
 export { StorefrontLabel } from '@/features/storefront/components/ui/storefront-label'
 export { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
 export { StorefrontList } from '@/features/storefront/components/ui/storefront-list'
+export { StorefrontMarkdown } from '@/features/storefront/components/ui/storefront-markdown'
 export {
   StorefrontSelect,
   StorefrontSelectContent,

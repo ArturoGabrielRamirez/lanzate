@@ -100,3 +100,8 @@ export type StorefrontSelectTriggerProps = ComponentProps<typeof SelectTrigger>
 export type StorefrontSelectContentProps = ComponentProps<typeof SelectContent>
 
 export type StorefrontSelectItemProps = ComponentProps<typeof SelectItem>
+
+export interface StorefrontMarkdownProps {
+  /** Markdown source, usually a store's published legal document. */
+  content: string
+}

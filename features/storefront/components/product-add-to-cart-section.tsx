@@ -7,8 +7,8 @@
  * on the product detail page. Manages selected variant state so that
  * AddToCartButton receives the current selection.
  *
- * This wrapper keeps both ProductVariantSection (price + selector) and
- * AddToCartButton decoupled from each other while sharing selected variant.
+ * This wrapper keeps both the variant selector (and the price that follows it)
+ * and AddToCartButton decoupled from each other while sharing selected variant.
  *
  * When a variant has an activeEventPrice, the event price is displayed
  * in the primary color and the original price is shown with line-through.

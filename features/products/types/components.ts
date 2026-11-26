@@ -10,10 +10,7 @@ import type {
   BranchInfo,
   VariantWithInventory,
 } from "@/features/products/types/inventory.types";
-import type {
-  ProductDetail,
-  VariantWithRelations,
-} from "@/features/products/types/product-detail.types";
+import type { ProductDetail } from "@/features/products/types/product-detail.types";
 import type {
   AdminProductDetail,
   AdminProductVariant,
@@ -25,14 +22,10 @@ import type {
   ProductSalesStats,
 } from "@/features/products/types/product-sales.types";
 import type { ProductTimelineItem } from "@/features/products/types/product-timeline.types";
-import type {
-  ProductListItem,
-  ProductReviewWithUser,
-} from "@/features/products/types/product.types";
+import type { ProductListItem } from "@/features/products/types/product.types";
 
 import type {
   AccountType,
-  AttributeType,
   Product,
   ProductImage,
   ProductVariant,
@@ -303,54 +296,6 @@ export interface ProductImageGalleryProps {
   className?: string;
   /** Aspect ratio for the main image display. Defaults to "square". */
   aspectRatio?: "square" | "video";
-}
-
-/**
- * Props for VariantSelector component
- *
- * Client component for selecting product variants
- */
-export interface VariantSelectorProps {
-  variants: VariantWithRelations[];
-  onVariantChange: (variant: VariantWithRelations) => void;
-  className?: string;
-}
-
-/**
- * Props for VariantOption component
- *
- * Individual option within variant selector
- */
-export interface VariantOptionProps {
-  value: string;
-  selected: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  type?: AttributeType;
-}
-
-/**
- * Props for ProductReviews component
- *
- * Component for displaying product reviews
- */
-export interface ProductReviewsProps {
-  productId: string;
-  initialReviews?: ProductReviewWithUser[];
-  averageRating?: number;
-  totalReviews?: number;
-  className?: string;
-}
-
-/**
- * Props for ReviewSummary component
- *
- * Shows average rating and review count
- */
-export interface ReviewSummaryProps {
-  averageRating: number;
-  totalReviews: number;
-  className?: string;
 }
 
 /**
@@ -721,15 +666,6 @@ export interface VariantAdminDetailLayoutProps {
   subdomain: string;
   /** Whether the current user is the store owner or holds `can_approve_batch_adjustments` — gates Approve/Resolve-hold buttons in the batches section */
   isOwnerOrAdmin: boolean;
-}
-
-/**
- * Props for ProductVariantSection component
- *
- * Client component that manages variant selection state and price display.
- */
-export interface ProductVariantSectionProps {
-  variants: VariantWithRelations[];
 }
 
 /**

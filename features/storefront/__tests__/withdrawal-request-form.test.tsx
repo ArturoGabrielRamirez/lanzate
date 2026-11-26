@@ -16,7 +16,7 @@ mock.module('@/features/withdrawal-requests/actions/create-withdrawal-request.ac
 }))
 
 import { cleanup, fireEvent, render, waitFor } from '@/__tests__/helpers/render-with-intl'
-import { WithdrawalRequestForm } from '@/features/withdrawal-requests/components/withdrawal-request-form'
+import { WithdrawalRequestForm } from '@/features/storefront/components/withdrawal-request-form'
 
 const success = {
   hasError: false,

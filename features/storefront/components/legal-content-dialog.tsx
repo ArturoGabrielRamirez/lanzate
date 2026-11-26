@@ -17,8 +17,8 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
-import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
+import { StorefrontMarkdown } from '@/features/storefront/components/ui/storefront-markdown';
 
 interface LegalContentDialogProps {
     triggerLabel: string;
@@ -41,7 +41,7 @@ export function LegalContentDialog({ triggerLabel, content }: LegalContentDialog
                     </DialogTitle>
                 </DialogHeader>
                 <div className="min-h-0 flex-1 overflow-y-auto">
-                    <MarkdownRenderer content={content} />
+                    <StorefrontMarkdown content={content} />
                 </div>
             </DialogContent>
         </Dialog>

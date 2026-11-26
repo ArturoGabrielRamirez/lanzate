@@ -1,10 +1,10 @@
 import { Sparkles } from 'lucide-react';
 
+import { WhatsAppIcon } from '@/features/global/components/icons/whatsapp-icon';
 import { ChatPreview } from '@/features/landing/components/industrial/chat-preview';
 import { Reveal } from '@/features/landing/components/industrial/reveal';
 import { SectionShell } from '@/features/landing/components/industrial/section-shell';
 import type { IndustrialLandingContent } from '@/features/landing/types/industrial-landing.types';
-import { WhatsAppIcon } from '@/features/storefront/components/whatsapp-icon';
 
 export function IntelligenceSection({ intelligence }: { intelligence: IndustrialLandingContent['intelligence'] }) {
   return (

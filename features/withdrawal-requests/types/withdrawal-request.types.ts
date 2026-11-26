@@ -45,21 +45,6 @@ export interface WithdrawalRequestFormValues {
   comment?: string
 }
 
-export interface WithdrawalRequestFormProps {
-  subdomain: string
-  storeName: string
-  /** Order id from `?order=`, to prefill the form. */
-  initialOrderReference?: string
-}
-
-export interface WithdrawalRequestConfirmationProps {
-  code: string
-  storeName: string
-  customerEmail: string
-  emailSent: boolean
-  subdomain: string
-}
-
 export interface CreateWithdrawalRequestDataInput {
   code: string
   storeId: string

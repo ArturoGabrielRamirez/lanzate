@@ -21,12 +21,12 @@ import { Suspense } from 'react';
 import { Container } from '@/features/global/components/container';
 import { Title } from '@/features/global/components/typography/title/title';
 import { getProductBySlugAction } from '@/features/products/actions';
-import { ProductImageGallery } from '@/features/products/components/product-image-gallery';
-import { ProductReviews } from '@/features/products/components/product-reviews';
 import { getProductReviewsData } from '@/features/products/data/get-product-reviews.data';
 import type { ProductDetailPageProps } from '@/features/products/types/components';
 import { resolveEffectivePricesBatch } from '@/features/sale-events/services/resolve-effective-prices-batch.service';
 import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
+import { ProductReviews } from '@/features/storefront/components/product-reviews';
+import { StorefrontImageGallery } from '@/features/storefront/components/storefront-image-gallery';
 import { getStorefrontAvailabilityData } from '@/features/storefront/orders/data/get-storefront-availability.data';
 import type { StorefrontVariant } from '@/features/storefront/types/storefront.types';
 import { toStorefrontVariant } from '@/features/storefront/utils/to-storefront-variant';
@@ -168,7 +168,7 @@ export default async function ProductDetailPage({
           <Suspense
             fallback={<div className="aspect-square w-full animate-pulse rounded-lg bg-muted" />}
           >
-            <ProductImageGallery
+            <StorefrontImageGallery
               images={product.images || []}
               productName={product.name}
             />

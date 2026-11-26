@@ -3,14 +3,12 @@
 /**
  * Storefront Variant Selector
  *
- * Public, theme-aware equivalent of the admin's `VariantSelector`
- * (`features/products/components/variant-selector.tsx`) — that one is
- * correct for the dashboard (uses the app's global --primary) but would
- * ignore a store's own theme if reused as-is on the public storefront.
- * This one is styled with the store's `--sf-*` tokens instead.
+ * The variant picker of the public product page, styled with the store's
+ * `--sf-*` tokens. (The app's own `VariantSelector`, which painted with the
+ * app's palette and which nothing used, was deleted: this is the only one.)
  *
- * Reuses the grouping/matching logic already written (and previously
- * unused) in `group-variants-by-attributes.ts` rather than duplicating it.
+ * Reuses the grouping/matching logic of `group-variants-by-attributes.ts`
+ * rather than duplicating it.
  */
 
 import Image from 'next/image';

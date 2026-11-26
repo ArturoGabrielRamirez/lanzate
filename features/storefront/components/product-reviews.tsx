@@ -21,12 +21,9 @@ import { Button } from "@/features/global/components/button/button";
 import { formatNumber } from "@/features/global/utils";
 import { getProductReviewsAction } from '@/features/products/actions/get-product-reviews.action';
 import { PRODUCT_DEFAULT_PAGE_SIZE } from '@/features/products/constants';
-import type {
-  ProductReviewsProps,
-  ReviewSummaryProps
-} from '@/features/products/types/components';
 import type { ProductReviewWithUser } from '@/features/products/types/product.types';
 import { cn } from '@/features/shadcn/utils/cn';
+import type { ProductReviewsProps, ReviewSummaryProps } from '@/features/storefront/types/product-detail.types';
 
 /**
  * Star rating component

@@ -17,12 +17,12 @@ import { useState } from 'react'
 
 import { Form } from '@/features/global/components/form/Form'
 import { StorefrontInputField } from '@/features/storefront/components/ui/storefront-input-field'
+import { WithdrawalRequestConfirmation } from '@/features/storefront/components/withdrawal-request-confirmation'
+import type { WithdrawalRequestFormProps } from '@/features/storefront/types/withdrawal-request-ui.types'
 import { createWithdrawalRequestAction } from '@/features/withdrawal-requests/actions/create-withdrawal-request.action'
-import { WithdrawalRequestConfirmation } from '@/features/withdrawal-requests/components/withdrawal-request-confirmation'
 import { withdrawalRequestFormSchema } from '@/features/withdrawal-requests/schemas/create-withdrawal-request.schema'
 import type {
   CreateWithdrawalRequestActionResult,
-  WithdrawalRequestFormProps,
   WithdrawalRequestFormValues,
 } from '@/features/withdrawal-requests/types/withdrawal-request.types'
 

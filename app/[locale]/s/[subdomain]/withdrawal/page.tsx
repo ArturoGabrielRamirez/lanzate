@@ -16,9 +16,9 @@ import { Container } from '@/features/global/components/container'
 import { Text } from '@/features/global/components/typography/text/text'
 import { Title } from '@/features/global/components/typography/title/title'
 import { EMAIL_SUPPORT } from '@/features/global/constants/email.constants'
+import { WithdrawalRequestForm } from '@/features/storefront/components/withdrawal-request-form'
+import { WITHDRAWAL_PAGE_CARD_STYLE, WITHDRAWAL_PAGE_MUTED_COLOR } from '@/features/storefront/constants/withdrawal-page.constants'
 import { getStorePublicDataAction } from '@/features/stores/actions'
-import { WithdrawalRequestForm } from '@/features/withdrawal-requests/components/withdrawal-request-form'
-import { WITHDRAWAL_PAGE_CARD_STYLE, WITHDRAWAL_PAGE_MUTED_COLOR } from '@/features/withdrawal-requests/constants/withdrawal-page.constants'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params

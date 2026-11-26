@@ -18,7 +18,6 @@ import {
 import { Title } from '@/features/global/components/typography/title/title'
 import { randomUuid } from '@/features/global/utils/random-uuid'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
-import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
 import { resolveStorefrontCartPricesAction } from '@/features/sale-events/actions'
 import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { resolvePosOrderErrorAction } from '@/features/sales/utils/resolve-pos-order-error'
@@ -33,6 +32,7 @@ import { CheckoutPaymentSection } from '@/features/storefront/components/checkou
 import { CheckoutPlacingOrder } from '@/features/storefront/components/checkout-placing-order'
 import { CheckoutSessionNotice } from '@/features/storefront/components/checkout-session-notice'
 import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
+import { StorefrontMarkdown } from '@/features/storefront/components/ui/storefront-markdown'
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { useLiveStorefrontAvailability } from '@/features/storefront/hooks/use-live-storefront-availability'
@@ -633,7 +633,7 @@ export function CheckoutForm({
           {/* T&C content or generic fallback */}
           {storeLegalContent ? (
             <div className="overflow-y-auto max-h-[60vh]">
-              <MarkdownRenderer content={storeLegalContent} />
+              <StorefrontMarkdown content={storeLegalContent} />
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">

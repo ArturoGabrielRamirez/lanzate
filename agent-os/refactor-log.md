@@ -297,7 +297,7 @@ No se reemplazan entre sí. `BaseCard` es la tarjeta general (94 archivos). `Ind
 | Botón flotante de Navi (`ai-assistant-panel.tsx`) | Tiene animaciones propias de la mascota |
 | Chips con una X para quitar un valor (`options-variants-step.tsx`) | Se resuelve junto con el botón de ícono, no como un chip |
 
-**Fuera de alcance por la tienda pública:** `variant-selector.tsx`, `product-image-gallery.tsx`, el `Badge` de shadcn y todo `features/storefront`.
+**Fuera de alcance por la tienda pública:** el `Badge` de shadcn y todo `features/storefront`. (`variant-selector.tsx` y `product-variant-section.tsx` se borraron en la etapa 3 de los componentes propios de la tienda: nadie los usaba. `product-image-gallery.tsx` sigue para el administrador; la tienda tiene su copia, `StorefrontImageGallery`.)
 
 **Excepción funcional en la tienda pública (2026-11-08, entrega de productos digitales, autorizada por Horacio):** para vender productos digitales hubo que tocar la tienda. Son cambios mínimos y funcionales, sin rediseñar: usan los mismos componentes y variables `--sf-*` que ya estaban. Al definir el estilo de la tienda conviene repasar:
 - **Página nueva** `app/[locale]/s/[subdomain]/descargas/[token]/page.tsx`.

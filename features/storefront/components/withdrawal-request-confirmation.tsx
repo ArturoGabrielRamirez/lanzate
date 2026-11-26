@@ -16,8 +16,8 @@ import { Button } from '@/features/global/components/button/button'
 import { CopyButton } from '@/features/global/components/button/copy-button'
 import { Text } from '@/features/global/components/typography/text/text'
 import { Title } from '@/features/global/components/typography/title/title'
-import { WITHDRAWAL_PAGE_CARD_STYLE, WITHDRAWAL_PAGE_MUTED_COLOR } from '@/features/withdrawal-requests/constants/withdrawal-page.constants'
-import type { WithdrawalRequestConfirmationProps } from '@/features/withdrawal-requests/types/withdrawal-request.types'
+import { WITHDRAWAL_PAGE_CARD_STYLE, WITHDRAWAL_PAGE_MUTED_COLOR } from '@/features/storefront/constants/withdrawal-page.constants'
+import type { WithdrawalRequestConfirmationProps } from '@/features/storefront/types/withdrawal-request-ui.types'
 import { Link } from '@/i18n/navigation'
 
 export function WithdrawalRequestConfirmation({ code, storeName, customerEmail, emailSent, subdomain }: WithdrawalRequestConfirmationProps) {

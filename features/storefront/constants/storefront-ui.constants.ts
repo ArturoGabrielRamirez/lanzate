@@ -51,6 +51,8 @@ export const STOREFRONT_FOCUS_RING_CLASSNAME =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--sf-primary)]'
 export const STOREFRONT_FIELD_BORDER_CLASSNAME = 'border-[color:color-mix(in_srgb,var(--sf-text)_20%,transparent)]'
 export const STOREFRONT_HAIRLINE_BORDER_CLASSNAME = 'border-[color:color-mix(in_srgb,var(--sf-text)_12%,transparent)]'
+export const STOREFRONT_HOVER_HAIRLINE_BORDER_CLASSNAME =
+  'hover:border-[color:color-mix(in_srgb,var(--sf-text)_12%,transparent)]'
 export const STOREFRONT_SURFACE_CLASSNAME = 'bg-[var(--sf-bg)] text-[var(--sf-text)]'
 export const STOREFRONT_CHECKED_CLASSNAME =
   'data-[state=checked]:border-[color:var(--sf-primary)] data-[state=checked]:bg-[var(--sf-primary)] data-[state=checked]:text-[color:var(--sf-primary-foreground,white)] dark:data-[state=checked]:bg-[var(--sf-primary)]'
@@ -111,3 +113,29 @@ export const STOREFRONT_BUTTON_STYLES: Record<StorefrontButtonVariant, CSSProper
   },
   bare: {},
 }
+
+/** Primary color with some transparency; `percent` is how much of the store's primary color stays. */
+export function mixStorefrontPrimary(percent: number): string {
+  return `color-mix(in srgb, var(--sf-primary) ${percent}%, transparent)`
+}
+
+export const STOREFRONT_ACCENT_BORDER_COLOR = mixStorefrontPrimary(30)
+export const STOREFRONT_SELECTED_RING_COLOR = mixStorefrontPrimary(20)
+
+/** Inline colors of each element of a store's rendered markdown (see storefront-markdown.tsx). */
+export const STOREFRONT_MARKDOWN_STYLES = {
+  heading: { color: STOREFRONT_TEXT_COLOR },
+  headingRule: { color: STOREFRONT_TEXT_COLOR, borderColor: STOREFRONT_BORDER_COLOR },
+  body: { color: STOREFRONT_MUTED_TEXT_COLOR },
+  strong: { color: STOREFRONT_TEXT_COLOR },
+  link: { color: STOREFRONT_PRIMARY_COLOR },
+  quote: { color: STOREFRONT_MUTED_TEXT_COLOR, borderLeftColor: STOREFRONT_ACCENT_BORDER_COLOR },
+  code: { backgroundColor: STOREFRONT_SOFT_FILL_COLOR, color: STOREFRONT_TEXT_COLOR },
+  rule: { borderColor: STOREFRONT_BORDER_COLOR },
+  tableHead: {
+    backgroundColor: STOREFRONT_SOFT_FILL_COLOR,
+    borderColor: STOREFRONT_BORDER_COLOR,
+    color: STOREFRONT_TEXT_COLOR,
+  },
+  tableCell: { borderColor: STOREFRONT_BORDER_COLOR, color: STOREFRONT_MUTED_TEXT_COLOR },
+} satisfies Record<string, CSSProperties>

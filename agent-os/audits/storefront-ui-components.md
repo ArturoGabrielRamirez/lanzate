@@ -1,6 +1,6 @@
 # Componentes propios de la tienda pública (`Storefront*`)
 
-**Fecha:** 2026-11-25 · **Estado:** etapas 1 y 2 hechas, 3 a 6 pendientes · **Rama de origen:** `feature/public-global-components`
+**Fecha:** 2026-11-25 · **Estado:** etapas 1, 2 y 3 hechas (la 3 sin commitear), 4 a 6 pendientes · **Rama de origen:** `feature/public-global-components`
 
 **Cómo se hizo:** grep sobre los 74 `.tsx` de `features/storefront/components` y `app/[locale]/s`, más lectura a mano de los archivos clave (`storefront-input-field`, `storefront-theme-vars`, `dialog.tsx`, `refactor-log.md`). No se leyó cada línea de los 184 archivos del feature. Antes de migrar un archivo, leerlo entero.
 
@@ -83,7 +83,7 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
 |---|---|---|
 | `StorefrontInputField` | `storefront/components/` | Se mueve a `components/ui/storefront-input-field.tsx` |
 | `ProductReviews` | `products/components/product-reviews.tsx` (solo la usa la tienda) | **Se mueve** a `storefront/components/` |
-| `ProductVariantSection`, `VariantSelector` | `products/components/` (solo los usa la tienda, vía `product-add-to-cart-section`) | **Se mueven.** Ya existe `StorefrontVariantSelector`: revisar si se pueden fusionar |
+| `ProductVariantSection`, `VariantSelector` | `products/components/` | **Se borraron (etapa 3).** El plan decía que los usaba la tienda, pero no los importaba nadie (solo su índice y un comentario): la tienda ya usa `StorefrontVariantSelector` desde `product-add-to-cart-section`. Se borraron también sus tipos |
 | `ProductImageGallery` | `products/components/` (la usan la tienda y `admin-detail/product-hero-card`) | **Se duplica** como `StorefrontImageGallery`. El admin conserva la suya |
 | `WithdrawalRequestForm`, `WithdrawalRequestConfirmation`, `WITHDRAWAL_PAGE_*` | `withdrawal-requests/` (importan `StorefrontInputField`) | **Se mueven** a `storefront/` (la página `/withdrawal` ya es de la tienda) |
 | `MarkdownRenderer` | `legal/components/` (5 consumidores: diálogo legal y checkout de la tienda, páginas legales y vista previa del `MarkdownEditor`) | **Se copia** como `StorefrontMarkdown` en `components/ui/`. Su estilo usa tokens de la app (`text-foreground`, `text-primary`, `bg-muted`), así que hoy los términos se ven con la paleta de Lanzate y no con la de la tienda. La copia duplica solo el mapa de estilos (~80 líneas), lee `--sf-*` y no lleva la lógica de ids (`headingSlugsByLine`, `idPrefix`), que la tienda no usa porque no tiene índice de secciones. El original queda para el admin y las páginas legales |
@@ -154,14 +154,28 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
 
 - **Objetivo:** que todo lo que es de la tienda viva en la tienda, antes de migrar las pantallas.
 - **Tareas:**
-  - Mover a `features/storefront/components/`: `ProductReviews`, `ProductVariantSection`, `VariantSelector` (revisar si se fusiona con `StorefrontVariantSelector`), `WithdrawalRequestForm`, `WithdrawalRequestConfirmation` y las constantes `WITHDRAWAL_PAGE_*` (a `constants/`).
+  - Mover a `features/storefront/components/`: `ProductReviews`, `WithdrawalRequestForm`, `WithdrawalRequestConfirmation` y las constantes `WITHDRAWAL_PAGE_*` (a `constants/`).
   - Duplicar `ProductImageGallery` como `StorefrontImageGallery`; el admin conserva la suya.
   - Copiar `MarkdownRenderer` como `StorefrontMarkdown` en `components/ui/` (solo el mapa de estilos, con `--sf-*`, sin la lógica de ids) y usarlo en `checkout-form` y `legal-content-dialog`.
   - Mover `WhatsAppIcon` a `features/global/components/icons/` y actualizar la landing.
   - Actualizar imports y los tests que apuntan a las rutas viejas. Los mensajes de `next-intl` (`storefront.withdrawal`) no se mueven.
 - **Comprobaciones:** la 6 (rutas viejas) debe dar vacío.
 - **Prueba manual:** ver la guía 9.3 (sección 9).
-- **Commit sugerido:** `refactor: tienda pública, etapa 3: reseñas, variantes, arrepentimiento y galería pasan a la tienda; StorefrontMarkdown`
+- **Commit sugerido:** `refactor: tienda pública, etapa 3: reseñas, arrepentimiento y galería pasan a la tienda; StorefrontMarkdown; se borran dos componentes sin uso`
+- **Hecho (2026-11-26):**
+  - **Movido con `git mv` (historial conservado):** `ProductReviews`, `WithdrawalRequestForm`, `WithdrawalRequestConfirmation`, las constantes `withdrawal-page` y el test del formulario pasan a `features/storefront/`; `WhatsAppIcon` pasa a `features/global/components/icons/whatsapp-icon.tsx` (lo usan la landing, `order-tracking-client` y `storefront-order-card`).
+  - **Tipos:** `ProductReviewsProps`, `ReviewSummaryProps` y `StorefrontImageGalleryProps` van a `types/product-detail.types.ts`; las props del formulario y de la confirmación de arrepentimiento, a `types/withdrawal-request-ui.types.ts`. Los tipos de dominio se quedan en `withdrawal-requests`.
+  - **Nuevo:** `StorefrontImageGallery` (en `components/`, con el tema y el radio de la tienda y `StorefrontButton` en vez de botones nativos) y `StorefrontMarkdown` (en `components/ui/`, usa `StorefrontList`), ya usado en `checkout-form` y `legal-content-dialog`. La página de detalle usa la galería nueva; el administrador conserva la suya.
+  - **Borrado:** `ProductVariantSection` y `VariantSelector`, con sus tipos (`VariantSelectorProps`, `VariantOptionProps`, `ProductVariantSectionProps`) y sus líneas en los índices.
+  - **Tests:** 17 tests nuevos (8 de `StorefrontMarkdown` y 9 de la galería) y el del formulario de arrepentimiento, movido.
+  - **Verificación:** ESLint limpio en lo tocado; `tsc` sin errores en todo el repo; comprobaciones 2, 4, 6 y 6b vacías. La suite completa deja 24 archivos rojos, todos de integración con base de datos: sin estos cambios fallan igual, y el conjunto exacto de tests que cae varía entre corridas, así que son inestables y no vienen de esta etapa.
+- **Correcciones al plan que salieron al implementar:**
+  - **`ProductVariantSection` y `VariantSelector` eran código muerto.** El plan decía que los usaba la tienda, pero nadie los importaba (solo su índice, que a su vez no tenía importadores, y un comentario). Se borraron en vez de moverse, como pide la regla del repo para lo que nadie usa. Si se necesitan, están en el historial de git.
+  - **La galería nueva corrige un texto, no una conducta:** el vacío decía "No image set yet" en inglés y escrito a mano; la copia usa el mensaje `noImages` ("Todavía no hay imágenes") que ya existía. La del administrador no se tocó.
+  - **La copia hereda dos defectos de la original, a propósito, para no mezclar cambios:** el efecto de zoom y de escala usa `group-hover` sin que el contenedor tenga la clase `group` (nunca se activa), y el visor usa `max-w-90vw` y `max-h-90vh`, que no son clases de Tailwind. El visor de zoom sigue siendo un `div` armado a mano (sin foco atrapado): se reemplaza en la etapa 5.
+  - **El renderer original de markdown sigue** para el editor del administrador y las páginas legales; solo la tienda usa la copia.
+  - **Todavía con componentes globales (se migran en la etapa 4):** las reseñas (el `Button` global y colores de la app), la confirmación de arrepentimiento (`BaseCard`, `Text`, `Title`, `Button`, `CopyButton`) y la página `/withdrawal`. `WITHDRAWAL_PAGE_MUTED_COLOR` sigue, por eso la comprobación 3 todavía no da vacío.
+- **Pendiente de la etapa:** la prueba manual (guía 9.3), que necesita abrir la tienda.
 
 ### Etapa 4: migrar las pantallas
 
@@ -187,6 +201,7 @@ Reglas: imports con `@/`, constantes en `constants/` (archivo nuevo `storefront-
 - **Tareas:**
   - `StorefrontDialog`, `StorefrontSheet`, `StorefrontDropDrawer`, `StorefrontDropdownMenu`, `StorefrontTooltip`, `StorefrontCollapsible`, con el tema aplicado dentro del portal.
   - Migrar la confirmación del checkout (`checkout-form`), `legal-content-dialog`, `cart-drawer`, menú de cuenta, menú del celular, filtros y ordenar, el tooltip de sucursal y el colapsable de filtros.
+  - Reemplazar el visor de zoom de `StorefrontImageGallery` (un `div` fijo con `role="dialog"`, sin foco atrapado ni bloqueo de scroll) por `StorefrontDialog`.
   - Borrar `DialogFooter layout="legacy"` y su rama de código en `dialog.tsx`, junto con su tipo en `dialog.types.ts`.
   - Si los overlays ya llevan el tema, borrar `StorefrontThemeVars` y su uso en el layout; si algún portal sigue necesitándolo, dejarlo y anotar cuál.
 - **Tests:** actualizar `checkout-dialog-flow` y los que dependan del pie viejo.
@@ -276,8 +291,12 @@ grep -rnE "<(button|input|select|textarea)\b" features/storefront "app/[locale]/
 grep -rn 'layout="legacy"\|"legacy" | "actions"' features app --include=*.ts --include=*.tsx
 
 # 6. Nadie importa las rutas viejas de lo que se movió (etapa 3; no debe devolver nada)
-grep -rnE "products/components/(product-reviews|product-variant-section|variant-selector)|withdrawal-requests/components/withdrawal-request-(form|confirmation)|withdrawal-requests/constants/withdrawal-page" \
+grep -rnE "products/components/(product-reviews|product-variant-section|variant-selector)|withdrawal-requests/components/withdrawal-request-(form|confirmation)|withdrawal-requests/constants/withdrawal-page|storefront/components/whatsapp-icon" \
   features app --include=*.ts --include=*.tsx
+
+# 6b. La tienda ya no usa la galería del administrador (etapa 3; no debe devolver nada)
+grep -rn "products/components/product-image-gallery" "app/[locale]/s" features/storefront \
+  --include=*.ts --include=*.tsx | grep -v "storefront-image-gallery.tsx"
 ```
 
 Notas: la 1 usa `^features/storefront/components/ui/` porque `grep -r` imprime la ruta relativa; las páginas de `app/[locale]/s` sí cuentan y no deben importar shadcn ni globales visuales. Si una comprobación da un falso positivo legítimo (por ejemplo `StorefrontMarkdown`, si algún día importa algo del renderer original), anotarlo en la sección 6 en vez de ignorar el resultado.
@@ -350,19 +369,22 @@ No hay prueba manual: ninguna pantalla usa todavía las primitivas, así que no 
 
 ### 9.3 Etapa 3: mover y duplicar lo compartido
 
-**Se espera que no cambie nada a la vista**: son piezas que cambian de carpeta, salvo `StorefrontMarkdown`, que sí cambia colores. La prueba es que **nada se rompa** después de mover.
+**Se espera que casi nada cambie a la vista**: son piezas que cambian de carpeta. Cambios a propósito: los términos legales de la tienda (`StorefrontMarkdown`) ahora usan los colores de la tienda, la galería usa el radio y el color principal de la tienda, y el estado sin imágenes está en español. La prueba es que **nada se rompa** después de mover.
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
 | 3.1 | Galería del detalle (copia propia) | Abrir el detalle de P3 | Se ve la imagen principal y las miniaturas. Al elegir una miniatura cambia la imagen. Se puede ampliar y se cierra con Escape. Todo en los colores de la tienda | |
 | 3.2 | Galería del administrador intacta | En el admin, abrir el detalle de P3 | La galería del hero del producto se ve y funciona como antes | |
-| 3.3 | Reseñas | Abrir el detalle de un producto. Si algún producto tiene reseñas, abrir ese | Si tiene reseñas, se ven con su puntaje, sin cambios. Si no tiene, la página no se rompe | |
+| 3.3 | Reseñas | Abrir el detalle de un producto. Si algún producto tiene reseñas, abrir ese; si hay más de una página, pulsar "Cargar más" | Si tiene reseñas, se ven con su puntaje, sin cambios, y "Cargar más" agrega las siguientes. Si no tiene, la página no se rompe | |
 | 3.4 | Variantes del detalle | Abrir P2, elegir una variante, agregar al carrito y abrir el carrito | El precio, el stock y el botón de agregar reflejan la variante. El carrito la muestra con su nombre | |
 | 3.5 | Arrepentimiento completo | Abrir `/es/s/{tienda}/withdrawal`, completar con un pedido real y enviar | Se ve la página con sus tarjetas y listas, el formulario envía y aparece la confirmación con el código. Los textos están en español, sin claves tipo `storefront.withdrawal.xxx` | |
 | 3.6 | Arrepentimiento en el admin | En el admin, Pedidos, Arrepentimientos | La solicitud de 3.5 aparece en la lista y su detalle abre bien | |
 | 3.7 | Términos con los colores de la tienda | Abrir los términos desde el pie y desde el checkout, con la tienda oscura | Los títulos, párrafos, listas, enlaces, cita, tabla y código se ven con el texto y el color principal de la tienda. Ya no aparecen los grises ni el naranja de Lanzate | |
 | 3.8 | Términos del admin y legales sin cambio | En el admin, Configuración, Legal (la vista previa del editor) y, si hay términos pendientes de aceptar para tu usuario, `/es/accept-terms` | Se ven como antes, con la paleta de la app | |
-| 3.9 | Ícono de WhatsApp de la landing | Abrir `/es` y buscar la sección de inteligencia | El ícono de WhatsApp se ve igual que antes | |
+| 3.9 | Ícono de WhatsApp | Abrir `/es` (sección de inteligencia de la landing), una tarjeta de pedido en "Mis pedidos" y el seguimiento de un pedido de una tienda con WhatsApp | El ícono se ve igual en los tres lugares | |
+| 3.10 | Producto sin imágenes | Abrir un producto sin imágenes | Se ve un recuadro punteado con "Todavía no hay imágenes" (antes decía "No image set yet" en inglés) y no hay botones | |
+| 3.11 | Teclado en la galería | En P3, enfocar la imagen principal y usar flecha izquierda, flecha derecha, Enter y Escape | Las flechas cambian de imagen, Enter amplía y Escape cierra | |
+| 3.12 | Detalle de producto del administrador | En el admin, abrir un producto con variantes | Se ve como antes (se borraron `VariantSelector` y `ProductVariantSection`, que no se usaban) | |
 
 ### 9.4 Etapa 4: migrar las pantallas
 
