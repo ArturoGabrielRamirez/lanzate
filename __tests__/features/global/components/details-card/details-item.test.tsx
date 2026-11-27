@@ -91,27 +91,29 @@ describe('DetailsItem pencil slot', () => {
     expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
   });
 
-  it('keeps a slot of the same width with or without a pencil, so the values line up', () => {
-    const withPencil = renderItem().container.querySelector('[data-slot="details-item-actions"]')!;
+  it('puts the pencil before the figure, so the figures end at the same edge with or without a pencil', () => {
+    const withPencil = renderItem();
+    const figure = screen.getByText('No');
+    const pencilSlot = withPencil.container.querySelector('[data-slot="details-item-actions"]')!;
+    // The pencil comes first in the row, the figure last
+    expect(pencilSlot.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(figure.parentElement!.lastElementChild).toBe(figure);
     cleanup();
-    const without = render(<DetailsItem label="Categorías" value="Sin categorías" />).container.querySelector(
-      '[data-slot="details-item-actions"]',
-    )!;
-
-    expect(without.className).toBe(withPencil.className);
-    expect(without.className).toContain('w-6');
+    const without = render(<DetailsItem label="Categorías" value="Sin categorías" />);
+    expect(without.container.querySelector('[data-slot="details-item-actions"]')).toBeNull();
+    expect(screen.getByText('Sin categorías').parentElement!.lastElementChild).toBe(screen.getByText('Sin categorías'));
   });
 });
 
 describe('DetailsItem layout', () => {
-  it('is the compact line of the detail pages: a divider under it, as tall as its text', () => {
+  it('is the compact line of the detail pages: a divider under it, as tall as its text, no pencil slot when it has no pencil', () => {
     const { container } = render(<DetailsItem label="Expected" value="$ 0,00" hideEditButton />);
     const row = screen.getByText('Expected').parentElement!;
     expect(row.className).toContain('border-b');
     expect(row.className).toContain('py-1');
     // Every row keeps its divider, the last one too
     expect(row.className).not.toContain('last:border-b-0');
-    expect(container.querySelector('[data-slot="details-item-actions"]')!.className).toContain('h-3.5');
+    expect(container.querySelector('[data-slot="details-item-actions"]')).toBeNull();
     expect(screen.getByText('$ 0,00')).toBeTruthy();
   });
 });
