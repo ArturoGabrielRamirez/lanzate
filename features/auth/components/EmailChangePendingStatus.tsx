@@ -16,9 +16,9 @@ import {
   RESEND_COOLDOWN_S,
 } from "@/features/auth/constants/email-change.constants";
 import type { EmailChangePendingStatusProps } from "@/features/auth/types/components";
+import { BaseCard, BaseCardContent } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { Spinner } from "@/features/global/components/spinner/spinner";
-import { Card, CardContent } from "@/features/shadcn/components/ui/card";
 
 /**
  * EmailChangePendingStatus Component
@@ -160,8 +160,8 @@ export function EmailChangePendingStatus({
         <p className="text-sm text-muted-foreground">{t("description")}</p>
       </div>
 
-      <Card>
-        <CardContent className="pt-6 space-y-4">
+      <BaseCard variant="default" rounded="md" grainy>
+        <BaseCardContent className="space-y-4">
           {/* Email addresses involved */}
           <div className="space-y-3">
             <div className="flex items-center gap-3">
@@ -212,8 +212,8 @@ export function EmailChangePendingStatus({
           <p className="text-xs text-muted-foreground">
             {t("expiration", { time: timeRemaining })}
           </p>
-        </CardContent>
-      </Card>
+        </BaseCardContent>
+      </BaseCard>
 
       {/* Action buttons */}
       <div className="flex flex-wrap gap-3">

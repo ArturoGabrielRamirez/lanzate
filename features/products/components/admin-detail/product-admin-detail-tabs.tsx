@@ -8,16 +8,11 @@ import { useRef, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/global/components/tabs/tabs';
 import { useScrollIntoViewOnArrival } from '@/features/global/hooks/use-scroll-into-view-on-arrival';
 import { updateProductAction } from '@/features/products/actions/update-product.action';
-import { PRODUCT_DETAIL_MESSAGES, PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TAB_TRIGGER_CLASS, PRODUCT_DETAIL_TABS } from '@/features/products/constants';
+import { PRODUCT_DETAIL_MESSAGES, PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from '@/features/products/constants';
 import type { BatchTabEnableStateProps, ProductAdminDetailTabsProps } from '@/features/products/types/components';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/features/shadcn/components/ui/tabs';
 
 function BatchTabEnableState({ productId }: BatchTabEnableStateProps) {
   const t = useTranslations('store.productExpiry');
@@ -91,13 +86,13 @@ export function ProductAdminDetailTabs({
   return (
     <div ref={tabsRef} data-arrived={arrived} className="group/arrival scroll-mt-24">
       <Tabs value={tab} onValueChange={(value) => void setTab(value as typeof tab)}>
-        <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b bg-transparent p-0 h-auto">
-          <TabsTrigger value={PRODUCT_DETAIL_TABS.VARIANTS} className={PRODUCT_DETAIL_TAB_TRIGGER_CLASS}>
+        <TabsList>
+          <TabsTrigger value={PRODUCT_DETAIL_TABS.VARIANTS}>
             <Package className="h-4 w-4 shrink-0" />
             <span>{t(PRODUCT_DETAIL_MESSAGES.TAB_VARIANTS)}</span>
           </TabsTrigger>
 
-          <TabsTrigger value={PRODUCT_DETAIL_TABS.BATCHES} className={PRODUCT_DETAIL_TAB_TRIGGER_CLASS}>
+          <TabsTrigger value={PRODUCT_DETAIL_TABS.BATCHES}>
             <CalendarClock className="h-4 w-4 shrink-0" />
             <span>{t('store.productExpiry.batchesTab')}</span>
           </TabsTrigger>

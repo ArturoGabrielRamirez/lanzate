@@ -6,11 +6,8 @@ import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { BaseCard, BaseCardContent } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import {
-  Card,
-  CardContent,
-} from '@/features/shadcn/components/ui/card';
 import { followUserAction } from '@/features/user-profile/actions/follow-user.action';
 import type { PrivateProfileCardProps } from '@/features/user-profile/types';
 
@@ -34,8 +31,8 @@ export function PrivateProfileCard({
   }
 
   return (
-    <Card className="mx-auto max-w-sm mt-8">
-      <CardContent className="flex flex-col items-center gap-4 py-10 px-6 text-center">
+    <BaseCard variant="default" rounded="md" grainy className="mx-auto max-w-sm mt-8">
+      <BaseCardContent className="flex flex-col items-center gap-4 py-10 px-6 text-center">
         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
           <Lock className="h-7 w-7 text-muted-foreground" aria-hidden />
         </div>
@@ -63,7 +60,7 @@ export function PrivateProfileCard({
             </Link>
           </Button>
         )}
-      </CardContent>
-    </Card>
+      </BaseCardContent>
+    </BaseCard>
   );
 }

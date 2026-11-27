@@ -37,6 +37,7 @@ import { useForm, FormProvider, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 
+import { Badge } from "@/features/global/components/badge/badge";
 import { ActionButton } from "@/features/global/components/button/action-button";
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
@@ -80,7 +81,6 @@ import type {
 import type { InitialStockBranchOption } from "@/features/products/types/initial-stock-branch-field.types";
 import type { FormStockAdjust, StockBranchRow } from "@/features/products/types/product-form-stock.types";
 import { combinationKey, mergeVariantCombinations } from "@/features/products/utils";
-import { Badge } from "@/features/shadcn/components/ui/badge";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
 import {
   RadioGroup,
@@ -1132,7 +1132,7 @@ export function OptionsVariantsStep({
                 title={t("editChoiceTooltip")}
                 className="inline-flex"
               >
-                <Badge variant="secondary" className="gap-1.5 py-1.5 px-3 text-sm cursor-pointer hover:bg-secondary/70 transition-colors">
+                <Badge variant="secondary">
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.span
                       key={hasVariants ? "variants" : "simple"}
@@ -1164,7 +1164,7 @@ export function OptionsVariantsStep({
                   title={t("editChoiceTooltip")}
                   className="inline-flex"
                 >
-                  <Badge variant="secondary" className="gap-1.5 py-1.5 px-3 text-sm cursor-pointer hover:bg-secondary/70 transition-colors">
+                  <Badge variant="secondary">
                     <AnimatePresence mode="popLayout" initial={false}>
                       <motion.span
                         key={isDigital ? "digital" : "physical"}

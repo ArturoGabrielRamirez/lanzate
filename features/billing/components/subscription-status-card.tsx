@@ -23,7 +23,7 @@ import { SUBSCRIPTION_STATUS_TRANSLATION_KEYS } from '@/features/billing/constan
 import type { SubscriptionStatusCardProps } from '@/features/billing/types/components';
 import { formatDateForArgentina, getStatusBadgeVariant } from '@/features/billing/utils/subscription-status-card.utils';
 import { Badge } from '@/features/global/components/badge/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/features/shadcn/components/ui/card';
+import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
 import { isFreePlan, isEnterprisePlan } from '@/features/subscriptions/config';
 import { Link } from '@/i18n/navigation';
 
@@ -40,14 +40,9 @@ export function SubscriptionStatusCard({
   const statusLabel = SUBSCRIPTION_STATUS_TRANSLATION_KEYS[status] ? tStatus(SUBSCRIPTION_STATUS_TRANSLATION_KEYS[status]) : status;
 
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <CreditCard className="size-5" />
-          {tCard('title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+    <BaseCard variant="default" rounded="md" grainy className={className}>
+      <BaseCardHeader icon={<CreditCard />} title={tCard('title')} />
+      <BaseCardContent>
         <div className="space-y-3">
           {/* Plan Type Badge */}
           <div className="flex items-center justify-between">
@@ -116,7 +111,7 @@ export function SubscriptionStatusCard({
             </Link>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </BaseCardContent>
+    </BaseCard>
   );
 }

@@ -8,9 +8,10 @@
  * Renders nothing when there is no overage.
  */
 
+import { AlertTriangle } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
-import { Alert, AlertDescription, AlertTitle } from '@/features/shadcn/components/ui/alert';
+import { Item } from '@/features/global/components/item/item';
 import { getPlanDisplayName } from '@/features/subscriptions/config';
 import type { PlanLimitOverages } from '@/features/subscriptions/types/plan-limits.types';
 
@@ -36,9 +37,18 @@ export async function PlanLimitOverageBanner({
   const tRoot = await getTranslations();
 
   return (
-    <Alert variant="warning" className={className}>
-      <AlertTitle>{t('title')}</AlertTitle>
-      <AlertDescription>
+    <Item
+      role="alert"
+      variant="warning"
+      rounded="md"
+      padding="md"
+      icon={<AlertTriangle />}
+      iconVariant="warning"
+      label={t('title')}
+      className={className}
+      descriptionClassName="whitespace-normal overflow-visible"
+      description={
+        <>
         <p>{t('description', { plan: tRoot(getPlanDisplayName(accountType)) })}</p>
         <ul className="mt-2 list-disc pl-4">
           {overages.stores && (
@@ -63,7 +73,8 @@ export async function PlanLimitOverageBanner({
             );
           })}
         </ul>
-      </AlertDescription>
-    </Alert>
+        </>
+      }
+    />
   );
 }

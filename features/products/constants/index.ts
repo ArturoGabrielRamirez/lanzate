@@ -84,4 +84,4 @@ export {
   STOCK_ADJUSTMENT_NOTE_MAX_LENGTH,
   NAVI_STOCK_ADJUSTMENT_NOTE,
 } from "@/features/products/constants/product-inventory-adjust.constants";
-export { PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TAB_TRIGGER_CLASS, PRODUCT_DETAIL_TABS } from "@/features/products/constants/product-detail-tabs.constants";
+export { PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from "@/features/products/constants/product-detail-tabs.constants";
