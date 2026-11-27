@@ -424,7 +424,7 @@ Además de lo del §9.4, la fase 4 (`Input`, `Textarea` y `Label` de shadcn a ma
 
 | Bloque | Qué queda |
 |---|---|
-| §8.1 `<form>` y errores de campo | **Revisado** (§8.14): los 18 `<form>` se quedan como excepción; de los 14 mensajes, 8 son candidatos a `Item destructive` / `ErrorState` con cambio de aspecto (a decidir) |
+| §8.1 `<form>` y errores de campo | **Hecho en parte** (§8.14): 9 de los 18 `<form>` pasaron al `Form` global y 9 se quedan como excepción; de los 14 mensajes, 8 son candidatos a `Item destructive` / `ErrorState` con cambio de aspecto (a decidir) |
 | §8.4 superficies | 5 `<table>` a mano, `animate-pulse` en 5 archivos, badges armados con `<span>`, avisos "sin resultados" del POS |
 | §8.5 navegación con idioma (3l) | 11 `next/link` directos, 12 archivos con `router.push/replace/back` de `next/navigation`, 11 con `usePathname`, 14 `redirect`, 3 paginadores propios (los 22 que solo hacen `router.refresh()` son legítimos) |
 | §8.6 fechas, números e idioma (3k) | todo: solo hay análisis; faltan decisiones de Arturo y Horacio |
@@ -454,22 +454,28 @@ Con esto, en la tabla de pendientes de §8.12 salen §8.2 y §8.3 y de §8.5 la 
 
 ### 8.14 Formularios restantes: revisión de la rama `refactor/form-leftovers` (2026-11-26)
 
-**Conclusión: los 18 `<form>` nativos no se migran al `Form` global.** Se leyó cada uno (hooks, envío y pie) antes de tocar nada. La premisa de la auditoría ("`<form>` sin el `Form` global") no se sostiene: **todos ya usan las piezas globales** (`FormProvider` de react-hook-form con `InputField`, `SelectField`, `NumberField`, `CheckboxField` y `DialogFormFooter`) y arman el envío ellos mismos porque su flujo no es el del `Form`:
+**Conclusión: 9 de los 18 `<form>` nativos pasan al `Form` global y 9 se quedan como excepción.** Se leyó cada uno (hooks, envío y pie) antes de tocar nada. Todos ya usaban las piezas globales (`FormProvider` con `InputField`, `SelectField`, `NumberField`, `CheckboxField` y `DialogFormFooter`) y armaban el envío ellos mismos. La primera lectura de esta revisión los dejó a todos como excepción porque migrarlos cambia lo que se ve (aviso de carga, orden de los avisos, regla del botón). **Esa premisa estaba mal:** esas diferencias son justamente lo que se quiere normalizar, siempre que quede igual en todos los formularios. Lo que sí impide migrar es que el flujo no sea "una acción de servidor con respuesta".
 
-| Qué hace el `Form` global | Qué hacen estos diálogos |
+**Qué cambia en los 9 migrados** (igual en todos): aviso de carga mientras se envía y después el de éxito o error (`toast.promise`), el mensaje del servidor traducido cuando lo hay, y el botón de guardar deshabilitado mientras hay errores. Cada uno lleva su test de comportamiento, escrito primero sobre el código viejo y repetido después sin tocarlo.
+
+| Migrado | Detalle |
 |---|---|
-| `toast.promise`: aviso de "cargando", y éxito o error | `toast.success` / `toast.error` recién con la respuesta, sin aviso de carga |
-| Cierra por `onSuccess` y no conoce el diálogo | Cierran con `onDone()` y `onOpenChange(false)` dentro del envío |
-| Una sola acción de servidor | Varios flujos: cola sin conexión del POS (abrir turno, movimientos), subida de comprobante (gasto), confirmación previa (promociones), pasos fuera del `<form>` (cierre de turno) |
-| Deshabilita enviar si hay errores | Cada uno decide cuándo (varios no lo deshabilitan) |
+| `pay-supplier-payment-dialog`, `supplier-payment-form-dialog`, `correct-count-dialog`, `cash-register-form-dialog` | Cajas. Los tres últimos eligen la acción dentro de `formAction`. |
+| `invite-employee-dialog`, `edit-employee-dialog` | Empleados. La invitación usa `resetOnSuccess`. |
+| `edit-variant-form` | Suma la opción `footerBleed` al `Form` (el pie dentro de un contenedor con su propio padding). |
+| `edit-profile-dialog` | Pasa de `useState` a `useForm`; el límite de la biografía es un esquema local. Un texto en blanco se sigue enviando como `undefined`. |
+| `register-cash-between-shifts-dialog` | La verificación contra el efectivo disponible va dentro de `formAction` y devuelve el mismo mensaje de error (el campo ya topea el importe, así que es una red de seguridad). |
 
-Migrarlos cambiaría lo que ve la persona (aparece un aviso de carga, otro orden de avisos, otra regla para habilitar el botón) en pantallas de cajas, empleados y promociones que hoy funcionan. No se justifica por quitar ~20 líneas de cada una. Quedan como excepción documentada en `refactor-log.md` §5.
-
-| Grupo | Archivos |
+| Se queda | Por qué no encaja con el `Form` |
 |---|---|
-| Diálogos de cajas (flujo propio, algunos con cola sin conexión) | `open-cash-shift-dialog`, `close-cash-shift-dialog`, `cash-movement-dialog`, `store-expense-dialog`, `supplier-payment-form-dialog`, `pay-supplier-payment-dialog`, `register-cash-between-shifts-dialog`, `correct-count-dialog`, `cash-register-form-dialog`, `cash-settings-panel` |
-| Empleados | `invite-employee-dialog`, `edit-employee-dialog` |
-| Otros con envío propio | `edit-profile-dialog` (sin react-hook-form, con `useState`), `edit-variant-form`, `accept-terms-button`, `store-theme-editor-dialog`, `generate-flyer-dialog`, `sale-event-form` (con confirmación previa) |
+| `open-cash-shift-dialog`, `cash-movement-dialog` | Cola sin conexión del POS: cuando no hay red guardan la operación en la cola en lugar de llamar a la acción. |
+| `close-cash-shift-dialog` | Asistente de varios pasos (lista, retiro, conteo, resultado); el envío es solo el último. |
+| `store-expense-dialog` | El comprobante se sube aparte, y el diálogo no se puede cerrar mientras sube o envía: depende del estado de envío, que el `Form` no expone. |
+| `cash-settings-panel` | No es un diálogo: el botón Guardar vive en la cabecera de una tarjeta y aparece solo con cambios; tras guardar, la respuesta pasa a ser la nueva base del formulario. |
+| `accept-terms-button` | No tiene aviso de éxito (navega, a veces a otro dominio con `window.location.assign`), y su botón es grande, con ancho propio y su propia regla para habilitarse. |
+| `store-theme-editor-dialog` | El pie queda fijo fuera de la zona con scroll (`submitForm` con id) y devuelve el resultado a la pantalla (`onSuccess(payload)`). |
+| `generate-flyer-dialog` | No guarda nada en el servidor: pide la imagen a una ruta de la API y la muestra; su "formulario" solo actualiza la vista previa. |
+| `sale-event-form` | Formulario de página entera, recibe `onSubmit` del padre y pide confirmación previa si el descuento es del 100 %. |
 
 **Los 14 `<p className="text-destructive">` tampoco son errores de formulario**, salvo tres. Clasificación:
 
