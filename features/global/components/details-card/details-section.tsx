@@ -15,7 +15,7 @@ export function DetailsSection({
         </div>
       )}
       <div className="px-3 pt-2.5 pb-1">
-        <Text as="span" size="eyebrow" tone="muted" weight="bold">
+        <Text as="span" size="eyebrow" tone="primary" weight="bold">
           {title}
         </Text>
       </div>
