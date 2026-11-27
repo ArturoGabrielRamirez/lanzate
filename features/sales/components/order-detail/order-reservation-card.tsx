@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import { Text } from '@/features/global/components/typography/text/text';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
@@ -40,12 +41,12 @@ export function OrderReservationCard({ orderId, expiresAt, expired, canUpdateOrd
   };
 
   return (
-    <div
-      className={
-        expired
-          ? 'rounded-lg border border-destructive/40 bg-destructive/5 p-4 flex items-start gap-3'
-          : 'rounded-lg border border-border p-4 flex items-start gap-3'
-      }
+    <BaseSurface
+      variant={expired ? 'destructive' : 'outline'}
+      padding="md"
+      rounded="control"
+      role={expired ? 'alert' : 'status'}
+      className="flex items-start gap-3"
     >
       <Clock className={expired ? 'size-5 mt-0.5 shrink-0 text-destructive' : 'size-5 mt-0.5 shrink-0 text-muted-foreground'} />
       <div className="flex flex-1 flex-col gap-2 min-w-0">
@@ -61,6 +62,6 @@ export function OrderReservationCard({ orderId, expiresAt, expired, canUpdateOrd
           </div>
         )}
       </div>
-    </div>
+    </BaseSurface>
   );
 }
