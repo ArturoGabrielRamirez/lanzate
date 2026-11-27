@@ -111,7 +111,7 @@ describe('DetailsItem layout', () => {
     expect(row.className).toContain('py-1');
     // Every row keeps its divider, the last one too
     expect(row.className).not.toContain('last:border-b-0');
-    expect(container.querySelector('[data-slot="details-item-actions"]')!.className).toContain('h-5');
+    expect(container.querySelector('[data-slot="details-item-actions"]')!.className).toContain('h-3.5');
     expect(screen.getByText('$ 0,00')).toBeTruthy();
   });
 });

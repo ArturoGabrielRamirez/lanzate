@@ -44,14 +44,14 @@ export function DetailsItem({
         </Text>
         {/*
           The pencil has its own fixed-width slot at the right edge, after the figure, so the figures
-          of all the rows line up whether or not they have a pencil. It is as tall as the text (the
+          of all the rows line up whether or not they have a pencil. It is as tall as the text, 14px (the
           button overflows it), so a row with a pencil is not taller than one without. Shown on
           hover; on a touch screen there is no hover, so it is always shown. A row with no edit
           action has no pencil: a disabled one that does nothing only suggests something that is not there.
         */}
         <div
           data-slot="details-item-actions"
-          className="flex h-5 w-6 shrink-0 items-center justify-center opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
+          className="flex h-3.5 w-6 shrink-0 items-center justify-center opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
         >
           {!hideEditButton && editTrigger ? (
             <EditTriggerTooltip tip={editTip}>{editTrigger}</EditTriggerTooltip>
