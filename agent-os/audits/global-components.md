@@ -424,7 +424,7 @@ Además de lo del §9.4, la fase 4 (`Input`, `Textarea` y `Label` de shadcn a ma
 
 | Bloque | Qué queda |
 |---|---|
-| §8.1 `<form>` y errores de campo | **Hecho en parte** (§8.14): 9 de los 18 `<form>` pasaron al `Form` global y 9 se quedan como excepción; de los 22 avisos en rojo, 13 (8 con caja o ícono y 5 estados de panel) son candidatos a `Item destructive` / `ErrorState` con cambio de aspecto (a decidir) |
+| §8.1 `<form>` y errores de campo | **Hecho en parte** (§8.14): 9 de los 18 `<form>` pasaron al `Form` global y 9 se quedan como excepción; los 22 avisos en rojo y los de paleta se resolvieron en §8.15 (cajas a `BaseSurface`, texto a `Text` con `tone`) |
 | §8.4 superficies | 5 `<table>` a mano, `animate-pulse` en 5 archivos, badges armados con `<span>`, avisos "sin resultados" del POS |
 | §8.5 navegación con idioma (3l) | 11 `next/link` directos, 12 archivos con `router.push/replace/back` de `next/navigation`, 11 con `usePathname`, 14 `redirect`, 3 paginadores propios (los 22 que solo hacen `router.refresh()` son legítimos) |
 | §8.6 fechas, números e idioma (3k) | todo: solo hay análisis; faltan decisiones de Arturo y Horacio |
@@ -485,3 +485,79 @@ Con esto, en la tabla de pendientes de §8.12 salen §8.2 y §8.3 y de §8.5 la 
 | Aviso con ícono o caja (8) | `mp-reauth-alert-banner`, `mp-chargeback-alert`, `delete-confirmation-dialog` (advertencia), `order-refund-dialog` (falla del reembolso), `schedule-edit-dialog` (horario inválido; la caja ya es `BaseSurface`, solo el `<p>` es nativo), `ai-create-product-content` y `scan-product-content` (error de la IA y de la cámara, la misma caja armada a mano), `options-variants-step` (precio obligatorio, con ícono y sin caja) | Candidatos a `Item variant="destructive"` con `role="alert"`; cambia el aspecto, hay que revisar en pantalla |
 | Estado de un panel o de una lista (5) | `conversation-read-view` y `conversation-list-view` (Navi), `mp-dynamic-qr-block` (con su propio reintento), `open-cash-shift-dialog` (sucursales y cajas que no cargaron, cada una con su reintento) | Candidatos a `ErrorState`; cambia el aspecto |
 | No es un error de formulario (3) | `stock-availability-card` ("sin stock"), `pos-checkout-form-content` (faltante en la sucursal de retiro), `payment-method-config-dialog` (faltante de datos, con `data-testid` que usa un test) | Se quedan |
+
+**Resuelto en §8.15 (2026-11-27):** las pistas de campo pasan a `Text tone="destructive"`; las cajas con ícono (y 6 más que no estaban contadas: cinco ámbar del flujo de cancelar y reembolsar y la roja de la cuenta regresiva del borrado) pasan a `BaseSurface variant` con `role`; de los 5 paneles, los de Navi y el QR ya eran `Text` y los dos de `open-cash-shift-dialog` pasan a `BaseSurface destructive` con su botón de reintentar. No se creó un `Notice` ni se usó `Item`: el repo ya tenía ese patrón.
+
+
+### 8.15 Texto y avisos: rama `refactor/text-and-notices` (2026-11-27)
+
+**Conclusión: de los 440 `<p>` nativos quedan 6 en la app (más 29 de tickets y 1 de `global-error`), y `Text` pasa de 118 usos en 41 archivos a 604 en 241.** Se amplió `Text` para que sirva a lo que la gente escribía a mano, se migró todo lo que se podía con las mismas clases finales, y lo que queda afuera está listado abajo con su motivo. Se apiló sobre `refactor/form-leftovers`; sin push ni cambio de versión.
+
+**Cómo se verificó.** (1) Un script con el árbol de TypeScript compara, por cada `<p>`, `<span>` o `Text`, las clases finales de `Typography` antes y después, y solo toca los que dan **exactamente** el mismo conjunto (0 inseguros en todas las pasadas; los cambios de color a un `tone` y el `tabular-nums` que sobra con `mono` son las únicas diferencias permitidas). (2) En el navegador, un iframe por página captura los estilos calculados de todos los textos (tamaño, peso, fuente, color, alineación, interlineado, margen, recorte) con el código de antes y el de después, y se comparan texto por texto: más de 4.700 textos en 48 páginas sin diferencias en las fases 1 a 3, y las diferencias de las fases 4 a 6 eran todas las esperadas. (3) `tsc`, eslint y la suite (siempre los mismos 9 fallos de componentes que ya había; el resto son de integración con base de datos y cambian entre corridas).
+
+| Fase | Commit | Qué |
+|---|---|---|
+| 1 | `87f6fce1b` | `Text` suma `tone`, `leading`, `mono`, `truncate`, `clamp`, `flush` y los tamaños `caption`, `eyebrow`, `eyebrow-sm`; **deja de forzar `font-normal` y `text-left`** (hereda peso y alineación del contenedor). Los 8 `Text sm` que dependían del peso normal llevan `weight="normal"` |
+| 2 | `3b792e072` | 90 `Text` existentes cambian `className` por props |
+| 3 | `a6fbcdb1b` | 214 `<p>` (apagados `text-sm` / `text-xs` y rojos) |
+| 3b | `237abeb7e`, `82ae20dc6` | `tone="inherit"`, `tone="foreground"` y `size="inherit"`; 112 `<p>` más (casi todos tooltips, que toman el color de su contenedor) |
+| 4 | `a93b04151` | Etiquetas `eyebrow`, `2xs` y `mono`: 7 `<p>` y 24 `<span>` |
+| 4b | `f1940c03b`, `823f902e5` | `tabular`; 41 `<span>` con `font-mono` y 15 `Text` con `tabular-nums` |
+| 5 | `8af945e87` | Landing, páginas públicas y legales: 35 `<p>` y 10 `<span>` |
+| 6 | `459092078`, `24f98f6c8` | Avisos: cajas a `BaseSurface`, `<p>` de paleta a `tone` |
+| 6b | `54a41e9bc` | Arreglo de un test (`pos-page-content-shortcuts` mockeaba `sonner` sin `promise`, desde la migración de `pay-supplier-payment-dialog`) |
+
+**Opciones de `Text` (todas aditivas).** `size`: `lg`, `base`, `sm`, `xs` (14 px apagado), `caption` (12 px apagado), `2xs` (11 px), `eyebrow`, `eyebrow-sm`, `inherit` (sin clases de tamaño ni margen). `tone`: `default`, `inherit`, `foreground`, `muted`, `primary`, `destructive`, `success`, `warning`, `info`. Además `leading`, `mono`, `tabular`, `truncate`, `clamp`, `flush`, `weight` y `align`. `Typography` usado directo (unos 12 sitios, `Title` entre ellos) conserva sus defaults.
+
+**Cambios de aspecto a propósito.**
+| Cambio | Dónde |
+|---|---|
+| Tres `Text` dentro de un contenedor `text-center` ahora se centran (antes salían a la izquierda por el `text-left` forzado) | estado vacío de medios de pago (`branch-payment-methods-section`, hoy sin usar) y los dos textos de "cuenta eliminada" del perfil público |
+| `text-[10px]` pasa a `2xs` (11 px, con su interlineado) | panel de cookies, "Clic para abrir en nueva pestaña" de Navi, fechas de listas (turnos, movimientos, POS, vencimientos, líneas de tiempo), variación de analíticas, nota de la guía |
+| Texto primario al 70 u 80 % pasa a `tone="primary"` (100 %) | "Index" y "Legal" del pie de la landing, índice legal, marca "✦ NAVI" de la guía |
+| Versión legal de 12 a 11 px | `legal-page-shell` |
+| Avisos: fondo del `destructive` un poco más intenso (10 y 5 % a 15 %), borde más suave (40 % a 30 %), y los de 12 px de padding pasan a 8 px | cajas migradas a `BaseSurface` |
+| Colores de paleta (`amber`, `yellow`, `blue`, `green`, `red`, `orange`) pasan a los tokens `warning`, `info`, `success`, `destructive` | 21 `<p>`, 6 cajas y el contador de cuota de Navi |
+
+**Lo que queda afuera, y por qué.**
+| Qué | Por qué |
+|---|---|
+| `plan-card` (precio, `text-2xl`), `checkout-success-overlay` (total, `text-3xl`), `user-profile-not-found` ("404", `text-4xl`) | Cifras de pantalla con un estilo propio cada una; no justifican un tamaño nuevo en `Text` |
+| `signup/confirmation` y `reset-password/confirmation` (descripción, `text-base`) | `Text` no tiene un tamaño plano de 16 px: `size="base"` agrega `leading-7` y un margen de 24 px |
+| `media-item` (error de imagen, `text-[10px] text-white`, `line-clamp-2`) | Texto blanco sobre el overlay de la imagen |
+| Tickets de impresión (`order-receipt`, `order-refund-receipt`, `cash-shift-receipt`; 29 `<p>`) | Papel blanco con `text-black` y medidas fijas (10, 11 y 12 px) |
+| `app/global-error.tsx` | Estilos en línea a propósito: reemplaza el layout raíz cuando falla |
+| Plantillas de email | Usan el `Text` de `@react-email/components` (estilos en línea; el correo no carga la hoja de estilos) |
+| `FloatingToolbar` (`primitives/text`) | Copia del registry de Lanzate UI con su propia escala y tokens; ver §5 del `refactor-log` |
+| Tienda pública | `StorefrontText` |
+| ~20 `<span>` con `font-mono` o `text-[10px]`/`text-[11px]` | Chips con fondo o borde (`badge-overflow-list`, `schedule-card`, `system-section`, etiqueta de `hero-mockup`), los de opacidad (barra de atajos, `shortcut-hint`, fechas de `expiry-report-card-row`), `shadcn/ui/chart` y `dropdrawer`, `pos-sale-number`, los botones de `navi-bubble`, y dos encabezados mono con primario al 80 % (`dashboard/section-header`, `notifications-page-container`) |
+| `<dd>` y `<td>` con `tabular-nums` (≈20: cierre de caja, panel de caja) | No son texto suelto sino celdas de tabla |
+| `Notice` (componente nuevo) | No hizo falta: el repo ya usaba `BaseSurface variant role` en la importación, el diálogo de medios de pago y `schedule-edit-dialog` |
+| `ErrorState` | Se reserva para fallos de un panel entero; los dos reintentos de `open-cash-shift-dialog` son una línea y usan `BaseSurface` |
+
+**Lo que no se pudo ver en pantalla (probar a mano).** Se respalda con la comparación de clases y los tests, pero no se vio renderizado:
+- Páginas legales: el índice y la versión (`legal-page-shell`) y el renderer de markdown; hace falta un documento publicado.
+- Nota "próximamente" de la guía (solo en secciones marcadas), tarjeta de producto en el chat de Navi, importación con columnas ignoradas, panel de cookies abierto.
+- Login y signup con la sesión cerrada (con sesión iniciada redirigen al panel); `profile/account` devolvía 404 en el entorno local.
+- Avisos: reconexión de Mercado Pago (tienda con conexión vencida), contracargo, reembolso por Mercado Pago, cancelar una orden con pago de Mercado Pago, mercadería entregada o seña, error de la IA y de la cámara, cuenta regresiva del borrado, avisos del POS sin conexión, y la advertencia de solapamiento del horario.
+- Tema claro de todos los avisos (la vista comparativa solo se pudo hacer en oscuro).
+
+**Para tener en cuenta al usar `Text`.**
+- Un `mt-*` en `className` **no pisa** el margen de 24 px de `size="base"` (queda el de `Typography`); usar `flush` o `size="inherit"`.
+- `Text` **hereda** peso y alineación; para que un `sm` se vea normal hay que pasar `weight="normal"`.
+- `tabular` no hace falta con `mono` (una fuente monoespaciada ya tiene los dígitos del mismo ancho).
+- Un `<p>` sin color propio hereda el del contenedor: migrarlo con `tone="inherit"` (y `size="inherit"` si tampoco tiene tamaño), no con el `Text` pelado, que fuerza `text-foreground`.
+
+**Comprobaciones (grep).**
+- `<p>` nativos fuera de tickets, `global-error`, tienda, emails y FloatingToolbar: deben ser los 6 de arriba. Un script con el árbol de TypeScript los cuenta mejor que un `rg` (hay `<p>` dentro de comentarios).
+- `rg 'tabular-nums' features app -g '*.tsx'` fuera de tickets: solo los `<dd>` y `<td>`, y los `Text` ya no deberían llevarlo en `className`.
+- `rg 'text-(amber|yellow|blue|green|orange)-' features app -g '*.tsx'`: lo que quede es de chips, banderas de estado o tokens de color propios, no de avisos.
+
+**Pendiente y hallazgos de paso.**
+- Falta la regla de ESLint que impida `<p>` nuevos (va con la rama de convenciones de ESLint).
+- `features/stores/components/branch-payment-methods-section.tsx` no lo importa nadie: código muerto, candidato a borrar.
+- Falta la traducción `orders.detail.timeline.events.FULFILLMENT_AVAILABLE` en `es` (45 errores de consola en el detalle de una orden).
+- `__tests__/features/cash-registers/pos-cash-movements.test.tsx` ("Anular") y `edit-profile-dialog.test.tsx` son inestables cerca del límite de 30 s; fallan también con el código anterior.
+- Las líneas de tiempo (`product-timeline-full`, `timeline-full`) usan `leading-tight`, que `Text` no tiene como opción (solo `snug` y `relaxed`).
+- Los `<dd>` y `<td>` con `tabular-nums` quedan como están; si se quiere, una opción para celdas numéricas es otra decisión.
+
