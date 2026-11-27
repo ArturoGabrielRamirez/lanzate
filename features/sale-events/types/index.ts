@@ -29,7 +29,7 @@ export type {
   CreateSaleEventDialogProps,
   EditSaleEventDialogProps,
   GenerateFlyerDialogProps,
-  SaleEventDetailSheetProps,
+  SaleEventDetailDialogProps,
   SaleEventFormProps,
   SelectedProductDetail,
   SaleEventProductTargetRowProps,

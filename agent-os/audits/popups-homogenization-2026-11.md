@@ -58,7 +58,7 @@ Todo se hizo en `refactor/continue-ui-refactoring-1` (sin versionar todavía) y 
 | §6.1 hoja sobre hoja | Resuelto | `Drawer` detecta si está dentro de otro y usa `NestedRoot` |
 
 **Pendiente o fuera de esta auditoría:**
-1. **Nombres que engañan** (opcional): `followers-drawer`, `following-drawer`, `sale-event-detail-sheet`, `cancel-deletion-modal` y `delete-confirmation-modal` son `Dialog` y se llaman drawer, sheet o modal. Renombrarlos a `*-dialog`. No cambia nada visible.
+1. **Nombres que engañan** (opcional): `followers-dialog`, `following-dialog`, `sale-event-detail-dialog`, `cancel-deletion-dialog` y `delete-confirmation-dialog` son `Dialog` y se llaman drawer, sheet o modal. Renombrarlos a `*-dialog`. No cambia nada visible.
 2. **Tienda pública** (regla del proyecto, espera al compañero): `cart-drawer` (`Sheet`), `storefront-account-menu` y `storefront-product-list-container` (`DropdownMenu`), `checkout-form` (sin `responsive`) y el visor a mano de `product-image-gallery` (compartido con el detalle de producto del admin).
 3. **`entity-banner`:** como nadie le pasa `actionItems`, esa rama (botones en escritorio, `DropDrawer` en celular) es código muerto. Decidir si se borra.
 4. **`Select` de shadcn usado directo:** no es una ventana y no se auditó aquí. Son 14 archivos (los 16 que lo importan incluyen el propio `SelectField` y la tienda pública). Lista y clasificación en `global-components.md` §6d.
@@ -159,7 +159,7 @@ Mover `features/shadcn/components/ui/dropdrawer.tsx` a `global/components/drop-d
 
 - **`ReasonDialog` base.** Ocho diálogos repiten título, descripción, campo de motivo y pie (`UndoHandover`, `ReturnToStore`, `VoidPaymentReason` y `ResendDigitalLink` en `/stores/:sub/orders/:orderId`; `CancelSupplierPayment` en `/operations/cash-registers`; `VoidStoreExpense` en `/analytics/balance`; `VoidCashMovement` en la lista de movimientos de caja; `CloseReportButton` dentro de los diálogos de reportes de vencimientos). Se deduce por tamaño y estructura; solo se leyó `undo-handover` completo. 3f ya proponía algo parecido para "escribí el nombre para confirmar" y lo dejó para cuando haya un tercer caso.
 - **`Tooltip` base.** 29 archivos importan el `tooltip` de shadcn directo. No es una ventana, pero para el objetivo de "nada sale de shadcn" hace falta un `Tooltip` global.
-- **Nombres que engañan.** `followers-drawer`, `following-drawer`, `sale-event-detail-sheet`, `cancel-deletion-modal` y `delete-confirmation-modal` son `Dialog` con `drawer-mobile`. Renombrarlos a `*-dialog`.
+- **Nombres que engañan.** `followers-dialog`, `following-dialog`, `sale-event-detail-dialog`, `cancel-deletion-dialog` y `delete-confirmation-dialog` son `Dialog` con `drawer-mobile`. Renombrarlos a `*-dialog`.
 
 ## 8. Ramas propuestas (histórico: al final se hizo todo en `refactor/continue-ui-refactoring-1`)
 

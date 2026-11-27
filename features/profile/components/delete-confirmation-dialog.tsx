@@ -1,5 +1,5 @@
 /**
- * DeleteConfirmationModal Component
+ * DeleteConfirmationDialog Component
  *
  * Two-flow confirmation modal for scheduling account deletion.
  *
@@ -43,16 +43,16 @@ import { InputField } from '@/features/global/components/form';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
 import { MIN_DELETION_REASON_LENGTH } from '@/features/profile/constants';
-import type { DeleteConfirmationModalProps, DeleteModalStep } from '@/features/profile/types/deletion.types';
+import type { DeleteConfirmationDialogProps, DeleteDialogStep } from '@/features/profile/types/deletion.types';
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export function DeleteConfirmationModal({
+export function DeleteConfirmationDialog({
   open,
   onOpenChange,
   hasPassword,
   onSuccess,
-}: DeleteConfirmationModalProps) {
+}: DeleteConfirmationDialogProps) {
   const t = useTranslations('profile.dangerZone.deleteModal');
   const tRoot = useTranslations();
 
@@ -64,7 +64,7 @@ export function DeleteConfirmationModal({
   const [password, setPassword] = useState('');
 
   // OAuth flow — step 1
-  const [step, setStep] = useState<DeleteModalStep>('form');
+  const [step, setStep] = useState<DeleteDialogStep>('form');
   const [otpSentEmail, setOtpSentEmail] = useState('');
 
   // OAuth flow — step 2

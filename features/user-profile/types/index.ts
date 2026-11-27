@@ -10,7 +10,7 @@ export type {
   ProfileHeaderProps,
   FollowButtonProps,
   ProfileTabsProps,
-  StatsDrawerProps,
+  StatsDialogProps,
   EditProfileDialogProps,
   ProfileStatsProps,
   ProfileStatCardProps,

@@ -31,7 +31,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/global/compo
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { EditSaleEventDialog } from '@/features/sale-events/components/edit-sale-event-dialog';
 import { GenerateFlyerDialog } from '@/features/sale-events/components/generate-flyer-dialog';
-import { SaleEventDetailSheet } from '@/features/sale-events/components/sale-event-detail-sheet';
+import { SaleEventDetailDialog } from '@/features/sale-events/components/sale-event-detail-dialog';
 import { SaleEventStatusChip } from '@/features/sale-events/components/sale-event-status-chip';
 import {
   DISCOUNT_TYPE_BADGE_VARIANTS,
@@ -63,7 +63,7 @@ const VISIBLE_TARGETS = 2;
  *
  * Desktop grid: Campaign | Discount | Scope | Status | Dates | Actions
  * Mobile: name + status, the rest in the expandable section and the actions in a DropDrawer.
- * Campaigns have no detail page: the name and the eye open SaleEventDetailSheet.
+ * Campaigns have no detail page: the name and the eye open SaleEventDetailDialog.
  */
 export function SaleEventCardRow({
   event,
@@ -372,7 +372,7 @@ export function SaleEventCardRow({
         </BaseCardExpandable>
       </IndustrialTableRow>
 
-      <SaleEventDetailSheet
+      <SaleEventDetailDialog
         event={event}
         subdomain={subdomain}
         open={detailOpen}

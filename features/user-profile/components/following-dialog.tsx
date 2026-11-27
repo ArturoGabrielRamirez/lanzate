@@ -15,21 +15,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
-import { getFollowersAction } from '@/features/user-profile/actions/get-followers.action';
-import type { FollowUserEntry, StatsDrawerProps } from '@/features/user-profile/types';
+import { getFollowingAction } from '@/features/user-profile/actions/get-following.action';
+import type { FollowUserEntry, StatsDialogProps } from '@/features/user-profile/types';
 
-export function FollowersDrawer({ userId, open, onOpenChange }: StatsDrawerProps) {
-  const t = useTranslations('userProfile.followersDrawer');
-  const [followers, setFollowers] = useState<FollowUserEntry[]>([]);
+export function FollowingDialog({ userId, open, onOpenChange }: StatsDialogProps) {
+  const t = useTranslations('userProfile.followingDrawer');
+  const [following, setFollowing] = useState<FollowUserEntry[]>([]);
   const [isPending, startTransition] = useTransition();
 
-  // Fetch followers when the drawer opens
   useEffect(() => {
     if (!open) return;
     startTransition(async () => {
-      const result = await getFollowersAction(userId);
+      const result = await getFollowingAction(userId);
       if (!result.hasError && result.payload) {
-        setFollowers(result.payload);
+        setFollowing(result.payload);
       }
     });
   }, [open, userId]);
@@ -45,16 +44,16 @@ export function FollowersDrawer({ userId, open, onOpenChange }: StatsDrawerProps
         <div>
           {isPending ? (
             <p className="text-sm text-muted-foreground text-center py-6">{t('loading')}</p>
-          ) : followers.length === 0 ? (
+          ) : following.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-6">
               {t('empty')}
             </p>
           ) : (
             <ul className="flex flex-col divide-y divide-border">
-              {followers.map((follower) => {
-                if (follower.isAnonymized) {
+              {following.map((entry) => {
+                if (entry.isAnonymized) {
                   return (
-                    <li key={follower.id} className="flex items-center gap-3 py-3">
+                    <li key={entry.id} className="flex items-center gap-3 py-3">
                       <Avatar
                         alt={t('deletedAccount')}
                         fallback={t('deletedAccount').charAt(0).toUpperCase()}
@@ -68,23 +67,23 @@ export function FollowersDrawer({ userId, open, onOpenChange }: StatsDrawerProps
                   );
                 }
                 return (
-                  <li key={follower.id} className="flex items-center gap-3 py-3">
+                  <li key={entry.id} className="flex items-center gap-3 py-3">
                     <Avatar
-                      src={follower.avatarUrl ?? undefined}
-                      alt={follower.displayName ?? follower.username}
-                      fallback={(follower.displayName ?? follower.username).charAt(0).toUpperCase()}
+                      src={entry.avatarUrl ?? undefined}
+                      alt={entry.displayName ?? entry.username}
+                      fallback={(entry.displayName ?? entry.username).charAt(0).toUpperCase()}
                       size="sm"
                       shape="circle"
                     />
                     <Link
-                      href={`/u/${follower.username}`}
+                      href={`/u/${entry.username}`}
                       className="flex-1 min-w-0"
                       onClick={() => onOpenChange(false)}
                     >
-                      {follower.displayName && (
-                        <p className="text-sm font-medium truncate">{follower.displayName}</p>
+                      {entry.displayName && (
+                        <p className="text-sm font-medium truncate">{entry.displayName}</p>
                       )}
-                      <p className="text-xs text-muted-foreground truncate">@{follower.username}</p>
+                      <p className="text-xs text-muted-foreground truncate">@{entry.username}</p>
                     </Link>
                   </li>
                 );

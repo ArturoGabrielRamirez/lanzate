@@ -7,7 +7,7 @@ export type {
   CountdownTimeLeft,
   UseCountdownReturn,
   UseDeletionPollOptions,
-  DeleteModalStep,
+  DeleteDialogStep,
   TimeBlockProps,
   RequestDeletionResult,
   CancelDeletionResult,
@@ -19,6 +19,6 @@ export type {
   DeletionUpdateFields,
   CreateDeletionLogInput,
   DeletionCountdownProps,
-  DeleteConfirmationModalProps,
-  CancelDeletionModalProps,
+  DeleteConfirmationDialogProps,
+  CancelDeletionDialogProps,
 } from '@/features/profile/types/deletion.types';

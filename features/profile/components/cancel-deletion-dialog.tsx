@@ -1,5 +1,5 @@
 /**
- * CancelDeletionModal Component
+ * CancelDeletionDialog Component
  *
  * Simple confirmation modal for cancelling a pending account deletion.
  * No password re-entry required — the user is already authenticated.
@@ -28,13 +28,13 @@ import { DialogFormFooter } from '@/features/global/components/dialog/dialog-for
 import { InputField } from '@/features/global/components/form';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { cancelDeletionAction } from '@/features/profile/actions/cancel-deletion.action';
-import type { CancelDeletionModalProps } from '@/features/profile/types/deletion.types';
+import type { CancelDeletionDialogProps } from '@/features/profile/types/deletion.types';
 
-export function CancelDeletionModal({
+export function CancelDeletionDialog({
   open,
   onOpenChange,
   onSuccess,
-}: CancelDeletionModalProps) {
+}: CancelDeletionDialogProps) {
   const t = useTranslations('profile.dangerZone.cancelModal');
   const tRoot = useTranslations();
   const [reason, setReason] = useState('');

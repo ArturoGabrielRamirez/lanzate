@@ -15,20 +15,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
-import { getFollowingAction } from '@/features/user-profile/actions/get-following.action';
-import type { FollowUserEntry, StatsDrawerProps } from '@/features/user-profile/types';
+import { getFollowersAction } from '@/features/user-profile/actions/get-followers.action';
+import type { FollowUserEntry, StatsDialogProps } from '@/features/user-profile/types';
 
-export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps) {
-  const t = useTranslations('userProfile.followingDrawer');
-  const [following, setFollowing] = useState<FollowUserEntry[]>([]);
+export function FollowersDialog({ userId, open, onOpenChange }: StatsDialogProps) {
+  const t = useTranslations('userProfile.followersDrawer');
+  const [followers, setFollowers] = useState<FollowUserEntry[]>([]);
   const [isPending, startTransition] = useTransition();
 
+  // Fetch followers when the drawer opens
   useEffect(() => {
     if (!open) return;
     startTransition(async () => {
-      const result = await getFollowingAction(userId);
+      const result = await getFollowersAction(userId);
       if (!result.hasError && result.payload) {
-        setFollowing(result.payload);
+        setFollowers(result.payload);
       }
     });
   }, [open, userId]);
@@ -44,16 +45,16 @@ export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps
         <div>
           {isPending ? (
             <p className="text-sm text-muted-foreground text-center py-6">{t('loading')}</p>
-          ) : following.length === 0 ? (
+          ) : followers.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-6">
               {t('empty')}
             </p>
           ) : (
             <ul className="flex flex-col divide-y divide-border">
-              {following.map((entry) => {
-                if (entry.isAnonymized) {
+              {followers.map((follower) => {
+                if (follower.isAnonymized) {
                   return (
-                    <li key={entry.id} className="flex items-center gap-3 py-3">
+                    <li key={follower.id} className="flex items-center gap-3 py-3">
                       <Avatar
                         alt={t('deletedAccount')}
                         fallback={t('deletedAccount').charAt(0).toUpperCase()}
@@ -67,23 +68,23 @@ export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps
                   );
                 }
                 return (
-                  <li key={entry.id} className="flex items-center gap-3 py-3">
+                  <li key={follower.id} className="flex items-center gap-3 py-3">
                     <Avatar
-                      src={entry.avatarUrl ?? undefined}
-                      alt={entry.displayName ?? entry.username}
-                      fallback={(entry.displayName ?? entry.username).charAt(0).toUpperCase()}
+                      src={follower.avatarUrl ?? undefined}
+                      alt={follower.displayName ?? follower.username}
+                      fallback={(follower.displayName ?? follower.username).charAt(0).toUpperCase()}
                       size="sm"
                       shape="circle"
                     />
                     <Link
-                      href={`/u/${entry.username}`}
+                      href={`/u/${follower.username}`}
                       className="flex-1 min-w-0"
                       onClick={() => onOpenChange(false)}
                     >
-                      {entry.displayName && (
-                        <p className="text-sm font-medium truncate">{entry.displayName}</p>
+                      {follower.displayName && (
+                        <p className="text-sm font-medium truncate">{follower.displayName}</p>
                       )}
-                      <p className="text-xs text-muted-foreground truncate">@{entry.username}</p>
+                      <p className="text-xs text-muted-foreground truncate">@{follower.username}</p>
                     </Link>
                   </li>
                 );

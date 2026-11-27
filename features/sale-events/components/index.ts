@@ -7,7 +7,7 @@
 export { CreateSaleEventDialog } from '@/features/sale-events/components/create-sale-event-dialog';
 export { EditSaleEventDialog } from '@/features/sale-events/components/edit-sale-event-dialog';
 export { GenerateFlyerDialog } from '@/features/sale-events/components/generate-flyer-dialog';
-export { SaleEventDetailSheet } from '@/features/sale-events/components/sale-event-detail-sheet';
+export { SaleEventDetailDialog } from '@/features/sale-events/components/sale-event-detail-dialog';
 export { SaleEventCardRow } from '@/features/sale-events/components/sale-event-card-row';
 export { SaleEventFilters } from '@/features/sale-events/components/sale-event-filters';
 export { SaleEventForm } from '@/features/sale-events/components/sale-event-form';

@@ -256,7 +256,7 @@ export interface GenerateFlyerDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export interface SaleEventDetailSheetProps {
+export interface SaleEventDetailDialogProps {
   event: SaleEventWithProducts;
   subdomain: string;
   open: boolean;
