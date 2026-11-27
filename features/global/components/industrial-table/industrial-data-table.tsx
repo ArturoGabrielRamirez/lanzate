@@ -31,7 +31,7 @@ export function IndustrialDataTable<T>({
         <thead>
           <tr className="border-b border-border text-xs text-muted-foreground">
             {columns.map((column, index) => (
-              <th key={column.id} className={cn("px-3 py-1.5 font-medium", alignClassName(alignOf(column, index)), column.className)}>
+              <th key={column.id} className={cn("py-1.5 pr-3 font-medium last:pr-0", alignClassName(alignOf(column, index)), column.className)}>
                 {column.header}
               </th>
             ))}
@@ -43,7 +43,7 @@ export function IndustrialDataTable<T>({
               {columns.map((column, index) => {
                 const value = column.accessor(row)
                 return (
-                  <td key={column.id} className={cn("px-3 py-1.5", alignClassName(alignOf(column, index)), column.className)}>
+                  <td key={column.id} className={cn("py-1.5 pr-3 last:pr-0", alignClassName(alignOf(column, index)), column.className)}>
                     {column.cell ? column.cell(value, row) : value}
                   </td>
                 )
@@ -55,7 +55,7 @@ export function IndustrialDataTable<T>({
           <tfoot>
             <tr className="border-t border-border font-semibold">
               {columns.map((column, index) => (
-                <td key={column.id} className={cn("px-3 py-1.5", alignClassName(alignOf(column, index)))}>
+                <td key={column.id} className={cn("py-1.5 pr-3 last:pr-0", alignClassName(alignOf(column, index)))}>
                   {column.footer}
                 </td>
               ))}

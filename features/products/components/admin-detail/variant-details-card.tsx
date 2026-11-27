@@ -11,7 +11,6 @@ import {
   Hash,
   Layers,
   Link,
-  Package,
   Pencil,
   Tag,
   Weight,
@@ -27,6 +26,7 @@ import { DetailsCard } from "@/features/global/components/details-card/details-c
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
+import { IndustrialDataTable } from "@/features/global/components/industrial-table";
 import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { VariantStockAdjust } from "@/features/products/components/admin-detail/variant-stock-adjust";
@@ -89,6 +89,38 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
     ? variant.inventory.filter((i) => getInventoryStatus(i.quantity) === "OUT_OF_STOCK").length
     : 0;
   const gapByBranch = new Map(variant.stockGaps.map((gap) => [gap.branchId, gap]));
+  // One row per branch: with stock (a lots gap replaces the figure), without a stock row (open
+  // branches that can load their first units) and branches that only have lots (stock 0)
+  const stockRows = [
+    ...variant.inventory.map((inv) => ({
+      branchId: inv.branchId,
+      branchName: inv.branchName,
+      isMain: inv.isMain,
+      quantity: inv.quantity as number | null,
+      status: variant.isStockTracked ? getInventoryStatus(inv.quantity) : null,
+      gap: gapByBranch.get(inv.branchId),
+    })),
+    ...(variant.isStockTracked
+      ? variant.branchesWithoutStock.map((branch) => ({
+          branchId: branch.branchId,
+          branchName: branch.branchName,
+          isMain: branch.isMain,
+          quantity: null as number | null,
+          status: null,
+          gap: undefined,
+        }))
+      : []),
+    ...variant.stockGaps
+      .filter((gap) => !variant.inventory.some((inv) => inv.branchId === gap.branchId))
+      .map((gap) => ({
+        branchId: gap.branchId,
+        branchName: gap.branchName,
+        isMain: false,
+        quantity: null as number | null,
+        status: null,
+        gap,
+      })),
+  ];
   /** "10 u. · lotes 7" with a warning badge pointing to Vencimientos (bloque 2). */
   const renderGap = (gap: { stock: number; lots: number }) => (
     <span className="inline-flex items-center gap-1.5">
@@ -277,51 +309,58 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
         </DetailsSection>
       )}
 
-      {/* Inventario */}
+      {/* Inventario: one row per branch (with stock, without it, or only lots), and the pencil to adjust it */}
+      {stockRows.length > 0 && (
       <DetailsSection title={t(VARIANT_DETAIL_MESSAGES.INVENTORY_TITLE)}>
-        {variant.inventory.map((inv) => {
-          const gap = gapByBranch.get(inv.branchId);
-          return (
-            <DetailsItem
-              key={inv.branchId}
-              icon={gap ? <AlertTriangle className="size-3.5" /> : <Package className="size-3.5" />}
-              iconVariant={gap ? "primary" : "muted"}
-              label={
-                inv.isMain
-                  ? `${inv.branchName} · ${t(VARIANT_DETAIL_MESSAGES.MAIN_BRANCH_BADGE)}`
-                  : inv.branchName
-              }
-              value={gap ? renderGap(gap) : branchStock(inv.branchId, `${inv.quantity} u.`)}
-              hideEditButton
-            />
-          );
-        })}
-        {/* Open branches with no stock row: they say so, with the pencil to load the first units */}
-        {variant.isStockTracked &&
-          variant.branchesWithoutStock.map((branch) => (
-            <DetailsItem
-              key={branch.branchId}
-              icon={<Package className="size-3.5" />}
-              iconVariant="muted"
-              label={branch.isMain ? `${branch.branchName} · ${t(VARIANT_DETAIL_MESSAGES.MAIN_BRANCH_BADGE)}` : branch.branchName}
-              value={branchStock(branch.branchId, <span className="text-muted-foreground">{t(VARIANT_DETAIL_MESSAGES.NO_STOCK_IN_BRANCH)}</span>)}
-              hideEditButton
-            />
-          ))}
-        {/* Lots at a branch with no stock row (stock 0): the gap still shows */}
-        {variant.stockGaps
-          .filter((gap) => !variant.inventory.some((inv) => inv.branchId === gap.branchId))
-          .map((gap) => (
-            <DetailsItem
-              key={gap.branchId}
-              icon={<AlertTriangle className="size-3.5" />}
-              iconVariant="primary"
-              label={gap.branchName}
-              value={renderGap(gap)}
-              hideEditButton
-            />
-          ))}
+        <IndustrialDataTable
+          rows={stockRows}
+          getRowKey={(row) => row.branchId}
+          columns={[
+            {
+              id: "branch",
+              header: t(VARIANT_DETAIL_MESSAGES.BRANCH_COLUMN),
+              accessor: (row) =>
+                row.isMain ? `${row.branchName} · ${t(VARIANT_DETAIL_MESSAGES.MAIN_BRANCH_BADGE)}` : row.branchName,
+            },
+            {
+              id: "status",
+              header: t(VARIANT_DETAIL_MESSAGES.STATUS_COLUMN),
+              accessor: (row) => row.status,
+              align: "left",
+              cell: (_value, row) => {
+                if (row.status === null) return "—";
+                const variantByStatus = { IN_STOCK: "muted", LOW_STOCK: "warning", OUT_OF_STOCK: "destructive" } as const;
+                const messageByStatus = {
+                  IN_STOCK: INVENTORY_STATUS_MESSAGES.IN_STOCK,
+                  LOW_STOCK: INVENTORY_STATUS_MESSAGES.LOW_STOCK,
+                  OUT_OF_STOCK: INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK,
+                } as const;
+                return (
+                  <Badge size="sm" variant={variantByStatus[row.status]}>
+                    {t(messageByStatus[row.status])}
+                  </Badge>
+                );
+              },
+            },
+            {
+              id: "stock",
+              header: t(VARIANT_DETAIL_MESSAGES.STOCK_COLUMN),
+              accessor: (row) => row.branchId,
+              cell: (_value, row) => {
+                if (row.gap) return renderGap(row.gap);
+                if (row.quantity === null) {
+                  return branchStock(
+                    row.branchId,
+                    <Text as="span" size="inherit" tone="muted">{t(VARIANT_DETAIL_MESSAGES.NO_STOCK_IN_BRANCH)}</Text>,
+                  );
+                }
+                return branchStock(row.branchId, `${row.quantity} u.`);
+              },
+            },
+          ]}
+        />
       </DetailsSection>
+      )}
     </DetailsCard>
   );
 }
