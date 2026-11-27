@@ -4,19 +4,21 @@ Fecha: 2026-10-19 · Base: dev @ v0.103.3 · Solo lectura, sin cambios de códig
 
 **Método y límites.** Inventario por script sobre `features/` y `app/` (excluye `features/shadcn/components/ui/`). Cada ocurrencia se clasificó por su `className`, rol y nombre de archivo; **no se leyó línea a línea**. Confirmar el caso al implementar. Los números salen del script y reemplazan los del informe anterior (que usaba un regex más angosto para colores).
 
+> **Cierre de la rama `refactor/global-components-closeout` (2026-11-26): ver §8.12.** Los controles de formulario (§8.1), las primitivas de shadcn fuera del global (§9) y los botones de fila quedaron hechos; los demás bloques de §8 siguen pendientes.
+>
 > **Actualizado el 2026-11-26 sobre `dev` v0.111.5 (rama `refactor/global-components-closeout`).** Este documento es el análisis original (v0.103.3); casi todo lo que listan las secciones 1 a 6d **ya está hecho**. Cada sección lleva ahora una línea "Estado 2026-11-26". Lo que **todavía falta**, recontado contra el código, está en la **§8**. Para el detalle de qué se hizo en cada versión, ver `agent-os/refactor-log.md` §3; para las excepciones, §5 de ese archivo.
 
 | Bloque de la auditoría | Estado 2026-11-26 |
 |---|---|
 | §1 Código muerto | Hecho (v0.103.4, v0.104.9) |
 | §2 `<button>` | Hecho: quedan 16 `<button>` + 3 `motion.button` + 3 `div role="button"`, todos documentados como excepción (`native-buttons-c-d.md`) |
-| §3 `<input>` | Casi hecho: quedan 3 a migrar (§8.1) |
-| §4 `<select>` / `<textarea>` | Casi hecho: 1 `<select>` y 0 `<textarea>` |
+| §3 `<input>` | **Hecho** en la rama de cierre (§8.12): solo quedan las excepciones |
+| §4 `<select>` / `<textarea>` | **Hecho**: 0 `<select>` y 0 `<textarea>` nativos |
 | §5 Colores | **Pendiente** (la rama de tokens crea las variables, falta migrar los usos) |
 | §6 Tipos en `.tsx` | **Pendiente** |
 | §6b Overlays | Hecho salvo 4 cabos sueltos (§8.3) |
 | §6c Formularios, estados, navegación, tipografía, i18n de formato | Estados hechos (3i); el resto **pendiente** (§8.4 a §8.8) |
-| §6d `Select` de shadcn directo | 14 → 5 archivos (§8.1) |
+| §6d `Select` de shadcn directo | **Hecho**: 13 → 0 (solo `list-pagination`, excepción) |
 | §7 Sub-ramas 3a a 3e | Hechas (3a v0.103.4, 3b v0.103.5, 3c v0.104.1, 3d v0.104.7, 3e tandas hasta `native-buttons-remaining` v0.111.5) |
 
 ## 0. Resumen (de la auditoría original, v0.103.3)
@@ -402,3 +404,35 @@ Además de lo del §9.4, la fase 4 (`Input`, `Textarea` y `Label` de shadcn a ma
 - Todo lo del §9.4 (diálogos de vencimientos y de perfil, `stock-adjust-form`, `edit-product-form-content`, `sale-event-form`, `email-field`, buscador de `inventory-list-container` → `SearchField`, `share-store-dialog` → `InputField readOnly hideLabel`, textareas → `InputField as="textarea"`).
 - `options-variants-step` al final, con su propio commit.
 - Regla de CSS propio al mínimo (§9.7) en cada archivo.
+
+### 8.12 Estado al cierre de la rama `refactor/global-components-closeout` (2026-11-26)
+
+**Hecho en la rama** (detalle por fase en `agent-os/refactor-log.md` §3, fila de la rama):
+
+| Bloque | Resultado |
+|---|---|
+| §8.1 `<select>`, `<input>`, `<label>` nativos | 0 `<select>` y 0 `<textarea>`; los `<input>` que quedan son `file`, `range`, `color`, el de `number-stepper`, el `sr-only` del POS y el campo de etiquetas (excepciones, `refactor-log.md` §5) |
+| §8.1 `Select` de shadcn directo | 13 archivos → `OptionSelect` / `SelectField` |
+| §8.1 `ui/input`, `ui/textarea`, `ui/label` | de más de 40 archivos a 2 excepciones (`chat-input` de Navi y el selector de color) |
+| §9.2 huecos del global | `InputField` controlado asocia la etiqueta; `SwitchField` y `CheckboxField` sin formulario; `SelectField` con tamaño, error, carga y variante; asterisco con `text-destructive` |
+| `Switch` de shadcn (≈38 usos) y `Checkbox` | a `SwitchField` / `CheckboxField`, con nombre accesible. Nuevo `Switch` global industrial (`variant="rounded"` devuelve la píldora) |
+| §8.4 `Card` de shadcn (parte de 3h) | 6 archivos → `BaseCard`; `Alert` → `Item`; `Badge` y `Tabs` globales |
+| §8.2 botones de fila | `icon-xs` en todas las filas de lista; `ViewDetailsButton` y `ExpandToggleButton` dimensionan su ícono por el `Button` |
+| Fuera del plan | toggle pedidos / arrepentimientos en la fila de filtros; prefijo `$` en los importes de envío; radio de 4 px en el menú de los selects |
+
+**Lo que sigue pendiente** (recontado el 2026-11-26):
+
+| Bloque | Qué queda |
+|---|---|
+| §8.1 `<form>` y errores de campo | 18 `<form>` nativos sin revisar (la 3j; varios diálogos de cajas) y 14 `<p className="text-destructive">` a mano |
+| §8.2 botones | portada de `/profile` igual a la de las tiendas; cantidad del carrito del POS |
+| §8.3 overlays | visor de `ProductImageGallery` → `ImageLightbox`, renombrar 5 archivos a `*-dialog`, rama `actionItems` de `entity-banner`, borrar la landing vieja |
+| §8.4 superficies | 5 `<table>` a mano, `animate-pulse` en 5 archivos, badges armados con `<span>`, avisos "sin resultados" del POS |
+| §8.5 navegación con idioma (3l) | 11 `next/link` directos, 39 archivos con `next/navigation`, 3 paginadores propios, `PageHeader` en 1 de 86 páginas |
+| §8.6 fechas, números e idioma (3k) | todo: solo hay análisis; faltan decisiones de Arturo y Horacio |
+| §8.7 tokens | utilidades `bg-success` y compañía, `text-[10px]` y `text-[11px]` (126 usos), escala de z-index, ~85 archivos con colores de paleta, `css.md` con ejemplos viejos |
+| §8.8 tipos, imágenes y estilos en línea | ~42 `.tsx` con tipos, 16 `<img>`, `style` en línea |
+| §8.9 media y deuda | `media-industrial-audit`, recorte del banner, `get-nearest-expiry-batch`, tests viejos |
+| §8.10 reglas de ESLint | `feature/eslint-conventions`, con el senior: nada impide un `<button>`, `<input>` o `<select>` nativo nuevo |
+
+**Cómo comprobar que no se reacumule** (hasta que exista la regla de ESLint): `rg "<(select|textarea)\b" features app -g '*.tsx'` debe dar solo `shadcn/components/ui/`, y `rg "shadcn/components/ui/(input|textarea|label|select|switch|checkbox|card|alert|tabs|badge)['\"]" features app` solo debe dar archivos de `features/global/`, `features/shadcn/`, la tienda pública y las excepciones de `refactor-log.md` §5.
