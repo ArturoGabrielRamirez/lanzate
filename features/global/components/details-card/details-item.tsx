@@ -27,6 +27,32 @@ export function DetailsItem({
 }: DetailsItemProps) {
   const t = useTranslations('global.detailsItem');
   const editTip = editTooltip ?? t('editTooltip');
+
+  // No icon: the compact line of the cash shift (label and figure, a divider under it), not the
+  // framed row of the other pages. It has no reserved pencil slot, so it is as tall as its text.
+  if (!icon) {
+    return (
+      <div
+        className={cn(
+          "group/row flex items-baseline justify-between gap-3 border-b border-border/40 py-1 last:border-b-0",
+          className,
+        )}
+      >
+        <Text as="span" size="sm" tone="muted">
+          {label}
+        </Text>
+        <div className="flex items-center gap-1">
+          <Text as="div" size="sm" tone="inherit" align="right" tabular>
+            {value}
+          </Text>
+          {!hideEditButton && editTrigger ? (
+            <EditTriggerTooltip tip={editTip}>{editTrigger}</EditTriggerTooltip>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Item
       layout="horizontal"

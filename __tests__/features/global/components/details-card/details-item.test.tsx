@@ -104,3 +104,15 @@ describe('DetailsItem pencil slot', () => {
     expect(without.className).toContain('size-6');
   });
 });
+
+describe('DetailsItem without an icon', () => {
+  it('is the compact line of the cash shift: a divider under it and no reserved pencil slot', () => {
+    const { container } = render(<DetailsItem label="Expected" value="$ 0,00" hideEditButton />);
+    const row = screen.getByText('Expected').parentElement!;
+    expect(row.className).toContain('border-b');
+    expect(row.className).toContain('py-1 ');
+    expect(container.querySelector('[data-slot="details-item-actions"]')).toBeNull();
+    expect(screen.getByText('$ 0,00')).toBeTruthy();
+  });
+});
+
