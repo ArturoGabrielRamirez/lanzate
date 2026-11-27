@@ -712,6 +712,15 @@ Aparte: tests manuales de `navi-reliability` (ver memoria `project_navi_reliabil
 | B17 | Sin tests de integración para `transferInventoryAction` / `transferInventoryService` | audit/inventory-flux | próxima rama expiry |
 | B18 | `variantId` opcional en `createBatchSchema` (riesgo de regresión null) | audit/product-expiry | próxima rama expiry |
 
+### Mejoras anotadas: traspaso de sesión a las tiendas (2026-11-27)
+
+Salen de la prueba manual de la etapa 3 de `agent-os/specs/2026-11-26-store-session-handoff/`. No están en el plan actual ni en `requirements.md`. Hablarlas con Horacio.
+
+| # | Mejora | Detalle | Rama sugerida |
+|---|---|---|---|
+| S1 | Elegir cuenta al iniciar sesión en una tienda | Hoy, con la raíz logueada, "Iniciar sesión" en la tienda entra **sin preguntar** con la cuenta de la raíz, incluso después de cerrar sesión en la tienda. Para comprar con otra cuenta hay que cerrar también el panel. Opción: pantalla intermedia en la raíz «Continuar como X / Usar otra cuenta» (como la de Google). | `feature/store-session-account-chooser` |
+| S2 | Conexión automática, sin clic | Hoy se toca "Iniciar sesión" una vez por tienda y navegador. Investigar un chequeo silencioso de «hay sesión en Lanzate». Medir antes de decidir: tokens y límites de Supabase (A1), que generar un token invalida un enlace de recuperación pendiente (P-E), y el costo de redirecciones en la primera carga de la tienda. Resolver junto con S1 (comparten interfaz). | spike de medición, después rama propia |
+
 ---
 
 ### Deuda técnica abierta de `feature/mp-order-refund` (audit 2026-10-14)

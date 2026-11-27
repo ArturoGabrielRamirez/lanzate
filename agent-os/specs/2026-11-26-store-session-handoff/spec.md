@@ -1,6 +1,6 @@
 # Sesión de las tiendas (traspaso de sesión): diseño técnico
 
-Estado: **plan aprobado tras tres revisiones; etapa 1 hecha (2026-11-27, `7a93202a7`); etapa 2a hecha; etapa 2b implementada y revisada, en tests** (2026-11-27). Requisitos: `planning/requirements.md`. Etapas: `tasks.md`. Revisiones: `reviews/plan-review-1.md`, `plan-review-2.md` y `plan-review-3.md` (respuestas hallazgo por hallazgo al final), `reviews/stage-1-code-review-1.md` y `stage-1-code-review-2.md`, `reviews/stage-2a-code-review-1.md` y `stage-2a-code-review-2.md`, y `reviews/stage-2b-code-review-1.md`.
+Estado: **plan aprobado tras tres revisiones; etapa 1 hecha (2026-11-27, `7a93202a7`); etapa 2a hecha; etapa 2b hecha (`61ec9ee7a`); etapa 3 implementada, revisión de código aprobada en la vuelta 2, en tests** (2026-11-27). Requisitos: `planning/requirements.md`. Etapas: `tasks.md`. Revisiones: `reviews/plan-review-1.md`, `plan-review-2.md` y `plan-review-3.md` (respuestas hallazgo por hallazgo al final), `reviews/stage-1-code-review-1.md` y `stage-1-code-review-2.md`, `reviews/stage-2a-code-review-1.md` y `stage-2a-code-review-2.md`, `reviews/stage-2b-code-review-1.md`, `reviews/stage-3-code-review-1.md` y `stage-3-code-review-2.md`.
 Responsable: Arturo. **Toca la autenticación:** Horacio revisa este plan antes de implementar y el PR antes de mergear.
 
 Vocabulario (el de los requisitos): **raíz** = `lanzate.app` (en local `localhost:3000`); **tienda** = `{subdominio}.lanzate.app`
@@ -488,6 +488,12 @@ Las pruebas P-A a P-F se hacen **al inicio de la etapa 2a**, antes de escribir l
 - **A5. Que `x-forwarded-host` / `host` traigan el host de la tienda en Vercel.** `getRequestOrigin` ya los lee para los enlaces de la tienda, pero ninguna ruta de servidor los usa hoy para decidir. (`request.url` no se usa: en Next 16 no trae el host pedido, ver 4.0 y 4.0.8.) Si sale mal, todo cae en la salida segura (4.0.8) y el log `host mismatch` lo muestra en la primera prueba de producción. No bloquea mergear.
 - **A6. Cookies en `*.localhost` fuera de Chrome.** La prueba local se hace en Chrome (otros navegadores pueden tratar `test.localhost` distinto).
 - **A7. Sesiones acumuladas:** una por tienda y por navegador en `auth.sessions`. Supabase no las borra solas sin el plan Pro (límite de tiempo de sesión). Sin impacto funcional; revisar en un mes cuántas filas por usuario hay.
+- **A8. Cookies viejas con `Domain=.lanzate.app` (encontrado en la revisión de código de la etapa 3, 2026-11-27).** Explica la observación de las auditorías de noviembre ("cookies `sb-…` con `Domain lanzate.app` en los dos hosts"). Entre el 12 y el 29 de diciembre de 2025, el middleware de entonces (`features/middleware/utils/supabase.ts`, commits `fc96de229` y `eb7985a0e`, borrado en `5779137cd`) escribía las cookies de Supabase con `domain: '.lanzate.app'`. El código actual no pone `Domain` en ningún lado (`lib/supabase/*`, `proxy.ts`, `next.config`, `vercel.json` y los valores por defecto de `@supabase/ssr`: `path`, `sameSite`, `httpOnly`, `maxAge`). Pero esas cookies duran 400 días y nadie las borra, porque el código actual escribe y borra solo cookies sin `Domain`. Un navegador que inició sesión en esas fechas las sigue mandando a la raíz y a todas las tiendas. **El diseño B no cambia.** Efectos en esos navegadores:
+  - una tienda sin sesión propia lee la sesión vieja;
+  - Next se queda con la última cookie repetida, que es la propia porque es más nueva;
+  - si la sesión propia y la vieja tienen distinta cantidad de trozos (`.0`, `.1`, `.2`), `combineChunks` de `@supabase/ssr` puede pegar trozos de las dos, y la sesión aparece como cerrada.
+
+  Lo más probable es que solo afecte a los navegadores del equipo. **Antes de la prueba en producción hay que borrar las cookies `sb-…` de dominio `.lanzate.app`** (ver "Pruebas a mano").
 
 ## 11. Coordinación con la hoja de ruta
 
@@ -549,6 +555,7 @@ más la revisión de seguridad de Horacio. Con eso, lo más probable es que **no
 8. **Fallas:**
    - *Otro navegador:* después de 2, copiar de Network la dirección de `complete` y abrirla en otra ventana de incógnito: aviso "No pudimos iniciar tu sesión…", sin sesión.
    - *Recargar después del éxito:* en la pestaña de 2, volver atrás hasta `complete` o abrir de nuevo esa dirección: queda en la tienda con sesión y **sin** aviso.
+   - *Código ya usado, tienda como invitada* (se midió el 2026-11-27): la cookie de estado se borró al canjear, así que da el aviso de falla («No pudimos iniciar tu sesión…»), sin sesión; el aviso «venció» solo sale con la cookie de estado viva.
    - *Vencido:* DevTools → Network request blocking con `*auth/store-session/complete*`; tocar el avatar; copiar la dirección bloqueada; esperar 70 s; quitar el bloqueo y abrirla en la misma pestaña: aviso "El enlace… venció…".
    - *Host cambiado:* con la misma técnica, cambiar `test.localhost` por otra tienda visible (`otra.localhost:3000`): aviso de falla en esa tienda y sin sesión. Con `noexiste.localhost:3000`: la página 404 de la tienda, sin sesión. En los dos casos, abrir después la dirección original (con `test.localhost`) en la pestaña de origen: aviso "venció o ya se usó" (el token quedó quemado).
    - *Tienda oculta:* con una tienda que tenga la tienda pública desactivada, abrir `http://{esa}.localhost:3000/auth/store-session/start?next=/es&locale=es`: termina en la 404 de la tienda, sin pasar por la raíz.
@@ -558,7 +565,7 @@ más la revisión de seguridad de Horacio. Con eso, lo más probable es que **no
 9. **Correo:** confirmar que durante 1 a 8 no llegó ningún mail de "enlace mágico" (riesgo A3).
 10. **Modo ruta:** `http://localhost:3000/es/s/test` sigue igual que hoy (login relativo, misma sesión que la raíz).
 
-**En producción** (con la rama en `main` y `AUTH_HANDOFF_SECRET` en Vercel): repetir 1, 2, 3, 5 y 6 con `lanzate.app` y `test.lanzate.app`, y
+**En producción** (con la rama en `main` y `AUTH_HANDOFF_SECRET` en Vercel). **Antes de empezar** (riesgo A8): en DevTools → Application → Cookies, borrar en `https://lanzate.app` y en `https://test.lanzate.app` toda cookie `sb-…` cuyo Domain sea `.lanzate.app` (con punto), o usar un perfil de Chrome nuevo. Las cookies que deja el código actual no llevan punto en el Domain. Después, repetir 1, 2, 3, 5 y 6 con `lanzate.app` y `test.lanzate.app`, y
 el caso "otro navegador" de 8. Confirmar en Network que la cookie de estado se llama `__Host-lz-store-session-state` y que las cookies
 `sb-…` de `test.lanzate.app` no tienen `Domain`. Revisar en los logs de Vercel que no aparezca `[store-session] host mismatch` (riesgo A5; en local el log aparece siempre y no es un error).
 
@@ -681,3 +688,22 @@ Etapa 2b (rutas y proxy):
 - La salida de error de cada ruta no toca la cookie `state`, pero las cookies de sesión que Supabase ya escribió en esa petición igual llegan al navegador (Next las suma a cualquier respuesta). En `complete` eso no deja sesiones huérfanas: si algo lanzara después de canjear, la persona queda con su sesión en la tienda y ve el aviso de falla (revisión de código 2b-1, hallazgo 3).
 - El `matcher` excluye todo lo que empieza con `auth/store-session`, también `/auth/store-session-x` (mismo criterio que `auth/callback` y `auth/confirm`). No abre nada: no hay rutas ahí y esas direcciones dan 404 igual (revisión de código 2b-1, hallazgo 1).
 
+
+Etapa 3 (conectar la tienda):
+
+- `buildStorefrontAuthUrl`: mismo host (o cualquier host que `parseStoreHost` no acepte) usa `buildLegacyStorefrontAuthUrl`; un host con forma de tienda va a `{origen}/auth/store-session/start?next={camino+query}&locale=..&page=..`. `parseStoreHost` recibe el `appUrl` de la entrada, así que los tests con `appUrl` propio siguen siendo independientes del entorno. Comentario corregido (la sesión no se comparte, se traspasa).
+- `handleStoreLogoutAction` (`handle-store-logout.action.ts`) copia a `handleLogoutAction` con `signOut({ scope: 'local' })`; los dos menús de la tienda la usan. No se tocó ningún otro `signOut()` (verificado con grep: la tienda pública solo cierra sesión por esa acción).
+- `StorefrontSessionNotice` usa `usePathname`/`useRouter` de `next/navigation` (como `StorefrontLanguageSwitcher`) y un `ref` para no repetir el toast con el doble efecto de React en desarrollo. Un valor desconocido se ignora del todo (ni aviso ni se limpia el parámetro); el valor conocido se avisa y se limpia conservando el resto de la query. La tabla aviso → clave de mensaje vive en `STORE_SESSION_NOTICE_MESSAGE_KEYS` (`store-session.constants.ts`). El `Suspense` está dentro de `CartContextProvider`, antes del encabezado.
+- `my-orders/page.tsx` y `profile/page.tsx`: si `getUserBySupabaseId` falla con sesión abierta, `redirect(\`/${locale}/s/${subdomain}\`)` (2.1 punto 2).
+- Textos en `storefront.sessionNotice` (es y en), como en la sección 6.
+- Notas de auditoría que decían que la sesión se comparte (`sales-full-audit-2026-10-28.md`, `sales-bajo-checkout-unused-settings.md`, `pos-manual-test-plan.md`) corregidas con una nota fechada. `refactor-log.md` no cambia: no hay componente global nuevo ni reemplazado.
+- Pendiente (lo hace el usuario con Horacio antes de mergear a `main`): A1 en §10.1, `AUTH_HANDOFF_SECRET` en Vercel, revisión de seguridad, y que la API de datos y el Storage de Supabase no den acceso útil con el rol `authenticated` (4.4).
+- `__tests__/features/storefront/storefront-auth-url.test.ts`: 3 casos "store on its own subdomain" fallan por el cambio esperado; los actualiza el tester.
+- Etapa 3, correcciones de la revisión de código 1 (`reviews/stage-3-code-review-1.md`):
+  - Hallazgo 1: `buildStorefrontAuthUrl` saca `auth_notice` (`STORE_SESSION_NOTICE_PARAM`) de la query antes de armar `next`; el resto de la query queda igual (solo se recodifica si el parámetro estaba). Como el enlace de escritorio (`storefront-auth-link.tsx`, en el layout) lee `window.location.href` en cada render, el filtro vale aunque no se rearme al cambiar solo la query. Defensa en el servidor: `start` quita `auth_notice` del `next` ya validado (`stripNoticeParam`, solo ese parámetro).
+  - Hallazgo 3: si `pathname + search` supera `STORE_SESSION_NEXT_MAX_LENGTH` (el tope del esquema de `start`, sin duplicar el número) el `next` es solo el `pathname`; si tampoco entra, `/{locale}`.
+  - Cuando quitan `auth_notice`, los dos filtros reescriben el resto de la query con `URLSearchParams`: `%20` pasa a `+` y `~ ! ' ( )` quedan como `%XX`. El significado es el mismo para quien lea la query con `searchParams`, como la app. Solo pasa si la dirección traía el aviso, que en la práctica es la portada sin otros parámetros (`reviews/stage-3-code-review-2.md`).
+  - Hallazgo 4: en `messages/en.json`, `storefront.sessionNotice.*` dice "Log in" como el botón de la tienda. El español no cambia.
+  - Hallazgo 5 (aviso cuando falla la fila del usuario en `my-orders`/`profile`): decisión de NO hacerlo; el aviso diría que falló el traspaso cuando la causa es otra.
+  - Hallazgos 2 (cookie `.lanzate.app`) y 6: ya resueltos en la documentación por el revisor; no se tocaron.
+  - El tester suma casos: `auth_notice` en el `next`, `next` largo y el de `start` con `auth_notice`.

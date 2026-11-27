@@ -54,6 +54,7 @@ En el **modo ruta** (`localhost:3000/es/s/test`) anda, porque es el mismo sitio 
   - **Cerrar en una tienda cierra solo esa tienda** (alcance `local`); la raíz y las demás tiendas no se tocan.
   - **Cerrar en la raíz (`lanzate.app`, el panel) cierra todo:** usa el cierre **global** de Supabase, que revoca todas las sesiones de esa cuenta, las de las tiendas y las de los otros dispositivos. Es lo que hace hoy el panel, así que **el panel no cambia su comportamiento**. Razón: cubre las computadoras compartidas (alguien cierra en el panel y las tiendas visitadas no quedan abiertas con su cuenta).
   - Los cierres por borrado de cuenta siguen siendo globales.
+  - *Implementado (etapa 3, 2026-11-27):* `handleStoreLogoutAction` (`signOut({ scope: 'local' })`) la usan los dos menús de la tienda; `handleLogoutAction` (global, sin cambios) sigue en el panel.
   - Una tienda puede tardar en notarlo hasta que venza su token de acceso (por defecto una hora) en lugares que no consultan al servidor de Supabase; el encabezado consulta al servidor, así que lo nota al instante.
   - 💡 Cambiar la contraseña también debería cerrar las demás sesiones (hoy `handle-change-password.action.ts` no lo hace). Es una propuesta a revisar con el plan y con Horacio; no es parte de esta etapa salvo que se decida.
 - ✅ **Modo ruta no cambia:** sigue funcionando como hoy (relativo, mismo sitio).
