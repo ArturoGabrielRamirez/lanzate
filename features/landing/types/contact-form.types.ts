@@ -11,9 +11,3 @@ export interface ContactFormProps {
   /** Inside a dialog: ends with the shared dialog footer [Cancel] [Send] instead of the lone button. */
   inDialog?: boolean;
 }
-
-export interface ContactFormDialogProps {
-  ctaLabel: string;
-  dialogTitle: string;
-  dialogDescription: string;
-}

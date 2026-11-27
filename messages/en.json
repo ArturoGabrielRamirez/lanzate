@@ -4828,7 +4828,6 @@
     },
     "entityBanner": {
       "actions": "Actions",
-      "openActions": "Open actions",
       "editAvatar": "Edit logo",
       "editCover": "Edit cover"
     },

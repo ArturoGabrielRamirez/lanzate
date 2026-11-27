@@ -7,7 +7,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { Camera, MoreHorizontal } from "lucide-react";
+import { Camera } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -26,12 +26,6 @@ import { Title } from "@/features/global/components/typography/title/title";
 import { useCompactScrollGuard } from "@/features/global/hooks/use-compact-scroll-guard";
 import { type AvatarSize } from "@/features/global/types/avatar.types";
 import { type EntityBannerProps } from "@/features/global/types/entity-banner.types";
-import {
-  DropDrawer,
-  DropDrawerContent,
-  DropDrawerItem,
-  DropDrawerTrigger,
-} from "@/features/shadcn/components/ui/dropdrawer";
 import { cn } from "@/features/shadcn/utils/cn";
 
 function EntityBanner({
@@ -53,7 +47,6 @@ function EntityBanner({
   description,
   titleNode,
   descriptionNode,
-  actionItems,
   actions,
   coverSrc,
   coverAlt,
@@ -146,8 +139,6 @@ function EntityBanner({
     lg: "md:h-14 md:w-14 md:min-h-14 md:min-w-14",
     xl: "md:h-20 md:w-20 md:min-h-20 md:min-w-20",
   };
-  const hasActionItems = !!actionItems?.length;
-  const hasActions = hasActionItems || !!actions;
 
   const avatarEl = hasAvatar ? (
     <Avatar
@@ -357,73 +348,15 @@ function EntityBanner({
             </div>
           </div>
 
-          {hasActions ? (
-            <>
-              {hasActionItems ? (
-                <>
-                  <div
-                    className={cn(
-                      "hidden md:flex",
-                      entityBannerActionsVariants(),
-                      actionsClassName,
-                    )}
-                  >
-                    {actionItems.map((item) => (
-                      <Button
-                        key={item.label}
-                        variant={item.buttonProps?.variant ?? "outline"}
-                        size="icon"
-                        rounded
-                        tooltip={item.tooltip ?? item.label}
-                        aria-label={item.label}
-                        {...item.buttonProps}
-                      >
-                        {item.icon}
-                      </Button>
-                    ))}
-                  </div>
-
-                  <div className="md:hidden">
-                    <DropDrawer>
-                      <DropDrawerTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          rounded
-                          noTooltip
-                          aria-label={t("openActions")}
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropDrawerTrigger>
-                      <DropDrawerContent>
-                        {actionItems.map((item) => (
-                          <DropDrawerItem
-                            key={`drawer-${item.label}`}
-                            icon={item.icon}
-                            variant={item.buttonProps?.variant === "destructive" ? "destructive" : "default"}
-                            disabled={item.buttonProps?.disabled}
-                            className={item.buttonProps?.className}
-                            onClick={item.buttonProps?.onClick as React.MouseEventHandler<HTMLElement> | undefined}
-                          >
-                            {item.label}
-                          </DropDrawerItem>
-                        ))}
-                      </DropDrawerContent>
-                    </DropDrawer>
-                  </div>
-                </>
-              ) : (
-                <div
-                  className={cn(
-                    entityBannerActionsVariants(),
-                    actionsClassName,
-                  )}
-                >
-                  {actions}
-                </div>
+          {actions ? (
+            <div
+              className={cn(
+                entityBannerActionsVariants(),
+                actionsClassName,
               )}
-            </>
+            >
+              {actions}
+            </div>
           ) : null}
         </div>
       </motion.div>
