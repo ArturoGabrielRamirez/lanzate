@@ -52,6 +52,7 @@ import {
 import { InputField, NumberField, SelectField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
+import { Switch } from "@/features/global/components/switch/switch";
 import {
   Tooltip,
   TooltipContent,
@@ -85,7 +86,6 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@/features/shadcn/components/ui/radio-group";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { getBranchesAction } from "@/features/stores/actions/get-branches.action";
 
 import type { AttributeType } from "@prisma/client";

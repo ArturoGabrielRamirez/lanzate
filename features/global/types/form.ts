@@ -8,6 +8,7 @@
 import { type FieldValues, type Resolver, type DefaultValues, type UseFormReturn } from "react-hook-form";
 
 import { type ServerResponse } from "@/features/global/types";
+import type { SwitchVariant } from "@/features/global/types/switch.types";
 
 /**
  * Props for the InputField component
@@ -272,6 +273,8 @@ export type SwitchFieldProps = {
   hideLabel?: boolean;
   description?: string;
   disabled?: boolean;
+  /** Look of the switch: `industrial` (default, square) or `rounded` (the base pill). */
+  variant?: SwitchVariant;
 };
 
 export type AutocompleteOption = {
