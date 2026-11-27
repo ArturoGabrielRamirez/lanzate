@@ -80,7 +80,7 @@ export function IndustrialCard({
 
       <div className={cn("relative flex flex-1 flex-col overflow-hidden", contentClassName)}>{children}</div>
 
-      {footer && <div className="relative border-t border-border">{footer}</div>}
+      {footer && <div data-slot="industrial-card-footer" className="relative border-t border-border">{footer}</div>}
     </div>
   )
 }
