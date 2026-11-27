@@ -32,6 +32,8 @@ export const itemIconContainerVariants = cva(
         "2xl": "h-18 w-18",
       },
       rounded: {
+        // Same 4px as the form fields (see baseSurfaceSizeVariants "control").
+        control: "rounded-[4px]",
         md: "rounded-md",
         full: "rounded-full",
       },
