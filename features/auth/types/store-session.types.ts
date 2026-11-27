@@ -1,0 +1,85 @@
+import type { STORE_SESSION_NOTICES } from '@/features/auth/constants/store-session.constants';
+
+export type StoreSessionNotice = (typeof STORE_SESSION_NOTICES)[number];
+
+/** Keys derived from AUTH_HANDOFF_SECRET */
+export interface StoreSessionKeys {
+  encryptionKey: Buffer;
+}
+
+/** A store host that passed parseStoreHost (host is normalized) */
+export interface StoreHost {
+  subdomain: string;
+  host: string;
+  origin: string;
+}
+
+/** What the sealed code carries. Times are in ms since the epoch */
+export interface StoreSessionCodePayload {
+  /** normalized host of the destination store */
+  h: string;
+  /** SHA-256 (base64url) of the state */
+  sh: string;
+  /** Supabase hashed_token (a one-use credential) */
+  th: string;
+  /** Supabase user id */
+  uid: string;
+  /** path to go back to in the store */
+  n: string;
+  /** locale */
+  l: string;
+  iat: number;
+  exp: number;
+}
+
+export type OpenStoreSessionCodeResult =
+  | { ok: true; payload: StoreSessionCodePayload; expired: boolean }
+  | { ok: false; reason: 'malformed' | 'bad_signature' };
+
+export type GenerateStoreSessionTokenResult =
+  | { ok: true; hashedToken: string; userId: string }
+  | { ok: false; reason: 'rate_limited' | 'error' };
+
+/** What a step decided; the route applies it. `location` may be relative to the app root */
+export interface StoreSessionDecision {
+  location: string;
+  setStateCookie?: string;
+  clearStateCookie?: boolean;
+}
+
+/** Raw query of a request, before validation */
+export type StoreSessionRawQuery = Record<string, string | undefined>;
+
+export interface StartStoreSessionInput {
+  requestHost: string;
+  requestOrigin: string;
+  query: StoreSessionRawQuery;
+  now: number;
+}
+
+export interface IssueStoreSessionInput {
+  requestHost: string;
+  query: StoreSessionRawQuery;
+  now: number;
+}
+
+export interface CompleteStoreSessionInput {
+  requestHost: string;
+  query: StoreSessionRawQuery;
+  stateCookie: string | null;
+  now: number;
+}
+
+export interface StoreSessionHostOptions {
+  /** defaults to NEXT_PUBLIC_APP_URL */
+  appUrl?: string;
+  /** defaults to ROOT_DOMAIN (NEXT_PUBLIC_ROOT_DOMAIN) */
+  rootDomain?: string;
+}
+
+export interface StoreSessionRequestBase {
+  host: string;
+  origin: string;
+  /** diagnostic only: request.url host differs from the header host */
+  headerMismatch: boolean;
+}
