@@ -6622,7 +6622,8 @@
       "moreOptions": "More options",
       "editProfile": "Edit profile",
       "settings": "Settings",
-      "moreOptionsHelp": "Your profile actions."
+      "moreOptionsHelp": "Your profile actions.",
+      "editCover": "Edit cover"
     },
     "sidebar": {
       "myProfile": "My profile",

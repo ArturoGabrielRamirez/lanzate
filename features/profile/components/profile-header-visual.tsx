@@ -127,9 +127,8 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
           />
         }
         descriptionNode={<SectionHeaderDescription>{user.email}</SectionHeaderDescription>}
-        actions={<ProfileHeaderToolbar />}
+        actions={<ProfileHeaderToolbar onEditCover={() => setBannerDialogOpen(true)} />}
         onEditAvatar={handleEditAvatar}
-        onEditCover={() => setBannerDialogOpen(true)}
       />
 
       {/* Avatar selector dialog */}
