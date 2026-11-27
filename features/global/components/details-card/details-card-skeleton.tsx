@@ -43,12 +43,7 @@ function DetailsCardSkeleton({ sections, tiles = 0, subheader = true, className 
             )}
             <div className="flex flex-col">
                 {sections.map((rows, section) => (
-                    <div key={section} className="flex flex-col">
-                        {section > 0 && (
-                                <div className="px-3">
-                                    <div className="border-t border-dashed border-border/70" />
-                                </div>
-                            )}
+                    <div key={section} className={cn("flex flex-col", section > 0 && "pt-2")}>
                         <div className="px-3 pt-2.5 pb-2">
                             <Skeleton className="h-3.5 w-28" />
                         </div>
