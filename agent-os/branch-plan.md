@@ -199,6 +199,10 @@ Salió de revisar las ramas de importación de productos (R-17) y de la etapa 14
 
 **Rama propuesta:** `refactor/conventions-audit`. Orden: (1) escribir las reglas que hoy son implícitas; (2) una regla de ESLint (`no-restricted-imports` para la instancia de Prisma en `services/`, con una lista de archivos permitidos para lo existente) en la línea de `project_eslint_conventions_future`; (3) barrido por feature con búsquedas por `grep`; (4) sub-ramas por feature, sin mezclar con trabajo de funcionalidad. **Hablarlo con Horacio** antes: los servicios de ventas y de cajas son suyos.
 
+### Deuda técnica: `matcher` de `proxy.ts` con la extensión sin escapar (anotada el 2026-11-27) — BAJA
+
+En `proxy.ts` el `matcher` escribe `.*\.(?:svg|png|jpg|jpeg|gif|webp)$` dentro de un string con comillas simples, así que el `\.` queda como `.` (sin escapar). Efecto: cualquier camino que **termine** en esas letras, aunque no tenga punto (por ejemplo `/…/mipng`), queda fuera del proxy (sin locale ni control de sesión). La guía de Next 16 usa `\\.`. Salió de la revisión de la etapa 2b del traspaso de sesión (`agent-os/specs/2026-11-26-store-session-handoff/reviews/stage-2b-code-review-1.md`); ya existía antes de esa rama y no se tocó ahí. **Arreglo:** una rama propia, con un test que pruebe el `matcher` como lo convierte Next (`__tests__/features/auth/store-session/proxy-matcher.test.ts` ya tiene el método). **Hablarlo con Horacio** (`proxy.ts` es zona de autenticación).
+
 ## Ideas futuras anotadas durante desarrollo
 
 ### Tono de los mails de bienvenida e invitación (anotado 2026-11-15, de Arturo)

@@ -47,3 +47,6 @@ export const AUTH_RESET_PASSWORD_UPDATE_ROUTE = '/reset-password/update';
 /** Where the reset-password email lands: verifies the link and sends the user to the update page. */
 export const AUTH_CONFIRM_ROUTE = '/auth/confirm';
 export const AUTH_RESET_PASSWORD_CONFIRMATION_ROUTE = '/reset-password/confirmation';
+
+/** Origin of the app when NEXT_PUBLIC_APP_URL is not set */
+export const DEFAULT_APP_URL = 'https://lanzate.app';
