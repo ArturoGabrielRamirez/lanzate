@@ -350,6 +350,7 @@ No se reemplazan entre sí. `BaseCard` es la tarjeta general (94 archivos). `Ind
 | `Skeleton`, `Collapsible`, `DropDrawer`, `Calendar` y `Chart` de shadcn usados directo | Primitivas del catálogo (la fila de cada una está en la sección 2) |
 | `cookie-banner.tsx` (`Checkbox`) y los `Tabs` de los diálogos de medios | Viven dentro de `features/global`; son componentes globales con su propia pieza |
 | Importe del reporte de lote (`report-batch-dialog.tsx`): `InputField` de texto con `inputMode="decimal"` | El valor se maneja como texto con coma; pasarlo a `NumberField` toca la lógica de guardado |
+| Los 18 `<form>` de diálogos y paneles de cajas, empleados, perfil, variante, términos, tema, flyer y promociones | Ya usan `FormProvider` con los campos globales y `DialogFormFooter`, pero arman el envío ellos mismos: avisos sin la etapa de carga, cierre dentro del envío, cola sin conexión, confirmación previa. El `Form` global cambiaría lo que se ve (aviso de carga, otra regla para habilitar el botón). Lista en `audits/global-components.md` §8.14 |
 
 **La tienda pública ya no es una excepción:** usa sus propios `Storefront*` (sección 2). `product-image-gallery.tsx` sigue para el administrador; la tienda tiene su copia, `StorefrontImageGallery`. Dentro de `features/storefront/components/ui/` quedan tres importaciones permitidas que no pintan con la paleta de la app: `@/i18n/navigation` (el `Link` con prefijo de idioma), el `InputField` global (cableado de react-hook-form) y el hook `useIsMobile`. Detalle en la sección 6 del audit.
 

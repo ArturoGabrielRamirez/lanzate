@@ -424,7 +424,7 @@ Además de lo del §9.4, la fase 4 (`Input`, `Textarea` y `Label` de shadcn a ma
 
 | Bloque | Qué queda |
 |---|---|
-| §8.1 `<form>` y errores de campo | 18 `<form>` nativos sin revisar (la 3j; varios diálogos de cajas) y 14 `<p className="text-destructive">` a mano |
+| §8.1 `<form>` y errores de campo | **Revisado** (§8.14): los 18 `<form>` se quedan como excepción; de los 14 mensajes, 8 son candidatos a `Item destructive` / `ErrorState` con cambio de aspecto (a decidir) |
 | §8.4 superficies | 5 `<table>` a mano, `animate-pulse` en 5 archivos, badges armados con `<span>`, avisos "sin resultados" del POS |
 | §8.5 navegación con idioma (3l) | 11 `next/link` directos, 12 archivos con `router.push/replace/back` de `next/navigation`, 11 con `usePathname`, 14 `redirect`, 3 paginadores propios (los 22 que solo hacen `router.refresh()` son legítimos) |
 | §8.6 fechas, números e idioma (3k) | todo: solo hay análisis; faltan decisiones de Arturo y Horacio |
@@ -451,3 +451,31 @@ Cierra de §8.2, §8.3 y de la decisión sobre títulos de §8.5:
 | §8.5 `<h1>` nativos | `Title` suma el tamaño `display`; 16 `<h1>` pasan a `Title`. Quedan los de impresión, markdown, chat y `global-error` (sin tema) |
 
 Con esto, en la tabla de pendientes de §8.12 salen §8.2 y §8.3 y de §8.5 la fila de `PageHeader` y `<h1>`.
+
+### 8.14 Formularios restantes: revisión de la rama `refactor/form-leftovers` (2026-11-26)
+
+**Conclusión: los 18 `<form>` nativos no se migran al `Form` global.** Se leyó cada uno (hooks, envío y pie) antes de tocar nada. La premisa de la auditoría ("`<form>` sin el `Form` global") no se sostiene: **todos ya usan las piezas globales** (`FormProvider` de react-hook-form con `InputField`, `SelectField`, `NumberField`, `CheckboxField` y `DialogFormFooter`) y arman el envío ellos mismos porque su flujo no es el del `Form`:
+
+| Qué hace el `Form` global | Qué hacen estos diálogos |
+|---|---|
+| `toast.promise`: aviso de "cargando", y éxito o error | `toast.success` / `toast.error` recién con la respuesta, sin aviso de carga |
+| Cierra por `onSuccess` y no conoce el diálogo | Cierran con `onDone()` y `onOpenChange(false)` dentro del envío |
+| Una sola acción de servidor | Varios flujos: cola sin conexión del POS (abrir turno, movimientos), subida de comprobante (gasto), confirmación previa (promociones), pasos fuera del `<form>` (cierre de turno) |
+| Deshabilita enviar si hay errores | Cada uno decide cuándo (varios no lo deshabilitan) |
+
+Migrarlos cambiaría lo que ve la persona (aparece un aviso de carga, otro orden de avisos, otra regla para habilitar el botón) en pantallas de cajas, empleados y promociones que hoy funcionan. No se justifica por quitar ~20 líneas de cada una. Quedan como excepción documentada en `refactor-log.md` §5.
+
+| Grupo | Archivos |
+|---|---|
+| Diálogos de cajas (flujo propio, algunos con cola sin conexión) | `open-cash-shift-dialog`, `close-cash-shift-dialog`, `cash-movement-dialog`, `store-expense-dialog`, `supplier-payment-form-dialog`, `pay-supplier-payment-dialog`, `register-cash-between-shifts-dialog`, `correct-count-dialog`, `cash-register-form-dialog`, `cash-settings-panel` |
+| Empleados | `invite-employee-dialog`, `edit-employee-dialog` |
+| Otros con envío propio | `edit-profile-dialog` (sin react-hook-form, con `useState`), `edit-variant-form`, `accept-terms-button`, `store-theme-editor-dialog`, `generate-flyer-dialog`, `sale-event-form` (con confirmación previa) |
+
+**Los 14 `<p className="text-destructive">` tampoco son errores de formulario**, salvo tres. Clasificación:
+
+| Tipo | Archivos | Veredicto |
+|---|---|---|
+| Pista de campo dentro de un control armado a mano (3) | `sale-event-form` (productos), `sale-event-product-target-row` (variantes), `address-item` (dirección obligatoria) | Se quedan: no hay un componente global de error suelto, y el de los campos solo sirve dentro de ellos |
+| Aviso con ícono o caja (5) | `mp-reauth-alert-banner`, `mp-chargeback-alert`, `delete-confirmation-dialog` (advertencia), `order-refund-dialog` (falla del reembolso), `schedule-edit-dialog` (horario inválido) | Candidatos a `Item variant="destructive"` con `role="alert"`; cambia el aspecto, hay que revisar en pantalla |
+| Estado de un panel o de una lista (3) | `conversation-read-view` y `conversation-list-view` (Navi), `mp-dynamic-qr-block` (con su propio reintento) | Candidatos a `ErrorState`; cambia el aspecto |
+| No es un error de formulario (3) | `stock-availability-card` ("sin stock"), `pos-checkout-form-content` (faltante en la sucursal de retiro), `payment-method-config-dialog` (faltante de datos, con `data-testid` que usa un test) | Se quedan |
