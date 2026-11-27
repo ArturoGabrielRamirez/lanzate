@@ -50,9 +50,9 @@ export function StoreExpenseList({ items, onVoid }: StoreExpenseListProps) {
                 )}
               </div>
               <div className="flex shrink-0 items-center gap-1 self-end sm:self-start">
-                <span className={cn('mr-1 font-mono text-sm tabular-nums', voided && 'text-muted-foreground line-through')}>
+                <Text as="span" size="xs" mono tone={voided ? 'muted' : 'inherit'} className={cn('mr-1', voided && 'line-through')}>
                   {formatCurrency(item.amount)}
-                </span>
+                </Text>
                 {item.receiptUrl && (
                   <Button
                     type="button"

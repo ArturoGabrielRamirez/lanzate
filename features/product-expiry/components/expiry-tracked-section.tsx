@@ -135,7 +135,7 @@ function BatchItemRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRow
   return (
     <div className="flex flex-col gap-3 rounded-none border border-border/50 bg-background/50 p-3">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate font-mono text-sm font-semibold text-foreground">{batch.batchCode ?? '—'}</span>
+        <Text as="span" size="xs" mono tone="foreground" weight="semibold" truncate>{batch.batchCode ?? '—'}</Text>
         {batch.variant && (
           <Link
             href={`/stores/${subdomain}/products/${batch.productId}/variants/${batch.variant.id}`}

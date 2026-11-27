@@ -89,17 +89,17 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div className="border border-border p-3">
               <Text size="caption">{t('closingDifference')}</Text>
-              <Text size="lg" tone="inherit" mono className="tabular-nums">
+              <Text size="lg" tone="inherit" mono tabular>
                 {closingDifference === null ? notCounted : formatSignedCash(closingDifference)}
               </Text>
             </div>
             <div className="border border-border p-3">
               <Text size="caption">{t('adjustmentsTotal')}</Text>
-              <Text size="lg" tone="inherit" mono className="tabular-nums">{formatSignedCash(adjustmentsTotal)}</Text>
+              <Text size="lg" tone="inherit" mono tabular>{formatSignedCash(adjustmentsTotal)}</Text>
             </div>
             <div className="border border-primary/40 p-3">
               <Text size="caption">{t('explainedDifference')}</Text>
-              <Text size="lg" tone="inherit" mono className="tabular-nums">
+              <Text size="lg" tone="inherit" mono tabular>
                 {explainedDifference === null ? notCounted : formatSignedCash(explainedDifference)}
               </Text>
             </div>
@@ -281,7 +281,7 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
                       {formatShiftOpenedAt(adjustment.createdAt)} · {adjustment.actorName ?? t('system')}
                     </Text>
                   </div>
-                  <span className="shrink-0 font-mono text-sm font-semibold tabular-nums">{formatSignedCash(adjustment.amount)}</span>
+                  <Text as="span" size="xs" mono tone="inherit" weight="semibold" className="shrink-0">{formatSignedCash(adjustment.amount)}</Text>
                 </li>
               ))}
             </ul>

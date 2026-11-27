@@ -85,11 +85,11 @@ export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaign
         action={
           isMobile ? (
             <div className="flex flex-col items-end shrink-0 gap-0.5">
-              <Text size="xs" weight="bold" mono tone="primary" className="tabular-nums">
+              <Text size="xs" weight="bold" mono tone="primary" tabular>
                 {formatCurrency(lineTotal, 'es-AR', currency)}
               </Text>
               {lineDiscount > 0 && (
-                <Text size="2xs" tone="destructive" mono className="tabular-nums">
+                <Text size="2xs" tone="destructive" mono tabular>
                   -{formatCurrency(lineDiscount, 'es-AR', currency)}{campaignName ? ` · ${campaignName}` : ''}
                 </Text>
               )}
@@ -114,7 +114,7 @@ export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaign
       {/* Col 3: Qty — desktop only */}
       {!isMobile && (
         <BaseCardContent className="flex flex-col items-center justify-center gap-1">
-          <Text size="sm" weight="normal" className="tabular-nums">
+          <Text size="sm" weight="normal" tabular>
             x{item.quantity}
           </Text>
           {returnedBadge}
@@ -124,11 +124,11 @@ export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaign
       {/* Col 4: Total — desktop only */}
       {!isMobile && (
         <BaseCardContent className="flex flex-col items-center justify-center gap-0.5">
-          <Text size="xs" weight="bold" mono tone="primary" className="tabular-nums">
+          <Text size="xs" weight="bold" mono tone="primary" tabular>
             {formatCurrency(lineTotal, 'es-AR', currency)}
           </Text>
           {lineDiscount > 0 && (
-            <Text size="2xs" tone="destructive" mono className="tabular-nums">
+            <Text size="2xs" tone="destructive" mono tabular>
               -{formatCurrency(lineDiscount, 'es-AR', currency)}{campaignName ? ` · ${campaignName}` : ''}
             </Text>
           )}

@@ -71,7 +71,7 @@ export function PaymentCollectionCard({
                     <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                             <span className="text-muted-foreground">{t("cbu")}: </span>
-                            <span className="font-mono font-medium">{data.cbu}</span>
+                            <Text as="span" size="inherit" mono tone="inherit" weight="medium">{data.cbu}</Text>
                         </div>
                         <CopyButton
                             value={data.cbu}

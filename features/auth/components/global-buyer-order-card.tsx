@@ -16,6 +16,7 @@ import {
 } from '@/features/global/components/base-card'
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table'
+import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { lifecycleBadgeVariant } from '@/features/sales/utils/order-status-display'
 import { cn } from '@/features/shadcn/utils/cn'
@@ -55,7 +56,7 @@ export function GlobalBuyerOrderCard({ order, isNew, isFirst }: GlobalBuyerOrder
           />
         }
         title={
-          <span className="font-mono text-sm font-bold">#{orderNumber}</span>
+          <Text as="span" size="xs" mono tone="inherit" weight="bold">#{orderNumber}</Text>
         }
         description={
           <div className="flex flex-wrap items-center gap-1.5">

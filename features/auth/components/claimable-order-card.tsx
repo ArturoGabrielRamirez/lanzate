@@ -8,6 +8,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card'
 import { CheckboxField } from '@/features/global/components/form'
+import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 
 export function ClaimableOrderCard({ order, checked, onCheckedChange }: ClaimableOrderCardProps) {
@@ -41,7 +42,7 @@ export function ClaimableOrderCard({ order, checked, onCheckedChange }: Claimabl
             fallback={<ShoppingBag className="h-4 w-4 text-muted-foreground" />}
           />
         }
-        title={<span className="font-mono text-sm font-bold">#{orderNumber}</span>}
+        title={<Text as="span" size="xs" mono tone="inherit" weight="bold">#{orderNumber}</Text>}
         description={
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span className="line-clamp-1">{order.store.name}{branchLabel}</span>

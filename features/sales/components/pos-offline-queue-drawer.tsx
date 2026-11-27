@@ -132,9 +132,9 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
                 return (
                   <div key={order.id} className="flex flex-col gap-1.5 py-3 border-b border-border/40 last:border-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-muted-foreground font-mono">
+                      <Text as="span" size="caption" mono>
                         {format(new Date(order.metadata.timestamp), 'dd/MM HH:mm')}
-                      </span>
+                      </Text>
                       <Badge
                         size="sm"
                         variant={status === 'requires_review' ? 'danger' : status === 'syncing' ? 'info' : 'warning'}

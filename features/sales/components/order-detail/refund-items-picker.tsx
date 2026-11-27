@@ -102,9 +102,9 @@ export function RefundItemsPicker({ lines, selection, onSelectionChange, currenc
         )}
 
         {!isDone && (
-          <span className={cn('w-24 text-right font-mono text-xs tabular-nums', isPicked ? 'text-foreground' : 'text-muted-foreground')}>
+          <Text as="span" size="caption" mono align="right" tone={isPicked ? 'foreground' : 'muted'} className="w-24">
             {formatCurrency(value, 'es-AR', currency)}
-          </span>
+          </Text>
         )}
       </div>
     )

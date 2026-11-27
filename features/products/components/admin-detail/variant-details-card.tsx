@@ -27,6 +27,7 @@ import { DetailsCard } from "@/features/global/components/details-card/details-c
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
+import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { VariantStockAdjust } from "@/features/products/components/admin-detail/variant-stock-adjust";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
@@ -137,7 +138,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
           value={
             variant.barcode ? (
               <div className="flex items-center gap-1">
-                <span className="font-mono">{variant.barcode}</span>
+                <Text as="span" size="inherit" mono tone="inherit">{variant.barcode}</Text>
                 <CopyButton value={variant.barcode} variant="outline" size="icon-xs" />
               </div>
             ) : (

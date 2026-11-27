@@ -16,6 +16,7 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
+import { Text } from '@/features/global/components/typography/text/text';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { deleteProductBySubdomainAction } from '@/features/products/actions/delete-product-by-subdomain.action';
 import { deleteVariantAction } from '@/features/products/actions/delete-variant.action';
@@ -179,7 +180,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
           <BaseCardContent className="flex grow items-center justify-center">
             {/* The copy button hangs off the right of the SKU instead of sharing its row: invisible, it still took space and pushed the SKU off the center */}
             <div className="group relative flex items-center">
-              <span className="font-mono text-xs text-muted-foreground">{variant.sku}</span>
+              <Text as="span" size="caption" mono>{variant.sku}</Text>
               <CopyButton
                 value={variant.sku}
                 size="icon-xs"

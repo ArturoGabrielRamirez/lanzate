@@ -61,9 +61,9 @@ export function PosOfflineCashShiftOperations({ queue }: PosOfflineCashShiftOper
         return (
           <div key={entry.id} className="flex flex-col gap-1.5 py-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-muted-foreground font-mono">
+              <Text as="span" size="caption" mono>
                 {format(new Date(entry.metadata.timestamp), 'dd/MM HH:mm')}
-              </span>
+              </Text>
               <Badge size="sm" variant={status === 'requires_review' ? 'danger' : status === 'syncing' ? 'info' : 'warning'}>
                 {t(`status.${status}`)}
               </Badge>

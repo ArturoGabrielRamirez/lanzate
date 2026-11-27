@@ -15,6 +15,7 @@ import { BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/glob
 import { Button } from '@/features/global/components/button/button';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /**
@@ -79,7 +80,7 @@ export function CashRegisterRow({
               <Badge size="sm" variant={CASH_REGISTER_STATUS_BADGE_VARIANTS[register.status]}>
                 {statusLabel}
               </Badge>
-              <span className="font-mono text-xs tabular-nums text-muted-foreground">{cashLabel}</span>
+              <Text as="span" size="caption" mono>{cashLabel}</Text>
             </span>
             {cashierLabel && (
               <span className="block truncate text-xs text-muted-foreground xl:hidden">
@@ -98,7 +99,7 @@ export function CashRegisterRow({
       </BaseCardContent>
 
       <BaseCardContent className="hidden items-center justify-center md:flex">
-        <span className="font-mono text-sm tabular-nums">{cashLabel}</span>
+        <Text as="span" size="xs" mono tone="inherit">{cashLabel}</Text>
       </BaseCardContent>
 
       <BaseCardContent className="hidden flex-col justify-center gap-0.5 xl:flex">

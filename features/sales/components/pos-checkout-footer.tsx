@@ -50,7 +50,7 @@ export function PosCheckoutFooter({
             <Text size="xs" >
               {t('subtotal')} ({totalItems} {totalItems === 1 ? t('item') : t('items')})
             </Text>
-            <Text size="xs" mono className="tabular-nums">
+            <Text size="xs" mono tabular>
               {formatCurrency(subtotal)}
             </Text>
           </div>
@@ -60,7 +60,7 @@ export function PosCheckoutFooter({
               <Text size="xs" >
                 {t('discount')}
               </Text>
-              <Text size="xs" mono className="tabular-nums">
+              <Text size="xs" mono tabular>
                 -{formatCurrency(discountTotal)}
               </Text>
             </div>
@@ -71,7 +71,7 @@ export function PosCheckoutFooter({
               <Text size="xs" >
                 {t('tax', { rate: `${taxRate % 1 === 0 ? taxRate.toFixed(0) : taxRate}%` })}
               </Text>
-              <Text size="xs" mono className="tabular-nums">
+              <Text size="xs" mono tabular>
                 {formatCurrency(taxAmount)}
               </Text>
             </div>
@@ -116,7 +116,7 @@ export function PosCheckoutFooter({
             <Text size="sm" weight="semibold">
               {t('total')}
             </Text>
-            <Text size="lg" mono className="tabular-nums">
+            <Text size="lg" mono tabular>
               {formatCurrency(total)}
             </Text>
           </div>

@@ -43,7 +43,7 @@ export function WithdrawalRequestDetail({ detail, subdomain }: WithdrawalRequest
       <BaseCard padding="none" rounded="sm">
         <BaseCardHeader
           icon={<Undo2 className="size-4 text-muted-foreground" />}
-          title={<span className="font-mono text-sm font-bold">{detail.code}</span>}
+          title={<Text as="span" size="xs" mono tone="inherit" weight="bold">{detail.code}</Text>}
           description={t('receivedAt', { date: formatOrderDate(detail.createdAt) })}
           action={<WithdrawalStatusBadge status={detail.status} />}
         />
@@ -103,7 +103,7 @@ export function WithdrawalRequestDetail({ detail, subdomain }: WithdrawalRequest
           {detail.order ? (
             <>
               <dl className="space-y-2">
-                <DetailRow label={t('orderNumber')} value={<span className="font-mono">{orderNumber(detail.order)}</span>} />
+                <DetailRow label={t('orderNumber')} value={<Text as="span" size="inherit" mono tone="inherit">{orderNumber(detail.order)}</Text>} />
                 <DetailRow label={t('orderTotal')} value={formatCurrency(detail.order.total, 'es-AR', detail.order.currency)} />
                 <DetailRow label={t('orderDate')} value={formatOrderDate(detail.order.createdAt)} />
                 <DetailRow label={t('orderCompleted')} value={detail.order.completedAt ? formatOrderDate(detail.order.completedAt) : '—'} />
@@ -127,7 +127,7 @@ export function WithdrawalRequestDetail({ detail, subdomain }: WithdrawalRequest
                     {detail.candidateOrders.map((order) => (
                       <li key={order.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                         <span>
-                          <span className="font-mono">{orderNumber(order)}</span> · {formatOrderDate(order.createdAt)} ·{' '}
+                          <Text as="span" size="inherit" mono tone="inherit">{orderNumber(order)}</Text> · {formatOrderDate(order.createdAt)} ·{' '}
                           {formatCurrency(order.total, 'es-AR', order.currency)}
                         </span>
                         <Button asChild variant="outline" size="sm">

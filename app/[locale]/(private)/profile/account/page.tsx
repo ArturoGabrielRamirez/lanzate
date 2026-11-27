@@ -58,9 +58,9 @@ export default async function ProfileAccountPage() {
             <span className="text-sm font-medium text-muted-foreground">
               {tProfile('userIdLabel')}
             </span>
-            <span className="text-sm text-foreground font-mono">
+            <Text as="span" size="xs" mono tone="foreground">
               {user.id}
-            </span>
+            </Text>
           </div>
           <div className="flex justify-between">
             <span className="text-sm font-medium text-muted-foreground">

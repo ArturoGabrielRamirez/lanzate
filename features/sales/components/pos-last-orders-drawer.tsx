@@ -243,9 +243,9 @@ function OrderRow({
 
   return (
     <div className="flex items-center gap-2 py-2.5 border-b border-border/40 last:border-0">
-      <span className="font-mono text-xs font-bold text-primary shrink-0 w-10">
+      <Text as="span" size="caption" mono tone="primary" weight="bold" className="shrink-0 w-10">
         #{String(order.saleNumber).padStart(4, '0')}
-      </span>
+      </Text>
 
       <div className="flex flex-col min-w-0 flex-1">
         <span className="text-xs text-foreground leading-tight truncate">{methodLabel}</span>

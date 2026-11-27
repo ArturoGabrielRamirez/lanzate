@@ -71,9 +71,9 @@ export function SubscriptionStatusCard({
           {mercadopagoId && (
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">{tCard('mercadopagoIdLabel')}</span>
-              <span className="text-xs font-mono text-muted-foreground">
+              <Text as="span" size="caption" mono>
                 {mercadopagoId}
-              </span>
+              </Text>
             </div>
           )}
 

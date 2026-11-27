@@ -14,6 +14,7 @@ import { Button } from '@/features/global/components/button/button';
 import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
 import { InputField } from '@/features/global/components/form';
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
+import { Text } from '@/features/global/components/typography/text/text';
 import { cn } from '@/features/shadcn/utils/cn';
 
 /** Period the dashboard opens with when the URL has none. */
@@ -165,9 +166,9 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
           </FiltersDialogField>
         )}
       </FiltersDialog>
-      <span data-testid="analytics-active-period" className="min-w-0 truncate font-mono text-xs text-muted-foreground">
+      <Text data-testid="analytics-active-period" as="span" size="caption" mono truncate className="min-w-0">
         {activePeriodLabel}
-      </span>
+      </Text>
       <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
 
       {/* Refresh button — outline variant matches Export Excel for visual consistency */}

@@ -29,6 +29,7 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 function formatDate(date: Date | string | null, locale: string): string {
@@ -73,9 +74,9 @@ export function PaymentCardRow({ payment }: { payment: Payment }) {
           </span>
         }
         description={
-          <span className="font-mono text-xs text-muted-foreground">
+          <Text as="span" size="caption" mono>
             {payment.mercadopagoPaymentId ? `#${String(payment.mercadopagoPaymentId).slice(-8)}` : '—'}
-          </span>
+          </Text>
         }
         action={
           <span className="shrink-0 text-sm font-semibold whitespace-nowrap">

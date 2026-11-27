@@ -74,9 +74,9 @@ export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCar
             <span className="text-xs font-medium text-foreground">{entry.entityName}</span>
           )}
           {entry.entityId && (
-            <span className="font-mono text-xs text-muted-foreground">
+            <Text as="span" size="caption" mono>
               {truncateId(entry.entityId)}
-            </span>
+            </Text>
           )}
           <Text size="caption">{detailText ?? '—'}</Text>
         </div>

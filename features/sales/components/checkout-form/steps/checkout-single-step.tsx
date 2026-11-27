@@ -409,7 +409,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                 <Info size={12} className="shrink-0" />
                 {primaryValue && (
                   <>
-                    <span className="font-mono truncate">{primaryValue}</span>
+                    <Text as="span" size="inherit" mono tone="inherit" truncate>{primaryValue}</Text>
                     <CopyButton value={primaryValue} size="sm" />
                   </>
                 )}
@@ -665,7 +665,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                           <div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-background p-3">
                             <Text size="caption">{tMpQr('aliasLabel')}</Text>
                             <div className="flex items-center gap-1.5">
-                              <span className="font-mono text-sm">{mpData.aliasMp}</span>
+                              <Text as="span" size="xs" mono tone="inherit">{mpData.aliasMp}</Text>
                               <CopyButton value={mpData.aliasMp!} size="sm" />
                             </div>
                             {mpData.paymentLink && (

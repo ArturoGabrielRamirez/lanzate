@@ -66,7 +66,7 @@ export function MpTransferCandidatesList({ storeId, onSelect }: MpTransferCandid
             >
               <span className="flex w-full items-center justify-between gap-2">
                 <span className="flex flex-col">
-                  <span className="font-mono font-semibold tabular-nums">{formatCurrency(candidate.amount)}</span>
+                  <Text as="span" size="inherit" mono tone="inherit" weight="semibold">{formatCurrency(candidate.amount)}</Text>
                   <span className="text-muted-foreground">{candidate.payerEmail ?? t('transfersUnknownPayer')}</span>
                 </span>
                 <span className="text-muted-foreground">
