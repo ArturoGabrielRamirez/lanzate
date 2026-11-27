@@ -11,9 +11,8 @@
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
-import { useEffect, useTransition } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
 import { inviteEmployeeAction } from '@/features/employees/actions/invite-employee.action';
@@ -32,11 +31,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
-import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { CheckboxField } from '@/features/global/components/form/checkbox-field';
+import { Form } from '@/features/global/components/form/Form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { SelectField } from '@/features/global/components/form/select-field';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
 const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS) as Array<PermissionKey>;
 const CASH_PERMISSION_KEY_SET = new Set<string>(CASH_PERMISSION_KEYS);
@@ -49,7 +47,6 @@ export function InviteEmployeeDialog({
   trigger,
 }: InviteEmployeeDialogProps) {
   const t = useTranslations();
-  const [isPending, startTransition] = useTransition();
 
   const methods = useForm<InviteEmployeeInput>({
     resolver: yupResolver(inviteEmployeeSchema),
@@ -59,7 +56,7 @@ export function InviteEmployeeDialog({
       ...EMPLOYEE_PERMISSION_DEFAULTS[StoreEmployeeRole.EMPLOYEE],
     },
   });
-  const { handleSubmit, watch, setValue, reset } = methods;
+  const { watch, setValue } = methods;
 
   const cashRegistersAvailable = isCashRegistersAvailable(storeId);
   const visiblePermissionKeys = cashRegistersAvailable
@@ -84,19 +81,6 @@ export function InviteEmployeeDialog({
     }
   }, [selectedRole, setValue]);
 
-  function onSubmit(data: InviteEmployeeInput) {
-    startTransition(async () => {
-      const result = await inviteEmployeeAction(storeId, subdomain, data);
-      if (result.hasError) {
-        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
-        return;
-      }
-      toast.success(t('success.employees.invitationSent'));
-      reset();
-      onOpenChange?.(false);
-    });
-  }
-
   const tInvD = useTranslations('store.employees.inviteDialog');
 
   return (
@@ -113,8 +97,19 @@ export function InviteEmployeeDialog({
         </DialogHeader>
         <DialogBody>
 
-          <FormProvider {...methods}>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+          <Form<InviteEmployeeInput>
+            methods={methods}
+            className="py-2"
+            formAction={(data) => inviteEmployeeAction(storeId, subdomain, data)}
+            successMessage={t('success.employees.invitationSent')}
+            resetOnSuccess
+            onSuccess={() => onOpenChange?.(false)}
+            footer="dialog"
+            submitAction="confirm"
+            contentButton={tInvD('send')}
+            cancelLabel={tInvD('cancel')}
+            onCancel={() => onOpenChange?.(false)}
+          >
             <InputField
               name="email"
               type="email"
@@ -148,16 +143,7 @@ export function InviteEmployeeDialog({
                 {tInvD('permissionsHint')}
               </p>
             </fieldset>
-
-            <DialogFormFooter
-              submit="confirm"
-              submitLabel={isPending ? tInvD('sendingPending') : tInvD('send')}
-              cancelLabel={tInvD('cancel')}
-              onCancel={() => onOpenChange?.(false)}
-              isPending={isPending}
-            />
-          </form>
-          </FormProvider>
+          </Form>
         </DialogBody>
       </DialogContent>
     </Dialog>
