@@ -1,9 +1,11 @@
 'use client';
 
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useTransition, useState } from 'react';
-import { toast } from 'sonner';
+import { useMemo, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import * as yup from 'yup';
 
 import { Button } from '@/features/global/components/button/button';
 import {
@@ -15,56 +17,69 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
-import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form';
+import { Form } from '@/features/global/components/form/Form';
 import { updatePublicProfileAction } from '@/features/user-profile/actions/update-public-profile.action';
 import { PrivacyToggleRow } from '@/features/user-profile/components/privacy-toggle-row';
 import { BIO_MAX_CHARS } from '@/features/user-profile/constants';
-import type { EditProfileDialogProps, EditProfileInput } from '@/features/user-profile/types';
+import type { EditProfileDialogProps } from '@/features/user-profile/types';
+
+interface EditProfileFormValues {
+  displayName: string;
+  profileBio: string;
+  location: string;
+  profileIsPublic: boolean;
+  showActivity: boolean;
+  showLocation: boolean;
+  showLikedProducts: boolean;
+  showComments: boolean;
+}
+
+/** The privacy switches, in the order they show: the form field and its texts. */
+const PRIVACY_ROWS = [
+  { name: 'profileIsPublic', label: 'profilePublicLabel', description: 'profilePublicDescription' },
+  { name: 'showActivity', label: 'showActivityLabel', description: 'showActivityDescription' },
+  { name: 'showLocation', label: 'showLocationLabel', description: 'showLocationDescription' },
+  { name: 'showLikedProducts', label: 'showLikesLabel', description: 'showLikesDescription' },
+  { name: 'showComments', label: 'showCommentsLabel', description: 'showCommentsDescription' },
+] as const;
 
 export function EditProfileDialog({ user }: EditProfileDialogProps) {
   const t = useTranslations('userProfile.editDialog');
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
 
-  // Controlled form state — initialized from current user values
-  const [displayName, setDisplayName] = useState(user.displayName ?? '');
-  const [profileBio, setProfileBio] = useState(user.profileBio ?? '');
-  const [location, setLocation] = useState(user.location ?? '');
-  const [profileIsPublic, setProfileIsPublic] = useState(user.profileIsPublic);
-  const [showActivity, setShowActivity] = useState(user.showActivity);
-  const [showLocation, setShowLocation] = useState(user.showLocation);
-  const [showLikedProducts, setShowLikedProducts] = useState(user.showLikedProducts);
-  const [showComments, setShowComments] = useState(user.showComments);
+  // The bio limit is the only rule the dialog checks before sending; the server validates the rest.
+  const schema = useMemo(
+    () =>
+      yup.object({
+        displayName: yup.string().default(''),
+        profileBio: yup.string().max(BIO_MAX_CHARS, t('bioOverLimit', { max: BIO_MAX_CHARS })).default(''),
+        location: yup.string().default(''),
+        profileIsPublic: yup.boolean().default(false),
+        showActivity: yup.boolean().default(false),
+        showLocation: yup.boolean().default(false),
+        showLikedProducts: yup.boolean().default(false),
+        showComments: yup.boolean().default(false),
+      }),
+    [t],
+  );
 
-  const bioCharsRemaining = BIO_MAX_CHARS - profileBio.length;
-  const bioOverLimit = bioCharsRemaining < 0;
+  const methods = useForm<EditProfileFormValues>({
+    resolver: yupResolver(schema) as never,
+    mode: 'onChange',
+    defaultValues: {
+      displayName: user.displayName ?? '',
+      profileBio: user.profileBio ?? '',
+      location: user.location ?? '',
+      profileIsPublic: user.profileIsPublic,
+      showActivity: user.showActivity,
+      showLocation: user.showLocation,
+      showLikedProducts: user.showLikedProducts,
+      showComments: user.showComments,
+    },
+  });
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (bioOverLimit) return;
-
-    const formData: Partial<EditProfileInput> = {
-      displayName: displayName.trim() || undefined,
-      profileBio: profileBio.trim() || undefined,
-      location: location.trim() || undefined,
-      profileIsPublic,
-      showActivity,
-      showLocation,
-      showLikedProducts,
-      showComments,
-    };
-
-    startTransition(async () => {
-      const result = await updatePublicProfileAction(formData);
-      if (result.hasError) {
-        toast.error(result.message ?? t('updateError'));
-      } else {
-        toast.success(t('successToast'));
-        setOpen(false);
-      }
-    });
-  }
+  const values = useWatch({ control: methods.control });
 
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={setOpen}>
@@ -79,86 +94,64 @@ export function EditProfileDialog({ user }: EditProfileDialogProps) {
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
         <DialogBody>
-
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {/* displayName */}
+          <Form<EditProfileFormValues>
+            methods={methods}
+            formAction={(data) =>
+              updatePublicProfileAction({
+                displayName: data.displayName.trim() || undefined,
+                profileBio: data.profileBio.trim() || undefined,
+                location: data.location.trim() || undefined,
+                profileIsPublic: data.profileIsPublic,
+                showActivity: data.showActivity,
+                showLocation: data.showLocation,
+                showLikedProducts: data.showLikedProducts,
+                showComments: data.showComments,
+              })
+            }
+            successMessage={t('successToast')}
+            onSuccess={() => setOpen(false)}
+            footer="dialog"
+            submitAction="save"
+            contentButton={t('saveButton')}
+            cancelLabel={t('cancelButton')}
+            onCancel={() => setOpen(false)}
+          >
             <InputField
+              name="displayName"
               label={t('displayNameLabel')}
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
               placeholder={t('displayNamePlaceholder')}
               maxLength={100}
-              disabled={isPending}
             />
 
-            {/* profileBio */}
             <InputField
+              name="profileBio"
               as="textarea"
               label={t('bioLabel')}
-              value={profileBio}
-              onChange={(e) => setProfileBio(e.target.value)}
               placeholder={t('bioPlaceholder')}
               rows={4}
-              disabled={isPending}
-              description={`${profileBio.length} / ${BIO_MAX_CHARS}`}
-              errorMessage={bioOverLimit ? t('bioOverLimit', { max: BIO_MAX_CHARS }) : undefined}
+              description={`${(values.profileBio ?? '').length} / ${BIO_MAX_CHARS}`}
             />
 
-            {/* location */}
             <InputField
+              name="location"
               label={t('locationLabel')}
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
               placeholder={t('locationPlaceholder')}
               maxLength={100}
-              disabled={isPending}
             />
 
-            {/* Privacy toggles */}
             <div className="flex flex-col gap-3 border-t border-border pt-4">
               <p className="text-sm font-semibold">{t('privacyLabel')}</p>
-
-              <PrivacyToggleRow
-                label={t('profilePublicLabel')}
-                description={t('profilePublicDescription')}
-                checked={profileIsPublic}
-                onCheckedChange={setProfileIsPublic}
-              />
-              <PrivacyToggleRow
-                label={t('showActivityLabel')}
-                description={t('showActivityDescription')}
-                checked={showActivity}
-                onCheckedChange={setShowActivity}
-              />
-              <PrivacyToggleRow
-                label={t('showLocationLabel')}
-                description={t('showLocationDescription')}
-                checked={showLocation}
-                onCheckedChange={setShowLocation}
-              />
-              <PrivacyToggleRow
-                label={t('showLikesLabel')}
-                description={t('showLikesDescription')}
-                checked={showLikedProducts}
-                onCheckedChange={setShowLikedProducts}
-              />
-              <PrivacyToggleRow
-                label={t('showCommentsLabel')}
-                description={t('showCommentsDescription')}
-                checked={showComments}
-                onCheckedChange={setShowComments}
-              />
+              {PRIVACY_ROWS.map((row) => (
+                <PrivacyToggleRow
+                  key={row.name}
+                  label={t(row.label)}
+                  description={t(row.description)}
+                  checked={Boolean(values[row.name])}
+                  onCheckedChange={(checked) => methods.setValue(row.name, checked, { shouldDirty: true })}
+                />
+              ))}
             </div>
-
-            <DialogFormFooter
-              submit="save"
-              submitLabel={t('saveButton')}
-              submitDisabled={bioOverLimit}
-              cancelLabel={t('cancelButton')}
-              onCancel={() => setOpen(false)}
-              isPending={isPending}
-            />
-          </form>
+          </Form>
         </DialogBody>
       </DialogContent>
     </Dialog>
