@@ -1,44 +1,70 @@
+import { itemIconContainerVariants } from "@/features/global/components/item/item"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/features/global/components/tooltip/tooltip";
-import { Text } from "@/features/global/components/typography/text/text";
-import type { StatTileProps } from "@/features/global/types/stat-tile.types";
-import { cn } from "@/features/shadcn/utils/cn";
+} from "@/features/global/components/tooltip/tooltip"
+import { Text } from "@/features/global/components/typography/text/text"
+import type { StatTileProps } from "@/features/global/types/stat-tile.types"
+import { cn } from "@/features/shadcn/utils/cn"
 
 /**
- * Square tile of the industrial detail style (as in the cash shift): muted label, solid mono value,
- * flat border. `highlight` tints the border. Put several in a grid, above the list of rows.
+ * Square tile of the industrial detail style (as in the cash shift): muted label, solid value,
+ * flat border. One component for the figures of a page and for the steps of a timeline: icon (bare
+ * or in a tinted box), label, value (mono figure or plain text), description, alignment and faded
+ * state are all optional. `highlight` tints the border. Put several in a grid.
  */
 export function StatTile({
   icon,
+  iconVariant,
   label,
   value,
+  description,
+  align = "start",
+  mono = true,
+  dimmed = false,
   highlight = false,
   tooltip,
   className,
 }: StatTileProps) {
+  const centered = align === "center"
+  const iconBox = icon && iconVariant ? (
+    <span className={cn(itemIconContainerVariants({ size: "sm", rounded: "control", iconVariant }), "mb-1")}>{icon}</span>
+  ) : null
+  const inlineIcon = icon && !iconVariant ? icon : null
+
   const tile = (
     <div
       className={cn(
         "flex min-w-0 flex-col gap-1 border p-3",
+        centered && "items-center text-center",
         highlight ? "border-primary/40" : "border-border",
+        dimmed && "opacity-50",
         className,
       )}
     >
-      <div className="flex items-center gap-1.5 text-muted-foreground">
-        {icon}
-        <Text size="caption">{label}</Text>
-      </div>
-      <Text size="lg" tone="inherit" mono tabular>
-        {value}
-      </Text>
+      {iconBox}
+      {(label || inlineIcon) && (
+        <div className="flex items-center gap-1.5 text-muted-foreground">
+          {inlineIcon}
+          {label && <Text size="caption">{label}</Text>}
+        </div>
+      )}
+      {mono ? (
+        <Text size="lg" tone="inherit" mono tabular>
+          {value}
+        </Text>
+      ) : (
+        <Text size="sm" tone="inherit" weight="medium">
+          {value}
+        </Text>
+      )}
+      {description && <Text size="caption">{description}</Text>}
     </div>
-  );
+  )
 
-  if (!tooltip) return tile;
+  if (!tooltip) return tile
 
   return (
     <TooltipProvider>
@@ -49,5 +75,5 @@ export function StatTile({
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
-  );
+  )
 }

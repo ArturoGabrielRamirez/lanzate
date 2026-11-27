@@ -106,7 +106,15 @@ Pedido al ver la Fase 1: el turno de caja es la referencia, y no alcanza con el 
 3. **Tiles cuadrados en fila** antes del listado: `StatTile` pasa a ser el tile cuadrado del turno de caja (borde plano, etiqueta muteada, valor mono sólido, `highlight` con borde primario). Hecho el componente; falta **decidir y armar en cada detalle qué va en esa fila** (ver abajo).
 4. **Mini tablas** para valores tabulares: `IndustrialTableShell` (hoy solo previsto para el turno de caja en la Fase 4). Falta ver en qué tarjetas de los 4 detalles hay datos que son tabla (pagos de la orden, stock por sucursal de la variante).
 
-Pendiente de decidir: la **línea de tiempo** (`subheaderSlot`) de cada detalle, hoy una barra de actividad, podría pasar a ser esa fila de tiles cuadrados.
+### 3.9 Decisiones de la revisión de la Fase 1 (tiles, timelines y tablas)
+
+**Tiles y línea de tiempo.** El timeline desplegado de la orden y del producto ya son tiles en fila (un resumen de estado a la izquierda y los pasos a la derecha), solo con otro estilo. Decisión: **un solo componente, `StatTile`**, extendido con piezas opcionales: `icon` suelto o en caja tintada (`iconVariant`), `label`, `value` (cifra mono o texto), `description`, `align="center"`, `dimmed` (paso futuro) y `highlight`. Hecho el componente y reusado en el turno de caja (los 3 tiles del cierre).
+- Los pasos de `timeline-full` (orden) y `product-timeline-full` pasan a `StatTile`; los conectores y el pulso del paso siguiente se resuelven en un contenedor común (a definir en la fase 1c). El timeline de la sucursal agrupa órdenes por hora (no son pasos) y queda como está, con radio de 4 px.
+- Los tiles de cifras (orden: total, pagado, saldo, ítems; sucursal y variante: las filas de Productos/Variantes/Sin stock e Inventario) van en una prop `tiles` de `DetailsCard`, encima del timeline. El producto no suma tiles: ya los tiene su tarjeta de precios.
+
+**Tablas.** Verificado: `DataTable` (`features/global/components/table/`) es TanStack + `<Table>` de shadcn, con orden, subfilas y estado de carga, y su tipo `ColumnDef` (`id`, `header`, `accessor`, `cell`). Las tablas industriales (`IndustrialTableShell/Header/Row`) son el marco con grillas escritas a mano (10 pantallas). Decisión: una **capa mínima de datos** sobre las piezas industriales, que reusa el vocabulario `ColumnDef` del `DataTable` (misma forma de columnas, sin TanStack, sin orden ni subfilas) y renderiza con el estilo del turno de caja (filas planas con divisoria `border-border/40`, fila de totales opcional, apilada en celular). No reemplaza al `DataTable` ni toca las 10 pantallas actuales. Usos: stock por sucursal de la variante, pagos de la orden (con totales) y los métodos del turno de caja.
+
+**Reuso en el turno de caja.** Todo lo que se arme para los detalles se aplica también en `operations/cash-shifts/[shiftId]` (tiles, filas con divisoria, tabla); en la fase 4 queda verificado que ese detalle no tiene piezas propias duplicadas.
 
 ## 4. Fases
 
@@ -142,8 +150,13 @@ Para la orden conviene tener a mano una orden con pago, una con envío o retiro 
 - **Qué mirar:** en los 4 detalles, la tarjeta principal (izquierda) con esquinas rectas, tira mono sin icono, tono un poco más claro que la página y filas con radio de 4 px; en la columna derecha, el mapa de la sucursal, la galería del producto y el hero de la orden con el mismo marco. Lápices de cada fila funcionando. Skeletons de los 4 detalles y del Balance con la forma nueva. Ajustar tono, borde y grano en claro y oscuro antes de seguir.
 - **Todavía redondeadas al cerrar esta fase** (esperado): las otras tarjetas de la columna derecha.
 
+**Fase 1b/1c — Tiles y timelines** (agregada tras la revisión de la Fase 1)
+- Prop `tiles` en `DetailsCard` y fila de tiles en orden, sucursal y variante (ver 3.9).
+- Pasos de los timelines de orden y producto sobre `StatTile` con conectores.
+- **Qué mirar:** los tres detalles con la fila de tiles; el timeline desplegado de la orden y del producto con tiles cuadrados, sus conectores y el paso siguiente resaltado.
+
 **Fase 2 — Piezas nuevas**
-- `DetailActionsCard` y `DetailListItem`.
+- `DetailActionsCard`, `DetailListItem` y la capa de tabla de datos (ver 3.9).
 - Migrar las 3 tarjetas de acciones.
 - **Qué mirar:** la tarjeta "Acciones" de sucursal, variante y orden: mismo marco, mismos botones y mismo comportamiento (editar, ir a la tienda, archivar, acciones de la orden según su estado y permisos).
 

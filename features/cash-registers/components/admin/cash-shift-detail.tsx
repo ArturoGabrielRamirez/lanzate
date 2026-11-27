@@ -18,6 +18,7 @@ import { Button } from '@/features/global/components/button/button';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { DetailPageLayout } from '@/features/global/components/detail-page-layout';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { StatTile } from '@/features/global/components/stat-tile/stat-tile';
 import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { safeTranslate } from '@/features/global/utils/translate-message-key';
@@ -87,22 +88,16 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
       {isClosed && (
         <IndustrialCard tag={t('closeTitle')} rev={detail.closedAt ? formatShiftOpenedAt(detail.closedAt) : null} contentClassName="p-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <div className="border border-border p-3">
-              <Text size="caption">{t('closingDifference')}</Text>
-              <Text size="lg" tone="inherit" mono tabular>
-                {closingDifference === null ? notCounted : formatSignedCash(closingDifference)}
-              </Text>
-            </div>
-            <div className="border border-border p-3">
-              <Text size="caption">{t('adjustmentsTotal')}</Text>
-              <Text size="lg" tone="inherit" mono tabular>{formatSignedCash(adjustmentsTotal)}</Text>
-            </div>
-            <div className="border border-primary/40 p-3">
-              <Text size="caption">{t('explainedDifference')}</Text>
-              <Text size="lg" tone="inherit" mono tabular>
-                {explainedDifference === null ? notCounted : formatSignedCash(explainedDifference)}
-              </Text>
-            </div>
+            <StatTile
+              label={t('closingDifference')}
+              value={closingDifference === null ? notCounted : formatSignedCash(closingDifference)}
+            />
+            <StatTile label={t('adjustmentsTotal')} value={formatSignedCash(adjustmentsTotal)} />
+            <StatTile
+              highlight
+              label={t('explainedDifference')}
+              value={explainedDifference === null ? notCounted : formatSignedCash(explainedDifference)}
+            />
           </div>
 
           <dl className="mt-3 divide-y divide-border/40">
