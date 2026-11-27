@@ -194,6 +194,8 @@ export type FormProps<T extends FieldValues> = {
   onCancel?: () => void;
   /** Only with footer="dialog": Cancel's text (default "Cancelar"). */
   cancelLabel?: string;
+  /** Only with footer="dialog": false when the form sits inside a wrapper with its own side padding (see DialogFooterProps.bleed). Default true. */
+  footerBleed?: boolean;
 };
 
 /**
