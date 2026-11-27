@@ -192,18 +192,18 @@ export function PaymentCardRow({
                 {formatCurrency(payment.amount, 'es-AR', currency)}
               </span>
               {cashTendered !== undefined && cashChange !== undefined && (
-                <span className="text-2xs text-muted-foreground font-mono tabular-nums">
+                <Text as="span" size="2xs" mono className="tabular-nums">
                   {t('detail.cashTendered', {
                     tendered: formatCurrency(cashTendered, 'es-AR', currency),
                     change: formatCurrency(cashChange, 'es-AR', currency),
                   })}
-                </span>
+                </Text>
               )}
               {/* Payment-method surcharge included in this payment (point 14) */}
               {payment.surchargeAmount > 0 && (
-                <span className="text-2xs text-muted-foreground font-mono tabular-nums">
+                <Text as="span" size="2xs" mono className="tabular-nums">
                   {t('detail.paymentSurcharge', { amount: formatCurrency(payment.surchargeAmount, 'es-AR', currency) })}
-                </span>
+                </Text>
               )}
               {(showStatusBadge || hasActions) && (
                 <div className="flex items-center gap-1">

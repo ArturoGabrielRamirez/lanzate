@@ -92,7 +92,7 @@ function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowP
             <span className="text-foreground/80 group-hover:text-foreground group-hover:underline underline-offset-2">
               {getVariantDisplayLabel(batch.variant)}
             </span>
-            <span className="font-mono text-[10px] text-muted-foreground">{variantDisplaySku(batch.variant)}</span>
+            <Text as="span" size="2xs" mono>{variantDisplaySku(batch.variant)}</Text>
           </Link>
         ) : (
           <span className="text-muted-foreground select-none">—</span>

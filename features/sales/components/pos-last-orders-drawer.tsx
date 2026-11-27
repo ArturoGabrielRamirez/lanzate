@@ -86,7 +86,7 @@ function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: bo
             const time = format(new Date(p.date_created), 'HH:mm')
             return (
               <div key={p.id} className="flex items-center gap-2 py-2 border-b border-border/40 last:border-0">
-                <span className="text-[10px] text-muted-foreground shrink-0 w-10">{time}</span>
+                <Text as="span" size="2xs" className="shrink-0 w-10">{time}</Text>
                 <div className="flex-1 min-w-0">
                   <Badge variant={badgeVariant} size="sm">
                     {tStatus(statusKey)}
@@ -249,7 +249,7 @@ function OrderRow({
 
       <div className="flex flex-col min-w-0 flex-1">
         <span className="text-xs text-foreground leading-tight truncate">{methodLabel}</span>
-        <span className="text-[10px] text-muted-foreground">{time}</span>
+        <Text as="span" size="2xs">{time}</Text>
       </div>
 
       <div className="flex items-center gap-1 shrink-0">

@@ -59,9 +59,9 @@ export async function AnalyticsChannelBreakdown({ channels }: AnalyticsChannelBr
               <Text size="xs" truncate>{cell.label}</Text>
               <span className="truncate">
                 <span className="text-base font-semibold tabular-nums">{formatCurrency(cell.data.revenue)}</span>
-                <span className="ml-2 text-[10px] text-muted-foreground">
+                <Text as="span" size="2xs" className="ml-2">
                   {cell.data.orderCount} {t('channels.orderCount')}
-                </span>
+                </Text>
               </span>
             </div>
           </div>

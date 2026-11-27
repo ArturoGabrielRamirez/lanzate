@@ -86,10 +86,10 @@ export async function AnalyticsKpiCards({ kpis }: AnalyticsKpiCardsProps) {
               <div className="flex min-w-0 flex-1 flex-col">
                 <Text size="xs" truncate>{card.title}</Text>
                 <Text size="base" truncate weight="semibold" className="tabular-nums leading-tight">{card.value}</Text>
-                <span className={`truncate text-[10px] ${trendColor}`}>
+                <Text as="span" size="2xs" truncate className={trendColor}>
                   {card.trend.label}{' '}
                   <span className="text-muted-foreground">{t('kpi.vsLastPeriod')}</span>
-                </span>
+                </Text>
               </div>
             </div>
           </BaseCard>

@@ -83,9 +83,9 @@ export default async function SignupPage({
                   <div className="w-full space-y-4">
                     <div className="flex items-center gap-3">
                       <span aria-hidden="true" className="h-px flex-1 bg-border" />
-                      <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <Text as="span" size="eyebrow">
                         {t("social.label")}
-                      </span>
+                      </Text>
                       <span aria-hidden="true" className="h-px flex-1 bg-border" />
                     </div>
                     <div className="space-y-3">

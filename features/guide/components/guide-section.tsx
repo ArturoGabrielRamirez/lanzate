@@ -35,9 +35,9 @@ export function GuideSection({ section, open, onToggle }: GuideSectionProps) {
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-semibold">{section.title}</h2>
                 {section.hasNaviCoverage && (
-                  <span className="font-mono text-[10px] tracking-wide text-primary/70">
+                  <Text as="span" size="2xs" mono tone="primary" className="tracking-wide">
                     ✦ NAVI
-                  </span>
+                  </Text>
                 )}
               </div>
               {!open && (
@@ -65,9 +65,9 @@ export function GuideSection({ section, open, onToggle }: GuideSectionProps) {
             ))}
             {section.comingSoonNote && (
               <div className="px-4 py-2 border-t border-border">
-                <p className="font-mono text-[10px] text-muted-foreground tracking-wide">
+                <Text size="2xs" mono className="tracking-wide">
                   {section.comingSoonNote}
-                </p>
+                </Text>
               </div>
             )}
           </div>

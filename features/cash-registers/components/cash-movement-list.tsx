@@ -66,7 +66,7 @@ export function CashMovementList({ movements, canVoid, nested = false, onVoided,
                 {voided && movement.voidReason && (
                   <span className="text-xs text-muted-foreground">{t('voidReason', { reason: movement.voidReason })}</span>
                 )}
-                <span className="text-[10px] text-muted-foreground">{formatShiftOpenedAt(movement.createdAt)}</span>
+                <Text as="span" size="2xs">{formatShiftOpenedAt(movement.createdAt)}</Text>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <span

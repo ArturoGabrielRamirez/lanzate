@@ -151,13 +151,13 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
                     </div>
 
                     {status === 'failed' && order.metadata.nextRetryAt && (
-                      <span className="text-[11px] text-muted-foreground">
+                      <Text as="span" size="2xs">
                         {t('nextRetry', { time: format(new Date(order.metadata.nextRetryAt), 'HH:mm:ss') })}
-                      </span>
+                      </Text>
                     )}
 
                     {errorKey && status === 'requires_review' && (
-                      <span className="text-[11px] text-destructive">{t(`errors.${errorKey}`)}</span>
+                      <Text as="span" size="2xs" tone="destructive">{t(`errors.${errorKey}`)}</Text>
                     )}
 
                     {status !== 'syncing' && (

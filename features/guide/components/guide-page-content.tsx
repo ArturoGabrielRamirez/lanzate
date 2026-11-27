@@ -20,7 +20,7 @@ export function GuidePageContent() {
         <Title as="h1" size="xs">Centro de ayuda</Title>
         <Text size="xs" className="mt-1">
           Respuestas frecuentes sobre tu tienda. Las secciones marcadas con{' '}
-          <span className="font-mono text-[10px] text-primary/70">✦ NAVI</span>{' '}
+          <Text as="span" size="2xs" mono tone="primary">✦ NAVI</Text>{' '}
           pueden responderse directamente desde el asistente.
         </Text>
       </div>

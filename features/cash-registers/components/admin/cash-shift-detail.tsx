@@ -243,9 +243,9 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
                 <div className="flex min-w-0 flex-col">
                   <span className="text-sm font-medium">{tCategory(movement.category)}</span>
                   <span className="truncate text-xs text-muted-foreground">{movement.reason}</span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <Text as="span" size="2xs">
                     {formatShiftOpenedAt(movement.createdAt)} · {movement.createdByName ?? unknownPerson}
-                  </span>
+                  </Text>
                 </div>
                 <span className={cn('shrink-0 text-sm font-semibold tabular-nums', movement.type === 'INCOME' ? 'text-emerald-500' : 'text-destructive')}>
                   {movement.type === 'INCOME' ? '+' : '−'} {formatCurrency(movement.amount)}
@@ -277,9 +277,9 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
                       {adjustment.method !== 'CASH' && ` · ${t('adjustmentInformational')}`}
                     </span>
                     {adjustment.reason && <span className="text-xs text-muted-foreground">{adjustment.reason}</span>}
-                    <span className="text-[10px] text-muted-foreground">
+                    <Text as="span" size="2xs">
                       {formatShiftOpenedAt(adjustment.createdAt)} · {adjustment.actorName ?? t('system')}
-                    </span>
+                    </Text>
                   </div>
                   <span className="shrink-0 font-mono text-sm font-semibold tabular-nums">{formatSignedCash(adjustment.amount)}</span>
                 </li>
@@ -304,9 +304,9 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
                     })}
                   </span>
                   <span className="text-xs text-muted-foreground">{correction.reason}</span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <Text as="span" size="2xs">
                     {formatShiftOpenedAt(correction.createdAt)} · {correction.correctedByName ?? unknownPerson}
-                  </span>
+                  </Text>
                 </li>
               ))}
             </ul>

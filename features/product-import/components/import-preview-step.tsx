@@ -132,7 +132,7 @@ export function ImportPreviewStep({
 
       {result.ignoredColumns.length > 0 && (
         <BaseSurface variant="info" padding="sm" rounded="none" className="flex flex-col gap-1 text-xs">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{t("ignoredTitle")}</p>
+          <Text size="eyebrow-sm">{t("ignoredTitle")}</Text>
           <Text size="inherit" tone="inherit">{result.ignoredColumns.map((column) => column.header).join(", ")}</Text>
           {result.ignoredColumns.some((column) => column.reason === "PROMOTIONAL_PRICE") && (
             <Text size="inherit" tone="muted">{t("ignoredPromotional")}</Text>

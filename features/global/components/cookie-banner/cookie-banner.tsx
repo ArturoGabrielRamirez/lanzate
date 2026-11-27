@@ -51,10 +51,10 @@ function PrefRow({
                 <div className="text-xs font-medium">
                     {title}{' '}
                     {locked && (
-                        <span className="text-[10px] text-muted-foreground">{requiredLabel}</span>
+                        <Text as="span" size="2xs">{requiredLabel}</Text>
                     )}
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-0.5">{desc}</p>
+                <Text size="2xs" className="mt-0.5">{desc}</Text>
             </div>
         </div>
     );

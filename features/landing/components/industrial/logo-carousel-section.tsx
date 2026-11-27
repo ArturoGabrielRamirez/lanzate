@@ -8,6 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/features/global/components/tooltip/tooltip';
+import { Text } from '@/features/global/components/typography/text/text';
 import { LogoLoop } from '@/features/landing/components/industrial/logo-loop';
 import type { LogoCarouselSectionProps, LogoId } from '@/features/landing/types/industrial-landing.types';
 
@@ -41,9 +42,9 @@ export function LogoCarouselSection({ logos }: LogoCarouselSectionProps) {
 
   return (
     <div className="border-b border-border py-8">
-      <p className="mb-6 px-4 text-center font-mono text-[11px] uppercase tracking-wide text-muted-foreground md:px-10 lg:px-16">
+      <Text size="eyebrow" className="mb-6 px-4 text-center md:px-10 lg:px-16">
         {logos.label}
-      </p>
+      </Text>
 
       <LogoLoop
         logos={items}

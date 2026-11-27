@@ -4,6 +4,7 @@ import { FileText } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Item } from '@/features/global/components/item/item';
+import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame';
 import { MotionScope } from '@/features/landing/components/industrial/motion-scope';
@@ -57,7 +58,7 @@ function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
                             <FileText className="h-5 w-5 shrink-0" />
                             <Title size="display">{title}</Title>
                         </div>
-                        <p className="mt-3 font-mono text-xs uppercase tracking-wide text-muted-foreground">
+                        <Text size="eyebrow" className="mt-3">
                             {t('versionLabel')} <span className="text-foreground">{content.version}</span>
                             {content.publishedAt && (
                                 <>
@@ -68,7 +69,7 @@ function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
                                     </span>
                                 </>
                             )}
-                        </p>
+                        </Text>
                     </Reveal>
 
                     {headings.length > 0 ? (
@@ -77,9 +78,9 @@ function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
                             {/* Sticky TOC */}
                             <Reveal delay={0.1} className="hidden lg:block">
                                 <nav aria-label={t('tocAriaLabel')} className="sticky top-24 self-start border-l border-border pl-4">
-                                    <p className="mb-3 font-mono text-[11px] uppercase tracking-wide text-primary/80">
+                                    <Text size="eyebrow" tone="primary" className="mb-3">
                                         {t('tocTitle')}
-                                    </p>
+                                    </Text>
                                     <ul className="space-y-1">
                                         {headings.map((h) => (
                                             <li key={h.slug}>

@@ -64,9 +64,9 @@ export function ProductCardArtifact({ product, storeSubdomain }: ProductCardArti
       </div>
 
       {productUrl && (
-        <p className="mt-1.5 text-[10px] text-muted-foreground">
+        <Text size="2xs" className="mt-1.5">
           Clic para abrir en nueva pestaña
-        </p>
+        </Text>
       )}
     </motion.div>
   );
