@@ -138,8 +138,9 @@ describe('Text options', () => {
     expect(classes).not.toContain('leading-7');
   });
 
-  it('mono, truncate and clamp add their classes', () => {
+  it('mono, tabular, truncate and clamp add their classes', () => {
     expect(classesOf(<Text mono>a</Text>)).toContain('font-mono');
+    expect(classesOf(<Text tabular>a</Text>)).toContain('tabular-nums');
     expect(classesOf(<Text truncate>a</Text>)).toContain('truncate');
     expect(classesOf(<Text clamp={3}>a</Text>)).toContain('line-clamp-3');
   });
@@ -155,12 +156,12 @@ describe('Text options', () => {
 
   it('does not leak the options to the DOM', () => {
     const { container } = render(
-      <Text tone="muted" leading="snug" mono truncate clamp={2} flush>
+      <Text tone="muted" leading="snug" mono tabular truncate clamp={2} flush>
         a
       </Text>,
     );
     const el = container.firstElementChild as HTMLElement;
-    for (const attr of ['tone', 'leading', 'mono', 'truncate', 'clamp', 'flush']) {
+    for (const attr of ['tone', 'leading', 'mono', 'tabular', 'truncate', 'clamp', 'flush']) {
       expect(el.hasAttribute(attr)).toBe(false);
     }
   });

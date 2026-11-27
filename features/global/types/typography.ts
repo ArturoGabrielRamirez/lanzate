@@ -34,6 +34,8 @@ export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
     leading?: TypographyLeading
     /** Monospaced font. */
     mono?: boolean
+    /** Equal-width digits so amounts and counters line up. Not needed together with `mono`. */
+    tabular?: boolean
     /** One line with an ellipsis; the parent still needs `min-w-0` when it is a flex or grid child. */
     truncate?: boolean
     /** Cuts the text after this many lines. */

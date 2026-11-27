@@ -65,6 +65,11 @@ const typographyVariants = cva("text-foreground", {
             true: "font-mono",
             false: "",
         },
+        // Equal-width digits, so amounts and counters line up (a monospaced font already has them: no need with `mono`)
+        tabular: {
+            true: "tabular-nums",
+            false: "",
+        },
         truncate: {
             true: "truncate",
             false: "",
@@ -89,7 +94,7 @@ const typographyVariants = cva("text-foreground", {
 })
 
 const Typography = React.forwardRef<HTMLElement, TypographyProps>(
-    ({ className, variant, weight, align, tone, leading, mono, truncate, clamp, flush, asChild = false, as, ...props }, ref) => {
+    ({ className, variant, weight, align, tone, leading, mono, tabular, truncate, clamp, flush, asChild = false, as, ...props }, ref) => {
         const Comp = asChild
             ? Slot
             : (as ||
@@ -99,7 +104,7 @@ const Typography = React.forwardRef<HTMLElement, TypographyProps>(
 
         return (
             <Comp
-                className={cn(typographyVariants({ variant, weight, align, tone, leading, mono, truncate, clamp, flush, className }))}
+                className={cn(typographyVariants({ variant, weight, align, tone, leading, mono, tabular, truncate, clamp, flush, className }))}
                 ref={ref}
                 {...props}
             />
