@@ -64,9 +64,9 @@ export function BalancePageContent({ report, subdomain, storeId, branches, regis
             {t('period', { from: formatBalanceDay(report.filters.from), to: formatBalanceDay(report.filters.to) })}
           </Text>
           {report.filters.rangeCapped && (
-            <p className="text-xs text-yellow-700 dark:text-yellow-400">
+            <Text size="caption" tone="warning">
               {t('rangeCapped', { days: BALANCE_MAX_RANGE_DAYS, from: formatBalanceDay(report.filters.from) })}
-            </p>
+            </Text>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">

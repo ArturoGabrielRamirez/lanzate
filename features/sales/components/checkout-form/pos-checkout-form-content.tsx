@@ -583,14 +583,14 @@ export function PosCheckoutFormContent({
               </Text>
             )}
             {belowMinimum && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 w-full text-center">
+              <Text size="caption" tone="warning" align="center" className="w-full">
                 {t('store.sales.pos.minimumOrderWarning', { amount: formatCurrency(checkoutSettings!.minimumOrderAmount!) })}
-              </p>
+              </Text>
             )}
             {needsDeposit && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 w-full text-center">
+              <Text size="caption" tone="warning" align="center" className="w-full">
                 {t('store.sales.pos.checkout.depositRequired')}
-              </p>
+              </Text>
             )}
             {isNotesRequired && !isNotesFilled && (
               <Item

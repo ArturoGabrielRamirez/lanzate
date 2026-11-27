@@ -111,9 +111,9 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
               <Text size="caption" className="py-2">{t('explanation')}</Text>
 
               {queue.waitingOtherOwner > 0 && (
-                <p className="text-xs text-amber-600 dark:text-amber-400 py-2">
+                <Text size="caption" tone="warning" className="py-2">
                   {t('waitingOtherOwner', { count: queue.waitingOtherOwner })}
-                </p>
+                </Text>
               )}
 
               {/* Cash registers stage 19: shift operations made without connection */}

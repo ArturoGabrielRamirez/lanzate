@@ -1198,7 +1198,7 @@ export function OptionsVariantsStep({
             >
               <div className="flex items-center gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2.5 mb-4">
                 <Info className="h-4 w-4 text-blue-500 shrink-0" />
-                <p className="text-sm text-blue-700 dark:text-blue-300">{t("pickHint")}</p>
+                <Text size="xs" tone="info">{t("pickHint")}</Text>
               </div>
               <RadioGroup
                 value={kindChoice ?? ""}
@@ -1259,7 +1259,7 @@ export function OptionsVariantsStep({
               {/* Físico / Digital choice — also silently defaults trackInventory, see handleTypeChange */}
               <div className="flex items-center gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2.5 mb-4">
                 <Info className="h-4 w-4 text-blue-500 shrink-0" />
-                <p className="text-sm text-blue-700 dark:text-blue-300">{t("pickHint")}</p>
+                <Text size="xs" tone="info">{t("pickHint")}</Text>
               </div>
               <RadioGroup
                 value={typeChoice ?? ""}
@@ -2139,9 +2139,9 @@ export function OptionsVariantsStep({
             <div className="flex items-start gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2.5">
               <Info className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
               <div className="flex flex-col gap-1 min-w-0">
-                <p className="text-xs text-blue-600 dark:text-blue-400">
+                <Text size="caption" tone="info">
                   {t("expiryVariantsNotice")}
-                </p>
+                </Text>
                 <Link
                   href={`/${locale}/stores/${subdomain}/products/expiry`}
                   target="_blank"
@@ -2161,9 +2161,9 @@ export function OptionsVariantsStep({
             <div className="flex items-start gap-2 rounded-lg border border-yellow-500/20 bg-yellow-500/5 px-3 py-2.5">
               <AlertCircle className="h-4 w-4 text-yellow-500 mt-0.5 shrink-0" />
               <div className="flex flex-col gap-1 min-w-0">
-                <p className="text-xs text-yellow-600 dark:text-yellow-400">
+                <Text size="caption" tone="warning">
                   {tConfig("tracksExpiryLockedTooltip")}
-                </p>
+                </Text>
                 <Link
                   href={`/${locale}/stores/${subdomain}/products/expiry`}
                   target="_blank"
@@ -2187,10 +2187,10 @@ export function OptionsVariantsStep({
                 {t("expiryManageLink")}
               </Link>
               {isEditing && simpleCurrentStock != null && simpleCurrentStock !== activeBatchQuantitySum && (
-                <p className="flex items-center gap-1.5 text-xs text-yellow-500">
+                <Text size="caption" tone="warning" className="flex items-center gap-1.5">
                   <AlertCircle className="size-3.5 shrink-0" />
                   {t("expiryStockWarning", { stock: simpleCurrentStock ?? 0, batches: activeBatchQuantitySum })}
-                </p>
+                </Text>
               )}
             </div>
           )}

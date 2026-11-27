@@ -30,6 +30,7 @@ import {
   isBrowserOffline,
   queueOfflineCashShiftOperation,
 } from '@/features/cash-registers/utils/queue-offline-cash-shift-operation';
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
@@ -334,12 +335,12 @@ export function OpenCashShiftDialog({
               )}
 
               {branchesFailed && (
-                <div className="flex items-center justify-between gap-2 text-sm text-destructive">
-                  <span>{tDialog('branchesError')}</span>
+                <BaseSurface variant="destructive" padding="sm" rounded="sm" role="alert" className="flex items-center justify-between gap-2">
+                  <Text size="xs" tone="destructive">{tDialog('branchesError')}</Text>
                   <Button type="button" variant="outline" size="xs" onClick={onRetryBranches}>
                     {tDialog('retry')}
                   </Button>
-                </div>
+                </BaseSurface>
               )}
               {noBranches && (
                 <Text size="xs">{t('store.cashRegisters.noBranches')}</Text>
@@ -352,24 +353,24 @@ export function OpenCashShiftDialog({
                 </Text>
               )}
               {showRegisters && registersState.kind === 'error' && (
-                <div className="flex items-center justify-between gap-2 text-sm text-destructive">
-                  <span>{tDialog('registersError')}</span>
+                <BaseSurface variant="destructive" padding="sm" rounded="sm" role="alert" className="flex items-center justify-between gap-2">
+                  <Text size="xs" tone="destructive">{tDialog('registersError')}</Text>
                   <Button type="button" variant="outline" size="xs" onClick={() => setReloadKey((k) => k + 1)}>
                     {tDialog('retry')}
                   </Button>
-                </div>
+                </BaseSurface>
               )}
 
               {queuedClose !== 'none' && (
-                <p className="text-xs text-amber-700 dark:text-amber-400" role="status">
+                <Text size="caption" tone="warning" role="status">
                   {tDialog(queuedClose === 'review' ? 'previousCloseInReview' : 'previousClosePending')}
-                </p>
+                </Text>
               )}
 
               {showRegisters && registersState.kind === 'ready' && (
                 <>
                   {registersState.offline && (
-                    <p className="text-xs text-amber-700 dark:text-amber-400">{tDialog('offlineNotice')}</p>
+                    <Text size="caption" tone="warning">{tDialog('offlineNotice')}</Text>
                   )}
                   {freeRegisters.length > 0 ? (
                     <SelectField

@@ -3,6 +3,7 @@
 import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group';
 import { Text } from '@/features/global/components/typography/text/text';
 import { useRefundCashCheck } from '@/features/sales/hooks/use-refund-cash-check';
@@ -50,10 +51,10 @@ export function RefundCashSourceField({ orderId, cashContext, value, onValueChan
         <Text size="caption">{t('ownerNoShift')}</Text>
       )}
       {exceedsExpected && (
-        <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-          <p className="text-sm text-amber-800 dark:text-amber-300">{t('exceedsExpected')}</p>
-        </div>
+        <BaseSurface variant="warning" padding="sm" rounded="md" role="status" className="flex gap-2">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" />
+          <Text size="xs" tone="warning">{t('exceedsExpected')}</Text>
+        </BaseSurface>
       )}
     </div>
   );

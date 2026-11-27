@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import {
   Dialog,
   DialogBody,
@@ -114,28 +115,28 @@ export function CancelOrderDialog({
             submitButtonVariant="destructive"
           >
             {hasMercadoPagoPayment && (
-              <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                <p className="text-sm text-amber-800 dark:text-amber-300">
+              <BaseSurface variant="warning" padding="sm" rounded="md" role="status" className="flex gap-2">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" />
+                <Text size="xs" tone="warning">
                   {t("detail.cancel.mpRefundWarning")}
-                </p>
-              </div>
+                </Text>
+              </BaseSurface>
             )}
             {hasHandedOverGoods && (
-              <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                <p className="text-sm text-amber-800 dark:text-amber-300">
+              <BaseSurface variant="warning" padding="sm" rounded="md" role="status" className="flex gap-2">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" />
+                <Text size="xs" tone="warning">
                   {t("detail.cancel.handedOverWarning")}
-                </p>
-              </div>
+                </Text>
+              </BaseSurface>
             )}
             {hasDeposit && !canProcessRefunds && (
-              <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                <p className="text-sm text-amber-800 dark:text-amber-300">
+              <BaseSurface variant="warning" padding="sm" rounded="md" role="status" className="flex gap-2">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" />
+                <Text size="xs" tone="warning">
                   {t("detail.cancel.needsRefundPermissionNotice", { amount: depositAmountText })}
-                </p>
-              </div>
+                </Text>
+              </BaseSurface>
             )}
             <div className="space-y-4 py-4">
               {hasDeposit && canProcessRefunds && (

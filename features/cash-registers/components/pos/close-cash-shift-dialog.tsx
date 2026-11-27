@@ -115,9 +115,9 @@ export function CloseCashShiftDialog({ storeId, subdomain, onOpenChange }: Close
                 />
               )}
               {step === 'withdrawal' && close.offlineClose && (
-                <p className="text-sm text-amber-700 dark:text-amber-400">
+                <Text size="xs" tone="warning">
                   {t(close.queuedBehindPending ? 'offline.pendingNotice' : 'offline.notice')}
-                </p>
+                </Text>
               )}
               {step === 'withdrawal' && <CloseStepWithdrawal countedCash={countedCash ?? 0} />}
               {step === 'done' && close.queuedOffline && (

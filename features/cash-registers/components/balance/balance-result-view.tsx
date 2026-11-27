@@ -44,10 +44,10 @@ export function BalanceResultView({ result, hasCashScope }: BalanceResultViewPro
 
         <div className="mt-3 flex flex-col gap-1.5 text-xs text-muted-foreground">
           {result.hasEstimatedCosts && (
-            <p className="flex items-start gap-1.5 text-yellow-700 dark:text-yellow-400">
+            <Text size="inherit" tone="warning" className="flex items-start gap-1.5">
               <AlertTriangle className="mt-px size-3.5 shrink-0" aria-hidden="true" />
               {t('estimatedCosts')}
-            </p>
+            </Text>
           )}
           {hasCashScope && (
             <Text size="inherit" tone="inherit" className="flex items-start gap-1.5">

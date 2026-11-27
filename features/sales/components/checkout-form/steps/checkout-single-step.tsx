@@ -688,7 +688,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                             )}
                             <Text size="caption">{tMpQr('noCommissionNote')}</Text>
                             {row.mpPaymentId ? (
-                              <p className="text-xs font-medium text-green-600">{tMpQr('transferMatched')}</p>
+                              <Text size="caption" tone="success" weight="medium">{tMpQr('transferMatched')}</Text>
                             ) : (
                               <>
                                 <div className="my-1 border-t border-dashed border-border/60" />

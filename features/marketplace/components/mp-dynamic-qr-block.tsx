@@ -138,7 +138,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [amount])
 
   useEffect(() => {
@@ -191,7 +191,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
       {state.status === 'paid' && (
         <div className="flex flex-col items-center gap-3 py-4">
           <CheckCircle2 size={40} className="text-green-500" />
-          <p className="text-sm font-medium text-green-600">{t('paid')}</p>
+          <Text size="xs" tone="success" weight="medium">{t('paid')}</Text>
           <Text size="caption">
             {t('paidAmount', { amount: state.amount })}
           </Text>

@@ -284,10 +284,7 @@ export function ScheduleEditDialog({
                     {/* Open time — data-vaul-no-drag prevents the Vaul mobile drawer
                         from interpreting wheel-picker swipes as a close gesture */}
                     <div className="space-y-1.5">
-                        <p className={cn(
-                            "flex items-center gap-1.5 text-sm font-medium",
-                            openConflict && "text-yellow-700 dark:text-yellow-400"
-                        )}>
+                        <Text size="xs" weight="medium" tone={openConflict ? 'warning' : 'inherit'} className="flex items-center gap-1.5">
                             {t("openTime")}
                             {openConflict && (
                                 <span className="relative flex h-2 w-2">
@@ -295,7 +292,7 @@ export function ScheduleEditDialog({
                                     <span className="relative inline-flex h-2 w-2 rounded-full bg-yellow-500" />
                                 </span>
                             )}
-                        </p>
+                        </Text>
                         <div data-vaul-no-drag className={cn(openConflict && "rounded-lg ring-1 ring-yellow-500/40")}>
                             <WheelPickerWrapper className="w-full">
                                 <WheelPicker
@@ -316,10 +313,7 @@ export function ScheduleEditDialog({
 
                     {/* Close time */}
                     <div className="space-y-1.5">
-                        <p className={cn(
-                            "flex items-center gap-1.5 text-sm font-medium",
-                            closeConflict && "text-yellow-700 dark:text-yellow-400"
-                        )}>
+                        <Text size="xs" weight="medium" tone={closeConflict ? 'warning' : 'inherit'} className="flex items-center gap-1.5">
                             {t("closeTime")}
                             {closeConflict && (
                                 <span className="relative flex h-2 w-2">
@@ -327,7 +321,7 @@ export function ScheduleEditDialog({
                                     <span className="relative inline-flex h-2 w-2 rounded-full bg-yellow-500" />
                                 </span>
                             )}
-                        </p>
+                        </Text>
                         <div data-vaul-no-drag className={cn(closeConflict && "rounded-lg ring-1 ring-yellow-500/40")}>
                             <WheelPickerWrapper className="w-full">
                                 <WheelPicker

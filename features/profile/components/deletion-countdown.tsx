@@ -16,6 +16,7 @@ import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
 import { useEffect } from 'react';
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import { Spinner } from '@/features/global/components/spinner/spinner';
 import { Text } from '@/features/global/components/typography/text/text';
@@ -109,10 +110,10 @@ export function DeletionCountdown({ deletionScheduledAt, onCancelClick, onExpire
           {t('countdown.title')}
         </h3>
         <div className="flex flex-col items-center gap-3 py-4">
-          <Spinner size="lg" className="text-red-400" />
-          <p className="text-sm text-red-400 font-medium text-center">
+          <Spinner size="lg" className="text-destructive" />
+          <Text size="xs" tone="destructive" weight="medium" align="center">
             {t('countdown.processingDeletion')}
-          </p>
+          </Text>
           <Text size="caption" align="center">
             {t('countdown.processingSubtext')}
           </Text>
@@ -133,12 +134,12 @@ export function DeletionCountdown({ deletionScheduledAt, onCancelClick, onExpire
 
       {/* Alarm-level alert */}
       {urgencyLevel === 'alarm' && (
-        <div className="flex items-start gap-3 rounded-md border border-red-500/40 bg-red-500/10 p-3">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-red-400" />
-          <p className="text-sm text-red-400 font-medium">
+        <BaseSurface variant="destructive" padding="sm" rounded="sm" role="alert" className="flex items-start gap-3">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
+          <Text size="xs" tone="destructive" weight="medium">
             {t('countdown.alarmAlert')}
-          </p>
-        </div>
+          </Text>
+        </BaseSurface>
       )}
 
       {/* Countdown blocks */}
