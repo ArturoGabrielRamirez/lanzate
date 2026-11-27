@@ -9,7 +9,7 @@ export function DetailHeroCard({ title, action, footer, padded = true, className
       grainy
       tag={title}
       action={action}
-      footer={footer}
+      footer={footer ? <div className="flex justify-end p-3">{footer}</div> : undefined}
       className={className}
       contentClassName={padded ? 'p-3' : undefined}
     >
