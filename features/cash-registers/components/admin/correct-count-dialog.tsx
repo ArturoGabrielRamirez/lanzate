@@ -2,9 +2,7 @@
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
-import { FormProvider, useForm, type Resolver } from 'react-hook-form';
-import { toast } from 'sonner';
+import { useForm, type Resolver } from 'react-hook-form';
 
 import { correctCashShiftCountAction } from '@/features/cash-registers/actions/correct-cash-shift-count.action';
 import { CASH_AMOUNT_MAX } from '@/features/cash-registers/constants/cash-registers.constants';
@@ -18,11 +16,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
-import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
+import { Form } from '@/features/global/components/form/Form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { formatCurrency } from '@/features/global/utils/format-currency';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
 /**
  * Correct Count Dialog (stage 13, spec §4.6, §6.3)
@@ -33,32 +30,13 @@ import { translateMessageKey } from '@/features/global/utils/translate-message-k
  * Mounted only while open.
  */
 export function CorrectCountDialog({ shiftId, currentCountedCash, onOpenChange, onDone }: CorrectCountDialogProps) {
-  const t = useTranslations();
   const tDialog = useTranslations('store.cashRegisters.correctCountDialog');
-  const [isPending, startTransition] = useTransition();
 
   const methods = useForm<CorrectCountFormValues>({
     // The schema's output has `correctedCountedCash: number`; the field holds null while empty.
     resolver: yupResolver(correctCashShiftCountFormSchema) as unknown as Resolver<CorrectCountFormValues>,
     defaultValues: { correctedCountedCash: null, reason: '' },
   });
-
-  function onSubmit(values: CorrectCountFormValues) {
-    startTransition(async () => {
-      const result = await correctCashShiftCountAction({
-        shiftId,
-        correctedCountedCash: values.correctedCountedCash,
-        reason: values.reason,
-      });
-      if (result.hasError) {
-        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
-        return;
-      }
-      toast.success(translateMessageKey(result.message, t, tDialog('done')));
-      onDone();
-      onOpenChange(false);
-    });
-  }
 
   return (
     <Dialog open onOpenChange={onOpenChange} responsive="drawer-mobile">
@@ -69,8 +47,26 @@ export function CorrectCountDialog({ shiftId, currentCountedCash, onOpenChange, 
         </DialogHeader>
         <DialogBody>
 
-          <FormProvider {...methods}>
-            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
+          <Form<CorrectCountFormValues>
+            methods={methods}
+            className="py-2"
+            formAction={(values) =>
+              correctCashShiftCountAction({
+                shiftId,
+                correctedCountedCash: values.correctedCountedCash,
+                reason: values.reason,
+              })
+            }
+            successMessage={tDialog('done')}
+            onSuccess={() => {
+              onDone();
+              onOpenChange(false);
+            }}
+            footer="dialog"
+            submitAction="save"
+            contentButton={tDialog('submit')}
+            onCancel={() => onOpenChange(false)}
+          >
               <p className="text-sm text-muted-foreground">
                 {currentCountedCash === null
                   ? tDialog('currentNotCounted')
@@ -95,15 +91,7 @@ export function CorrectCountDialog({ shiftId, currentCountedCash, onOpenChange, 
                 maxLength={500}
                 isRequired
               />
-
-              <DialogFormFooter
-                submit="save"
-                submitLabel={tDialog('submit')}
-                onCancel={() => onOpenChange(false)}
-                isPending={isPending}
-              />
-            </form>
-          </FormProvider>
+          </Form>
         </DialogBody>
       </DialogContent>
     </Dialog>

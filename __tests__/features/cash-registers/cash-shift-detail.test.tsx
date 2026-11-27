@@ -37,7 +37,8 @@ mock.module('@/features/cash-registers/actions/correct-cash-shift-count.action',
 mock.module('@/features/cash-registers/actions/void-cash-movement.action', () => ({
   voidCashMovementAction: async () => ({ hasError: false, message: '', payload: null }),
 }));
-mock.module('sonner', () => ({ toast: { error: () => {}, success: () => {}, warning: () => {} } }));
+// The dialogs send through the global Form, which reports with toast.promise
+mock.module('sonner', () => ({ toast: { error: () => {}, success: () => {}, warning: () => {}, promise: (promise: Promise<unknown>, options: { success?: (result: unknown) => unknown; error?: (error: Error) => unknown }) => { promise.then((result) => options.success?.(result)).catch((error) => options.error?.(error)); return promise } } }));
 
 const t = messages.store.cashRegisters.shiftDetail;
 const tDialog = messages.store.cashRegisters.correctCountDialog;
