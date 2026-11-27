@@ -2,9 +2,7 @@
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
-import { FormProvider, useForm, type Resolver } from 'react-hook-form';
-import { toast } from 'sonner';
+import { useForm, type Resolver } from 'react-hook-form';
 
 import { assignSupplierPaymentAction } from '@/features/cash-registers/actions/assign-supplier-payment.action';
 import { updateSupplierPaymentAction } from '@/features/cash-registers/actions/update-supplier-payment.action';
@@ -22,11 +20,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
-import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { CheckboxField } from '@/features/global/components/form/checkbox-field';
+import { Form } from '@/features/global/components/form/Form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { ORDER_MAX_TOTAL } from '@/features/sales/constants/pos-order';
 
 /**
@@ -39,10 +36,8 @@ import { ORDER_MAX_TOTAL } from '@/features/sales/constants/pos-order';
  * Mounted only while open (the parent keys it by target).
  */
 export function SupplierPaymentFormDialog({ storeId, target, onOpenChange, onDone }: SupplierPaymentFormDialogProps) {
-  const t = useTranslations();
   const tAssign = useTranslations('store.cashRegisters.supplierPayments.assignDialog');
   const tEdit = useTranslations('store.cashRegisters.supplierPayments.editDialog');
-  const [isPending, startTransition] = useTransition();
 
   const isAssign = target.kind === 'assign';
 
@@ -60,22 +55,11 @@ export function SupplierPaymentFormDialog({ storeId, target, onOpenChange, onDon
         : { supplierName: '', assignedAmount: null, note: '', contributeNow: false },
   });
 
-  function onSubmit(values: SupplierPaymentFormValues) {
-    startTransition(async () => {
-      const fields = { supplierName: values.supplierName, assignedAmount: values.assignedAmount, note: values.note };
-      const result =
-        target.kind === 'assign'
-          ? await assignSupplierPaymentAction({ ...fields, registerId: target.register.id, contributeNow: values.contributeNow })
-          : await updateSupplierPaymentAction({ ...fields, supplierPaymentId: target.payment.id });
-
-      if (result.hasError) {
-        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
-        return;
-      }
-      toast.success(translateMessageKey(result.message, t, isAssign ? tAssign('submit') : tEdit('submit')));
-      onDone();
-      onOpenChange(false);
-    });
+  function submit(values: SupplierPaymentFormValues) {
+    const fields = { supplierName: values.supplierName, assignedAmount: values.assignedAmount, note: values.note };
+    return target.kind === 'assign'
+      ? assignSupplierPaymentAction({ ...fields, registerId: target.register.id, contributeNow: values.contributeNow })
+      : updateSupplierPaymentAction({ ...fields, supplierPaymentId: target.payment.id });
   }
 
   return (
@@ -89,8 +73,20 @@ export function SupplierPaymentFormDialog({ storeId, target, onOpenChange, onDon
         </DialogHeader>
         <DialogBody>
 
-          <FormProvider {...methods}>
-            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
+          <Form<SupplierPaymentFormValues>
+            methods={methods}
+            className="py-2"
+            formAction={submit}
+            successMessage={isAssign ? tAssign('submit') : tEdit('submit')}
+            onSuccess={() => {
+              onDone();
+              onOpenChange(false);
+            }}
+            footer="dialog"
+            submitAction="save"
+            contentButton={isAssign ? tAssign('submit') : tEdit('submit')}
+            onCancel={() => onOpenChange(false)}
+          >
               <CashSupplierNameField storeId={storeId} name="supplierName" label={tAssign('supplierLabel')} />
               <NumberField
                 name="assignedAmount"
@@ -117,15 +113,7 @@ export function SupplierPaymentFormDialog({ storeId, target, onOpenChange, onDon
                   </p>
                 </div>
               )}
-
-              <DialogFormFooter
-                submit="save"
-                submitLabel={isAssign ? tAssign('submit') : tEdit('submit')}
-                onCancel={() => onOpenChange(false)}
-                isPending={isPending}
-              />
-            </form>
-          </FormProvider>
+          </Form>
         </DialogBody>
       </DialogContent>
     </Dialog>
