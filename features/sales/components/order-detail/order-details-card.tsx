@@ -6,7 +6,6 @@ import {
   Package,
   Percent,
   Phone,
-  Receipt,
   ReceiptText,
   ShoppingBag,
   Tag,
@@ -51,7 +50,6 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
   return (
     <DetailsCard
       className="h-full"
-      icon={<Receipt className="size-4" />}
       title={t("detail.detailsCardTitle")}
       subheaderSlot={subheaderSlot}
       badge={

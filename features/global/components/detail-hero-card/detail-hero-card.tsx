@@ -1,10 +1,19 @@
-import { BaseCard } from '@/features/global/components/base-card';
+import { IndustrialCard } from '@/features/global/components/industrial-card';
 import type { DetailHeroCardProps } from '@/features/global/types/detail-hero-card.types';
 
-export function DetailHeroCard({ divided, size, className, children }: DetailHeroCardProps) {
+/** Side card of the detail pages: the industrial frame, raised from the page, with a title and optional action and footer. */
+export function DetailHeroCard({ title, action, footer, padded = true, className, children }: DetailHeroCardProps) {
   return (
-    <BaseCard rounded="md" padding="none" grainy divided={divided} size={size} className={className}>
+    <IndustrialCard
+      tone="raised"
+      grainy
+      tag={title}
+      action={action}
+      footer={footer}
+      className={className}
+      contentClassName={padded ? 'p-3' : undefined}
+    >
       {children}
-    </BaseCard>
+    </IndustrialCard>
   );
 }

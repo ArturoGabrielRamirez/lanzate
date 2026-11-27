@@ -7,7 +7,6 @@ export type IconVariant = NonNullable<ItemProps["iconVariant"]>;
 
 export interface DetailsCardProps {
   title: string;
-  icon: React.ReactNode;
   badge?: React.ReactNode;
   entityTitle: string;
   entitySubtitle?: string | null;

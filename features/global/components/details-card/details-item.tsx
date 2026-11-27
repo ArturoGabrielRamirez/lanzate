@@ -32,7 +32,8 @@ export function DetailsItem({
       layout="horizontal"
       size="sm"
       padding="none"
-      rounded="md"
+      rounded="control"
+      iconRounded="control"
       variant="ghost"
       hover="primary"
       iconVariant={iconVariant}

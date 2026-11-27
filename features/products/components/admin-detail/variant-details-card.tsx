@@ -102,7 +102,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
   return (
     <DetailsCard
       className="h-full"
-      icon={<Tag className="size-4" />}
       title={t(VARIANT_DETAIL_MESSAGES.DETAILS_CARD_TITLE)}
       subheaderSlot={subheaderSlot}
       badge={

@@ -108,7 +108,6 @@ export async function ProductDetailsCard({
   return (
     <DetailsCard
       className="h-full"
-      icon={<Layers className="size-4" />}
       title={t(PRODUCT_DETAIL_MESSAGES.DETAILS_CARD_TITLE)}
       subheaderSlot={activitySlot}
       badge={

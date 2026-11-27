@@ -1,5 +1,4 @@
 import {
-  Building2,
   Clock,
   CreditCard,
   Layers,
@@ -80,7 +79,6 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
   return (
     <DetailsCard
       className="h-full"
-      icon={<Building2 className="size-4" />}
       title={tDetail("detailsCardTitle")}
       subheaderSlot={subheaderSlot}
       badge={
