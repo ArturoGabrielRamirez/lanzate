@@ -8,8 +8,8 @@ import { useRef, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/global/components/tabs/tabs';
-import { Text } from '@/features/global/components/typography/text/text';
 import { useScrollIntoViewOnArrival } from '@/features/global/hooks/use-scroll-into-view-on-arrival';
 import { updateProductAction } from '@/features/products/actions/update-product.action';
 import { PRODUCT_DETAIL_MESSAGES, PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from '@/features/products/constants';
@@ -34,23 +34,18 @@ function BatchTabEnableState({ productId }: BatchTabEnableStateProps) {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed bg-muted/30 py-16 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-orange-100">
-        <CalendarClock className="size-7 text-orange-500" />
-      </div>
-      <div className="space-y-1">
-        <Text size="inherit" tone="foreground" weight="medium">{t('enableState.title')}</Text>
-        <Text size="xs">{t('enableState.description')}</Text>
-      </div>
-      <Button
-        variant="default"
-        size="sm"
-        onClick={handleEnable}
-        isLoading={isPending}
-      >
-        {t('enableState.cta')}
-      </Button>
-    </div>
+    <EmptyState
+      rounded="control"
+      icon={<CalendarClock className="size-7" />}
+      iconVariant="orange"
+      title={t('enableState.title')}
+      description={t('enableState.description')}
+      action={
+        <Button variant="default" size="sm" onClick={handleEnable} isLoading={isPending}>
+          {t('enableState.cta')}
+        </Button>
+      }
+    />
   );
 }
 

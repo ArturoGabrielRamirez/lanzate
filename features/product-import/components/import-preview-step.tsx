@@ -46,10 +46,10 @@ export function ImportPreviewStep({
       {result.platform === "tiendanube" && <Text size="caption">{t("platformTiendanubeHint")}</Text>}
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <StatTile icon={<FileCheck2 className="size-5" />} label={t("statProducts")} value={result.products.length} highlight />
-        <StatTile icon={<Layers className="size-5" />} label={t("statVariants")} value={variantCount} />
-        <StatTile icon={<ShieldAlert className="size-5" />} label={t("statErrors")} value={errorRows.length} />
-        <StatTile icon={<TriangleAlert className="size-5" />} label={t("statWarnings")} value={warningRows.length} />
+        <StatTile icon={<FileCheck2 className="size-3.5" />} label={t("statProducts")} value={result.products.length} highlight />
+        <StatTile icon={<Layers className="size-3.5" />} label={t("statVariants")} value={variantCount} />
+        <StatTile icon={<ShieldAlert className="size-3.5" />} label={t("statErrors")} value={errorRows.length} />
+        <StatTile icon={<TriangleAlert className="size-3.5" />} label={t("statWarnings")} value={warningRows.length} />
       </div>
 
       {result.products.length === 0 ? (

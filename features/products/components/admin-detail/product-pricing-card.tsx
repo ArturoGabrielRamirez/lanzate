@@ -1,11 +1,7 @@
-import { Activity, Building2, DollarSign, Package, XCircle } from "lucide-react";
+import { Building2, DollarSign, Package, XCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
+import { DetailHeroCard } from "@/features/global/components/detail-hero-card";
 import { StatTile } from "@/features/global/components/stat-tile/stat-tile";
 import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
@@ -41,25 +37,15 @@ export async function ProductPricingCard({
     variantCount === 0 ? t('noPrice') : isSinglePrice ? t('priceLabel') : t('priceRangeLabel');
 
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided className="group">
-      <BaseCardHeader
-        icon={
-          <span className="opacity-70 transition-opacity group-hover:opacity-100">
-            <Activity className="size-4" />
-          </span>
-        }
-        title={
-          <span className="opacity-70 transition-opacity group-hover:opacity-100">
-            {t('title')}
-          </span>
-        }
-        action={
-          salesStats?.revenueChangePct != null ? (
-            <ProductPricingChangeBadge pct={salesStats.revenueChangePct} />
-          ) : undefined
-        }
-      />
-      <BaseCardContent className="flex flex-col gap-3">
+    <DetailHeroCard
+      title={t('title')}
+      action={
+        salesStats?.revenueChangePct != null ? (
+          <ProductPricingChangeBadge pct={salesStats.revenueChangePct} />
+        ) : undefined
+      }
+    >
+      <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <Text size="2xs">{t('salesLast7Days')}</Text>
           <ProductSalesChart data={chartData} />
@@ -67,14 +53,14 @@ export async function ProductPricingCard({
 
         <div className="grid grid-cols-2 gap-2 mt-2">
           <StatTile
-            icon={<Package className="size-5" />}
+            icon={<Package className="size-3.5" />}
             label={product.hasTrackedStock && product.unlimitedVariantCount > 0 ? `${t('totalStock')} ${tStatus(INVENTORY_STATUS_MESSAGES.ALSO_UNLIMITED, { count: product.unlimitedVariantCount })}` : t('totalStock')}
             value={product.hasTrackedStock ? product.totalStock : tStatus(INVENTORY_STATUS_MESSAGES.UNLIMITED)}
             tooltip={t('totalStockTooltip')}
             highlight
           />
           <StatTile
-            icon={<Building2 className="size-5" />}
+            icon={<Building2 className="size-3.5" />}
             label={t('branches')}
             value={product.hasTrackedStock && product.storeBranchCount > 1 ? tStatus(INVENTORY_STATUS_MESSAGES.BRANCHES_OF, { count: product.branchCount, total: product.storeBranchCount }) : product.branchCount}
             tooltip={
@@ -84,13 +70,13 @@ export async function ProductPricingCard({
             }
           />
           <StatTile
-            icon={<XCircle className="size-5" />}
+            icon={<XCircle className="size-3.5" />}
             label={t('noStock')}
             value={product.outOfStockVariantCount}
             tooltip={t('noStockTooltip')}
           />
           <StatTile
-            icon={<DollarSign className="size-5" />}
+            icon={<DollarSign className="size-3.5" />}
             label={priceLabel}
             value={priceValue}
             tooltip={
@@ -102,7 +88,7 @@ export async function ProductPricingCard({
             }
           />
         </div>
-      </BaseCardContent>
-    </BaseCard>
+      </div>
+    </DetailHeroCard>
   );
 }
