@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AUTH_DASHBOARD_ROUTE } from "@/features/auth/constants";
 import { Button } from "@/features/global/components/button/button";
+import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
 import goodTeamImage from "@/features/landing/assets/good-team.svg";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
@@ -34,7 +35,7 @@ export default async function TeamPage() {
             <Title size="display">
               {t("panel.title")}
             </Title>
-            <p className="mt-3 text-muted-foreground">{t("panel.subtitle")}</p>
+            <Text size="inherit" tone="muted" className="mt-3">{t("panel.subtitle")}</Text>
           </Reveal>
 
           <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.1fr] md:items-stretch">
@@ -46,9 +47,9 @@ export default async function TeamPage() {
             {/* Right column — the mission statement */}
             <Reveal delay={0.15} className="flex h-full flex-col justify-center gap-5 border border-border bg-card p-6 md:p-10">
               <h2 className="text-xl font-semibold text-foreground md:text-2xl">{t("content.heading")}</h2>
-              <p className="text-sm leading-relaxed text-muted-foreground">{t("content.paragraph1")}</p>
-              <p className="text-sm leading-relaxed text-muted-foreground">{t("content.paragraph2")}</p>
-              <p className="text-sm leading-relaxed text-muted-foreground">{t("content.paragraph3")}</p>
+              <Text size="xs" leading="relaxed">{t("content.paragraph1")}</Text>
+              <Text size="xs" leading="relaxed">{t("content.paragraph2")}</Text>
+              <Text size="xs" leading="relaxed">{t("content.paragraph3")}</Text>
               <Button size="lg" variant="default" className="w-fit rounded-sm" endIcon={<ArrowRight />} asChild>
                 <Link href={AUTH_DASHBOARD_ROUTE}>{t("content.cta")}</Link>
               </Button>

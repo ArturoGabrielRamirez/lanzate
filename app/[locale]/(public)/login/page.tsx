@@ -45,7 +45,7 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
             <Title size="display">
               {t("panel.title")}
             </Title>
-            <p className="mt-3 text-muted-foreground">{t("panel.subtitle")}</p>
+            <Text size="inherit" tone="muted" className="mt-3">{t("panel.subtitle")}</Text>
           </Reveal>
 
           <div className="mt-10 grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-stretch">

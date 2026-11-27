@@ -44,7 +44,7 @@ export function IndustrialLandingFooter() {
       <div className="mx-auto grid w-full max-w-[1280px] gap-10 border-x border-border px-4 py-12 md:grid-cols-3 md:px-10 md:py-16 lg:px-16">
         <div className="flex flex-col gap-4">
           <Brand size="sm" />
-          <p className="max-w-xs text-sm text-muted-foreground">{tCommon('footerRights', { year: new Date().getFullYear() })}</p>
+          <Text size="xs" className="max-w-xs">{tCommon('footerRights', { year: new Date().getFullYear() })}</Text>
         </div>
 
         <div>

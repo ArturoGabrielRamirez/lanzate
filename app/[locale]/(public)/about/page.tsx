@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AUTH_DASHBOARD_ROUTE } from "@/features/auth/constants";
 import { Button } from "@/features/global/components/button/button";
+import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { MotionScope } from "@/features/landing/components/industrial/motion-scope";
@@ -44,7 +45,7 @@ export default async function AboutPage() {
               <Title size="display">
                 {t("title")}
               </Title>
-              <p className="mt-3 text-muted-foreground">{t("subtitle")}</p>
+              <Text size="inherit" tone="muted" className="mt-3">{t("subtitle")}</Text>
             </Reveal>
 
             <div className="mt-10 grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
@@ -54,10 +55,10 @@ export default async function AboutPage() {
                     <span className="flex h-10 w-10 items-center justify-center border border-border bg-muted">
                       <Icon className="h-5 w-5 text-primary" />
                     </span>
-                    <span className="font-mono text-xs text-muted-foreground">0{index + 1}</span>
+                    <Text as="span" size="caption" mono>0{index + 1}</Text>
                   </div>
                   <h3 className="text-lg font-semibold text-foreground">{t(`modules.${id}.title`)}</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{t(`modules.${id}.description`)}</p>
+                  <Text size="xs" leading="relaxed">{t(`modules.${id}.description`)}</Text>
                 </Reveal>
               ))}
             </div>

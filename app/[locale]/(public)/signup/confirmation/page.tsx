@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { ResendConfirmationForm } from "@/features/auth/components/ResendConfirmationForm";
 import { BaseCard, BaseCardContent, BaseCardFooter } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
 import { StatusPageShell } from "@/features/landing/components/industrial/status-page-shell";
 import { Link } from "@/i18n/navigation";
@@ -48,13 +49,13 @@ export default async function SignupConfirmationPage() {
           </div>
           <Title as="h1" size="md">{t("title")}</Title>
           <p className="text-base text-muted-foreground">{t("description")}</p>
-          <p className="text-sm text-muted-foreground">{t("instructions")}</p>
+          <Text size="xs">{t("instructions")}</Text>
           <div className="bg-muted/50 p-4 rounded-none flex flex-col gap-3">
             <div>
-              <p className="text-sm font-medium">{t("note.title")}</p>
-              <p className="text-xs text-muted-foreground mt-1">
+              <Text size="xs" tone="inherit" weight="medium">{t("note.title")}</Text>
+              <Text size="caption" className="mt-1">
                 {t("note.message")}
-              </p>
+              </Text>
             </div>
             <ResendConfirmationForm />
           </div>

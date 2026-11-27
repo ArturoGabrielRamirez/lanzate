@@ -62,7 +62,7 @@ export function LogoCarouselSection({ logos }: LogoCarouselSectionProps) {
               </span>
             </TooltipTrigger>
             <TooltipContent side="top">
-              <p>{item.title}</p>
+              <Text size="inherit" tone="inherit">{item.title}</Text>
             </TooltipContent>
           </Tooltip>
         )}
