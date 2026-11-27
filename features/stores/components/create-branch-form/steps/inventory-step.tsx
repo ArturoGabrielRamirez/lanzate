@@ -4,10 +4,9 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslations } from "next-intl";
 import { useForm, FormProvider } from "react-hook-form";
 
-import { NumberField } from '@/features/global/components/form';
+import { NumberField, SwitchField } from '@/features/global/components/form';
 import { Text } from "@/features/global/components/typography/text/text";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { branchFulfillmentSchema } from "@/features/stores/schemas/branch.schema";
 import type { BranchFulfillmentInput } from "@/features/stores/schemas/branch.schema";
@@ -68,12 +67,10 @@ export function InventoryStep() {
                 {toggles.map((toggle, i) => (
                     <div key={toggle.key}>
                         {i > 0 && <div className="border-t" />}
-                        <div className="flex items-center justify-between gap-4 py-2">
-                            <div className="space-y-0.5">
-                                <Text size="sm" className="font-medium">{toggle.label}</Text>
-                                <Text size="xs" className="text-muted-foreground">{toggle.description}</Text>
-                            </div>
-                            <Switch
+                        <div className="py-2">
+                            <SwitchField
+                                label={toggle.label}
+                                description={toggle.description}
                                 checked={toggle.checked}
                                 disabled={toggle.locked}
                                 onCheckedChange={toggle.onChange}

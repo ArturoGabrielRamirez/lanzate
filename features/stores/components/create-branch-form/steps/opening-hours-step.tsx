@@ -6,8 +6,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/features/global/components/button/button";
+import { SwitchField } from '@/features/global/components/form';
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { ScheduleCard } from "@/features/stores/components/create-branch-form/schedule-card";
 import { ScheduleEditDialog } from "@/features/stores/components/create-branch-form/schedule-edit-dialog";
@@ -111,7 +111,9 @@ export function OpeningHoursStep() {
                     </div>
                     <p className="text-xs text-muted-foreground pl-6">{t("open24HoursHelper")}</p>
                 </div>
-                <Switch
+                <SwitchField
+                    hideLabel
+                    label={t("open24Hours")}
                     checked={openingHours.isOpen24Hours}
                     onCheckedChange={handleToggle24Hours}
                 />

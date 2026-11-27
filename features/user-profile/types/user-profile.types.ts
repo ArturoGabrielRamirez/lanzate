@@ -156,7 +156,6 @@ export interface PublicProfileSettingsSectionProps {
 }
 
 export interface PrivacyToggleRowProps {
-  id: string;
   label: string;
   description: string;
   checked: boolean;

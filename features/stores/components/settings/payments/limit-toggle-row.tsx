@@ -1,8 +1,7 @@
 'use client';
 
+import { SwitchField } from '@/features/global/components/form';
 import { NumberField } from '@/features/global/components/form/number-field';
-import { Text } from '@/features/global/components/typography/text/text';
-import { Switch } from '@/features/shadcn/components/ui/switch';
 import type { LimitToggleRowProps } from '@/features/stores/types/components';
 
 export function LimitToggleRow({
@@ -12,17 +11,13 @@ export function LimitToggleRow({
 }: LimitToggleRowProps) {
     return (
         <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-4">
-                <div className="space-y-0.5">
-                    <Text size="sm" className="font-medium">{label}</Text>
-                    <Text size="xs" className="text-muted-foreground">{description}</Text>
-                </div>
-                <Switch
-                    checked={enabled}
-                    onCheckedChange={onEnabledChange}
-                    disabled={isPending}
-                />
-            </div>
+            <SwitchField
+                label={label}
+                description={description}
+                checked={enabled}
+                onCheckedChange={onEnabledChange}
+                disabled={isPending}
+            />
             {enabled && (
                 <NumberField
                     label={label}

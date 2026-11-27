@@ -13,9 +13,9 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
+import { SwitchField } from '@/features/global/components/form';
 import { Item } from "@/features/global/components/item/item";
 import { OptionSelect } from "@/features/global/components/option-select/option-select";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { updateStorePosDisplaySettingsAction } from "@/features/stores/actions/update-store-pos-display-settings.action";
 import { POS_NOTES_REQUIREMENTS } from "@/features/stores/constants/pos-settings.constants";
 import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
@@ -73,7 +73,7 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
             label={t("display.showCost.label")}
             description={t("display.showCost.description")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("display.showCost.label")}
                 checked={form.showProductCost}
                 onCheckedChange={(v) => set("showProductCost", v)}
                 disabled={isPending}

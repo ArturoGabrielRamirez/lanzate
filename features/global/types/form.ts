@@ -246,11 +246,16 @@ export type CheckboxFieldProps = {
   name?: string;
   /** Visible text, or the accessible name when `hideLabel` is set. */
   label: string;
-  /** Controlled mode: current value. When provided (or `name` is absent) the field does not use React Hook Form. */
-  checked?: boolean;
+  /** Controlled mode: current value (`"indeterminate"` for a group with some of its lines picked). When provided (or `name` is absent) the field does not use React Hook Form. */
+  checked?: boolean | "indeterminate";
   onCheckedChange?: (checked: boolean) => void;
   /** Keeps the label as the accessible name only (the row already shows the text next to it). */
   hideLabel?: boolean;
+  /**
+   * Rich content of the row (name, price, detail lines) drawn inside the clickable label instead of
+   * the `label` text, which stays as the accessible name. For a selectable row in a list.
+   */
+  children?: React.ReactNode;
   disabled?: boolean;
   className?: string;
 };

@@ -12,14 +12,13 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { CheckboxField } from '@/features/global/components/form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { SelectableChip } from '@/features/global/components/selectable-chip/selectable-chip';
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group';
 import { formatNumber } from '@/features/global/utils/format-currency';
 import { SALE_EVENT_VARIANT_FILTER_THRESHOLD } from '@/features/sale-events/constants/sale-event.constants';
 import type { SaleEventProductTargetRowProps } from '@/features/sale-events/types';
-import { Checkbox } from '@/features/shadcn/components/ui/checkbox';
-import { Label } from '@/features/shadcn/components/ui/label';
 
 export function SaleEventProductTargetRow({ product, onRemove, onChange }: SaleEventProductTargetRowProps) {
   const t = useTranslations('store.saleEvents.form');
@@ -41,13 +40,12 @@ export function SaleEventProductTargetRow({ product, onRemove, onChange }: SaleE
 
   return (
     <div className="rounded px-2 py-1 space-y-2 hover:bg-muted/60">
-      <Label className="flex cursor-pointer items-center gap-2 text-sm">
-        <Checkbox checked onCheckedChange={onRemove} />
+      <CheckboxField label={product.name} checked onCheckedChange={() => onRemove()}>
         <span className="flex-1">{product.name}</span>
         {product.price !== undefined && (
           <span className="text-xs text-muted-foreground">${formatNumber(product.price)}</span>
         )}
-      </Label>
+      </CheckboxField>
 
       {hasVariants && (
         <div className="space-y-2 pl-6">

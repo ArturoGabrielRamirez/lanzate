@@ -145,6 +145,29 @@ describe('InputField controlled: errorMessage', () => {
   })
 })
 
+describe('CheckboxField as a selectable row', () => {
+  it('draws the rich content inside the clickable label and keeps the label as the name', () => {
+    const onCheckedChange = mock(() => {})
+    render(
+      <CheckboxField label="Remera azul" checked={false} onCheckedChange={onCheckedChange}>
+        <span>Remera azul</span>
+        <span>$1.500</span>
+      </CheckboxField>,
+    )
+
+    // The label is the row text, so clicking the price toggles the box
+    fireEvent.click(screen.getByText('$1.500'))
+    expect(onCheckedChange).toHaveBeenCalledWith(true)
+    expect(screen.getByRole('checkbox', { name: /Remera azul/ })).toBeTruthy()
+  })
+
+  it('shows the indeterminate state of a group', () => {
+    render(<CheckboxField label="Remeras" checked="indeterminate" onCheckedChange={() => {}} />)
+
+    expect(screen.getByRole('checkbox', { name: 'Remeras' }).getAttribute('aria-checked')).toBe('mixed')
+  })
+})
+
 describe('required asterisk', () => {
   const isDestructive = (container: HTMLElement) => {
     const mark = Array.from(container.querySelectorAll('span')).find((span) => span.textContent === '*')

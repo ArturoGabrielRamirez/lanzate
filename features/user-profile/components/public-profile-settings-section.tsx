@@ -230,35 +230,30 @@ export function PublicProfileSettingsSection({
             </div> */}
 
             <PrivacyToggleRow
-              id="settings-profileIsPublic"
               label={t('profilePublicLabel')}
               description={t('profilePublicDescription')}
               checked={profileIsPublic}
               onCheckedChange={setProfileIsPublic}
             />
             <PrivacyToggleRow
-              id="settings-showActivity"
               label={t('showActivityLabel')}
               description={t('showActivityDescription')}
               checked={showActivity}
               onCheckedChange={setShowActivity}
             />
             <PrivacyToggleRow
-              id="settings-showLocation"
               label={t('showLocationLabel')}
               description={t('showLocationDescription')}
               checked={showLocation}
               onCheckedChange={setShowLocation}
             />
             <PrivacyToggleRow
-              id="settings-showLikedProducts"
               label={t('showLikedProductsLabel')}
               description={t('showLikedProductsDescription')}
               checked={showLikedProducts}
               onCheckedChange={setShowLikedProducts}
             />
             <PrivacyToggleRow
-              id="settings-showComments"
               label={t('showCommentsLabel')}
               description={t('showCommentsDescription')}
               checked={showComments}

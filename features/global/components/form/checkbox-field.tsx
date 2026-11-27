@@ -25,6 +25,7 @@ export function CheckboxField({
   checked,
   onCheckedChange,
   hideLabel,
+  children,
   disabled,
   className,
 }: CheckboxFieldProps) {
@@ -34,7 +35,7 @@ export function CheckboxField({
 
   const renderRow = (
     id: string,
-    isChecked: boolean,
+    isChecked: boolean | "indeterminate",
     onChange: (value: boolean) => void,
     extra?: { onBlur?: () => void; ref?: React.Ref<HTMLButtonElement>; error?: React.ReactNode },
   ) => (
@@ -50,8 +51,11 @@ export function CheckboxField({
           disabled={disabled}
         />
         {!hideLabel && (
-          <Label htmlFor={id} className="cursor-pointer text-sm font-normal">
-            {label}
+          <Label
+            htmlFor={id}
+            className={cn("cursor-pointer text-sm font-normal", children && "min-w-0 flex-1 items-center gap-2")}
+          >
+            {children ?? label}
           </Label>
         )}
       </div>
@@ -60,7 +64,7 @@ export function CheckboxField({
   );
 
   if (checked !== undefined || name === undefined) {
-    return renderRow(generatedId, Boolean(checked), (value) => onCheckedChange?.(value));
+    return renderRow(generatedId, checked === "indeterminate" ? checked : Boolean(checked), (value) => onCheckedChange?.(value));
   }
 
   return (

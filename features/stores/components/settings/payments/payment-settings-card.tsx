@@ -21,9 +21,9 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
+import { SwitchField } from '@/features/global/components/form';
 import { Item } from "@/features/global/components/item/item";
 import { ACCOUNT_PAYMENT_AVAILABLE } from "@/features/sales/constants/payment-methods";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { updateStorePaymentCheckoutSettingsAction } from "@/features/stores/actions/update-store-payment-checkout-settings.action";
 import { BranchPaymentCard } from "@/features/stores/components/settings/payments/branch-payment-card";
 import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
@@ -111,7 +111,7 @@ export function PaymentSettingsCard({
             label={t("multiplePayments.label")}
             description={t("multiplePayments.description")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("multiplePayments.label")}
                 checked={multiplePayments}
                 onCheckedChange={setMultiplePayments}
                 disabled={isPending}
@@ -129,7 +129,7 @@ export function PaymentSettingsCard({
             label={t("payLater.label")}
             description={t("payLater.description")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("payLater.label")}
                 checked={payLater}
                 onCheckedChange={setPayLater}
                 disabled={isPending}
@@ -147,7 +147,7 @@ export function PaymentSettingsCard({
             label={t("reservations.label")}
             description={t("reservations.description")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("reservations.label")}
                 checked={reservations}
                 onCheckedChange={setReservations}
                 disabled={isPending}
@@ -167,7 +167,7 @@ export function PaymentSettingsCard({
             label={t("guestCheckout.label")}
             description={guestCheckout ? t("guestCheckout.description") : t("guestCheckout.offWarning")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("guestCheckout.label")}
                 checked={guestCheckout}
                 onCheckedChange={setGuestCheckout}
                 disabled={isPending}
@@ -188,7 +188,7 @@ export function PaymentSettingsCard({
               label={t("fiado.label")}
               description={t("fiado.description")}
               suffix={
-                <Switch
+                <SwitchField hideLabel label={t("fiado.label")}
                   checked={fiado}
                   onCheckedChange={setFiado}
                   disabled={isPending}
@@ -207,7 +207,7 @@ export function PaymentSettingsCard({
             label={t("perBranchMethods.label")}
             description={t("perBranchMethods.description")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("perBranchMethods.label")}
                 checked={perBranchMethods}
                 onCheckedChange={setPerBranchMethods}
                 disabled={isPending}

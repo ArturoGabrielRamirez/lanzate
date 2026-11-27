@@ -38,8 +38,6 @@ import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-e
 import type { SaleEventFormProps, SelectedProductDetail } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 import { buildSaleEventTargets } from '@/features/sale-events/utils/build-sale-event-targets';
-import { Checkbox } from '@/features/shadcn/components/ui/checkbox';
-import { Label } from '@/features/shadcn/components/ui/label';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 function readDraft(key: string): Partial<CreateSaleEventInput> | null {
@@ -321,21 +319,20 @@ export function SaleEventForm({
                 productOptions
                   .filter((p) => !selectedProductIds.includes(p.id))
                   .map((product) => (
-                    <Label
+                    <CheckboxField
                       key={product.id}
-                      className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
+                      label={product.name}
+                      checked={false}
+                      onCheckedChange={() => updateSelection([...selectedProductDetails, product])}
+                      className="rounded px-2 py-1 hover:bg-muted"
                     >
-                      <Checkbox
-                        checked={false}
-                        onCheckedChange={() => updateSelection([...selectedProductDetails, product])}
-                      />
                       <span className="flex-1">{product.name}</span>
                       {product.price !== undefined && (
                         <span className="text-xs text-muted-foreground">
                           ${formatNumber(product.price)}
                         </span>
                       )}
-                    </Label>
+                    </CheckboxField>
                   ))
               )}
             </div>

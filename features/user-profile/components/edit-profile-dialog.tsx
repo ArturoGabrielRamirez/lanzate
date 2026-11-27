@@ -119,35 +119,30 @@ export function EditProfileDialog({ user }: EditProfileDialogProps) {
               <p className="text-sm font-semibold">{t('privacyLabel')}</p>
 
               <PrivacyToggleRow
-                id="edit-profileIsPublic"
                 label={t('profilePublicLabel')}
                 description={t('profilePublicDescription')}
                 checked={profileIsPublic}
                 onCheckedChange={setProfileIsPublic}
               />
               <PrivacyToggleRow
-                id="edit-showActivity"
                 label={t('showActivityLabel')}
                 description={t('showActivityDescription')}
                 checked={showActivity}
                 onCheckedChange={setShowActivity}
               />
               <PrivacyToggleRow
-                id="edit-showLocation"
                 label={t('showLocationLabel')}
                 description={t('showLocationDescription')}
                 checked={showLocation}
                 onCheckedChange={setShowLocation}
               />
               <PrivacyToggleRow
-                id="edit-showLikedProducts"
                 label={t('showLikesLabel')}
                 description={t('showLikesDescription')}
                 checked={showLikedProducts}
                 onCheckedChange={setShowLikedProducts}
               />
               <PrivacyToggleRow
-                id="edit-showComments"
                 label={t('showCommentsLabel')}
                 description={t('showCommentsDescription')}
                 checked={showComments}

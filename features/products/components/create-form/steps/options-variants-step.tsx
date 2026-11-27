@@ -2119,6 +2119,7 @@ export function OptionsVariantsStep({
             tooltip={tracksExpiryLocked ? tConfig("tracksExpiryLockedTooltip") : undefined}
             onClick={tracksExpiryLocked ? undefined : () => handleTracksExpiryToggle(!tracksExpiry)}
             suffix={
+              // Decorative: the whole row is the control (it toggles on click), so this switch is not focusable or announced
               <Switch
                 checked={tracksExpiry}
                 size="sm"

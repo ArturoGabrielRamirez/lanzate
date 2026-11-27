@@ -13,9 +13,9 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
+import { SwitchField } from '@/features/global/components/form';
 import { Item } from "@/features/global/components/item/item";
 import { OptionSelect } from "@/features/global/components/option-select/option-select";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { updateStorePosPermissionsSettingsAction } from "@/features/stores/actions/update-store-pos-permissions-settings.action";
 import { POS_CUSTOMER_REQUIREMENTS } from "@/features/stores/constants/pos-settings.constants";
 import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
@@ -82,7 +82,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
             icon={<Tag />} iconVariant="primary"
             label={t("permissions.priceOverride.label")}
             description={t("permissions.comingSoon")}
-            suffix={<Switch disabled />}
+            suffix={<SwitchField hideLabel label={t("permissions.priceOverride.label")} disabled />}
           />
           <Item
             variant="ghost" rounded="md" padding="md" size="sm" grainy
@@ -90,7 +90,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
             icon={<Package />} iconVariant="primary"
             label={t("permissions.customProducts.label")}
             description={t("permissions.comingSoon")}
-            suffix={<Switch disabled />}
+            suffix={<SwitchField hideLabel label={t("permissions.customProducts.label")} disabled />}
           />
           <Item
             variant="ghost" rounded="md" padding="md" size="sm" grainy
@@ -98,7 +98,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
             icon={<Ticket />} iconVariant="primary"
             label={t("permissions.cashierDiscounts.label")}
             description={t("permissions.comingSoon")}
-            suffix={<Switch disabled />}
+            suffix={<SwitchField hideLabel label={t("permissions.cashierDiscounts.label")} disabled />}
           />
         </BaseCardContent>
       </BaseCardExpandable>

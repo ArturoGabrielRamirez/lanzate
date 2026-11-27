@@ -11,9 +11,8 @@ import {
     BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { SwitchField } from '@/features/global/components/form';
 import { NumberField } from '@/features/global/components/form/number-field';
-import { Text } from '@/features/global/components/typography/text/text';
-import { Switch } from '@/features/shadcn/components/ui/switch';
 import { updateStoreTaxRateAction } from '@/features/stores/actions/update-store-tax-rate.action';
 import type { TaxRateCardProps } from '@/features/stores/types/components';
 
@@ -49,20 +48,16 @@ export function TaxRateCard({ storeId, initialTaxRate }: TaxRateCardProps) {
                 }
             />
             <BaseCardContent className="pt-0 flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-0.5">
-                        <Text size="sm" className="font-medium">{t('field.label')}</Text>
-                        <Text size="xs" className="text-muted-foreground">{t('field.description')}</Text>
-                    </div>
-                    <Switch
-                        checked={enabled}
-                        onCheckedChange={(v) => {
-                            setEnabled(v);
-                            if (v && value === null) setValue(0);
-                        }}
-                        disabled={isPending}
-                    />
-                </div>
+                <SwitchField
+                    label={t('field.label')}
+                    description={t('field.description')}
+                    checked={enabled}
+                    onCheckedChange={(v) => {
+                        setEnabled(v);
+                        if (v && value === null) setValue(0);
+                    }}
+                    disabled={isPending}
+                />
                 {enabled && (
                     <div className="border-t pt-3 mt-2">
                         <NumberField

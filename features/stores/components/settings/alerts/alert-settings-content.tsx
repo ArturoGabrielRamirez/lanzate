@@ -19,10 +19,9 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
-import { NumberField } from '@/features/global/components/form';
+import { NumberField, SwitchField } from '@/features/global/components/form';
 import { SelectField } from "@/features/global/components/form/select-field";
 import { Item } from "@/features/global/components/item/item";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { updateStoreAlertSettingsAction } from "@/features/stores/actions/update-store-alert-settings.action";
 import { EmailField } from "@/features/stores/components/settings/alerts/email-field";
 import {
@@ -103,7 +102,7 @@ export function AlertSettingsContent({
           label={t("master.label")}
           description={t("master.description")}
           suffix={
-            <Switch
+            <SwitchField hideLabel label={t("master.label")}
               checked={form.alertsEnabled}
               onCheckedChange={(v) => set("alertsEnabled", v)}
               disabled
@@ -123,7 +122,7 @@ export function AlertSettingsContent({
             label={t("newOrder.title")}
             description={t("newOrder.toggleDesc")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("newOrder.title")}
                 checked={form.newOrderEmailEnabled}
                 onCheckedChange={(v) => set("newOrderEmailEnabled", v)}
                 disabled
@@ -155,7 +154,7 @@ export function AlertSettingsContent({
             label={t("orderCancelled.title")}
             description={t("orderCancelled.toggleDesc")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("orderCancelled.title")}
                 checked={form.orderCancelledEnabled}
                 onCheckedChange={(v) => set("orderCancelledEnabled", v)}
                 disabled
@@ -187,7 +186,7 @@ export function AlertSettingsContent({
             label={t("lowStock.title")}
             description={t("lowStock.toggleDesc")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("lowStock.title")}
                 checked={form.lowStockEmailEnabled}
                 onCheckedChange={(v) => set("lowStockEmailEnabled", v)}
                 disabled
@@ -241,7 +240,7 @@ export function AlertSettingsContent({
             label={t("dailySummary.title")}
             description={t("dailySummary.toggleDesc")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("dailySummary.title")}
                 checked={form.dailySummaryEnabled}
                 onCheckedChange={(v) => set("dailySummaryEnabled", v)}
                 disabled
@@ -295,7 +294,7 @@ export function AlertSettingsContent({
             label={t("weeklyReport.title")}
             description={t("weeklyReport.toggleDesc")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("weeklyReport.title")}
                 checked={form.weeklyReportEnabled}
                 onCheckedChange={(v) => set("weeklyReportEnabled", v)}
                 disabled

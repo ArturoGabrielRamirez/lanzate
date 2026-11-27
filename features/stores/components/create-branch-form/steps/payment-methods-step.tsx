@@ -9,9 +9,8 @@ import { useForm } from "react-hook-form";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
-import { InputField } from "@/features/global/components/form";
+import { InputField, SwitchField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { getStoreMpConnectedAction } from "@/features/stores/actions/get-store-mp-connected.action";
 import { AliasPill } from "@/features/stores/components/alias-pill";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
@@ -132,10 +131,11 @@ export function PaymentMethodsStep({ storeId }: PaymentMethodsStepProps) {
                                         <Trash2 className="size-3.5" />
                                     </Button>
                                 )}
-                                <Switch
+                                <SwitchField
+                                    hideLabel
+                                    label={methodName}
                                     checked={config.isEnabled}
                                     onCheckedChange={(checked) => handleToggle(key, checked)}
-                                    aria-label={methodName}
                                 />
                             </div>
 

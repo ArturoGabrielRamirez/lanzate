@@ -17,13 +17,12 @@ import {
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
-import { InputField } from "@/features/global/components/form";
+import { InputField, SwitchField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { MediaGrid } from "@/features/global/components/media/gallery/media-grid";
 import { MediaUploadZone } from "@/features/global/components/media/gallery/media-upload-zone";
 import { useMediaManager } from "@/features/global/hooks/media/use-media-manager";
 import { MEDIA_CONFIGS, type MediaItem } from "@/features/global/types/media.types";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { AdvancedPaymentSection } from "@/features/stores/components/create-branch-form/advanced-payment-section";
 import { CardBrandSelector } from "@/features/stores/components/create-branch-form/card-brand-selector";
 import { PaymentCollectionDataFields } from "@/features/stores/components/create-branch-form/payment-collection-data-fields";
@@ -224,10 +223,11 @@ export function PaymentMethodConfigDialog({
                         label={t("storefrontVisibility.label")}
                         description={t("storefrontVisibility.description")}
                         suffix={
-                            <Switch
+                            <SwitchField
+                                hideLabel
+                                label={t("storefrontVisibility.label")}
                                 checked={draft.showInStorefront ?? true}
                                 onCheckedChange={(checked) => handleChange({ showInStorefront: checked })}
-                                data-testid="toggle-show-in-storefront"
                             />
                         }
                     />

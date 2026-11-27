@@ -10,8 +10,8 @@ import {
   BaseCardContent,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
+import { SwitchField } from '@/features/global/components/form';
 import { Item } from "@/features/global/components/item/item";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { updateStoreGeneralSettingsAction } from "@/features/stores/actions/update-store-general-settings.action";
 import type {
   GeneralSettingsContentProps,
@@ -67,7 +67,7 @@ export function GeneralSettingsContent({
             label={t("isEnabled.label")}
             description={t("isEnabled.description")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("isEnabled.label")}
                 checked={settings.isEnabled}
                 onCheckedChange={(v) => handleToggle("isEnabled", v)}
                 disabled={isPending}
@@ -85,7 +85,7 @@ export function GeneralSettingsContent({
             label={t("storefrontEnabled.label")}
             description={t("storefrontEnabled.description")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("storefrontEnabled.label")}
                 checked={settings.storefrontEnabled}
                 onCheckedChange={(v) => handleToggle("storefrontEnabled", v)}
                 disabled={isPending}
