@@ -424,7 +424,7 @@ Además de lo del §9.4, la fase 4 (`Input`, `Textarea` y `Label` de shadcn a ma
 
 | Bloque | Qué queda |
 |---|---|
-| §8.1 `<form>` y errores de campo | **Hecho en parte** (§8.14): 9 de los 18 `<form>` pasaron al `Form` global y 9 se quedan como excepción; de los 14 mensajes, 8 son candidatos a `Item destructive` / `ErrorState` con cambio de aspecto (a decidir) |
+| §8.1 `<form>` y errores de campo | **Hecho en parte** (§8.14): 9 de los 18 `<form>` pasaron al `Form` global y 9 se quedan como excepción; de los 22 avisos en rojo, 13 (8 con caja o ícono y 5 estados de panel) son candidatos a `Item destructive` / `ErrorState` con cambio de aspecto (a decidir) |
 | §8.4 superficies | 5 `<table>` a mano, `animate-pulse` en 5 archivos, badges armados con `<span>`, avisos "sin resultados" del POS |
 | §8.5 navegación con idioma (3l) | 11 `next/link` directos, 12 archivos con `router.push/replace/back` de `next/navigation`, 11 con `usePathname`, 14 `redirect`, 3 paginadores propios (los 22 que solo hacen `router.refresh()` son legítimos) |
 | §8.6 fechas, números e idioma (3k) | todo: solo hay análisis; faltan decisiones de Arturo y Horacio |
@@ -477,11 +477,11 @@ Con esto, en la tabla de pendientes de §8.12 salen §8.2 y §8.3 y de §8.5 la 
 | `generate-flyer-dialog` | No guarda nada en el servidor: pide la imagen a una ruta de la API y la muestra; su "formulario" solo actualiza la vista previa. |
 | `sale-event-form` | Formulario de página entera, recibe `onSubmit` del padre y pide confirmación previa si el descuento es del 100 %. |
 
-**Los 14 `<p className="text-destructive">` tampoco son errores de formulario**, salvo tres. Clasificación:
+**Los 22 avisos en rojo escritos a mano tampoco son errores de formulario**, salvo seis. La primera lectura contó 14 con un grep de `<p className="text-destructive">`; al recontar con uno más amplio (también `<div>` con caja o con ícono) aparecieron 8 más: dos en `open-cash-shift-dialog`, uno en `add-variant-dialog`, dos en `options-variants-step`, uno en `stock-adjust-form` y las cajas armadas a mano de `ai-create-product-content` y `scan-product-content`. Quedan fuera del conteo los `<span className="text-destructive">` que solo colorean un número o un título (`stock-adjust-form`, `resolve-batch-hold-dialog`, `cash-shift-detail`, `danger-zone-container`, `pos-search-results`, `pos-offline-*`). Clasificación:
 
 | Tipo | Archivos | Veredicto |
 |---|---|---|
-| Pista de campo dentro de un control armado a mano (3) | `sale-event-form` (productos), `sale-event-product-target-row` (variantes), `address-item` (dirección obligatoria) | Se quedan: no hay un componente global de error suelto, y el de los campos solo sirve dentro de ellos |
-| Aviso con ícono o caja (5) | `mp-reauth-alert-banner`, `mp-chargeback-alert`, `delete-confirmation-dialog` (advertencia), `order-refund-dialog` (falla del reembolso), `schedule-edit-dialog` (horario inválido) | Candidatos a `Item variant="destructive"` con `role="alert"`; cambia el aspecto, hay que revisar en pantalla |
-| Estado de un panel o de una lista (3) | `conversation-read-view` y `conversation-list-view` (Navi), `mp-dynamic-qr-block` (con su propio reintento) | Candidatos a `ErrorState`; cambia el aspecto |
+| Pista de campo o de acción, en texto suelto (6) | `sale-event-form` (productos), `sale-event-product-target-row` (variantes), `address-item` (dirección obligatoria), `add-variant-dialog` (variante duplicada), `options-variants-step` (la opción reemplaza variantes), `stock-adjust-form` (error del ajuste) | Se quedan: no hay un componente global de error suelto, y el de los campos solo sirve dentro de ellos |
+| Aviso con ícono o caja (8) | `mp-reauth-alert-banner`, `mp-chargeback-alert`, `delete-confirmation-dialog` (advertencia), `order-refund-dialog` (falla del reembolso), `schedule-edit-dialog` (horario inválido; la caja ya es `BaseSurface`, solo el `<p>` es nativo), `ai-create-product-content` y `scan-product-content` (error de la IA y de la cámara, la misma caja armada a mano), `options-variants-step` (precio obligatorio, con ícono y sin caja) | Candidatos a `Item variant="destructive"` con `role="alert"`; cambia el aspecto, hay que revisar en pantalla |
+| Estado de un panel o de una lista (5) | `conversation-read-view` y `conversation-list-view` (Navi), `mp-dynamic-qr-block` (con su propio reintento), `open-cash-shift-dialog` (sucursales y cajas que no cargaron, cada una con su reintento) | Candidatos a `ErrorState`; cambia el aspecto |
 | No es un error de formulario (3) | `stock-availability-card` ("sin stock"), `pos-checkout-form-content` (faltante en la sucursal de retiro), `payment-method-config-dialog` (faltante de datos, con `data-testid` que usa un test) | Se quedan |
