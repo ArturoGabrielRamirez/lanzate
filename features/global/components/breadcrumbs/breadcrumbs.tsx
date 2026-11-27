@@ -1,7 +1,7 @@
 import Link from "next/link"
 import * as React from "react"
 
-import type { BreadcrumbEntry } from "@/features/global/types/page-header.types"
+import type { BreadcrumbEntry } from "@/features/global/types/breadcrumb.types"
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
