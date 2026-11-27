@@ -260,22 +260,22 @@ export function ScheduleEditDialog({
                         reads it in context right after selecting the conflicting days */}
                     {!isDismissed && draftOverlaps.length > 0 && (
                         <BaseSurface variant="warning" padding="sm" rounded="sm" className="space-y-1">
-                            <p className="flex items-center gap-1.5 text-xs font-medium text-yellow-700 dark:text-yellow-400">
+                            <Text size="caption" tone="warning" weight="medium" className="flex items-center gap-1.5">
                                 <AlertTriangle className="size-3.5 shrink-0" />
                                 {t("overlapBadge")}
-                            </p>
+                            </Text>
                             {draftOverlaps.map((o, i) => {
                                 const otherIdx = o.indexA === draftIndex ? o.indexB : o.indexA;
                                 const other = candidateSchedules[otherIdx];
                                 const otherTime = other ? `${other.openTime}–${other.closeTime}` : "";
                                 return (
-                                    <p key={i} className="text-xs text-yellow-600 dark:text-yellow-500">
+                                    <Text key={i} size="caption" tone="warning">
                                         {t("overlap", {
                                             day: t(`daysFull.${o.day.slice(0, 3)}`),
                                             otherIndex: otherIdx + 1,
                                             otherTime,
                                         })}
-                                    </p>
+                                    </Text>
                                 );
                             })}
                         </BaseSurface>
@@ -358,9 +358,9 @@ export function ScheduleEditDialog({
                     {/* Overnight info — close < open means it closes next day */}
                     {!isDismissed && !isTimeInvalid && isOvernight && (
                         <BaseSurface variant="info" padding="sm" rounded="sm">
-                            <p className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                            <Text size="caption" tone="info" weight="medium">
                                 {t("closesNextDay", { time: draft.closeTime })}
-                            </p>
+                            </Text>
                         </BaseSurface>
                     )}
 

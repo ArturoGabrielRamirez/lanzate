@@ -12,6 +12,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { ActionButton } from "@/features/global/components/button/action-button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
@@ -107,10 +108,10 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
         <DialogBody>
           <div className="flex flex-col gap-4">
             {error && (
-              <div className="flex items-center gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                <AlertCircle className="size-4 shrink-0" />
-                {error}
-              </div>
+              <BaseSurface variant="destructive" padding="sm" rounded="sm" role="alert" className="flex items-center gap-2">
+                <AlertCircle className="size-4 shrink-0 text-destructive" />
+                <Text size="xs" tone="destructive">{error}</Text>
+              </BaseSurface>
             )}
 
             <CameraView

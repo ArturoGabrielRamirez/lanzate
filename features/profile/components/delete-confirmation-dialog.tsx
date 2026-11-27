@@ -28,6 +28,7 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { sendOtpAction, verifyOtpAction } from '@/features/auth/actions';
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { ActionButton } from '@/features/global/components/button/action-button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
@@ -180,12 +181,12 @@ export function DeleteConfirmationDialog({
 
           <div className="space-y-4 pt-2">
             {/* Warning alert */}
-            <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-3">
+            <BaseSurface variant="destructive" padding="sm" rounded="sm" role="alert" className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
               <Text size="xs" tone="destructive">
                 {t('warning')}
               </Text>
-            </div>
+            </BaseSurface>
 
             {/* ── Step 1 (both flows) / Email-password form ──────────────────── */}
             {step === 'form' && (
@@ -223,10 +224,10 @@ export function DeleteConfirmationDialog({
                 )}
 
                 {/* Grace period info */}
-                <div className="flex items-start gap-2 rounded-md border border-blue-500/30 bg-blue-500/10 p-3">
-                  <Info className="mt-0.5 size-4 shrink-0 text-blue-400" />
-                  <p className="text-sm text-blue-300">{t('gracePeriodInfo')}</p>
-                </div>
+                <BaseSurface variant="info" padding="sm" rounded="sm" role="status" className="flex items-start gap-2">
+                  <Info className="mt-0.5 size-4 shrink-0 text-info-text" />
+                  <Text size="xs" tone="info">{t('gracePeriodInfo')}</Text>
+                </BaseSurface>
 
                 {/* With a password it is one step (delete); without one, step 1 of 2 (send the code) */}
                 <DialogFooter>

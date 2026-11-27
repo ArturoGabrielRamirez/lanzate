@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { SiMercadopago } from 'react-icons/si'
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
 import { Form, InputField, NumberField, SelectField, SwitchField } from '@/features/global/components/form'
@@ -186,13 +187,15 @@ function MpRefundEntry({
       </Text>
 
       {entry.pendingRefundAmount != null && (
-        <p className="text-xs rounded-md border border-amber-300/60 bg-amber-50 px-2.5 py-2 text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/40 dark:text-amber-200">
-          {t('detail.mpRefund.pending', { amount: formatCurrency(entry.pendingRefundAmount, 'es-AR', currency) })}
-        </p>
+        <BaseSurface variant="warning" padding="sm" rounded="sm" role="status">
+          <Text size="caption" tone="warning">
+            {t('detail.mpRefund.pending', { amount: formatCurrency(entry.pendingRefundAmount, 'es-AR', currency) })}
+          </Text>
+        </BaseSurface>
       )}
 
       {error && (
-        <div className="flex flex-col gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-3">
+        <BaseSurface variant="destructive" padding="sm" rounded="md" role="alert" className="flex flex-col gap-2.5">
           <Text size="xs" tone="destructive">{t('detail.mpRefund.failed')}</Text>
           {payerEmail ? (
             <div className="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1.5">
@@ -221,7 +224,7 @@ function MpRefundEntry({
             <ExternalLink className="size-3" />
             {t('detail.mpRefund.failedLink')}
           </a>
-        </div>
+        </BaseSurface>
       )}
 
       <Form<MpRefundFormValues>

@@ -2080,10 +2080,10 @@ export function OptionsVariantsStep({
                     </table>
                   </div>
                   {variantsList.some((v) => !v.price || v.price <= 0) && (
-                    <div className="flex items-center gap-2 text-sm text-destructive">
+                    <Text as="div" size="xs" tone="destructive" className="flex items-center gap-2">
                       <AlertCircle className="size-4 shrink-0" />
                       <span>{t("variantPriceRequired")}</span>
-                    </div>
+                    </Text>
                   )}
                 </motion.div>
               )}

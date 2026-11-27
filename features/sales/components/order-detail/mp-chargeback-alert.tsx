@@ -3,6 +3,7 @@
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import { Text } from '@/features/global/components/typography/text/text';
 import { formatAbsoluteDate } from '@/features/global/utils/date-formatting';
@@ -17,7 +18,7 @@ export function MpChargebackAlert({ amount, currency, chargebackDate }: MpCharge
   const formattedDate = formatAbsoluteDate(new Date(chargebackDate), 'es-AR');
 
   return (
-    <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 flex flex-col gap-3">
+    <BaseSurface variant="destructive" padding="md" rounded="md" role="alert" className="flex flex-col gap-3">
       <div className="flex items-start gap-3">
         <AlertTriangle className="size-5 text-destructive mt-0.5 shrink-0" />
         <div className="flex flex-col gap-1 min-w-0">
@@ -36,6 +37,6 @@ export function MpChargebackAlert({ amount, currency, chargebackDate }: MpCharge
           </a>
         </Button>
       </div>
-    </div>
+    </BaseSurface>
   );
 }

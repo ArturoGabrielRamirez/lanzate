@@ -4,6 +4,7 @@ import { AlertCircle, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { ActionButton } from "@/features/global/components/button/action-button";
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
@@ -65,10 +66,10 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
         <DialogBody>
         <div className="flex flex-col gap-3">
           {error && (
-            <div className="flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              <AlertCircle className="mt-0.5 size-4 shrink-0" />
-              {error}
-            </div>
+            <BaseSurface variant="destructive" padding="sm" rounded="sm" role="alert" className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
+              <Text size="xs" tone="destructive">{error}</Text>
+            </BaseSurface>
           )}
 
           <InputField

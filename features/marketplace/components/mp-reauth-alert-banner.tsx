@@ -2,6 +2,7 @@ import { AlertTriangle } from 'lucide-react'
 import Link from 'next/link'
 import { getLocale } from 'next-intl/server'
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
 import { Text } from '@/features/global/components/typography/text/text'
 import { getStoresNeedingReauthAction } from '@/features/marketplace/actions/get-stores-needing-reauth.action'
 
@@ -13,7 +14,7 @@ export async function MpReauthAlertBanner() {
   const locale = await getLocale()
 
   return (
-    <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 flex flex-col gap-3">
+    <BaseSurface variant="destructive" padding="md" rounded="md" role="alert" className="flex flex-col gap-3">
       <div className="flex items-start gap-3">
         <AlertTriangle className="size-5 text-destructive shrink-0 mt-0.5" />
         <div className="flex flex-col gap-1">
@@ -40,6 +41,6 @@ export async function MpReauthAlertBanner() {
           </Link>
         ))}
       </div>
-    </div>
+    </BaseSurface>
   )
 }
