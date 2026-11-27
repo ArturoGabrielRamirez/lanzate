@@ -16,13 +16,13 @@ afterEach(() => {
 })
 
 describe('Switch', () => {
-  it('is industrial by default: square track and thumb', () => {
+  it('is industrial by default: 4px track and a smaller radius on the thumb', () => {
     render(<Switch aria-label="Activo" />)
 
     const track = screen.getByRole('switch', { name: 'Activo' })
-    expect(track.className).toContain('rounded-none')
+    expect(track.className).toContain('rounded-[4px]')
     expect(track.className).not.toContain('rounded-full')
-    expect(track.querySelector('[data-slot="switch-thumb"]')?.className).toContain('rounded-none')
+    expect(track.querySelector('[data-slot="switch-thumb"]')?.className).toContain('rounded-xs')
   })
 
   it('keeps the pill with variant="rounded"', () => {
@@ -46,7 +46,7 @@ describe('SwitchField variant', () => {
     render(<SwitchField label="Tienda abierta" checked={false} onCheckedChange={onCheckedChange} />)
 
     const toggle = screen.getByRole('switch', { name: 'Tienda abierta' })
-    expect(toggle.className).toContain('rounded-none')
+    expect(toggle.className).toContain('rounded-[4px]')
     fireEvent.click(toggle)
     expect(onCheckedChange).toHaveBeenCalledWith(true)
   })
