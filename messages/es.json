@@ -3120,6 +3120,7 @@
         "addToCart": "Agregar",
         "decreaseQuantity": "Disminuir",
         "increaseQuantity": "Aumentar",
+        "quantityOf": "Cantidad de {name}",
         "removeFromCart": "Eliminar",
         "selectBranch": "Elegir sucursal",
         "changeBranch": "Cambiar sucursal",
