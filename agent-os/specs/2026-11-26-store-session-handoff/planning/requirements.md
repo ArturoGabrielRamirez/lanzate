@@ -70,6 +70,7 @@ En el **modo ruta** (`localhost:3000/es/s/test`) anda, porque es el mismo sitio 
 5. **RF-5.** "Cerrar sesión" en la **tienda** cierra solo la sesión de esa tienda (local) y deja a la persona como invitada ahí. "Cerrar sesión" en la **raíz** cierra todas las sesiones de la cuenta (global), incluidas las de las tiendas, como hoy.
 6. **RF-6.** Si el traspaso falla (código vencido, ya usado, tienda inexistente, firma inválida), la persona vuelve a la tienda **sin sesión y con un aviso claro**, nunca con una sesión equivocada ni en una página de error en blanco.
 7. **RF-7.** El modo ruta y los flujos actuales de la raíz (login, registro, restablecer contraseña, aceptar términos) no cambian.
+   - *Nota (medido el 2026-11-27, prueba P-E de `spec.md` §10.1):* un traspaso a una tienda **invalida un enlace de restablecer contraseña pendiente** de esa cuenta (Supabase deja un solo enlace vivo por persona). Quien pidió "Olvidé mi contraseña" y, antes de abrir el mail, inicia sesión en una tienda, tiene que pedir otro enlace. Impacto bajo; queda para que Horacio lo revise (`spec.md` §11).
 
 ## 5. Requisitos de seguridad
 

@@ -61,7 +61,7 @@ segunda da 404, igual que antes. La app levanta igual que antes.
 
 ## Etapa 2a. Pruebas de Supabase, datos y servicios del traspaso
 
-Estado: pendiente
+Estado: hecha (2026-11-27, 23c60712a)
 
 **Depende de:** etapa 1. **Avisar a Horacio antes** (clave de servicio, pruebas contra el proyecto real de Supabase).
 
@@ -70,24 +70,24 @@ Estado: pendiente
 **Tareas**
 
 *Primero, punto de control (antes de escribir los servicios):*
-- [ ] `features/auth/data/generate-store-session-token.data.ts`: `generateLink({ type: 'magiclink', email })` con `supabaseAdmin` de `@/features/core`; devuelve `{ ok: true, hashedToken, userId } | { ok: false, reason: 'rate_limited' | 'error' }` (`rate_limited` con status 429); loguea solo `error.code`/`status` (4.0.7).
-- [ ] `features/auth/data/burn-store-session-token.data.ts`: canje con un cliente `createClient` de `@supabase/supabase-js` (clave anónima, `persistSession: false`, `autoRefreshToken: false`) y `supabaseAdmin.auth.admin.signOut(accessToken, 'local')`; recibe el `type` de canje (por defecto `'magiclink'`); nunca lanza; devuelve si el canje anduvo (para la prueba) (4.0.7).
-- [ ] `app/api/dev/store-session-probe/route.ts` (**temporal; no commitear mientras exista**): `GET`; responde 404 salvo que `process.env.NODE_ENV === 'development'` y `NEXT_PUBLIC_APP_URL` sea `http://localhost…`; exige sesión de la raíz (`createClient().auth.getUser()`) y solo actúa sobre **esa** cuenta (nunca recibe un email por parámetro). Con `?step=` hace:
+- [x] `features/auth/data/generate-store-session-token.data.ts`: `generateLink({ type: 'magiclink', email })` con `supabaseAdmin` de `@/features/core`; devuelve `{ ok: true, hashedToken, userId } | { ok: false, reason: 'rate_limited' | 'error' }` (`rate_limited` con status 429); loguea solo `error.code`/`status` (4.0.7).
+- [x] `features/auth/data/burn-store-session-token.data.ts`: canje con un cliente `createClient` de `@supabase/supabase-js` (clave anónima, `persistSession: false`, `autoRefreshToken: false`) y `supabaseAdmin.auth.admin.signOut(accessToken, 'local')`; recibe el `type` de canje (por defecto `'magiclink'`); nunca lanza; devuelve si el canje anduvo (para la prueba) (4.0.7).
+- [x] `app/api/dev/store-session-probe/route.ts` (**temporal; no commitear mientras exista**): `GET`; responde 404 salvo que `process.env.NODE_ENV === 'development'` y `NEXT_PUBLIC_APP_URL` sea `http://localhost…`; exige sesión de la raíz (`createClient().auth.getUser()`) y solo actúa sobre **esa** cuenta (nunca recibe un email por parámetro). Con `?step=` hace:
   - `ab`: `generateLink` → canjea con `burnStoreSessionTokenData` (`magiclink`; si falla, `email`) → vuelve a canjear el mismo hash. Responde `{ magiclinkOk, emailOk, secondRedeemOk }`.
   - `c`: dos `generateLink` seguidos → canjea el **primero**. Responde `{ secondGenerateStatus, firstStillValid }`: P-C solo vale si `secondGenerateStatus` fue 200 (si fue 429, el segundo token no existió y `firstStillValid` engaña).
   - `d`: dos `generateLink` seguidos sin canjear. Responde `{ secondStatus }` (por ejemplo `200` o `429`).
   - `gen`: un `generateLink` sin canjear y después quema el hash (para P-E y P-F). Responde `{ ok }`.
   Solo booleanos y códigos de estado: nunca el hash, el token ni el email. Las sesiones que crea se revocan en el acto (lo hace `burnStoreSessionTokenData`).
-- [ ] **Parar y devolver al coordinador** los pasos P-A a P-F para que los haga el usuario (abajo, "Prueba manual"). Con el resultado, anotar en `spec.md` §10.1 (A2, A3, A4) y aplicar el criterio de §10.1:
+- [x] **Parar y devolver al coordinador** los pasos P-A a P-F para que los haga el usuario (abajo, "Prueba manual"). Con el resultado, anotar en `spec.md` §10.1 (A2, A3, A4) y aplicar el criterio de §10.1:
   - P-A falla con `magiclink` y con `email` → `BLOQUEADO`; no seguir.
   - P-A anda solo con `email` → usar `'email'` en `complete` y en la quema.
   - P-B: el segundo canje anda → seguir, y anotarlo como condición para mergear (decisión de Horacio).
     - P-C, P-D, P-E y P-F → corregir el texto de la tabla de 4.2 y las filas de §8 según el resultado (el código no cambia: el 429 ya se maneja con `wait`). P-F solo se documenta.
 
 *Después del punto de control:*
-- [ ] `features/auth/services/guard-store-session-rate.service.ts`: `'ok' | 'limited'`; por IP con `getClientIpHash()` y por cuenta con `sha256(user.id)`; reusa `hitPublicRateLimitData`; si la base falla, `'ok'` y loguea (4.0.6, T14).
-- [ ] `features/auth/services/start-store-session.service.ts` (4.1), `issue-store-session.service.ts` (4.2) y `complete-store-session.service.ts` (4.3): devuelven una `StoreSessionDecision`, en el orden exacto de pasos del spec; `complete` sigue la tabla de 4.3 y su columna "Quema". `start` usa `buildLegacyStorefrontAuthUrl`, que se crea en esta etapa en `features/storefront/utils/storefront-auth-url.ts` (exportada, **sin** cambiar todavía `buildStorefrontAuthUrl`). `issue` usa `isAuthSessionMissingError` de `@supabase/supabase-js`, `getUserBySupabaseId`, `needsTermsAcceptance` de `@/features/legal/utils/needs-terms-acceptance`, `getLegalContentService('TERMS')` y `withQueryParam`.
-- [ ] Borrar `app/api/dev/store-session-probe/route.ts` (y la carpeta `app/api/dev/` si queda vacía) antes de pasar la etapa a revisión y antes de cualquier commit (el revisor verifica que no exista).
+- [x] `features/auth/services/guard-store-session-rate.service.ts`: `'ok' | 'limited'`; por IP con `getClientIpHash()` y por cuenta con `sha256(user.id)`; reusa `hitPublicRateLimitData`; si la base falla, `'ok'` y loguea (4.0.6, T14).
+- [x] `features/auth/services/start-store-session.service.ts` (4.1), `issue-store-session.service.ts` (4.2) y `complete-store-session.service.ts` (4.3): devuelven una `StoreSessionDecision`, en el orden exacto de pasos del spec; `complete` sigue la tabla de 4.3 y su columna "Quema". `start` usa `buildLegacyStorefrontAuthUrl`, que se crea en esta etapa en `features/storefront/utils/storefront-auth-url.ts` (exportada, **sin** cambiar todavía `buildStorefrontAuthUrl`). `issue` usa `isAuthSessionMissingError` de `@supabase/supabase-js`, `getUserBySupabaseId`, `needsTermsAcceptance` de `@/features/legal/utils/needs-terms-acceptance`, `getLegalContentService('TERMS')` y `withQueryParam`.
+- [x] Borrar `app/api/dev/store-session-probe/route.ts` (y la carpeta `app/api/dev/` si queda vacía) antes de pasar la etapa a revisión y antes de cualquier commit (el revisor verifica que no exista).
 
 **Criterio de terminado:** resultados de P-A a P-F anotados en `spec.md` §10.1 y aplicado su criterio; la ruta de prueba borrada: **`app/api/dev/` no existe y `git log --oneline -- app/api/dev/store-session-probe` sale vacío**; los
 servicios existen y nadie los usa todavía fuera de los tests; `bunx tsc --noEmit` sin errores nuevos; `bunx eslint` limpio; tests de la etapa en verde.

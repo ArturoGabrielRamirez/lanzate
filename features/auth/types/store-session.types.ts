@@ -1,6 +1,8 @@
-import type { STORE_SESSION_NOTICES } from '@/features/auth/constants/store-session.constants';
+import type { STORE_SESSION_NOTICES, STORE_SESSION_RATE_SCOPES } from '@/features/auth/constants/store-session.constants';
 
 export type StoreSessionNotice = (typeof STORE_SESSION_NOTICES)[number];
+
+export type StoreSessionRateScope = (typeof STORE_SESSION_RATE_SCOPES)[keyof typeof STORE_SESSION_RATE_SCOPES];
 
 /** Keys derived from AUTH_HANDOFF_SECRET */
 export interface StoreSessionKeys {

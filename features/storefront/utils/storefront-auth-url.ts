@@ -1,7 +1,6 @@
+import { DEFAULT_APP_URL } from '@/features/auth/constants/routes'
 import type { BuildStorefrontAuthUrlInput } from '@/features/storefront/types/storefront.types'
 import { routing } from '@/i18n/routing'
-
-const DEFAULT_APP_URL = 'https://lanzate.app'
 
 function appBase(appUrl?: string): URL {
   return new URL(appUrl ?? process.env.NEXT_PUBLIC_APP_URL ?? DEFAULT_APP_URL)
@@ -28,7 +27,18 @@ function withoutLocale(pathname: string): string {
  *   shared between the root domain and the stores, so the buyer comes back
  *   signed in. The way back is checked again on the other side (resolveAuthRedirect).
  */
-export function buildStorefrontAuthUrl({ page, locale, currentUrl, appUrl }: BuildStorefrontAuthUrlInput): string {
+export function buildStorefrontAuthUrl(input: BuildStorefrontAuthUrlInput): string {
+  return buildLegacyStorefrontAuthUrl(input)
+}
+
+/**
+ * Build Legacy Storefront Auth URL
+ *
+ * The link as it has always worked (login on the root domain, the buyer comes
+ * back to the store as a guest). Kept as its own export so the store session
+ * handoff can fall back to it when it cannot run (no secret, not a store host).
+ */
+export function buildLegacyStorefrontAuthUrl({ page, locale, currentUrl, appUrl }: BuildStorefrontAuthUrlInput): string {
   const app = appBase(appUrl)
   const current = new URL(currentUrl)
 
