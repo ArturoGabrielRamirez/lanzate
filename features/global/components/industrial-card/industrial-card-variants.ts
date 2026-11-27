@@ -3,15 +3,16 @@ import { cva } from "class-variance-authority"
 /**
  * Surface of the IndustrialCard. `default` is the flat bg-card of the store and POS cards.
  * `raised` is for the detail pages: it has to stand out from the page background in light and dark.
- * - dark: bg-card mixed with a bit of foreground (6%) (the palette is untouched);
- * - light: the card is already white on cream and white cannot get lighter, so the border is a bit
- *   stronger (the tinted header strip does the rest, see industrialCardHeaderVariants).
+ * - dark: the same bg-card as the dashboard cards (the page is darker, so it stands out);
+ * - light: the card is white on cream and white cannot get lighter, so the whole card (content and
+ *   footer too) takes the tint of the header strip, bg-card mixed with 40% of bg-muted, and the
+ *   border is a bit stronger.
  */
 export const industrialCardVariants = cva("relative flex flex-col overflow-hidden border transition-colors", {
   variants: {
     tone: {
       default: "border-border bg-card",
-      raised: "border-foreground/25 bg-card dark:border-border dark:bg-[color-mix(in_oklch,var(--card)_94%,var(--foreground))]",
+      raised: "border-foreground/25 bg-[color-mix(in_oklch,var(--card)_60%,var(--muted))] dark:border-border dark:bg-card",
     },
   },
   defaultVariants: {
