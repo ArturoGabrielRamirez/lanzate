@@ -17,7 +17,6 @@ afterEach(() => {
 function renderItem() {
   return render(
     <DetailsItem
-      icon={<span />}
       label="Destacado"
       value="No"
       editTooltip="Editar destacado"
@@ -74,7 +73,7 @@ describe('DetailsItem actions on a touch screen', () => {
 
 describe('DetailsItem pencil slot', () => {
   it('has no pencil when the row has no edit action, instead of a disabled one that does nothing', () => {
-    render(<DetailsItem icon={<span />} label="Categorías" value="Sin categorías" />);
+    render(<DetailsItem label="Categorías" value="Sin categorías" />);
 
     expect(screen.queryByRole('button')).toBeNull();
   });
@@ -82,7 +81,6 @@ describe('DetailsItem pencil slot', () => {
   it('has no pencil when it is hidden, even with an edit trigger', () => {
     render(
       <DetailsItem
-        icon={<span />}
         label="Destacado"
         value="No"
         hideEditButton
@@ -96,22 +94,22 @@ describe('DetailsItem pencil slot', () => {
   it('keeps a slot of the same width with or without a pencil, so the values line up', () => {
     const withPencil = renderItem().container.querySelector('[data-slot="details-item-actions"]')!;
     cleanup();
-    const without = render(<DetailsItem icon={<span />} label="Categorías" value="Sin categorías" />).container.querySelector(
+    const without = render(<DetailsItem label="Categorías" value="Sin categorías" />).container.querySelector(
       '[data-slot="details-item-actions"]',
     )!;
 
     expect(without.className).toBe(withPencil.className);
-    expect(without.className).toContain('size-6');
+    expect(without.className).toContain('w-6');
   });
 });
 
-describe('DetailsItem without an icon', () => {
-  it('is the compact line of the cash shift: a divider under it and no reserved pencil slot', () => {
+describe('DetailsItem layout', () => {
+  it('is the compact line of the detail pages: a divider under it, as tall as its text', () => {
     const { container } = render(<DetailsItem label="Expected" value="$ 0,00" hideEditButton />);
     const row = screen.getByText('Expected').parentElement!;
     expect(row.className).toContain('border-b');
     expect(row.className).toContain('py-1 ');
-    expect(container.querySelector('[data-slot="details-item-actions"]')).toBeNull();
+    expect(container.querySelector('[data-slot="details-item-actions"]')!.className).toContain('h-5');
     expect(screen.getByText('$ 0,00')).toBeTruthy();
   });
 });

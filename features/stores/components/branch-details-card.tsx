@@ -1,16 +1,4 @@
-import {
-  Clock,
-  CreditCard,
-  Layers,
-  LayoutGrid,
-  Mail,
-  MapPin,
-  Package,
-  Pencil,
-  Phone,
-  Truck,
-  XCircle,
-} from "lucide-react";
+import { Layers, Package, Pencil, XCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/features/global/components/badge/badge";
@@ -116,16 +104,13 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
       {/* Contacto */}
       <DetailsSection title={tDetail("location.sectionTitle")} first>
         <DetailsItem
-          icon={<MapPin className="size-3.5" />}
-          iconVariant={branch.address ? "primary" : "muted"}
+          muted={!(branch.address)}
           label={tDetail("location.addressLabel")}
           value={branch.address ?? t("noAddress")}
           editTrigger={editTrigger(3)}
         />
         {branch.phone && (
           <DetailsItem
-            icon={<Phone className="size-3.5" />}
-            iconVariant="primary"
             label={tDetail("location.phoneLabel")}
             value={branch.phone}
             editTrigger={editTrigger(2)}
@@ -133,8 +118,6 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
         )}
         {branch.email && (
           <DetailsItem
-            icon={<Mail className="size-3.5" />}
-            iconVariant="primary"
             label={tDetail("location.emailLabel")}
             value={branch.email}
             editTrigger={editTrigger(2)}
@@ -142,8 +125,6 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
         )}
         {!branch.phone && !branch.email && (
           <DetailsItem
-            icon={<Phone className="size-3.5" />}
-            iconVariant="muted"
             label={tDetail("location.phoneLabel")}
             value={t("noPhone")}
             editTrigger={editTrigger(2)}
@@ -154,23 +135,17 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
       {/* Estado y canales */}
       <DetailsSection title={tDetail("channelsAndStatusTitle")}>
         <DetailsItem
-          icon={<Clock className="size-3.5" />}
-          iconVariant="primary"
           label={tDetail("location.todayScheduleLabel")}
           value={todayScheduleLabel}
           editTrigger={editTrigger(5)}
         />
         <DetailsItem
-          icon={<LayoutGrid className="size-3.5" />}
-          iconVariant="primary"
           label={tDetail("channelsLabel")}
           value={channelsLabel}
           editTrigger={editTrigger(4)}
         />
         {branch.supportsDelivery && branch.deliveryFlatRate != null && (
           <DetailsItem
-            icon={<Truck className="size-3.5" />}
-            iconVariant="primary"
             label={tDetail("deliveryLabel")}
             value={formatCurrency(Number(branch.deliveryFlatRate))}
             editTrigger={editTrigger(4)}
@@ -190,8 +165,7 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
       {/* Configuración */}
       <DetailsSection title={tDetail("configurationTitle")}>
         <DetailsItem
-          icon={<CreditCard className="size-3.5" />}
-          iconVariant={paymentMethods.length > 0 ? "primary" : "muted"}
+          muted={!(paymentMethods.length > 0)}
           label={tDetail("paymentMethods.sectionTitle")}
           value={`${paymentMethods.length}`}
           editTrigger={editTrigger(6)}

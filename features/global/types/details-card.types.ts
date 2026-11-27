@@ -21,11 +21,10 @@ export interface DetailsCardProps {
 }
 
 export interface DetailsItemProps {
-  /** Optional: a row with no icon (the cash shift) starts at the left edge. */
-  icon?: React.ReactNode;
-  iconVariant?: IconVariant;
   label: string;
   value: React.ReactNode;
+  /** Greys the figure: the datum is not loaded yet. */
+  muted?: boolean;
   editTooltip?: string;
   className?: string;
   /**

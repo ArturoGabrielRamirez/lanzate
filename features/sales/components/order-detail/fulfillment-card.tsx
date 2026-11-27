@@ -1,6 +1,5 @@
 'use client';
 
-import { Building2, Calendar, Hash, MapPin, ShieldCheck, Truck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
@@ -59,7 +58,6 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
       <div className="flex flex-col">
         {fulfillment.branch && (
           <DetailsItem
-            icon={<Building2 className="size-3.5" />}
             label={t('detail.branch')}
             value={
               <Link
@@ -75,7 +73,6 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
 
         {scheduledDate && (
           <DetailsItem
-            icon={<Calendar className="size-3.5" />}
             label={t('detail.scheduledFor')}
             value={<Text as="span" size="inherit" tone="inherit" mono>{scheduledDate}</Text>}
             hideEditButton
@@ -86,14 +83,12 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
           <>
             {fulfillment.carrier && (
               <DetailsItem
-                icon={<Truck className="size-3.5" />}
                 label={t('detail.carrier')}
                 value={fulfillment.carrier}
                 hideEditButton
               />
             )}
             <DetailsItem
-              icon={<Hash className="size-3.5" />}
               label={t('detail.trackingNumber')}
               value={<Text as="span" size="inherit" tone="inherit" mono>{fulfillment.trackingNumber}</Text>}
               hideEditButton
@@ -103,7 +98,6 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
 
         {fulfillment.type === 'DIGITAL' && fulfillment.digitalStatus != null && (
           <DetailsItem
-            icon={<ShieldCheck className="size-3.5" />}
             label={t('detail.digitalStatus')}
             value={t(`fulfillmentDigitalStatus.${fulfillment.digitalStatus}`)}
             hideEditButton
@@ -112,7 +106,6 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
 
         {fulfillment.type === 'DELIVERY' && deliveryAddress && (
           <DetailsItem
-            icon={<MapPin className="size-3.5" />}
             label={t('detail.address')}
             value={[deliveryAddress.street, deliveryAddress.city, deliveryAddress.state].filter(Boolean).join(', ')}
             hideEditButton

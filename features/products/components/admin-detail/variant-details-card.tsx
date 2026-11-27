@@ -1,21 +1,4 @@
-import {
-  AlertTriangle,
-  ArrowLeftRight,
-  ArrowUpDown,
-  Box,
-  Building2,
-  Download,
-  DollarSign,
-  FileText,
-  HardDrive,
-  Hash,
-  Layers,
-  Link,
-  Pencil,
-  Tag,
-  Weight,
-  XCircle,
-} from "lucide-react";
+import { AlertTriangle, Building2, Pencil, XCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 
@@ -160,8 +143,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
       {/* Identificadores */}
       <DetailsSection title={t(VARIANT_DETAIL_MESSAGES.IDENTIFIERS_TITLE)} first>
         <DetailsItem
-          icon={<Hash className="size-3.5" />}
-          iconVariant="primary"
           label="SKU"
           value={
             <div className="flex items-center gap-1">
@@ -172,8 +153,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
           editTrigger={editTrigger()}
         />
         <DetailsItem
-          icon={<Hash className="size-3.5" />}
-          iconVariant={variant.barcode ? "primary" : "muted"}
+          muted={!(variant.barcode)}
           label={t(VARIANT_DETAIL_MESSAGES.BARCODE_LABEL)}
           value={
             variant.barcode ? (
@@ -192,16 +172,12 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
       {/* Precios */}
       <DetailsSection title={t(VARIANT_DETAIL_MESSAGES.PRICING_TITLE)}>
         <DetailsItem
-          icon={<DollarSign className="size-3.5" />}
-          iconVariant="primary"
           label={t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
           value={formatCurrency(variant.price)}
           editTrigger={editTrigger()}
         />
         {variant.cost != null && (
           <DetailsItem
-            icon={<Tag className="size-3.5" />}
-            iconVariant="muted"
             label={t(VARIANT_DETAIL_MESSAGES.COST_LABEL)}
             value={formatCurrency(variant.cost)}
             editTrigger={editTrigger()}
@@ -213,23 +189,19 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
       {variant.product.isDigital ? (
         <DetailsSection title={t("products.editVariant.digitalSectionTitle")}>
           <DetailsItem
-            icon={<Link className="size-3.5" />}
-            iconVariant={variant.downloadUrl ? "primary" : "muted"}
+            muted={!(variant.downloadUrl)}
             label={t("products.create.steps.typeSpecific.downloadUrlLabel")}
             value={variant.downloadUrl ?? t(VARIANT_DETAIL_MESSAGES.NOT_SET)}
             editTrigger={editTrigger()}
           />
           <DetailsItem
-            icon={<FileText className="size-3.5" />}
-            iconVariant={variant.fileName ? "primary" : "muted"}
+            muted={!(variant.fileName)}
             label={t("products.create.steps.typeSpecific.fileNameLabel")}
             value={variant.fileName ?? t(VARIANT_DETAIL_MESSAGES.NOT_SET)}
             editTrigger={editTrigger()}
           />
           {variant.fileSize != null && (
             <DetailsItem
-              icon={<HardDrive className="size-3.5" />}
-              iconVariant="primary"
               label={t("products.create.steps.typeSpecific.fileSizeLabel")}
               value={`${variant.fileSize} MB`}
               editTrigger={editTrigger()}
@@ -237,8 +209,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
           )}
           {variant.downloadLimit != null && (
             <DetailsItem
-              icon={<Download className="size-3.5" />}
-              iconVariant="primary"
               label={t("products.create.steps.typeSpecific.downloadLimitLabel")}
               value={`${variant.downloadLimit}`}
               editTrigger={editTrigger()}
@@ -248,8 +218,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
       ) : (
         <DetailsSection title={t("products.editVariant.physicalSectionTitle")}>
           <DetailsItem
-            icon={<Weight className="size-3.5" />}
-            iconVariant={variant.weight != null ? "primary" : "muted"}
+            muted={!(variant.weight != null)}
             label={t("products.create.steps.typeSpecific.weightLabel")}
             value={
               variant.weight != null
@@ -259,8 +228,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
             editTrigger={editTrigger()}
           />
           <DetailsItem
-            icon={<ArrowLeftRight className="size-3.5" />}
-            iconVariant={variant.width != null ? "primary" : "muted"}
+            muted={!(variant.width != null)}
             label={t("products.create.steps.typeSpecific.widthLabel")}
             value={
               variant.width != null
@@ -270,8 +238,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
             editTrigger={editTrigger()}
           />
           <DetailsItem
-            icon={<ArrowUpDown className="size-3.5" />}
-            iconVariant={variant.height != null ? "primary" : "muted"}
+            muted={!(variant.height != null)}
             label={t("products.create.steps.typeSpecific.heightLabel")}
             value={
               variant.height != null
@@ -281,8 +248,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
             editTrigger={editTrigger()}
           />
           <DetailsItem
-            icon={<Box className="size-3.5" />}
-            iconVariant={variant.depth != null ? "primary" : "muted"}
+            muted={!(variant.depth != null)}
             label={t("products.create.steps.typeSpecific.depthLabel")}
             value={
               variant.depth != null
@@ -300,8 +266,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
           {variant.attributeValues.map((av, i) => (
             <DetailsItem
               key={i}
-              icon={<Layers className="size-3.5" />}
-              iconVariant="muted"
               label={av.attribute.name}
               value={av.value}
             />
