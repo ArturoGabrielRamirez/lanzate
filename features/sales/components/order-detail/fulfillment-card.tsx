@@ -67,7 +67,7 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
                     href={`/stores/${subdomain}/operations/branches/${fulfillment.branch.id}`}
                     className="hover:underline"
                   >
-                    <Text size="xs" className="font-semibold text-right">
+                    <Text size="xs" weight="semibold" align="right">
                       {fulfillment.branch.name}
                     </Text>
                   </Link>
@@ -86,7 +86,7 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
                 icon={<Calendar className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.scheduledFor')}
-                suffix={<Text size="xs" className="font-semibold font-mono">{scheduledDate}</Text>}
+                suffix={<Text size="xs" weight="semibold" mono>{scheduledDate}</Text>}
               />
             )}
 
@@ -103,7 +103,7 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
                     icon={<Truck className="h-4 w-4" />}
                     iconVariant="primary"
                     label={t('detail.carrier')}
-                    suffix={<Text size="xs" className="font-semibold">{fulfillment.carrier}</Text>}
+                    suffix={<Text size="xs" weight="semibold">{fulfillment.carrier}</Text>}
                   />
                 )}
                 <Item
@@ -116,7 +116,7 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
                   icon={<Hash className="h-4 w-4" />}
                   iconVariant="primary"
                   label={t('detail.trackingNumber')}
-                  suffix={<Text size="xs" className="font-semibold font-mono">{fulfillment.trackingNumber}</Text>}
+                  suffix={<Text size="xs" weight="semibold" mono>{fulfillment.trackingNumber}</Text>}
                 />
               </>
             )}
@@ -134,7 +134,7 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
                 iconVariant="primary"
                 label={t('detail.digitalStatus')}
                 suffix={
-                  <Text size="xs" className="font-semibold">
+                  <Text size="xs" weight="semibold">
                     {t(`fulfillmentDigitalStatus.${fulfillment.digitalStatus}`)}
                   </Text>
                 }
@@ -160,7 +160,7 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
             iconVariant="primary"
             label={t('detail.address')}
             suffix={
-              <Text size="xs" className="font-semibold text-right">
+              <Text size="xs" weight="semibold" align="right">
                 {[deliveryAddress.street, deliveryAddress.city, deliveryAddress.state]
                   .filter(Boolean)
                   .join(', ')}
@@ -174,7 +174,7 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
           : fulfillment.type === 'PICKUP'
             ? fulfillment.pickupNotes
             : null) && (
-            <Text size="xs" as="p" className="text-muted-foreground leading-relaxed px-1">
+            <Text size="xs" as="p" leading="relaxed" className="px-1">
               {fulfillment.type === 'DELIVERY' ? fulfillment.deliveryNotes : fulfillment.pickupNotes}
             </Text>
           )}

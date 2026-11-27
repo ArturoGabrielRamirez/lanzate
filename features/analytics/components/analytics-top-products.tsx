@@ -103,10 +103,10 @@ export function AnalyticsTopProducts({ products }: AnalyticsTopProductsProps) {
                     </span>
                   )}
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <Text size="sm" className="truncate font-medium">
+                    <Text size="sm" truncate>
                       {`${index + 1}. ${product.productName}`}
                     </Text>
-                    <Text size="xs" className="truncate">
+                    <Text size="xs" truncate>
                       {`${product.totalUnits} ${t('topProducts.units')}`}
                     </Text>
                   </div>

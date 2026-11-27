@@ -118,7 +118,7 @@ export function EditVariantForm({
           {/* Attribute combination — read-only identifier */}
           {variant.attributeCombination && (
             <div className="flex flex-col gap-1">
-              <Text size="xs" className="text-muted-foreground">
+              <Text size="xs" >
                 {t("variantLabel")}
               </Text>
               <Badge variant="secondary" className="w-fit text-sm font-medium">
@@ -171,7 +171,7 @@ export function EditVariantForm({
 
           {variant.isDigital ? (
             <div className="flex flex-col gap-3 border-t pt-4">
-              <Text size="sm" className="font-medium">
+              <Text size="sm" >
                 {t("digitalSectionTitle")}
               </Text>
 
@@ -220,7 +220,7 @@ export function EditVariantForm({
             </div>
           ) : (
             <div className="flex flex-col gap-3 border-t pt-4">
-              <Text size="sm" className="font-medium">
+              <Text size="sm" >
                 {t("physicalSectionTitle")}
               </Text>
 

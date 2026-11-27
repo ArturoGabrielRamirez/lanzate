@@ -53,7 +53,7 @@ export default async function AcceptTermsPage({
                             {isFirstTime ? t('page.subtitleFirstTime') : isAgeCheckOnly ? t('page.subtitleAgeCheck') : t('page.subtitleUpdated')}
                         </Typography>
                         {termsContent?.version && (
-                            <Text size="xs" className="text-muted-foreground mt-1">
+                            <Text size="xs" className="mt-1">
                                 {t('page.versionLabel', { version: termsContent.version })}
                             </Text>
                         )}

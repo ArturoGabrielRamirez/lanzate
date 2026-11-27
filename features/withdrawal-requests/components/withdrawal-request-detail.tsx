@@ -120,7 +120,7 @@ export function WithdrawalRequestDetail({ detail, subdomain }: WithdrawalRequest
               </p>
               {detail.candidateOrders.length > 0 ? (
                 <div className="space-y-2">
-                  <Text size="sm" className="font-medium">
+                  <Text size="sm" >
                     {t('candidatesTitle')}
                   </Text>
                   <ul className="space-y-1.5">
@@ -138,7 +138,7 @@ export function WithdrawalRequestDetail({ detail, subdomain }: WithdrawalRequest
                   </ul>
                 </div>
               ) : (
-                <Text size="sm" weight="normal" className="text-muted-foreground">
+                <Text size="sm" weight="normal" tone="muted">
                   {t('noCandidates')}
                 </Text>
               )}

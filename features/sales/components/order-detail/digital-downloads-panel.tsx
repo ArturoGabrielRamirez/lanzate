@@ -53,7 +53,7 @@ export function DigitalDownloadsPanel({ orderId, fulfillment, customerEmail }: D
               grant.revokedAt ? (
                 <Badge variant="muted" size="sm">{t("revoked")}</Badge>
               ) : (
-                <Text size="xs" className="font-semibold font-mono">
+                <Text size="xs" weight="semibold" mono>
                   {grant.downloadLimit !== null
                     ? t("downloadsOf", { count: grant.downloadCount, limit: grant.downloadLimit })
                     : t("downloadsCount", { count: grant.downloadCount })}
@@ -65,7 +65,7 @@ export function DigitalDownloadsPanel({ orderId, fulfillment, customerEmail }: D
       })}
 
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1">
-        <Text size="xs" className="text-muted-foreground">{emailLine}</Text>
+        <Text size="xs" >{emailLine}</Text>
         {released && live.length > 0 && (
           <Button size="xs" variant="outline" startIcon={<Mail />} onClick={() => setResendOpen(true)}>
             {t("resend")}

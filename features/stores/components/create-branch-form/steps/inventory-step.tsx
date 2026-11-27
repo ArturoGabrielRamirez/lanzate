@@ -80,7 +80,7 @@ export function InventoryStep() {
                 ))}
 
                 {toggles.some((toggle) => toggle.locked) && (
-                    <Text size="xs" className="text-muted-foreground">{t("atLeastOne")}</Text>
+                    <Text size="xs" >{t("atLeastOne")}</Text>
                 )}
 
                 {supportsDelivery && (
@@ -88,8 +88,8 @@ export function InventoryStep() {
                         <div className="border-t pt-4">
                             <div className="flex items-center justify-between gap-4">
                                 <div className="space-y-0.5">
-                                    <Text size="sm" className="font-medium">{t("deliveryRate.label")}</Text>
-                                    <Text size="xs" className="text-muted-foreground">{t("deliveryRate.description")}</Text>
+                                    <Text size="sm" >{t("deliveryRate.label")}</Text>
+                                    <Text size="xs" >{t("deliveryRate.description")}</Text>
                                 </div>
                                 <NumberField
                                     hideLabel
@@ -110,8 +110,8 @@ export function InventoryStep() {
                         <div className="border-t pt-4">
                             <div className="flex items-center justify-between gap-4">
                                 <div className="space-y-0.5">
-                                    <Text size="sm" className="font-medium">{t("deliveryFreeAbove.label")}</Text>
-                                    <Text size="xs" className="text-muted-foreground">{t("deliveryFreeAbove.description")}</Text>
+                                    <Text size="sm" >{t("deliveryFreeAbove.label")}</Text>
+                                    <Text size="xs" >{t("deliveryFreeAbove.description")}</Text>
                                 </div>
                                 <div data-testid="delivery-free-above-input">
                                 <NumberField

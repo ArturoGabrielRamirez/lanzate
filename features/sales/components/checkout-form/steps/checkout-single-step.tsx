@@ -460,7 +460,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
             }
           />
           {surchargeTotal > 0 && (
-            <Text size="xs" className="px-1.5 text-muted-foreground">
+            <Text size="xs" className="px-1.5">
               {tCheckout('surchargeIncluded', { amount: formatCurrency(surchargeTotal) })}
             </Text>
           )}
@@ -590,7 +590,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                       onBlur={() => setFocusedAmountRowId(null)}
                     />
                     {(rowSurcharges[idx] ?? 0) > 0 && (
-                      <Text size="xs" className="col-span-full px-1 text-muted-foreground">
+                      <Text size="xs" className="col-span-full px-1">
                         {tCheckout('rowSurcharge', { amount: formatCurrency(rowSurcharges[idx]) })}
                       </Text>
                     )}

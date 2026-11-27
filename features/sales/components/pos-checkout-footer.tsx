@@ -47,20 +47,20 @@ export function PosCheckoutFooter({
       {!isEmpty && (
         <div className="flex flex-col gap-1 py-2 border-t border-border/40">
           <div className="flex items-center justify-between">
-            <Text size="xs" className="text-muted-foreground">
+            <Text size="xs" >
               {t('subtotal')} ({totalItems} {totalItems === 1 ? t('item') : t('items')})
             </Text>
-            <Text size="xs" className="font-mono tabular-nums text-muted-foreground">
+            <Text size="xs" mono className="tabular-nums">
               {formatCurrency(subtotal)}
             </Text>
           </div>
 
           {discountTotal > 0 && (
             <div className="flex items-center justify-between">
-              <Text size="xs" className="text-muted-foreground">
+              <Text size="xs" >
                 {t('discount')}
               </Text>
-              <Text size="xs" className="font-mono tabular-nums text-muted-foreground">
+              <Text size="xs" mono className="tabular-nums">
                 -{formatCurrency(discountTotal)}
               </Text>
             </div>
@@ -68,10 +68,10 @@ export function PosCheckoutFooter({
 
           {hasTax && (
             <div className="flex items-center justify-between">
-              <Text size="xs" className="text-muted-foreground">
+              <Text size="xs" >
                 {t('tax', { rate: `${taxRate % 1 === 0 ? taxRate.toFixed(0) : taxRate}%` })}
               </Text>
-              <Text size="xs" className="font-mono tabular-nums text-muted-foreground">
+              <Text size="xs" mono className="tabular-nums">
                 {formatCurrency(taxAmount)}
               </Text>
             </div>
@@ -116,13 +116,13 @@ export function PosCheckoutFooter({
             <Text size="sm" weight="semibold">
               {t('total')}
             </Text>
-            <Text size="lg" className="font-mono tabular-nums font-semibold">
+            <Text size="lg" mono className="tabular-nums">
               {formatCurrency(total)}
             </Text>
           </div>
 
           {isEstimated && (
-            <Text size="xs" className="text-muted-foreground">
+            <Text size="xs" >
               {t('estimatedPrice')}
             </Text>
           )}

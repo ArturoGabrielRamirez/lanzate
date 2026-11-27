@@ -25,14 +25,14 @@ export async function BranchTopProducts(
             {showHeader && (
                 <div className="flex items-baseline gap-2">
                     <Title size="xs">{t("sectionTitle")}</Title>
-                    <Text size="2xs" className="text-muted-foreground">{t("sectionSubtitle")}</Text>
+                    <Text size="2xs" >{t("sectionSubtitle")}</Text>
                 </div>
             )}
 
             {products.length === 0 ? (
                 <Item size="lg" rounded="md" className="opacity-60 hover:opacity-100">
                     <div className="flex flex-col items-center gap-1.5 mx-auto">
-                        <Text size="sm" weight="normal" className="text-muted-foreground text-center">
+                        <Text size="sm" weight="normal" tone="muted" align="center">
                             {t("emptyState")}
                         </Text>
                         <Link

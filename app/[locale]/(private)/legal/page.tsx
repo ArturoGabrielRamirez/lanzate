@@ -104,8 +104,8 @@ export default async function LegalPage() {
                                 <Icon className="h-3.5 w-3.5 text-primary" />
                             </div>
                             <div className="flex flex-col gap-0.5">
-                                <Text size="sm" className="font-semibold text-foreground">{label}</Text>
-                                <Text size="xs" className="text-muted-foreground">{desc}</Text>
+                                <Text size="sm" weight="semibold" className="text-foreground">{label}</Text>
+                                <Text size="xs" >{desc}</Text>
                             </div>
                         </div>
                     ))}
@@ -113,7 +113,7 @@ export default async function LegalPage() {
 
                 {/* Markdown cheatsheet */}
                 <div className="relative z-10 pt-4 border-t border-border/40 flex flex-col gap-2">
-                    <Text size="xs" className="font-semibold text-foreground">Markdown en el editor</Text>
+                    <Text size="xs" weight="semibold" className="text-foreground">Markdown en el editor</Text>
                     <div className="flex flex-col gap-1 text-xs text-muted-foreground">
                         <span><code className="text-primary font-mono">##</code> Título → aparece en el temario</span>
                         <span><code className="text-primary font-mono">###</code> Subtítulo → sangría en temario</span>
@@ -128,7 +128,7 @@ export default async function LegalPage() {
                 </div>
 
                 <div className="relative z-10 pt-3 border-t border-border/40">
-                    <Text size="xs" className="text-muted-foreground">
+                    <Text size="xs" >
                         Solo los agentes de Lanzate tienen acceso a esta página.
                     </Text>
                 </div>

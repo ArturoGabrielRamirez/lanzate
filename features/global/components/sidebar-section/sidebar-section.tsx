@@ -47,7 +47,7 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
     <div className="flex flex-col gap-2 border-b border-dashed border-border/50 pb-4">
       <div className="flex items-center gap-1.5">
         {icon && <span className="text-muted-foreground flex items-center">{icon}</span>}
-        <Text size="xs" className="text-muted-foreground">{title}</Text>
+        <Text size="xs" >{title}</Text>
       </div>
       <motion.div
         className={variant === 'actions' ? 'flex flex-col gap-1.5' : `grid ${colsClass[cols]} gap-2`}

@@ -12,7 +12,7 @@ export function SectionHeaderDescription({ children }: SectionHeaderDescriptionP
 
   return (
     <motion.div style={{ opacity: descriptionOpacity, maxHeight: descriptionMaxHeight, overflow: "hidden" }}>
-      <Text size="xs" className="truncate leading-snug text-muted-foreground/90">
+      <Text size="xs" truncate leading="snug" className="text-muted-foreground/90">
         {children}
       </Text>
     </motion.div>

@@ -340,7 +340,7 @@ function EntityBanner({
                 (description ? (
                   <Text
                     size="base"
-                    className="truncate not-first:mt-0 leading-snug text-muted-foreground/90"
+                    truncate leading="snug" className="not-first:mt-0 text-muted-foreground/90"
                   >
                     {description}
                   </Text>

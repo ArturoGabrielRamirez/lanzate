@@ -30,7 +30,7 @@ export function OrderDetailCustomer({ order }: OrderDetailCustomerProps) {
       <BaseCardHeader
         title={<Title>{t('detail.customerSection')}</Title>}
         action={
-          <Text size="xs" className="text-muted-foreground font-mono">
+          <Text size="xs" mono>
             {order.channel === 'POS' ? t('channel.POS') : t('channel.STOREFRONT')}
           </Text>
         }
@@ -49,7 +49,7 @@ export function OrderDetailCustomer({ order }: OrderDetailCustomerProps) {
               icon={<UserRound className="h-4 w-4" />}
               iconVariant="primary"
               label={t('detail.customerName')}
-              suffix={<Text size="xs" className="font-semibold">{customerName}</Text>}
+              suffix={<Text size="xs" weight="semibold">{customerName}</Text>}
             />
             {order.customerEmail && (
               <Item
@@ -62,7 +62,7 @@ export function OrderDetailCustomer({ order }: OrderDetailCustomerProps) {
                 icon={<Mail className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.customerEmail')}
-                suffix={<Text size="xs" className="font-semibold truncate max-w-28">{order.customerEmail}</Text>}
+                suffix={<Text size="xs" weight="semibold" truncate className="max-w-28">{order.customerEmail}</Text>}
               />
             )}
             {order.customerPhone && (
@@ -76,7 +76,7 @@ export function OrderDetailCustomer({ order }: OrderDetailCustomerProps) {
                 icon={<Phone className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.customerPhone')}
-                suffix={<Text size="xs" className="font-semibold font-mono">{order.customerPhone}</Text>}
+                suffix={<Text size="xs" weight="semibold" mono>{order.customerPhone}</Text>}
               />
             )}
             {createdByLabel && (
@@ -90,7 +90,7 @@ export function OrderDetailCustomer({ order }: OrderDetailCustomerProps) {
                 icon={<UserRound className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.createdBy')}
-                suffix={<Text size="xs" className="font-semibold">{createdByLabel}</Text>}
+                suffix={<Text size="xs" weight="semibold">{createdByLabel}</Text>}
               />
             )}
           </div>
@@ -100,9 +100,9 @@ export function OrderDetailCustomer({ order }: OrderDetailCustomerProps) {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-1.5">
               <MessageSquare className="h-3.5 w-3.5 text-muted-foreground" />
-              <Text size="xs" className="font-semibold text-foreground">{t('detail.notes')}</Text>
+              <Text size="xs" weight="semibold" className="text-foreground">{t('detail.notes')}</Text>
             </div>
-            <Text size="xs" as="p" className="text-muted-foreground leading-relaxed pl-5">
+            <Text size="xs" as="p" leading="relaxed" className="pl-5">
               {order.notes}
             </Text>
           </div>
@@ -112,16 +112,16 @@ export function OrderDetailCustomer({ order }: OrderDetailCustomerProps) {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-1.5">
               <StickyNote className="h-3.5 w-3.5 text-muted-foreground" />
-              <Text size="xs" className="font-semibold text-foreground">{t('detail.internalNotes')}</Text>
+              <Text size="xs" weight="semibold" className="text-foreground">{t('detail.internalNotes')}</Text>
             </div>
-            <Text size="xs" as="p" className="text-muted-foreground leading-relaxed pl-5">
+            <Text size="xs" as="p" leading="relaxed" className="pl-5">
               {order.internalNotes}
             </Text>
           </div>
         )}
 
         {!hasNotes && !hasInternalNotes && !order.customerEmail && !order.customerPhone && !createdByLabel && (
-          <Text size="xs" className="text-muted-foreground">—</Text>
+          <Text size="xs" >—</Text>
         )}
       </BaseCardContent>
     </BaseCard>

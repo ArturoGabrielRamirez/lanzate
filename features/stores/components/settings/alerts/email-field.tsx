@@ -8,7 +8,7 @@ export function EmailField({ label, placeholder, value, onChange, disabled }: Em
     return (
         <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-                <Text size="sm" className="font-medium">{label}</Text>
+                <Text size="sm" >{label}</Text>
             </div>
             <InputField
                 hideLabel

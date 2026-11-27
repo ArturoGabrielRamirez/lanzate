@@ -297,7 +297,7 @@ export function StoreCard({
                   )}
                 </div>
                 {store.description && (
-                  <Text size="xs" className="mt-0.5 truncate text-muted-foreground">
+                  <Text size="xs" truncate className="mt-0.5">
                     {store.description}
                   </Text>
                 )}
