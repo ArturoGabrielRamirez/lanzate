@@ -1,18 +1,14 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Plus, Receipt } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardFooter,
-  BaseCardHeader,
-} from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { DetailHeroCard } from '@/features/global/components/detail-hero-card';
+import { DetailList } from '@/features/global/components/detail-list';
 import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { AddPaymentDialog } from '@/features/sales/components/order-detail/add-payment-dialog';
 import { OrderDetailEmptyState } from '@/features/sales/components/order-detail/order-detail-empty-state';
@@ -21,7 +17,7 @@ import { VerifyMpPaymentButton } from '@/features/sales/components/order-detail/
 import { ORDER_DETAIL_NO_CASH_CONTEXT } from '@/features/sales/constants/order-detail-cash.constants';
 import type { OrderDetailPaymentsListProps } from '@/features/sales/types/order-detail.types';
 import { isCounterCashBlocked } from '@/features/sales/utils/order-detail-cash';
-import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
+import { containerVariants } from '@/features/sales/utils/order-detail-list-animations';
 import { paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
 
 export function OrderDetailPaymentsList({ payments, currency, orderId, orderLifecycleStatus, orderPaymentStatus, total, paidTotal, checkoutSettings, branchPaymentMethods, canUpdateOrders, canProcessRefunds, cashContext = ORDER_DETAIL_NO_CASH_CONTEXT }: OrderDetailPaymentsListProps) {
@@ -46,25 +42,10 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
   }, [canAddPayment])
 
   return (
-    <BaseCard
-      rounded="md"
-      size="sm"
-      padding="none"
-      grainy
-      divided
-      className={canAddPayment ? 'group bg-linear-to-br from-blue-200/60 via-blue-100/30 to-transparent dark:from-blue-950/40 dark:via-blue-950/10' : 'group'}
-    >
-      <BaseCardHeader
-        icon={
-          <span className="opacity-70 transition-opacity group-hover:opacity-100">
-            <Receipt className="size-4" />
-          </span>
-        }
-        title={
-          <span className="opacity-70 transition-opacity group-hover:opacity-100">
-            {t('detail.paymentsSection')}
-          </span>
-        }
+    <>
+      <DetailHeroCard
+        title={t('detail.paymentsSection')}
+        className={canAddPayment ? 'bg-linear-to-br from-blue-200/60 via-blue-100/30 to-transparent dark:from-blue-950/40 dark:via-blue-950/10' : undefined}
         action={
           orderPaymentStatus ? (
             <Badge variant={paymentBadgeVariant(orderPaymentStatus)} size="sm">
@@ -72,7 +53,43 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
             </Badge>
           ) : null
         }
-      />
+        footer={
+          canAddPayment || canVerifyMpPayment ? (
+            <>
+              {canVerifyMpPayment && <VerifyMpPaymentButton orderId={orderId} />}
+              {canAddPayment && (
+                <Button size="sm" variant="default" onClick={() => setPaymentOpen(true)} className="gap-1.5" startIcon={<Plus />}>
+                  {t('detail.actions.addPayment')}
+                  <InlineShortcut keys={['P']} />
+                </Button>
+              )}
+            </>
+          ) : undefined
+        }
+      >
+        {payments.length === 0 ? (
+          <OrderDetailEmptyState
+            icon={<Receipt />}
+            text={t('detail.noPayments')}
+          />
+        ) : (
+          <DetailList as={motion.ul} rootProps={{ variants: containerVariants, initial: 'hidden', animate: 'visible' }}>
+            {payments.map((payment) => (
+              <PaymentCardRow
+                key={payment.id}
+                payment={payment}
+                currency={currency}
+                orderId={orderId}
+                orderLifecycleStatus={orderLifecycleStatus}
+                branchPaymentMethods={branchPaymentMethods}
+                canUpdateOrders={canUpdateOrders}
+                canProcessRefunds={canProcessRefunds}
+                cashContext={cashContext}
+              />
+            ))}
+          </DetailList>
+        )}
+      </DetailHeroCard>
 
       <AddPaymentDialog
         orderId={orderId}
@@ -85,49 +102,6 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
         lockAmount={isRecoveryMode}
         cashBlocked={isCounterCashBlocked(cashContext)}
       />
-      <BaseCardContent className="flex flex-col gap-2">
-        {payments.length === 0 ? (
-          <OrderDetailEmptyState
-            icon={<Receipt />}
-            text={t('detail.noPayments')}
-          />
-        ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="flex flex-col gap-2"
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              {payments.map((payment) => (
-                <motion.div key={payment.id} variants={itemVariants} initial="hidden" animate="visible" layout>
-                  <PaymentCardRow
-                    payment={payment}
-                    currency={currency}
-                    orderId={orderId}
-                    orderLifecycleStatus={orderLifecycleStatus}
-                    branchPaymentMethods={branchPaymentMethods}
-                    canUpdateOrders={canUpdateOrders}
-                    canProcessRefunds={canProcessRefunds}
-                    cashContext={cashContext}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        )}
-      </BaseCardContent>
-      {(canAddPayment || canVerifyMpPayment) && (
-        <BaseCardFooter align='end'>
-          {canVerifyMpPayment && <VerifyMpPaymentButton orderId={orderId} />}
-          {canAddPayment && (
-            <Button size="sm" variant="default" onClick={() => setPaymentOpen(true)} className="gap-1.5" startIcon={<Plus />}>
-              {t('detail.actions.addPayment')}
-              <InlineShortcut keys={['P']} />
-            </Button>
-          )}
-        </BaseCardFooter>
-      )}
-    </BaseCard>
+    </>
   );
 }

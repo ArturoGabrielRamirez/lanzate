@@ -35,4 +35,32 @@ describe('DetailList', () => {
     );
     expect(screen.getByText('$ 10').className).toContain('line-through');
   });
+
+  it('shows the icon, the notes under the figure and the full-width content under the row', () => {
+    render(
+      <DetailList>
+        <DetailListItem
+          icon={<svg data-testid="ic" />}
+          title="Cash"
+          value="$ 10"
+          valueNote={<span>Change $ 2</span>}
+        >
+          <button type="button">Void</button>
+        </DetailListItem>
+      </DetailList>,
+    );
+    expect(screen.getByTestId('ic')).toBeTruthy();
+    expect(screen.getByText('Change $ 2')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Void' })).toBeTruthy();
+  });
+
+  it('renders the list and the item as the given elements', () => {
+    const { container } = render(
+      <DetailList as="ol">
+        <DetailListItem as="div" title="A" />
+      </DetailList>,
+    );
+    expect(container.querySelector('ol')).toBeTruthy();
+    expect(container.querySelector('li')).toBeNull();
+  });
 });

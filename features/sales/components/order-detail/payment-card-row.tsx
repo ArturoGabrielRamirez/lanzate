@@ -1,14 +1,16 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import { ArrowLeftRight, Ban, ChevronDown, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/features/global/components/badge/badge';
-import { BaseCard, BaseCardHeader } from '@/features/global/components/base-card';
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
+import { DetailListItem } from '@/features/global/components/detail-list';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
@@ -20,10 +22,17 @@ import { ORDER_DETAIL_NO_CASH_CONTEXT } from '@/features/sales/constants/order-d
 import type { PaymentCardRowProps } from '@/features/sales/types/order-detail.types';
 import { isProviderBackedMpPayment } from '@/features/sales/utils/mp-payment-kind';
 import { getPaymentShiftAccess, showsCashRegisters } from '@/features/sales/utils/order-detail-cash';
+import { itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 import { paymentMethodIcon, paymentStatusVariant } from '@/features/sales/utils/payment-display';
 import { getCashTendered, getMetaNumber, getMetaString } from '@/features/sales/utils/payment-metadata.utils';
 import { fmtReceiptAmount } from '@/features/sales/utils/receipt-format';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible';
+
+interface MetaLine {
+  label: string;
+  value: string;
+  mono: boolean;
+}
 
 export function PaymentCardRow({
   payment,
@@ -111,135 +120,106 @@ export function PaymentCardRow({
   const hasActions = canVoid || canChange;
   const showStatusBadge = payment.status !== 'CAPTURED';
 
-  const hasMetadata = aliasSnapshot || aliasMpSnapshot || paymentLinkSnapshot || reference;
+  const metaLines: MetaLine[] = [];
+  if (aliasSnapshot) metaLines.push({ label: t('detail.aliasUsed'), value: aliasSnapshot, mono: true });
+  if (aliasMpSnapshot) metaLines.push({ label: t('detail.aliasMpUsed'), value: aliasMpSnapshot, mono: true });
+  if (paymentLinkSnapshot) metaLines.push({ label: t('detail.linkUsed'), value: paymentLinkSnapshot, mono: false });
+  if (reference) metaLines.push({ label: t('detail.referenceUsed'), value: reference, mono: true });
 
   return (
-    <>
-      <BaseCard
-        variant={payment.status === 'CANCELLED' ? 'destructive' : 'ghost'}
-        padding="none"
-        rounded="md"
-        grainy
-        className={payment.status === 'CANCELLED' ? 'opacity-50' : 'border-none!'}
-      >
-        <BaseCardHeader
-          icon={paymentMethodIcon(payment.method)}
-          // A custom "Otro" method shows its own name (sales-bajo-custom-method-surcharge.md)
-          title={payment.methodLabel ?? t(`paymentMethod.${payment.method}`)}
-          description={
-            <div className="flex flex-col gap-0.5">
-              {paidDate && (
-                <Text as="span" size="caption" mono>
-                  {paidDate}
-                </Text>
+    <DetailListItem
+      as={motion.li}
+      rootProps={{ variants: itemVariants, initial: 'hidden', animate: 'visible', layout: true }}
+      // A custom "Otro" method shows its own name (sales-bajo-custom-method-surcharge.md)
+      icon={paymentMethodIcon(payment.method)}
+      title={payment.methodLabel ?? t(`paymentMethod.${payment.method}`)}
+      struck={payment.status === 'CANCELLED'}
+      value={formatCurrency(payment.amount, 'es-AR', currency)}
+      description={
+        <>
+          {paidDate && (
+            <Text as="span" size="caption" mono>
+              {paidDate}
+            </Text>
+          )}
+          {cashLine && <Text as="span" size="caption">{cashLine}</Text>}
+          {payment.provider && (
+            <Text as="span" size="caption">
+              {t('detail.paymentVia', { provider: payment.provider })}
+              {payment.provider === 'MERCADOPAGO' && !payment.mpStatus && <> · {t('detail.mpUnverified')}</>}
+            </Text>
+          )}
+          {/* Metadata snapshot rows — rendered below the date/provider */}
+          {metaLines.map((line) => (
+            <span key={line.label} className="flex items-center gap-1">
+              <Text as="span" size="caption" weight="medium">{line.label}:</Text>
+              {line.mono ? (
+                <Text as="span" size="caption" mono>{line.value}</Text>
+              ) : (
+                <a
+                  href={line.value}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="max-w-[180px] truncate underline underline-offset-2"
+                >
+                  <Text as="span" size="caption">{line.value}</Text>
+                </a>
               )}
-              {cashLine && (
-                <span className="text-xs text-muted-foreground">{cashLine}</span>
-              )}
-              {payment.provider && (
-                <span className="text-xs text-muted-foreground">
-                  {t('detail.paymentVia', { provider: payment.provider })}
-                  {payment.provider === 'MERCADOPAGO' && !payment.mpStatus && (
-                    <> · {t('detail.mpUnverified')}</>
-                  )}
-                </span>
-              )}
-              {/* Metadata snapshot rows — rendered below the date/provider */}
-              {hasMetadata && (
-                <div className="mt-1 flex flex-col gap-0.5">
-                  {aliasSnapshot && (
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <span className="font-medium">{t('detail.aliasUsed')}:</span>
-                      <Text as="span" size="inherit" mono tone="inherit">{aliasSnapshot}</Text>
-                      <CopyButton value={aliasSnapshot} size="icon-xs" variant="ghost" />
-                    </span>
-                  )}
-                  {aliasMpSnapshot && (
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <span className="font-medium">{t('detail.aliasMpUsed')}:</span>
-                      <Text as="span" size="inherit" mono tone="inherit">{aliasMpSnapshot}</Text>
-                      <CopyButton value={aliasMpSnapshot} size="icon-xs" variant="ghost" />
-                    </span>
-                  )}
-                  {paymentLinkSnapshot && (
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <span className="font-medium">{t('detail.linkUsed')}:</span>
-                      <a
-                        href={paymentLinkSnapshot}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="truncate max-w-[180px] underline underline-offset-2"
-                      >
-                        {paymentLinkSnapshot}
-                      </a>
-                      <CopyButton value={paymentLinkSnapshot} size="icon-xs" variant="ghost" />
-                    </span>
-                  )}
-                  {reference && (
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <span className="font-medium">{t('detail.referenceUsed')}:</span>
-                      <Text as="span" size="inherit" mono tone="inherit">{reference}</Text>
-                      <CopyButton value={reference} size="icon-xs" variant="ghost" />
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          }
-          action={
-            <div className="flex flex-col items-end gap-1.5">
-              <Text as="span" size="caption" mono tone="primary" weight="bold">
-                {formatCurrency(payment.amount, 'es-AR', currency)}
-              </Text>
-              {cashTendered !== undefined && cashChange !== undefined && (
-                <Text as="span" size="2xs" mono tabular>
-                  {t('detail.cashTendered', {
-                    tendered: formatCurrency(cashTendered, 'es-AR', currency),
-                    change: formatCurrency(cashChange, 'es-AR', currency),
-                  })}
-                </Text>
-              )}
-              {/* Payment-method surcharge included in this payment (point 14) */}
-              {payment.surchargeAmount > 0 && (
-                <Text as="span" size="2xs" mono tabular>
-                  {t('detail.paymentSurcharge', { amount: formatCurrency(payment.surchargeAmount, 'es-AR', currency) })}
-                </Text>
-              )}
-              {(showStatusBadge || hasActions) && (
-                <div className="flex items-center gap-1">
-                  {showStatusBadge && (
-                    <Badge variant={paymentStatusVariant(payment.status)} size="sm">
-                      {t(`paymentTxnStatus.${payment.status}`)}
-                    </Badge>
-                  )}
-                  {canVoid && (
-                    <Button
-                      variant="destructive"
-                      size="xs"
-                      onClick={() => setVoidOpen(true)}
-                      disabled={isPending}
-                      startIcon={<Ban className="h-3 w-3" />}
-                    >
-                      {t('detail.actions.voidPayment')}
-                    </Button>
-                  )}
-                  {canChange && (
-                    <Button
-                      variant="outline"
-                      size="xs"
-                      onClick={() => setChangeOpen(true)}
-                      disabled={isPending}
-                      startIcon={<ArrowLeftRight className="h-3 w-3" />}
-                    >
-                      {t('detail.actions.changePaymentMethod')}
-                    </Button>
-                  )}
-                </div>
-              )}
-            </div>
-          }
-        />
-      </BaseCard>
+              <CopyButton value={line.value} size="icon-xs" variant="ghost" />
+            </span>
+          ))}
+        </>
+      }
+      valueNote={
+        <>
+          {cashTendered !== undefined && cashChange !== undefined && (
+            <Text as="span" size="2xs" mono tabular>
+              {t('detail.cashTendered', {
+                tendered: formatCurrency(cashTendered, 'es-AR', currency),
+                change: formatCurrency(cashChange, 'es-AR', currency),
+              })}
+            </Text>
+          )}
+          {/* Payment-method surcharge included in this payment (point 14) */}
+          {payment.surchargeAmount > 0 && (
+            <Text as="span" size="2xs" mono tabular>
+              {t('detail.paymentSurcharge', { amount: formatCurrency(payment.surchargeAmount, 'es-AR', currency) })}
+            </Text>
+          )}
+        </>
+      }
+    >
+      {(showStatusBadge || hasActions) && (
+        <div className="flex flex-wrap items-center justify-end gap-1">
+          {showStatusBadge && (
+            <Badge variant={paymentStatusVariant(payment.status)} size="sm">
+              {t(`paymentTxnStatus.${payment.status}`)}
+            </Badge>
+          )}
+          {canVoid && (
+            <Button
+              variant="destructive"
+              size="xs"
+              onClick={() => setVoidOpen(true)}
+              disabled={isPending}
+              startIcon={<Ban className="h-3 w-3" />}
+            >
+              {t('detail.actions.voidPayment')}
+            </Button>
+          )}
+          {canChange && (
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => setChangeOpen(true)}
+              disabled={isPending}
+              startIcon={<ArrowLeftRight className="h-3 w-3" />}
+            >
+              {t('detail.actions.changePaymentMethod')}
+            </Button>
+          )}
+        </div>
+      )}
 
       {canVoid && shiftAccess.closedShift && (
         <VoidPaymentReasonDialog
@@ -286,49 +266,44 @@ export function PaymentCardRow({
           const hasDetail = !!(refundDate || refund.reason || mpRefundId);
           return (
             <Collapsible key={refund.id}>
-              <div className="mt-1 rounded-md border border-dashed border-muted-foreground/20 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+              <BaseSurface variant="muted" padding="sm" rounded="control" className="flex flex-col">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 font-medium text-foreground/70">
-                    <RotateCcw className="size-3 shrink-0" />
-                    {t('detail.refundRow.label')}
+                  <span className="flex items-center gap-1.5">
+                    <RotateCcw className="size-3 shrink-0 text-muted-foreground" />
+                    <Text as="span" size="caption" weight="medium">{t('detail.refundRow.label')}</Text>
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-semibold tabular-nums text-foreground/80">
+                    <Text as="span" size="caption" tone="inherit" mono tabular weight="semibold">
                       -{fmtReceiptAmount(refund.amount, currency)}
-                    </span>
+                    </Text>
                     {hasDetail && (
                       <CollapsibleTrigger asChild>
                         <Button
-                          variant="link"
+                          variant="ghost"
                           size="xs"
-                          className="h-auto gap-1 p-0 font-normal text-muted-foreground/60 no-underline hover:text-foreground/70 hover:no-underline"
+                          endIcon={<ChevronDown className="size-3 transition-transform [[data-state=open]_&]:rotate-180" />}
                         >
                           <span className="hidden sm:inline">{t('detail.refundRow.viewDetail')}</span>
-                          <ChevronDown className="size-3 transition-transform [[data-state=open]_&]:rotate-180" />
                         </Button>
                       </CollapsibleTrigger>
                     )}
                   </div>
                 </div>
-                <CollapsibleContent className="mt-1.5 flex flex-col gap-0.5 border-t border-dashed border-muted-foreground/15 pt-1.5">
-                  {refundDate && (
-                    <Text size="inherit" tone="inherit" mono>{refundDate}</Text>
-                  )}
-                  {refund.reason && (
-                    <Text size="inherit" tone="inherit" className="italic">{refund.reason}</Text>
-                  )}
+                <CollapsibleContent className="mt-1.5 flex flex-col gap-0.5 border-t border-dashed border-border pt-1.5">
+                  {refundDate && <Text size="caption" mono>{refundDate}</Text>}
+                  {refund.reason && <Text size="caption" className="italic">{refund.reason}</Text>}
                   {mpRefundId && (
                     <span className="flex items-center gap-1">
-                      <span>{t('detail.refundRow.mpId')}:</span>
-                      <Text as="span" size="inherit" mono tone="inherit">{mpRefundId}</Text>
+                      <Text as="span" size="caption">{t('detail.refundRow.mpId')}:</Text>
+                      <Text as="span" size="caption" mono>{mpRefundId}</Text>
                       <CopyButton value={mpRefundId} size="icon-xs" variant="ghost" />
                     </span>
                   )}
                 </CollapsibleContent>
-              </div>
+              </BaseSurface>
             </Collapsible>
           );
         })}
-    </>
+    </DetailListItem>
   );
 }

@@ -1,31 +1,62 @@
+import { itemIconContainerVariants } from '@/features/global/components/item/item-variants';
 import { Text } from '@/features/global/components/typography/text/text';
 import type { DetailListItemProps } from '@/features/global/types/detail-list.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
-/** One record of a DetailList: solid title, muted description, badge, figure and an action at the end. */
-export function DetailListItem({ title, description, badge, value, struck = false, action }: DetailListItemProps) {
+/**
+ * One record of a DetailList: solid title, muted description, badge, figure and an action at the
+ * end; `children` go full width under the row.
+ */
+export function DetailListItem({
+  icon,
+  title,
+  description,
+  badge,
+  value,
+  valueNote,
+  struck = false,
+  action,
+  children,
+  as: Element = 'li',
+  rootProps,
+}: DetailListItemProps) {
   return (
-    <li className="flex items-center gap-3 py-2">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Text as="span" size="sm" tone="inherit" weight="medium">
-          {title}
-        </Text>
-        {description && <Text as="span" size="caption">{description}</Text>}
+    <Element className="flex flex-col gap-2 py-2" {...rootProps}>
+      <div className="flex items-start gap-3">
+        {icon && (
+          <span className={itemIconContainerVariants({ size: 'sm', rounded: 'control', iconVariant: 'primary' })}>{icon}</span>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Text as="span" size="sm" tone="inherit" weight="medium">
+            {title}
+          </Text>
+          {typeof description === 'string' ? (
+            <Text as="span" size="caption">{description}</Text>
+          ) : (
+            description
+          )}
+        </div>
+        {badge}
+        {(value !== undefined || valueNote) && (
+          <div className="flex shrink-0 flex-col items-end">
+            {value !== undefined && (
+              <Text
+                as="span"
+                size="sm"
+                tone={struck ? 'muted' : 'inherit'}
+                weight="semibold"
+                tabular
+                className={cn(struck && 'line-through')}
+              >
+                {value}
+              </Text>
+            )}
+            {valueNote}
+          </div>
+        )}
+        {action}
       </div>
-      {badge}
-      {value !== undefined && (
-        <Text
-          as="span"
-          size="sm"
-          tone={struck ? 'muted' : 'inherit'}
-          weight="semibold"
-          tabular
-          className={cn(struck && 'line-through')}
-        >
-          {value}
-        </Text>
-      )}
-      {action}
-    </li>
+      {children}
+    </Element>
   );
 }
