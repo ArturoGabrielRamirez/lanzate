@@ -14,7 +14,7 @@ import {
 export function BranchDetailSkeleton() {
   return (
     <DetailPageLayout
-      leftColumn={<DetailsCardSkeleton sections={BRANCH_DETAIL_SKELETON_SECTIONS} subheader={false} />}
+      leftColumn={<DetailsCardSkeleton tiles={3} sections={BRANCH_DETAIL_SKELETON_SECTIONS} subheader={false} />}
       rightColumn={
         <>
           <DetailSideCardSkeleton className={BRANCH_HERO_SKELETON_CLASSNAME} />

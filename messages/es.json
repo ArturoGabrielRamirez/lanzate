@@ -5095,6 +5095,7 @@
       "shipping": "Envío",
       "total": "Total",
       "paid": "Pagado",
+      "balance": "Saldo",
       "customerSection": "Cliente",
       "customerName": "Cliente",
       "customerEmail": "Email",

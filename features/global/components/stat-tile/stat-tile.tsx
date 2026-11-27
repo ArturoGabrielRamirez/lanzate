@@ -23,6 +23,7 @@ export function StatTile({
   description,
   align = "start",
   mono = true,
+  pulse = false,
   dimmed = false,
   highlight = false,
   tooltip,
@@ -30,7 +31,12 @@ export function StatTile({
 }: StatTileProps) {
   const centered = align === "center"
   const iconBox = icon && iconVariant ? (
-    <span className={cn(itemIconContainerVariants({ size: "sm", rounded: "control", iconVariant }), "mb-1")}>{icon}</span>
+    <span className={cn(itemIconContainerVariants({ size: "sm", rounded: "control", iconVariant }), "relative mb-1")}>
+      {pulse && (
+        <span aria-hidden="true" className="absolute inset-0 -z-10 rounded-[4px] bg-current opacity-20 motion-safe:animate-ping" />
+      )}
+      {icon}
+    </span>
   ) : null
   const inlineIcon = icon && !iconVariant ? icon : null
 

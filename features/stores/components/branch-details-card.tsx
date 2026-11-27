@@ -81,6 +81,15 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
       className="h-full"
       title={tDetail("detailsCardTitle")}
       subheaderSlot={subheaderSlot}
+      tiles={
+        isArchived
+          ? undefined
+          : [
+              { label: tDetail("stockSummary.distinctProducts"), value: stockSummary.distinctProducts, icon: <Layers className="size-3.5" /> },
+              { label: tDetail("stockSummary.lowStockItems"), value: stockSummary.lowStockItems, icon: <Package className="size-3.5" />, highlight: stockSummary.lowStockItems > 0 },
+              { label: tDetail("stockSummary.outOfStockItems"), value: stockSummary.outOfStockItems, icon: <XCircle className="size-3.5" />, highlight: stockSummary.outOfStockItems > 0 },
+            ]
+      }
       badge={
         <DetailsCardBadges>
           {isArchived ? (
@@ -169,38 +178,14 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
         )}
       </DetailsSection>
 
-      {/* Inventario */}
-      <DetailsSection title={tDetail("stockSummary.sectionTitle")}>
-        {isArchived ? (
+      {/* Inventario: the figures are the tiles above; an archived branch says why it has none */}
+      {isArchived && (
+        <DetailsSection title={tDetail("stockSummary.sectionTitle")}>
           <Text size="caption" className="px-3 py-2">
             {tDetail("stockSummary.archivedPlaceholder")}
           </Text>
-        ) : (
-          <>
-            <DetailsItem
-              icon={<Layers className="size-3.5" />}
-              iconVariant="primary"
-              label={tDetail("stockSummary.distinctProducts")}
-              value={`${stockSummary.distinctProducts}`}
-              hideEditButton
-            />
-            <DetailsItem
-              icon={<Package className="size-3.5" />}
-              iconVariant={stockSummary.lowStockItems > 0 ? "primary" : "muted"}
-              label={tDetail("stockSummary.lowStockItems")}
-              value={`${stockSummary.lowStockItems}`}
-              hideEditButton
-            />
-            <DetailsItem
-              icon={<XCircle className="size-3.5" />}
-              iconVariant={stockSummary.outOfStockItems > 0 ? "primary" : "muted"}
-              label={tDetail("stockSummary.outOfStockItems")}
-              value={`${stockSummary.outOfStockItems}`}
-              hideEditButton
-            />
-          </>
-        )}
-      </DetailsSection>
+        </DetailsSection>
+      )}
 
       {/* Configuración */}
       <DetailsSection title={tDetail("configurationTitle")}>

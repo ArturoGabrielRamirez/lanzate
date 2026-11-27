@@ -104,6 +104,15 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
       className="h-full"
       title={t(VARIANT_DETAIL_MESSAGES.DETAILS_CARD_TITLE)}
       subheaderSlot={subheaderSlot}
+      tiles={[
+        {
+          label: t(VARIANT_DETAIL_MESSAGES.BRANCHES_LABEL),
+          value: storeBranchCount > branchCount ? t(INVENTORY_STATUS_MESSAGES.BRANCHES_OF, { count: branchCount, total: storeBranchCount }) : branchCount,
+          icon: <Building2 className="size-3.5" />,
+        },
+        { label: t(VARIANT_DETAIL_MESSAGES.LOW_STOCK_LABEL), value: lowStockBranches, icon: <AlertTriangle className="size-3.5" />, highlight: lowStockBranches > 0 },
+        { label: t(VARIANT_DETAIL_MESSAGES.OUT_OF_STOCK_LABEL), value: outOfStockBranches, icon: <XCircle className="size-3.5" />, highlight: outOfStockBranches > 0 },
+      ]}
       badge={
         <DetailsCardBadges>
           <Badge variant={productStatusBadgeVariant(variant.product.status)} size="sm">
@@ -270,27 +279,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
 
       {/* Inventario */}
       <DetailsSection title={t(VARIANT_DETAIL_MESSAGES.INVENTORY_TITLE)}>
-        <DetailsItem
-          icon={<Building2 className="size-3.5" />}
-          iconVariant="primary"
-          label={t(VARIANT_DETAIL_MESSAGES.BRANCHES_LABEL)}
-          value={storeBranchCount > branchCount ? t(INVENTORY_STATUS_MESSAGES.BRANCHES_OF, { count: branchCount, total: storeBranchCount }) : `${branchCount}`}
-          hideEditButton
-        />
-        <DetailsItem
-          icon={<AlertTriangle className="size-3.5" />}
-          iconVariant={lowStockBranches > 0 ? "primary" : "muted"}
-          label={t(VARIANT_DETAIL_MESSAGES.LOW_STOCK_LABEL)}
-          value={`${lowStockBranches}`}
-          hideEditButton
-        />
-        <DetailsItem
-          icon={<XCircle className="size-3.5" />}
-          iconVariant={outOfStockBranches > 0 ? "primary" : "muted"}
-          label={t(VARIANT_DETAIL_MESSAGES.OUT_OF_STOCK_LABEL)}
-          value={`${outOfStockBranches}`}
-          hideEditButton
-        />
         {variant.inventory.map((inv) => {
           const gap = gapByBranch.get(inv.branchId);
           return (

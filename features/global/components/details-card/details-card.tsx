@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { IndustrialCard } from "@/features/global/components/industrial-card";
+import { StatTile } from "@/features/global/components/stat-tile/stat-tile";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
 import { Typography } from "@/features/global/components/typography/typography/typography";
@@ -16,6 +17,7 @@ export async function DetailsCard({
   children,
   className,
   subheaderSlot,
+  tiles,
 }: DetailsCardProps) {
   const t = await getTranslations('global.detailsCard');
   return (
@@ -50,6 +52,13 @@ export async function DetailsCard({
           <span className="text-sm font-bold text-foreground">{metaValue}</span>
         </div>
       </div>
+      {tiles && tiles.length > 0 && (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2 px-3 pb-3">
+          {tiles.map((tile, index) => (
+            <StatTile key={index} {...tile} />
+          ))}
+        </div>
+      )}
       <div className="px-2">
         {subheaderSlot}
       </div>

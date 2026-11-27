@@ -1,4 +1,5 @@
 import type { ItemProps } from "@/features/global/types/item.types";
+import type { StatTileProps } from "@/features/global/types/stat-tile.types";
 
 import type * as React from "react";
 
@@ -14,6 +15,8 @@ export interface DetailsCardProps {
   metaValue: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  /** Figures of the entity as a row of square tiles, above the timeline and the sections. */
+  tiles?: StatTileProps[];
   subheaderSlot?: React.ReactNode;
 }
 

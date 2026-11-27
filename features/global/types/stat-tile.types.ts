@@ -17,6 +17,8 @@ export type StatTileProps = {
   align?: 'start' | 'center';
   /** Mono tabular figure (default, for numbers). `false` for a plain text value such as a step name. */
   mono?: boolean;
+  /** A soft ring that pulses around the icon box: the step that is happening now. Needs `iconVariant`. */
+  pulse?: boolean;
   /** Faded tile, for something that has not happened yet. */
   dimmed?: boolean;
   highlight?: boolean;

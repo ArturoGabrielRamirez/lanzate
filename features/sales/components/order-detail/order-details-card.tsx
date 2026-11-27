@@ -52,6 +52,11 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
       className="h-full"
       title={t("detail.detailsCardTitle")}
       subheaderSlot={subheaderSlot}
+      tiles={[
+        { label: t("detail.paid"), value: formatCurrency(paidTotal, "es-AR", currency) },
+        { label: t("detail.balance"), value: formatCurrency(Math.max(total - paidTotal, 0), "es-AR", currency), highlight: total - paidTotal > 0 },
+        { label: t("detail.itemsSection"), value: `${uniqueProductCount} · ${totalUnits} u.` },
+      ]}
       badge={
         <DetailsCardBadges>
           <Badge variant={lifecycleBadgeVariant(order.lifecycleStatus)} size="sm">
@@ -173,15 +178,6 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
             hideEditButton
           />
         )}
-        {paidTotal > 0 && paidTotal < total && (
-          <DetailsItem
-            icon={<Package className="size-3.5" />}
-            iconVariant="primary"
-            label={t("detail.paid")}
-            value={formatCurrency(paidTotal, "es-AR", currency)}
-            hideEditButton
-          />
-        )}
       </DetailsSection>
 
       {/* Fulfillment */}
@@ -191,13 +187,6 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
           iconVariant={fulfillmentStatus === "PENDING" || !fulfillmentStatus ? "muted" : "primary"}
           label={fulfillmentType ? t(`fulfillmentType.${fulfillmentType}` as Parameters<typeof t>[0]) : t("detail.fulfillmentSection")}
           value={fulfillmentStatus ? t(`fulfillmentStatus.${fulfillmentStatus}` as Parameters<typeof t>[0]) : "—"}
-          hideEditButton
-        />
-        <DetailsItem
-          icon={<Package className="size-3.5" />}
-          iconVariant="primary"
-          label={t("detail.itemsSection")}
-          value={`${uniqueProductCount} · ${totalUnits} u.`}
           hideEditButton
         />
       </DetailsSection>

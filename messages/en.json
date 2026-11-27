@@ -5091,6 +5091,7 @@
       "shipping": "Shipping",
       "total": "Total",
       "paid": "Paid",
+      "balance": "Balance due",
       "customerSection": "Customer",
       "customerName": "Customer",
       "customerEmail": "Email",

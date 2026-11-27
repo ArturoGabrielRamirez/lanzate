@@ -8,7 +8,7 @@ import { cn } from "@/features/shadcn/utils/cn"
  * Loading twin of DetailsCard: the same frame, with the header, the entity title with its meta,
  * the strip for the timeline and the sections of rows, so the page keeps its height when the data arrives.
  */
-function DetailsCardSkeleton({ sections, subheader = true, className }: DetailsCardSkeletonProps) {
+function DetailsCardSkeleton({ sections, tiles = 0, subheader = true, className }: DetailsCardSkeletonProps) {
     return (
         <IndustrialCard
             tone="raised"
@@ -29,6 +29,13 @@ function DetailsCardSkeleton({ sections, subheader = true, className }: DetailsC
                     <Skeleton className="h-4 w-16" />
                 </div>
             </div>
+            {tiles > 0 && (
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2 px-3 pb-3">
+                    {Array.from({ length: tiles }).map((_, index) => (
+                        <Skeleton key={index} className={cn("h-18", FIELD_RADIUS_CLASSNAME)} />
+                    ))}
+                </div>
+            )}
             {subheader && (
                 <div className="px-2 pb-2">
                     <Skeleton className={cn("h-12 w-full", FIELD_RADIUS_CLASSNAME)} />
