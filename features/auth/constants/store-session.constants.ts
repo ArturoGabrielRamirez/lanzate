@@ -83,3 +83,12 @@ export const STORE_SESSION_STATE_HASH_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
 /** Host used to resolve a path to check for `//` (never contacted) */
 export const STORE_SESSION_NEXT_PROBE_ORIGIN = 'http://n.invalid';
+
+/** `scope` of the rate limit counters in `public_rate_limits` (no migration: the column is a free string) */
+export const STORE_SESSION_RATE_SCOPES = {
+  start: 'store-session-start',
+  issue: 'store-session-issue',
+} as const;
+
+/** Type used to redeem (and burn) the `hashed_token` of `generateLink` (checkpoint P-A: `magiclink` works) */
+export const STORE_SESSION_OTP_TYPE = 'magiclink' as const;
