@@ -1,6 +1,6 @@
 # Popups: que todo pase por los componentes base (análisis)
 
-> **Estado: terminado** (revisado el 2026-11-26), salvo tres puntos: renombrar cinco archivos con nombre engañoso (opcional), el visor a mano de la galería del admin y la rama muerta de `entity-banner`. La tienda pública, que antes esperaba al compañero, ya se hizo con sus propios `Storefront*` (ver "Actualización del 2026-11-26" abajo).
+> **Estado: terminado** (revisado el 2026-11-26). Los tres puntos que quedaban (renombrar cinco archivos con nombre engañoso, el visor de la galería del admin y la rama muerta de `entity-banner`) se cerraron en `refactor/cleanup-and-overlay-leftovers`: los cinco se llaman ahora `*-dialog`, el visor de `product-image-gallery` ya usaba `ImageLightbox` (el punto estaba desactualizado) y se borró la rama `actionItems`. La tienda pública, que antes esperaba al compañero, ya se hizo con sus propios `Storefront*` (ver "Actualización del 2026-11-26" abajo).
 
 Análisis hecho el 2026-11-23 sobre la rama `refactor/section-layout-and-ui-polish`. **Categoría A implementada el 2026-11-25 en `refactor/continue-ui-refactoring-1`** (decisiones: A5 sin `BottomSheet`, con `Dialog drawer-mobile` de 70vh también en el dashboard; el anidado de drawers es automático). El resto se hizo el mismo día: ver la sección "Estado" de abajo, que es lo que vale. Continúa y corrige a [`overlays-3f.md`](overlays-3f.md) (2026-10-25), y se apoya en [`bell-and-status-select-3g.md`](bell-and-status-select-3g.md), [`dialog-footers.md`](dialog-footers.md), [`global-components.md`](global-components.md) y el historial de [`../refactor-log.md`](../refactor-log.md).
 
@@ -58,9 +58,9 @@ Todo se hizo en `refactor/continue-ui-refactoring-1` (sin versionar todavía) y 
 | §6.1 hoja sobre hoja | Resuelto | `Drawer` detecta si está dentro de otro y usa `NestedRoot` |
 
 **Pendiente o fuera de esta auditoría:**
-1. **Nombres que engañan** (opcional): `followers-dialog`, `following-dialog`, `sale-event-detail-dialog`, `cancel-deletion-dialog` y `delete-confirmation-dialog` son `Dialog` y se llaman drawer, sheet o modal. Renombrarlos a `*-dialog`. No cambia nada visible.
+1. **Nombres que engañan** (hecho en `refactor/cleanup-and-overlay-leftovers`): `followers-drawer`, `following-drawer`, `sale-event-detail-sheet`, `cancel-deletion-modal` y `delete-confirmation-modal` eran `Dialog` y se llamaban drawer, sheet o modal; ahora son `*-dialog` (archivo, componente y tipos de props).
 2. **Tienda pública** (regla del proyecto, espera al compañero): `cart-drawer` (`Sheet`), `storefront-account-menu` y `storefront-product-list-container` (`DropdownMenu`), `checkout-form` (sin `responsive`) y el visor a mano de `product-image-gallery` (compartido con el detalle de producto del admin).
-3. **`entity-banner`:** como nadie le pasa `actionItems`, esa rama (botones en escritorio, `DropDrawer` en celular) es código muerto. Decidir si se borra.
+3. **`entity-banner`** (hecho en `refactor/cleanup-and-overlay-leftovers`): nadie le pasaba `actionItems`; se borraron la prop, el tipo `EntityBannerActionItem`, el `DropDrawer` y la clave de i18n `openActions`.
 4. **`Select` de shadcn usado directo:** no es una ventana y no se auditó aquí. Son 14 archivos (los 16 que lo importan incluyen el propio `SelectField` y la tienda pública). Lista y clasificación en `global-components.md` §6d.
 5. **Excepciones que se quedan** (a propósito): `image-lightbox`, el modo pantalla completa del POS (`pos-page-content`) y el `<input type="date">` nativo del selector de edad de los términos.
 
@@ -159,7 +159,7 @@ Mover `features/shadcn/components/ui/dropdrawer.tsx` a `global/components/drop-d
 
 - **`ReasonDialog` base.** Ocho diálogos repiten título, descripción, campo de motivo y pie (`UndoHandover`, `ReturnToStore`, `VoidPaymentReason` y `ResendDigitalLink` en `/stores/:sub/orders/:orderId`; `CancelSupplierPayment` en `/operations/cash-registers`; `VoidStoreExpense` en `/analytics/balance`; `VoidCashMovement` en la lista de movimientos de caja; `CloseReportButton` dentro de los diálogos de reportes de vencimientos). Se deduce por tamaño y estructura; solo se leyó `undo-handover` completo. 3f ya proponía algo parecido para "escribí el nombre para confirmar" y lo dejó para cuando haya un tercer caso.
 - **`Tooltip` base.** 29 archivos importan el `tooltip` de shadcn directo. No es una ventana, pero para el objetivo de "nada sale de shadcn" hace falta un `Tooltip` global.
-- **Nombres que engañan.** `followers-dialog`, `following-dialog`, `sale-event-detail-dialog`, `cancel-deletion-dialog` y `delete-confirmation-dialog` son `Dialog` con `drawer-mobile`. Renombrarlos a `*-dialog`.
+- **Nombres que engañan** (hecho en `refactor/cleanup-and-overlay-leftovers`): ahora `followers-dialog`, `following-dialog`, `sale-event-detail-dialog`, `cancel-deletion-dialog` y `delete-confirmation-dialog`.
 
 ## 8. Ramas propuestas (histórico: al final se hizo todo en `refactor/continue-ui-refactoring-1`)
 

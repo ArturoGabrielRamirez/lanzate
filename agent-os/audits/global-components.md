@@ -425,10 +425,8 @@ Además de lo del §9.4, la fase 4 (`Input`, `Textarea` y `Label` de shadcn a ma
 | Bloque | Qué queda |
 |---|---|
 | §8.1 `<form>` y errores de campo | 18 `<form>` nativos sin revisar (la 3j; varios diálogos de cajas) y 14 `<p className="text-destructive">` a mano |
-| §8.2 botones | portada de `/profile` igual a la de las tiendas; cantidad del carrito del POS |
-| §8.3 overlays | visor de `ProductImageGallery` → `ImageLightbox`, renombrar 5 archivos a `*-dialog`, rama `actionItems` de `entity-banner`, borrar la landing vieja |
 | §8.4 superficies | 5 `<table>` a mano, `animate-pulse` en 5 archivos, badges armados con `<span>`, avisos "sin resultados" del POS |
-| §8.5 navegación con idioma (3l) | 11 `next/link` directos, 39 archivos con `next/navigation`, 3 paginadores propios, `PageHeader` en 1 de 86 páginas |
+| §8.5 navegación con idioma (3l) | 11 `next/link` directos, 12 archivos con `router.push/replace/back` de `next/navigation`, 11 con `usePathname`, 14 `redirect`, 3 paginadores propios (los 22 que solo hacen `router.refresh()` son legítimos) |
 | §8.6 fechas, números e idioma (3k) | todo: solo hay análisis; faltan decisiones de Arturo y Horacio |
 | §8.7 tokens | utilidades `bg-success` y compañía, `text-[10px]` y `text-[11px]` (126 usos), escala de z-index, ~85 archivos con colores de paleta, `css.md` con ejemplos viejos |
 | §8.8 tipos, imágenes y estilos en línea | ~42 `.tsx` con tipos, 16 `<img>`, `style` en línea |
@@ -436,3 +434,20 @@ Además de lo del §9.4, la fase 4 (`Input`, `Textarea` y `Label` de shadcn a ma
 | §8.10 reglas de ESLint | `feature/eslint-conventions`, con el senior: nada impide un `<button>`, `<input>` o `<select>` nativo nuevo |
 
 **Cómo comprobar que no se reacumule** (hasta que exista la regla de ESLint): `rg "<(select|textarea)\b" features app -g '*.tsx'` debe dar solo `shadcn/components/ui/`, y `rg "shadcn/components/ui/(input|textarea|label|select|switch|checkbox|card|alert|tabs|badge)['\"]" features app` solo debe dar archivos de `features/global/`, `features/shadcn/`, la tienda pública y las excepciones de `refactor-log.md` §5.
+
+### 8.13 Rama `refactor/cleanup-and-overlay-leftovers` (2026-11-26)
+
+Cierra de §8.2, §8.3 y de la decisión sobre títulos de §8.5:
+
+| Ítem | Resultado |
+|---|---|
+| §8.3 landing vieja | Borrada, con `features-grid`, sus SVG y el `HeroText` global (nadie más lo usaba) |
+| §8.3 `actionItems` de `entity-banner` | Borrada la rama, el tipo, el `DropDrawer` y la clave de i18n |
+| §8.3 renombres a `*-dialog` | Hechos los cinco |
+| §8.3 visor de `ProductImageGallery` | **Ya usaba `ImageLightbox`**: el pendiente estaba desactualizado, no hizo falta código |
+| §8.2 portada de `/profile` | La cámara está en la barra de acciones. `onEditCover` del `EntityBanner` se queda (`/u/:username` lo usa) |
+| §8.2 carrito del POS | `NumberStepper readOnly`; la animación de odómetro pasó al stepper para todos los que lo usan |
+| §8.5 `PageHeader` | Era de un solo uso (el encabezado móvil de 6 pantallas de detalle): su marcado pasó a `StoreDetailPageHeader` y se borró el global |
+| §8.5 `<h1>` nativos | `Title` suma el tamaño `display`; 16 `<h1>` pasan a `Title`. Quedan los de impresión, markdown, chat y `global-error` (sin tema) |
+
+Con esto, en la tabla de pendientes de §8.12 salen §8.2 y §8.3 y de §8.5 la fila de `PageHeader` y `<h1>`.
