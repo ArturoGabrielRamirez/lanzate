@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
+import { Title } from '@/features/global/components/typography/title/title';
 import { MercadoPagoConnectSkeleton } from '@/features/marketplace/components/mercadopago-connect-skeleton';
 import { MpAccountBalanceFetcher } from '@/features/marketplace/components/mp-account-balance-fetcher';
 import { MpAccountBalanceSkeleton } from '@/features/marketplace/components/mp-account-balance-skeleton';
@@ -41,7 +42,7 @@ export default async function MpAccountPage({ params }: StorefrontPageProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold">{t('title')}</h1>
+      <Title as="h1" size="sm">{t('title')}</Title>
       <Suspense fallback={<MercadoPagoConnectSkeleton />}>
         <PaymentsMercadoPagoConnectSection
           storeId={storeId}

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { ResendConfirmationForm } from "@/features/auth/components/ResendConfirmationForm";
 import { BaseCard, BaseCardContent, BaseCardFooter } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { Title } from "@/features/global/components/typography/title/title";
 import { StatusPageShell } from "@/features/landing/components/industrial/status-page-shell";
 import { Link } from "@/i18n/navigation";
 
@@ -45,7 +46,7 @@ export default async function SignupConfirmationPage() {
           <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
             <MailIcon className="h-8 w-8 text-primary" />
           </div>
-          <h1 className="text-2xl font-semibold leading-none">{t("title")}</h1>
+          <Title as="h1" size="md">{t("title")}</Title>
           <p className="text-base text-muted-foreground">{t("description")}</p>
           <p className="text-sm text-muted-foreground">{t("instructions")}</p>
           <div className="bg-muted/50 p-4 rounded-none flex flex-col gap-3">

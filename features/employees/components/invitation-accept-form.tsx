@@ -20,6 +20,7 @@ import { ROLE_LABELS } from '@/features/employees/constants';
 import type { InvitationAcceptFormProps } from '@/features/employees/types';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
+import { Title } from '@/features/global/components/typography/title/title';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { StatusPageShell } from '@/features/landing/components/industrial/status-page-shell';
 
@@ -70,7 +71,7 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
             <Store className="size-8 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">{invitation.store.name}</h1>
+            <Title as="h1" size="md">{invitation.store.name}</Title>
             <p className="mt-1 text-muted-foreground">{pageTitle}</p>
           </div>
         </div>

@@ -20,6 +20,7 @@ import { dismissClaimPromptAction } from '@/features/auth/actions/dismiss-claim-
 import { ClaimableOrderCard } from '@/features/auth/components/claimable-order-card'
 import type { ClaimOrdersPanelProps } from '@/features/auth/types/components'
 import { Button } from '@/features/global/components/button/button'
+import { Title } from '@/features/global/components/typography/title/title';
 
 type ClaimMode = 'default' | 'selective'
 
@@ -78,7 +79,7 @@ export function ClaimOrdersPanel({ orders, locale, returnTo }: ClaimOrdersPanelP
       {/* ── Right: sticky action panel ────────────────────────────────── */}
       <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 lg:sticky lg:top-20 lg:self-start">
         <div className="space-y-1">
-          <h1 className="text-lg font-bold leading-tight">{t('title')}</h1>
+          <Title as="h1" size="xs">{t('title')}</Title>
           <p className="text-sm text-muted-foreground">
             {t('count', { count: orders.length })}
           </p>

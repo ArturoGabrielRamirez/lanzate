@@ -8,6 +8,7 @@ import { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
 import { SignupForm } from "@/features/auth/components/SignupForm";
 import { safeAuthRedirectValue } from "@/features/auth/utils/resolve-auth-redirect";
 import { Text } from "@/features/global/components/typography/text/text";
+import { Title } from "@/features/global/components/typography/title/title";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { Exhibit } from "@/features/landing/components/industrial/exhibit";
 import { MotionScope } from "@/features/landing/components/industrial/motion-scope";
@@ -60,9 +61,9 @@ export default async function SignupPage({
       <BlueprintFrame tag={`LANZATE — ${pageTitle.toUpperCase()}`} rev="REV. A">
         <SectionShell id="signup" eyebrow={`01 / ${pageTitle}`} last>
           <Reveal className="max-w-xl">
-            <h1 className="text-balance text-3xl font-semibold text-foreground md:text-4xl">
+            <Title size="display">
               {t("panel.title")}
-            </h1>
+            </Title>
             <p className="mt-3 text-muted-foreground">{t("panel.subtitle")}</p>
           </Reveal>
 

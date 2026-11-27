@@ -15,6 +15,7 @@ import Link from 'next/link';
 
 import { BaseCard, BaseCardContent } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { Title } from '@/features/global/components/typography/title/title';
 
 // ---------------------------------------------------------------------------
 // UserProfileNotFound
@@ -34,7 +35,7 @@ export function UserProfileNotFound() {
             {/* Heading */}
             <div className="flex flex-col gap-2">
               <p className="text-4xl font-bold tracking-tight">404</p>
-              <h1 className="text-xl font-semibold">Usuario no encontrado</h1>
+              <Title as="h1" size="sm">Usuario no encontrado</Title>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 El perfil que buscás no existe o no está disponible públicamente.
                 Verificá que el nombre de usuario esté escrito correctamente.

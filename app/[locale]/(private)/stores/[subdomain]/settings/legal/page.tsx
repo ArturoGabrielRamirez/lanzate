@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 
 
 import { requireAuth } from '@/features/auth/utils';
+import { Title } from '@/features/global/components/typography/title/title';
 import { StoreLegalEditForm } from '@/features/stores/components/settings/legal/store-legal-edit-form';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { getStoreLegalContentData } from '@/features/stores/data/get-store-legal-content.data';
@@ -34,7 +35,7 @@ export default async function StoreLegalPage({ params }: StorefrontPageProps) {
     return (
         <div className="flex flex-col gap-6 flex-1 min-h-0">
             <div className="shrink-0">
-                <h1 className="text-xl font-semibold">{t('title')}</h1>
+                <Title as="h1" size="sm">{t('title')}</Title>
                 <p className="text-sm text-muted-foreground mt-1">{t('description')}</p>
             </div>
             <StoreLegalEditForm storeId={accessContext.store.id} initialContent={initialContent} />

@@ -4,6 +4,7 @@ export type TypographyVariant =
     | "h3"
     | "h4"
     | "h5"
+    | "display"
     | "p"
     | "blockquote"
     | "code"

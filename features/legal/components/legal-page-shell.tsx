@@ -4,6 +4,7 @@ import { FileText } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Item } from '@/features/global/components/item/item';
+import { Title } from '@/features/global/components/typography/title/title';
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame';
 import { MotionScope } from '@/features/landing/components/industrial/motion-scope';
 import { Reveal } from '@/features/landing/components/industrial/reveal';
@@ -54,7 +55,7 @@ function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
                     <Reveal className="max-w-3xl">
                         <div className="flex items-center gap-2 text-primary">
                             <FileText className="h-5 w-5 shrink-0" />
-                            <h1 className="text-balance text-3xl font-semibold text-foreground md:text-4xl">{title}</h1>
+                            <Title size="display">{title}</Title>
                         </div>
                         <p className="mt-3 font-mono text-xs uppercase tracking-wide text-muted-foreground">
                             {t('versionLabel')} <span className="text-foreground">{content.version}</span>

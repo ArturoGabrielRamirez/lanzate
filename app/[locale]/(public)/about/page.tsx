@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AUTH_DASHBOARD_ROUTE } from "@/features/auth/constants";
 import { Button } from "@/features/global/components/button/button";
+import { Title } from "@/features/global/components/typography/title/title";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { MotionScope } from "@/features/landing/components/industrial/motion-scope";
 import { Reveal } from "@/features/landing/components/industrial/reveal";
@@ -40,9 +41,9 @@ export default async function AboutPage() {
         <BlueprintFrame tag={`LANZATE — ${t("eyebrow").toUpperCase()}`} rev="REV. A">
           <SectionShell id="about" eyebrow={`01 / ${t("eyebrow")}`} last>
             <Reveal className="max-w-2xl">
-              <h1 className="text-balance text-3xl font-semibold text-foreground md:text-4xl">
+              <Title size="display">
                 {t("title")}
-              </h1>
+              </Title>
               <p className="mt-3 text-muted-foreground">{t("subtitle")}</p>
             </Reveal>
 

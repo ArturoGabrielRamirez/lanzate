@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AUTH_DASHBOARD_ROUTE } from "@/features/auth/constants";
 import { Button } from "@/features/global/components/button/button";
+import { Title } from "@/features/global/components/typography/title/title";
 import goodTeamImage from "@/features/landing/assets/good-team.svg";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { Exhibit } from "@/features/landing/components/industrial/exhibit";
@@ -30,9 +31,9 @@ export default async function TeamPage() {
       <BlueprintFrame tag={`LANZATE — ${tNav("moreInfo").toUpperCase()}`} rev="REV. A">
         <SectionShell id="team" eyebrow={`01 / ${tNav("moreInfo")}`} last>
           <Reveal className="max-w-xl">
-            <h1 className="text-balance text-3xl font-semibold text-foreground md:text-4xl">
+            <Title size="display">
               {t("panel.title")}
-            </h1>
+            </Title>
             <p className="mt-3 text-muted-foreground">{t("panel.subtitle")}</p>
           </Reveal>
 
