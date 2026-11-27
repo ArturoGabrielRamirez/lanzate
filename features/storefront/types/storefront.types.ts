@@ -363,7 +363,11 @@ export type StorefrontAuthPage = 'login' | 'signup';
 export interface BuildStorefrontAuthUrlInput {
     page: StorefrontAuthPage;
     locale: string;
-    /** Full address of the store page the buyer is on (the way back). */
+    /**
+     * Full address of the store page the buyer is on (the way back). Its host
+     * decides the link: same host as the app, a store subdomain (store session
+     * handoff) or any other host (the link as it always worked).
+     */
     currentUrl: string;
     /** Base URL of the app (defaults to NEXT_PUBLIC_APP_URL). */
     appUrl?: string;

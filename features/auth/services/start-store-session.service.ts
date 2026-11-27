@@ -1,4 +1,4 @@
-import { STORE_SESSION_RATE_SCOPES } from '@/features/auth/constants/store-session.constants';
+import { STORE_SESSION_NOTICE_PARAM, STORE_SESSION_RATE_SCOPES } from '@/features/auth/constants/store-session.constants';
 import { startStoreSessionQuerySchema } from '@/features/auth/schemas/store-session.schema';
 import { guardStoreSessionRateService } from '@/features/auth/services/guard-store-session-rate.service';
 import type {
@@ -46,6 +46,23 @@ function legacyDecision(
 }
 
 /**
+ * Defense in depth: a `next` that already carries the one-time notice param
+ * (`auth_notice`) would bring the notice back after sign-in. Drops only that
+ * param; the path and the rest of the query stay as they were. A `next` that
+ * was already validated, so it is just a path with a query.
+ */
+function stripNoticeParam(next: string | null): string | null {
+  if (!next || !next.includes(STORE_SESSION_NOTICE_PARAM)) return next;
+  const queryAt = next.indexOf('?');
+  if (queryAt === -1) return next;
+  const params = new URLSearchParams(next.slice(queryAt + 1));
+  if (!params.has(STORE_SESSION_NOTICE_PARAM)) return next;
+  params.delete(STORE_SESSION_NOTICE_PARAM);
+  const query = params.toString();
+  return `${next.slice(0, queryAt)}${query ? `?${query}` : ''}`;
+}
+
+/**
  * Start Store Session Service (step 1 of the handoff, in the store)
  *
  * Saves a `state` in a cookie of the store and sends the person to the root
@@ -72,7 +89,7 @@ export async function startStoreSessionService(input: StartStoreSessionInput): P
   const { locale, page } = parsed;
 
   // 3. Way back
-  const next = sanitizeStoreSessionNext(parsed.next) ?? `/${locale}`;
+  const next = stripNoticeParam(sanitizeStoreSessionNext(parsed.next)) ?? `/${locale}`;
 
   // 4. Rate limit per IP
   if ((await guardStoreSessionRateService(STORE_SESSION_RATE_SCOPES.start)) === 'limited') {

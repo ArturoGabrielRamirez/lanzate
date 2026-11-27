@@ -318,3 +318,65 @@ describe('startStoreSessionService - no secret (step 7)', () => {
     expect(JSON.stringify(errorSpy.mock.calls)).not.toContain(SECRET)
   })
 })
+
+describe('startStoreSessionService - the one-time notice param stays out of next (step 3)', () => {
+  /** The `next` that reaches `issue` for a given incoming `next` */
+  async function nextReachingIssue(next: string, locale = 'es') {
+    const decision = await run({ query: { next, locale, page: 'login' } })
+    return new URL(decision.location).searchParams.get('next')
+  }
+
+  it('a next with auth_notice reaches issue without it and with the rest intact', async () => {
+    expect(await nextReachingIssue('/es/s/test?a=1&auth_notice=store_session_failed&b=2')).toBe('/es/s/test?a=1&b=2')
+  })
+
+  it('auth_notice as the only parameter leaves the bare path', async () => {
+    expect(await nextReachingIssue('/es?auth_notice=store_session_expired')).toBe('/es')
+  })
+
+  it('removes every repetition of the param', async () => {
+    expect(await nextReachingIssue('/es?auth_notice=x&k=v&auth_notice=y')).toBe('/es?k=v')
+  })
+
+  it('without a query it does not change', async () => {
+    expect(await nextReachingIssue('/es/s/test/checkout')).toBe('/es/s/test/checkout')
+  })
+
+  it('a query without the notice is not touched', async () => {
+    expect(await nextReachingIssue('/es/s/test?q=a%20b&r=c+d')).toBe('/es/s/test?q=a%20b&r=c+d')
+  })
+
+  it('AUTH_NOTICE, a value equal to auth_notice and a path with that name are not touched', async () => {
+    expect(await nextReachingIssue('/es?AUTH_NOTICE=x')).toBe('/es?AUTH_NOTICE=x')
+    expect(await nextReachingIssue('/es?x=auth_notice')).toBe('/es?x=auth_notice')
+    expect(await nextReachingIssue('/es/auth_notice')).toBe('/es/auth_notice')
+  })
+
+  it('does not introduce // at the start nor change a // in the middle of the path', async () => {
+    const stripped = await nextReachingIssue('/es?auth_notice=x')
+    expect(stripped).not.toStartWith('//')
+    expect(await nextReachingIssue('/es//x?auth_notice=1')).toBe('/es//x')
+  })
+
+  it('an unsafe next with the notice still falls back to the home of the locale', async () => {
+    expect(await nextReachingIssue('//evil.com?auth_notice=x', 'en')).toBe('/en')
+    expect(await nextReachingIssue('/..//evil.com?auth_notice=x', 'en')).toBe('/en')
+  })
+
+  it('the result stays on the origin of the store', async () => {
+    const next = await nextReachingIssue('/%2F%2Fevil.com?auth_notice=1')
+    expect(new URL(next as string, STORE_ORIGIN).origin).toBe(STORE_ORIGIN)
+  })
+
+  it('a store that already has a session goes to next without the notice', async () => {
+    getUser.mockImplementation(async () => ({ data: { user: { id: 'u1' } }, error: null }))
+    const decision = await run({ query: { next: '/es/s/test/my-orders?x=1&auth_notice=store_session_failed', locale: 'es', page: 'login' } })
+    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es/s/test/my-orders?x=1` })
+  })
+
+  it('without a secret the link of today carries the way back without the notice', async () => {
+    delete process.env.AUTH_HANDOFF_SECRET
+    const decision = await run({ query: { next: '/es/s/test?auth_notice=store_session_failed', locale: 'es', page: 'login' } })
+    expect(decision.location).toBe(`${APP}/es/login?redirect=${encodeURIComponent(`${STORE_ORIGIN}/es/s/test`)}`)
+  })
+})

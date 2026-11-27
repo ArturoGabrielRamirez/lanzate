@@ -7048,6 +7048,12 @@
         "logout": "Cerrar sesión"
       }
     },
+    "sessionNotice": {
+      "expired": "El enlace para iniciar sesión venció o ya se usó. Tocá «Iniciar sesión» de nuevo.",
+      "failed": "No pudimos iniciar tu sesión en esta tienda. Tocá «Iniciar sesión» de nuevo.",
+      "unavailable": "No se puede iniciar sesión en esta tienda en este momento. Probá más tarde.",
+      "wait": "Esperá un minuto y tocá «Iniciar sesión» de nuevo."
+    },
     "product": {
       "startingAt": "Desde",
       "noPrice": "Sin precio",

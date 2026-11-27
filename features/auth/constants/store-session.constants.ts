@@ -92,3 +92,11 @@ export const STORE_SESSION_RATE_SCOPES = {
 
 /** Type used to redeem (and burn) the `hashed_token` of `generateLink` (checkpoint P-A: `magiclink` works) */
 export const STORE_SESSION_OTP_TYPE = 'magiclink' as const;
+
+/** Key of each notice under `storefront.sessionNotice` in the messages */
+export const STORE_SESSION_NOTICE_MESSAGE_KEYS = {
+  store_session_expired: 'expired',
+  store_session_failed: 'failed',
+  store_session_unavailable: 'unavailable',
+  store_session_wait: 'wait',
+} as const;

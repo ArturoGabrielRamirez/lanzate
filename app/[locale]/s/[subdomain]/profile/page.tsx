@@ -69,7 +69,8 @@ export default async function StorefrontProfilePage({ params }: ProfilePageParam
   try {
     dbUser = await getUserBySupabaseId(user.id)
   } catch {
-    redirect(await getStorefrontLoginUrlForRequest(locale, `/s/${subdomain}/profile`))
+    // Signed in but no DB row: the login would hand the session straight back to this page (loop)
+    redirect(`/${locale}/s/${subdomain}`)
   }
 
   const displayName = dbUser.displayName || dbUser.username
