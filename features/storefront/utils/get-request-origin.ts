@@ -1,5 +1,6 @@
 import { headers } from 'next/headers'
 
+import { getOriginFromHeaders } from '@/features/storefront/utils/get-origin-from-headers'
 import { buildStorefrontAuthUrl } from '@/features/storefront/utils/storefront-auth-url'
 
 /**
@@ -13,11 +14,7 @@ import { buildStorefrontAuthUrl } from '@/features/storefront/utils/storefront-a
  * (resolveAuthRedirect).
  */
 export async function getRequestOrigin(): Promise<string> {
-  const requestHeaders = await headers()
-  const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host') ?? 'localhost:3000'
-  const isLocal = host.startsWith('localhost') || host.startsWith('127.0.0.1') || host.split(':')[0].endsWith('.localhost')
-  const protocol = requestHeaders.get('x-forwarded-proto')?.split(',')[0].trim() ?? (isLocal ? 'http' : 'https')
-  return `${protocol}://${host}`
+  return getOriginFromHeaders(await headers())
 }
 
 /**
