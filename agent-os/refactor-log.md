@@ -4,7 +4,7 @@
 
 **Cómo mantenerlo:** al mergear una rama de refactor, agregar una fila a la sección 3 y, si hubo una decisión nueva o una opción descartada, a la sección 4. Los análisis largos viven en `agent-os/audits/` y el plan de ramas en `agent-os/branch-plan.md`; este archivo es el resumen que enlaza todo.
 
-Última actualización: 2026-11-26, `dev` v0.111.5 más la rama `refactor/global-components-closeout` (controles de formulario, interruptor industrial, tarjetas y pestañas globales; sin mergear).
+Última actualización: 2026-11-27, sobre `dev` v0.111.5 (`origin/dev` ya va por v0.111.8) más **cuatro ramas apiladas, sin mergear**, que van en un solo PR: `refactor/global-components-closeout` (controles de formulario, interruptor industrial, tarjetas y pestañas globales), `refactor/cleanup-and-overlay-leftovers` (limpieza, `NumberStepper` y títulos), `refactor/form-leftovers` (formularios al `Form` global) y `refactor/text-and-notices` (textos al `Text` y avisos al `BaseSurface`). Las dos últimas apuntan al mismo commit.
 
 ---
 
@@ -30,6 +30,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 2. PR a `dev`. Lo mergea una persona, a mano en GitHub.
 3. Después del merge, en `dev`: `git pull`, subir la versión patch en `package.json` y `package-lock.json`, commit `refactor|fix: bump version to vX.Y.Z — <rama> merged`, tag `vX.Y.Z`, push de `dev` y del tag. **Leer siempre la versión actual antes de subirla:** más de una persona hace bumps.
 4. Un merge que solo toca documentación no necesita bump.
+5. **Ramas apiladas** (una sale de otra sin que la anterior se haya mergeado): el PR a `dev` lleva todas juntas, la última contiene a las anteriores y no hace falta mergearlas entre sí (a lo sumo, adelantar la anterior al último commit con `git fetch . ultima:anterior`, que solo avanza si es un fast-forward). Antes del PR conviene traer `origin/dev` a la rama y correr la suite. El bump de versión es uno solo, después del merge.
 
 ---
 
@@ -320,6 +321,25 @@ No se reemplazan entre sí. `BaseCard` es la tarjeta general (94 archivos). `Ind
 
 ---
 
+### Texto y avisos (`refactor/text-and-notices`, 2026-11-27)
+
+| Decisión | Alternativa descartada y por qué |
+|---|---|
+| `Text` **hereda** el peso y la alineación del contenedor (`weight` y `align` valen `inherit`, sin clase) | Dejar los defaults y sumar un valor `inherit`: cada `<p>` que hereda `text-center` (36 casos) habría quedado alineado a la izquierda sin avisar. `Typography` directo **no** cambia (unos 12 usos, `Title` entre ellos), para no mover nada ajeno |
+| Los 8 `Text sm` que dependían del peso normal llevan `weight="normal"` | Dejarlos tomar el `font-medium` del tamaño: casi todos son mensajes apagados que no deben ir en medio |
+| Tamaño `caption` (12 px apagado) como un nombre nuevo | Renombrar el `xs` actual (que es de 14 px, no de 12): rompía unos 80 usos |
+| `text-[10px]` pasa a `2xs` (11 px, +1 px) | Un tamaño `3xs` de 10 px normal: eran 3 usos y `eyebrow-sm` ya cubre los de mayúsculas |
+| `tone` (con `inherit` y `foreground`) y `size="inherit"` para el `<p>` sin clase | Migrar con `Text` pelado: fuerza `text-foreground` y un tooltip (fondo invertido) quedaría ilegible; y `base` agrega `leading-7` y 24 px de margen |
+| `tabular` como opción; con `mono` se quita `tabular-nums` | Dejar `tabular-nums` en `className`: hay unos 35 usos en fuente proporcional. Con `font-mono` los dígitos ya son del mismo ancho |
+| Las cifras grandes (precio del plan, total del checkout, "404") y la descripción de 16 px de las confirmaciones se quedan nativas | Tamaños nuevos en `Text` (`2xl`, `3xl`, `4xl`, un 16 px plano): son pocos usos y cada uno tiene un estilo propio |
+| Los avisos con caja usan `BaseSurface variant="destructive\|warning\|info\|success"` con `role` | `Item` (agrega el cuadradito del ícono, un aspecto más pesado) y un `Notice` nuevo: el repo ya usaba `BaseSurface` en la importación, el diálogo de medios de pago y `schedule-edit-dialog`. `ErrorState` queda para fallos de un panel entero |
+| Padding `sm` (8 px) donde había 12 px, `md` (16 px) donde había 16 px | Mantener 12 px con un `p-3` en `className`: CSS suelto; `BaseSurface` solo tiene 8 y 16 |
+| Los colores de paleta (`amber`, `yellow`, `blue`, `green`, `red`, `orange`) pasan a los tokens `warning`, `info`, `success`, `destructive` | Dejar la paleta en `className`: era la inconsistencia que se quería sacar. Cambia el matiz (el ámbar claro pasa a amarillo) |
+| Los textos con opacidad en el color (`text-primary/80`, `/35`, `/60`) se quedan | `tone` no tiene opacidades; pasarlos al 100 % cambia el aspecto. Solo se pasaron al 100 % las etiquetas del pie de la landing, el índice legal y la marca NAVI, por pedido |
+| Los `<dd>` y `<td>` con `tabular-nums` quedan como están | Son celdas de tabla, no texto suelto; una opción para celdas numéricas es otra decisión |
+
+**Cómo se comprobó que nada se rompía** (reutilizable para un cambio parecido): un script con el árbol de TypeScript calcula las clases finales de `Typography` antes y después de cada conversión y solo toca las que dan el mismo conjunto; después, en el navegador, un iframe por página captura los estilos calculados de todos los textos con el código de antes y el de después, y se comparan. Detalle y límites (qué no se pudo ver) en `audits/global-components.md` §8.15.
+
 ## 5. Excepciones: lo que se deja a propósito
 
 | Qué | Por qué |
@@ -407,6 +427,9 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | Popups: que todo pase por los componentes base (`audits/popups-homogenization-2026-11.md`) | **Hecho** (2026-11-25, sin versionar): categorías A, B, C y F (`Tooltip`, `ReasonDialog`, `AutocompleteField`, `CheckoutSuccessOverlay`); D decidida (`DropDrawer` se queda en `features/shadcn/`, con nota de origen). **Pendiente:** renombrar `followers-drawer`, `following-drawer`, `sale-event-detail-sheet`, `cancel-deletion-modal` y `delete-confirmation-modal` a `*-dialog`; decidir si se borra la rama `actionItems` de `entity-banner` (sin callers); la tienda pública (`cart-drawer`, menús, `checkout-form`, `product-image-gallery`) |
 | `Select` de shadcn usado directo en 14 archivos en vez del `SelectField` global | **Hecho** (rama `refactor/global-components-closeout`: `OptionSelect` y `SelectField`, queda solo el de `list-pagination`, ver excepciones) |
 | 3h superficies y skeletons; 3l navegación con idioma | Pendiente |
+| Textos sueltos (`<p>`, `<span>`) al `Text` global y avisos al `BaseSurface variant` | **Hecho** (`refactor/text-and-notices`, auditoría §8.15): quedan 6 `<p>` en la app; lo que se deja a propósito está en la sección 5 |
+| Después de este PR, en el orden de la auditoría §8.11: superficies (3h), navegación con idioma (3l), tokens, tipos e imágenes, fechas, media y deuda, y la regla de ESLint contra `<p>` y `<button>` nativos | Pendiente |
+| Hallazgos de paso de §8.15: borrar `features/stores/components/branch-payment-methods-section.tsx` (sin uso), la traducción `orders.detail.timeline.events.FULFILLMENT_AVAILABLE` en `es`, y los dos tests inestables (`pos-cash-movements`, `edit-profile-dialog`) | Pendiente |
 | 3i estados globales | Analizada (ver `agent-os/audits/global-states-3i.md`). Rama 1 `empty-state` hecha (v0.105.14); rama 2 `error-state` hecha (v0.105.15); rama 3 `spinner-and-skeletons` hecha (v0.105.21); rama 4 `feature/route-boundaries` hecha (v0.105.22); queda la auditoría de 404, sin permiso y URLs sin ruta (`audits/not-found-and-errors.md`) |
 | Historial de actividad legible | Analizado (ver `agent-os/audits/activity-log-readable.md`). Ramas 1 y 2 hechas (v0.105.16, v0.105.17); rama 3 `refactor/activity-log-details` hecha (v0.105.18) |
 | 3k formato de fechas y números (sub-ramas 3k-a a 3k-e) | Análisis hecho |
