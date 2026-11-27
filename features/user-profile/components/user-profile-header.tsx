@@ -50,7 +50,7 @@ export function UserProfileHeader({
         <Text size="base" className="font-semibold">
           {t('deletedAccountTitle')}
         </Text>
-        <Text size="sm" className="text-muted-foreground mt-1">
+        <Text size="sm" weight="normal" className="text-muted-foreground mt-1">
           {t('deletedAccountBody')}
         </Text>
       </div>
@@ -224,7 +224,7 @@ export function UserProfileHeader({
       {/* Bio shown below header on its own line */}
       {user.profileBio && (
         <div className="container mx-auto px-4 pb-2">
-          <Text size="sm" className="text-foreground/80">
+          <Text size="sm" weight="normal" className="text-foreground/80">
             {user.profileBio}
           </Text>
         </div>

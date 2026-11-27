@@ -32,7 +32,7 @@ export async function BranchTopProducts(
             {products.length === 0 ? (
                 <Item size="lg" rounded="md" className="opacity-60 hover:opacity-100">
                     <div className="flex flex-col items-center gap-1.5 mx-auto">
-                        <Text size="sm" className="text-muted-foreground text-center">
+                        <Text size="sm" weight="normal" className="text-muted-foreground text-center">
                             {t("emptyState")}
                         </Text>
                         <Link

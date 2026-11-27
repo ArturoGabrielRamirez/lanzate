@@ -138,7 +138,7 @@ export function WithdrawalRequestDetail({ detail, subdomain }: WithdrawalRequest
                   </ul>
                 </div>
               ) : (
-                <Text size="sm" className="text-muted-foreground">
+                <Text size="sm" weight="normal" className="text-muted-foreground">
                   {t('noCandidates')}
                 </Text>
               )}

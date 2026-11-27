@@ -114,7 +114,7 @@ export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaign
       {/* Col 3: Qty — desktop only */}
       {!isMobile && (
         <BaseCardContent className="flex flex-col items-center justify-center gap-1">
-          <Text size="sm" className="tabular-nums">
+          <Text size="sm" weight="normal" className="tabular-nums">
             x{item.quantity}
           </Text>
           {returnedBadge}

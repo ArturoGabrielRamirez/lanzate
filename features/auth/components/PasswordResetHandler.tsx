@@ -154,7 +154,7 @@ export function PasswordResetHandler() {
         aria-label={t("loading")}
       >
         <Spinner size="lg" className="text-primary" />
-        <Text size="sm" className="text-muted-foreground">
+        <Text size="sm" weight="normal" className="text-muted-foreground">
           {t("loading")}
         </Text>
       </div>

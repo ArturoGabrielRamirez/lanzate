@@ -22,22 +22,59 @@ const typographyVariants = cva("text-foreground", {
             large: "text-lg font-semibold",
             small: "text-sm font-medium leading-none",
             muted: "text-sm text-muted-foreground",
+            caption: "text-xs text-muted-foreground",
             "2xs": "text-2xs text-muted-foreground",
             eyebrow: "font-mono text-2xs uppercase tracking-wide text-muted-foreground",
             "eyebrow-sm": "font-mono text-3xs uppercase tracking-wide text-muted-foreground",
         },
+        // `inherit` adds no class: the text keeps the weight / alignment of its parent (and the weight the variant sets)
         weight: {
             light: "font-light",
             normal: "font-normal",
             medium: "font-medium",
             semibold: "font-semibold",
             bold: "font-bold",
+            inherit: "",
         },
         align: {
             left: "text-left",
             center: "text-center",
             right: "text-right",
             justify: "text-justify",
+            inherit: "",
+        },
+        // The groups below come after `variant`, so they beat the color / line height / margin it sets
+        tone: {
+            default: "",
+            muted: "text-muted-foreground",
+            primary: "text-primary",
+            destructive: "text-destructive",
+            success: "text-success-text",
+            warning: "text-warning-text",
+            info: "text-info-text",
+        },
+        leading: {
+            snug: "leading-snug",
+            relaxed: "leading-relaxed",
+        },
+        mono: {
+            true: "font-mono",
+            false: "",
+        },
+        truncate: {
+            true: "truncate",
+            false: "",
+        },
+        clamp: {
+            1: "line-clamp-1",
+            2: "line-clamp-2",
+            3: "line-clamp-3",
+            4: "line-clamp-4",
+        },
+        // The `p` variant puts 24 px above every paragraph that is not the first child; `flush` removes it
+        flush: {
+            true: "[&:not(:first-child)]:mt-0",
+            false: "",
         },
     },
     defaultVariants: {
@@ -48,7 +85,7 @@ const typographyVariants = cva("text-foreground", {
 })
 
 const Typography = React.forwardRef<HTMLElement, TypographyProps>(
-    ({ className, variant, weight, align, asChild = false, as, ...props }, ref) => {
+    ({ className, variant, weight, align, tone, leading, mono, truncate, clamp, flush, asChild = false, as, ...props }, ref) => {
         const Comp = asChild
             ? Slot
             : (as ||
@@ -58,7 +95,7 @@ const Typography = React.forwardRef<HTMLElement, TypographyProps>(
 
         return (
             <Comp
-                className={cn(typographyVariants({ variant, weight, align, className }))}
+                className={cn(typographyVariants({ variant, weight, align, tone, leading, mono, truncate, clamp, flush, className }))}
                 ref={ref}
                 {...props}
             />
