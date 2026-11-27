@@ -97,6 +97,17 @@ La tarjeta es de esquinas rectas. **Todo lo de adentro usa el radio global de 4 
 
 Cada fase se prueba contra esta lista antes de cerrarla.
 
+### 3.8 El lenguaje del turno de caja, dentro de las tarjetas de detalle (agregado tras la Fase 1)
+
+Pedido al ver la Fase 1: el turno de caja es la referencia, y no alcanza con el marco. Las tarjetas de detalle también tienen que tomar:
+
+1. **Línea divisoria debajo de cada fila** (`border-b border-border/40`, sin la última). Hecho en `DetailsItem`.
+2. **Colores muteados vs sólidos**: etiqueta muteada, valor sólido (sin el truco de opacidad 70 → 100). Hecho en `DetailsItem` y en el título de `DetailsSection`.
+3. **Tiles cuadrados en fila** antes del listado: `StatTile` pasa a ser el tile cuadrado del turno de caja (borde plano, etiqueta muteada, valor mono sólido, `highlight` con borde primario). Hecho el componente; falta **decidir y armar en cada detalle qué va en esa fila** (ver abajo).
+4. **Mini tablas** para valores tabulares: `IndustrialTableShell` (hoy solo previsto para el turno de caja en la Fase 4). Falta ver en qué tarjetas de los 4 detalles hay datos que son tabla (pagos de la orden, stock por sucursal de la variante).
+
+Pendiente de decidir: la **línea de tiempo** (`subheaderSlot`) de cada detalle, hoy una barra de actividad, podría pasar a ser esa fila de tiles cuadrados.
+
 ## 4. Fases
 
 **Una sola rama, un commit (o más) por fase, un PR al final.** El plan (este archivo) va en el primer commit.

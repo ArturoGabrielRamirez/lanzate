@@ -1,4 +1,4 @@
-import { Typography } from "@/features/global/components/typography/typography/typography";
+import { Text } from "@/features/global/components/typography/text/text";
 import type { DetailsSectionProps } from "@/features/global/types/details-card.types";
 
 export function DetailsSection({
@@ -7,14 +7,14 @@ export function DetailsSection({
   children,
 }: DetailsSectionProps) {
   return (
-    <div className="group/section flex flex-col">
+    <div className="flex flex-col">
       {!first && <div className="border-t border-dashed border-border/70" />}
       <div className="px-3 pt-2.5 pb-1">
-        <Typography as="span" variant="eyebrow" weight="bold" className="text-xs tracking-widest text-primary opacity-60 transition-opacity group-hover/section:opacity-100">
+        <Text as="span" size="eyebrow" tone="muted" weight="bold">
           {title}
-        </Typography>
+        </Text>
       </div>
-      <div className="flex flex-col pb-1.5 px-2 gap-1">{children}</div>
+      <div className="flex flex-col px-3 pb-1.5">{children}</div>
     </div>
   );
 }

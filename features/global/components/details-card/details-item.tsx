@@ -35,24 +35,20 @@ export function DetailsItem({
       rounded="control"
       iconRounded="control"
       variant="ghost"
-      hover="primary"
+      hover="none"
       iconVariant={iconVariant}
-      icon={
-        <span className="opacity-70 transition-opacity group-hover/row:opacity-100">
-          {icon}
-        </span>
-      }
+      icon={icon}
       label={
-        <span className="opacity-70 transition-opacity group-hover/row:opacity-100">
+        <Text as="span" size="inherit" tone="muted">
           {label}
-        </span>
+        </Text>
       }
-      className={cn("group/row pl-0 pr-3 bg-transparent dark:bg-transparent", className)}
+      className={cn("group/row border-b border-border/40 py-1.5 pl-0 pr-3 last:border-b-0 bg-transparent dark:bg-transparent", className)}
       suffix={
         <div className="flex items-center gap-1">
-          <div className="text-sm font-medium text-foreground text-right opacity-70 transition-opacity group-hover/row:opacity-100">
+          <Text as="div" size="sm" tone="inherit" weight="medium" align="right" tabular>
             {value}
-          </div>
+          </Text>
           {/*
             The pencil has its own fixed-width slot at the right edge, after the value, so the pencils
             of all the rows line up in one column whatever the width of the value (and the values
