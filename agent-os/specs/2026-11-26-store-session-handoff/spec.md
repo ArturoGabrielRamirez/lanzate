@@ -1,6 +1,6 @@
 # Sesión de las tiendas (traspaso de sesión): diseño técnico
 
-Estado: **plan aprobado tras tres revisiones; etapa 1 hecha (2026-11-27, `7a93202a7`); etapa 2a implementada y revisada, en tests** (2026-11-27). Requisitos: `planning/requirements.md`. Etapas: `tasks.md`. Revisiones: `reviews/plan-review-1.md`, `plan-review-2.md` y `plan-review-3.md` (respuestas hallazgo por hallazgo al final), `reviews/stage-1-code-review-1.md` y `stage-1-code-review-2.md`, y `reviews/stage-2a-code-review-1.md` y `stage-2a-code-review-2.md`.
+Estado: **plan aprobado tras tres revisiones; etapa 1 hecha (2026-11-27, `7a93202a7`); etapa 2a hecha; etapa 2b implementada y revisada, en tests** (2026-11-27). Requisitos: `planning/requirements.md`. Etapas: `tasks.md`. Revisiones: `reviews/plan-review-1.md`, `plan-review-2.md` y `plan-review-3.md` (respuestas hallazgo por hallazgo al final), `reviews/stage-1-code-review-1.md` y `stage-1-code-review-2.md`, `reviews/stage-2a-code-review-1.md` y `stage-2a-code-review-2.md`, y `reviews/stage-2b-code-review-1.md`.
 Responsable: Arturo. **Toca la autenticación:** Horacio revisa este plan antes de implementar y el PR antes de mergear.
 
 Vocabulario (el de los requisitos): **raíz** = `lanzate.app` (en local `localhost:3000`); **tienda** = `{subdominio}.lanzate.app`
@@ -669,3 +669,15 @@ Etapa 2a (punto de control y servicios):
 - `start` acepta `requestOrigin` solo si empieza con `http://` o `https://` (si no, usa el origen de la app) y en el paso 7 usa `store.origin` (hallazgo 2).
 - Un solo `buildStoreSessionIssueUrl` en `store-session-urls.ts` para `start` e `issue`; `toKnownLocale` usa `hasLocale` de `next-intl` (hallazgo 5). `storefront-auth-url.ts` reusa `DEFAULT_APP_URL` de `features/auth/constants/routes.ts` (hallazgo 6).
 - `requirements.md` RF-7: se agregó la nota de P-E (un traspaso invalida el enlace de restablecer pendiente), como pedía A4.
+
+Etapa 2b (rutas y proxy):
+
+- Las tres rutas (`app/auth/store-session/{start,issue,complete}/route.ts`) son delgadas y comparten `features/auth/utils/store-session-response.ts` (nuevo): `applyStoreSessionDecision` (redirección con `new URL(location, origen de la app)`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, cookie `state` con `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age=1800`, `Secure` y prefijo `__Host-` solo si el origen de la petición es https; borrado con `Max-Age=0` solo si `clearStateCookie`), `logStoreSessionHostMismatch` (solo los dos hosts), `getStoreSessionStateCookieName` y `buildStoreSessionFallbackResponse`.
+- Cada ruta envuelve el servicio en `try/catch` y, si algo lanza (por ejemplo `createClient()` o `sealStoreSessionCode`, que no tenían `try/catch`), loguea un texto fijo y redirige: `issue` a la portada de la raíz; `start` y `complete` al inicio de la tienda con `store_session_failed` si el host es una tienda, o a la portada de la raíz si no. Sin cambios de cookie en esa salida. Nunca 500 ni 400.
+- `complete` lee la cookie `state` con `request.cookies` (`NextRequest`) y el nombre según el protocolo del origen de la cabecera.
+- `proxy.ts`: solo `auth/store-session` en el `matcher` y una línea en su comentario.
+- **No se tocó la salida de `/login` del usuario ya logueado en `proxy.ts:81-85`:** la decisión T9 y §12 la dejan fuera de este trabajo (`issue` ya no pasa por `/login` con sesión). No hay tarea suya en 2b ni en 3.
+- La cookie `state` se escribe y se borra con `response.cookies.set` sobre la `NextResponse` devuelta, no con `cookies()` de `next/headers` como decía la tarea de `tasks.md`. Mismo resultado (Next junta en la respuesta las cookies que escribe el cliente de Supabase con `cookies()` y las de la respuesta, `app-route/module.js:283-291`), atributos explícitos y más fácil de probar. El borrado repite `Secure`, `Path=/`, `HttpOnly` y `SameSite` con `Max-Age=0`: `response.cookies.delete` no los pone y el navegador ignoraría el borrado de una cookie `__Host-` (revisión de código 2b-1).
+- La salida de error de cada ruta no toca la cookie `state`, pero las cookies de sesión que Supabase ya escribió en esa petición igual llegan al navegador (Next las suma a cualquier respuesta). En `complete` eso no deja sesiones huérfanas: si algo lanzara después de canjear, la persona queda con su sesión en la tienda y ve el aviso de falla (revisión de código 2b-1, hallazgo 3).
+- El `matcher` excluye todo lo que empieza con `auth/store-session`, también `/auth/store-session-x` (mismo criterio que `auth/callback` y `auth/confirm`). No abre nada: no hay rutas ahí y esas direcciones dan 404 igual (revisión de código 2b-1, hallazgo 1).
+
