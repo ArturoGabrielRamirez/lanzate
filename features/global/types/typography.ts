@@ -13,6 +13,7 @@ export type TypographyVariant =
     | "small"
     | "muted"
     | "caption"
+    | "inherit"
     | "2xs"
     | "eyebrow"
     | "eyebrow-sm"
@@ -20,7 +21,8 @@ export type TypographyVariant =
 /** `inherit` adds no class: the text keeps the weight / alignment of its parent. */
 export type TypographyWeight = "light" | "normal" | "medium" | "semibold" | "bold" | "inherit"
 export type TypographyAlign = "left" | "center" | "right" | "justify" | "inherit"
-export type TypographyTone = "default" | "muted" | "primary" | "destructive" | "success" | "warning" | "info"
+/** `default` keeps the color of the variant; `inherit` takes the parent's (a tooltip, a colored box); `foreground` forces the text color. */
+export type TypographyTone = "default" | "inherit" | "foreground" | "muted" | "primary" | "destructive" | "success" | "warning" | "info"
 export type TypographyLeading = "snug" | "relaxed"
 
 export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {

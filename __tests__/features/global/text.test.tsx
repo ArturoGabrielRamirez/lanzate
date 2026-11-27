@@ -93,6 +93,36 @@ describe('Text options', () => {
     }
   });
 
+  it('tone inherit takes the color of the parent, tone foreground forces the text color', () => {
+    const inherit = classesOf(
+      <Text size="xs" tone="inherit">
+        a
+      </Text>,
+    );
+    expect(inherit).toContain('text-inherit');
+    expect(inherit).not.toContain('text-muted-foreground');
+    expect(inherit).not.toContain('text-foreground');
+
+    const foreground = classesOf(
+      <Text size="xs" tone="foreground">
+        a
+      </Text>,
+    );
+    expect(foreground).toContain('text-foreground');
+    expect(foreground).not.toContain('text-muted-foreground');
+  });
+
+  it('size inherit adds no size, line height or margin: a bare paragraph', () => {
+    const classes = classesOf(
+      <Text size="inherit" tone="inherit">
+        a
+      </Text>,
+    );
+    expect(classes).toEqual(['text-inherit']);
+    expect(classes).not.toContain('leading-7');
+    expect(classes.some((c) => c.includes('mt-6'))).toBe(false);
+  });
+
   it('tone default keeps the color of the size', () => {
     const classes = classesOf(
       <Text size="xs" tone="default">

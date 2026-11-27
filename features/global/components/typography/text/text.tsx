@@ -17,6 +17,7 @@ const Text = React.forwardRef<HTMLElement, TextProps>(
             "2xs": "2xs",
             eyebrow: "eyebrow",
             "eyebrow-sm": "eyebrow-sm",
+            inherit: "inherit",
         }
 
         return (

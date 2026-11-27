@@ -23,6 +23,8 @@ const typographyVariants = cva("text-foreground", {
             small: "text-sm font-medium leading-none",
             muted: "text-sm text-muted-foreground",
             caption: "text-xs text-muted-foreground",
+            // No classes at all: the size, line height and margin are the parent's (a bare <p>)
+            inherit: "",
             "2xs": "text-2xs text-muted-foreground",
             eyebrow: "font-mono text-2xs uppercase tracking-wide text-muted-foreground",
             "eyebrow-sm": "font-mono text-3xs uppercase tracking-wide text-muted-foreground",
@@ -46,6 +48,8 @@ const typographyVariants = cva("text-foreground", {
         // The groups below come after `variant`, so they beat the color / line height / margin it sets
         tone: {
             default: "",
+            inherit: "text-inherit",
+            foreground: "text-foreground",
             muted: "text-muted-foreground",
             primary: "text-primary",
             destructive: "text-destructive",
