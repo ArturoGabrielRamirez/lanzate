@@ -13,6 +13,7 @@ import {
 } from "@/features/global/components/dialog/dialog";
 import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { InputField, SelectField } from "@/features/global/components/form";
+import { Text } from "@/features/global/components/typography/text/text";
 import { ADD_VARIANT_NEW_VALUE } from "@/features/products/constants/add-variant.constants";
 import type { AddVariantDialogProps } from "@/features/products/types/add-variant-dialog.types";
 import type { VariantSelection } from "@/features/products/types/add-variant.types";
@@ -109,7 +110,7 @@ export function AddVariantDialog({ open, onOpenChange, state, trackInventory, on
                 {t("addVariantDuplicate", { label: pickedLabel })}
               </p>
             )}
-            {addsNewValue && <p className="text-xs text-muted-foreground">{t("addVariantLeftOutNote")}</p>}
+            {addsNewValue && <Text size="caption">{t("addVariantLeftOutNote")}</Text>}
           </div>
 
           <DialogFormFooter

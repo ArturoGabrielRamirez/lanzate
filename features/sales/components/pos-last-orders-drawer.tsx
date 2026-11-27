@@ -14,6 +14,7 @@ import {
   SheetDrawerHeader,
   SheetDrawerTitle,
 } from '@/features/global/components/sheet-drawer/sheet-drawer'
+import { Text } from '@/features/global/components/typography/text/text'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { formatCurrency } from '@/features/global/utils/format-currency'
@@ -74,7 +75,7 @@ function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: bo
       )}
 
       {!isPending && payments.length === 0 && (
-        <p className="px-4 py-3 text-xs text-muted-foreground">{t('mpEmpty')}</p>
+        <Text size="caption" className="px-4 py-3">{t('mpEmpty')}</Text>
       )}
 
       {!isPending && payments.length > 0 && (

@@ -26,6 +26,7 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form';
+import { Text } from '@/features/global/components/typography/text/text';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { cancelDeletionAction } from '@/features/profile/actions/cancel-deletion.action';
 import type { CancelDeletionDialogProps } from '@/features/profile/types/deletion.types';
@@ -75,9 +76,9 @@ export function CancelDeletionDialog({
             {/* Info alert */}
             <div className="flex items-start gap-3 rounded-md border border-blue-500/30 bg-blue-500/10 p-3">
               <CheckCircle className="mt-0.5 size-4 shrink-0 text-blue-400" />
-              <p className="text-sm text-muted-foreground">
+              <Text size="xs">
                 {t('info')}
-              </p>
+              </Text>
             </div>
 
             {/* Optional reason */}

@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { Text } from '@/features/global/components/typography/text/text';
 import { getFollowersAction } from '@/features/user-profile/actions/get-followers.action';
 import type { FollowUserEntry, StatsDialogProps } from '@/features/user-profile/types';
 
@@ -44,11 +45,11 @@ export function FollowersDialog({ userId, open, onOpenChange }: StatsDialogProps
         <DialogBody>
         <div>
           {isPending ? (
-            <p className="text-sm text-muted-foreground text-center py-6">{t('loading')}</p>
+            <Text size="xs" align="center" className="py-6">{t('loading')}</Text>
           ) : followers.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-6">
+            <Text size="xs" align="center" className="py-6">
               {t('empty')}
-            </p>
+            </Text>
           ) : (
             <ul className="flex flex-col divide-y divide-border">
               {followers.map((follower) => {
@@ -61,9 +62,9 @@ export function FollowersDialog({ userId, open, onOpenChange }: StatsDialogProps
                         size="sm"
                         shape="circle"
                       />
-                      <p className="flex-1 min-w-0 text-sm text-muted-foreground italic truncate">
+                      <Text size="xs" truncate className="flex-1 min-w-0 italic">
                         {t('deletedAccount')}
-                      </p>
+                      </Text>
                     </li>
                   );
                 }
@@ -84,7 +85,7 @@ export function FollowersDialog({ userId, open, onOpenChange }: StatsDialogProps
                       {follower.displayName && (
                         <p className="text-sm font-medium truncate">{follower.displayName}</p>
                       )}
-                      <p className="text-xs text-muted-foreground truncate">@{follower.username}</p>
+                      <Text size="caption" truncate>@{follower.username}</Text>
                     </Link>
                   </li>
                 );

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useForm, FormProvider } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
+import { Text } from "@/features/global/components/typography/text/text";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import {
     useCreateBranchContext,
@@ -58,9 +59,9 @@ export function BasicInfoStep() {
                             <span className="text-sm font-medium leading-none">
                                 {t("isMainLabel")}
                             </span>
-                            <p className="text-xs text-muted-foreground">
+                            <Text size="caption">
                                 {basicInfo.isMain ? t("isMainReadonlyIsMain") : t("isMainReadonlyNotMain")}
-                            </p>
+                            </Text>
                         </div>
                     )}
                 </div>

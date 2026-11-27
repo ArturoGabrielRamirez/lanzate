@@ -21,6 +21,7 @@ import { formatBalanceDay } from '@/features/cash-registers/utils/format-balance
 import { Button } from '@/features/global/components/button/button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { SelectableChip } from '@/features/global/components/selectable-chip/selectable-chip';
+import { Text } from '@/features/global/components/typography/text/text';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { Link, useRouter } from '@/i18n/navigation';
 
@@ -59,9 +60,9 @@ export function BalancePageContent({ report, subdomain, storeId, branches, regis
             <Scale className="size-4 shrink-0" aria-hidden="true" />
             {t('pageTitle')}
           </Typography>
-          <p className="text-xs text-muted-foreground">
+          <Text size="caption">
             {t('period', { from: formatBalanceDay(report.filters.from), to: formatBalanceDay(report.filters.to) })}
-          </p>
+          </Text>
           {report.filters.rangeCapped && (
             <p className="text-xs text-yellow-700 dark:text-yellow-400">
               {t('rangeCapped', { days: BALANCE_MAX_RANGE_DAYS, from: formatBalanceDay(report.filters.from) })}

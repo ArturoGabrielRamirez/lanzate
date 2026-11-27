@@ -59,6 +59,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { formatCurrency } from "@/features/global/utils/format-currency";
@@ -1681,7 +1682,7 @@ export function OptionsVariantsStep({
                   {t("addOption")}
                 </Button>
               </div>
-              <p className="text-sm text-muted-foreground">{t("optionsHint")}</p>
+              <Text size="xs">{t("optionsHint")}</Text>
 
               <AnimatePresence>
                 {options.length === 0 && (
@@ -1770,7 +1771,7 @@ export function OptionsVariantsStep({
                         tooltip={t("optionNameTooltip")}
                         autoFocus
                       />
-                      <p className="-mt-2 text-xs text-muted-foreground">{t("optionNameHint")}</p>
+                      <Text size="caption" className="-mt-2">{t("optionNameHint")}</Text>
 
                       {/* Values — tag input */}
                       <div className="space-y-1.5">
@@ -1821,12 +1822,12 @@ export function OptionsVariantsStep({
                             className="flex-1 min-w-20 outline-none bg-transparent text-sm placeholder:text-muted-foreground"
                           />
                         </div>
-                        <p className="text-xs text-muted-foreground">{t("valueHint")}</p>
+                        <Text size="caption">{t("valueHint")}</Text>
                         {draftNewVariantsCount > 0 && (
                           <p className="text-xs font-medium text-foreground">{t("valuesImpact", { count: draftNewVariantsCount })}</p>
                         )}
                         {draftReplacesVariants && (
-                          <p role="alert" className="text-xs text-destructive">{t("optionReplacesVariants")}</p>
+                          <Text role="alert" size="caption" tone="destructive">{t("optionReplacesVariants")}</Text>
                         )}
                       </div>
                     </div>
@@ -1920,7 +1921,7 @@ export function OptionsVariantsStep({
                             <CalendarClock className="h-3.5 w-3.5 mr-1.5" />
                             {t("copyBatchToAll")}
                           </Button>
-                          <p className="text-xs text-muted-foreground">{t("copyBatchToAllHint")}</p>
+                          <Text size="caption">{t("copyBatchToAllHint")}</Text>
                         </div>
                       )}
                     </div>
@@ -1962,7 +1963,7 @@ export function OptionsVariantsStep({
                   {initialStockBranchField && <div className="max-w-sm">{initialStockBranchField}</div>}
 
                   {variantsList.length === 0 && (
-                    <p className="text-center text-sm text-muted-foreground py-4 border rounded-lg">{t("variantsEmpty")}</p>
+                    <Text size="xs" align="center" className="py-4 border rounded-lg">{t("variantsEmpty")}</Text>
                   )}
 
                   {/* Mobile: stacked cards — an HTML table forces horizontal
@@ -2211,7 +2212,7 @@ export function OptionsVariantsStep({
               >
                 <div className="border rounded-lg p-4 space-y-4">
                   <p className="text-sm font-medium">{tConfig("initialBatchTitle")}</p>
-                  <p className="text-xs text-muted-foreground">{tConfig("initialBatchDescription")}</p>
+                  <Text size="caption">{tConfig("initialBatchDescription")}</Text>
 
                   <div className="grid grid-cols-2 gap-3">
                     <SelectField

@@ -12,6 +12,7 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
+import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { CancelOrderDialog } from "@/features/sales/components/order-detail/cancel-order-dialog";
 import { OrderRefundDialog } from "@/features/sales/components/order-detail/order-refund-dialog";
@@ -157,9 +158,9 @@ export function OrderDetailActionsCard({
               <InlineShortcut keys={["R"]} />
             </Button>
             {lifecycleStatus === "CANCELLED" && (
-              <p className="px-1 text-xs text-muted-foreground">
+              <Text size="caption" className="px-1">
                 {t("detail.cancelledRefundNotice")}
-              </p>
+              </Text>
             )}
           </>
         )}

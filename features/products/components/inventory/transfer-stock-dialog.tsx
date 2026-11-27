@@ -20,6 +20,7 @@ import {
 import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { Form } from "@/features/global/components/form/Form";
 import { NumberField } from "@/features/global/components/form/number-field";
+import { Text } from "@/features/global/components/typography/text/text";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { getStoreInventoryAction } from "@/features/products/actions/get-store-inventory.action";
@@ -212,7 +213,7 @@ export function TransferStockDialog({
             {context.type === "branch" &&
               !isPendingBranchVariants &&
               variantOptions.length === 0 && (
-                <p className="text-sm text-muted-foreground">{t("noVariantsWithStock")}</p>
+                <Text size="xs">{t("noVariantsWithStock")}</Text>
               )}
           </div>
 

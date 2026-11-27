@@ -25,6 +25,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/features/global/components/tooltip/tooltip';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatTimeAgo } from '@/features/global/utils/date-formatting';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -162,7 +163,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
             )}
           </div>
           {detailText && (
-            <p className="text-xs text-muted-foreground">{detailText}</p>
+            <Text size="caption">{detailText}</Text>
           )}
         </div>
       </BaseCardExpandable>

@@ -573,14 +573,14 @@ export function PosCheckoutFormContent({
           {((modeTakesStock && pickupBranchName && pickupStock.shortLines.length > 0) || belowMinimum || needsDeposit || (isNotesRequired && !isNotesFilled)) && (
             <div className="flex flex-col gap-2 px-3 pt-3 md:px-6">
             {modeTakesStock && pickupBranchName && pickupStock.shortLines.length > 0 && (
-              <p className="text-xs text-destructive w-full text-center">
+              <Text size="caption" tone="destructive" align="center" className="w-full">
                 {t('store.sales.pos.checkout.pickupBranchShort', {
                   branch: pickupBranchName,
                   products: pickupStock.shortLines
                     .map((line) => t('store.sales.pos.checkout.pickupBranchShortLine', { product: line.name, count: line.available }))
                     .join(', '),
                 })}
-              </p>
+              </Text>
             )}
             {belowMinimum && (
               <p className="text-xs text-amber-600 dark:text-amber-400 w-full text-center">

@@ -16,6 +16,7 @@ import { resolveAuthRedirect } from "@/features/auth/utils/resolve-auth-redirect
 import { Button } from "@/features/global/components/button/button";
 import { Form } from "@/features/global/components/form";
 import { InputField } from "@/features/global/components/form";
+import { Text } from "@/features/global/components/typography/text/text";
 
 /**
  * LoginForm Component
@@ -168,11 +169,11 @@ export function LoginForm({ redirectTo, submitButtonClassName }: LoginFormProps 
               : tResend("button")}
           </Button>
           {resendStatus !== 'idle' && resendCooldown > 0 && (
-            <p className="text-xs text-muted-foreground text-center leading-relaxed">
+            <Text size="caption" align="center" leading="relaxed">
               {resendStatus === 'sent'
                 ? tResend("sent")
                 : t('auth.signup.confirmation.resend.rateLimited')}
-            </p>
+            </Text>
           )}
         </div>
       )}

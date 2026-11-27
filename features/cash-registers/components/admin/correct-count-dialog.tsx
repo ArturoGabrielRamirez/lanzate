@@ -19,6 +19,7 @@ import {
 import { Form } from '@/features/global/components/form/Form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /**
@@ -67,11 +68,11 @@ export function CorrectCountDialog({ shiftId, currentCountedCash, onOpenChange, 
             contentButton={tDialog('submit')}
             onCancel={() => onOpenChange(false)}
           >
-              <p className="text-sm text-muted-foreground">
+              <Text size="xs">
                 {currentCountedCash === null
                   ? tDialog('currentNotCounted')
                   : tDialog('current', { amount: formatCurrency(currentCountedCash) })}
-              </p>
+              </Text>
               <NumberField
                 name="correctedCountedCash"
                 label={tDialog('amountLabel')}

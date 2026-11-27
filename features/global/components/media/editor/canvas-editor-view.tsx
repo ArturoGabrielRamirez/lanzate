@@ -8,6 +8,7 @@ import { useRef } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
 import { Spinner } from '@/features/global/components/spinner/spinner';
+import { Text } from '@/features/global/components/typography/text/text'
 import {
   CANVAS_BRUSH_SIZE_MAX,
   CANVAS_BRUSH_SIZE_MIN,
@@ -243,9 +244,9 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
 
       {/* Mode hint */}
       {editor.editMode !== 'none' && editor.canvasInitialized && (
-        <p className="text-xs text-muted-foreground text-center">
+        <Text size="caption" align="center">
           {editor.editMode === 'erase' ? t('eraseHint') : t('restoreHint')}
-        </p>
+        </Text>
       )}
     </div>
   )

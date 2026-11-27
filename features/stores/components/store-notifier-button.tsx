@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { BellPopover } from '@/features/global/components/bell-popover/bell-popover';
 import { NotificationListRow } from '@/features/global/components/bell-popover/notification-list-row';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { markNotificationReadAction } from '@/features/notifications/actions/mark-notification-read.action';
 import type { NotificationItem } from '@/features/notifications/types/notification.types';
 import { formatNotificationMessage } from '@/features/notifications/utils/format-notification-message';
@@ -115,7 +116,7 @@ function NotificationsPanel({
 
   if (!hasAlerts && !hasEvents) {
     return (
-      <p className="text-sm text-muted-foreground text-center py-4">{t('empty')}</p>
+      <Text size="xs" align="center" className="py-4">{t('empty')}</Text>
     );
   }
 

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { SelectableChip } from "@/features/global/components/selectable-chip/selectable-chip";
+import { Text } from "@/features/global/components/typography/text/text";
 import { CARD_BRANDS } from "@/features/stores/constants/branch-payment-methods.constants";
 import type { CardBrandSelectorProps } from "@/features/stores/types/branch-payment-methods.types";
 
@@ -45,7 +46,7 @@ export function CardBrandSelector({ selected, onChange }: CardBrandSelectorProps
                     );
                 })}
             </div>
-            <p className="text-xs text-muted-foreground">{t("cardBrands.noSelectionHint")}</p>
+            <Text size="caption">{t("cardBrands.noSelectionHint")}</Text>
         </div>
     );
 }

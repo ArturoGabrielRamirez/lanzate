@@ -14,6 +14,7 @@ import {
   BaseCardFooter,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { Text } from "@/features/global/components/typography/text/text";
 import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import type { InventoryTransferRowProps } from "@/features/products/types";
 import { cn } from "@/features/shadcn/utils/cn";
@@ -82,9 +83,9 @@ export function InventoryTransferRow({
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">{variant.product.name}</p>
             {variant.name && (
-              <p className="truncate text-sm text-muted-foreground">
+              <Text size="xs" truncate>
                 {variant.name}
-              </p>
+              </Text>
             )}
           </div>
           {/* Mobile: expand button */}

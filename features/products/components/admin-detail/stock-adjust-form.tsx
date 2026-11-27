@@ -11,6 +11,7 @@ import { CancelButton } from "@/features/global/components/button/cancel-button"
 import { InputField } from '@/features/global/components/form';
 import { SelectField } from "@/features/global/components/form/select-field";
 import { ToggleGroup } from "@/features/global/components/toggle-group/toggle-group";
+import { Text } from "@/features/global/components/typography/text/text";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { adjustInventoryAction } from "@/features/products/actions/adjust-inventory.action";
 import { getVariantReservedAtBranchAction } from "@/features/products/actions/get-variant-reserved-at-branch.action";
@@ -135,7 +136,7 @@ export function StockAdjustForm({ variant, storeId, initialBranchId, onAdjusted,
       )}
 
       {reserved > 0 && (
-        <p className="text-xs text-muted-foreground">{t("reserved", { count: reserved })}</p>
+        <Text size="caption">{t("reserved", { count: reserved })}</Text>
       )}
 
       <InputField
@@ -176,7 +177,7 @@ export function StockAdjustForm({ variant, storeId, initialBranchId, onAdjusted,
         onChange={(event) => setNote(event.target.value)}
       />
 
-      <p className="text-xs text-muted-foreground" aria-live="polite">
+      <Text size="caption" aria-live="polite">
         {tooMany ? (
           <span className="text-destructive">{t("notEnough", { count: current })}</span>
         ) : belowReserved ? (
@@ -188,12 +189,12 @@ export function StockAdjustForm({ variant, storeId, initialBranchId, onAdjusted,
             ? t("currentAtBranch", { branch: branchName, count: current, total: totalAllBranches })
             : t("current", { count: current })
         )}
-      </p>
+      </Text>
 
       {error && (
-        <p role="alert" className="text-xs text-destructive">
+        <Text role="alert" size="caption" tone="destructive">
           {error}
-        </p>
+        </Text>
       )}
 
       <div className="flex gap-2">

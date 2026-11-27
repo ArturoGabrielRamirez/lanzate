@@ -14,6 +14,7 @@ import {
 } from "@/features/global/components/dialog/dialog";
 import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { SelectableChip } from "@/features/global/components/selectable-chip/selectable-chip";
+import { Text } from "@/features/global/components/typography/text/text";
 import { WheelPicker, WheelPickerWrapper } from "@/features/shadcn/components/wheel-picker";
 import { cn } from "@/features/shadcn/utils/cn";
 import { WEEK_DAY_KEYS } from "@/features/stores/constants/create-branch-form";
@@ -348,9 +349,9 @@ export function ScheduleEditDialog({
                     {/* Zero-duration (open === close) is invalid */}
                     {!isDismissed && isTimeInvalid && (
                         <BaseSurface variant="destructive" padding="sm" rounded="sm">
-                            <p className="text-xs font-medium text-destructive">
+                            <Text size="caption" tone="destructive" weight="medium">
                                 {t("invalidTime")}
-                            </p>
+                            </Text>
                         </BaseSurface>
                     )}
 

@@ -18,6 +18,7 @@ import { ExpandToggleButton } from "@/features/global/components/button/expand-t
 import { ViewDetailsButton } from "@/features/global/components/button/view-details-button";
 import { IndustrialTableRow } from "@/features/global/components/industrial-table";
 import { WithShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
+import { Text } from "@/features/global/components/typography/text/text";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import {
@@ -106,9 +107,9 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                     {branch.address ? (
                         <div className="flex items-center gap-1.5 min-w-0">
                             <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                            <p className="truncate text-xs text-muted-foreground" title={branch.address ?? undefined}>
+                            <Text size="caption" truncate title={branch.address ?? undefined}>
                                 {branch.address}
-                            </p>
+                            </Text>
                         </div>
                     ) : (
                         <div className="flex items-center gap-1.5">
@@ -289,7 +290,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                         {branch.address ? (
                             <div className="flex items-start gap-1.5 min-w-0">
                                 <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
-                                <p className="text-xs text-muted-foreground leading-snug">{branch.address}</p>
+                                <Text size="caption" leading="snug">{branch.address}</Text>
                             </div>
                         ) : (
                             <div className="flex items-center gap-1.5">

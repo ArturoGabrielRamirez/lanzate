@@ -22,6 +22,7 @@ import { Button } from "@/features/global/components/button/button";
 import { NumberField, SwitchField } from '@/features/global/components/form';
 import { SelectField } from "@/features/global/components/form/select-field";
 import { Item } from "@/features/global/components/item/item";
+import { Text } from "@/features/global/components/typography/text/text";
 import { updateStoreAlertSettingsAction } from "@/features/stores/actions/update-store-alert-settings.action";
 import { EmailField } from "@/features/stores/components/settings/alerts/email-field";
 import {
@@ -207,9 +208,9 @@ export function AlertSettingsContent({
                   <p className="text-sm font-medium">
                     {t("lowStock.threshold.label")}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <Text size="caption">
                     {t("lowStock.threshold.description")}
-                  </p>
+                  </Text>
                 </div>
                 <NumberField
                   hideLabel
@@ -261,9 +262,9 @@ export function AlertSettingsContent({
                   <p className="text-sm font-medium">
                     {t("dailySummary.hour.label")}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <Text size="caption">
                     {t("dailySummary.hour.description")}
-                  </p>
+                  </Text>
                 </div>
                 <SelectField
                   hideLabel
@@ -315,9 +316,9 @@ export function AlertSettingsContent({
                   <p className="text-sm font-medium">
                     {t("weeklyReport.day.label")}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <Text size="caption">
                     {t("weeklyReport.day.description")}
-                  </p>
+                  </Text>
                 </div>
                 <SelectField
                   hideLabel

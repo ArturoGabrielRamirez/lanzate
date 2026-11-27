@@ -18,6 +18,7 @@ import { useEffect } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import { Spinner } from '@/features/global/components/spinner/spinner';
+import { Text } from '@/features/global/components/typography/text/text';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { useCountdown } from '@/features/profile/hooks/use-countdown';
 import type { DeletionCountdownProps, DeletionUrgencyLevel, TimeBlockProps } from '@/features/profile/types/deletion.types';
@@ -112,9 +113,9 @@ export function DeletionCountdown({ deletionScheduledAt, onCancelClick, onExpire
           <p className="text-sm text-red-400 font-medium text-center">
             {t('countdown.processingDeletion')}
           </p>
-          <p className="text-xs text-muted-foreground text-center">
+          <Text size="caption" align="center">
             {t('countdown.processingSubtext')}
-          </p>
+          </Text>
         </div>
         <Button variant="destructive" className="w-full" onClick={onCancelClick}>
           {t('countdown.cancelButton')}
@@ -152,9 +153,9 @@ export function DeletionCountdown({ deletionScheduledAt, onCancelClick, onExpire
       </div>
 
       {/* Scheduled date */}
-      <p className="text-sm text-muted-foreground text-center">
+      <Text size="xs" align="center">
         {t('countdown.scheduledFor', { date: formattedDate })}
-      </p>
+      </Text>
 
       {/* Cancel button — always visible */}
       <Button variant="destructive" className="w-full" onClick={onCancelClick}>

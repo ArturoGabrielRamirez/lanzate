@@ -13,6 +13,7 @@ import {
   IndustrialTableShell,
 } from "@/features/global/components/industrial-table";
 import { StatTile } from "@/features/global/components/stat-tile/stat-tile";
+import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { ImportIssueList } from "@/features/product-import/components/import-issue-list";
 import { IMPORT_PREVIEW_PRODUCTS, IMPORT_PREVIEW_ROW_GRID_CLASSNAME } from "@/features/product-import/constants/product-import-ui.constants";
@@ -39,10 +40,10 @@ export function ImportPreviewStep({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="truncate text-xs text-muted-foreground">{fileName}</p>
+        <Text size="caption" truncate>{fileName}</Text>
         {result.platform === "tiendanube" && <Badge variant="info" size="sm">{t("platformTiendanube")}</Badge>}
       </div>
-      {result.platform === "tiendanube" && <p className="text-xs text-muted-foreground">{t("platformTiendanubeHint")}</p>}
+      {result.platform === "tiendanube" && <Text size="caption">{t("platformTiendanubeHint")}</Text>}
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatTile icon={<FileCheck2 className="size-5" />} label={t("statProducts")} value={result.products.length} highlight />
@@ -121,11 +122,11 @@ export function ImportPreviewStep({
               })}
             </div>
           </IndustrialTableShell>
-          {hiddenProducts > 0 && <p className="text-xs text-muted-foreground">{t("moreProducts", { count: hiddenProducts })}</p>}
+          {hiddenProducts > 0 && <Text size="caption">{t("moreProducts", { count: hiddenProducts })}</Text>}
 
-          <p className="text-xs text-muted-foreground">
+          <Text size="caption">
             {branchName ? t("draftNoteBranch", { branch: branchName }) : t("draftNote")}
-          </p>
+          </Text>
         </>
       )}
 

@@ -4,6 +4,7 @@ import { useId } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 
 import { Switch } from "@/features/global/components/switch/switch";
+import { Text } from "@/features/global/components/typography/text/text";
 import type { SwitchFieldProps } from "@/features/global/types/form";
 import { Label } from "@/features/shadcn/components/ui/label";
 
@@ -35,7 +36,7 @@ export function SwitchField(props: SwitchFieldProps) {
             </Label>
           )}
           {description && (
-            <p className="text-xs text-muted-foreground">{description}</p>
+            <Text size="caption">{description}</Text>
           )}
         </div>
         <Switch

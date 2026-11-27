@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
 import { PopoverDrawer } from "@/features/global/components/popover-drawer/popover-drawer";
+import { Text } from "@/features/global/components/typography/text/text";
 import { LockedEditPencil } from "@/features/products/components/admin-detail/locked-edit-pencil";
 import { StockAdjustForm } from "@/features/products/components/admin-detail/stock-adjust-form";
 import { StockPencilLayout } from "@/features/products/components/admin-detail/stock-pencil-layout";
@@ -103,13 +104,13 @@ export function VariantStockAdjust({
         {(close) =>
           variant.tracksExpiry ? (
             <div className="flex flex-col gap-3">
-              <p className="text-sm text-muted-foreground">
+              <Text size="xs">
                 {t("batchesDescription", {
                   tab: tBatches("batchesTab"),
                   addBatch: tBatches("actions.addBatch"),
                   report: tBatches("actions.report"),
                 })}
-              </p>
+              </Text>
               <Button asChild onClick={close}>
                 {/* scroll={false}: it only changes the tab, the page stays where it is (on a phone it jumped to the top and the change was not noticed) */}
                 <Link

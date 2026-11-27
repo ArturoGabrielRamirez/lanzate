@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { Form, InputField, SelectField } from "@/features/global/components/form";
+import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { cancelOrderAction } from "@/features/sales/actions/cancel-order.action";
 import { RefundCashSourceField } from "@/features/sales/components/order-detail/refund-cash-source-field";
@@ -139,9 +140,9 @@ export function CancelOrderDialog({
             <div className="space-y-4 py-4">
               {hasDeposit && canProcessRefunds && (
                 <>
-                  <p className="text-sm text-muted-foreground">
+                  <Text size="xs">
                     {t("detail.cancel.depositAmountNotice", { amount: depositAmountText })}
-                  </p>
+                  </Text>
                   <SelectField
                     name="depositDecision"
                     label={t("detail.cancel.depositChoiceLabel")}

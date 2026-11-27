@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { MediaGrid } from '@/features/global/components/media/gallery/media-grid'
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone'
 import { MediaManagerDialogs } from '@/features/global/components/media/media-manager-dialogs'
+import { Text } from '@/features/global/components/typography/text/text'
 import { useMediaManager } from '@/features/global/hooks/media/use-media-manager'
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
 import { MEDIA_CONFIGS } from '@/features/global/types/media.types'
@@ -66,7 +67,7 @@ export function StoreMediaStep() {
                 <div className="flex flex-col gap-2">
                     <div>
                         <p className="text-sm font-medium">{tForm('media.logo.label')}</p>
-                        <p className="text-xs text-muted-foreground">{tForm('media.logo.description')}</p>
+                        <Text size="caption">{tForm('media.logo.description')}</Text>
                     </div>
                     {logoManager.items.length > 0 ? (
                         <MediaGrid
@@ -96,7 +97,7 @@ export function StoreMediaStep() {
                 <div className="flex flex-col gap-2">
                     <div>
                         <p className="text-sm font-medium">{tForm('media.banner.label')}</p>
-                        <p className="text-xs text-muted-foreground">{tForm('media.banner.description')}</p>
+                        <Text size="caption">{tForm('media.banner.description')}</Text>
                     </div>
                     {bannerManager.items.length > 0 ? (
                         <MediaGrid

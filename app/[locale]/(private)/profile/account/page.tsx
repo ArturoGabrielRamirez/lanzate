@@ -9,6 +9,7 @@ import {
   BaseCardContent,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
+import { Text } from "@/features/global/components/typography/text/text";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.profile.page");
@@ -30,9 +31,9 @@ export default async function ProfileAccountPage() {
         <h2 className="text-lg font-semibold text-destructive">
           {tProfile('errorLoading')}
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <Text size="xs" className="mt-2">
           {userResult.message || tProfile('errorLoadingDesc')}
-        </p>
+        </Text>
       </div>
     );
   }

@@ -358,7 +358,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
         {/* Left col: Modalidad · Sucursal · Fecha · Cliente */}
         <div>
           {allDigital ? (
-            <p className="px-1.5 py-1 text-xs text-muted-foreground">{tCheckout('digital.onlyDigital')}</p>
+            <Text size="caption" className="px-1.5 py-1">{tCheckout('digital.onlyDigital')}</Text>
           ) : (
             <>
               <ModalityItem />
@@ -627,7 +627,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                             amount={parseFloat(row.amount) || undefined}
                             posConfig={mpPosConfig}
                           />
-                          <p className="text-xs text-muted-foreground">{tMpQr('notConnectedHint')}</p>
+                          <Text size="caption">{tMpQr('notConnectedHint')}</Text>
                         </div>
                       )
                     }
@@ -663,7 +663,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                           <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />
                         ) : (
                           <div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-background p-3">
-                            <p className="text-xs text-muted-foreground">{tMpQr('aliasLabel')}</p>
+                            <Text size="caption">{tMpQr('aliasLabel')}</Text>
                             <div className="flex items-center gap-1.5">
                               <span className="font-mono text-sm">{mpData.aliasMp}</span>
                               <CopyButton value={mpData.aliasMp!} size="sm" />
@@ -686,7 +686,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                                 data-testid="mp-alias-tab-qr"
                               />
                             )}
-                            <p className="text-xs text-muted-foreground">{tMpQr('noCommissionNote')}</p>
+                            <Text size="caption">{tMpQr('noCommissionNote')}</Text>
                             {row.mpPaymentId ? (
                               <p className="text-xs font-medium text-green-600">{tMpQr('transferMatched')}</p>
                             ) : (
@@ -701,7 +701,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                                     })
                                   }
                                 />
-                                <p className="text-xs text-muted-foreground">{tMpQr('transferUnverifiedHint')}</p>
+                                <Text size="caption">{tMpQr('transferUnverifiedHint')}</Text>
                               </>
                             )}
                           </div>

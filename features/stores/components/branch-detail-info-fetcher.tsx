@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { Text } from "@/features/global/components/typography/text/text";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { BranchDetailsCard } from "@/features/stores/components/branch-details-card";
 import { BranchTodayActivityFetcher } from "@/features/stores/components/branch-today-activity-fetcher";
@@ -17,9 +18,9 @@ export async function BranchDetailInfoFetcher({ branch, storeId, subdomain }: Br
       subdomain={subdomain}
       subheaderSlot={
         isArchived ? (
-          <p className="mx-3 mb-3 text-xs text-muted-foreground">
+          <Text size="caption" className="mx-3 mb-3">
             {t("todayActivityArchivedPlaceholder")}
-          </p>
+          </Text>
         ) : (
           <Suspense fallback={<Skeleton className="mx-3 mb-3 h-10 rounded-lg" />}>
             <BranchTodayActivityFetcher

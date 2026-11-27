@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import { BaseCard, BaseCardContent } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { followUserAction } from '@/features/user-profile/actions/follow-user.action';
 import type { PrivateProfileCardProps } from '@/features/user-profile/types';
 
@@ -39,9 +40,9 @@ export function PrivateProfileCard({
 
         <div className="flex flex-col gap-1.5">
           <h2 className="text-base font-semibold">{t('title')}</h2>
-          <p className="text-sm text-muted-foreground">
+          <Text size="xs">
             {t('body')}
-          </p>
+          </Text>
         </div>
 
         {isAuthenticated ? (

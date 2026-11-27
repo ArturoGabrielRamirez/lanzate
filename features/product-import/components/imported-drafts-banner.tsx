@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
+import { Text } from "@/features/global/components/typography/text/text";
 import { getImportedDraftIdsAction } from "@/features/product-import/actions/get-imported-draft-ids.action";
 import { useActivateImportedDrafts } from "@/features/product-import/hooks/use-activate-imported-drafts";
 import type { ImportedDraftsBannerProps } from "@/features/product-import/types/product-import-ui.types";
@@ -63,7 +64,7 @@ export function ImportedDraftsBanner({ storeId, canActivate }: ImportedDraftsBan
       <div className="flex flex-col gap-3 pr-8 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-0.5">
           <p className="text-sm font-semibold">{t("bannerMessage", { count: draftIds.length })}</p>
-          <p className="text-xs text-muted-foreground">{t("bannerDescription")}</p>
+          <Text size="caption">{t("bannerDescription")}</Text>
         </div>
         {canActivate && (
           <Button

@@ -9,6 +9,7 @@ import { InputField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { PopoverDrawer } from '@/features/global/components/popover-drawer/popover-drawer'
+import { Text } from '@/features/global/components/typography/text/text'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
@@ -83,7 +84,7 @@ export function AddressItem({ showDeliveryError }: AddressItemProps) {
         onChange={(e) => handleAddrChange('notes', e.target.value)}
       />
       {hasError && (
-        <p className="text-xs text-destructive">{tCheckout('fulfillment.address.required')}</p>
+        <Text size="caption" tone="destructive">{tCheckout('fulfillment.address.required')}</Text>
       )}
     </div>
   )

@@ -16,6 +16,7 @@ import {
   SheetDrawerHeader,
   SheetDrawerTitle,
 } from '@/features/global/components/sheet-drawer/sheet-drawer'
+import { Text } from '@/features/global/components/typography/text/text'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
@@ -107,7 +108,7 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
             )}
 
             <div className="flex-1 overflow-y-auto px-4 py-2">
-              <p className="text-xs text-muted-foreground py-2">{t('explanation')}</p>
+              <Text size="caption" className="py-2">{t('explanation')}</Text>
 
               {queue.waitingOtherOwner > 0 && (
                 <p className="text-xs text-amber-600 dark:text-amber-400 py-2">
@@ -119,7 +120,7 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
               <PosOfflineCashShiftOperations queue={queue} />
 
               {queue.orders.length === 0 && (queue.cashShiftOperations?.length ?? 0) === 0 && (
-                <p className="text-sm text-muted-foreground py-8 text-center">{t('empty')}</p>
+                <Text size="xs" align="center" className="py-8">{t('empty')}</Text>
               )}
 
               {queue.orders.map((order) => {

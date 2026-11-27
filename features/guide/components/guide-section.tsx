@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { Text } from '@/features/global/components/typography/text/text';
 import { GuideItem } from '@/features/guide/components/guide-item';
 import type { GuideSectionProps } from '@/features/guide/types/guide.types';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible';
@@ -40,7 +41,7 @@ export function GuideSection({ section, open, onToggle }: GuideSectionProps) {
                 )}
               </div>
               {!open && (
-                <p className="text-xs text-muted-foreground mt-0.5 truncate">{section.description}</p>
+                <Text size="caption" truncate className="mt-0.5">{section.description}</Text>
               )}
             </div>
             <ChevronDown

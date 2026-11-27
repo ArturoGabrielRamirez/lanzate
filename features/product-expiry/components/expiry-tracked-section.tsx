@@ -18,6 +18,7 @@ import { EmptyState } from '@/features/global/components/empty-state/empty-state
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table/industrial-table-shell';
 import { NumberStepper } from '@/features/global/components/number-stepper/number-stepper';
+import { Text } from '@/features/global/components/typography/text/text';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
 import { BatchReportChip } from '@/features/product-expiry/components/batch-report-chip';
@@ -451,7 +452,7 @@ function TrackedProductCardRow({
           <StockLotGapsPanel gaps={product.stockGaps} subdomain={subdomain} canManageStock={canManageStock} />
 
           {product.batches.length === 0 ? (
-            <p className="py-3 text-xs text-muted-foreground italic">{t('noBatches')}</p>
+            <Text size="caption" className="py-3 italic">{t('noBatches')}</Text>
           ) : (
             <>
               {/* Mobile: lista compacta de Items en vez de tabla con scroll horizontal */}

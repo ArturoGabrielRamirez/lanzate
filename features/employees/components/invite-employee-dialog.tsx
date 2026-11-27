@@ -35,6 +35,7 @@ import { CheckboxField } from '@/features/global/components/form/checkbox-field'
 import { Form } from '@/features/global/components/form/Form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { SelectField } from '@/features/global/components/form/select-field';
+import { Text } from '@/features/global/components/typography/text/text';
 
 const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS) as Array<PermissionKey>;
 const CASH_PERMISSION_KEY_SET = new Set<string>(CASH_PERMISSION_KEYS);
@@ -139,9 +140,9 @@ export function InviteEmployeeDialog({
                   <CheckboxField key={key} name={key} label={t(`store.employees.permissions.${key}` as never)} />
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground">
+              <Text size="caption">
                 {tInvD('permissionsHint')}
-              </p>
+              </Text>
             </fieldset>
           </Form>
         </DialogBody>

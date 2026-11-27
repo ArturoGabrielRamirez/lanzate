@@ -26,6 +26,7 @@ import {
 import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form';
 import { SelectField } from '@/features/global/components/form/select-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
@@ -193,9 +194,9 @@ export function ReportBatchDialog({
               />
               {/* What approving this type does, so nobody has to guess the consequence of the one they pick */}
               {type && (
-                <p className="text-xs text-muted-foreground">
+                <Text size="caption">
                   {t(REPORT_TYPE_DESCRIPTION_KEYS[type] as Parameters<typeof t>[0])}
-                </p>
+                </Text>
               )}
             </div>
 

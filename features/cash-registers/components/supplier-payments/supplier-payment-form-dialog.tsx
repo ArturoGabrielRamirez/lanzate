@@ -24,6 +24,7 @@ import { CheckboxField } from '@/features/global/components/form/checkbox-field'
 import { Form } from '@/features/global/components/form/Form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { ORDER_MAX_TOTAL } from '@/features/sales/constants/pos-order';
 
 /**
@@ -108,9 +109,9 @@ export function SupplierPaymentFormDialog({ storeId, target, onOpenChange, onDon
               {target.kind === 'assign' && (
                 <div className="space-y-1">
                   <CheckboxField name="contributeNow" label={tAssign('contributeNowLabel')} />
-                  <p className="text-xs text-muted-foreground">
+                  <Text size="caption">
                     {target.register.status === 'IN_USE' ? tAssign('contributeNowInUse') : tAssign('contributeNowFree')}
-                  </p>
+                  </Text>
                 </div>
               )}
           </Form>

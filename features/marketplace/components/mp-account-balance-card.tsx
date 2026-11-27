@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
+import { Text } from '@/features/global/components/typography/text/text';
 import type { MpAccountBalanceCardProps } from '@/features/marketplace/types/components';
 
 function formatCurrency(amount: number, currencyId: string): string {
@@ -30,9 +31,9 @@ export function MpAccountBalanceCard({ balance, lastUpdated }: MpAccountBalanceC
           <span className="text-sm text-muted-foreground">{t('total')}</span>
           <span className="text-sm font-medium">{formatCurrency(balance.total_amount, balance.currency_id)}</span>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <Text size="caption">
           {t('lastUpdated', { time: lastUpdated.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) })}
-        </p>
+        </Text>
       </BaseCardContent>
     </BaseCard>
   );

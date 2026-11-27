@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
 import { Spinner } from "@/features/global/components/spinner/spinner";
+import { Text } from "@/features/global/components/typography/text/text";
 import { IMPORT_ACCEPTED_FILES, IMPORT_TEMPLATE_FILE_NAME } from "@/features/product-import/constants/product-import-ui.constants";
 import { MAX_IMPORT_ROWS } from "@/features/product-import/constants/product-import.constants";
 import type { ImportPickStepProps } from "@/features/product-import/types/product-import-ui.types";
@@ -95,7 +96,7 @@ export function ImportPickStep({
       >
         {isReading ? <Spinner size="lg" className="text-primary" /> : <FileSpreadsheet className="size-8 text-primary" aria-hidden="true" />}
         <p className="text-sm font-medium">{isReading ? t("reading") : t("dropLabel")}</p>
-        <p className="text-xs text-muted-foreground">{t("dropHint", { max: MAX_IMPORT_ROWS })}</p>
+        <Text size="caption">{t("dropHint", { max: MAX_IMPORT_ROWS })}</Text>
         <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => inputRef.current?.click()}>
           {t("chooseFile")}
         </Button>

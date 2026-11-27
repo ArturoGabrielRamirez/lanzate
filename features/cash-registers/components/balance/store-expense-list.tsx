@@ -10,6 +10,7 @@ import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { ImageLightbox } from '@/features/global/components/media/image-lightbox/image-lightbox';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -39,13 +40,13 @@ export function StoreExpenseList({ items, onVoid }: StoreExpenseListProps) {
                   <span className={cn('font-medium', voided && 'text-muted-foreground line-through')}>{tCategory(item.category)}</span>
                   {voided && <Badge variant="muted">{t('voided')}</Badge>}
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <Text size="caption">
                   {formatBalanceDay(item.spentDay)} · {item.branchName ?? t('wholeStore')}
-                </p>
+                </Text>
                 <p className="break-words text-sm">{item.reason}</p>
-                {item.description && <p className="break-words text-xs text-muted-foreground">{item.description}</p>}
+                {item.description && <Text size="caption" className="break-words">{item.description}</Text>}
                 {voided && item.voidReason && (
-                  <p className="break-words text-xs text-muted-foreground">{t('voidReason', { reason: item.voidReason })}</p>
+                  <Text size="caption" className="break-words">{t('voidReason', { reason: item.voidReason })}</Text>
                 )}
               </div>
               <div className="flex shrink-0 items-center gap-1 self-end sm:self-start">

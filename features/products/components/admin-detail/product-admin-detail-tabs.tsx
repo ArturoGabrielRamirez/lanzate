@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/global/components/tabs/tabs';
+import { Text } from '@/features/global/components/typography/text/text';
 import { useScrollIntoViewOnArrival } from '@/features/global/hooks/use-scroll-into-view-on-arrival';
 import { updateProductAction } from '@/features/products/actions/update-product.action';
 import { PRODUCT_DETAIL_MESSAGES, PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from '@/features/products/constants';
@@ -39,7 +40,7 @@ function BatchTabEnableState({ productId }: BatchTabEnableStateProps) {
       </div>
       <div className="space-y-1">
         <p className="font-medium text-foreground">{t('enableState.title')}</p>
-        <p className="text-sm text-muted-foreground">{t('enableState.description')}</p>
+        <Text size="xs">{t('enableState.description')}</Text>
       </div>
       <Button
         variant="default"

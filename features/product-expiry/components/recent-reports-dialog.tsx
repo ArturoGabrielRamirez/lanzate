@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { getBatchAdjustmentsByStoreAction } from '@/features/product-expiry/actions/get-batch-adjustments-by-store.action';
 import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
@@ -96,11 +97,11 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
           <DialogBody>
           <div className="flex flex-col gap-2 py-2 max-h-[60dvh] overflow-y-auto">
             {isLoading && (
-              <p className="py-6 text-center text-sm text-muted-foreground">{t('recentReports.loading')}</p>
+              <Text size="xs" align="center" className="py-6">{t('recentReports.loading')}</Text>
             )}
 
             {!isLoading && adjustments?.length === 0 && (
-              <p className="py-6 text-center text-sm text-muted-foreground">{t('recentReports.empty')}</p>
+              <Text size="xs" align="center" className="py-6">{t('recentReports.empty')}</Text>
             )}
 
             {!isLoading && adjustments?.map((adjustment) => {

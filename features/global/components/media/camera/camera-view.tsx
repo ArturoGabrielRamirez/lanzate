@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
+import { Text } from '@/features/global/components/typography/text/text'
 import { useCameraCapture } from '@/features/global/hooks/media/use-camera-capture'
 import type { CameraViewProps } from '@/features/global/types/media.types'
 
@@ -36,7 +37,7 @@ export function CameraView({ onCapture, onClose, maxWidth: _maxWidth, maxHeight:
         {camera.error ? (
           <div className="flex flex-col items-center gap-3 text-white p-8 text-center">
             <AlertCircle className="w-12 h-12 text-destructive" />
-            <p className="text-sm text-muted-foreground">{camera.error}</p>
+            <Text size="xs">{camera.error}</Text>
             <Button variant="secondary" size="sm" onClick={camera.startCamera}>
               {t('retry')}
             </Button>

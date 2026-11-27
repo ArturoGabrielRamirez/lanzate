@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { Text } from "@/features/global/components/typography/text/text";
 import type { ImportProgressStepProps } from "@/features/product-import/types/product-import-ui.types";
 
 /** Third step: the import is running in chunks. A real bar (processed of total), not a spinner, since it can take minutes. */
@@ -22,7 +23,7 @@ export function ImportProgressStep({ progress, stopping }: ImportProgressStepPro
         <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${percent}%` }} />
       </div>
       <p className="text-center font-mono text-sm">{t("progress", { processed: progress.processed, total: progress.total })}</p>
-      <p className="text-center text-xs text-muted-foreground">{stopping ? t("stopping") : t("keepOpen")}</p>
+      <Text size="caption" align="center">{stopping ? t("stopping") : t("keepOpen")}</Text>
     </div>
   );
 }

@@ -20,6 +20,7 @@ import { useState } from 'react'
 
 import type { ClaimedOrdersBannerProps } from '@/features/auth/types/components'
 import { Button } from '@/features/global/components/button/button'
+import { Text } from '@/features/global/components/typography/text/text'
 
 export function ClaimedOrdersBanner({ claimedCount }: ClaimedOrdersBannerProps) {
   const t = useTranslations('storefront.myOrders.claimedOrdersBanner')
@@ -46,9 +47,9 @@ export function ClaimedOrdersBanner({ claimedCount }: ClaimedOrdersBannerProps) 
           <p className="text-sm font-semibold">
             {t('message', { count: claimedCount })}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <Text size="caption">
             {t('description')}
-          </p>
+          </Text>
         </div>
 
         {/* CTA — scrolls to the order list section */}

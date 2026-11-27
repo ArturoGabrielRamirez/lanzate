@@ -21,6 +21,7 @@ import { InputField, SwitchField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { MediaGrid } from "@/features/global/components/media/gallery/media-grid";
 import { MediaUploadZone } from "@/features/global/components/media/gallery/media-upload-zone";
+import { Text } from "@/features/global/components/typography/text/text";
 import { useMediaManager } from "@/features/global/hooks/media/use-media-manager";
 import { MEDIA_CONFIGS, type MediaItem } from "@/features/global/types/media.types";
 import { AdvancedPaymentSection } from "@/features/stores/components/create-branch-form/advanced-payment-section";
@@ -242,9 +243,9 @@ export function PaymentMethodConfigDialog({
                   onCancel={handleCancel}
                   start={
                     missing ? (
-                      <p className="text-xs text-destructive" data-testid="config-dialog-missing-data">
+                      <Text size="caption" tone="destructive" data-testid="config-dialog-missing-data">
                         {tRoot(missing)}
-                      </p>
+                      </Text>
                     ) : undefined
                   }
                 />

@@ -21,6 +21,7 @@ import {
 import { Form } from '@/features/global/components/form/Form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { ORDER_MAX_TOTAL } from '@/features/sales/constants/pos-order';
 
@@ -75,9 +76,9 @@ export function PaySupplierPaymentDialog({ payment, nested = false, onOpenChange
             contentButton={tDialog('submit')}
             onCancel={() => onOpenChange(false)}
           >
-              <p className="text-sm text-muted-foreground">
+              <Text size="xs">
                 {tDialog('assignedLabel', { amount: formatCurrency(payment.assignedAmount) })}
-              </p>
+              </Text>
               <NumberField
                 name="paidAmount"
                 label={tDialog('paidLabel')}
@@ -89,10 +90,10 @@ export function PaySupplierPaymentDialog({ payment, nested = false, onOpenChange
                 autoFocus
               />
               {difference > 0 && (
-                <p className="text-sm text-muted-foreground">{tDialog('morePaid', { amount: formatCurrency(difference) })}</p>
+                <Text size="xs">{tDialog('morePaid', { amount: formatCurrency(difference) })}</Text>
               )}
               {difference < 0 && (
-                <p className="text-sm text-muted-foreground">{tDialog('lessPaid', { amount: formatCurrency(-difference) })}</p>
+                <Text size="xs">{tDialog('lessPaid', { amount: formatCurrency(-difference) })}</Text>
               )}
               <InputField
                 name="reason"

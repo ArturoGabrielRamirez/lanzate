@@ -16,6 +16,7 @@ import { CheckboxField } from '@/features/global/components/form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { SelectableChip } from '@/features/global/components/selectable-chip/selectable-chip';
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatNumber } from '@/features/global/utils/format-currency';
 import { SALE_EVENT_VARIANT_FILTER_THRESHOLD } from '@/features/sale-events/constants/sale-event.constants';
 import type { SaleEventProductTargetRowProps } from '@/features/sale-events/types';
@@ -85,7 +86,7 @@ export function SaleEventProductTargetRow({ product, onRemove, onChange }: SaleE
                 ))}
               </div>
               {product.selectedVariantIds.length === 0 && (
-                <p className="text-xs text-destructive">{t('variantsRequired')}</p>
+                <Text size="caption" tone="destructive">{t('variantsRequired')}</Text>
               )}
             </div>
           )}

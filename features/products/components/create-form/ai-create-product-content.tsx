@@ -17,6 +17,7 @@ import {
 } from "@/features/global/components/dialog/dialog";
 import { InputField } from '@/features/global/components/form';
 import { Spinner } from "@/features/global/components/spinner/spinner";
+import { Text } from "@/features/global/components/typography/text/text";
 import { aiCreateProductAction } from "@/features/products/actions/ai-create-product.action";
 import { MAX_DESCRIPTION_LENGTH, MIN_DESCRIPTION_LENGTH } from "@/features/products/constants/ai-create-product";
 import type { AiCreateProductContentProps, AiCreateProductPhase } from "@/features/products/types/ai-create-product.types";
@@ -109,14 +110,14 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
       <div className="flex flex-col items-center gap-6 py-8">
         <div className="flex flex-col items-center gap-3 text-center">
           <Spinner size="lg" className="text-primary" />
-          <p className="text-sm text-muted-foreground">
+          <Text size="xs">
             {t("processingWait")}
-          </p>
+          </Text>
         </div>
         {description && (
-          <p className="max-w-xs text-center text-xs italic text-muted-foreground line-clamp-3">
+          <Text size="caption" align="center" clamp={3} className="max-w-xs italic">
             &quot;{description.length > 80 ? `${description.slice(0, 80)}...` : description}&quot;
-          </p>
+          </Text>
         )}
       </div>
     </DialogContent>

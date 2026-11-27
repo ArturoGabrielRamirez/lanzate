@@ -10,6 +10,7 @@ import type {
   CloseStepCountProps,
 } from '@/features/cash-registers/types/cash-registers.types';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { ALL_PAYMENT_METHODS } from '@/features/sales/constants/payment-methods';
 
@@ -37,11 +38,11 @@ export function CloseStepCount({ seesExpectedLive, expectedCash, difference }: C
   return (
     <div className="space-y-4">
       {seesExpectedLive ? (
-        <p className="text-sm text-muted-foreground">
+        <Text size="xs">
           {expectedCash === null ? t('expectedUnknown') : t('expectedLive', { amount: formatCurrency(expectedCash) })}
-        </p>
+        </Text>
       ) : (
-        <p className="text-sm text-muted-foreground">{t('blindHint')}</p>
+        <Text size="xs">{t('blindHint')}</Text>
       )}
 
       <NumberField
@@ -66,7 +67,7 @@ export function CloseStepCount({ seesExpectedLive, expectedCash, difference }: C
         <section className="space-y-3" aria-label={t('declaredTitle')}>
           <div>
             <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('declaredTitle')}</span>
-            <p className="text-xs text-muted-foreground">{t('declaredHint')}</p>
+            <Text size="caption">{t('declaredHint')}</Text>
           </div>
           {declared.map((line, index) =>
             line.mpVerified ? (

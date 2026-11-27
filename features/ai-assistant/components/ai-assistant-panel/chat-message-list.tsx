@@ -27,6 +27,7 @@ import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot'
 import { SUGGESTION_CHIP_KEYS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type { ChatMessageListProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }: ChatMessageListProps) {
@@ -43,7 +44,7 @@ export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }:
         <NaviMascot state="ready" size={72} />
         <div className="flex flex-col items-center gap-0.5">
           <p className="text-sm font-semibold text-foreground text-center">{t('greeting')}</p>
-          <p className="text-xs text-muted-foreground text-center">{t('subtitle')}</p>
+          <Text size="caption" align="center">{t('subtitle')}</Text>
         </div>
         {onSend && (
           <div className="w-full flex flex-col gap-2">

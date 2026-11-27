@@ -18,6 +18,7 @@ import { Button } from '@/features/global/components/button/button';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { DetailPageLayout } from '@/features/global/components/detail-page-layout';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { safeTranslate } from '@/features/global/utils/translate-message-key';
 import { ALL_PAYMENT_METHODS } from '@/features/sales/constants/payment-methods';
@@ -87,17 +88,17 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
         <IndustrialCard tag={t('closeTitle')} rev={detail.closedAt ? formatShiftOpenedAt(detail.closedAt) : null} contentClassName="p-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div className="border border-border p-3">
-              <p className="text-xs text-muted-foreground">{t('closingDifference')}</p>
+              <Text size="caption">{t('closingDifference')}</Text>
               <p className="font-mono text-lg font-semibold tabular-nums">
                 {closingDifference === null ? notCounted : formatSignedCash(closingDifference)}
               </p>
             </div>
             <div className="border border-border p-3">
-              <p className="text-xs text-muted-foreground">{t('adjustmentsTotal')}</p>
+              <Text size="caption">{t('adjustmentsTotal')}</Text>
               <p className="font-mono text-lg font-semibold tabular-nums">{formatSignedCash(adjustmentsTotal)}</p>
             </div>
             <div className="border border-primary/40 p-3">
-              <p className="text-xs text-muted-foreground">{t('explainedDifference')}</p>
+              <Text size="caption">{t('explainedDifference')}</Text>
               <p className="font-mono text-lg font-semibold tabular-nums">
                 {explainedDifference === null ? notCounted : formatSignedCash(explainedDifference)}
               </p>
@@ -130,7 +131,7 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
             {detail.leftInRegister !== null && <DetailRow label={tReceipt('leftInRegister')} value={formatCurrency(detail.leftInRegister)} />}
           </dl>
           {detail.closeKind && detail.closeKind !== 'COUNTED' && (
-            <p className="mt-2 text-xs text-muted-foreground">{tReceipt(`closeKind.${detail.closeKind}`)}</p>
+            <Text size="caption" className="mt-2">{tReceipt(`closeKind.${detail.closeKind}`)}</Text>
           )}
         </IndustrialCard>
       )}
@@ -138,7 +139,7 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
       {isClosed && (
         <IndustrialCard tag={tReceipt('methodsTitle')} contentClassName="p-3">
           {detail.methodTotals.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{tReceipt('noMethods')}</p>
+            <Text size="xs">{tReceipt('noMethods')}</Text>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -174,7 +175,7 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
 
       <IndustrialCard tag={t('paymentsTitle')} rev={String(detail.payments.length)} contentClassName="p-3">
         {detail.payments.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('noPayments')}</p>
+          <Text size="xs">{t('noPayments')}</Text>
         ) : (
           <ul className="flex flex-col divide-y divide-border/40">
             {detail.payments.map((payment) => (
@@ -232,9 +233,9 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
       </IndustrialCard>
 
       <IndustrialCard tag={t('betweenShiftsTitle')} contentClassName="p-3">
-        <p className="mb-2 text-xs text-muted-foreground">{t('betweenShiftsDescription')}</p>
+        <Text size="caption" className="mb-2">{t('betweenShiftsDescription')}</Text>
         {detail.betweenShiftMovements.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('noBetweenShifts')}</p>
+          <Text size="xs">{t('noBetweenShifts')}</Text>
         ) : (
           <ul className="flex flex-col divide-y divide-border/40">
             {detail.betweenShiftMovements.map((movement) => (
@@ -258,7 +259,7 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
       {isClosed && (
         <IndustrialCard tag={t('adjustmentsTitle')} rev={String(detail.adjustments.length)} contentClassName="p-3">
           {detail.adjustments.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('noAdjustments')}</p>
+            <Text size="xs">{t('noAdjustments')}</Text>
           ) : (
             <ul className="flex flex-col divide-y divide-border/40">
               {detail.adjustments.map((adjustment) => (
@@ -291,7 +292,7 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
       {isClosed && (
         <IndustrialCard tag={t('correctionsTitle')} rev={String(detail.corrections.length)} contentClassName="p-3">
           {detail.corrections.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('noCorrections')}</p>
+            <Text size="xs">{t('noCorrections')}</Text>
           ) : (
             <ul className="flex flex-col divide-y divide-border/40">
               {detail.corrections.map((correction) => (

@@ -30,6 +30,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { InputField } from '@/features/global/components/form/input-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { FLYER_DEFAULT_TAGLINE } from '@/features/sale-events/constants';
 import type { GenerateFlyerInput } from '@/features/sale-events/schemas';
 import { generateFlyerSchema } from '@/features/sale-events/schemas/generate-flyer.schema';
@@ -216,7 +217,7 @@ export function GenerateFlyerDialog({
             </FormProvider>
 
             {/* Tip text */}
-            <p className="text-xs text-muted-foreground">{t('tipText')}</p>
+            <Text size="caption">{t('tipText')}</Text>
           </div>
 
           {/* Hidden download anchor */}

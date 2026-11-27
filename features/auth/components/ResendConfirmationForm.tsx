@@ -8,6 +8,7 @@ import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import type { SendStatus } from '@/features/auth/types';
 import { Button } from '@/features/global/components/button/button';
 import { InputField } from '@/features/global/components/form';
+import { Text } from '@/features/global/components/typography/text/text';
 
 const SENT_COOLDOWN_S = 60;
 
@@ -70,11 +71,11 @@ function ResendConfirmationForm() {
             </Button>
 
             {status !== 'idle' && cooldown > 0 && (
-                <p className="text-xs text-muted-foreground text-center leading-relaxed">
+                <Text size="caption" align="center" leading="relaxed">
                     {status === 'sent'
                         ? t('auth.signup.confirmation.resend.sent')
                         : t('auth.signup.confirmation.resend.rateLimited')}
-                </p>
+                </Text>
             )}
         </div>
     );

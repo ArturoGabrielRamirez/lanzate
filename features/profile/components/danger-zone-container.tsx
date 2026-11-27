@@ -32,6 +32,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { finalizeAccountDeletionAction } from '@/features/profile/actions/finalize-account-deletion.action';
 import { getDeletionStatusAction } from '@/features/profile/actions/get-deletion-status.action';
 import { CancelDeletionDialog } from '@/features/profile/components/cancel-deletion-dialog';
@@ -168,9 +169,9 @@ export function DangerZoneContainer() {
         />
 
         <BaseCardContent className="border-t border-destructive/30">
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <Text size="xs" leading="relaxed">
             {t('description')}
-          </p>
+          </Text>
         </BaseCardContent>
 
         <BaseCardFooter align="end" divided className="border-destructive/30">

@@ -5,6 +5,7 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import type { CloseCashShiftFormValues, CloseStepWithdrawalProps } from '@/features/cash-registers/types/cash-registers.types';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
@@ -25,7 +26,7 @@ export function CloseStepWithdrawal({ countedCash }: CloseStepWithdrawalProps) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">{t('counted', { amount: formatCurrency(countedCash) })}</p>
+      <Text size="xs">{t('counted', { amount: formatCurrency(countedCash) })}</Text>
       <NumberField
         name="withdrawal"
         label={t('withdrawalLabel')}

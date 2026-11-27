@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { InputField } from '@/features/global/components/form';
 import { NumberField } from "@/features/global/components/form/number-field";
 import { SelectField } from "@/features/global/components/form/select-field";
+import { Text } from "@/features/global/components/typography/text/text";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createBatchAction } from "@/features/product-expiry/actions/create-batch.action";
 import { updateProductAction } from "@/features/products/actions";
@@ -334,9 +335,9 @@ export function EditProductFormContent({
                   disabled={isSubmitting}
                 />
 
-                <p className="text-xs text-muted-foreground">
+                <Text size="caption">
                   {t("products.edit.batchSection.hint")}
-                </p>
+                </Text>
               </div>
             </CollapsibleContent>
           </Collapsible>

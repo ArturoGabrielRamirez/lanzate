@@ -82,9 +82,9 @@ export function AnalyticsTopProducts({ products }: AnalyticsTopProductsProps) {
         />
         <BaseCardContent className="flex min-h-0 flex-1 flex-col">
           {items.length === 0 ? (
-            <p className="px-4 py-6 text-center text-xs text-muted-foreground">
+            <Text size="caption" align="center" className="px-4 py-6">
               {t('topProducts.noProducts')}
-            </p>
+            </Text>
           ) : (
             <ol className="flex flex-1 flex-col divide-y divide-border">
               {items.map((product, index) => (

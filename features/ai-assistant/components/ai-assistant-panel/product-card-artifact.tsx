@@ -15,6 +15,7 @@ import { ExternalLink, Package } from 'lucide-react';
 import { useLocale } from 'next-intl';
 
 import type { ProductCardArtifactProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 export function ProductCardArtifact({ product, storeSubdomain }: ProductCardArtifactProps) {
@@ -41,9 +42,9 @@ export function ProductCardArtifact({ product, storeSubdomain }: ProductCardArti
             {product.name}
           </p>
           {product.category && (
-            <p className="truncate text-xs text-muted-foreground">
+            <Text size="caption" truncate>
               {product.category}
-            </p>
+            </Text>
           )}
         </div>
 

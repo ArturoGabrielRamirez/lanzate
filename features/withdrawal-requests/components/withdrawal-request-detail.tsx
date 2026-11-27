@@ -114,10 +114,10 @@ export function WithdrawalRequestDetail({ detail, subdomain }: WithdrawalRequest
             </>
           ) : (
             <div className="space-y-3">
-              <p className="flex items-start gap-2 text-sm text-muted-foreground">
+              <Text size="xs" className="flex items-start gap-2">
                 <Link2Off className="mt-0.5 size-4 shrink-0" />
                 {t('noOrder')}
-              </p>
+              </Text>
               {detail.candidateOrders.length > 0 ? (
                 <div className="space-y-2">
                   <Text size="sm" >

@@ -11,6 +11,7 @@ import type { ActivityLogEntry } from '@/features/activity-log/types';
 import { BaseCard } from '@/features/global/components/base-card';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/global/components/tabs/tabs';
+import { Text } from '@/features/global/components/typography/text/text';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { getLikedProductsAction } from '@/features/user-profile/actions/get-liked-products.action';
 import { getPublicActivityLogsAction } from '@/features/user-profile/actions/get-public-activity-logs.action';
@@ -146,9 +147,9 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
               {/* Product info */}
               <div className="flex flex-col justify-center min-w-0 gap-0.5">
                 <p className="text-sm font-medium truncate">{item.product.name}</p>
-                <p className="text-xs text-muted-foreground truncate">
+                <Text size="caption" truncate>
                   {item.product.store.name}
-                </p>
+                </Text>
               </div>
             </Link>
           </BaseCard>

@@ -8,6 +8,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Button } from '@/features/global/components/button/button'
 import { CanvasEditorView } from '@/features/global/components/media/editor/canvas-editor-view'
 import { Spinner } from '@/features/global/components/spinner/spinner';
+import { Text } from '@/features/global/components/typography/text/text'
 import {
   CHECKERBOARD_BG_STYLE,
   IMAGE_EXPORT_QUALITY,
@@ -137,9 +138,9 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
             </div>
           </div>
           {remover.stage !== 'processing' && (
-            <p className="text-xs text-muted-foreground text-center max-w-xs">
+            <Text size="caption" align="center" className="max-w-xs">
               {t('firstTimeHint')}
-            </p>
+            </Text>
           )}
         </div>
       )}

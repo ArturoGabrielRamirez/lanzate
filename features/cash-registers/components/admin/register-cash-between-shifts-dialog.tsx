@@ -24,6 +24,7 @@ import {
 import { Form } from '@/features/global/components/form/Form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { formatError } from '@/features/global/utils/format-response';
 
@@ -81,9 +82,9 @@ export function RegisterCashBetweenShiftsDialog({ mode, register, onOpenChange, 
             contentButton={tDialog('submit')}
             onCancel={() => onOpenChange(false)}
           >
-              <p className="text-sm text-muted-foreground">
+              <Text size="xs">
                 {tShared('cashInRegister', { amount: formatCurrency(cashInRegister) })}
-              </p>
+              </Text>
               <NumberField
                 name="amount"
                 label={tDialog('amountLabel')}

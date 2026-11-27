@@ -20,6 +20,7 @@ import { dismissClaimPromptAction } from '@/features/auth/actions/dismiss-claim-
 import { ClaimableOrderCard } from '@/features/auth/components/claimable-order-card'
 import type { ClaimOrdersPanelProps } from '@/features/auth/types/components'
 import { Button } from '@/features/global/components/button/button'
+import { Text } from '@/features/global/components/typography/text/text'
 import { Title } from '@/features/global/components/typography/title/title';
 
 type ClaimMode = 'default' | 'selective'
@@ -80,13 +81,13 @@ export function ClaimOrdersPanel({ orders, locale, returnTo }: ClaimOrdersPanelP
       <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 lg:sticky lg:top-20 lg:self-start">
         <div className="space-y-1">
           <Title as="h1" size="xs">{t('title')}</Title>
-          <p className="text-sm text-muted-foreground">
+          <Text size="xs">
             {t('count', { count: orders.length })}
-          </p>
+          </Text>
           {mode === 'selective' && (
-            <p className="text-xs text-muted-foreground">
+            <Text size="caption">
               {t('selectCount', { selected: selectedIds.size, total: orders.length })}
-            </p>
+            </Text>
           )}
         </div>
 

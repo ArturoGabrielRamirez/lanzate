@@ -8,6 +8,7 @@ import { useBalanceLabels } from '@/features/cash-registers/hooks/use-balance-la
 import type { BalanceResultViewProps } from '@/features/cash-registers/types/cash-registers.types';
 import { formatSignedCash } from '@/features/cash-registers/utils/format-signed-cash';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /**
@@ -67,7 +68,7 @@ export function BalanceResultView({ result, hasCashScope }: BalanceResultViewPro
 
       <IndustrialCard tag={t('info.title')} contentClassName="p-3">
         {result.info.length === 0 ? (
-          <p className="py-1.5 text-sm text-muted-foreground">{t('info.empty')}</p>
+          <Text size="xs" className="py-1.5">{t('info.empty')}</Text>
         ) : (
           <dl className="divide-y divide-border/40">
             {result.info.map((line) => (

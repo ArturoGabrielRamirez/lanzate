@@ -40,6 +40,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { InputField } from '@/features/global/components/form';
+import { Text } from '@/features/global/components/typography/text/text';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
 import { MIN_DELETION_REASON_LENGTH } from '@/features/profile/constants';
@@ -181,9 +182,9 @@ export function DeleteConfirmationDialog({
             {/* Warning alert */}
             <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-3">
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
-              <p className="text-sm text-destructive">
+              <Text size="xs" tone="destructive">
                 {t('warning')}
-              </p>
+              </Text>
             </div>
 
             {/* ── Step 1 (both flows) / Email-password form ──────────────────── */}
@@ -246,9 +247,9 @@ export function DeleteConfirmationDialog({
             {/* ── Step 2 (OAuth-only) — OTP entry ──────────────────────────── */}
             {step === 'otp' && (
               <>
-                <p className="text-sm text-muted-foreground">
+                <Text size="xs">
                   {t('otpSent', { email: otpSentEmail })}
-                </p>
+                </Text>
 
                 {/* The one-time code keeps its spaced, centered look: it is read digit by digit */}
                 <InputField

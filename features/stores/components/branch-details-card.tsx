@@ -20,6 +20,7 @@ import { DetailsCard } from "@/features/global/components/details-card/details-c
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
+import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
 import { getBranchPaymentMethodsData } from "@/features/stores/data/get-branch-payment-methods.data";
@@ -173,9 +174,9 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
       {/* Inventario */}
       <DetailsSection title={tDetail("stockSummary.sectionTitle")}>
         {isArchived ? (
-          <p className="px-3 py-2 text-xs text-muted-foreground">
+          <Text size="caption" className="px-3 py-2">
             {tDetail("stockSummary.archivedPlaceholder")}
-          </p>
+          </Text>
         ) : (
           <>
             <DetailsItem

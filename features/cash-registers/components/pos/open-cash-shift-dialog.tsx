@@ -44,6 +44,7 @@ import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { Spinner } from '@/features/global/components/spinner/spinner';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { OFFLINE_QUEUE_CHANGED_EVENT, POS_CASH_SHIFT_OPERATION_SYNCED_EVENT } from '@/features/sales/constants/offline-queue';
@@ -341,14 +342,14 @@ export function OpenCashShiftDialog({
                 </div>
               )}
               {noBranches && (
-                <p className="text-sm text-muted-foreground">{t('store.cashRegisters.noBranches')}</p>
+                <Text size="xs">{t('store.cashRegisters.noBranches')}</Text>
               )}
 
               {showRegisters && registersState.kind === 'loading' && (
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Text size="xs" className="flex items-center gap-2">
                   <Spinner size="xs" />
                   {tDialog('loadingRegisters')}
-                </p>
+                </Text>
               )}
               {showRegisters && registersState.kind === 'error' && (
                 <div className="flex items-center justify-between gap-2 text-sm text-destructive">
@@ -378,7 +379,7 @@ export function OpenCashShiftDialog({
                       isRequired
                     />
                   ) : (
-                    <p className="text-sm text-muted-foreground">{tDialog('noFreeRegisters')}</p>
+                    <Text size="xs">{tDialog('noFreeRegisters')}</Text>
                   )}
 
                   {unavailableRegisters.length > 0 && (
@@ -393,9 +394,9 @@ export function OpenCashShiftDialog({
 
                   {selectedRegister && (
                     <>
-                      <p className="text-sm text-muted-foreground">
+                      <Text size="xs">
                         {tDialog('lastClosedCash', { amount: formatCurrency(expectedCash) })}
-                      </p>
+                      </Text>
                       <NumberField
                         name="countedCash"
                         label={tDialog('countedLabel')}
