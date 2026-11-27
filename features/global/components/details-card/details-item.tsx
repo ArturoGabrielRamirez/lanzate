@@ -31,7 +31,7 @@ export function DetailsItem({
   return (
     <div
       className={cn(
-        "group/row flex items-baseline justify-between gap-3 border-b border-border/40 py-1 last:border-b-0",
+        "group/row flex items-baseline justify-between gap-3 border-b border-border/40 py-1",
         className,
       )}
     >

@@ -21,7 +21,7 @@ export function DetailListItem({
   rootProps,
 }: DetailListItemProps) {
   return (
-    <Element className="flex flex-col gap-2 py-2" {...rootProps}>
+    <Element className="flex flex-col gap-2 border-b border-border/40 py-2" {...rootProps}>
       <div className="flex items-start gap-3">
         {icon && (
           <span className={itemIconContainerVariants({ size: 'sm', rounded: 'control', iconVariant: 'primary' })}>{icon}</span>

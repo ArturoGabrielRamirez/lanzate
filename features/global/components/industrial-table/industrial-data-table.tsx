@@ -39,7 +39,7 @@ export function IndustrialDataTable<T>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={getRowKey(row)} className="border-b border-border/40 last:border-0">
+            <tr key={getRowKey(row)} className={cn("border-b border-border/40", hasFooter && "last:border-0")}>
               {columns.map((column, index) => {
                 const value = column.accessor(row)
                 return (

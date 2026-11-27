@@ -108,7 +108,9 @@ describe('DetailsItem layout', () => {
     const { container } = render(<DetailsItem label="Expected" value="$ 0,00" hideEditButton />);
     const row = screen.getByText('Expected').parentElement!;
     expect(row.className).toContain('border-b');
-    expect(row.className).toContain('py-1 ');
+    expect(row.className).toContain('py-1');
+    // Every row keeps its divider, the last one too
+    expect(row.className).not.toContain('last:border-b-0');
     expect(container.querySelector('[data-slot="details-item-actions"]')!.className).toContain('h-5');
     expect(screen.getByText('$ 0,00')).toBeTruthy();
   });
