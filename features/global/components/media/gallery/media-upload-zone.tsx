@@ -95,9 +95,9 @@ export function MediaUploadZone({
       <UploadCloud className="w-8 h-8 text-muted-foreground" />
 
       <div className="text-center">
-        <p className="text-sm font-medium">
+        <Text size="xs" tone="inherit" weight="medium">
           {isAtLimit ? t('limitReached') : t('uploadPrompt')}
-        </p>
+        </Text>
         {!isAtLimit && (
           <Text size="caption" className="mt-0.5">
             {accept?.join(', ') ?? t('imagesButton')}

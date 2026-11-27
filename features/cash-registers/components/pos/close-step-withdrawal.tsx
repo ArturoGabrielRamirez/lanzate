@@ -36,9 +36,9 @@ export function CloseStepWithdrawal({ countedCash }: CloseStepWithdrawalProps) {
         autoFocus
         description={t('withdrawalHint')}
       />
-      <p className="text-sm font-semibold">
+      <Text size="xs" tone="inherit" weight="semibold">
         {leftInRegister < 0 ? t('exceedsCount') : t('leftInRegister', { amount: formatCurrency(leftInRegister) })}
-      </p>
+      </Text>
     </div>
   );
 }

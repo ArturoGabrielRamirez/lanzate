@@ -18,6 +18,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import type { AutocompleteFieldProps } from "@/features/global/types/form";
 import {
@@ -81,7 +82,7 @@ export function AutocompleteField({
           </InputGroupButton>
         </TooltipTrigger>
         <TooltipContent className="max-w-xs">
-          <p>{tooltip}</p>
+          <Text size="inherit" tone="inherit">{tooltip}</Text>
         </TooltipContent>
       </Tooltip>
     </InputGroupAddon>

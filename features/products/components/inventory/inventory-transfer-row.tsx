@@ -81,7 +81,7 @@ export function InventoryTransferRow({
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{variant.product.name}</p>
+            <Text size="inherit" tone="inherit" truncate weight="medium">{variant.product.name}</Text>
             {variant.name && (
               <Text size="xs" truncate>
                 {variant.name}
@@ -171,9 +171,9 @@ export function InventoryTransferRow({
 
           {/* Stock per branch (mobile) */}
           <div className="space-y-2">
-            <p className="text-sm font-medium">
+            <Text size="xs" tone="inherit" weight="medium">
               {t("stockByBranch", { defaultValue: "Stock by Branch" })}:
-            </p>
+            </Text>
             <div className="grid grid-cols-2 gap-2">
               {branches.map((branch) => {
                 const stock = getStockForBranch(branch.id);

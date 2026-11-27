@@ -11,6 +11,7 @@ import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import type { BillingPageHeaderProps } from '@/features/billing/types/components';
+import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
 import { Link } from '@/i18n/navigation';
 
@@ -31,7 +32,7 @@ export function BillingPageHeader({ title, subtitle }: BillingPageHeaderProps) {
 
       {/* Title and Subtitle */}
       <Title size="display">{title}</Title>
-      <p className="mt-2 text-muted-foreground">{subtitle}</p>
+      <Text size="inherit" tone="muted" className="mt-2">{subtitle}</Text>
     </div>
   );
 }

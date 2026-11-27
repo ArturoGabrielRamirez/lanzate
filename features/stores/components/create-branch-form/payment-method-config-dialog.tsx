@@ -180,7 +180,7 @@ export function PaymentMethodConfigDialog({
                     {/* 3b. QR upload — MERCADOPAGO method only, not custom */}
                     {showQrUpload && (
                         <div className="space-y-2">
-                            <p className="text-sm font-medium">{t("qrUpload.sectionLabel")}</p>
+                            <Text size="xs" tone="inherit" weight="medium">{t("qrUpload.sectionLabel")}</Text>
                             {qrManager.items.length > 0 ? (
                                 <MediaGrid
                                     items={qrManager.items}

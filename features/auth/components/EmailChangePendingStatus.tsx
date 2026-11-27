@@ -169,14 +169,14 @@ export function EmailChangePendingStatus({
               <Mail className="size-4 text-muted-foreground shrink-0" />
               <div>
                 <Text size="caption">{t("steps.oldEmail")}</Text>
-                <p className="text-sm font-medium">{oldEmail}</p>
+                <Text size="xs" tone="inherit" weight="medium">{oldEmail}</Text>
               </div>
             </div>
             <div className="flex items-center gap-3">
               <Mail className="size-4 text-primary shrink-0" />
               <div>
                 <Text size="caption">{t("steps.newEmail")}</Text>
-                <p className="text-sm font-medium">{newEmail}</p>
+                <Text size="xs" tone="inherit" weight="medium">{newEmail}</Text>
               </div>
             </div>
           </div>

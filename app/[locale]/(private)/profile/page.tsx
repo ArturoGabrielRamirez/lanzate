@@ -66,7 +66,7 @@ export default async function ProfilePage() {
         <MembershipSummaryCard subscriptionStatus={subscriptionResult.payload} />
       ) : (
         <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-          <p className="text-muted-foreground">{tBilling("loading")}</p>
+          <Text size="inherit" tone="muted">{tBilling("loading")}</Text>
         </div>
       )}
     </div>

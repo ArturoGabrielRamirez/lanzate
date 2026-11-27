@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Badge } from "@/features/global/components/badge/badge";
 import { Item } from "@/features/global/components/item/item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import {
   SECTION_SIDEBAR_ROW_COLLAPSED_CLASSNAME,
   SECTION_SIDEBAR_ROW_EXPANDED_CLASSNAME,
@@ -70,7 +71,7 @@ export function SectionSideNavRow({ item, collapsed }: SectionSideNavRowProps) {
         )}
       </TooltipTrigger>
       <TooltipContent side="right">
-        <p>{item.label}</p>
+        <Text size="inherit" tone="inherit">{item.label}</Text>
       </TooltipContent>
     </Tooltip>
   );

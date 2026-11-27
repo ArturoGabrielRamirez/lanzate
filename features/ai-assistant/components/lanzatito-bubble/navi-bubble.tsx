@@ -18,6 +18,7 @@ import { useState } from 'react';
 
 import type { NaviBubbleProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 
 export function NaviBubble({
   isVisible,
@@ -60,7 +61,7 @@ export function NaviBubble({
             {!confirming ? (
               <>
                 {/* Message */}
-                <p className="text-xs text-foreground pr-5 leading-snug">{message}</p>
+                <Text size="caption" tone="foreground" leading="snug" className="pr-5">{message}</Text>
 
                 {/* Never show again — first step */}
                 <Button
@@ -75,9 +76,9 @@ export function NaviBubble({
             ) : (
               <>
                 {/* Confirm step */}
-                <p className="text-xs text-foreground pr-5 leading-snug">
+                <Text size="caption" tone="foreground" leading="snug" className="pr-5">
                   {t('confirmQuestion')}
-                </p>
+                </Text>
                 <div className="mt-2 flex items-center gap-2">
                   <Button
                     variant="link"

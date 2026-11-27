@@ -10,6 +10,7 @@ import { BaseCard, BaseCardHeader } from '@/features/global/components/base-card
 import { Button } from '@/features/global/components/button/button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { safeTranslate, translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { voidOrderPaymentAction } from '@/features/sales/actions/void-order-payment.action';
@@ -311,10 +312,10 @@ export function PaymentCardRow({
                 </div>
                 <CollapsibleContent className="mt-1.5 flex flex-col gap-0.5 border-t border-dashed border-muted-foreground/15 pt-1.5">
                   {refundDate && (
-                    <p className="font-mono">{refundDate}</p>
+                    <Text size="inherit" tone="inherit" mono>{refundDate}</Text>
                   )}
                   {refund.reason && (
-                    <p className="italic">{refund.reason}</p>
+                    <Text size="inherit" tone="inherit" className="italic">{refund.reason}</Text>
                   )}
                   {mpRefundId && (
                     <span className="flex items-center gap-1">

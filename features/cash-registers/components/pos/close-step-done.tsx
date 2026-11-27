@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import type { CloseStepDoneProps } from '@/features/cash-registers/types/cash-registers.types';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /**
@@ -18,10 +19,10 @@ export function CloseStepDone({ result, registerName, receiptHref = null }: Clos
 
   return (
     <div className="space-y-4">
-      <p className="flex items-center gap-2 text-sm font-semibold">
+      <Text size="xs" tone="inherit" weight="semibold" className="flex items-center gap-2">
         <CheckCircle2 className="size-4 text-emerald-500" aria-hidden />
         {t('title', { register: registerName })}
-      </p>
+      </Text>
       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-sm">
         <dt className="text-muted-foreground">{t('expected')}</dt>
         <dd className="text-right tabular-nums">{formatCurrency(result.closingExpectedCash)}</dd>

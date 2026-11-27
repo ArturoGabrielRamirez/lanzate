@@ -205,9 +205,9 @@ export function AlertSettingsContent({
               />
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <p className="text-sm font-medium">
+                  <Text size="xs" tone="inherit" weight="medium">
                     {t("lowStock.threshold.label")}
-                  </p>
+                  </Text>
                   <Text size="caption">
                     {t("lowStock.threshold.description")}
                   </Text>
@@ -259,9 +259,9 @@ export function AlertSettingsContent({
               />
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <p className="text-sm font-medium">
+                  <Text size="xs" tone="inherit" weight="medium">
                     {t("dailySummary.hour.label")}
-                  </p>
+                  </Text>
                   <Text size="caption">
                     {t("dailySummary.hour.description")}
                   </Text>
@@ -313,9 +313,9 @@ export function AlertSettingsContent({
               />
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <p className="text-sm font-medium">
+                  <Text size="xs" tone="inherit" weight="medium">
                     {t("weeklyReport.day.label")}
-                  </p>
+                  </Text>
                   <Text size="caption">
                     {t("weeklyReport.day.description")}
                   </Text>

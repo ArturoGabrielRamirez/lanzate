@@ -173,7 +173,7 @@ function MpRefundEntry({
       {!hideHeader && (
         <div className="flex items-center gap-1.5">
           <SiMercadopago className="size-4 text-[#009EE3] shrink-0" />
-          <p className="text-sm font-medium">{t('detail.mpRefund.title')}</p>
+          <Text size="xs" tone="inherit" weight="medium">{t('detail.mpRefund.title')}</Text>
         </div>
       )}
       <Text size="caption">

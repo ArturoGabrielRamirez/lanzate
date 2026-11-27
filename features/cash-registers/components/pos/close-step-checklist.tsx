@@ -11,6 +11,7 @@ import { PendingSupplierPaymentsList } from '@/features/cash-registers/component
 import { useCloseCashShiftSource } from '@/features/cash-registers/hooks/use-close-cash-shift-source';
 import type { CashShiftPendingSupplierPaymentRow, CloseStepChecklistProps } from '@/features/cash-registers/types/cash-registers.types';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 
 import type { CashMovementType } from '@prisma/client';
 
@@ -31,7 +32,7 @@ export function CloseStepChecklist({ storeId, shift, canRecordMovements }: Close
 
   return (
     <div className="space-y-4">
-      <p className="text-sm">{t('question')}</p>
+      <Text size="xs" tone="inherit">{t('question')}</Text>
 
       <section className="space-y-2" aria-label={t('movementsTitle')}>
         <div className="flex items-center justify-between gap-2">

@@ -50,19 +50,19 @@ export function BalanceResultView({ result, hasCashScope }: BalanceResultViewPro
             </p>
           )}
           {hasCashScope && (
-            <p className="flex items-start gap-1.5">
+            <Text size="inherit" tone="inherit" className="flex items-start gap-1.5">
               <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
               {t('scopeIgnored')}
-            </p>
+            </Text>
           )}
-          <p className="flex items-start gap-1.5">
+          <Text size="inherit" tone="inherit" className="flex items-start gap-1.5">
             <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
             {t('basis')}
-          </p>
-          <p className="flex items-start gap-1.5">
+          </Text>
+          <Text size="inherit" tone="inherit" className="flex items-start gap-1.5">
             <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
             {t('mpFees')}
-          </p>
+          </Text>
         </div>
       </IndustrialCard>
 

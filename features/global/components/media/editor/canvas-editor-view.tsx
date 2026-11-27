@@ -230,7 +230,7 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
         ) : (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
             <Spinner size="lg" />
-            <p className="text-sm">{t('loadingEditor')}</p>
+            <Text size="xs" tone="inherit">{t('loadingEditor')}</Text>
           </div>
         )}
 

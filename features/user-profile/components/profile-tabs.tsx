@@ -146,7 +146,7 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
 
               {/* Product info */}
               <div className="flex flex-col justify-center min-w-0 gap-0.5">
-                <p className="text-sm font-medium truncate">{item.product.name}</p>
+                <Text size="xs" tone="inherit" weight="medium" truncate>{item.product.name}</Text>
                 <Text size="caption" truncate>
                   {item.product.store.name}
                 </Text>

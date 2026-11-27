@@ -90,7 +90,7 @@ export function BarcodeScannerView({ onScan, onClose, continuous = false, onErro
             {!scanner.isScanning && !scanner.error && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
                 <ScanLine className="w-12 h-12 animate-pulse" />
-                <p className="text-sm">{t('starting')}</p>
+                <Text size="xs" tone="inherit">{t('starting')}</Text>
               </div>
             )}
           </>

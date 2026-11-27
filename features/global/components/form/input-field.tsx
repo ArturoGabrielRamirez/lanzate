@@ -11,6 +11,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME, FIELD_SURFACE_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import { type InputFieldProps } from "@/features/global/types/form";
 import { sanitizeNumericInput } from "@/features/global/utils/sanitize-numeric-input";
@@ -211,7 +212,7 @@ export function InputField({
                     </InputGroupButton>
                   </TooltipTrigger>
                   <TooltipContent className="max-w-xs">
-                    <p>{tooltip}</p>
+                    <Text size="inherit" tone="inherit">{tooltip}</Text>
                   </TooltipContent>
                 </Tooltip>
               </InputGroupAddon>
@@ -350,7 +351,7 @@ export function InputField({
                             </InputGroupButton>
                           </TooltipTrigger>
                       <TooltipContent className="max-w-xs">
-                        <p>{tooltip}</p>
+                        <Text size="inherit" tone="inherit">{tooltip}</Text>
                       </TooltipContent>
                     </Tooltip>
                   </InputGroupAddon>

@@ -24,6 +24,7 @@ import type { SubscriptionStatusCardProps } from '@/features/billing/types/compo
 import { formatDateForArgentina, getStatusBadgeVariant } from '@/features/billing/utils/subscription-status-card.utils';
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
+import { Text } from '@/features/global/components/typography/text/text';
 import { isFreePlan, isEnterprisePlan } from '@/features/subscriptions/config';
 import { Link } from '@/i18n/navigation';
 
@@ -79,7 +80,7 @@ export function SubscriptionStatusCard({
           {/* Upgrade Buttons */}
           {!isEnterprisePlan(planType) && (
             <div className="pt-3 border-t space-y-2">
-              <p className="text-sm font-medium text-foreground">{tCard('upgradeSectionTitle')}</p>
+              <Text size="xs" tone="foreground" weight="medium">{tCard('upgradeSectionTitle')}</Text>
               <div className="grid grid-cols-2 gap-2 sm:flex-row">
                 {isFreePlan(planType) && (
                   <SubscriptionUpgradeButton

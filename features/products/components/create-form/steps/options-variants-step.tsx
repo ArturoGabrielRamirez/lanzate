@@ -964,7 +964,7 @@ export function OptionsVariantsStep({
         </InputGroupButton>
       </TooltipTrigger>
       <TooltipContent>
-        <p>{t("unlimitedStockLabel")}</p>
+        <Text size="inherit" tone="inherit">{t("unlimitedStockLabel")}</Text>
       </TooltipContent>
     </Tooltip>
   );
@@ -990,8 +990,8 @@ export function OptionsVariantsStep({
             </span>
           </TooltipTrigger>
           <TooltipContent className="max-w-64">
-            <p>{t("stockAdjustTooltip")}</p>
-            {!(canManageStock && stockAdjust) && <p className="mt-1">{t("stockAdjustNoPermission")}</p>}
+            <Text size="inherit" tone="inherit">{t("stockAdjustTooltip")}</Text>
+            {!(canManageStock && stockAdjust) && <Text size="inherit" tone="inherit" className="mt-1">{t("stockAdjustNoPermission")}</Text>}
           </TooltipContent>
         </Tooltip>
         {canManageStock && stockAdjust && (
@@ -1073,7 +1073,7 @@ export function OptionsVariantsStep({
             </InputGroupButton>
           </TooltipTrigger>
           <TooltipContent>
-            <p>{t("unlimitedStockLabel")}</p>
+            <Text size="inherit" tone="inherit">{t("unlimitedStockLabel")}</Text>
           </TooltipContent>
         </Tooltip>
         </>
@@ -1101,7 +1101,7 @@ export function OptionsVariantsStep({
         </Link>
       </TooltipTrigger>
       <TooltipContent>
-        <p>{t("variantLockedTooltip")}</p>
+        <Text size="inherit" tone="inherit">{t("variantLockedTooltip")}</Text>
       </TooltipContent>
     </Tooltip>
   );
@@ -1824,7 +1824,7 @@ export function OptionsVariantsStep({
                         </div>
                         <Text size="caption">{t("valueHint")}</Text>
                         {draftNewVariantsCount > 0 && (
-                          <p className="text-xs font-medium text-foreground">{t("valuesImpact", { count: draftNewVariantsCount })}</p>
+                          <Text size="caption" tone="foreground" weight="medium">{t("valuesImpact", { count: draftNewVariantsCount })}</Text>
                         )}
                         {draftReplacesVariants && (
                           <Text role="alert" size="caption" tone="destructive">{t("optionReplacesVariants")}</Text>
@@ -2211,7 +2211,7 @@ export function OptionsVariantsStep({
                 className="overflow-hidden"
               >
                 <div className="border rounded-lg p-4 space-y-4">
-                  <p className="text-sm font-medium">{tConfig("initialBatchTitle")}</p>
+                  <Text size="xs" tone="inherit" weight="medium">{tConfig("initialBatchTitle")}</Text>
                   <Text size="caption">{tConfig("initialBatchDescription")}</Text>
 
                   <div className="grid grid-cols-2 gap-3">

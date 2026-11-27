@@ -16,6 +16,7 @@ import { useTranslations } from 'next-intl'
 import { Button } from '@/features/global/components/button/button'
 import { CheckboxField } from '@/features/global/components/form';
 import { NumberStepper } from '@/features/global/components/number-stepper/number-stepper'
+import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import type { OrderRefundLine, RefundItemsPickerProps, RefundSelection } from '@/features/sales/types/order-detail.types'
 import { computeRefundLineAmount } from '@/features/sales/utils/compute-refund-line-amount'
@@ -112,7 +113,7 @@ export function RefundItemsPicker({ lines, selection, onSelectionChange, currenc
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium">{t('title')}</p>
+        <Text size="xs" tone="inherit" weight="medium">{t('title')}</Text>
         {pendingLines.length > 0 && (
           <Button variant="link" size="sm" className="h-auto p-0 text-xs" disabled={disabled} onClick={() => toggleLines(pendingLines, !allPicked)}>
             {allPicked ? t('clearAll') : t('selectAll')}

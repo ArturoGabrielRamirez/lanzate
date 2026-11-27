@@ -83,7 +83,7 @@ export function FollowersDialog({ userId, open, onOpenChange }: StatsDialogProps
                       onClick={() => onOpenChange(false)}
                     >
                       {follower.displayName && (
-                        <p className="text-sm font-medium truncate">{follower.displayName}</p>
+                        <Text size="xs" tone="inherit" weight="medium" truncate>{follower.displayName}</Text>
                       )}
                       <Text size="caption" truncate>@{follower.username}</Text>
                     </Link>

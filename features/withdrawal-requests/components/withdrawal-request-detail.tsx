@@ -51,36 +51,36 @@ export function WithdrawalRequestDetail({ detail, subdomain }: WithdrawalRequest
           {(detail.unanswered || detail.isLate || detail.orderUnpaid || detail.linkKind === 'EMAIL_MISMATCH') && (
             <div className="space-y-1">
               {detail.unanswered && (
-                <p className="flex items-start gap-2 text-sm">
+                <Text size="xs" tone="inherit" className="flex items-start gap-2">
                   <Badge size="sm" variant="destructive">
                     {tFlags('unanswered')}
                   </Badge>
                   <span className="text-muted-foreground">{t('unansweredNote')}</span>
-                </p>
+                </Text>
               )}
               {detail.isLate && (
-                <p className="flex items-start gap-2 text-sm">
+                <Text size="xs" tone="inherit" className="flex items-start gap-2">
                   <Badge size="sm" variant="warning">
                     {tFlags('late')}
                   </Badge>
                   <span className="text-muted-foreground">{t('lateNote')}</span>
-                </p>
+                </Text>
               )}
               {detail.orderUnpaid && (
-                <p className="flex items-start gap-2 text-sm">
+                <Text size="xs" tone="inherit" className="flex items-start gap-2">
                   <Badge size="sm" variant="warning">
                     {tFlags('orderUnpaid')}
                   </Badge>
                   <span className="text-muted-foreground">{t('orderUnpaidNote')}</span>
-                </p>
+                </Text>
               )}
               {detail.linkKind === 'EMAIL_MISMATCH' && (
-                <p className="flex items-start gap-2 text-sm">
+                <Text size="xs" tone="inherit" className="flex items-start gap-2">
                   <Badge size="sm" variant="warning">
                     {tFlags('emailMismatch')}
                   </Badge>
                   <span className="text-muted-foreground">{t('emailMismatchNote')}</span>
-                </p>
+                </Text>
               )}
             </div>
           )}

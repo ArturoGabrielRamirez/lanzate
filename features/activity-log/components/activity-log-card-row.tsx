@@ -75,7 +75,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
                   {relativeTime}
                 </time>
               </TooltipTrigger>
-              <TooltipContent><p>{fullDate}</p></TooltipContent>
+              <TooltipContent><Text size="inherit" tone="inherit">{fullDate}</Text></TooltipContent>
             </Tooltip>
           </TooltipProvider>
         }
@@ -118,7 +118,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
               </time>
             </TooltipTrigger>
             <TooltipContent>
-              <p>{fullDate}</p>
+              <Text size="inherit" tone="inherit">{fullDate}</Text>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

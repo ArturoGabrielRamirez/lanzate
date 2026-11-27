@@ -28,6 +28,7 @@ import { ExpandToggleButton } from '@/features/global/components/button/expand-t
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/global/components/tooltip/tooltip';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { EditSaleEventDialog } from '@/features/sale-events/components/edit-sale-event-dialog';
 import { GenerateFlyerDialog } from '@/features/sale-events/components/generate-flyer-dialog';
@@ -151,7 +152,7 @@ export function SaleEventCardRow({
                     />
                   </TooltipTrigger>
                   <TooltipContent className="space-y-1.5">
-                    <p>{t('table.expiredProductsWarning')}</p>
+                    <Text size="inherit" tone="inherit">{t('table.expiredProductsWarning')}</Text>
                     <Link
                       href={`/stores/${subdomain}/products/expiry`}
                       target="_blank"

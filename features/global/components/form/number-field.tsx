@@ -20,6 +20,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import { type NumberFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
@@ -214,7 +215,7 @@ export function NumberField({
               </GlobalButton>
             </TooltipTrigger>
             <TooltipContent className="max-w-xs">
-              {typeof tooltip === "string" ? <p>{tooltip}</p> : tooltip}
+              {typeof tooltip === "string" ? <Text size="inherit" tone="inherit">{tooltip}</Text> : tooltip}
             </TooltipContent>
           </Tooltip>
         )}

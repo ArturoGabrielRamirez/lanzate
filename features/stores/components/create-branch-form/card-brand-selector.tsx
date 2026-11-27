@@ -30,7 +30,7 @@ export function CardBrandSelector({ selected, onChange }: CardBrandSelectorProps
 
     return (
         <div className="space-y-2">
-            <p className="text-sm font-medium">{t("cardBrands.sectionLabel")}</p>
+            <Text size="xs" tone="inherit" weight="medium">{t("cardBrands.sectionLabel")}</Text>
             <div className="flex flex-wrap gap-2" data-testid="card-brand-selector">
                 {CARD_BRANDS.map((brand) => {
                     const isSelected = selectedSet.has(brand);

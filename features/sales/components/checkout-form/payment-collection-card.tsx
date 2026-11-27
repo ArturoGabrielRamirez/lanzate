@@ -6,6 +6,7 @@ import { SiWhatsapp } from "react-icons/si";
 
 import { Button } from "@/features/global/components/button/button";
 import { CopyButton } from "@/features/global/components/button/copy-button";
+import { Text } from "@/features/global/components/typography/text/text";
 import type { PaymentCollectionCardProps } from "@/features/sales/types/checkout-form.types";
 
 /**
@@ -153,7 +154,7 @@ export function PaymentCollectionCard({
             {/* QR image block — above alias/paymentLink rows */}
             {showQr && (
                 <div className="flex flex-col items-center gap-1 pb-1" data-testid="qr-image-block">
-                    <p className="text-muted-foreground">{t("qrScanLabel")}</p>
+                    <Text size="inherit" tone="muted">{t("qrScanLabel")}</Text>
                     <img
                         src={data.qrImageUrl!}
                         alt="QR MercadoPago"

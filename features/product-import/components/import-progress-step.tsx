@@ -22,7 +22,7 @@ export function ImportProgressStep({ progress, stopping }: ImportProgressStepPro
       >
         <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${percent}%` }} />
       </div>
-      <p className="text-center font-mono text-sm">{t("progress", { processed: progress.processed, total: progress.total })}</p>
+      <Text size="xs" tone="inherit" align="center" mono>{t("progress", { processed: progress.processed, total: progress.total })}</Text>
       <Text size="caption" align="center">{stopping ? t("stopping") : t("keepOpen")}</Text>
     </div>
   );

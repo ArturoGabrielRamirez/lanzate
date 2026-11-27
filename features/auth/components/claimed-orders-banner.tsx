@@ -44,9 +44,9 @@ export function ClaimedOrdersBanner({ claimedCount }: ClaimedOrdersBannerProps) 
       <div className="flex flex-col gap-3 pr-8 sm:flex-row sm:items-center sm:justify-between">
         {/* Message */}
         <div className="space-y-0.5">
-          <p className="text-sm font-semibold">
+          <Text size="xs" tone="inherit" weight="semibold">
             {t('message', { count: claimedCount })}
-          </p>
+          </Text>
           <Text size="caption">
             {t('description')}
           </Text>

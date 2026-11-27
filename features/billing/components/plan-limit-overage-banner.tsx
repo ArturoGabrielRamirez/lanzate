@@ -12,6 +12,7 @@ import { AlertTriangle } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { Item } from '@/features/global/components/item/item';
+import { Text } from '@/features/global/components/typography/text/text';
 import { getPlanDisplayName } from '@/features/subscriptions/config';
 import type { PlanLimitOverages } from '@/features/subscriptions/types/plan-limits.types';
 
@@ -49,7 +50,7 @@ export async function PlanLimitOverageBanner({
       descriptionClassName="whitespace-normal overflow-visible"
       description={
         <>
-        <p>{t('description', { plan: tRoot(getPlanDisplayName(accountType)) })}</p>
+        <Text size="inherit" tone="inherit">{t('description', { plan: tRoot(getPlanDisplayName(accountType)) })}</Text>
         <ul className="mt-2 list-disc pl-4">
           {overages.stores && (
             <li>

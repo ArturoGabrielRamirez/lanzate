@@ -19,6 +19,7 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { InputField } from '@/features/global/components/form';
 import { Form } from '@/features/global/components/form/Form';
+import { Text } from '@/features/global/components/typography/text/text';
 import { updatePublicProfileAction } from '@/features/user-profile/actions/update-public-profile.action';
 import { PrivacyToggleRow } from '@/features/user-profile/components/privacy-toggle-row';
 import { BIO_MAX_CHARS } from '@/features/user-profile/constants';
@@ -140,7 +141,7 @@ export function EditProfileDialog({ user }: EditProfileDialogProps) {
             />
 
             <div className="flex flex-col gap-3 border-t border-border pt-4">
-              <p className="text-sm font-semibold">{t('privacyLabel')}</p>
+              <Text size="xs" tone="inherit" weight="semibold">{t('privacyLabel')}</Text>
               {PRIVACY_ROWS.map((row) => (
                 <PrivacyToggleRow
                   key={row.name}

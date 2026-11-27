@@ -103,12 +103,12 @@ export function AddVariantDialog({ open, onOpenChange, state, trackInventory, on
 
           <div className="min-h-10 space-y-1 text-sm">
             {result.ok && (
-              <p className="text-foreground">{t("addVariantPreview", { label: result.added.attributeCombination })}</p>
+              <Text size="inherit" tone="foreground">{t("addVariantPreview", { label: result.added.attributeCombination })}</Text>
             )}
             {!result.ok && result.reason === "duplicate" && (
-              <p role="alert" className="text-destructive">
+              <Text role="alert" size="inherit" tone="destructive">
                 {t("addVariantDuplicate", { label: pickedLabel })}
-              </p>
+              </Text>
             )}
             {addsNewValue && <Text size="caption">{t("addVariantLeftOutNote")}</Text>}
           </div>

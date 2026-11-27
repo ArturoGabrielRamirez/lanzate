@@ -52,7 +52,7 @@ export function AddressStep() {
 
                     <div className="flex items-center justify-center p-8 border-2 border-dashed rounded-lg bg-muted/30">
                         <div className="text-center space-y-2">
-                            <p className="text-sm font-medium">{t("mapTitle")}</p>
+                            <Text size="xs" tone="inherit" weight="medium">{t("mapTitle")}</Text>
                             <Text size="caption">
                                 {t("mapDescription")}
                             </Text>

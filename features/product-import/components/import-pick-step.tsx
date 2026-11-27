@@ -95,7 +95,7 @@ export function ImportPickStep({
         )}
       >
         {isReading ? <Spinner size="lg" className="text-primary" /> : <FileSpreadsheet className="size-8 text-primary" aria-hidden="true" />}
-        <p className="text-sm font-medium">{isReading ? t("reading") : t("dropLabel")}</p>
+        <Text size="xs" tone="inherit" weight="medium">{isReading ? t("reading") : t("dropLabel")}</Text>
         <Text size="caption">{t("dropHint", { max: MAX_IMPORT_ROWS })}</Text>
         <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => inputRef.current?.click()}>
           {t("chooseFile")}
@@ -121,8 +121,8 @@ export function ImportPickStep({
       )}
 
       <div className="flex flex-col gap-2 text-xs text-muted-foreground">
-        <p>{t("excelHint")}</p>
-        <p>{t("tiendanubeHint")}</p>
+        <Text size="inherit" tone="inherit">{t("excelHint")}</Text>
+        <Text size="inherit" tone="inherit">{t("tiendanubeHint")}</Text>
         <Button
           type="button"
           variant="link"

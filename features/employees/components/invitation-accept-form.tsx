@@ -73,7 +73,7 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
           </div>
           <div>
             <Title as="h1" size="md">{invitation.store.name}</Title>
-            <p className="mt-1 text-muted-foreground">{pageTitle}</p>
+            <Text size="inherit" tone="muted" className="mt-1">{pageTitle}</Text>
           </div>
         </div>
 

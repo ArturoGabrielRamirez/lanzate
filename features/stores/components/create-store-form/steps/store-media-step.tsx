@@ -66,7 +66,7 @@ export function StoreMediaStep() {
                 {/* Logo section */}
                 <div className="flex flex-col gap-2">
                     <div>
-                        <p className="text-sm font-medium">{tForm('media.logo.label')}</p>
+                        <Text size="xs" tone="inherit" weight="medium">{tForm('media.logo.label')}</Text>
                         <Text size="caption">{tForm('media.logo.description')}</Text>
                     </div>
                     {logoManager.items.length > 0 ? (
@@ -96,7 +96,7 @@ export function StoreMediaStep() {
                 {/* Banner section */}
                 <div className="flex flex-col gap-2">
                     <div>
-                        <p className="text-sm font-medium">{tForm('media.banner.label')}</p>
+                        <Text size="xs" tone="inherit" weight="medium">{tForm('media.banner.label')}</Text>
                         <Text size="caption">{tForm('media.banner.description')}</Text>
                     </div>
                     {bannerManager.items.length > 0 ? (

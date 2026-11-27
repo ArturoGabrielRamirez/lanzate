@@ -63,7 +63,7 @@ export function ImportedDraftsBanner({ storeId, canActivate }: ImportedDraftsBan
 
       <div className="flex flex-col gap-3 pr-8 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-0.5">
-          <p className="text-sm font-semibold">{t("bannerMessage", { count: draftIds.length })}</p>
+          <Text size="xs" tone="inherit" weight="semibold">{t("bannerMessage", { count: draftIds.length })}</Text>
           <Text size="caption">{t("bannerDescription")}</Text>
         </div>
         {canActivate && (

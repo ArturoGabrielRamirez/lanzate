@@ -23,9 +23,9 @@ export function QuotaExhaustedView() {
       <NaviMascot state="error" size={80} />
 
       <div className="space-y-2">
-        <p className="font-semibold text-sm text-foreground">
+        <Text size="xs" tone="foreground" weight="semibold">
           {t('quotaExhausted')}
-        </p>
+        </Text>
         <Text size="caption">
           {t('quotaExhaustedDescription')}
         </Text>

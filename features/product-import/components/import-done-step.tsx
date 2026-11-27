@@ -46,7 +46,7 @@ export function ImportDoneStep({
       {summary.created > 0 && (
         <BaseSurface variant="success" padding="md" rounded="none" className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-0.5">
-            <p className="font-medium">{t("createdTitle", { count: summary.created })}</p>
+            <Text size="inherit" tone="inherit" weight="medium">{t("createdTitle", { count: summary.created })}</Text>
             <Text size="caption">{activatedCount === null ? t("draftNotice") : t("activatedNotice")}</Text>
           </div>
           {canActivate &&

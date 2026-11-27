@@ -38,9 +38,9 @@ export function ProductCardArtifact({ product, storeSubdomain }: ProductCardArti
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-foreground">
+          <Text size="xs" tone="foreground" truncate weight="semibold">
             {product.name}
-          </p>
+          </Text>
           {product.category && (
             <Text size="caption" truncate>
               {product.category}

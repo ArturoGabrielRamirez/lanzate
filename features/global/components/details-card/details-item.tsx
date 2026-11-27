@@ -10,6 +10,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import type { DetailsItemProps, EditTriggerTooltipProps } from "@/features/global/types/details-card.types";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -97,7 +98,7 @@ function EditTriggerTooltip({ tip, children }: EditTriggerTooltipProps) {
             {children}
           </span>
         </TooltipTrigger>
-        <TooltipContent><p>{tip}</p></TooltipContent>
+        <TooltipContent><Text size="inherit" tone="inherit">{tip}</Text></TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );

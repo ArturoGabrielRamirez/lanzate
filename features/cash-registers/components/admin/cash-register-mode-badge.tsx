@@ -52,10 +52,10 @@ export function CashRegisterModeBadge({ mode, subdomain, canConfigure }: CashReg
             </Badge>
             <Text size="xs">{t(`modes.${mode}.description`)}</Text>
           </div>
-          <p className="text-sm text-foreground">
+          <Text size="xs" tone="foreground">
             {t('list.mode.configuredIn')}
             {!canConfigure && <> {t('list.mode.askManager')}</>}
-          </p>
+          </Text>
           {canConfigure && (
             <Button asChild variant="outline" size="field" className="w-full">
               <Link href={`/stores/${subdomain}/settings/pos`} onClick={close}>

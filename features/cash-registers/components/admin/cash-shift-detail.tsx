@@ -89,19 +89,19 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div className="border border-border p-3">
               <Text size="caption">{t('closingDifference')}</Text>
-              <p className="font-mono text-lg font-semibold tabular-nums">
+              <Text size="lg" tone="inherit" mono className="tabular-nums">
                 {closingDifference === null ? notCounted : formatSignedCash(closingDifference)}
-              </p>
+              </Text>
             </div>
             <div className="border border-border p-3">
               <Text size="caption">{t('adjustmentsTotal')}</Text>
-              <p className="font-mono text-lg font-semibold tabular-nums">{formatSignedCash(adjustmentsTotal)}</p>
+              <Text size="lg" tone="inherit" mono className="tabular-nums">{formatSignedCash(adjustmentsTotal)}</Text>
             </div>
             <div className="border border-primary/40 p-3">
               <Text size="caption">{t('explainedDifference')}</Text>
-              <p className="font-mono text-lg font-semibold tabular-nums">
+              <Text size="lg" tone="inherit" mono className="tabular-nums">
                 {explainedDifference === null ? notCounted : formatSignedCash(explainedDifference)}
-              </p>
+              </Text>
             </div>
           </div>
 

@@ -43,7 +43,7 @@ export function StoreExpenseList({ items, onVoid }: StoreExpenseListProps) {
                 <Text size="caption">
                   {formatBalanceDay(item.spentDay)} · {item.branchName ?? t('wholeStore')}
                 </Text>
-                <p className="break-words text-sm">{item.reason}</p>
+                <Text size="xs" tone="inherit" className="break-words">{item.reason}</Text>
                 {item.description && <Text size="caption" className="break-words">{item.description}</Text>}
                 {voided && item.voidReason && (
                   <Text size="caption" className="break-words">{t('voidReason', { reason: item.voidReason })}</Text>

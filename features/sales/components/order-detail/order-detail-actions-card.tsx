@@ -132,7 +132,7 @@ export function OrderDetailActionsCard({
               key={refund.id}
               className="flex flex-col gap-1.5 rounded-md border border-dashed border-muted-foreground/30 bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
             >
-              <p>{t("detail.panelRefunds.description", { amount: formatCurrency(refund.amount, "es-AR", currency) })}</p>
+              <Text size="inherit" tone="inherit">{t("detail.panelRefunds.description", { amount: formatCurrency(refund.amount, "es-AR", currency) })}</Text>
               <Button
                 variant="outline"
                 size="xs"

@@ -34,7 +34,7 @@ export function RefundCashSourceField({ orderId, cashContext, value, onValueChan
 
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-sm font-medium">{t('label')}</p>
+      <Text size="xs" tone="inherit" weight="medium">{t('label')}</Text>
       <ToggleGroup<RefundCashSource>
         aria-label={t('label')}
         fullWidth="always"

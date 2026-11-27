@@ -42,7 +42,7 @@ export function OfflineSaleAlert({ info, currency }: OfflineSaleAlertProps) {
     >
       <WifiOff className={cn('size-5 mt-0.5 shrink-0', hasWarnings ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground')} />
       <div className="flex flex-col gap-1 min-w-0">
-        <p className="font-semibold text-sm">{t('alertTitle')}</p>
+        <Text size="xs" tone="inherit" weight="semibold">{t('alertTitle')}</Text>
         <Text size="xs">
           {info.queuedAt
             ? t('alertWhen', {

@@ -39,7 +39,7 @@ function BatchTabEnableState({ productId }: BatchTabEnableStateProps) {
         <CalendarClock className="size-7 text-orange-500" />
       </div>
       <div className="space-y-1">
-        <p className="font-medium text-foreground">{t('enableState.title')}</p>
+        <Text size="inherit" tone="foreground" weight="medium">{t('enableState.title')}</Text>
         <Text size="xs">{t('enableState.description')}</Text>
       </div>
       <Button

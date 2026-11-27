@@ -23,9 +23,9 @@ export function ConversationFullView({ onStartNew }: ConversationFullViewProps) 
       <NaviMascot state="ready" size={80} />
 
       <div className="space-y-2">
-        <p className="font-semibold text-sm text-foreground">
+        <Text size="xs" tone="foreground" weight="semibold">
           {t('conversationFull')}
-        </p>
+        </Text>
         <Text size="caption">
           {t('conversationFullDescription')}
         </Text>

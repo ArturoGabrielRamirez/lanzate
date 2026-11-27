@@ -10,6 +10,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import { type ButtonProps, type ButtonSize } from "@/features/global/types/button.types";
 import { buttonVariants } from "@/features/shadcn/components/ui/button";
@@ -180,7 +181,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           <Tooltip>
             <TooltipTrigger asChild>{button}</TooltipTrigger>
             <TooltipContent>
-              <p>{tooltip}</p>
+              <Text size="inherit" tone="inherit">{tooltip}</Text>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

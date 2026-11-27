@@ -201,7 +201,7 @@ function DrawerBody({
         {!isPending && orders.length === 0 && (
           <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
             <InboxIcon size={28} strokeWidth={1.5} />
-            <p className="text-sm">{cashShiftId ? t('emptyShift') : t('empty')}</p>
+            <Text size="xs" tone="inherit">{cashShiftId ? t('emptyShift') : t('empty')}</Text>
           </div>
         )}
 

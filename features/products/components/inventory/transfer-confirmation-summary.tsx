@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 
+import { Text } from "@/features/global/components/typography/text/text";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 
 interface TransferConfirmationSummaryProps {
@@ -34,9 +35,9 @@ export function TransferConfirmationSummary({
       aria-live="polite"
       aria-atomic="true"
     >
-      <p className="text-sm leading-relaxed">
+      <Text size="xs" tone="inherit" leading="relaxed">
         {t("confirmationText", { quantity, source, destination })}
-      </p>
+      </Text>
     </motion.div>
   );
 }
