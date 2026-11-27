@@ -8,7 +8,12 @@ export function DetailsSection({
 }: DetailsSectionProps) {
   return (
     <div className="flex flex-col">
-      {!first && <div className="border-t border-dashed border-border/70" />}
+      {/* Inset like the rows: the divider stops where they do, not at the edges of the card */}
+      {!first && (
+        <div className="px-3">
+          <div className="border-t border-dashed border-border/70" />
+        </div>
+      )}
       <div className="px-3 pt-2.5 pb-1">
         <Text as="span" size="eyebrow" tone="muted" weight="bold">
           {title}
