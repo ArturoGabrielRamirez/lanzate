@@ -5,8 +5,10 @@ import { useTranslations } from "next-intl";
 import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { InputField } from '@/features/global/components/form';
 import { NumberField } from "@/features/global/components/form/number-field";
 import { SelectField } from "@/features/global/components/form/select-field";
+import { Text } from "@/features/global/components/typography/text/text";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createBatchAction } from "@/features/product-expiry/actions/create-batch.action";
 import { updateProductAction } from "@/features/products/actions";
@@ -25,8 +27,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
-import { Input } from "@/features/shadcn/components/ui/input";
-import { Label } from "@/features/shadcn/components/ui/label";
 import { cn } from "@/features/shadcn/utils/cn";
 import { getBranchesAction } from "@/features/stores/actions/get-branches.action";
 import { useRouter } from "@/i18n/navigation";
@@ -312,40 +312,32 @@ export function EditProductFormContent({
                 />
 
                 {/* Expiry date */}
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="inline-batch-expiry">
-                    {t("products.edit.batchSection.expiryDateLabel")}
-                  </Label>
-                  <Input
-                    id="inline-batch-expiry"
-                    type="date"
-                    value={batchExpiryDate}
-                    onChange={(e) => handleBatchExpiryDateChange(e.target.value)}
-                    disabled={isSubmitting}
-                  />
-                </div>
+                <InputField
+                  label={t("products.edit.batchSection.expiryDateLabel")}
+                  placeholder=""
+                  type="date"
+                  value={batchExpiryDate}
+                  onChange={(e) => handleBatchExpiryDateChange(e.target.value)}
+                  disabled={isSubmitting}
+                />
 
                 {/* Batch code (optional, auto-filled) */}
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="inline-batch-code">
-                    {t("products.edit.batchSection.batchCodeLabel")}
-                    {batchCode && batchCode === autoCodeFromDate(batchExpiryDate) && (
-                      <span className="ml-1.5 text-[10px] font-normal text-muted-foreground">(auto)</span>
-                    )}
-                  </Label>
-                  <Input
-                    id="inline-batch-code"
-                    type="text"
-                    value={batchCode}
-                    onChange={(e) => handleBatchCodeChange(e.target.value)}
-                    placeholder={t("products.edit.batchSection.batchCodePlaceholder")}
-                    disabled={isSubmitting}
-                  />
-                </div>
+                <InputField
+                  label={
+                    batchCode && batchCode === autoCodeFromDate(batchExpiryDate)
+                      ? `${t("products.edit.batchSection.batchCodeLabel")} (auto)`
+                      : t("products.edit.batchSection.batchCodeLabel")
+                  }
+                  type="text"
+                  value={batchCode}
+                  onChange={(e) => handleBatchCodeChange(e.target.value)}
+                  placeholder={t("products.edit.batchSection.batchCodePlaceholder")}
+                  disabled={isSubmitting}
+                />
 
-                <p className="text-xs text-muted-foreground">
+                <Text size="caption">
                   {t("products.edit.batchSection.hint")}
-                </p>
+                </Text>
               </div>
             </CollapsibleContent>
           </Collapsible>

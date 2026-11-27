@@ -53,7 +53,7 @@ export default async function AcceptTermsPage({
                             {isFirstTime ? t('page.subtitleFirstTime') : isAgeCheckOnly ? t('page.subtitleAgeCheck') : t('page.subtitleUpdated')}
                         </Typography>
                         {termsContent?.version && (
-                            <Text size="xs" className="text-muted-foreground mt-1">
+                            <Text size="xs" className="mt-1">
                                 {t('page.versionLabel', { version: termsContent.version })}
                             </Text>
                         )}
@@ -71,9 +71,9 @@ export default async function AcceptTermsPage({
                         <MarkdownRenderer content={termsContent.content} />
                     ) : (
                         <div className="text-sm leading-relaxed text-foreground space-y-4">
-                            <p>{t('page.fallbackIntro')}</p>
-                            <p>{t('page.fallbackAgeRequirement')}</p>
-                            <p>
+                            <Text size="inherit" tone="inherit">{t('page.fallbackIntro')}</Text>
+                            <Text size="inherit" tone="inherit">{t('page.fallbackAgeRequirement')}</Text>
+                            <Text size="inherit" tone="inherit">
                                 {t.rich('page.fallbackFullText', {
                                     link: (chunks) => (
                                         <a
@@ -86,7 +86,7 @@ export default async function AcceptTermsPage({
                                         </a>
                                     ),
                                 })}
-                            </p>
+                            </Text>
                         </div>
                     )}
                 </div>

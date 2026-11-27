@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import type { CookiePanelProps, CookiePrefs, PrefRowProps } from '@/features/global/components/cookie-banner/cookie-banner.types';
+import { Text } from '@/features/global/components/typography/text/text';
 import {
     ACCEPT_ALL_PREFS,
     NECESSARY_ONLY_PREFS,
@@ -50,10 +51,10 @@ function PrefRow({
                 <div className="text-xs font-medium">
                     {title}{' '}
                     {locked && (
-                        <span className="text-[10px] text-muted-foreground">{requiredLabel}</span>
+                        <Text as="span" size="2xs">{requiredLabel}</Text>
                     )}
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-0.5">{desc}</p>
+                <Text size="2xs" className="mt-0.5">{desc}</Text>
             </div>
         </div>
     );
@@ -197,7 +198,7 @@ function CookiePanel({
                 </div>
 
                 {/* Description with privacy and terms links */}
-                <p className="text-xs leading-5 text-muted-foreground">
+                <Text size="caption" className="leading-5">
                     {message || t('message')} {t('seeOur')}{' '}
                     <Link
                         href={privacyHref}
@@ -213,7 +214,7 @@ function CookiePanel({
                         {t('termsAndConditions')}
                     </Link>
                     .
-                </p>
+                </Text>
 
                 {/* Primary action buttons */}
                 <div className="flex items-center gap-2">

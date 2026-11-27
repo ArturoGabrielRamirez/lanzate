@@ -14,11 +14,13 @@ import { Controller, useForm, useFormContext } from "react-hook-form";
 
 import { Button as GlobalButton } from "@/features/global/components/button/button";
 import { NumberFieldUnitSelect } from "@/features/global/components/form/number-field-unit-select";
+import { RequiredMark } from "@/features/global/components/form/required-mark";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import { type NumberFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
@@ -139,9 +141,7 @@ export function NumberField({
     >
       <Label className={cn("mb-2 block text-sm font-medium text-foreground", hideLabel && "sr-only")}>
         {label}
-        {isRequired && (
-          <span className="ml-0.5 text-red-500">*</span>
-        )}
+        {isRequired && <RequiredMark />}
       </Label>
       <div className="flex w-full items-center gap-1.5">
         <Group
@@ -215,7 +215,7 @@ export function NumberField({
               </GlobalButton>
             </TooltipTrigger>
             <TooltipContent className="max-w-xs">
-              {typeof tooltip === "string" ? <p>{tooltip}</p> : tooltip}
+              {typeof tooltip === "string" ? <Text size="inherit" tone="inherit">{tooltip}</Text> : tooltip}
             </TooltipContent>
           </Tooltip>
         )}

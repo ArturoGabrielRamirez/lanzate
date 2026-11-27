@@ -74,7 +74,18 @@ const paySupplierPaymentAction = mock(async (input: Record<string, unknown>) => 
   return { hasError: false, message: '', payload: null }
 })
 mock.module('@/features/cash-registers/actions/pay-supplier-payment.action', () => ({ paySupplierPaymentAction }))
-mock.module('sonner', () => ({ toast: { error: () => {}, success: () => {}, warning: () => {} } }))
+mock.module('sonner', () => ({
+  toast: {
+    error: () => {},
+    success: () => {},
+    warning: () => {},
+    // The global Form reports the save through toast.promise
+    promise: (promise: Promise<unknown>, options: { success?: (result: unknown) => unknown; error?: (error: Error) => unknown }) => {
+      promise.then((result) => options.success?.(result)).catch((error) => options.error?.(error))
+      return promise
+    },
+  },
+}))
 mock.module('@/features/sales/components/checkout-form/pos-checkout-form-dialog', () => ({ PosCheckoutFormDialog: Null }))
 mock.module('@/features/sales/components/pos-last-orders', () => ({ PosLastOrders: Null }))
 mock.module('@/features/sales/components/pos-last-orders-drawer', () => ({ PosLastOrdersDrawer: Null }))

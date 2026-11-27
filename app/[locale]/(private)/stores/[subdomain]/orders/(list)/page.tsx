@@ -57,8 +57,11 @@ export default async function OrdersPage({ params, searchParams }: OrdersPagePro
 
   return (
     <ContainerInner className="grow flex flex-col gap-4">
-      {canSeeWithdrawals && <OrdersViewToggle subdomain={subdomain} active="orders" openWithdrawals={openWithdrawals} />}
-      <OrderFilters />
+      <OrderFilters
+        trailingActions={
+          canSeeWithdrawals ? <OrdersViewToggle subdomain={subdomain} active="orders" openWithdrawals={openWithdrawals} /> : undefined
+        }
+      />
       <Suspense fallback={<OrderListSkeleton />}>
         <OrderListFetcher
           storeId={accessContext.store.id}

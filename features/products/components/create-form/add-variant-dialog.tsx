@@ -12,19 +12,12 @@ import {
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
-import { InputField } from "@/features/global/components/form";
+import { InputField, SelectField } from "@/features/global/components/form";
+import { Text } from "@/features/global/components/typography/text/text";
 import { ADD_VARIANT_NEW_VALUE } from "@/features/products/constants/add-variant.constants";
 import type { AddVariantDialogProps } from "@/features/products/types/add-variant-dialog.types";
 import type { VariantSelection } from "@/features/products/types/add-variant.types";
 import { addVariantCombination } from "@/features/products/utils/add-variant-combination";
-import { Label } from "@/features/shadcn/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
 
 /**
  * Add one variant on its own: a value of each option (or a new one), and only that combination is
@@ -84,23 +77,16 @@ export function AddVariantDialog({ open, onOpenChange, state, trackInventory, on
           <div className="space-y-4">
             {state.options.map((option) => (
               <div key={option.id} className="space-y-1.5">
-                <Label className="text-sm">{option.name}</Label>
-                <Select
+                <SelectField
+                  label={option.name}
                   value={picks[option.id] ?? ""}
-                  onValueChange={(value) => setPicks((previous) => ({ ...previous, [option.id]: value }))}
-                >
-                  <SelectTrigger aria-label={option.name}>
-                    <SelectValue placeholder={t("addVariantPickPlaceholder")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {option.values.map((value) => (
-                      <SelectItem key={value.id} value={value.id}>
-                        {value.value}
-                      </SelectItem>
-                    ))}
-                    <SelectItem value={ADD_VARIANT_NEW_VALUE}>{t("addVariantNewValueOption")}</SelectItem>
-                  </SelectContent>
-                </Select>
+                  onChange={(value) => setPicks((previous) => ({ ...previous, [option.id]: value }))}
+                  placeholder={t("addVariantPickPlaceholder")}
+                  options={[
+                    ...option.values.map((value) => ({ value: value.id, label: value.value })),
+                    { value: ADD_VARIANT_NEW_VALUE, label: t("addVariantNewValueOption") },
+                  ]}
+                />
                 {picks[option.id] === ADD_VARIANT_NEW_VALUE && (
                   <InputField
                     label={t("addVariantNewValueLabel", { option: option.name })}
@@ -117,14 +103,14 @@ export function AddVariantDialog({ open, onOpenChange, state, trackInventory, on
 
           <div className="min-h-10 space-y-1 text-sm">
             {result.ok && (
-              <p className="text-foreground">{t("addVariantPreview", { label: result.added.attributeCombination })}</p>
+              <Text size="inherit" tone="foreground">{t("addVariantPreview", { label: result.added.attributeCombination })}</Text>
             )}
             {!result.ok && result.reason === "duplicate" && (
-              <p role="alert" className="text-destructive">
+              <Text role="alert" size="inherit" tone="destructive">
                 {t("addVariantDuplicate", { label: pickedLabel })}
-              </p>
+              </Text>
             )}
-            {addsNewValue && <p className="text-xs text-muted-foreground">{t("addVariantLeftOutNote")}</p>}
+            {addsNewValue && <Text size="caption">{t("addVariantLeftOutNote")}</Text>}
           </div>
 
           <DialogFormFooter

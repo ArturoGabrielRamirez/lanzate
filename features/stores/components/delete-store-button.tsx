@@ -19,9 +19,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
+import { InputField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
-import { Input } from '@/features/shadcn/components/ui/input';
 import { deleteStoreAction } from '@/features/stores/actions';
 import type { DeleteStoreButtonProps } from '@/features/stores/types';
 
@@ -114,19 +114,13 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
             iconVariant="destructive"
             description={t('dialog.warning')}
           />
-          <div className="space-y-2">
-            <label htmlFor="confirm-store-name" className="text-sm font-medium">
-              {t('dialog.confirmLabel', { storeName: store.name })}
-            </label>
-            <Input
-              id="confirm-store-name"
-              value={confirmText}
-              onChange={(e) => setConfirmText(e.target.value)}
-              placeholder={t('dialog.confirmPlaceholder')}
-              disabled={isPending}
-              autoComplete="off"
-            />
-          </div>
+          <InputField
+            label={t('dialog.confirmLabel', { storeName: store.name })}
+            value={confirmText}
+            onChange={(e) => setConfirmText(e.target.value)}
+            placeholder={t('dialog.confirmPlaceholder')}
+            disabled={isPending}
+          />
           <DialogFooter>
             <CancelButton
               onClick={() => handleOpenChange(false)}

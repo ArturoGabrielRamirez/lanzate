@@ -22,6 +22,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import type { ItemProps } from "@/features/global/types/item.types";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -256,7 +257,7 @@ function Item({
       <Tooltip>
         <TooltipTrigger asChild>{renderedItem}</TooltipTrigger>
         <TooltipContent>
-          <p>{tooltip}</p>
+          <Text size="inherit" tone="inherit">{tooltip}</Text>
         </TooltipContent>
       </Tooltip>
     );

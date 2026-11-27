@@ -11,9 +11,7 @@
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
-import { FormProvider, useForm, useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
 import { editEmployeeAction } from '@/features/employees/actions/edit-employee.action';
@@ -34,18 +32,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
-import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { CheckboxField } from '@/features/global/components/form/checkbox-field';
+import { Form } from '@/features/global/components/form/Form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
 const CASH_PERMISSION_KEY_SET = new Set<string>(CASH_PERMISSION_KEYS);
 
 export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: EditEmployeeDialogProps) {
   const t = useTranslations();
-  const [isPending, startTransition] = useTransition();
 
   const employeeName =
     employee.user.displayName ?? employee.user.username ?? employee.user.email;
@@ -65,20 +61,7 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
       salary: employee.salary ?? 0,
     },
   });
-  const { handleSubmit, control, setValue } = methods;
-
-  function onSubmit(data: Record<string, unknown>) {
-    startTransition(async () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await editEmployeeAction(employee.id, subdomain, data as any);
-      if (result.hasError) {
-        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
-        return;
-      }
-      toast.success(t('success.employees.updated'));
-      onOpenChange?.(false);
-    });
-  }
+  const { control, setValue } = methods;
 
   const tEmp = useTranslations('store.employees.editDialog');
 
@@ -108,8 +91,19 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
         </DialogHeader>
         <DialogBody>
 
-          <FormProvider {...methods}>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
+          <Form<EditEmployeeFormValues>
+            methods={methods}
+            className="py-2"
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            formAction={(data) => editEmployeeAction(employee.id, subdomain, data as any)}
+            successMessage={t('success.employees.updated')}
+            onSuccess={() => onOpenChange?.(false)}
+            footer="dialog"
+            submitAction="save"
+            contentButton={tEmp('save')}
+            cancelLabel={tEmp('cancel')}
+            onCancel={() => onOpenChange?.(false)}
+          >
             <SelectField
               name="role"
               label={tEmp('roleLabel')}
@@ -155,16 +149,7 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
                 step={1}
               />
             </div>
-
-            <DialogFormFooter
-              submit="save"
-              submitLabel={isPending ? tEmp('savingPending') : tEmp('save')}
-              cancelLabel={tEmp('cancel')}
-              onCancel={() => onOpenChange?.(false)}
-              isPending={isPending}
-            />
-          </form>
-          </FormProvider>
+          </Form>
         </DialogBody>
       </DialogContent>
     </Dialog>

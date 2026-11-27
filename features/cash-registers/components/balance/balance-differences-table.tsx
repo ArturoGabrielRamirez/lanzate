@@ -9,6 +9,7 @@ import { formatSignedCash } from '@/features/cash-registers/utils/format-signed-
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
 import { IndustrialTableHeader, IndustrialTableRow, IndustrialTableShell } from '@/features/global/components/industrial-table';
+import { Text } from '@/features/global/components/typography/text/text';
 
 /**
  * Balance Differences Table (stage 17, spec §4.14)
@@ -76,17 +77,17 @@ export function BalanceDifferencesTable({ lines }: BalanceDifferencesTableProps)
                   }
                 />
                 <BaseCardContent className="hidden items-center justify-center md:flex">
-                  <span className="font-mono text-sm tabular-nums">{allUncounted ? '—' : formatSignedCash(line.closingDifference)}</span>
+                  <Text as="span" size="xs" mono tone="inherit">{allUncounted ? '—' : formatSignedCash(line.closingDifference)}</Text>
                 </BaseCardContent>
                 <BaseCardContent className="hidden items-center justify-center md:flex">
-                  <span className="font-mono text-sm tabular-nums">
+                  <Text as="span" size="xs" mono tone="inherit">
                     {line.adjustmentsTotal === 0 ? '—' : formatSignedCash(line.adjustmentsTotal)}
-                  </span>
+                  </Text>
                 </BaseCardContent>
                 <BaseCardContent className="hidden items-center justify-center md:flex">
-                  <span className="font-mono text-sm font-semibold tabular-nums">
+                  <Text as="span" size="xs" mono tone="inherit" weight="semibold">
                     {allUncounted ? '—' : formatSignedCash(line.explainedDifference)}
-                  </span>
+                  </Text>
                 </BaseCardContent>
               </IndustrialTableRow>
             </div>

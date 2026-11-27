@@ -27,6 +27,7 @@ import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot'
 import { SUGGESTION_CHIP_KEYS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type { ChatMessageListProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }: ChatMessageListProps) {
@@ -42,8 +43,8 @@ export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }:
       <div className="flex-1 flex flex-col items-center justify-center p-4 gap-3 overflow-y-auto">
         <NaviMascot state="ready" size={72} />
         <div className="flex flex-col items-center gap-0.5">
-          <p className="text-sm font-semibold text-foreground text-center">{t('greeting')}</p>
-          <p className="text-xs text-muted-foreground text-center">{t('subtitle')}</p>
+          <Text size="xs" tone="foreground" weight="semibold" align="center">{t('greeting')}</Text>
+          <Text size="caption" align="center">{t('subtitle')}</Text>
         </div>
         {onSend && (
           <div className="w-full flex flex-col gap-2">
@@ -97,7 +98,7 @@ export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }:
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     components={{
-                      p: ({ children }) => <p className="mb-1 last:mb-0 leading-relaxed">{children}</p>,
+                      p: ({ children }) => <Text size="inherit" tone="inherit" leading="relaxed" className="mb-1 last:mb-0">{children}</Text>,
                       strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
                       em: ({ children }) => <em className="italic">{children}</em>,
                       ul: ({ children }) => <ul className="list-disc list-inside space-y-0.5 my-1 pl-1">{children}</ul>,

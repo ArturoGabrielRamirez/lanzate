@@ -13,10 +13,10 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
+import { SwitchField } from '@/features/global/components/form';
 import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
 import { formatCurrency } from "@/features/global/utils/format-currency";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { updateStoreShippingCheckoutSettingsAction } from "@/features/stores/actions/update-store-shipping-checkout-settings.action";
 import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
 import type { ShippingSettingsCardProps } from "@/features/stores/types/components";
@@ -158,7 +158,7 @@ export function ShippingSettingsCard({
                     {t("edit")}
                   </Button>
                 )}
-                <Switch
+                <SwitchField hideLabel label={t("shippingFlat.label")}
                   checked={flatSavedValue !== null || flatEditing}
                   onCheckedChange={handleFlatToggle}
                   disabled={isFlatPending}
@@ -214,7 +214,7 @@ export function ShippingSettingsCard({
                     {t("edit")}
                   </Button>
                 )}
-                <Switch
+                <SwitchField hideLabel label={t("shippingFreeAbove.label")}
                   checked={freeAboveSavedValue !== null || freeAboveEditing}
                   onCheckedChange={handleFreeAboveToggle}
                   disabled={isFreeAbovePending}

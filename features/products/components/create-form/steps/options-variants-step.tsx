@@ -37,6 +37,7 @@ import { useForm, FormProvider, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 
+import { Badge } from "@/features/global/components/badge/badge";
 import { ActionButton } from "@/features/global/components/button/action-button";
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
@@ -49,14 +50,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import { InputField, NumberField } from "@/features/global/components/form";
+import { InputField, NumberField, SelectField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
+import { Switch } from "@/features/global/components/switch/switch";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { formatCurrency } from "@/features/global/utils/format-currency";
@@ -79,22 +82,11 @@ import type {
 import type { InitialStockBranchOption } from "@/features/products/types/initial-stock-branch-field.types";
 import type { FormStockAdjust, StockBranchRow } from "@/features/products/types/product-form-stock.types";
 import { combinationKey, mergeVariantCombinations } from "@/features/products/utils";
-import { Badge } from "@/features/shadcn/components/ui/badge";
-import { Input } from "@/features/shadcn/components/ui/input";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
-import { Label } from "@/features/shadcn/components/ui/label";
 import {
   RadioGroup,
   RadioGroupItem,
 } from "@/features/shadcn/components/ui/radio-group";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { getBranchesAction } from "@/features/stores/actions/get-branches.action";
 
 import type { AttributeType } from "@prisma/client";
@@ -972,7 +964,7 @@ export function OptionsVariantsStep({
         </InputGroupButton>
       </TooltipTrigger>
       <TooltipContent>
-        <p>{t("unlimitedStockLabel")}</p>
+        <Text size="inherit" tone="inherit">{t("unlimitedStockLabel")}</Text>
       </TooltipContent>
     </Tooltip>
   );
@@ -998,8 +990,8 @@ export function OptionsVariantsStep({
             </span>
           </TooltipTrigger>
           <TooltipContent className="max-w-64">
-            <p>{t("stockAdjustTooltip")}</p>
-            {!(canManageStock && stockAdjust) && <p className="mt-1">{t("stockAdjustNoPermission")}</p>}
+            <Text size="inherit" tone="inherit">{t("stockAdjustTooltip")}</Text>
+            {!(canManageStock && stockAdjust) && <Text size="inherit" tone="inherit" className="mt-1">{t("stockAdjustNoPermission")}</Text>}
           </TooltipContent>
         </Tooltip>
         {canManageStock && stockAdjust && (
@@ -1081,7 +1073,7 @@ export function OptionsVariantsStep({
             </InputGroupButton>
           </TooltipTrigger>
           <TooltipContent>
-            <p>{t("unlimitedStockLabel")}</p>
+            <Text size="inherit" tone="inherit">{t("unlimitedStockLabel")}</Text>
           </TooltipContent>
         </Tooltip>
         </>
@@ -1109,7 +1101,7 @@ export function OptionsVariantsStep({
         </Link>
       </TooltipTrigger>
       <TooltipContent>
-        <p>{t("variantLockedTooltip")}</p>
+        <Text size="inherit" tone="inherit">{t("variantLockedTooltip")}</Text>
       </TooltipContent>
     </Tooltip>
   );
@@ -1141,7 +1133,7 @@ export function OptionsVariantsStep({
                 title={t("editChoiceTooltip")}
                 className="inline-flex"
               >
-                <Badge variant="secondary" className="gap-1.5 py-1.5 px-3 text-sm cursor-pointer hover:bg-secondary/70 transition-colors">
+                <Badge variant="secondary">
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.span
                       key={hasVariants ? "variants" : "simple"}
@@ -1173,7 +1165,7 @@ export function OptionsVariantsStep({
                   title={t("editChoiceTooltip")}
                   className="inline-flex"
                 >
-                  <Badge variant="secondary" className="gap-1.5 py-1.5 px-3 text-sm cursor-pointer hover:bg-secondary/70 transition-colors">
+                  <Badge variant="secondary">
                     <AnimatePresence mode="popLayout" initial={false}>
                       <motion.span
                         key={isDigital ? "digital" : "physical"}
@@ -1206,7 +1198,7 @@ export function OptionsVariantsStep({
             >
               <div className="flex items-center gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2.5 mb-4">
                 <Info className="h-4 w-4 text-blue-500 shrink-0" />
-                <p className="text-sm text-blue-700 dark:text-blue-300">{t("pickHint")}</p>
+                <Text size="xs" tone="info">{t("pickHint")}</Text>
               </div>
               <RadioGroup
                 value={kindChoice ?? ""}
@@ -1267,7 +1259,7 @@ export function OptionsVariantsStep({
               {/* Físico / Digital choice — also silently defaults trackInventory, see handleTypeChange */}
               <div className="flex items-center gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2.5 mb-4">
                 <Info className="h-4 w-4 text-blue-500 shrink-0" />
-                <p className="text-sm text-blue-700 dark:text-blue-300">{t("pickHint")}</p>
+                <Text size="xs" tone="info">{t("pickHint")}</Text>
               </div>
               <RadioGroup
                 value={typeChoice ?? ""}
@@ -1690,7 +1682,7 @@ export function OptionsVariantsStep({
                   {t("addOption")}
                 </Button>
               </div>
-              <p className="text-sm text-muted-foreground">{t("optionsHint")}</p>
+              <Text size="xs">{t("optionsHint")}</Text>
 
               <AnimatePresence>
                 {options.length === 0 && (
@@ -1779,11 +1771,12 @@ export function OptionsVariantsStep({
                         tooltip={t("optionNameTooltip")}
                         autoFocus
                       />
-                      <p className="-mt-2 text-xs text-muted-foreground">{t("optionNameHint")}</p>
+                      <Text size="caption" className="-mt-2">{t("optionNameHint")}</Text>
 
                       {/* Values — tag input */}
                       <div className="space-y-1.5">
-                        <label className="text-sm font-medium">{t("valuesLabel")}</label>
+                        {/* Native label on purpose: it names the chips input below (the tag input has no global field) */}
+                        <label htmlFor={`tag-input-${draftOption.id}`} className="text-sm font-medium">{t("valuesLabel")}</label>
                         <div
                           className="flex flex-wrap items-center gap-1.5 min-h-10 px-3 py-2 rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring cursor-text"
                           onClick={() => document.getElementById(`tag-input-${draftOption.id}`)?.focus()}
@@ -1829,12 +1822,12 @@ export function OptionsVariantsStep({
                             className="flex-1 min-w-20 outline-none bg-transparent text-sm placeholder:text-muted-foreground"
                           />
                         </div>
-                        <p className="text-xs text-muted-foreground">{t("valueHint")}</p>
+                        <Text size="caption">{t("valueHint")}</Text>
                         {draftNewVariantsCount > 0 && (
-                          <p className="text-xs font-medium text-foreground">{t("valuesImpact", { count: draftNewVariantsCount })}</p>
+                          <Text size="caption" tone="foreground" weight="medium">{t("valuesImpact", { count: draftNewVariantsCount })}</Text>
                         )}
                         {draftReplacesVariants && (
-                          <p role="alert" className="text-xs text-destructive">{t("optionReplacesVariants")}</p>
+                          <Text role="alert" size="caption" tone="destructive">{t("optionReplacesVariants")}</Text>
                         )}
                       </div>
                     </div>
@@ -1890,48 +1883,30 @@ export function OptionsVariantsStep({
 
                   {editingBatchVariant && (
                     <div key={editingBatchVariant.id} className="space-y-4">
-                      <div className="space-y-1.5">
-                        <Label className="text-sm">{tConfig("initialBatchBranchLabel")}</Label>
-                        <Select
-                          value={editingBatchVariant.initialBatch?.branchId ?? ""}
-                          onValueChange={(val) => updateVariantInitialBatch(editingBatchVariant.id, { branchId: val })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder={tConfig("initialBatchBranchPlaceholder")} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {branches.map((b) => (
-                              <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                      <SelectField
+                        label={tConfig("initialBatchBranchLabel")}
+                        value={editingBatchVariant.initialBatch?.branchId ?? ""}
+                        onChange={(val) => updateVariantInitialBatch(editingBatchVariant.id, { branchId: val })}
+                        placeholder={tConfig("initialBatchBranchPlaceholder")}
+                        options={branches.map((b) => ({ value: b.id, label: b.name }))}
+                      />
 
-                      <div className="space-y-1.5">
-                        <Label className="text-sm">{tConfig("initialBatchExpiryLabel")}</Label>
-                        <div className="relative">
-                          <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input
-                            type="date"
-                            className="pl-9"
-                            value={editingBatchVariant.initialBatch?.expiryDate ?? ""}
-                            onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { expiryDate: e.target.value || null })}
-                          />
-                        </div>
-                      </div>
+                      <InputField
+                        label={tConfig("initialBatchExpiryLabel")}
+                        placeholder=""
+                        type="date"
+                        startIcon={<CalendarDays />}
+                        value={editingBatchVariant.initialBatch?.expiryDate ?? ""}
+                        onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { expiryDate: e.target.value || null })}
+                      />
 
-                      <div className="space-y-1.5">
-                        <Label className="text-sm">{tConfig("initialBatchCodeLabel")}</Label>
-                        <div className="relative">
-                          <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input
-                            className="pl-9"
-                            placeholder={tConfig("initialBatchCodePlaceholder")}
-                            value={editingBatchVariant.initialBatch?.batchCode ?? ""}
-                            onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { batchCode: e.target.value || null })}
-                          />
-                        </div>
-                      </div>
+                      <InputField
+                        label={tConfig("initialBatchCodeLabel")}
+                        startIcon={<Hash />}
+                        placeholder={tConfig("initialBatchCodePlaceholder")}
+                        value={editingBatchVariant.initialBatch?.batchCode ?? ""}
+                        onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { batchCode: e.target.value || null })}
+                      />
 
                       {variantsList.filter((v) => v.id !== editingBatchVariant.id && v.trackInventory && (v.stock ?? 0) > 0).length > 0 && (
                         <div className="space-y-1.5 border-t pt-4">
@@ -1946,7 +1921,7 @@ export function OptionsVariantsStep({
                             <CalendarClock className="h-3.5 w-3.5 mr-1.5" />
                             {t("copyBatchToAll")}
                           </Button>
-                          <p className="text-xs text-muted-foreground">{t("copyBatchToAllHint")}</p>
+                          <Text size="caption">{t("copyBatchToAllHint")}</Text>
                         </div>
                       )}
                     </div>
@@ -1988,7 +1963,7 @@ export function OptionsVariantsStep({
                   {initialStockBranchField && <div className="max-w-sm">{initialStockBranchField}</div>}
 
                   {variantsList.length === 0 && (
-                    <p className="text-center text-sm text-muted-foreground py-4 border rounded-lg">{t("variantsEmpty")}</p>
+                    <Text size="xs" align="center" className="py-4 border rounded-lg">{t("variantsEmpty")}</Text>
                   )}
 
                   {/* Mobile: stacked cards — an HTML table forces horizontal
@@ -2105,10 +2080,10 @@ export function OptionsVariantsStep({
                     </table>
                   </div>
                   {variantsList.some((v) => !v.price || v.price <= 0) && (
-                    <div className="flex items-center gap-2 text-sm text-destructive">
+                    <Text as="div" size="xs" tone="destructive" className="flex items-center gap-2">
                       <AlertCircle className="size-4 shrink-0" />
                       <span>{t("variantPriceRequired")}</span>
-                    </div>
+                    </Text>
                   )}
                 </motion.div>
               )}
@@ -2145,6 +2120,7 @@ export function OptionsVariantsStep({
             tooltip={tracksExpiryLocked ? tConfig("tracksExpiryLockedTooltip") : undefined}
             onClick={tracksExpiryLocked ? undefined : () => handleTracksExpiryToggle(!tracksExpiry)}
             suffix={
+              // Decorative: the whole row is the control (it toggles on click), so this switch is not focusable or announced
               <Switch
                 checked={tracksExpiry}
                 size="sm"
@@ -2163,9 +2139,9 @@ export function OptionsVariantsStep({
             <div className="flex items-start gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2.5">
               <Info className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
               <div className="flex flex-col gap-1 min-w-0">
-                <p className="text-xs text-blue-600 dark:text-blue-400">
+                <Text size="caption" tone="info">
                   {t("expiryVariantsNotice")}
-                </p>
+                </Text>
                 <Link
                   href={`/${locale}/stores/${subdomain}/products/expiry`}
                   target="_blank"
@@ -2185,9 +2161,9 @@ export function OptionsVariantsStep({
             <div className="flex items-start gap-2 rounded-lg border border-yellow-500/20 bg-yellow-500/5 px-3 py-2.5">
               <AlertCircle className="h-4 w-4 text-yellow-500 mt-0.5 shrink-0" />
               <div className="flex flex-col gap-1 min-w-0">
-                <p className="text-xs text-yellow-600 dark:text-yellow-400">
+                <Text size="caption" tone="warning">
                   {tConfig("tracksExpiryLockedTooltip")}
-                </p>
+                </Text>
                 <Link
                   href={`/${locale}/stores/${subdomain}/products/expiry`}
                   target="_blank"
@@ -2211,10 +2187,10 @@ export function OptionsVariantsStep({
                 {t("expiryManageLink")}
               </Link>
               {isEditing && simpleCurrentStock != null && simpleCurrentStock !== activeBatchQuantitySum && (
-                <p className="flex items-center gap-1.5 text-xs text-yellow-500">
+                <Text size="caption" tone="warning" className="flex items-center gap-1.5">
                   <AlertCircle className="size-3.5 shrink-0" />
                   {t("expiryStockWarning", { stock: simpleCurrentStock ?? 0, batches: activeBatchQuantitySum })}
-                </p>
+                </Text>
               )}
             </div>
           )}
@@ -2235,26 +2211,17 @@ export function OptionsVariantsStep({
                 className="overflow-hidden"
               >
                 <div className="border rounded-lg p-4 space-y-4">
-                  <p className="text-sm font-medium">{tConfig("initialBatchTitle")}</p>
-                  <p className="text-xs text-muted-foreground">{tConfig("initialBatchDescription")}</p>
+                  <Text size="xs" tone="inherit" weight="medium">{tConfig("initialBatchTitle")}</Text>
+                  <Text size="caption">{tConfig("initialBatchDescription")}</Text>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label className="text-sm">{tConfig("initialBatchBranchLabel")}</Label>
-                      <Select
-                        value={initialBatch?.branchId ?? ""}
-                        onValueChange={(val) => updateInitialBatch({ branchId: val })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder={tConfig("initialBatchBranchPlaceholder")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {branches.map((b) => (
-                            <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    <SelectField
+                      label={tConfig("initialBatchBranchLabel")}
+                      value={initialBatch?.branchId ?? ""}
+                      onChange={(val) => updateInitialBatch({ branchId: val })}
+                      placeholder={tConfig("initialBatchBranchPlaceholder")}
+                      options={branches.map((b) => ({ value: b.id, label: b.name }))}
+                    />
                     <InputField
                       value={initialBatch?.quantity == null ? "" : String(initialBatch.quantity)}
                       onChange={(e) => updateInitialBatch({ quantity: e.target.value.trim() === "" ? null : Number(e.target.value) })}
@@ -2267,30 +2234,21 @@ export function OptionsVariantsStep({
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label className="text-sm">{tConfig("initialBatchExpiryLabel")}</Label>
-                      <div className="relative">
-                        <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                        <Input
-                          type="date"
-                          className="pl-9"
-                          value={initialBatch?.expiryDate ?? ""}
-                          onChange={(e) => handleExpiryDateChange(e.target.value)}
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-sm">{tConfig("initialBatchCodeLabel")}</Label>
-                      <div className="relative">
-                        <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                        <Input
-                          className="pl-9"
-                          placeholder={tConfig("initialBatchCodePlaceholder")}
-                          value={initialBatch?.batchCode ?? ""}
-                          onChange={(e) => handleBatchCodeChange(e.target.value)}
-                        />
-                      </div>
-                    </div>
+                    <InputField
+                      label={tConfig("initialBatchExpiryLabel")}
+                      placeholder=""
+                      type="date"
+                      startIcon={<CalendarDays />}
+                      value={initialBatch?.expiryDate ?? ""}
+                      onChange={(e) => handleExpiryDateChange(e.target.value)}
+                    />
+                    <InputField
+                      label={tConfig("initialBatchCodeLabel")}
+                      startIcon={<Hash />}
+                      placeholder={tConfig("initialBatchCodePlaceholder")}
+                      value={initialBatch?.batchCode ?? ""}
+                      onChange={(e) => handleBatchCodeChange(e.target.value)}
+                    />
                   </div>
                 </div>
               </motion.div>

@@ -8,6 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/features/global/components/tooltip/tooltip';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatTimeAgo } from '@/features/global/utils/date-formatting';
 import { NOTIFICATION_DISPLAY } from '@/features/notifications/constants/notification-display.constants';
 import type { NotificationItemRowProps } from '@/features/notifications/types/notification.types';
@@ -61,7 +62,7 @@ export function NotificationItemRow({ item, onMarkRead }: NotificationItemRowPro
               {relativeTime}
             </time>
           </TooltipTrigger>
-          <TooltipContent><p>{fullDate}</p></TooltipContent>
+          <TooltipContent><Text size="inherit" tone="inherit">{fullDate}</Text></TooltipContent>
         </Tooltip>
       }
     />

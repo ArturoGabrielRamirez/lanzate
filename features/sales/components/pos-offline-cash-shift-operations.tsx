@@ -9,6 +9,7 @@ import type { OfflineCashShiftOperation } from '@/features/cash-registers/types/
 import { Badge } from '@/features/global/components/badge/badge'
 import { Button } from '@/features/global/components/button/button'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
+import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { CASH_SHIFT_CLOSE_SUPERSEDED_ERROR } from '@/features/sales/constants/offline-queue'
@@ -60,9 +61,9 @@ export function PosOfflineCashShiftOperations({ queue }: PosOfflineCashShiftOper
         return (
           <div key={entry.id} className="flex flex-col gap-1.5 py-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-muted-foreground font-mono">
+              <Text as="span" size="caption" mono>
                 {format(new Date(entry.metadata.timestamp), 'dd/MM HH:mm')}
-              </span>
+              </Text>
               <Badge size="sm" variant={status === 'requires_review' ? 'danger' : status === 'syncing' ? 'info' : 'warning'}>
                 {t(`status.${status}`)}
               </Badge>
@@ -70,9 +71,9 @@ export function PosOfflineCashShiftOperations({ queue }: PosOfflineCashShiftOper
             <span className="text-xs">{describe(entry.operation)}</span>
 
             {status === 'requires_review' && entry.metadata.error && (
-              <span className="text-[11px] text-destructive">
+              <Text as="span" size="2xs" tone="destructive">
                 {errorText(entry, entry.metadata.error)}
-              </span>
+              </Text>
             )}
 
             {status !== 'syncing' && (

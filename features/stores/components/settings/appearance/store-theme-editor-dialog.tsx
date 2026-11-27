@@ -11,6 +11,7 @@ import { DialogFormFooter } from "@/features/global/components/dialog/dialog-for
 import { InputField } from "@/features/global/components/form/input-field";
 import { SelectField } from "@/features/global/components/form/select-field";
 import { SwitchField } from "@/features/global/components/form/switch-field";
+import { Text } from "@/features/global/components/typography/text/text";
 import { createStoreThemeAction } from "@/features/stores/actions/create-store-theme.action";
 import { updateStoreThemeAction } from "@/features/stores/actions/update-store-theme.action";
 import { StoreThemeColorField } from "@/features/stores/components/settings/appearance/store-theme-color-field";
@@ -120,7 +121,7 @@ export function StoreThemeEditorDialog({
                             />
 
                             <div className="space-y-3">
-                                <p className="text-sm font-medium">{t('colorsSection')}</p>
+                                <Text size="xs" tone="inherit" weight="medium">{t('colorsSection')}</Text>
                                 <div className="space-y-2 rounded-lg border border-border p-3">
                                     <StoreThemeColorField name="primaryColor" label={t('primaryColorLabel')} />
                                     <StoreThemeColorField name="backgroundColor" label={t('bgColorLabel')} />

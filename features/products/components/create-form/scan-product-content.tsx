@@ -12,6 +12,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { ActionButton } from "@/features/global/components/button/action-button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
@@ -24,6 +25,7 @@ import {
 } from "@/features/global/components/dialog/dialog";
 import { CameraView } from "@/features/global/components/media/camera/camera-view";
 import { Spinner } from "@/features/global/components/spinner/spinner";
+import { Text } from "@/features/global/components/typography/text/text";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { scanProductAction } from "@/features/products/actions/scan-product.action";
 import type {
@@ -106,10 +108,10 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
         <DialogBody>
           <div className="flex flex-col gap-4">
             {error && (
-              <div className="flex items-center gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                <AlertCircle className="size-4 shrink-0" />
-                {error}
-              </div>
+              <BaseSurface variant="destructive" padding="sm" rounded="sm" role="alert" className="flex items-center gap-2">
+                <AlertCircle className="size-4 shrink-0 text-destructive" />
+                <Text size="xs" tone="destructive">{error}</Text>
+              </BaseSurface>
             )}
 
             <CameraView
@@ -152,9 +154,9 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
           )}
           <div className="flex flex-col items-center gap-3 text-center">
             <Spinner size="lg" className="text-primary" />
-            <p className="text-sm text-muted-foreground">
+            <Text size="xs">
               {t("processingWait")}
-            </p>
+            </Text>
           </div>
         </div>
       </DialogContent>
@@ -216,9 +218,9 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
             </ul>
           </div>
 
-          <p className="text-center text-sm text-muted-foreground">
+          <Text size="xs" align="center">
             {t("confirmPrompt")}
-          </p>
+          </Text>
         </div>
         </DialogBody>
 

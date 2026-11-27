@@ -3111,6 +3111,7 @@
         "addToCart": "Add",
         "decreaseQuantity": "Decrease",
         "increaseQuantity": "Increase",
+        "quantityOf": "Quantity of {name}",
         "removeFromCart": "Remove",
         "selectBranch": "Select branch",
         "changeBranch": "Change branch",
@@ -4828,7 +4829,6 @@
     },
     "entityBanner": {
       "actions": "Actions",
-      "openActions": "Open actions",
       "editAvatar": "Edit logo",
       "editCover": "Edit cover"
     },
@@ -4892,6 +4892,7 @@
       "close": "Close",
       "viewAll": "View all",
       "categoryAll": "All",
+      "categoryLabel": "Category",
       "categoryAccount": "Account",
       "categoryOperational": "Operations",
       "types": {
@@ -5813,6 +5814,8 @@
     "inventory": {
       "title": "Inventory Management",
       "searchPlaceholder": "Search products, variants, SKU...",
+      "searchLabel": "Search inventory",
+      "searchClear": "Clear search",
       "noResults": "No products match your search",
       "noInventory": "No inventory found",
       "product": "Product",
@@ -6620,7 +6623,8 @@
       "moreOptions": "More options",
       "editProfile": "Edit profile",
       "settings": "Settings",
-      "moreOptionsHelp": "Your profile actions."
+      "moreOptionsHelp": "Your profile actions.",
+      "editCover": "Edit cover"
     },
     "sidebar": {
       "myProfile": "My profile",
@@ -7434,6 +7438,8 @@
         "chooseWhich": "Choose which ones",
         "notMine": "These aren't my orders",
         "linkSelectedCount": "Link ({count})",
+        "selectOrder": "Select order #{number}",
+        "orderAlt": "Order",
         "cancel": "Cancel"
       },
       "claimedOrdersBanner": {
@@ -8109,6 +8115,7 @@
       "displayNamePlaceholder": "How you want others to see you",
       "bioLabel": "Bio",
       "bioPlaceholder": "Tell us something about you…",
+      "bioOverLimit": "The bio cannot exceed {max} characters.",
       "locationLabel": "Location",
       "locationPlaceholder": "Your city or region",
       "privacyLabel": "Privacy",

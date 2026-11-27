@@ -12,6 +12,7 @@ import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
+import { Text } from '@/features/global/components/typography/text/text';
 
 /**
  * One closed shift of the history (stage 13, spec §6.3): register, branch and
@@ -61,15 +62,15 @@ export function CashShiftHistoryRow({ row, subdomain }: CashShiftHistoryRowProps
       </BaseCardContent>
 
       <BaseCardContent className="hidden items-center justify-center xl:flex">
-        <span className="font-mono text-sm tabular-nums">{closingLabel}</span>
+        <Text as="span" size="xs" mono tone="inherit">{closingLabel}</Text>
       </BaseCardContent>
 
       <BaseCardContent className="hidden items-center justify-center xl:flex">
-        <span className="font-mono text-sm tabular-nums">{adjustmentsLabel}</span>
+        <Text as="span" size="xs" mono tone="inherit">{adjustmentsLabel}</Text>
       </BaseCardContent>
 
       <BaseCardContent className="hidden items-center justify-center md:flex">
-        <span className="font-mono text-sm font-semibold tabular-nums">{explainedLabel}</span>
+        <Text as="span" size="xs" mono tone="inherit" weight="semibold">{explainedLabel}</Text>
       </BaseCardContent>
 
       <BaseCardFooter align="center">

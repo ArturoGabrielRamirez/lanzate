@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { BaseCardContent } from '@/features/global/components/base-card';
 import { Item, itemIconContainerVariants } from '@/features/global/components/item/item';
+import { Text } from '@/features/global/components/typography/text/text';
 import { EVENT_CONFIG, FUTURE_CONFIG, LIFECYCLE_CONFIG } from '@/features/sales/constants';
 import type { IconVariant, TimelineFullProps } from '@/features/sales/types/order-timeline.types';
 import { formatEventDate } from '@/features/sales/utils';
@@ -180,9 +181,9 @@ export function TimelineFull({
                 <span className="block text-xs font-medium leading-tight">
                   {label}
                 </span>
-                <span className="block text-[10px] text-muted-foreground mt-0.5 leading-tight" suppressHydrationWarning>
+                <Text as="span" size="2xs" className="block mt-0.5 leading-tight" suppressHydrationWarning>
                   {description}
-                </span>
+                </Text>
               </div>
             </div>
           );

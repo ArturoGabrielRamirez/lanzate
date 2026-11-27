@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Badge } from '@/features/global/components/badge/badge'
 import { Button } from '@/features/global/components/button/button'
 import { IndustrialCard } from '@/features/global/components/industrial-card'
+import { Text } from '@/features/global/components/typography/text/text'
 import {
   ORDER_LIFECYCLE_BADGE_VARIANTS,
   ORDER_PAYMENT_BADGE_VARIANTS,
@@ -88,9 +89,9 @@ function PosLastOrderRow({ order, subdomain }: { order: PosLastOrder; subdomain:
         <span className="truncate text-xs text-foreground leading-tight">
           {order.customerName ?? tRow('unknownCustomer')}
         </span>
-        <span className="text-[10px] text-muted-foreground">
+        <Text as="span" size="2xs">
           {order.itemCount} {order.itemCount === 1 ? tRow('item') : tRow('items')}
-        </span>
+        </Text>
       </div>
 
       <div className="flex items-center gap-1 shrink-0">
@@ -102,9 +103,9 @@ function PosLastOrderRow({ order, subdomain }: { order: PosLastOrder; subdomain:
         <span className="text-xs font-semibold text-foreground">
           {formatCurrency(order.total, order.currency)}
         </span>
-        <span className="text-[10px] text-muted-foreground">
+        <Text as="span" size="2xs">
           {formatTimeAgo(order.createdAt, locale)}
-        </span>
+        </Text>
       </div>
     </div>
   )

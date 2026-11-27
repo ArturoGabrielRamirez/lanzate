@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import type { ExpiryPendingReportsNoticeProps } from '@/features/product-expiry/types/expiry-reports-ui.types';
 import { Link } from '@/i18n/navigation';
 
@@ -24,10 +25,10 @@ export function ExpiryPendingReportsNotice({ count, subdomain, canApprove }: Exp
       rounded="control"
       className="flex flex-wrap items-center justify-between gap-2 px-3"
     >
-      <p className="flex min-w-0 items-center gap-2 text-sm">
+      <Text size="xs" tone="inherit" className="flex min-w-0 items-center gap-2">
         <ClipboardCheck className="size-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
         {canApprove ? t('canApprove', { count }) : t('waiting', { count })}
-      </p>
+      </Text>
       <Button asChild size="sm" variant={canApprove ? 'warning' : 'outline'} className="max-md:w-full">
         <Link href={`/stores/${subdomain}/products/expiry/reports?status=PENDING`}>
           {canApprove ? t('review') : t('view')}

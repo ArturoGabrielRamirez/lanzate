@@ -1,4 +1,4 @@
-import type { BreadcrumbEntry } from '@/features/global/types/page-header.types';
+import type { BreadcrumbEntry } from '@/features/global/types/breadcrumb.types';
 
 import type * as React from 'react';
 

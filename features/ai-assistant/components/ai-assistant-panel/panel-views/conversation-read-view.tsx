@@ -25,6 +25,7 @@ import type { ChatMessage, ConversationReadViewProps } from '@/features/ai-assis
 import { mapAiMessageToChatMessage } from '@/features/ai-assistant/utils';
 import { Button } from '@/features/global/components/button/button';
 import { Spinner } from '@/features/global/components/spinner/spinner';
+import { Text } from '@/features/global/components/typography/text/text';
 
 export function ConversationReadView({ conversationId, onBack }: ConversationReadViewProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -80,7 +81,7 @@ export function ConversationReadView({ conversationId, onBack }: ConversationRea
 
       {!isLoading && errorMessage && (
         <div className="flex flex-1 items-center justify-center px-4">
-          <p className="text-xs text-destructive text-center">{errorMessage}</p>
+          <Text size="caption" tone="destructive" align="center">{errorMessage}</Text>
         </div>
       )}
 

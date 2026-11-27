@@ -18,6 +18,7 @@ import { ExpandToggleButton } from "@/features/global/components/button/expand-t
 import { ViewDetailsButton } from "@/features/global/components/button/view-details-button";
 import { IndustrialTableRow } from "@/features/global/components/industrial-table";
 import { WithShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
+import { Text } from "@/features/global/components/typography/text/text";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import {
@@ -106,9 +107,9 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                     {branch.address ? (
                         <div className="flex items-center gap-1.5 min-w-0">
                             <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                            <p className="truncate text-xs text-muted-foreground" title={branch.address ?? undefined}>
+                            <Text size="caption" truncate title={branch.address ?? undefined}>
                                 {branch.address}
-                            </p>
+                            </Text>
                         </div>
                     ) : (
                         <div className="flex items-center gap-1.5">
@@ -153,7 +154,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                         <DropDrawerTrigger asChild>
                             <Button
                                 variant="outline"
-                                size="icon-sm"
+                                size="icon-xs"
                                 aria-label={t('moreOptionsAria')}
                                 className="md:hidden"
                                 data-row-interactive="true"
@@ -221,7 +222,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                                         data-keyboard-edit="true"
                                         onClick={(e) => e.stopPropagation()}
                                     >
-                                        <Edit className="h-3.5 w-3.5" />
+                                        <Edit />
                                     </Button>
                                 }
                             />
@@ -235,7 +236,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                                 data-row-interactive="true"
                                 onClick={(e) => { e.stopPropagation(); setTransferOpen(true); }}
                             >
-                                <ArrowRightLeft className="h-3.5 w-3.5" />
+                                <ArrowRightLeft />
                             </Button>
                         )}
                         {!branch.isMain && (
@@ -248,7 +249,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                                 disabled={isSettingMain}
                                 onClick={(e) => { e.stopPropagation(); handleSetMain(); }}
                             >
-                                <Star className="h-3.5 w-3.5" />
+                                <Star />
                             </Button>
                         )}
                         <Button
@@ -260,7 +261,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                             data-row-interactive="true"
                             onClick={(e) => { e.stopPropagation(); setDeleteOpen(true); }}
                         >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 />
                         </Button>
                     </div>
 
@@ -275,6 +276,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                     {/* Mobile: expand chevron — always rightmost */}
                     <ExpandToggleButton
                       variant="outline"
+                      size="icon-xs"
                       isExpanded={expanded}
                       onToggle={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
                       aria-label={expanded ? t('collapseAria') : t('expandAria')}
@@ -288,7 +290,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                         {branch.address ? (
                             <div className="flex items-start gap-1.5 min-w-0">
                                 <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
-                                <p className="text-xs text-muted-foreground leading-snug">{branch.address}</p>
+                                <Text size="caption" leading="snug">{branch.address}</Text>
                             </div>
                         ) : (
                             <div className="flex items-center gap-1.5">

@@ -84,6 +84,7 @@ export function Form<T extends FieldValues>({
   submitAction = "save",
   onCancel,
   cancelLabel,
+  footerBleed,
 }: FormProps<T>) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -195,6 +196,7 @@ export function Form<T extends FieldValues>({
             onCancel={onCancel}
             cancelLabel={cancelLabel}
             isPending={isPending}
+            bleed={footerBleed}
           />
         )}
         {submitButton && footer === "inline" && (

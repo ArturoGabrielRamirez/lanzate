@@ -10,6 +10,7 @@ import { BaseCard, BaseCardHeader } from '@/features/global/components/base-card
 import { Button } from '@/features/global/components/button/button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { safeTranslate, translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { voidOrderPaymentAction } from '@/features/sales/actions/void-order-payment.action';
@@ -128,9 +129,9 @@ export function PaymentCardRow({
           description={
             <div className="flex flex-col gap-0.5">
               {paidDate && (
-                <span className="text-xs font-mono text-muted-foreground">
+                <Text as="span" size="caption" mono>
                   {paidDate}
-                </span>
+                </Text>
               )}
               {cashLine && (
                 <span className="text-xs text-muted-foreground">{cashLine}</span>
@@ -149,14 +150,14 @@ export function PaymentCardRow({
                   {aliasSnapshot && (
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">
                       <span className="font-medium">{t('detail.aliasUsed')}:</span>
-                      <span className="font-mono">{aliasSnapshot}</span>
+                      <Text as="span" size="inherit" mono tone="inherit">{aliasSnapshot}</Text>
                       <CopyButton value={aliasSnapshot} size="icon-xs" variant="ghost" />
                     </span>
                   )}
                   {aliasMpSnapshot && (
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">
                       <span className="font-medium">{t('detail.aliasMpUsed')}:</span>
-                      <span className="font-mono">{aliasMpSnapshot}</span>
+                      <Text as="span" size="inherit" mono tone="inherit">{aliasMpSnapshot}</Text>
                       <CopyButton value={aliasMpSnapshot} size="icon-xs" variant="ghost" />
                     </span>
                   )}
@@ -177,7 +178,7 @@ export function PaymentCardRow({
                   {reference && (
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">
                       <span className="font-medium">{t('detail.referenceUsed')}:</span>
-                      <span className="font-mono">{reference}</span>
+                      <Text as="span" size="inherit" mono tone="inherit">{reference}</Text>
                       <CopyButton value={reference} size="icon-xs" variant="ghost" />
                     </span>
                   )}
@@ -187,22 +188,22 @@ export function PaymentCardRow({
           }
           action={
             <div className="flex flex-col items-end gap-1.5">
-              <span className="text-xs font-bold font-mono tabular-nums text-primary">
+              <Text as="span" size="caption" mono tone="primary" weight="bold">
                 {formatCurrency(payment.amount, 'es-AR', currency)}
-              </span>
+              </Text>
               {cashTendered !== undefined && cashChange !== undefined && (
-                <span className="text-2xs text-muted-foreground font-mono tabular-nums">
+                <Text as="span" size="2xs" mono tabular>
                   {t('detail.cashTendered', {
                     tendered: formatCurrency(cashTendered, 'es-AR', currency),
                     change: formatCurrency(cashChange, 'es-AR', currency),
                   })}
-                </span>
+                </Text>
               )}
               {/* Payment-method surcharge included in this payment (point 14) */}
               {payment.surchargeAmount > 0 && (
-                <span className="text-2xs text-muted-foreground font-mono tabular-nums">
+                <Text as="span" size="2xs" mono tabular>
                   {t('detail.paymentSurcharge', { amount: formatCurrency(payment.surchargeAmount, 'es-AR', currency) })}
-                </span>
+                </Text>
               )}
               {(showStatusBadge || hasActions) && (
                 <div className="flex items-center gap-1">
@@ -311,15 +312,15 @@ export function PaymentCardRow({
                 </div>
                 <CollapsibleContent className="mt-1.5 flex flex-col gap-0.5 border-t border-dashed border-muted-foreground/15 pt-1.5">
                   {refundDate && (
-                    <p className="font-mono">{refundDate}</p>
+                    <Text size="inherit" tone="inherit" mono>{refundDate}</Text>
                   )}
                   {refund.reason && (
-                    <p className="italic">{refund.reason}</p>
+                    <Text size="inherit" tone="inherit" className="italic">{refund.reason}</Text>
                   )}
                   {mpRefundId && (
                     <span className="flex items-center gap-1">
                       <span>{t('detail.refundRow.mpId')}:</span>
-                      <span className="font-mono">{mpRefundId}</span>
+                      <Text as="span" size="inherit" mono tone="inherit">{mpRefundId}</Text>
                       <CopyButton value={mpRefundId} size="icon-xs" variant="ghost" />
                     </span>
                   )}

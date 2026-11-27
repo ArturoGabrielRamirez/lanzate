@@ -1,5 +1,5 @@
 /**
- * CancelDeletionModal Component
+ * CancelDeletionDialog Component
  *
  * Simple confirmation modal for cancelling a pending account deletion.
  * No password re-entry required — the user is already authenticated.
@@ -25,17 +25,17 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
+import { InputField } from '@/features/global/components/form';
+import { Text } from '@/features/global/components/typography/text/text';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { cancelDeletionAction } from '@/features/profile/actions/cancel-deletion.action';
-import type { CancelDeletionModalProps } from '@/features/profile/types/deletion.types';
-import { Label } from '@/features/shadcn/components/ui/label';
-import { Textarea } from '@/features/shadcn/components/ui/textarea';
+import type { CancelDeletionDialogProps } from '@/features/profile/types/deletion.types';
 
-export function CancelDeletionModal({
+export function CancelDeletionDialog({
   open,
   onOpenChange,
   onSuccess,
-}: CancelDeletionModalProps) {
+}: CancelDeletionDialogProps) {
   const t = useTranslations('profile.dangerZone.cancelModal');
   const tRoot = useTranslations();
   const [reason, setReason] = useState('');
@@ -76,25 +76,21 @@ export function CancelDeletionModal({
             {/* Info alert */}
             <div className="flex items-start gap-3 rounded-md border border-blue-500/30 bg-blue-500/10 p-3">
               <CheckCircle className="mt-0.5 size-4 shrink-0 text-blue-400" />
-              <p className="text-sm text-muted-foreground">
+              <Text size="xs">
                 {t('info')}
-              </p>
+              </Text>
             </div>
 
             {/* Optional reason */}
-            <div className="space-y-1.5">
-              <Label htmlFor="cancel-reason" className="text-muted-foreground">
-                {t('reasonLabel')}
-              </Label>
-              <Textarea
-                id="cancel-reason"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder={t('reasonPlaceholder')}
-                rows={3}
-                disabled={isPending}
-              />
-            </div>
+            <InputField
+              as="textarea"
+              label={t('reasonLabel')}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder={t('reasonPlaceholder')}
+              rows={3}
+              disabled={isPending}
+            />
 
             <DialogFormFooter
               submit="confirm"

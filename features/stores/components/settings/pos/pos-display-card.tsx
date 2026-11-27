@@ -13,15 +13,9 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
+import { SwitchField } from '@/features/global/components/form';
 import { Item } from "@/features/global/components/item/item";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
-import { Switch } from "@/features/shadcn/components/ui/switch";
+import { OptionSelect } from "@/features/global/components/option-select/option-select";
 import { updateStorePosDisplaySettingsAction } from "@/features/stores/actions/update-store-pos-display-settings.action";
 import { POS_NOTES_REQUIREMENTS } from "@/features/stores/constants/pos-settings.constants";
 import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
@@ -79,7 +73,7 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
             label={t("display.showCost.label")}
             description={t("display.showCost.description")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("display.showCost.label")}
                 checked={form.showProductCost}
                 onCheckedChange={(v) => set("showProductCost", v)}
                 disabled={isPending}
@@ -92,20 +86,14 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
             label={t("display.orderNotes.label")}
             description={t("display.orderNotes.description")}
             suffix={
-              <Select
+              <OptionSelect
+                className="w-44"
+                aria-label={t("display.orderNotes.label")}
                 value={form.notesRequirement}
-                onValueChange={(v) => set("notesRequirement", v)}
+                onChange={(v) => set("notesRequirement", v)}
                 disabled={isPending}
-              >
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {POS_NOTES_REQUIREMENTS.map((req) => (
-                    <SelectItem key={req} value={req}>
-                      {t(`display.orderNotesRequirements.${req}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                options={POS_NOTES_REQUIREMENTS.map((req) => ({ value: req, label: t(`display.orderNotesRequirements.${req}`) }))}
+              />
             }
           />
         </BaseCardContent>

@@ -40,7 +40,7 @@ export async function BranchPaymentMethodsSection({
       <BaseCardContent>
         {methods.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
-            <Text size="sm" className="text-muted-foreground">
+            <Text size="sm" weight="normal" tone="muted">
               {t("emptyState")}
             </Text>
             <EditBranchPaymentMethodsDialog

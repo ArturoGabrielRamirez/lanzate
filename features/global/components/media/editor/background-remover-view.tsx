@@ -8,6 +8,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Button } from '@/features/global/components/button/button'
 import { CanvasEditorView } from '@/features/global/components/media/editor/canvas-editor-view'
 import { Spinner } from '@/features/global/components/spinner/spinner';
+import { Text } from '@/features/global/components/typography/text/text'
 import {
   CHECKERBOARD_BG_STYLE,
   IMAGE_EXPORT_QUALITY,
@@ -119,9 +120,9 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
       {remover.isProcessing && (
         <div className="flex flex-col items-center gap-4 py-8">
           <Spinner size="xl" className="text-primary" />
-          <p className="text-sm font-medium">
+          <Text size="xs" tone="inherit" weight="medium">
             {remover.stage === 'downloading' ? t('downloadingModel') : t('processing')}
-          </p>
+          </Text>
           {/* Progress bar */}
           <div className="w-full max-w-xs">
             <div className="flex justify-between text-xs text-muted-foreground mb-1">
@@ -137,9 +138,9 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
             </div>
           </div>
           {remover.stage !== 'processing' && (
-            <p className="text-xs text-muted-foreground text-center max-w-xs">
+            <Text size="caption" align="center" className="max-w-xs">
               {t('firstTimeHint')}
-            </p>
+            </Text>
           )}
         </div>
       )}
@@ -158,7 +159,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
               <div className="flex flex-col gap-3">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
-                    <p className="text-sm font-medium text-center">{t('labelOriginal')}</p>
+                    <Text size="xs" tone="inherit" weight="medium" align="center">{t('labelOriginal')}</Text>
                     <div className="relative h-48 rounded-lg overflow-hidden bg-muted border">
                       {originalUrl && (
                         <Image
@@ -172,7 +173,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <p className="text-sm font-medium text-center">{t('labelNoBg')}</p>
+                    <Text size="xs" tone="inherit" weight="medium" align="center">{t('labelNoBg')}</Text>
                     <div
                       className="relative h-48 rounded-lg overflow-hidden border-2 border-primary"
                       style={CHECKERBOARD_BG_STYLE}

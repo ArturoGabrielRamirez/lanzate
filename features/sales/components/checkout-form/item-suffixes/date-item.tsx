@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useRef, useMemo, useState, useEffect } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
+import { InputField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { PopoverDrawer } from '@/features/global/components/popover-drawer/popover-drawer'
@@ -13,7 +14,6 @@ import { SummaryEditButton } from '@/features/sales/components/checkout-form/ite
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { formatScheduledFor, isoToTimeValue, mergeDateAndTime } from '@/features/sales/utils/scheduled-date'
 import { Calendar } from '@/features/shadcn/components/ui/calendar'
-import { Label } from '@/features/shadcn/components/ui/label'
 
 const today = new Date()
 today.setHours(0, 0, 0, 0)
@@ -85,7 +85,7 @@ export function DateItem() {
     setValues({ scheduledFor: mergeDateAndTime(day.toISOString(), currentTime) })
   }
 
-  const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const base = values.scheduledFor || new Date().toISOString()
     setValues({ scheduledFor: mergeDateAndTime(base, e.target.value) })
   }
@@ -146,21 +146,19 @@ export function DateItem() {
               />
             </div>
             <div className="flex w-full items-center gap-2 border-t pt-3 px-1">
-              <CalendarIcon size={14} className="text-muted-foreground shrink-0" />
-              <Label htmlFor="checkoutScheduledTime" className="text-xs text-muted-foreground uppercase tracking-widest shrink-0 font-mono">
-                {tCheckout('order.timeLabel')}
-              </Label>
-              <input
-                id="checkoutScheduledTime"
-                ref={timeInputRef}
-                type="time"
-                value={values.scheduledFor ? isoToTimeValue(values.scheduledFor) : saleTime}
-                onChange={handleTimeChange}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') { e.preventDefault(); setOpen(false) }
-                }}
-                className="flex-1 bg-transparent text-sm text-foreground outline-none border-b border-border focus:border-foreground transition-colors py-0.5"
-              />
+              <div className="min-w-0 flex-1">
+                <InputField
+                  label={tCheckout('order.timeLabel')}
+                  placeholder=""
+                  type="time"
+                  inputRef={timeInputRef}
+                  value={values.scheduledFor ? isoToTimeValue(values.scheduledFor) : saleTime}
+                  onChange={handleTimeChange}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') { e.preventDefault(); setOpen(false) }
+                  }}
+                />
+              </div>
               <ShortcutHint keys={['H']} size="sm" force />
             </div>
           </div>

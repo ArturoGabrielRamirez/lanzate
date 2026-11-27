@@ -56,7 +56,7 @@ export async function DetailsCard({
               {entityTitle}
             </Title>
             {entitySubtitle ? (
-              <Text size="xs" className="text-muted-foreground text-base sm:text-lg line-clamp-2">
+              <Text size="xs" clamp={2} className="text-base sm:text-lg">
                 {entitySubtitle}
               </Text>
             ) : (

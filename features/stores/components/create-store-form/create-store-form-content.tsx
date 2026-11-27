@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { Spinner } from "@/features/global/components/spinner/spinner";
 import { Stepper, Step } from "@/features/global/components/stepper";
+import { Text } from "@/features/global/components/typography/text/text";
 import { GLOBAL_PRISMA_MESSAGES } from "@/features/global/constants";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createStoreAction } from "@/features/stores/actions/create-store.action";
@@ -132,7 +133,7 @@ export function CreateStoreFormContent({ onCreated }: CreateStoreFormContentProp
             {redirecting && (
                 <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
                     <Spinner size="lg" className="text-primary" />
-                    <p className="text-sm text-muted-foreground">{t("store.create.form.messages.redirecting")}</p>
+                    <Text size="xs">{t("store.create.form.messages.redirecting")}</Text>
                 </div>
             )}
 

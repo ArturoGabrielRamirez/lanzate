@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
+import { Text } from '@/features/global/components/typography/text/text';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { reconcileStockToLotsAction } from '@/features/product-expiry/actions/reconcile-stock-to-lots.action';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
@@ -69,7 +70,7 @@ export function ReconcileStockDialog({ gap, subdomain, open, onOpenChange }: Sto
         </DialogHeader>
         <DialogBody>
 
-          <p className="text-xs text-muted-foreground">{t('note')}</p>
+          <Text size="caption">{t('note')}</Text>
 
           <DialogFormFooter
             submit="confirm"

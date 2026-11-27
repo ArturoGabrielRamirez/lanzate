@@ -3,6 +3,7 @@
 import { CreditCard } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import type { OrderMpPaymentIssuesAlertProps } from '@/features/sales/types/order-detail.types';
 
@@ -23,7 +24,7 @@ export function OrderMpPaymentIssuesAlert({ issues, currency }: OrderMpPaymentIs
     <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 flex items-start gap-3">
       <CreditCard className="size-5 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
       <div className="flex flex-col gap-1 min-w-0">
-        <p className="font-semibold text-sm">{t('alertTitle')}</p>
+        <Text size="xs" tone="inherit" weight="semibold">{t('alertTitle')}</Text>
         <ul className="list-disc pl-4 text-sm text-amber-700 dark:text-amber-400 flex flex-col gap-0.5">
           {issues.map((issue) => (
             <li key={`${issue.code}-${issue.mpPaymentId}`}>

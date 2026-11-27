@@ -13,11 +13,10 @@
 import { Home, UserX } from 'lucide-react';
 import Link from 'next/link';
 
+import { BaseCard, BaseCardContent } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import {
-  Card,
-  CardContent,
-} from '@/features/shadcn/components/ui/card';
+import { Text } from '@/features/global/components/typography/text/text';
+import { Title } from '@/features/global/components/typography/title/title';
 
 // ---------------------------------------------------------------------------
 // UserProfileNotFound
@@ -27,8 +26,8 @@ export function UserProfileNotFound() {
   return (
     <div className="self-stretch w-full flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
-        <Card>
-          <CardContent className="flex flex-col items-center gap-6 py-10 px-6 text-center">
+        <BaseCard variant="default" rounded="md" grainy>
+          <BaseCardContent className="flex flex-col items-center gap-6 py-10 px-6 text-center">
             {/* Icon */}
             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-muted">
               <UserX className="h-10 w-10 text-muted-foreground" aria-hidden strokeWidth={1.5} />
@@ -37,11 +36,11 @@ export function UserProfileNotFound() {
             {/* Heading */}
             <div className="flex flex-col gap-2">
               <p className="text-4xl font-bold tracking-tight">404</p>
-              <h1 className="text-xl font-semibold">Usuario no encontrado</h1>
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              <Title as="h1" size="sm">Usuario no encontrado</Title>
+              <Text size="xs" leading="relaxed">
                 El perfil que buscás no existe o no está disponible públicamente.
                 Verificá que el nombre de usuario esté escrito correctamente.
-              </p>
+              </Text>
             </div>
 
             {/* Actions */}
@@ -55,7 +54,7 @@ export function UserProfileNotFound() {
             </div>
 
             {/* Support note */}
-            <p className="text-xs text-muted-foreground">
+            <Text size="caption">
               ¿Necesitás ayuda?{' '}
               <Link
                 href="/support"
@@ -63,9 +62,9 @@ export function UserProfileNotFound() {
               >
                 Contacta con soporte técnico
               </Link>
-            </p>
-          </CardContent>
-        </Card>
+            </Text>
+          </BaseCardContent>
+        </BaseCard>
       </div>
     </div>
   );

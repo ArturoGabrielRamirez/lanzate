@@ -16,6 +16,7 @@ import {
   SheetDrawerHeader,
   SheetDrawerTitle,
 } from '@/features/global/components/sheet-drawer/sheet-drawer'
+import { Text } from '@/features/global/components/typography/text/text'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
@@ -107,19 +108,19 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
             )}
 
             <div className="flex-1 overflow-y-auto px-4 py-2">
-              <p className="text-xs text-muted-foreground py-2">{t('explanation')}</p>
+              <Text size="caption" className="py-2">{t('explanation')}</Text>
 
               {queue.waitingOtherOwner > 0 && (
-                <p className="text-xs text-amber-600 dark:text-amber-400 py-2">
+                <Text size="caption" tone="warning" className="py-2">
                   {t('waitingOtherOwner', { count: queue.waitingOtherOwner })}
-                </p>
+                </Text>
               )}
 
               {/* Cash registers stage 19: shift operations made without connection */}
               <PosOfflineCashShiftOperations queue={queue} />
 
               {queue.orders.length === 0 && (queue.cashShiftOperations?.length ?? 0) === 0 && (
-                <p className="text-sm text-muted-foreground py-8 text-center">{t('empty')}</p>
+                <Text size="xs" align="center" className="py-8">{t('empty')}</Text>
               )}
 
               {queue.orders.map((order) => {
@@ -131,9 +132,9 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
                 return (
                   <div key={order.id} className="flex flex-col gap-1.5 py-3 border-b border-border/40 last:border-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-muted-foreground font-mono">
+                      <Text as="span" size="caption" mono>
                         {format(new Date(order.metadata.timestamp), 'dd/MM HH:mm')}
-                      </span>
+                      </Text>
                       <Badge
                         size="sm"
                         variant={status === 'requires_review' ? 'danger' : status === 'syncing' ? 'info' : 'warning'}
@@ -150,13 +151,13 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
                     </div>
 
                     {status === 'failed' && order.metadata.nextRetryAt && (
-                      <span className="text-[11px] text-muted-foreground">
+                      <Text as="span" size="2xs">
                         {t('nextRetry', { time: format(new Date(order.metadata.nextRetryAt), 'HH:mm:ss') })}
-                      </span>
+                      </Text>
                     )}
 
                     {errorKey && status === 'requires_review' && (
-                      <span className="text-[11px] text-destructive">{t(`errors.${errorKey}`)}</span>
+                      <Text as="span" size="2xs" tone="destructive">{t(`errors.${errorKey}`)}</Text>
                     )}
 
                     {status !== 'syncing' && (

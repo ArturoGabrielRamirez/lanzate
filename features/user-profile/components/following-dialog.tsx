@@ -15,10 +15,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { Text } from '@/features/global/components/typography/text/text';
 import { getFollowingAction } from '@/features/user-profile/actions/get-following.action';
-import type { FollowUserEntry, StatsDrawerProps } from '@/features/user-profile/types';
+import type { FollowUserEntry, StatsDialogProps } from '@/features/user-profile/types';
 
-export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps) {
+export function FollowingDialog({ userId, open, onOpenChange }: StatsDialogProps) {
   const t = useTranslations('userProfile.followingDrawer');
   const [following, setFollowing] = useState<FollowUserEntry[]>([]);
   const [isPending, startTransition] = useTransition();
@@ -43,11 +44,11 @@ export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps
         <DialogBody>
         <div>
           {isPending ? (
-            <p className="text-sm text-muted-foreground text-center py-6">{t('loading')}</p>
+            <Text size="xs" align="center" className="py-6">{t('loading')}</Text>
           ) : following.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-6">
+            <Text size="xs" align="center" className="py-6">
               {t('empty')}
-            </p>
+            </Text>
           ) : (
             <ul className="flex flex-col divide-y divide-border">
               {following.map((entry) => {
@@ -60,9 +61,9 @@ export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps
                         size="sm"
                         shape="circle"
                       />
-                      <p className="flex-1 min-w-0 text-sm text-muted-foreground italic truncate">
+                      <Text size="xs" truncate className="flex-1 min-w-0 italic">
                         {t('deletedAccount')}
-                      </p>
+                      </Text>
                     </li>
                   );
                 }
@@ -81,9 +82,9 @@ export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps
                       onClick={() => onOpenChange(false)}
                     >
                       {entry.displayName && (
-                        <p className="text-sm font-medium truncate">{entry.displayName}</p>
+                        <Text size="xs" tone="inherit" weight="medium" truncate>{entry.displayName}</Text>
                       )}
-                      <p className="text-xs text-muted-foreground truncate">@{entry.username}</p>
+                      <Text size="caption" truncate>@{entry.username}</Text>
                     </Link>
                   </li>
                 );

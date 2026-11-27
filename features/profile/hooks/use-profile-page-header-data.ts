@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 
-import type { BreadcrumbEntry } from "@/features/global/types/page-header.types"
+import type { BreadcrumbEntry } from "@/features/global/types/breadcrumb.types"
 import type { SectionPageHeaderData } from "@/features/global/types/section-page-frame.types"
 import { PROFILE_LEADING_SLASH_REGEX } from "@/features/profile/constants"
 import { getProfileSegmentConfig } from "@/features/profile/constants/profile-page-header.constants"

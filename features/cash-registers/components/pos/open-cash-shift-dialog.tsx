@@ -30,6 +30,7 @@ import {
   isBrowserOffline,
   queueOfflineCashShiftOperation,
 } from '@/features/cash-registers/utils/queue-offline-cash-shift-operation';
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
@@ -44,6 +45,7 @@ import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { Spinner } from '@/features/global/components/spinner/spinner';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { OFFLINE_QUEUE_CHANGED_EVENT, POS_CASH_SHIFT_OPERATION_SYNCED_EVENT } from '@/features/sales/constants/offline-queue';
@@ -333,42 +335,42 @@ export function OpenCashShiftDialog({
               )}
 
               {branchesFailed && (
-                <div className="flex items-center justify-between gap-2 text-sm text-destructive">
-                  <span>{tDialog('branchesError')}</span>
+                <BaseSurface variant="destructive" padding="sm" rounded="sm" role="alert" className="flex items-center justify-between gap-2">
+                  <Text size="xs" tone="destructive">{tDialog('branchesError')}</Text>
                   <Button type="button" variant="outline" size="xs" onClick={onRetryBranches}>
                     {tDialog('retry')}
                   </Button>
-                </div>
+                </BaseSurface>
               )}
               {noBranches && (
-                <p className="text-sm text-muted-foreground">{t('store.cashRegisters.noBranches')}</p>
+                <Text size="xs">{t('store.cashRegisters.noBranches')}</Text>
               )}
 
               {showRegisters && registersState.kind === 'loading' && (
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Text size="xs" className="flex items-center gap-2">
                   <Spinner size="xs" />
                   {tDialog('loadingRegisters')}
-                </p>
+                </Text>
               )}
               {showRegisters && registersState.kind === 'error' && (
-                <div className="flex items-center justify-between gap-2 text-sm text-destructive">
-                  <span>{tDialog('registersError')}</span>
+                <BaseSurface variant="destructive" padding="sm" rounded="sm" role="alert" className="flex items-center justify-between gap-2">
+                  <Text size="xs" tone="destructive">{tDialog('registersError')}</Text>
                   <Button type="button" variant="outline" size="xs" onClick={() => setReloadKey((k) => k + 1)}>
                     {tDialog('retry')}
                   </Button>
-                </div>
+                </BaseSurface>
               )}
 
               {queuedClose !== 'none' && (
-                <p className="text-xs text-amber-700 dark:text-amber-400" role="status">
+                <Text size="caption" tone="warning" role="status">
                   {tDialog(queuedClose === 'review' ? 'previousCloseInReview' : 'previousClosePending')}
-                </p>
+                </Text>
               )}
 
               {showRegisters && registersState.kind === 'ready' && (
                 <>
                   {registersState.offline && (
-                    <p className="text-xs text-amber-700 dark:text-amber-400">{tDialog('offlineNotice')}</p>
+                    <Text size="caption" tone="warning">{tDialog('offlineNotice')}</Text>
                   )}
                   {freeRegisters.length > 0 ? (
                     <SelectField
@@ -378,7 +380,7 @@ export function OpenCashShiftDialog({
                       isRequired
                     />
                   ) : (
-                    <p className="text-sm text-muted-foreground">{tDialog('noFreeRegisters')}</p>
+                    <Text size="xs">{tDialog('noFreeRegisters')}</Text>
                   )}
 
                   {unavailableRegisters.length > 0 && (
@@ -393,9 +395,9 @@ export function OpenCashShiftDialog({
 
                   {selectedRegister && (
                     <>
-                      <p className="text-sm text-muted-foreground">
+                      <Text size="xs">
                         {tDialog('lastClosedCash', { amount: formatCurrency(expectedCash) })}
-                      </p>
+                      </Text>
                       <NumberField
                         name="countedCash"
                         label={tDialog('countedLabel')}

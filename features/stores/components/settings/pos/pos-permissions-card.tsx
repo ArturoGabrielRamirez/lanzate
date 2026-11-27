@@ -13,15 +13,9 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
+import { SwitchField } from '@/features/global/components/form';
 import { Item } from "@/features/global/components/item/item";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
-import { Switch } from "@/features/shadcn/components/ui/switch";
+import { OptionSelect } from "@/features/global/components/option-select/option-select";
 import { updateStorePosPermissionsSettingsAction } from "@/features/stores/actions/update-store-pos-permissions-settings.action";
 import { POS_CUSTOMER_REQUIREMENTS } from "@/features/stores/constants/pos-settings.constants";
 import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
@@ -72,20 +66,14 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
             label={t("permissions.customerRequirement.label")}
             description={t("permissions.customerRequirement.description")}
             suffix={
-              <Select
+              <OptionSelect
+                className="w-44"
+                aria-label={t("permissions.customerRequirement.label")}
                 value={form.customerRequirement}
-                onValueChange={(v) => setForm((prev) => ({ ...prev, customerRequirement: v }))}
+                onChange={(v) => setForm((prev) => ({ ...prev, customerRequirement: v }))}
                 disabled={isPending}
-              >
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {POS_CUSTOMER_REQUIREMENTS.map((req) => (
-                    <SelectItem key={req} value={req}>
-                      {t(`permissions.customerRequirements.${req}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                options={POS_CUSTOMER_REQUIREMENTS.map((req) => ({ value: req, label: t(`permissions.customerRequirements.${req}`) }))}
+              />
             }
           />
           <Item
@@ -94,7 +82,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
             icon={<Tag />} iconVariant="primary"
             label={t("permissions.priceOverride.label")}
             description={t("permissions.comingSoon")}
-            suffix={<Switch disabled />}
+            suffix={<SwitchField hideLabel label={t("permissions.priceOverride.label")} disabled />}
           />
           <Item
             variant="ghost" rounded="md" padding="md" size="sm" grainy
@@ -102,7 +90,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
             icon={<Package />} iconVariant="primary"
             label={t("permissions.customProducts.label")}
             description={t("permissions.comingSoon")}
-            suffix={<Switch disabled />}
+            suffix={<SwitchField hideLabel label={t("permissions.customProducts.label")} disabled />}
           />
           <Item
             variant="ghost" rounded="md" padding="md" size="sm" grainy
@@ -110,7 +98,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
             icon={<Ticket />} iconVariant="primary"
             label={t("permissions.cashierDiscounts.label")}
             description={t("permissions.comingSoon")}
-            suffix={<Switch disabled />}
+            suffix={<SwitchField hideLabel label={t("permissions.cashierDiscounts.label")} disabled />}
           />
         </BaseCardContent>
       </BaseCardExpandable>

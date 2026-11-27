@@ -6,6 +6,7 @@ import { useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { extendOrderReservationAction } from '@/features/sales/actions/extend-order-reservation.action';
 import type { OrderReservationCardProps } from '@/features/sales/types/order-detail.types';
@@ -49,8 +50,8 @@ export function OrderReservationCard({ orderId, expiresAt, expired, canUpdateOrd
       <Clock className={expired ? 'size-5 mt-0.5 shrink-0 text-destructive' : 'size-5 mt-0.5 shrink-0 text-muted-foreground'} />
       <div className="flex flex-1 flex-col gap-2 min-w-0">
         <div className="flex flex-col gap-0.5">
-          <p className="font-semibold text-sm">{expired ? t('expiredTitle') : t('title', { time: formatted })}</p>
-          <p className="text-xs text-muted-foreground">{expired ? t('expiredHint') : t('hint')}</p>
+          <Text size="xs" tone="inherit" weight="semibold">{expired ? t('expiredTitle') : t('title', { time: formatted })}</Text>
+          <Text size="caption">{expired ? t('expiredHint') : t('hint')}</Text>
         </div>
         {canUpdateOrders && (
           <div>

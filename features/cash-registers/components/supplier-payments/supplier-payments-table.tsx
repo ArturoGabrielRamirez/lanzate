@@ -8,6 +8,7 @@ import type { SupplierPaymentsTableProps } from '@/features/cash-registers/types
 import { BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { IndustrialTableHeader, IndustrialTableRow, IndustrialTableShell } from '@/features/global/components/industrial-table';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /**
@@ -52,7 +53,7 @@ export function SupplierPaymentsTable({ registers, canRecordMovements, onEdit, o
                         {/* Below md the register and amount columns are hidden: keep them readable here. */}
                         <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground md:hidden">
                           <span>{register.name}</span>
-                          <span className="font-mono tabular-nums">{formatCurrency(payment.assignedAmount)}</span>
+                          <Text as="span" size="inherit" mono tone="inherit">{formatCurrency(payment.assignedAmount)}</Text>
                         </span>
                       </>
                     }
@@ -63,7 +64,7 @@ export function SupplierPaymentsTable({ registers, canRecordMovements, onEdit, o
                   </BaseCardContent>
 
                   <BaseCardContent className="hidden items-center justify-center md:flex">
-                    <span className="font-mono text-sm tabular-nums">{formatCurrency(payment.assignedAmount)}</span>
+                    <Text as="span" size="xs" mono tone="inherit">{formatCurrency(payment.assignedAmount)}</Text>
                   </BaseCardContent>
 
                   <BaseCardFooter align="center">

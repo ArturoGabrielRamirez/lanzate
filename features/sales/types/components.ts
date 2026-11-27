@@ -4,11 +4,14 @@
  * Props interfaces for POS and sales-related components.
  */
 
+
 import type { PaymentMethodKey } from '@/features/sales/types/checkout-form.types'
 import type { OrderListItem } from '@/features/sales/types/order-listing.types'
 import type { PosPaymentMethod } from '@/features/sales/types/order-management.types'
 import type { CartItem, PosBranch, PosVariantResult } from '@/features/sales/types/pos.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
+
+import type { ReactNode } from 'react'
 
 export interface ChannelBadgeProps {
   channel: string;
@@ -20,6 +23,8 @@ export interface PaymentStatusBadgeProps {
 
 export interface OrderFiltersProps {
   className?: string;
+  /** Controls at the right end of the filter row (the orders / withdrawals switch). */
+  trailingActions?: ReactNode;
 }
 
 export interface OrderCardRowProps {

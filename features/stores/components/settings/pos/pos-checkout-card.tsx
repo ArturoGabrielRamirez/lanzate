@@ -15,13 +15,7 @@ import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
+import { OptionSelect } from "@/features/global/components/option-select/option-select";
 import { updateStorePosCheckoutSettingsAction } from "@/features/stores/actions/update-store-pos-checkout-settings.action";
 import { POS_CHECKOUT_MODES, POS_FULFILLMENT_TYPES } from "@/features/stores/constants/pos-settings.constants";
 import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
@@ -81,20 +75,14 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
             label={t("checkout.defaultMode.label")}
             description={t("checkout.defaultMode.description")}
             suffix={
-              <Select
+              <OptionSelect
+                className="w-44"
+                aria-label={t("checkout.defaultMode.label")}
                 value={form.defaultCheckoutMode}
-                onValueChange={(v) => set("defaultCheckoutMode", v)}
+                onChange={(v) => set("defaultCheckoutMode", v)}
                 disabled={isPending}
-              >
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {POS_CHECKOUT_MODES.map((mode) => (
-                    <SelectItem key={mode} value={mode}>
-                      {t(`checkout.modes.${mode}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                options={POS_CHECKOUT_MODES.map((mode) => ({ value: mode, label: t(`checkout.modes.${mode}`) }))}
+              />
             }
           />
           <Item
@@ -103,20 +91,14 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
             label={t("checkout.defaultFulfillment.label")}
             description={t("checkout.defaultFulfillment.description")}
             suffix={
-              <Select
+              <OptionSelect
+                className="w-44"
+                aria-label={t("checkout.defaultFulfillment.label")}
                 value={form.defaultFulfillmentType}
-                onValueChange={(v) => set("defaultFulfillmentType", v)}
+                onChange={(v) => set("defaultFulfillmentType", v)}
                 disabled={isPending}
-              >
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {POS_FULFILLMENT_TYPES.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {t(`checkout.fulfillmentTypes.${type}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                options={POS_FULFILLMENT_TYPES.map((type) => ({ value: type, label: t(`checkout.fulfillmentTypes.${type}`) }))}
+              />
             }
           />
           <Item

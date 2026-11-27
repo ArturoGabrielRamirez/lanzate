@@ -57,9 +57,7 @@ const HEADER_WITHOUT_DESCRIPTION = new Set([
   'sales/components/checkout-form/pos-checkout-form-content.tsx', // its line of store, date and number is the subtitle
   'shadcn/components/ui/dropdrawer.tsx', // the primitive: its submenu header has the back button and a title only
 ]);
-const MENU_WITHOUT_TITLE = new Set([
-  'global/components/entity-banner/entity-banner.tsx', // the menu is dead code today (nobody passes actionItems)
-]);
+const MENU_WITHOUT_TITLE = new Set<string>([]);
 const POPOVER_WITHOUT_DESCRIPTION = new Set([
   'sales/components/checkout-form/item-suffixes/address-item.tsx', // hideTitle: it has its own content and no heading
 ]);

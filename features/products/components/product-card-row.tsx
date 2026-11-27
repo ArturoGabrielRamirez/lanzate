@@ -306,7 +306,7 @@ export function ProductCardRow({
             suffix={firstVariantSku ? (
               <CopyButton
                 value={firstVariantSku}
-                size="icon-sm"
+                size="icon-xs"
                 variant="default"
                 data-row-interactive="true"
                 onMouseDown={(event) => event.stopPropagation()}
@@ -323,13 +323,13 @@ export function ProductCardRow({
             <DropDrawerTrigger asChild>
               <Button
                 data-row-interactive="true"
-                size="icon-sm"
+                size="icon-xs"
                 variant="outline"
                 aria-label={t('products.cardRow.moreActionsAria')}
                 onClick={(event) => event.stopPropagation()}
                 className="xl:hidden"
               >
-                <MoreHorizontal className="h-4 w-4" />
+                <MoreHorizontal />
               </Button>
             </DropDrawerTrigger>
             <DropDrawerContent>
@@ -394,7 +394,7 @@ export function ProductCardRow({
                 canManageStock={canManageStock}
                 trigger={(
                   <Button
-                    size="icon-sm"
+                    size="icon-xs"
                     variant="outline"
                     data-row-interactive="true"
                     data-keyboard-edit="true"
@@ -410,7 +410,7 @@ export function ProductCardRow({
             )}
             {canDuplicate && (
               <Button
-                size="icon-sm"
+                size="icon-xs"
                 variant="outline"
                 data-row-interactive="true"
                 tooltip={t('products.cardRow.duplicate')}
@@ -424,7 +424,7 @@ export function ProductCardRow({
             )}
             {canManageStock && (
               <Button
-                size="icon-sm"
+                size="icon-xs"
                 variant="outline"
                 data-row-interactive="true"
                 tooltip={t('products.cardRow.transferStock')}
@@ -437,7 +437,7 @@ export function ProductCardRow({
             {canDelete && (
               <WithShortcut letter="⌫">
                 <Button
-                  size="icon-sm"
+                  size="icon-xs"
                   variant="outline"
                   data-row-interactive="true"
                   data-keyboard-delete="true"
@@ -462,6 +462,7 @@ export function ProductCardRow({
           {/* Siempre visible: Expand (útil en desktop también para ver variantes) */}
           <ExpandToggleButton
             variant="outline"
+            size="icon-xs"
             isExpanded={expanded}
             onToggle={(event) => { event.stopPropagation(); setExpanded(v => !v); }}
             aria-label={expanded ? t('products.cardRow.collapseAria') : t('products.cardRow.expandAria')}
@@ -635,7 +636,7 @@ export function ProductCardRow({
                               storeId={storeId}
                               trigger={
                                 <Button
-                                  size="icon-sm"
+                                  size="icon-xs"
                                   variant="ghost"
                                   data-row-interactive="true"
                                   aria-label={t('products.cardRow.transferStockAria', { name: variant.sku })}

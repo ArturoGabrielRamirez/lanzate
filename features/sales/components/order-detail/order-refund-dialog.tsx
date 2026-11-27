@@ -8,9 +8,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { SiMercadopago } from 'react-icons/si'
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
 import { Form, InputField, NumberField, SelectField, SwitchField } from '@/features/global/components/form'
+import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { getMpPaymentPayerAction } from '@/features/marketplace/actions/get-mp-payment-payer.action'
 import { processMpRefundAction } from '@/features/marketplace/actions/process-mp-refund.action'
@@ -172,30 +174,32 @@ function MpRefundEntry({
       {!hideHeader && (
         <div className="flex items-center gap-1.5">
           <SiMercadopago className="size-4 text-[#009EE3] shrink-0" />
-          <p className="text-sm font-medium">{t('detail.mpRefund.title')}</p>
+          <Text size="xs" tone="inherit" weight="medium">{t('detail.mpRefund.title')}</Text>
         </div>
       )}
-      <p className="text-xs text-muted-foreground">
+      <Text size="caption">
         {isPartiallyRefunded
           ? t('detail.mpRefund.descriptionRemaining', {
               amount: formattedAmount,
               total: formatCurrency(entry.amount, 'es-AR', currency),
             })
           : t('detail.mpRefund.description', { amount: formattedAmount })}
-      </p>
+      </Text>
 
       {entry.pendingRefundAmount != null && (
-        <p className="text-xs rounded-md border border-amber-300/60 bg-amber-50 px-2.5 py-2 text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/40 dark:text-amber-200">
-          {t('detail.mpRefund.pending', { amount: formatCurrency(entry.pendingRefundAmount, 'es-AR', currency) })}
-        </p>
+        <BaseSurface variant="warning" padding="sm" rounded="sm" role="status">
+          <Text size="caption" tone="warning">
+            {t('detail.mpRefund.pending', { amount: formatCurrency(entry.pendingRefundAmount, 'es-AR', currency) })}
+          </Text>
+        </BaseSurface>
       )}
 
       {error && (
-        <div className="flex flex-col gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-3">
-          <p className="text-sm text-destructive">{t('detail.mpRefund.failed')}</p>
+        <BaseSurface variant="destructive" padding="sm" rounded="md" role="alert" className="flex flex-col gap-2.5">
+          <Text size="xs" tone="destructive">{t('detail.mpRefund.failed')}</Text>
           {payerEmail ? (
             <div className="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1.5">
-              <p className="min-w-0 flex-1 truncate text-xs font-mono text-muted-foreground">{payerEmail}</p>
+              <Text size="caption" truncate mono className="min-w-0 flex-1">{payerEmail}</Text>
               <Button
                 variant="ghost"
                 size="icon-xs"
@@ -209,7 +213,7 @@ function MpRefundEntry({
               {copied && <span className="text-xs text-emerald-600">{t('detail.mpRefund.copied')}</span>}
             </div>
           ) : loadingEmail ? (
-            <p className="text-xs text-muted-foreground">{t('detail.mpRefund.loadingEmail')}</p>
+            <Text size="caption">{t('detail.mpRefund.loadingEmail')}</Text>
           ) : null}
           <a
             href={MP_PORTAL_ACTIVITIES_URL}
@@ -220,7 +224,7 @@ function MpRefundEntry({
             <ExternalLink className="size-3" />
             {t('detail.mpRefund.failedLink')}
           </a>
-        </div>
+        </BaseSurface>
       )}
 
       <Form<MpRefundFormValues>
@@ -265,7 +269,7 @@ function MpRefundEntry({
         )}
         {canReturnToStock && <ReturnToStockSwitch returnBranch={returnBranch} />}
         {lines.length > 0 && items.length === 0 && (
-          <p className="text-xs text-muted-foreground">{t('detail.refundItems.moneyOnlyHint')}</p>
+          <Text size="caption">{t('detail.refundItems.moneyOnlyHint')}</Text>
         )}
         <RefundAmountField suggested={suggested} hasSelection={items.length > 0} currency={currency} />
         <InputField
@@ -276,7 +280,7 @@ function MpRefundEntry({
           rows={3}
         />
         {!canProcessRefunds && (
-          <p className="text-xs text-muted-foreground">{t('detail.mpRefund.noPermission')}</p>
+          <Text size="caption">{t('detail.mpRefund.noPermission')}</Text>
         )}
       </Form>
     </div>
@@ -371,9 +375,9 @@ function ManualRefundForm({
     >
       <div className="space-y-4 py-4">
         {methodHint && (
-          <p className="text-sm text-muted-foreground rounded-md border border-border bg-muted/40 px-3 py-2.5">
+          <Text size="xs" className="rounded-md border border-border bg-muted/40 px-3 py-2.5">
             {methodHint}
-          </p>
+          </Text>
         )}
         {lines.length > 0 && (
           <RefundItemsPicker
@@ -385,7 +389,7 @@ function ManualRefundForm({
         )}
         {canReturnToStock && <ReturnToStockSwitch returnBranch={returnBranch} />}
         {lines.length > 0 && items.length === 0 && (
-          <p className="text-xs text-muted-foreground">{t('detail.refundItems.moneyOnlyHint')}</p>
+          <Text size="caption">{t('detail.refundItems.moneyOnlyHint')}</Text>
         )}
         <RefundAmountField suggested={suggested} hasSelection={items.length > 0} currency={currency} />
         {showCashSource && (

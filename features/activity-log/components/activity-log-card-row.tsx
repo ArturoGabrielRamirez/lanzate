@@ -25,8 +25,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/features/global/components/tooltip/tooltip';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatTimeAgo } from '@/features/global/utils/date-formatting';
-import { cn } from '@/features/shadcn/utils/cn';
 
 export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardProps) {
   const t = useTranslations('activityLog');
@@ -74,7 +74,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
                   {relativeTime}
                 </time>
               </TooltipTrigger>
-              <TooltipContent><p>{fullDate}</p></TooltipContent>
+              <TooltipContent><Text size="inherit" tone="inherit">{fullDate}</Text></TooltipContent>
             </Tooltip>
           </TooltipProvider>
         }
@@ -89,12 +89,15 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
 
       {/* Desktop: Column 3 — Entity ID */}
       <BaseCardContent className="hidden md:flex items-center">
-        <span
-          className={cn('text-xs text-muted-foreground truncate', !entry.entityName && 'font-mono')}
+        <Text
+          as="span"
+          size="caption"
+          truncate
+          mono={!entry.entityName}
           title={entry.entityName ?? entry.entityId ?? ''}
         >
           {entry.entityName ?? (entry.entityId ? truncateId(entry.entityId) : '—')}
-        </span>
+        </Text>
       </BaseCardContent>
 
       {/* Desktop: Column 4 — Details */}
@@ -117,7 +120,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
               </time>
             </TooltipTrigger>
             <TooltipContent>
-              <p>{fullDate}</p>
+              <Text size="inherit" tone="inherit">{fullDate}</Text>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -133,11 +136,12 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
             onClick={(e) => e.stopPropagation()}
           />
         ) : (
-          <span className="size-7" />
+          <span className="size-6" />
         )}
 
         <ExpandToggleButton
           variant="outline"
+          size="icon-xs"
           isExpanded={expanded}
           onToggle={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
           data-row-interactive="true"
@@ -155,13 +159,13 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
               <span className="text-xs font-medium text-foreground">{entry.entityName}</span>
             )}
             {entry.entityId && (
-              <span className="font-mono text-xs text-muted-foreground">
+              <Text as="span" size="caption" mono>
                 {truncateId(entry.entityId)}
-              </span>
+              </Text>
             )}
           </div>
           {detailText && (
-            <p className="text-xs text-muted-foreground">{detailText}</p>
+            <Text size="caption">{detailText}</Text>
           )}
         </div>
       </BaseCardExpandable>

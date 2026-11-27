@@ -19,10 +19,10 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { NumberField, SwitchField } from '@/features/global/components/form';
 import { SelectField } from "@/features/global/components/form/select-field";
 import { Item } from "@/features/global/components/item/item";
-import { Input } from "@/features/shadcn/components/ui/input";
-import { Switch } from "@/features/shadcn/components/ui/switch";
+import { Text } from "@/features/global/components/typography/text/text";
 import { updateStoreAlertSettingsAction } from "@/features/stores/actions/update-store-alert-settings.action";
 import { EmailField } from "@/features/stores/components/settings/alerts/email-field";
 import {
@@ -103,7 +103,7 @@ export function AlertSettingsContent({
           label={t("master.label")}
           description={t("master.description")}
           suffix={
-            <Switch
+            <SwitchField hideLabel label={t("master.label")}
               checked={form.alertsEnabled}
               onCheckedChange={(v) => set("alertsEnabled", v)}
               disabled
@@ -123,7 +123,7 @@ export function AlertSettingsContent({
             label={t("newOrder.title")}
             description={t("newOrder.toggleDesc")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("newOrder.title")}
                 checked={form.newOrderEmailEnabled}
                 onCheckedChange={(v) => set("newOrderEmailEnabled", v)}
                 disabled
@@ -155,7 +155,7 @@ export function AlertSettingsContent({
             label={t("orderCancelled.title")}
             description={t("orderCancelled.toggleDesc")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("orderCancelled.title")}
                 checked={form.orderCancelledEnabled}
                 onCheckedChange={(v) => set("orderCancelledEnabled", v)}
                 disabled
@@ -187,7 +187,7 @@ export function AlertSettingsContent({
             label={t("lowStock.title")}
             description={t("lowStock.toggleDesc")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("lowStock.title")}
                 checked={form.lowStockEmailEnabled}
                 onCheckedChange={(v) => set("lowStockEmailEnabled", v)}
                 disabled
@@ -205,24 +205,23 @@ export function AlertSettingsContent({
               />
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <p className="text-sm font-medium">
+                  <Text size="xs" tone="inherit" weight="medium">
                     {t("lowStock.threshold.label")}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
+                  </Text>
+                  <Text size="caption">
                     {t("lowStock.threshold.description")}
-                  </p>
+                  </Text>
                 </div>
-                <Input
-                  type="number"
+                <NumberField
+                  hideLabel
+                  label={t("lowStock.threshold.label")}
+                  placeholder="—"
                   min={1}
                   step={1}
-                  className="w-24 text-right"
-                  value={form.lowStockThresholdOverride ?? ""}
-                  placeholder="—"
-                  onChange={(e) => {
-                    const v = parseInt(e.target.value);
-                    set("lowStockThresholdOverride", isNaN(v) ? null : v);
-                  }}
+                  allowDecimals={false}
+                  className="w-24"
+                  value={form.lowStockThresholdOverride ?? null}
+                  controlledOnChange={(value) => set("lowStockThresholdOverride", value)}
                   disabled
                 />
               </div>
@@ -242,7 +241,7 @@ export function AlertSettingsContent({
             label={t("dailySummary.title")}
             description={t("dailySummary.toggleDesc")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("dailySummary.title")}
                 checked={form.dailySummaryEnabled}
                 onCheckedChange={(v) => set("dailySummaryEnabled", v)}
                 disabled
@@ -260,12 +259,12 @@ export function AlertSettingsContent({
               />
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <p className="text-sm font-medium">
+                  <Text size="xs" tone="inherit" weight="medium">
                     {t("dailySummary.hour.label")}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
+                  </Text>
+                  <Text size="caption">
                     {t("dailySummary.hour.description")}
-                  </p>
+                  </Text>
                 </div>
                 <SelectField
                   hideLabel
@@ -296,7 +295,7 @@ export function AlertSettingsContent({
             label={t("weeklyReport.title")}
             description={t("weeklyReport.toggleDesc")}
             suffix={
-              <Switch
+              <SwitchField hideLabel label={t("weeklyReport.title")}
                 checked={form.weeklyReportEnabled}
                 onCheckedChange={(v) => set("weeklyReportEnabled", v)}
                 disabled
@@ -314,12 +313,12 @@ export function AlertSettingsContent({
               />
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <p className="text-sm font-medium">
+                  <Text size="xs" tone="inherit" weight="medium">
                     {t("weeklyReport.day.label")}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
+                  </Text>
+                  <Text size="caption">
                     {t("weeklyReport.day.description")}
-                  </p>
+                  </Text>
                 </div>
                 <SelectField
                   hideLabel
@@ -349,17 +348,17 @@ export function AlertSettingsContent({
           label={t("expiryThreshold.label")}
           description={t("expiryThreshold.description")}
           suffix={
-            <Input
-              type="number"
+            <NumberField
+              hideLabel
+              showStepper
+              label={t("expiryThreshold.label")}
               min={1}
               max={90}
               step={1}
-              className="w-24 text-right"
+              allowDecimals={false}
+              className="w-36"
               value={form.expiryAlertDaysThreshold}
-              onChange={(e) => {
-                const v = parseInt(e.target.value);
-                set("expiryAlertDaysThreshold", isNaN(v) ? 7 : v);
-              }}
+              controlledOnChange={(value) => set("expiryAlertDaysThreshold", value ?? 7)}
               disabled={isPending}
             />
           }

@@ -16,9 +16,10 @@ import {
   RESEND_COOLDOWN_S,
 } from "@/features/auth/constants/email-change.constants";
 import type { EmailChangePendingStatusProps } from "@/features/auth/types/components";
+import { BaseCard, BaseCardContent } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { Spinner } from "@/features/global/components/spinner/spinner";
-import { Card, CardContent } from "@/features/shadcn/components/ui/card";
+import { Text } from "@/features/global/components/typography/text/text";
 
 /**
  * EmailChangePendingStatus Component
@@ -157,25 +158,25 @@ export function EmailChangePendingStatus({
     <div className="space-y-6">
       <div className="space-y-1">
         <h3 className="text-base font-semibold">{t("title")}</h3>
-        <p className="text-sm text-muted-foreground">{t("description")}</p>
+        <Text size="xs">{t("description")}</Text>
       </div>
 
-      <Card>
-        <CardContent className="pt-6 space-y-4">
+      <BaseCard variant="default" rounded="md" grainy>
+        <BaseCardContent className="space-y-4">
           {/* Email addresses involved */}
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <Mail className="size-4 text-muted-foreground shrink-0" />
               <div>
-                <p className="text-xs text-muted-foreground">{t("steps.oldEmail")}</p>
-                <p className="text-sm font-medium">{oldEmail}</p>
+                <Text size="caption">{t("steps.oldEmail")}</Text>
+                <Text size="xs" tone="inherit" weight="medium">{oldEmail}</Text>
               </div>
             </div>
             <div className="flex items-center gap-3">
               <Mail className="size-4 text-primary shrink-0" />
               <div>
-                <p className="text-xs text-muted-foreground">{t("steps.newEmail")}</p>
-                <p className="text-sm font-medium">{newEmail}</p>
+                <Text size="caption">{t("steps.newEmail")}</Text>
+                <Text size="xs" tone="inherit" weight="medium">{newEmail}</Text>
               </div>
             </div>
           </div>
@@ -209,11 +210,11 @@ export function EmailChangePendingStatus({
           </div>
 
           {/* Expiration notice */}
-          <p className="text-xs text-muted-foreground">
+          <Text size="caption">
             {t("expiration", { time: timeRemaining })}
-          </p>
-        </CardContent>
-      </Card>
+          </Text>
+        </BaseCardContent>
+      </BaseCard>
 
       {/* Action buttons */}
       <div className="flex flex-wrap gap-3">

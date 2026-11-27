@@ -22,6 +22,7 @@ import {
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone';
 import { SelectableTile } from '@/features/global/components/media/gallery/selectable-tile';
 import { Spinner } from '@/features/global/components/spinner/spinner';
+import { Text } from '@/features/global/components/typography/text/text';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { AVATAR_UPLOAD_LIMIT, DICEBEAR_STYLES } from '@/features/global/constants/dicebear.constants';
 import { buildDicebearUrl } from '@/features/global/utils/dicebear';
@@ -189,9 +190,9 @@ export function MediaSelectorDialog({
                 {t('loadingFiles')}
               </div>
             ) : uploadedUrls.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">
+              <Text size="xs" align="center" className="py-6">
                 {t('noFilesUploaded')}
-              </p>
+              </Text>
             ) : (
               <div
                 className={cn(
@@ -271,9 +272,9 @@ export function MediaSelectorDialog({
                       isAvatar={false}
                       onSelect={setSelectedUrl}
                     />
-                    <p className="mt-1 text-center text-xs text-muted-foreground truncate">
+                    <Text size="caption" align="center" truncate className="mt-1">
                       {preset.label}
-                    </p>
+                    </Text>
                   </div>
                 ))}
               </div>

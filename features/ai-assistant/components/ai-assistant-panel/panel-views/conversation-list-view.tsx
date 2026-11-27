@@ -31,6 +31,7 @@ import type {
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { Spinner } from '@/features/global/components/spinner/spinner';
+import { Text } from '@/features/global/components/typography/text/text';
 
 // ---------------------------------------------------------------------------
 // ConversationListItemRow — a single row in the history list
@@ -129,7 +130,7 @@ export function ConversationListView({
         {/* Error state */}
         {!isLoading && errorMessage && (
           <div className="flex items-center justify-center h-full px-4">
-            <p className="text-xs text-destructive text-center">{errorMessage}</p>
+            <Text size="caption" tone="destructive" align="center">{errorMessage}</Text>
           </div>
         )}
 
@@ -137,9 +138,9 @@ export function ConversationListView({
         {!isLoading && !errorMessage && conversations.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full gap-3 text-center">
             <NaviMascot state="ready" size={64} />
-            <p className="text-xs text-muted-foreground px-4">
+            <Text size="caption" className="px-4">
               Todavía no tenés conversaciones anteriores.
-            </p>
+            </Text>
           </div>
         )}
 

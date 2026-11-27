@@ -4,6 +4,7 @@ import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { PopoverDrawer } from "@/features/global/components/popover-drawer/popover-drawer";
+import { Text } from "@/features/global/components/typography/text/text";
 import { StockAdjustForm } from "@/features/products/components/admin-detail/stock-adjust-form";
 import type { FormStockAdjustButtonProps } from "@/features/products/types/product-form-stock.types";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
@@ -32,7 +33,7 @@ export function FormStockAdjustButton({ variantId, storeId, rows, onAdjusted }: 
     >
       {(close) => (
         <div className="flex flex-col gap-3">
-          <p className="text-xs text-muted-foreground">{t("savesNow")}</p>
+          <Text size="caption">{t("savesNow")}</Text>
           <StockAdjustForm
             variant={{ id: variantId, inventory: rows }}
             storeId={storeId}

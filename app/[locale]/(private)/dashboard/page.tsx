@@ -9,6 +9,7 @@ import { DashboardQuickTips } from "@/features/dashboard/components/dashboard-qu
 import { StoreStatsContainer } from "@/features/dashboard/components/store-stats-container";
 import { StoreStatsSkeleton } from "@/features/dashboard/components/store-stats-skeleton";
 import { DashboardModeProvider } from "@/features/dashboard/providers/dashboard-mode-provider";
+import { Text } from "@/features/global/components/typography/text/text";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { MpReauthAlertBanner } from "@/features/marketplace/components/mp-reauth-alert-banner";
 
@@ -60,9 +61,9 @@ export default async function DashboardPage() {
             <h2 className="text-lg font-semibold text-destructive">
               {t("errors.loadingError")}
             </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <Text size="xs" className="mt-2">
               {result.message}
-            </p>
+            </Text>
           </div>
         </main>
       </div>

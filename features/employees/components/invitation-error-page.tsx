@@ -8,6 +8,8 @@
 import { AlertCircle } from 'lucide-react';
 
 import type { InvitationErrorPageProps } from '@/features/employees/types';
+import { Text } from '@/features/global/components/typography/text/text';
+import { Title } from '@/features/global/components/typography/title/title';
 import { StatusPageShell } from '@/features/landing/components/industrial/status-page-shell';
 import { Link } from '@/i18n/navigation';
 
@@ -19,8 +21,8 @@ export function InvitationErrorPage({ message }: InvitationErrorPageProps) {
           <div className="rounded-full bg-destructive/10 p-4">
             <AlertCircle className="size-8 text-destructive" />
           </div>
-          <h1 className="text-xl font-semibold text-foreground">Invitación no disponible</h1>
-          <p className="max-w-sm text-muted-foreground">{message}</p>
+          <Title as="h1" size="sm">Invitación no disponible</Title>
+          <Text size="inherit" tone="muted" className="max-w-sm">{message}</Text>
         </div>
         <Link
           href="/stores"

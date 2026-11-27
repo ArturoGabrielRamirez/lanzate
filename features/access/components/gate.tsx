@@ -22,6 +22,7 @@ import type {
   SessionGuardProps,
 } from '@/features/access/types/components'
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/global/components/tooltip/tooltip"
+import { Text } from '@/features/global/components/typography/text/text'
 import { cn } from '@/features/shadcn/utils/cn'
 
 // Re-export types for backward compatibility
@@ -279,7 +280,7 @@ export function AccessGate({
                 {asChild ? disabledContent : <div tabIndex={0}>{disabledContent}</div>}
               </TooltipTrigger>
               <TooltipContent>
-                <p>{tooltip}</p>
+                <Text size="inherit" tone="inherit">{tooltip}</Text>
               </TooltipContent>
             </Tooltip>
           )
@@ -304,7 +305,7 @@ export function AccessGate({
           {content}
         </TooltipTrigger>
         <TooltipContent>
-          <p>{tooltip}</p>
+          <Text size="inherit" tone="inherit">{tooltip}</Text>
         </TooltipContent>
       </Tooltip>
     )

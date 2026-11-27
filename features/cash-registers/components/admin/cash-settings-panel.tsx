@@ -17,6 +17,7 @@ import { ExpandToggleButton } from '@/features/global/components/button/expand-t
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SwitchField } from '@/features/global/components/form/switch-field';
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group';
+import { Text } from '@/features/global/components/typography/text/text';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { ORDER_MAX_TOTAL } from '@/features/sales/constants/pos-order';
 
@@ -121,7 +122,7 @@ export function CashSettingsPanel({ storeId, settings, onSaved, isExpanded, onTo
                   onValueChange={(next) => setValue('mode', next, { shouldDirty: true })}
                   options={CASH_REGISTER_MODE_ORDER.map((value) => ({ value, label: tModes(`${value}.label`) }))}
                 />
-                <p className="text-xs text-muted-foreground">{tModes(`${mode}.description`)}</p>
+                <Text size="caption">{tModes(`${mode}.description`)}</Text>
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

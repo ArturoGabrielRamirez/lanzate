@@ -14,6 +14,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { DeclareUntrackedStockDialog } from '@/features/product-expiry/components/declare-untracked-stock-dialog';
 import { ReconcileStockDialog } from '@/features/product-expiry/components/reconcile-stock-dialog';
 import type { StockLotGapRow, StockLotGapsPanelProps } from '@/features/product-expiry/types';
@@ -31,8 +32,8 @@ export function StockLotGapsPanel({ gaps, subdomain, canManageStock }: StockLotG
       <div className="flex items-start gap-2">
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="text-sm font-semibold">{t('title')}</p>
-          <p className="text-xs text-muted-foreground">{t('description')}</p>
+          <Text size="xs" tone="inherit" weight="semibold">{t('title')}</Text>
+          <Text size="caption">{t('description')}</Text>
         </div>
       </div>
 

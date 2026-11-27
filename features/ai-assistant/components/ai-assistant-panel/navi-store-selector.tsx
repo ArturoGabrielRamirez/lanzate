@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import type { NaviStoreSelectorProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
 import { PopoverDrawer } from '@/features/global/components/popover-drawer/popover-drawer';
+import { Text } from '@/features/global/components/typography/text/text';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function NaviStoreSelector({
@@ -51,7 +52,7 @@ export function NaviStoreSelector({
           >
             <span className="w-full truncate">{store.name}</span>
             {store.role === 'EMPLOYEE' && (
-              <span className="text-[10px] font-normal text-muted-foreground">{t('employeeSuffix')}</span>
+              <Text as="span" size="2xs" weight="normal">{t('employeeSuffix')}</Text>
             )}
           </Button>
         ))}

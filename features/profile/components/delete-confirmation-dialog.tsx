@@ -1,5 +1,5 @@
 /**
- * DeleteConfirmationModal Component
+ * DeleteConfirmationDialog Component
  *
  * Two-flow confirmation modal for scheduling account deletion.
  *
@@ -28,6 +28,7 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { sendOtpAction, verifyOtpAction } from '@/features/auth/actions';
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { ActionButton } from '@/features/global/components/button/action-button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
@@ -39,22 +40,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { InputField } from '@/features/global/components/form';
+import { Text } from '@/features/global/components/typography/text/text';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
 import { MIN_DELETION_REASON_LENGTH } from '@/features/profile/constants';
-import type { DeleteConfirmationModalProps, DeleteModalStep } from '@/features/profile/types/deletion.types';
-import { Input } from '@/features/shadcn/components/ui/input';
-import { Label } from '@/features/shadcn/components/ui/label';
-import { Textarea } from '@/features/shadcn/components/ui/textarea';
+import type { DeleteConfirmationDialogProps, DeleteDialogStep } from '@/features/profile/types/deletion.types';
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export function DeleteConfirmationModal({
+export function DeleteConfirmationDialog({
   open,
   onOpenChange,
   hasPassword,
   onSuccess,
-}: DeleteConfirmationModalProps) {
+}: DeleteConfirmationDialogProps) {
   const t = useTranslations('profile.dangerZone.deleteModal');
   const tRoot = useTranslations();
 
@@ -66,7 +66,7 @@ export function DeleteConfirmationModal({
   const [password, setPassword] = useState('');
 
   // OAuth flow — step 1
-  const [step, setStep] = useState<DeleteModalStep>('form');
+  const [step, setStep] = useState<DeleteDialogStep>('form');
   const [otpSentEmail, setOtpSentEmail] = useState('');
 
   // OAuth flow — step 2
@@ -181,64 +181,53 @@ export function DeleteConfirmationModal({
 
           <div className="space-y-4 pt-2">
             {/* Warning alert */}
-            <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-3">
+            <BaseSurface variant="destructive" padding="sm" rounded="sm" role="alert" className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
-              <p className="text-sm text-destructive">
+              <Text size="xs" tone="destructive">
                 {t('warning')}
-              </p>
-            </div>
+              </Text>
+            </BaseSurface>
 
             {/* ── Step 1 (both flows) / Email-password form ──────────────────── */}
             {step === 'form' && (
               <>
                 {/* Reason */}
-                <div className="space-y-1.5">
-                  <Label htmlFor="deletion-reason">
-                    {t('reasonLabel')} <span className="text-destructive">*</span>
-                  </Label>
-                  <Textarea
-                    id="deletion-reason"
-                    value={reason}
-                    onChange={(e) => {
-                      setReason(e.target.value);
-                      if (reasonError) setReasonError('');
-                    }}
-                    placeholder={t('reasonPlaceholder')}
-                    rows={3}
-                    className={reasonError ? 'border-destructive' : ''}
-                    disabled={isPending}
-                  />
-                  {reasonError ? (
-                    <p className="text-xs text-destructive">{reasonError}</p>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">
-                      {t('reasonCount', { count: reason.length, min: MIN_DELETION_REASON_LENGTH })}
-                    </p>
-                  )}
-                </div>
+                <InputField
+                  as="textarea"
+                  label={t('reasonLabel')}
+                  isRequired
+                  value={reason}
+                  onChange={(e) => {
+                    setReason(e.target.value);
+                    if (reasonError) setReasonError('');
+                  }}
+                  placeholder={t('reasonPlaceholder')}
+                  rows={3}
+                  disabled={isPending}
+                  description={
+                    reasonError ? undefined : t('reasonCount', { count: reason.length, min: MIN_DELETION_REASON_LENGTH })
+                  }
+                  errorMessage={reasonError || undefined}
+                />
 
                 {/* Password field (email/password users) */}
                 {hasPassword && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="deletion-password">
-                      {t('passwordLabel')} <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="deletion-password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder={t('passwordPlaceholder')}
-                      disabled={isPending}
-                    />
-                  </div>
+                  <InputField
+                    type="password"
+                    label={t('passwordLabel')}
+                    isRequired
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t('passwordPlaceholder')}
+                    disabled={isPending}
+                  />
                 )}
 
                 {/* Grace period info */}
-                <div className="flex items-start gap-2 rounded-md border border-blue-500/30 bg-blue-500/10 p-3">
-                  <Info className="mt-0.5 size-4 shrink-0 text-blue-400" />
-                  <p className="text-sm text-blue-300">{t('gracePeriodInfo')}</p>
-                </div>
+                <BaseSurface variant="info" padding="sm" rounded="sm" role="status" className="flex items-start gap-2">
+                  <Info className="mt-0.5 size-4 shrink-0 text-info-text" />
+                  <Text size="xs" tone="info">{t('gracePeriodInfo')}</Text>
+                </BaseSurface>
 
                 {/* With a password it is one step (delete); without one, step 1 of 2 (send the code) */}
                 <DialogFooter>
@@ -259,28 +248,24 @@ export function DeleteConfirmationModal({
             {/* ── Step 2 (OAuth-only) — OTP entry ──────────────────────────── */}
             {step === 'otp' && (
               <>
-                <p className="text-sm text-muted-foreground">
+                <Text size="xs">
                   {t('otpSent', { email: otpSentEmail })}
-                </p>
+                </Text>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="deletion-otp">
-                    {t('otpLabel')} <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    id="deletion-otp"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={6}
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                    placeholder={t('otpPlaceholder')}
-                    className="text-center text-xl tracking-[0.5em] font-mono"
-                    disabled={isPending}
-                    autoFocus
-                  />
-                </div>
+                {/* The one-time code keeps its spaced, centered look: it is read digit by digit */}
+                <InputField
+                  label={t('otpLabel')}
+                  isRequired
+                  inputMode="numeric"
+                  numericFilter="integer"
+                  maxLength={6}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  placeholder={t('otpPlaceholder')}
+                  inputClassName="text-center text-xl tracking-[0.5em] font-mono"
+                  disabled={isPending}
+                  autoFocus
+                />
 
                 <DialogFooter>
                   <CancelButton

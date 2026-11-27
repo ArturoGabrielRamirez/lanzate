@@ -48,8 +48,12 @@ export default async function WithdrawalsPage({ params, searchParams }: Withdraw
 
   return (
     <ContainerInner className="grow flex flex-col gap-4">
-      <OrdersViewToggle subdomain={subdomain} active="withdrawals" openWithdrawals={openWithdrawals} />
-      <WithdrawalRequestListContainer requests={list.data} total={list.total} subdomain={subdomain} />
+      <WithdrawalRequestListContainer
+        requests={list.data}
+        total={list.total}
+        subdomain={subdomain}
+        viewToggle={<OrdersViewToggle subdomain={subdomain} active="withdrawals" openWithdrawals={openWithdrawals} />}
+      />
     </ContainerInner>
   )
 }

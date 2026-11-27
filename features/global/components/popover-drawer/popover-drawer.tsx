@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import type { PopoverDrawerProps } from '@/features/global/types/popover-drawer.types';
 import {
@@ -86,7 +87,7 @@ function PopoverDrawer({
             >
                 <h3 className={cn('text-sm font-semibold text-foreground', hideTitle ? 'sr-only' : description ? 'mb-0.5' : 'mb-2')}>{title}</h3>
                 {description && (
-                    <p className={cn('text-xs text-muted-foreground', hideTitle ? 'sr-only' : 'mb-3')}>{description}</p>
+                    <Text size="caption" className={hideTitle ? 'sr-only' : 'mb-3'}>{description}</Text>
                 )}
                 {content}
             </PopoverContent>

@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
+import { Text } from '@/features/global/components/typography/text/text'
 import { KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
 import type { CategoryHeadingProps, KeyboardShortcutsHelpProps, ShortcutCategory, ShortcutDefinition, ShortcutListProps } from '@/features/global/types/keyboard-shortcuts.types'
 
@@ -74,7 +75,7 @@ function KeyboardShortcutsHelp({ open, onOpenChange, context }: KeyboardShortcut
           <div className="px-6 pt-4 pb-0">
             <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
               <span className="mt-0.5">⚠️</span>
-              <p>{t('shortcuts.help.inputWarning')}</p>
+              <Text size="inherit" tone="inherit">{t('shortcuts.help.inputWarning')}</Text>
             </div>
           </div>
 

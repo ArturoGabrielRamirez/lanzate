@@ -5,8 +5,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { formatAbsoluteDate } from '@/features/global/utils/date-formatting';
-import { FollowersDrawer } from '@/features/user-profile/components/followers-drawer';
-import { FollowingDrawer } from '@/features/user-profile/components/following-drawer';
+import { FollowersDialog } from '@/features/user-profile/components/followers-dialog';
+import { FollowingDialog } from '@/features/user-profile/components/following-dialog';
 import { ProfileStatCard } from '@/features/user-profile/components/profile-stat-card';
 import type { ProfileStatsProps } from '@/features/user-profile/types';
 
@@ -48,13 +48,13 @@ export function ProfileStats({
       <ProfileStatCard icon={<Calendar className="h-5 w-5" />} label={t('memberSince')} value={memberSinceStr} />
 
       {/* Drawers — rendered at root so they overlay correctly */}
-      <FollowersDrawer
+      <FollowersDialog
         userId={userId}
         username={username}
         open={followersOpen}
         onOpenChange={setFollowersOpen}
       />
-      <FollowingDrawer
+      <FollowingDialog
         userId={userId}
         username={username}
         open={followingOpen}

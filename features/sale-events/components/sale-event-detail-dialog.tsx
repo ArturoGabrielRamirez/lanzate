@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * SaleEventDetailSheet Component
+ * SaleEventDetailDialog Component
  *
  * Dialog (desktop) / Drawer (mobile) that shows read-only details for a
  * sale event. Contains a "Generar flyer" button that opens GenerateFlyerDialog.
@@ -32,7 +32,7 @@ import {
   DISCOUNT_TYPE_LABELS,
   SCOPE_LABELS,
 } from '@/features/sale-events/constants';
-import type { SaleEventDetailSheetProps } from '@/features/sale-events/types';
+import type { SaleEventDetailDialogProps } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
 import { describeSaleEventTargets, getSaleEventTargetsForDisplay } from '@/features/sale-events/utils/describe-sale-event-targets';
 
@@ -41,12 +41,12 @@ function formatEventDate(date: Date | string | null): string {
   return format(new Date(date), "d 'de' MMM yyyy", { locale: es });
 }
 
-export function SaleEventDetailSheet({
+export function SaleEventDetailDialog({
   event,
   subdomain,
   open,
   onOpenChange,
-}: SaleEventDetailSheetProps) {
+}: SaleEventDetailDialogProps) {
   const t = useTranslations('store.saleEvents');
   const tFlyer = useTranslations('store.saleEvents.flyer');
   const [flyerOpen, setFlyerOpen] = useState(false);

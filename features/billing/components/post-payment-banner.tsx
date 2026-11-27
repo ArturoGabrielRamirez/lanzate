@@ -19,16 +19,23 @@
  * ```
  */
 
-import { X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, X, XCircle } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
-import { Alert, AlertDescription, AlertTitle } from '@/features/shadcn/components/ui/alert';
-import { cn } from '@/features/shadcn/utils/cn';
+import { Item } from '@/features/global/components/item/item';
 
 type AlertVariant = 'default' | 'success' | 'warning' | 'destructive';
+
+/** Icon of each outcome, drawn at the start of the notice. */
+const ICONS: Record<AlertVariant, React.ReactNode> = {
+  default: <AlertTriangle />,
+  success: <CheckCircle2 />,
+  warning: <AlertTriangle />,
+  destructive: <XCircle />,
+};
 
 /**
  * Maps MercadoPago `collection_status` values to Alert variants and i18n keys.
@@ -70,20 +77,22 @@ export function PostPaymentBanner({ className }: { className?: string }) {
   const { variant, titleKey, descriptionKey } = resolveStatus(effectiveStatus);
 
   return (
-    <Alert variant={variant} className={cn('relative', className)}>
-      <AlertTitle>{t(titleKey)}</AlertTitle>
-      <AlertDescription>{t(descriptionKey)}</AlertDescription>
-
-      {/* Dismiss button */}
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        aria-label={t('dismiss')}
-        onClick={() => setDismissed(true)}
-        className="absolute right-3 top-3"
-      >
-        <X className="h-4 w-4" />
-      </Button>
-    </Alert>
+    <Item
+      role="alert"
+      variant={variant}
+      rounded="md"
+      padding="md"
+      icon={ICONS[variant]}
+      iconVariant={variant}
+      label={t(titleKey)}
+      description={t(descriptionKey)}
+      descriptionClassName="whitespace-normal overflow-visible"
+      className={className}
+      suffix={
+        <Button variant="ghost" size="icon-xs" aria-label={t('dismiss')} onClick={() => setDismissed(true)}>
+          <X />
+        </Button>
+      }
+    />
   );
 }

@@ -103,7 +103,7 @@ export function ProductImageGallery({
         className={`flex flex-col gap-2 justify-center items-center h-full opacity-50 border-dashed! border! border-primary! ${aspectClassName}`}
       >
         <Package className="h-6 w-6 text-muted-foreground/50" />
-        <Text size="xs" className="text-muted-foreground">
+        <Text size="xs" >
           No image set yet
         </Text>
       </BaseSurface>

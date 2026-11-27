@@ -8,19 +8,11 @@ import { useEffect, useState, useTransition } from 'react';
 
 import { ActivityLogCardDefault } from '@/features/activity-log/components/activity-log-card-default';
 import type { ActivityLogEntry } from '@/features/activity-log/types';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/features/shadcn/components/ui/card';
+import { BaseCard } from '@/features/global/components/base-card';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/global/components/tabs/tabs';
+import { Text } from '@/features/global/components/typography/text/text';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/features/shadcn/components/ui/tabs';
 import { getLikedProductsAction } from '@/features/user-profile/actions/get-liked-products.action';
 import { getPublicActivityLogsAction } from '@/features/user-profile/actions/get-public-activity-logs.action';
 import type {
@@ -54,14 +46,7 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
 
   if (!canSeeActivity) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-10">
-          <Lock className="h-8 w-8 text-muted-foreground" aria-hidden />
-          <p className="text-sm text-muted-foreground text-center">
-            {t('activityHidden')}
-          </p>
-        </CardContent>
-      </Card>
+      <EmptyState icon={<Lock />} title={t('activityHidden')} />
     );
   }
 
@@ -77,14 +62,7 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
 
   if (loaded && entries.length === 0) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-10">
-          <Clock className="h-8 w-8 text-muted-foreground" aria-hidden />
-          <p className="text-sm text-muted-foreground text-center">
-            {t('activityEmpty')}
-          </p>
-        </CardContent>
-      </Card>
+      <EmptyState icon={<Clock />} title={t('activityEmpty')} />
     );
   }
 
@@ -120,14 +98,7 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
 
   if (!canSeeItems) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-10">
-          <Lock className="h-8 w-8 text-muted-foreground" aria-hidden />
-          <p className="text-sm text-muted-foreground text-center">
-            {t('likesHidden')}
-          </p>
-        </CardContent>
-      </Card>
+      <EmptyState icon={<Lock />} title={t('likesHidden')} />
     );
   }
 
@@ -143,14 +114,7 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
 
   if (loaded && items.length === 0) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-10">
-          <Heart className="h-8 w-8 text-muted-foreground" aria-hidden />
-          <p className="text-sm text-muted-foreground text-center">
-            {t('likesEmpty')}
-          </p>
-        </CardContent>
-      </Card>
+      <EmptyState icon={<Heart />} title={t('likesEmpty')} />
     );
   }
 
@@ -161,7 +125,7 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
         const productHref = `/s/${item.product.store.subdomain}/products/${item.product.urlSlug ?? item.product.slug}`;
 
         return (
-          <Card key={item.id} className="py-0 overflow-hidden">
+          <BaseCard key={item.id} variant="default" rounded="md" grainy>
             <Link href={productHref} className="flex gap-3 p-3 hover:bg-muted/30 transition-colors">
               {/* Product thumbnail */}
               <div className="relative h-20 w-20 shrink-0 rounded-md overflow-hidden bg-muted">
@@ -182,13 +146,13 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
 
               {/* Product info */}
               <div className="flex flex-col justify-center min-w-0 gap-0.5">
-                <p className="text-sm font-medium truncate">{item.product.name}</p>
-                <p className="text-xs text-muted-foreground truncate">
+                <Text size="xs" tone="inherit" weight="medium" truncate>{item.product.name}</Text>
+                <Text size="caption" truncate>
                   {item.product.store.name}
-                </p>
+                </Text>
               </div>
             </Link>
-          </Card>
+          </BaseCard>
         );
       })}
     </div>
@@ -198,19 +162,7 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
 function CommentsTabPlaceholder() {
   const t = useTranslations('userProfile.tabs');
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base font-semibold">
-          <MessageSquare className="h-5 w-5 text-muted-foreground" aria-hidden />
-          {t('comments')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col items-center gap-3 py-6">
-        <p className="text-sm text-muted-foreground text-center">
-          {t('commentsComingSoon')}
-        </p>
-      </CardContent>
-    </Card>
+    <EmptyState icon={<MessageSquare />} title={t('comments')} description={t('commentsComingSoon')} />
   );
 }
 
@@ -223,7 +175,7 @@ export function ProfileTabs({
   const t = useTranslations('userProfile.tabs');
   return (
     <Tabs defaultValue="activity" className="w-full">
-      <TabsList className="w-full justify-start">
+      <TabsList>
         <TabsTrigger value="activity">{t('activity')}</TabsTrigger>
         <TabsTrigger value="likes">{t('likes')}</TabsTrigger>
         <TabsTrigger value="comments">{t('comments')}</TabsTrigger>

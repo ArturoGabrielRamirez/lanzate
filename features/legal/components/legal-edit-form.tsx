@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Button } from '@/features/global/components/button/button';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { MarkdownEditor } from '@/features/global/components/markdown-editor/markdown-editor';
+import { Text } from '@/features/global/components/typography/text/text';
 import { publishLegalContentAction } from '@/features/legal/actions/publish-legal-content.action';
 import type { LegalDocType, LegalEditFormProps } from '@/features/legal/types/legal-content.types';
 
@@ -71,9 +72,9 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
                     previewContents: tForm('previewTocHeading'),
                 }}
                 footerStart={
-                    <p className="text-xs text-muted-foreground">
+                    <Text size="caption">
                         {tForm('charCount', { count: content.length.toLocaleString() })} · {tForm('markdownSupported')}
-                    </p>
+                    </Text>
                 }
                 actions={
                     <Button

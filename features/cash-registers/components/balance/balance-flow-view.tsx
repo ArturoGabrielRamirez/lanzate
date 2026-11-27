@@ -9,11 +9,12 @@ import { useBalanceLabels } from '@/features/cash-registers/hooks/use-balance-la
 import type { BalanceFlowViewProps } from '@/features/cash-registers/types/cash-registers.types';
 import { formatBalanceDay } from '@/features/cash-registers/utils/format-balance-day';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /** A block's "nothing in this period" line. */
 function EmptyLine({ children }: { children: React.ReactNode }) {
-  return <p className="py-1.5 text-sm text-muted-foreground">{children}</p>;
+  return <Text size="xs" className="py-1.5">{children}</Text>;
 }
 
 /**

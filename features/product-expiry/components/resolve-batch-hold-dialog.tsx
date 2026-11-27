@@ -15,6 +15,7 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { formatNumber } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
@@ -114,7 +115,7 @@ export function ResolveBatchHoldDialog({
                 </>
               )}
               {lostUnits === 0 && (
-                <p className="text-xs text-muted-foreground">{t('resolveHold.fullCreditNote')}</p>
+                <Text size="caption">{t('resolveHold.fullCreditNote')}</Text>
               )}
             </div>
           </div>

@@ -12,6 +12,7 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
+import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { CancelOrderDialog } from "@/features/sales/components/order-detail/cancel-order-dialog";
 import { OrderRefundDialog } from "@/features/sales/components/order-detail/order-refund-dialog";
@@ -131,7 +132,7 @@ export function OrderDetailActionsCard({
               key={refund.id}
               className="flex flex-col gap-1.5 rounded-md border border-dashed border-muted-foreground/30 bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
             >
-              <p>{t("detail.panelRefunds.description", { amount: formatCurrency(refund.amount, "es-AR", currency) })}</p>
+              <Text size="inherit" tone="inherit">{t("detail.panelRefunds.description", { amount: formatCurrency(refund.amount, "es-AR", currency) })}</Text>
               <Button
                 variant="outline"
                 size="xs"
@@ -157,9 +158,9 @@ export function OrderDetailActionsCard({
               <InlineShortcut keys={["R"]} />
             </Button>
             {lifecycleStatus === "CANCELLED" && (
-              <p className="px-1 text-xs text-muted-foreground">
+              <Text size="caption" className="px-1">
                 {t("detail.cancelledRefundNotice")}
-              </p>
+              </Text>
             )}
           </>
         )}

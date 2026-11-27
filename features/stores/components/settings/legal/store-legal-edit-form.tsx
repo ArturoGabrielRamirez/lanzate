@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
 import { MarkdownEditor } from '@/features/global/components/markdown-editor/markdown-editor';
+import { Text } from '@/features/global/components/typography/text/text';
 import { cn } from '@/features/shadcn/utils/cn';
 import { updateStoreLegalContentAction } from '@/features/stores/actions/update-store-legal-content.action';
 import type { StoreLegalEditFormProps } from '@/features/stores/types/store-legal-content.types';
@@ -72,7 +73,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
         >
             {showGuide && (
                 <div className="border border-border/60 rounded-md p-3 flex flex-col gap-1.5 bg-muted/20">
-                    <p className="text-xs font-semibold text-foreground">{t('guideTitle')}</p>
+                    <Text size="caption" tone="foreground" weight="semibold">{t('guideTitle')}</Text>
                     <div className="flex flex-col gap-1 text-xs text-muted-foreground">
                         <span><code className="text-primary font-mono">##</code> {t('guideH2')}</span>
                         <span><code className="text-primary font-mono">###</code> {t('guideH3')}</span>

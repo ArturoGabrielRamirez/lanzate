@@ -67,7 +67,7 @@ export function ReportRowActions({
       {isMobile ? (
         <DropDrawer>
           <DropDrawerTrigger asChild>
-            <Button type="button" variant="outline" size="icon-sm" aria-label={t('actions.moreActions')}>
+            <Button type="button" variant="outline" size="icon-xs" aria-label={t('actions.moreActions')}>
               <MoreHorizontal />
             </Button>
           </DropDrawerTrigger>
@@ -87,12 +87,12 @@ export function ReportRowActions({
               key={key}
               type="button"
               variant={variant}
-              size="icon-sm"
+              size="icon-xs"
               aria-label={label}
               tooltip={label}
               onClick={onSelect}
             >
-              <Icon className="size-3.5" />
+              <Icon />
             </Button>
           ))}
         </div>

@@ -8,6 +8,7 @@
 import { type FieldValues, type Resolver, type DefaultValues, type UseFormReturn } from "react-hook-form";
 
 import { type ServerResponse } from "@/features/global/types";
+import type { SwitchVariant } from "@/features/global/types/switch.types";
 
 /**
  * Props for the InputField component
@@ -65,6 +66,13 @@ export type InputFieldProps = {
   /** Upper bound of a `date` or `number` input (the native `max`, a `YYYY-MM-DD` for dates). Not on the textarea. */
   max?: string | number;
   autoFocus?: boolean;
+  variant?: FieldVariant;
+  /** Controlled mode: error text under the field (the RHF mode takes it from the form). */
+  errorMessage?: string;
+  /** Key handler of the input (controlled mode only), e.g. Enter to close a picker. */
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+  /** Ref to the input element (controlled mode only), for a shortcut that focuses it. */
+  inputRef?: React.Ref<HTMLInputElement>;
   /** Render as textarea instead of input */
   as?: "input" | "textarea";
   /** Minimum height for textarea (only applies when as="textarea") */
@@ -186,6 +194,8 @@ export type FormProps<T extends FieldValues> = {
   onCancel?: () => void;
   /** Only with footer="dialog": Cancel's text (default "Cancelar"). */
   cancelLabel?: string;
+  /** Only with footer="dialog": false when the form sits inside a wrapper with its own side padding (see DialogFooterProps.bleed). Default true. */
+  footerBleed?: boolean;
 };
 
 /**
@@ -201,9 +211,15 @@ export type LoadingSubmitButtonProps = {
   variant?: "default" | "destructive" | "secondary" | "outline";
 };
 
+/** `surface`: the field sits on a translucent card (the landing's contact forms). */
+export type FieldVariant = "default" | "surface";
+
 export type SelectFieldOption = {
   label: string;
   value: string;
+  /** Muted detail shown next to the label, in parentheses (a branch's city, a method's fee). */
+  description?: string;
+  disabled?: boolean;
 };
 
 export type SelectFieldProps = {
@@ -213,27 +229,54 @@ export type SelectFieldProps = {
   /** Controlled mode: current value (empty string shows the placeholder). */
   value?: string;
   placeholder?: string;
-  options: SelectFieldOption[];
+  options: readonly SelectFieldOption[];
   description?: string | React.ReactNode;
   isRequired?: boolean;
   disabled?: boolean;
   hideLabel?: boolean;
+  /** Classes of the field wrapper (layout: width, flex). The look of the select comes from `variant`. */
   className?: string;
+  variant?: FieldVariant;
+  /** Controlled mode: error text under the select (the RHF mode takes it from the form). */
+  errorMessage?: string;
+  /** Draws a skeleton of the select while its options load. */
+  isLoading?: boolean;
   onChange?: (value: string) => void;
 };
 
 export type CheckboxFieldProps = {
-  name: string;
+  /** React Hook Form mode: the field name (needs a `Form`/`FormProvider` ancestor). Absent with `checked` = controlled mode. */
+  name?: string;
+  /** Visible text, or the accessible name when `hideLabel` is set. */
   label: string;
+  /** Controlled mode: current value (`"indeterminate"` for a group with some of its lines picked). When provided (or `name` is absent) the field does not use React Hook Form. */
+  checked?: boolean | "indeterminate";
+  onCheckedChange?: (checked: boolean) => void;
+  /** Keeps the label as the accessible name only (the row already shows the text next to it). */
+  hideLabel?: boolean;
+  /**
+   * Rich content of the row (name, price, detail lines) drawn inside the clickable label instead of
+   * the `label` text, which stays as the accessible name. For a selectable row in a list.
+   */
+  children?: React.ReactNode;
   disabled?: boolean;
   className?: string;
 };
 
 export type SwitchFieldProps = {
-  name: string;
-  label?: string;
+  /** React Hook Form mode: the field name (needs a `Form`/`FormProvider` ancestor). Absent with `checked` = controlled mode. */
+  name?: string;
+  /** Visible text, or the accessible name when `hideLabel` is set. Always required so the switch has a name. */
+  label: string;
+  /** Controlled mode: current value. When provided (or `name` is absent) the field does not use React Hook Form. */
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  /** Draws only the switch, with the label as its accessible name (for a row that shows the text itself). */
+  hideLabel?: boolean;
   description?: string;
   disabled?: boolean;
+  /** Look of the switch: `industrial` (default, square) or `rounded` (the base pill). */
+  variant?: SwitchVariant;
 };
 
 export type AutocompleteOption = {

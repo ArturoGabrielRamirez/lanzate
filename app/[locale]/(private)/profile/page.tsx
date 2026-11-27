@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { getCurrentUserAction } from "@/features/auth/actions/get-current-user.action";
 import { getUserSubscriptionStatusAction } from "@/features/billing/actions";
 import { MembershipSummaryCard } from "@/features/billing/components/membership-summary-card";
+import { Text } from "@/features/global/components/typography/text/text";
 import { PublicProfileSettingsSection } from "@/features/user-profile/components/public-profile-settings-section";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,9 +28,9 @@ export default async function ProfilePage() {
         <h2 className="text-lg font-semibold text-destructive">
           {tProfile('errorLoading')}
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <Text size="xs" className="mt-2">
           {userResult.message || tProfile('errorLoadingDesc')}
-        </p>
+        </Text>
       </div>
     );
   }
@@ -57,15 +58,15 @@ export default async function ProfilePage() {
           <h3 className="text-lg font-semibold text-destructive">
             {tProfile('errorLoadingMembership')}
           </h3>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <Text size="xs" className="mt-2">
             {tBilling("error")}
-          </p>
+          </Text>
         </div>
       ) : subscriptionResult.payload ? (
         <MembershipSummaryCard subscriptionStatus={subscriptionResult.payload} />
       ) : (
         <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-          <p className="text-muted-foreground">{tBilling("loading")}</p>
+          <Text size="inherit" tone="muted">{tBilling("loading")}</Text>
         </div>
       )}
     </div>

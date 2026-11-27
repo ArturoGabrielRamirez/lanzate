@@ -10,6 +10,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/features/global/components/tooltip/tooltip'
+import { Text } from '@/features/global/components/typography/text/text'
 import type { BarcodeScannerButtonProps } from '@/features/global/types/media.types'
 import {
   InputGroupButton,
@@ -63,7 +64,7 @@ export function BarcodeScannerButton({
           </InputGroupButton>
         </TooltipTrigger>
         <TooltipContent>
-          <p>{resolvedTooltip}</p>
+          <Text size="inherit" tone="inherit">{resolvedTooltip}</Text>
         </TooltipContent>
       </Tooltip>
 

@@ -13,11 +13,11 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
+import { SwitchField } from '@/features/global/components/form';
 import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { updateStoreOrderLimitsCheckoutSettingsAction } from "@/features/stores/actions/update-store-order-limits-checkout-settings.action";
 import { updateStoreTaxRateAction } from "@/features/stores/actions/update-store-tax-rate.action";
 import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
@@ -154,7 +154,7 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
                     {tMin("edit")}
                   </Button>
                 )}
-                <Switch
+                <SwitchField hideLabel label={tMin("minimumOrder.label")}
                   checked={minSavedValue !== null || minEditing}
                   onCheckedChange={handleMinToggle}
                   disabled={isMinPending}
@@ -199,7 +199,7 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
                     {tMin("edit")}
                   </Button>
                 )}
-                <Switch
+                <SwitchField hideLabel label={tMin("maximumOrder.label")}
                   checked={maxSavedValue !== null || maxEditing}
                   onCheckedChange={handleMaxToggle}
                   disabled={isMaxPending}
@@ -244,7 +244,7 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
                     {tMin("edit")}
                   </Button>
                 )}
-                <Switch
+                <SwitchField hideLabel label={tTax("field.label")}
                   checked={taxSavedValue !== null || taxEditing}
                   onCheckedChange={handleTaxToggle}
                   disabled={isTaxPending}

@@ -24,7 +24,7 @@ import { WithdrawalRequestRow } from '@/features/withdrawal-requests/components/
 import { WITHDRAWAL_LIST_PAGE_SIZE, WITHDRAWAL_LIST_SCOPES } from '@/features/withdrawal-requests/constants/withdrawal-admin.constants'
 import type { WithdrawalListContainerProps } from '@/features/withdrawal-requests/types/withdrawal-admin.types'
 
-export function WithdrawalRequestListContainer({ requests, total, subdomain }: WithdrawalListContainerProps) {
+export function WithdrawalRequestListContainer({ requests, total, subdomain, viewToggle }: WithdrawalListContainerProps) {
   const t = useTranslations('orders.withdrawals')
   const [isPending, startTransition] = useTransition()
 
@@ -60,14 +60,17 @@ export function WithdrawalRequestListContainer({ requests, total, subdomain }: W
 
   return (
     <div className="flex w-full grow flex-col gap-4">
-      <ToggleGroup
-        size="sm"
-        aria-label={t('scope.ariaLabel')}
-        options={WITHDRAWAL_LIST_SCOPES.map((value) => ({ value, label: t(`scope.${value}`) }))}
-        value={params.scope}
-        onValueChange={handleScopeChange}
-        className="self-start"
-      />
+      <div className="flex flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+        <ToggleGroup
+          size="field"
+          fullWidth="mobile"
+          aria-label={t('scope.ariaLabel')}
+          options={WITHDRAWAL_LIST_SCOPES.map((value) => ({ value, label: t(`scope.${value}`) }))}
+          value={params.scope}
+          onValueChange={handleScopeChange}
+        />
+        {viewToggle}
+      </div>
 
       <div className={cn('flex flex-1 flex-col gap-1.5 transition-opacity duration-200', isPending && 'pointer-events-none opacity-60')}>
         {requests.length === 0 ? (

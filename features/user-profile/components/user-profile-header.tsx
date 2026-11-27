@@ -47,10 +47,10 @@ export function UserProfileHeader({
   if (user.isAnonymized) {
     return (
       <div className="container mx-auto px-4 py-10 text-center">
-        <Text size="base" className="font-semibold">
+        <Text size="base" weight="semibold">
           {t('deletedAccountTitle')}
         </Text>
-        <Text size="sm" className="text-muted-foreground mt-1">
+        <Text size="sm" weight="normal" tone="muted" className="mt-1">
           {t('deletedAccountBody')}
         </Text>
       </div>
@@ -172,14 +172,14 @@ export function UserProfileHeader({
   const titleNode = (
     <div className="flex flex-col min-w-0">
       <span className="text-base font-semibold leading-tight truncate">{displayName}</span>
-      <Text size="xs" className="text-muted-foreground/90 truncate leading-snug">
+      <Text size="xs" truncate leading="snug" className="text-muted-foreground/90">
         @{user.username}
       </Text>
     </div>
   );
 
   const descriptionNode = user.profileBio ? (
-    <Text size="xs" className="text-muted-foreground/80 leading-snug mt-0.5 line-clamp-2">
+    <Text size="xs" leading="snug" clamp={2} className="text-muted-foreground/80 mt-0.5">
       {user.profileBio}
     </Text>
   ) : undefined;
@@ -206,16 +206,16 @@ export function UserProfileHeader({
       {/* Sub-header info row: location (when enabled) + member since (always) */}
       {(user.showLocation && user.location) ? (
         <div className="container mx-auto px-4 pt-3 pb-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <Text size="xs" className="text-muted-foreground">
+          <Text size="xs" >
             {user.location}
           </Text>
-          <Text size="xs" className="text-muted-foreground">
+          <Text size="xs" >
             {t('memberSince', { date: memberSince })}
           </Text>
         </div>
       ) : (
         <div className="container mx-auto px-4 pt-3 pb-1">
-          <Text size="xs" className="text-muted-foreground">
+          <Text size="xs" >
             {t('memberSince', { date: memberSince })}
           </Text>
         </div>
@@ -224,7 +224,7 @@ export function UserProfileHeader({
       {/* Bio shown below header on its own line */}
       {user.profileBio && (
         <div className="container mx-auto px-4 pb-2">
-          <Text size="sm" className="text-foreground/80">
+          <Text size="sm" weight="normal" className="text-foreground/80">
             {user.profileBio}
           </Text>
         </div>

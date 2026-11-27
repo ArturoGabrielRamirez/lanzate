@@ -18,6 +18,7 @@ import { Button } from '@/features/global/components/button/button';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { DetailPageLayout } from '@/features/global/components/detail-page-layout';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { safeTranslate } from '@/features/global/utils/translate-message-key';
 import { ALL_PAYMENT_METHODS } from '@/features/sales/constants/payment-methods';
@@ -87,20 +88,20 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
         <IndustrialCard tag={t('closeTitle')} rev={detail.closedAt ? formatShiftOpenedAt(detail.closedAt) : null} contentClassName="p-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div className="border border-border p-3">
-              <p className="text-xs text-muted-foreground">{t('closingDifference')}</p>
-              <p className="font-mono text-lg font-semibold tabular-nums">
+              <Text size="caption">{t('closingDifference')}</Text>
+              <Text size="lg" tone="inherit" mono tabular>
                 {closingDifference === null ? notCounted : formatSignedCash(closingDifference)}
-              </p>
+              </Text>
             </div>
             <div className="border border-border p-3">
-              <p className="text-xs text-muted-foreground">{t('adjustmentsTotal')}</p>
-              <p className="font-mono text-lg font-semibold tabular-nums">{formatSignedCash(adjustmentsTotal)}</p>
+              <Text size="caption">{t('adjustmentsTotal')}</Text>
+              <Text size="lg" tone="inherit" mono tabular>{formatSignedCash(adjustmentsTotal)}</Text>
             </div>
             <div className="border border-primary/40 p-3">
-              <p className="text-xs text-muted-foreground">{t('explainedDifference')}</p>
-              <p className="font-mono text-lg font-semibold tabular-nums">
+              <Text size="caption">{t('explainedDifference')}</Text>
+              <Text size="lg" tone="inherit" mono tabular>
                 {explainedDifference === null ? notCounted : formatSignedCash(explainedDifference)}
-              </p>
+              </Text>
             </div>
           </div>
 
@@ -130,7 +131,7 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
             {detail.leftInRegister !== null && <DetailRow label={tReceipt('leftInRegister')} value={formatCurrency(detail.leftInRegister)} />}
           </dl>
           {detail.closeKind && detail.closeKind !== 'COUNTED' && (
-            <p className="mt-2 text-xs text-muted-foreground">{tReceipt(`closeKind.${detail.closeKind}`)}</p>
+            <Text size="caption" className="mt-2">{tReceipt(`closeKind.${detail.closeKind}`)}</Text>
           )}
         </IndustrialCard>
       )}
@@ -138,7 +139,7 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
       {isClosed && (
         <IndustrialCard tag={tReceipt('methodsTitle')} contentClassName="p-3">
           {detail.methodTotals.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{tReceipt('noMethods')}</p>
+            <Text size="xs">{tReceipt('noMethods')}</Text>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -174,7 +175,7 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
 
       <IndustrialCard tag={t('paymentsTitle')} rev={String(detail.payments.length)} contentClassName="p-3">
         {detail.payments.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('noPayments')}</p>
+          <Text size="xs">{t('noPayments')}</Text>
         ) : (
           <ul className="flex flex-col divide-y divide-border/40">
             {detail.payments.map((payment) => (
@@ -232,9 +233,9 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
       </IndustrialCard>
 
       <IndustrialCard tag={t('betweenShiftsTitle')} contentClassName="p-3">
-        <p className="mb-2 text-xs text-muted-foreground">{t('betweenShiftsDescription')}</p>
+        <Text size="caption" className="mb-2">{t('betweenShiftsDescription')}</Text>
         {detail.betweenShiftMovements.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('noBetweenShifts')}</p>
+          <Text size="xs">{t('noBetweenShifts')}</Text>
         ) : (
           <ul className="flex flex-col divide-y divide-border/40">
             {detail.betweenShiftMovements.map((movement) => (
@@ -242,9 +243,9 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
                 <div className="flex min-w-0 flex-col">
                   <span className="text-sm font-medium">{tCategory(movement.category)}</span>
                   <span className="truncate text-xs text-muted-foreground">{movement.reason}</span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <Text as="span" size="2xs">
                     {formatShiftOpenedAt(movement.createdAt)} · {movement.createdByName ?? unknownPerson}
-                  </span>
+                  </Text>
                 </div>
                 <span className={cn('shrink-0 text-sm font-semibold tabular-nums', movement.type === 'INCOME' ? 'text-emerald-500' : 'text-destructive')}>
                   {movement.type === 'INCOME' ? '+' : '−'} {formatCurrency(movement.amount)}
@@ -258,7 +259,7 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
       {isClosed && (
         <IndustrialCard tag={t('adjustmentsTitle')} rev={String(detail.adjustments.length)} contentClassName="p-3">
           {detail.adjustments.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('noAdjustments')}</p>
+            <Text size="xs">{t('noAdjustments')}</Text>
           ) : (
             <ul className="flex flex-col divide-y divide-border/40">
               {detail.adjustments.map((adjustment) => (
@@ -276,11 +277,11 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
                       {adjustment.method !== 'CASH' && ` · ${t('adjustmentInformational')}`}
                     </span>
                     {adjustment.reason && <span className="text-xs text-muted-foreground">{adjustment.reason}</span>}
-                    <span className="text-[10px] text-muted-foreground">
+                    <Text as="span" size="2xs">
                       {formatShiftOpenedAt(adjustment.createdAt)} · {adjustment.actorName ?? t('system')}
-                    </span>
+                    </Text>
                   </div>
-                  <span className="shrink-0 font-mono text-sm font-semibold tabular-nums">{formatSignedCash(adjustment.amount)}</span>
+                  <Text as="span" size="xs" mono tone="inherit" weight="semibold" className="shrink-0">{formatSignedCash(adjustment.amount)}</Text>
                 </li>
               ))}
             </ul>
@@ -291,7 +292,7 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
       {isClosed && (
         <IndustrialCard tag={t('correctionsTitle')} rev={String(detail.corrections.length)} contentClassName="p-3">
           {detail.corrections.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('noCorrections')}</p>
+            <Text size="xs">{t('noCorrections')}</Text>
           ) : (
             <ul className="flex flex-col divide-y divide-border/40">
               {detail.corrections.map((correction) => (
@@ -303,9 +304,9 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
                     })}
                   </span>
                   <span className="text-xs text-muted-foreground">{correction.reason}</span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <Text as="span" size="2xs">
                     {formatShiftOpenedAt(correction.createdAt)} · {correction.correctedByName ?? unknownPerson}
-                  </span>
+                  </Text>
                 </li>
               ))}
             </ul>

@@ -8,11 +8,11 @@
  *
  * When deletion is NOT requested:
  *   Shows a description and an "Eliminar cuenta" button that opens
- *   DeleteConfirmationModal.
+ *   DeleteConfirmationDialog.
  *
  * When deletion IS requested:
  *   Shows DeletionCountdown with a "Cancelar eliminación" trigger.
- *   Also mounts CancelDeletionModal (controlled by local state).
+ *   Also mounts CancelDeletionDialog (controlled by local state).
  *
  * While deletion is pending: useDeletionPoll polls every 30 seconds.
  * On anonymization: the poll hook signs the user out and redirects.
@@ -32,10 +32,11 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { finalizeAccountDeletionAction } from '@/features/profile/actions/finalize-account-deletion.action';
 import { getDeletionStatusAction } from '@/features/profile/actions/get-deletion-status.action';
-import { CancelDeletionModal } from '@/features/profile/components/cancel-deletion-modal';
-import { DeleteConfirmationModal } from '@/features/profile/components/delete-confirmation-modal';
+import { CancelDeletionDialog } from '@/features/profile/components/cancel-deletion-dialog';
+import { DeleteConfirmationDialog } from '@/features/profile/components/delete-confirmation-dialog';
 import { DeletionCountdown } from '@/features/profile/components/deletion-countdown';
 import { useDeletionPoll } from '@/features/profile/hooks/use-deletion-poll';
 import type { DeletionStatus } from '@/features/profile/types/deletion.types';
@@ -148,7 +149,7 @@ export function DangerZoneContainer() {
           onExpired={loadStatus}
         />
 
-        <CancelDeletionModal
+        <CancelDeletionDialog
           open={cancelModalOpen}
           onOpenChange={setCancelModalOpen}
           onSuccess={handleCancelSuccess}
@@ -168,9 +169,9 @@ export function DangerZoneContainer() {
         />
 
         <BaseCardContent className="border-t border-destructive/30">
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <Text size="xs" leading="relaxed">
             {t('description')}
-          </p>
+          </Text>
         </BaseCardContent>
 
         <BaseCardFooter align="end" divided className="border-destructive/30">
@@ -183,7 +184,7 @@ export function DangerZoneContainer() {
         </BaseCardFooter>
       </BaseCard>
 
-      <DeleteConfirmationModal
+      <DeleteConfirmationDialog
         open={deleteModalOpen}
         onOpenChange={setDeleteModalOpen}
         hasPassword={hasPassword}

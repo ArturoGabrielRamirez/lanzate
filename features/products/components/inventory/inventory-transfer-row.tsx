@@ -14,6 +14,7 @@ import {
   BaseCardFooter,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { Text } from "@/features/global/components/typography/text/text";
 import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import type { InventoryTransferRowProps } from "@/features/products/types";
 import { cn } from "@/features/shadcn/utils/cn";
@@ -80,11 +81,11 @@ export function InventoryTransferRow({
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{variant.product.name}</p>
+            <Text size="inherit" tone="inherit" truncate weight="medium">{variant.product.name}</Text>
             {variant.name && (
-              <p className="truncate text-sm text-muted-foreground">
+              <Text size="xs" truncate>
                 {variant.name}
-              </p>
+              </Text>
             )}
           </div>
           {/* Mobile: expand button */}
@@ -170,9 +171,9 @@ export function InventoryTransferRow({
 
           {/* Stock per branch (mobile) */}
           <div className="space-y-2">
-            <p className="text-sm font-medium">
+            <Text size="xs" tone="inherit" weight="medium">
               {t("stockByBranch", { defaultValue: "Stock by Branch" })}:
-            </p>
+            </Text>
             <div className="grid grid-cols-2 gap-2">
               {branches.map((branch) => {
                 const stock = getStockForBranch(branch.id);

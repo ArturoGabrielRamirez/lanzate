@@ -13,6 +13,7 @@ import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/com
 import { Button } from '@/features/global/components/button/button'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/global/components/tooltip/tooltip'
+import { Text } from '@/features/global/components/typography/text/text'
 import { disconnectMercadoPagoAction } from '@/features/marketplace/actions/disconnect-mercadopago.action'
 import { getMercadoPagoConnectionStatusAction } from '@/features/marketplace/actions/get-mercadopago-connection-status.action'
 import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions/initiate-mercadopago-connect.action'
@@ -112,9 +113,9 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
         }
       />
       <BaseCardContent className="flex flex-col gap-3">
-        <p className="text-sm text-muted-foreground">
+        <Text size="xs">
           {t(`statusDescription.${status.status}`)}
-        </p>
+        </Text>
 
         {status.status === 'CONNECTED' && (
           <div className="flex flex-col gap-1 text-sm">

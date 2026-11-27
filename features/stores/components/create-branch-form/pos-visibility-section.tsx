@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/features/global/components/button/button";
+import { SwitchField } from "@/features/global/components/form";
 import {
     Collapsible,
     CollapsibleContent,
     CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import type { PosVisibilitySectionProps } from "@/features/stores/types/branch-payment-methods.types";
 
 /**
@@ -65,50 +65,38 @@ export function PosVisibilitySection({ method, config, onChange }: PosVisibility
                 <div className="space-y-3 pt-1">
                     {/* posShowCollectionCard — TRANSFER and MERCADOPAGO */}
                     {isTransferOrMp && (
-                        <label className="flex items-center justify-between gap-3 cursor-pointer">
-                            <span className="text-xs">{t("posVisibility.showCollectionCard")}</span>
-                            <Switch
-                                checked={config.posShowCollectionCard}
-                                onCheckedChange={(checked) => onChange({ posShowCollectionCard: checked })}
-                                data-testid="pos-toggle-show-collection-card"
-                            />
-                        </label>
+                        <SwitchField
+                            label={t("posVisibility.showCollectionCard")}
+                            checked={config.posShowCollectionCard}
+                            onCheckedChange={(checked) => onChange({ posShowCollectionCard: checked })}
+                        />
                     )}
 
                     {/* posShowShareButtons — TRANSFER and MERCADOPAGO */}
                     {isTransferOrMp && (
-                        <label className="flex items-center justify-between gap-3 cursor-pointer">
-                            <span className="text-xs">{t("posVisibility.showShareButtons")}</span>
-                            <Switch
-                                checked={config.posShowShareButtons}
-                                onCheckedChange={(checked) => onChange({ posShowShareButtons: checked })}
-                                data-testid="pos-toggle-show-share-buttons"
-                            />
-                        </label>
+                        <SwitchField
+                            label={t("posVisibility.showShareButtons")}
+                            checked={config.posShowShareButtons}
+                            onCheckedChange={(checked) => onChange({ posShowShareButtons: checked })}
+                        />
                     )}
 
                     {/* posShowQr — MERCADOPAGO only */}
                     {isMercadopago && (
-                        <label className="flex items-center justify-between gap-3 cursor-pointer">
-                            <span className="text-xs">{t("posVisibility.showQr")}</span>
-                            <Switch
-                                checked={config.posShowQr}
-                                onCheckedChange={(checked) => onChange({ posShowQr: checked })}
-                                data-testid="pos-toggle-show-qr"
-                            />
-                        </label>
+                        <SwitchField
+                            label={t("posVisibility.showQr")}
+                            checked={config.posShowQr}
+                            onCheckedChange={(checked) => onChange({ posShowQr: checked })}
+                        />
                     )}
 
                     {/* posShowBrands — CARD only when brands are configured */}
                     {isCardWithBrands && (
-                        <label className="flex items-center justify-between gap-3 cursor-pointer">
-                            <span className="text-xs">{t("posVisibility.showBrands")}</span>
-                            <Switch
-                                checked={config.posShowBrands}
-                                onCheckedChange={(checked) => onChange({ posShowBrands: checked })}
-                                data-testid="pos-toggle-show-brands"
-                            />
-                        </label>
+                        <SwitchField
+                            label={t("posVisibility.showBrands")}
+                            checked={config.posShowBrands}
+                            onCheckedChange={(checked) => onChange({ posShowBrands: checked })}
+                        />
                     )}
                 </div>
             </CollapsibleContent>

@@ -18,6 +18,7 @@ import {
 } from '@/features/global/components/base-card';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatTimeAgo } from '@/features/global/utils/date-formatting';
 
 export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCardDefaultProps) {
@@ -73,11 +74,11 @@ export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCar
             <span className="text-xs font-medium text-foreground">{entry.entityName}</span>
           )}
           {entry.entityId && (
-            <span className="font-mono text-xs text-muted-foreground">
+            <Text as="span" size="caption" mono>
               {truncateId(entry.entityId)}
-            </span>
+            </Text>
           )}
-          <p className="text-xs text-muted-foreground">{detailText ?? '—'}</p>
+          <Text size="caption">{detailText ?? '—'}</Text>
         </div>
       </BaseCardExpandable>
       <BaseCardFooter align="end">

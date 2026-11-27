@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/features/global/components/button/button';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { Text } from '@/features/global/components/typography/text/text';
 
 import type { CardComponentProps } from 'nextstepjs';
 
@@ -32,7 +33,7 @@ export function OnboardingTourCard({
             <h3 className="font-mono text-sm font-semibold uppercase tracking-wide text-foreground">
               {step.title}
             </h3>
-            <p className="text-sm text-muted-foreground">{step.content}</p>
+            <Text size="xs">{step.content}</Text>
           </div>
 
           <div className="flex items-center justify-between gap-2 pt-1">

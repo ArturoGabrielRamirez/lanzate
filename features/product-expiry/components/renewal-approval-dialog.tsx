@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
+import { InputField } from '@/features/global/components/form';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { formatNumber } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
@@ -25,8 +26,6 @@ import {
   PRODUCT_EXPIRY_SUCCESS_MESSAGES,
 } from '@/features/product-expiry/constants/messages';
 import type { RenewalApprovalDialogProps } from '@/features/product-expiry/types';
-import { Input } from '@/features/shadcn/components/ui/input';
-import { Label } from '@/features/shadcn/components/ui/label';
 
 export function RenewalApprovalDialog({
   adjustment,
@@ -97,16 +96,14 @@ export function RenewalApprovalDialog({
             />
 
             {/* New expiry date */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="renewal-expiry">{t('renewal.newExpiryDateLabel')}</Label>
-              <Input
-                id="renewal-expiry"
-                type="date"
-                value={newExpiryDate}
-                onChange={(e) => setNewExpiryDate(e.target.value)}
-                disabled={isPending}
-              />
-            </div>
+            <InputField
+              label={t('renewal.newExpiryDateLabel')}
+              placeholder=""
+              type="date"
+              value={newExpiryDate}
+              onChange={(e) => setNewExpiryDate(e.target.value)}
+              disabled={isPending}
+            />
           </div>
 
           <DialogFormFooter

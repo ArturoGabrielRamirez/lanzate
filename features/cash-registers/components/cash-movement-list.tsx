@@ -9,6 +9,7 @@ import type { CashMovementListProps, CashShiftMovementRow } from '@/features/cas
 import { formatShiftOpenedAt } from '@/features/cash-registers/utils/format-shift-opened-at';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -36,7 +37,7 @@ export function CashMovementList({ movements, canVoid, nested = false, onVoided,
   const [voiding, setVoiding] = useState<CashShiftMovementRow | null>(null);
 
   if (movements.length === 0) {
-    return <p className={cn('text-sm text-muted-foreground', className)}>{t('empty')}</p>;
+    return <Text size="xs" className={className}>{t('empty')}</Text>;
   }
 
   return (
@@ -65,7 +66,7 @@ export function CashMovementList({ movements, canVoid, nested = false, onVoided,
                 {voided && movement.voidReason && (
                   <span className="text-xs text-muted-foreground">{t('voidReason', { reason: movement.voidReason })}</span>
                 )}
-                <span className="text-[10px] text-muted-foreground">{formatShiftOpenedAt(movement.createdAt)}</span>
+                <Text as="span" size="2xs">{formatShiftOpenedAt(movement.createdAt)}</Text>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <span

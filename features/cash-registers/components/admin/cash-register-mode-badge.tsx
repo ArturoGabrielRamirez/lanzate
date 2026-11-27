@@ -8,6 +8,7 @@ import type { CashRegisterModeBadgeProps } from '@/features/cash-registers/types
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { PopoverDrawer } from '@/features/global/components/popover-drawer/popover-drawer';
+import { Text } from '@/features/global/components/typography/text/text';
 import { Link } from '@/i18n/navigation';
 
 /**
@@ -49,12 +50,12 @@ export function CashRegisterModeBadge({ mode, subdomain, canConfigure }: CashReg
             <Badge size="sm" variant={variant}>
               {modeLabel}
             </Badge>
-            <p className="text-sm text-muted-foreground">{t(`modes.${mode}.description`)}</p>
+            <Text size="xs">{t(`modes.${mode}.description`)}</Text>
           </div>
-          <p className="text-sm text-foreground">
+          <Text size="xs" tone="foreground">
             {t('list.mode.configuredIn')}
             {!canConfigure && <> {t('list.mode.askManager')}</>}
-          </p>
+          </Text>
           {canConfigure && (
             <Button asChild variant="outline" size="field" className="w-full">
               <Link href={`/stores/${subdomain}/settings/pos`} onClick={close}>

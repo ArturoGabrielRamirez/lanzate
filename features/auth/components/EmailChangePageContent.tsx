@@ -8,6 +8,7 @@ import {
   updateUserData,
 } from "@/features/auth/data";
 import { requireAuth } from "@/features/auth/utils";
+import { Text } from "@/features/global/components/typography/text/text";
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from "@/features/global/constants/activity-log.constants";
 import { insertActivityLog } from "@/features/global/data/insert-activity-log.data";
 
@@ -63,7 +64,7 @@ export async function EmailChangePageContent() {
     <div className="space-y-6">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">{t("title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("description")}</p>
+        <Text size="xs">{t("description")}</Text>
       </div>
       <div className="max-w-md">
         {currentRequest ? (

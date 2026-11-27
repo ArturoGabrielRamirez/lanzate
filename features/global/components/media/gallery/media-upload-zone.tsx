@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
+import { Text } from '@/features/global/components/typography/text/text'
 import type { MediaUploadZoneProps } from '@/features/global/types/media.types'
 
 /**
@@ -94,14 +95,14 @@ export function MediaUploadZone({
       <UploadCloud className="w-8 h-8 text-muted-foreground" />
 
       <div className="text-center">
-        <p className="text-sm font-medium">
+        <Text size="xs" tone="inherit" weight="medium">
           {isAtLimit ? t('limitReached') : t('uploadPrompt')}
-        </p>
+        </Text>
         {!isAtLimit && (
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <Text size="caption" className="mt-0.5">
             {accept?.join(', ') ?? t('imagesButton')}
             {maxItems !== undefined && ` · ${currentCount} / ${maxItems}`}
-          </p>
+          </Text>
         )}
       </div>
 

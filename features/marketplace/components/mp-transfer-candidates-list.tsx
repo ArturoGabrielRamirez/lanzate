@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
+import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { getPosMpTransferCandidatesAction } from '@/features/marketplace/actions/get-pos-mp-transfer-candidates.action'
 import type { MpTransferCandidatesListProps } from '@/features/marketplace/types/components'
@@ -45,14 +46,14 @@ export function MpTransferCandidatesList({ storeId, onSelect }: MpTransferCandid
   }, [storeId])
 
   if (loading) {
-    return <p className="text-xs text-muted-foreground">{t('transfersLoading')}</p>
+    return <Text size="caption">{t('transfersLoading')}</Text>
   }
 
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-medium text-muted-foreground">{t('transfersTitle')}</p>
+      <Text size="caption" weight="medium">{t('transfersTitle')}</Text>
       {candidates.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{t('transfersEmpty')}</p>
+        <Text size="caption">{t('transfersEmpty')}</Text>
       ) : (
         <div className="flex flex-col gap-1">
           {candidates.map((candidate) => (
@@ -65,7 +66,7 @@ export function MpTransferCandidatesList({ storeId, onSelect }: MpTransferCandid
             >
               <span className="flex w-full items-center justify-between gap-2">
                 <span className="flex flex-col">
-                  <span className="font-mono font-semibold tabular-nums">{formatCurrency(candidate.amount)}</span>
+                  <Text as="span" size="inherit" mono tone="inherit" weight="semibold">{formatCurrency(candidate.amount)}</Text>
                   <span className="text-muted-foreground">{candidate.payerEmail ?? t('transfersUnknownPayer')}</span>
                 </span>
                 <span className="text-muted-foreground">

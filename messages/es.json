@@ -3120,6 +3120,7 @@
         "addToCart": "Agregar",
         "decreaseQuantity": "Disminuir",
         "increaseQuantity": "Aumentar",
+        "quantityOf": "Cantidad de {name}",
         "removeFromCart": "Eliminar",
         "selectBranch": "Elegir sucursal",
         "changeBranch": "Cambiar sucursal",
@@ -4832,7 +4833,6 @@
     },
     "entityBanner": {
       "actions": "Acciones",
-      "openActions": "Abrir acciones",
       "editAvatar": "Editar logo",
       "editCover": "Editar portada"
     },
@@ -4896,6 +4896,7 @@
       "close": "Cerrar",
       "viewAll": "Ver todas",
       "categoryAll": "Todas",
+      "categoryLabel": "Categoría",
       "categoryAccount": "Cuenta",
       "categoryOperational": "Operación",
       "types": {
@@ -5817,6 +5818,8 @@
     "inventory": {
       "title": "Gestión de Inventario",
       "searchPlaceholder": "Buscar productos, variantes, SKU...",
+      "searchLabel": "Buscar en el inventario",
+      "searchClear": "Limpiar búsqueda",
       "noResults": "Ningún producto coincide con tu búsqueda",
       "noInventory": "No se encontró inventario",
       "product": "Producto",
@@ -6624,7 +6627,8 @@
       "moreOptions": "Más opciones",
       "editProfile": "Editar perfil",
       "settings": "Configuración",
-      "moreOptionsHelp": "Acciones de tu perfil."
+      "moreOptionsHelp": "Acciones de tu perfil.",
+      "editCover": "Editar portada"
     },
     "sidebar": {
       "myProfile": "Mi perfil",
@@ -7438,6 +7442,8 @@
         "chooseWhich": "Elegir cuáles",
         "notMine": "No son mis pedidos",
         "linkSelectedCount": "Vincular ({count})",
+        "selectOrder": "Seleccionar pedido #{number}",
+        "orderAlt": "Pedido",
         "cancel": "Cancelar"
       },
       "claimedOrdersBanner": {
@@ -8109,6 +8115,7 @@
       "displayNamePlaceholder": "Cómo querés que te vean",
       "bioLabel": "Biografía",
       "bioPlaceholder": "Contanos algo sobre vos…",
+      "bioOverLimit": "La biografía no puede superar los {max} caracteres.",
       "locationLabel": "Ubicación",
       "locationPlaceholder": "Tu ciudad o región",
       "privacyLabel": "Privacidad",

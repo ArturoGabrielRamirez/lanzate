@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
 import { StatTile } from "@/features/global/components/stat-tile/stat-tile";
+import { Text } from "@/features/global/components/typography/text/text";
 import { ImportIssueList } from "@/features/product-import/components/import-issue-list";
 import type { ImportDoneStepProps } from "@/features/product-import/types/product-import-ui.types";
 
@@ -45,8 +46,8 @@ export function ImportDoneStep({
       {summary.created > 0 && (
         <BaseSurface variant="success" padding="md" rounded="none" className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-0.5">
-            <p className="font-medium">{t("createdTitle", { count: summary.created })}</p>
-            <p className="text-xs text-muted-foreground">{activatedCount === null ? t("draftNotice") : t("activatedNotice")}</p>
+            <Text size="inherit" tone="inherit" weight="medium">{t("createdTitle", { count: summary.created })}</Text>
+            <Text size="caption">{activatedCount === null ? t("draftNotice") : t("activatedNotice")}</Text>
           </div>
           {canActivate &&
             (activatedCount === null ? (

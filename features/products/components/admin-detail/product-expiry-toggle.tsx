@@ -6,11 +6,11 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { SwitchField } from '@/features/global/components/form';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
 import { updateProductAction } from '@/features/products/actions/update-product.action';
 import type { ProductExpiryToggleProps } from '@/features/products/types/components';
-import { Switch } from '@/features/shadcn/components/ui/switch';
 
 export function ProductExpiryToggle({
   productId,
@@ -63,7 +63,9 @@ export function ProductExpiryToggle({
             </span>
           </div>
         </div>
-        <Switch
+        <SwitchField
+          hideLabel
+          label={t('tracksExpiry.label')}
           checked={tracksExpiry}
           onCheckedChange={handleToggle}
           disabled={isPending}

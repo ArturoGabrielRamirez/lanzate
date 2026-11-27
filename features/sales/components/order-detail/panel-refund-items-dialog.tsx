@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { Button } from '@/features/global/components/button/button'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
 import { Form } from '@/features/global/components/form'
+import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { safeTranslate, translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { assignOrderRefundItemsAction } from '@/features/sales/actions/assign-order-refund-items.action'
@@ -89,7 +90,7 @@ export function PanelRefundItemsDialog({ orderId, refund, currency, lines, open,
             <div className="space-y-4 py-4">
               <RefundItemsPicker lines={lines} selection={selection} onSelectionChange={setSelection} currency={currency} />
               {canReturnToStock && <ReturnToStockSwitch returnBranch={returnBranch} />}
-              {items.length === 0 && <p className="text-xs text-muted-foreground">{t('pickAtLeastOne')}</p>}
+              {items.length === 0 && <Text size="caption">{t('pickAtLeastOne')}</Text>}
             </div>
           </Form>
 

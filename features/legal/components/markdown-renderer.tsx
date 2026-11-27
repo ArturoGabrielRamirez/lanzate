@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
+import { Text } from '@/features/global/components/typography/text/text';
 import type { MarkdownRendererProps } from '@/features/legal/types/legal-content.types';
 import { headingSlugsByLine, slugify } from '@/features/legal/utils/parse-headings';
 
@@ -46,7 +47,7 @@ function MarkdownRenderer({ content, idPrefix = '' }: MarkdownRendererProps) {
                     </h3>
                 ),
                 p: ({ children }) => (
-                    <p className="text-sm leading-relaxed text-muted-foreground mb-4">{children}</p>
+                    <Text size="xs" leading="relaxed" className="mb-4">{children}</Text>
                 ),
                 ul: ({ children }) => (
                     <ul className="list-disc list-outside pl-5 space-y-1 mb-4 text-sm text-muted-foreground">

@@ -86,7 +86,7 @@ export interface ProfileTabsProps {
   locale: string;
 }
 
-export interface StatsDrawerProps {
+export interface StatsDialogProps {
   userId: string;
   username: string;
   open: boolean;
@@ -156,7 +156,6 @@ export interface PublicProfileSettingsSectionProps {
 }
 
 export interface PrivacyToggleRowProps {
-  id: string;
   label: string;
   description: string;
   checked: boolean;

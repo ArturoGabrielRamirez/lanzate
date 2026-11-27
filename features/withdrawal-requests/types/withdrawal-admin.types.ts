@@ -1,6 +1,8 @@
+
 import type { WITHDRAWAL_LIST_SCOPES } from '@/features/withdrawal-requests/constants/withdrawal-admin.constants'
 
 import type { OrderPaymentStatus, WithdrawalRequestStatus } from '@prisma/client'
+import type { ReactNode } from 'react'
 
 export type WithdrawalListScope = (typeof WITHDRAWAL_LIST_SCOPES)[number]
 
@@ -73,6 +75,8 @@ export interface WithdrawalListContainerProps {
   requests: WithdrawalRequestListItem[]
   total: number
   subdomain: string
+  /** The orders / withdrawals switch, drawn at the right end of the filter row. */
+  viewToggle?: ReactNode
 }
 
 export interface WithdrawalRequestRowProps {

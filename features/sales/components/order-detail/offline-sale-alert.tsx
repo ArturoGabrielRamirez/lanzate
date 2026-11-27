@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import type { OfflineSaleAlertProps } from '@/features/sales/types/order-detail.types';
 import { describeOfflineWarnings } from '@/features/sales/utils/describe-offline-warnings';
@@ -41,15 +42,15 @@ export function OfflineSaleAlert({ info, currency }: OfflineSaleAlertProps) {
     >
       <WifiOff className={cn('size-5 mt-0.5 shrink-0', hasWarnings ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground')} />
       <div className="flex flex-col gap-1 min-w-0">
-        <p className="font-semibold text-sm">{t('alertTitle')}</p>
-        <p className="text-sm text-muted-foreground">
+        <Text size="xs" tone="inherit" weight="semibold">{t('alertTitle')}</Text>
+        <Text size="xs">
           {info.queuedAt
             ? t('alertWhen', {
                 queuedAt: formatMoment(info.queuedAt),
                 syncedAt: formatMoment(info.syncedAt),
               })
             : t('alertSynced', { syncedAt: formatMoment(info.syncedAt) })}
-        </p>
+        </Text>
         {hasWarnings && (
           <ul className="list-disc pl-4 text-sm text-amber-700 dark:text-amber-400 flex flex-col gap-0.5">
             {describeOfflineWarnings(info.warnings).map((message, index) => (

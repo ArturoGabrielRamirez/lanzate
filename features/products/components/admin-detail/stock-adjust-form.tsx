@@ -8,8 +8,10 @@ import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
+import { InputField } from '@/features/global/components/form';
 import { SelectField } from "@/features/global/components/form/select-field";
 import { ToggleGroup } from "@/features/global/components/toggle-group/toggle-group";
+import { Text } from "@/features/global/components/typography/text/text";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { adjustInventoryAction } from "@/features/products/actions/adjust-inventory.action";
 import { getVariantReservedAtBranchAction } from "@/features/products/actions/get-variant-reserved-at-branch.action";
@@ -23,8 +25,6 @@ import {
 } from "@/features/products/constants";
 import type { StockAdjustmentReason } from "@/features/products/types/adjust-inventory.types";
 import type { StockAdjustBranchOption, StockAdjustFormProps, StockAdjustMode } from "@/features/products/types/variant-stock-adjust.types";
-import { Input } from "@/features/shadcn/components/ui/input";
-import { Label } from "@/features/shadcn/components/ui/label";
 import { getBranchesAction } from "@/features/stores/actions/get-branches.action";
 
 /**
@@ -136,31 +136,29 @@ export function StockAdjustForm({ variant, storeId, initialBranchId, onAdjusted,
       )}
 
       {reserved > 0 && (
-        <p className="text-xs text-muted-foreground">{t("reserved", { count: reserved })}</p>
+        <Text size="caption">{t("reserved", { count: reserved })}</Text>
       )}
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`stock-adjust-units-${variant.id}`}>{t("unitsLabel")}</Label>
-        <Input
-          id={`stock-adjust-units-${variant.id}`}
-          inputMode="numeric"
-          autoComplete="off"
-          value={unitsText}
-          disabled={saving}
-          className="text-right"
-          onChange={(event) => {
-            // Whole units only: anything that is not a digit is left out
-            setUnitsText(event.target.value.replace(/\D/g, "").slice(0, String(INVENTORY_ADJUST_MAX_UNITS).length));
-            setError(null);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              void handleSave();
-            }
-          }}
-        />
-      </div>
+      <InputField
+        label={t("unitsLabel")}
+        placeholder=""
+        inputMode="numeric"
+        // Whole units only: the filter leaves out anything that is not a digit
+        numericFilter="integer"
+        maxLength={String(INVENTORY_ADJUST_MAX_UNITS).length}
+        value={unitsText}
+        disabled={saving}
+        onChange={(event) => {
+          setUnitsText(event.target.value);
+          setError(null);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            void handleSave();
+          }
+        }}
+      />
 
       <SelectField
         label={t("reasonLabel")}
@@ -170,19 +168,16 @@ export function StockAdjustForm({ variant, storeId, initialBranchId, onAdjusted,
         disabled={saving}
       />
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`stock-adjust-note-${variant.id}`}>{t("noteLabel")}</Label>
-        <Input
-          id={`stock-adjust-note-${variant.id}`}
-          value={note}
-          maxLength={STOCK_ADJUSTMENT_NOTE_MAX_LENGTH}
-          placeholder={t("notePlaceholder")}
-          disabled={saving}
-          onChange={(event) => setNote(event.target.value)}
-        />
-      </div>
+      <InputField
+        label={t("noteLabel")}
+        value={note}
+        maxLength={STOCK_ADJUSTMENT_NOTE_MAX_LENGTH}
+        placeholder={t("notePlaceholder")}
+        disabled={saving}
+        onChange={(event) => setNote(event.target.value)}
+      />
 
-      <p className="text-xs text-muted-foreground" aria-live="polite">
+      <Text size="caption" aria-live="polite">
         {tooMany ? (
           <span className="text-destructive">{t("notEnough", { count: current })}</span>
         ) : belowReserved ? (
@@ -194,12 +189,12 @@ export function StockAdjustForm({ variant, storeId, initialBranchId, onAdjusted,
             ? t("currentAtBranch", { branch: branchName, count: current, total: totalAllBranches })
             : t("current", { count: current })
         )}
-      </p>
+      </Text>
 
       {error && (
-        <p role="alert" className="text-xs text-destructive">
+        <Text role="alert" size="caption" tone="destructive">
           {error}
-        </p>
+        </Text>
       )}
 
       <div className="flex gap-2">

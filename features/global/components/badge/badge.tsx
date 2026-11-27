@@ -2,6 +2,7 @@
 
 import { badgeVariants } from "@/features/global/components/badge/badge-variants"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/global/components/tooltip/tooltip"
+import { Text } from "@/features/global/components/typography/text/text"
 import { STATUS_DOT_VARIANTS } from "@/features/global/constants/badge.constants"
 import { type BadgeProps } from "@/features/global/types/badge.types"
 import { cn } from "@/features/shadcn/utils/cn"
@@ -33,7 +34,7 @@ function Badge({ className, variant, size, shape, tooltip, statusDot, showDot, p
                         {badge}
                     </TooltipTrigger>
                     <TooltipContent>
-                        <p>{tooltip}</p>
+                        <Text size="inherit" tone="inherit">{tooltip}</Text>
                     </TooltipContent>
                 </Tooltip>
             </TooltipProvider>

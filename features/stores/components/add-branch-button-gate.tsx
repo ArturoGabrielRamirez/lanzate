@@ -9,6 +9,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import { CreateBranchForm } from "@/features/stores/components/create-branch-form/create-branch-form";
 import type { AddBranchButtonGateProps } from "@/features/stores/types/gate";
 import { ACCOUNT_TYPES, hasReachedBranchesPerStoreLimit } from "@/features/subscriptions/config";
@@ -67,7 +68,7 @@ export function AddBranchButtonGate({
           </span>
         </TooltipTrigger>
         <TooltipContent>
-          <p>{getUpgradeTooltip()}</p>
+          <Text size="inherit" tone="inherit">{getUpgradeTooltip()}</Text>
         </TooltipContent>
       </Tooltip>
     );

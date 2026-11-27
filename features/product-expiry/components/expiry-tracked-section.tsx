@@ -18,6 +18,7 @@ import { EmptyState } from '@/features/global/components/empty-state/empty-state
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table/industrial-table-shell';
 import { NumberStepper } from '@/features/global/components/number-stepper/number-stepper';
+import { Text } from '@/features/global/components/typography/text/text';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
 import { BatchReportChip } from '@/features/product-expiry/components/batch-report-chip';
@@ -91,7 +92,7 @@ function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowP
             <span className="text-foreground/80 group-hover:text-foreground group-hover:underline underline-offset-2">
               {getVariantDisplayLabel(batch.variant)}
             </span>
-            <span className="font-mono text-[10px] text-muted-foreground">{variantDisplaySku(batch.variant)}</span>
+            <Text as="span" size="2xs" mono>{variantDisplaySku(batch.variant)}</Text>
           </Link>
         ) : (
           <span className="text-muted-foreground select-none">—</span>
@@ -134,7 +135,7 @@ function BatchItemRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRow
   return (
     <div className="flex flex-col gap-3 rounded-none border border-border/50 bg-background/50 p-3">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate font-mono text-sm font-semibold text-foreground">{batch.batchCode ?? '—'}</span>
+        <Text as="span" size="xs" mono tone="foreground" weight="semibold" truncate>{batch.batchCode ?? '—'}</Text>
         {batch.variant && (
           <Link
             href={`/stores/${subdomain}/products/${batch.productId}/variants/${batch.variant.id}`}
@@ -366,7 +367,7 @@ function TrackedProductCardRow({
               <Button
                 type="button"
                 variant="outline"
-                size="icon-sm"
+                size="icon-xs"
                 aria-label={t('moreActionsAria')}
                 data-row-interactive="true"
               >
@@ -405,18 +406,18 @@ function TrackedProductCardRow({
           <Button
             type="button"
             data-testid={`add-batch-btn-${product.id}`}
-            size="icon-sm"
+            size="icon-xs"
             variant="outline"
             data-row-interactive="true"
             aria-label={t('addBatchAria')}
             tooltip={t('addBatchAria')}
             onClick={() => onAddBatch(product)}
           >
-            <Plus className="size-4" />
+            <Plus />
           </Button>
           <Button
             type="button"
-            size="icon-sm"
+            size="icon-xs"
             variant="outline"
             data-row-interactive="true"
             disabled={product.activeBatchCount > 0}
@@ -424,7 +425,7 @@ function TrackedProductCardRow({
             tooltip={product.activeBatchCount > 0 ? t('disableTooltip') : t('disableAria')}
             onClick={handleDisable}
           >
-            <BellOff className="size-4" />
+            <BellOff />
           </Button>
         </div>
 
@@ -451,7 +452,7 @@ function TrackedProductCardRow({
           <StockLotGapsPanel gaps={product.stockGaps} subdomain={subdomain} canManageStock={canManageStock} />
 
           {product.batches.length === 0 ? (
-            <p className="py-3 text-xs text-muted-foreground italic">{t('noBatches')}</p>
+            <Text size="caption" className="py-3 italic">{t('noBatches')}</Text>
           ) : (
             <>
               {/* Mobile: lista compacta de Items en vez de tabla con scroll horizontal */}

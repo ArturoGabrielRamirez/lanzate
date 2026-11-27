@@ -9,6 +9,7 @@ import { formatShiftOpenedAt } from '@/features/cash-registers/utils/format-shif
 import { Button } from '@/features/global/components/button/button';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { Text } from '@/features/global/components/typography/text/text';
 
 /**
  * Stale Shifts Card (stage 13, spec §4.13, §6.3, S11)
@@ -34,7 +35,7 @@ export function StaleShiftsCard({ shifts, subdomain, onCloseShift }: StaleShifts
       rev={t('count', { count: shifts.length })}
       contentClassName="p-0"
     >
-      <p className="px-3 pt-3 text-xs text-muted-foreground">{t('description')}</p>
+      <Text size="caption" className="px-3 pt-3">{t('description')}</Text>
       <ul className="flex flex-col divide-y divide-border">
         {shifts.map((shift) => (
           <li key={shift.id} className="flex items-center gap-3 px-3 py-2">

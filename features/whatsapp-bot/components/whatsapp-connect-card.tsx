@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
+import { Text } from "@/features/global/components/typography/text/text";
 import type { WhatsappConnectCardProps } from "@/features/whatsapp-bot/types";
 import { buildDeepLink } from "@/features/whatsapp-bot/utils";
 
@@ -66,10 +67,10 @@ function WhatsappConnectCardInner({
           <MessageCircle className="h-5 w-5 text-primary" />
           Navi en WhatsApp
         </h3>
-        <p className="text-sm text-muted-foreground">
+        <Text size="xs">
           Compartí este QR o link para que tus clientes puedan consultarte por
           WhatsApp. Cada mensaje usa tu cuota mensual de Navi.
-        </p>
+        </Text>
       </div>
 
       {/* QR + link */}
@@ -83,11 +84,11 @@ function WhatsappConnectCardInner({
         </div>
 
         <div className="w-full min-w-0 flex-1 space-y-3">
-          <p className="text-sm font-medium text-muted-foreground">
+          <Text size="xs" weight="medium">
             Link directo
-          </p>
+          </Text>
           <div className="flex min-w-0 items-center gap-2 rounded-md border bg-muted/40 px-3 py-2">
-            <span className="min-w-0 flex-1 truncate font-mono text-xs">{deepLink}</span>
+            <Text as="span" size="caption" mono tone="inherit" truncate className="min-w-0 flex-1">{deepLink}</Text>
           </div>
           <Button
             onClick={handleCopyLink}

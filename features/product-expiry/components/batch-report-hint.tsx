@@ -3,6 +3,7 @@
 import { Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { Text } from '@/features/global/components/typography/text/text';
 import { useExpiryPermissions } from '@/features/product-expiry/hooks/use-expiry-permissions';
 import type { BatchReportHintProps } from '@/features/product-expiry/types/batch-report-state.types';
 import { getBatchReportState } from '@/features/product-expiry/utils/get-batch-report-state';
@@ -38,9 +39,9 @@ export function BatchReportHint({ batch }: BatchReportHintProps) {
   if (!key) return null;
 
   return (
-    <p role="note" className="flex items-start gap-2 rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground md:hidden">
+    <Text role="note" size="caption" className="flex items-start gap-2 rounded-md bg-muted/50 px-3 py-2 md:hidden">
       <Info className="mt-0.5 size-3.5 shrink-0" />
       {t(key)}
-    </p>
+    </Text>
   );
 }

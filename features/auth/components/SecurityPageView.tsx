@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ChangePasswordForm } from "@/features/auth/components/ChangePasswordForm";
 import { SetupPasswordForm } from "@/features/auth/components/SetupPasswordForm";
 import type { SecurityPageViewProps } from "@/features/auth/types/components";
+import { Text } from "@/features/global/components/typography/text/text";
 
 /**
  * SecurityPageView Component
@@ -27,11 +28,11 @@ export function SecurityPageView({ hasPasswordIdentity }: SecurityPageViewProps)
     <div className="space-y-6">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">{t("title")}</h2>
-        <p className="text-sm text-muted-foreground">
+        <Text size="xs">
           {hasPasswordIdentity
             ? t("changePassword.description")
             : t("setupPassword.description")}
-        </p>
+        </Text>
       </div>
       <div className="max-w-md">
         {hasPasswordIdentity ? <ChangePasswordForm /> : <SetupPasswordForm />}
