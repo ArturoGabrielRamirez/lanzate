@@ -116,15 +116,15 @@ servicios existen y nadie los usa todavía fuera de los tests; `bunx tsc --noEmi
 
 ## Etapa 2b. Las tres rutas del traspaso y el proxy
 
-Estado: pendiente
+Estado: hecha (2026-11-27, 61ec9ee7a)
 
 **Depende de:** etapa 2a.
 
 **Objetivo:** que el traspaso funcione completo escribiendo la dirección de `start` a mano, sin que ningún enlace de la tienda apunte ahí todavía.
 
 **Tareas**
-- [ ] `app/auth/store-session/start/route.ts`, `issue/route.ts`, `complete/route.ts`: `GET`; host y origen con `readStoreSessionRequestBase(request.headers, request.url)` (cabeceras `x-forwarded-host ?? host` y `x-forwarded-proto`, **nunca `request.url`**) y log `[store-session] host mismatch url=… header=…` si difieren, solo como diagnóstico (4.0.8); llaman al servicio y aplican la decisión (cookie `state` con `cookies()` y las opciones de 4.0.4, borrado de la cookie cuando `clearStateCookie`; `NextResponse.redirect(new URL(decision.location, process.env.NEXT_PUBLIC_APP_URL))`, porque `location` puede ser relativo cuando `start` corre en el host de la app (4.0) y `request.url` no trae el host pedido; borrado de la cookie solo si `clearStateCookie`); `Cache-Control: no-store` y `Referrer-Policy: no-referrer` en todas las respuestas. Ninguna responde 400.
-- [ ] `proxy.ts`: agregar `auth/store-session` a la exclusión del `matcher` (`proxy.ts:155`) y una línea en el comentario de arriba (`proxy.ts:137-151`).
+- [x] `app/auth/store-session/start/route.ts`, `issue/route.ts`, `complete/route.ts`: `GET`; host y origen con `readStoreSessionRequestBase(request.headers, request.url)` (cabeceras `x-forwarded-host ?? host` y `x-forwarded-proto`, **nunca `request.url`**) y log `[store-session] host mismatch url=… header=…` si difieren, solo como diagnóstico (4.0.8); llaman al servicio y aplican la decisión (cookie `state` con `cookies()` y las opciones de 4.0.4, borrado de la cookie cuando `clearStateCookie`; `NextResponse.redirect(new URL(decision.location, process.env.NEXT_PUBLIC_APP_URL))`, porque `location` puede ser relativo cuando `start` corre en el host de la app (4.0) y `request.url` no trae el host pedido; borrado de la cookie solo si `clearStateCookie`); `Cache-Control: no-store` y `Referrer-Policy: no-referrer` en todas las respuestas. Ninguna responde 400.
+- [x] `proxy.ts`: agregar `auth/store-session` a la exclusión del `matcher` (`proxy.ts:155`) y una línea en el comentario de arriba (`proxy.ts:137-151`).
 
 **Criterio de terminado:** las pruebas manuales 2b.1 a 2b.5 dan lo esperado; ningún enlace de la app apunta todavía a `start`;
 `bunx tsc --noEmit` sin errores nuevos; `bunx eslint` limpio; tests de la etapa en verde.
