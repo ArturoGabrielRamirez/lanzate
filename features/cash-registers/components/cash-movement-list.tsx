@@ -9,9 +9,9 @@ import type { CashMovementListProps, CashShiftMovementRow } from '@/features/cas
 import { formatShiftOpenedAt } from '@/features/cash-registers/utils/format-shift-opened-at';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
+import { DetailList, DetailListItem } from '@/features/global/components/detail-list';
 import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
-import { cn } from '@/features/shadcn/utils/cn';
 
 /**
  * The closing withdrawal is corrected with a count correction, never voided
@@ -42,42 +42,52 @@ export function CashMovementList({ movements, canVoid, nested = false, onVoided,
 
   return (
     <>
-      <ul className={cn('flex flex-col', className)} aria-label={t('aria')}>
+      <DetailList className={className} rootProps={{ 'aria-label': t('aria') }}>
         {movements.map((movement) => {
           const voided = !!movement.voidedAt;
           const sign = movement.type === 'INCOME' ? '+' : '−';
           return (
-            <li key={movement.id} className="flex items-start gap-2 border-b border-border/40 py-2 last:border-0">
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className={cn('text-sm font-medium', voided && 'line-through text-muted-foreground')}>
-                    {tCategory(movement.category)}
-                  </span>
+            <DetailListItem
+              key={movement.id}
+              title={
+                <Text as="span" size="inherit" tone={voided ? 'muted' : 'inherit'} className={voided ? 'line-through' : undefined}>
+                  {tCategory(movement.category)}
+                </Text>
+              }
+              badge={
+                <>
                   {voided && <Badge size="sm" variant="muted">{t('voided')}</Badge>}
                   {movement.recordedAfterReveal && (
                     <Badge size="sm" variant="warning" tooltip={t('recordedAfterRevealTooltip')}>
                       {t('recordedAfterReveal')}
                     </Badge>
                   )}
-                </div>
-                <span className={cn('truncate text-xs text-muted-foreground', voided && 'line-through')}>
-                  {movement.supplierName ? `${movement.supplierName} · ${movement.reason}` : movement.reason}
-                </span>
-                {voided && movement.voidReason && (
-                  <span className="text-xs text-muted-foreground">{t('voidReason', { reason: movement.voidReason })}</span>
-                )}
-                <Text as="span" size="2xs">{formatShiftOpenedAt(movement.createdAt)}</Text>
-              </div>
-              <div className="flex shrink-0 flex-col items-end gap-1">
-                <span
-                  className={cn(
-                    'text-sm font-semibold tabular-nums',
-                    voided ? 'line-through text-muted-foreground' : movement.type === 'INCOME' ? 'text-emerald-500' : 'text-destructive',
+                </>
+              }
+              description={
+                <>
+                  <Text as="span" size="caption" truncate className={voided ? 'line-through' : undefined}>
+                    {movement.supplierName ? `${movement.supplierName} · ${movement.reason}` : movement.reason}
+                  </Text>
+                  {voided && movement.voidReason && (
+                    <Text as="span" size="caption">{t('voidReason', { reason: movement.voidReason })}</Text>
                   )}
+                  <Text as="span" size="2xs">{formatShiftOpenedAt(movement.createdAt)}</Text>
+                </>
+              }
+              struck={voided}
+              value={
+                <Text
+                  as="span"
+                  size="inherit"
+                  tone={voided ? 'muted' : movement.type === 'INCOME' ? 'success' : 'destructive'}
+                  className={voided ? 'line-through' : undefined}
                 >
                   {sign} {formatCurrency(movement.amount)}
-                </span>
-                {canVoid && isVoidable(movement) && (
+                </Text>
+              }
+              valueNote={
+                canVoid && isVoidable(movement) ? (
                   <Button
                     type="button"
                     variant="ghost"
@@ -87,12 +97,12 @@ export function CashMovementList({ movements, canVoid, nested = false, onVoided,
                   >
                     {t('void')}
                   </Button>
-                )}
-              </div>
-            </li>
+                ) : undefined
+              }
+            />
           );
         })}
-      </ul>
+      </DetailList>
 
       {voiding && (
         <VoidCashMovementDialog

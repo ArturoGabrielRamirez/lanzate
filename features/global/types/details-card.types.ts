@@ -21,7 +21,8 @@ export interface DetailsCardProps {
 }
 
 export interface DetailsItemProps {
-  icon: React.ReactNode;
+  /** Optional: a row with no icon (the cash shift) starts at the left edge. */
+  icon?: React.ReactNode;
   iconVariant?: IconVariant;
   label: string;
   value: React.ReactNode;
