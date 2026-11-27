@@ -4,8 +4,8 @@
  * All component and page prop types for the products feature.
  */
 
-import type { ItemIconVariant } from "@/features/global/types/item.types";
 import type { BreadcrumbEntry } from "@/features/global/types/breadcrumb.types";
+import type { ItemIconVariant } from "@/features/global/types/item.types";
 import type {
   BranchInfo,
   VariantWithInventory,
