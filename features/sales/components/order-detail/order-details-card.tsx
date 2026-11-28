@@ -7,9 +7,12 @@ import { DetailsItem } from "@/features/global/components/details-card/details-i
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import type { OrderDetailsCardProps } from "@/features/sales/types/order-detail.types";
+import { toIso } from "@/features/sales/utils";
+import { buildOrderStepTiles } from "@/features/sales/utils/build-order-step-tiles";
+import { buildOrderTimelineItems } from "@/features/sales/utils/build-order-timeline-items";
 import { lifecycleBadgeVariant, paymentBadgeVariant } from "@/features/sales/utils/order-status-display";
 
-export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCardProps) {
+export async function OrderDetailsCard({ order }: OrderDetailsCardProps) {
   const t = await getTranslations("orders");
 
   const {
@@ -37,12 +40,19 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
     <DetailsCard
       className="h-full"
       title={t("detail.detailsCardTitle")}
-      subheaderSlot={subheaderSlot}
-      tiles={[
-        { label: t("detail.paid"), value: formatCurrency(paidTotal, "es-AR", currency) },
-        { label: t("detail.balance"), value: formatCurrency(Math.max(total - paidTotal, 0), "es-AR", currency), highlight: total - paidTotal > 0 },
-        { label: t("detail.itemsSection"), value: `${uniqueProductCount} · ${totalUnits} u.` },
-      ]}
+      // The progress of the order (created, payment, fulfillment, complete) as tiles, in place of its
+      // activity timeline, which is hidden for now (OrderStatusTimeline stays in place)
+      tiles={buildOrderStepTiles(
+        buildOrderTimelineItems({
+          events: order.events,
+          lifecycleStatus: order.lifecycleStatus,
+          paymentStatus: order.paymentStatus,
+          createdAt: order.createdAt instanceof Date ? order.createdAt.toISOString() : String(order.createdAt),
+          completedAt: toIso(order.completedAt),
+          fulfillments: order.fulfillments.map((f) => ({ type: f.type, status: f.status, completedAt: toIso(f.completedAt) })),
+        }),
+        (key) => t(key as Parameters<typeof t>[0]),
+      )}
       badge={
         <DetailsCardBadges>
           <Badge variant={lifecycleBadgeVariant(order.lifecycleStatus)} size="sm">
@@ -143,6 +153,9 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
             hideEditButton
           />
         )}
+        {paidTotal > 0 && paidTotal < total && (
+          <DetailsItem label={t("detail.paid")} value={formatCurrency(paidTotal, "es-AR", currency)} hideEditButton />
+        )}
       </DetailsSection>
 
       {/* Fulfillment */}
@@ -153,6 +166,7 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
           value={fulfillmentStatus ? t(`fulfillmentStatus.${fulfillmentStatus}` as Parameters<typeof t>[0]) : "—"}
           hideEditButton
         />
+        <DetailsItem label={t("detail.itemsSection")} value={`${uniqueProductCount} · ${totalUnits} u.`} hideEditButton />
       </DetailsSection>
     </DetailsCard>
   );

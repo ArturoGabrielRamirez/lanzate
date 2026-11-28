@@ -15,7 +15,7 @@ import {
 export function OrderDetailSkeleton() {
   return (
     <DetailPageLayout
-      leftColumn={<DetailsCardSkeleton tiles={3} sections={ORDER_DETAIL_SKELETON_SECTIONS} />}
+      leftColumn={<DetailsCardSkeleton tiles={4} sections={ORDER_DETAIL_SKELETON_SECTIONS} subheader={false} />}
       rightColumn={
         <>
           <DetailSideCardSkeleton className={ORDER_FULFILLMENT_SKELETON_CLASSNAME} />

@@ -1,4 +1,4 @@
-import { itemIconContainerVariants } from "@/features/global/components/item/item"
+import { itemIconContainerVariants } from "@/features/global/components/item/item-variants"
 import {
   Tooltip,
   TooltipContent,

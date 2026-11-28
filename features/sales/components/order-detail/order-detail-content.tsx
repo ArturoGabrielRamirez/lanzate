@@ -29,7 +29,7 @@ export function OrderDetailContent({ orderId, storeId, subdomain, canProcessRefu
   return (
     <DetailPageLayout
       leftColumn={
-        <Suspense fallback={<DetailsCardSkeleton tiles={3} sections={ORDER_DETAIL_SKELETON_SECTIONS} />}>
+        <Suspense fallback={<DetailsCardSkeleton tiles={4} sections={ORDER_DETAIL_SKELETON_SECTIONS} subheader={false} />}>
           <OrderDetailInfoFetcher orderId={orderId} storeId={storeId} />
         </Suspense>
       }

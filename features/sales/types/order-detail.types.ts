@@ -145,7 +145,6 @@ export interface OrderDetailInfoFetcherProps {
 
 export interface OrderDetailsCardProps {
   order: Order;
-  subheaderSlot: ReactNode;
 }
 
 export interface OrderFulfillmentHeroCardProps {
