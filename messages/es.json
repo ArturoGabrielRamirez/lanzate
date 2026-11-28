@@ -6336,6 +6336,14 @@
       "notConfigured": "No configurado",
       "expiryTitle": "Vencimiento"
     },
+    "variantSummary": {
+      "tag": "Variante",
+      "branches": "{count, plural, one {# sucursal} other {# sucursales}}",
+      "lowBranches": "{count} con stock bajo",
+      "outBranches": "{count} sin stock",
+      "margin": "margen {percent}%",
+      "totalStock": "Stock total"
+    },
     "variantDetail": {
       "detailsCardTitle": "Detalle",
       "actionsTitle": "Acciones",

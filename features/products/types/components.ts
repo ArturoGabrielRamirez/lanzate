@@ -386,6 +386,11 @@ export interface VariantDetailsCardProps {
   canManageStock: boolean;
 }
 
+export interface VariantSummaryFetcherProps {
+  variantId: string;
+  subdomain: string;
+}
+
 export interface VariantDetailInfoFetcherProps {
   variantId: string;
   productId: string;

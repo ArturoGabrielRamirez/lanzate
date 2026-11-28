@@ -6332,6 +6332,14 @@
       "notConfigured": "Not configured",
       "expiryTitle": "Expiry"
     },
+    "variantSummary": {
+      "tag": "Variant",
+      "branches": "{count, plural, one {# branch} other {# branches}}",
+      "lowBranches": "{count} low on stock",
+      "outBranches": "{count} out of stock",
+      "margin": "margin {percent}%",
+      "totalStock": "Total stock"
+    },
     "variantDetail": {
       "detailsCardTitle": "Details",
       "actionsTitle": "Actions",

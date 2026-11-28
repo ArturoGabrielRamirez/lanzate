@@ -591,3 +591,17 @@ export const PRODUCT_MESSAGES = {
   VARIANT_DETAIL: VARIANT_DETAIL_MESSAGES,
   METADATA: PRODUCT_METADATA_MESSAGES,
 } as const;
+
+/**
+ * Variant Summary Message Keys
+ *
+ * Translation keys for the summary card at the top of the admin variant detail page.
+ */
+export const VARIANT_SUMMARY_MESSAGES = {
+  TAG: 'products.variantSummary.tag',
+  BRANCHES: 'products.variantSummary.branches',
+  LOW_BRANCHES: 'products.variantSummary.lowBranches',
+  OUT_BRANCHES: 'products.variantSummary.outBranches',
+  MARGIN: 'products.variantSummary.margin',
+  TOTAL_STOCK: 'products.variantSummary.totalStock',
+} as const;
