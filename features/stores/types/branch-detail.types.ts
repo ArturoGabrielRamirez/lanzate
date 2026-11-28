@@ -59,6 +59,14 @@ export interface BranchDetailContentProps {
     subdomain: string;
 }
 
+export interface BuildBranchSummaryInput {
+    branch: SerializedBranch;
+    storeName: string;
+    stockSummary: BranchStockSummaryData;
+    /** Enabled payment methods of the branch. */
+    paymentMethodCount: number;
+}
+
 export interface BranchSummaryFetcherProps {
     branch: SerializedBranch;
     storeName: string;

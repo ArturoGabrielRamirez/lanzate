@@ -2,18 +2,9 @@ import { Clock, CreditCard, Mail, Phone, Store, Truck } from 'lucide-react';
 
 import type { DetailSummaryBadge, DetailSummaryCardProps } from '@/features/global/types/detail-summary-card.types';
 import type { Translate } from '@/features/global/types/translate.types';
-import type { SerializedBranch } from '@/features/stores/types/branch';
-import type { BranchStockSummaryData } from '@/features/stores/types/branch-detail.types';
+import type { BuildBranchSummaryInput } from '@/features/stores/types/branch-detail.types';
 import { branchOpenBadgeVariant } from '@/features/stores/utils/branch-status-display';
 import { getTodaySchedule, isOpenNow, parseOpeningHours } from '@/features/stores/utils/opening-hours.utils';
-
-interface BuildBranchSummaryInput {
-  branch: SerializedBranch;
-  storeName: string;
-  stockSummary: BranchStockSummaryData;
-  /** Enabled payment methods of the branch. */
-  paymentMethodCount: number;
-}
 
 /**
  * Props of the summary card at the top of the branch detail. `t` is the `store.branches` translator.
