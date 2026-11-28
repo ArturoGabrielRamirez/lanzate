@@ -125,3 +125,15 @@ El producto arma hoy su propio grid (`xl:grid-cols-[1.4fr_1.1fr]`) y las pestañ
 ## 6. Qué le queda al implementador
 
 Tamaños y espaciado exactos (con las variantes de `Title`, `Text` y `Typography` existentes), los textos en inglés, los íconos de `lucide-react`, y el nombre de cada archivo de test.
+
+## 7. Cambios posteriores al diseño (mismo día, pedidos de Horacio)
+
+El diseño de arriba se implementó tal cual y después se ajustó. Lo que **ya no vale** de las secciones anteriores:
+
+- **Las cards de abajo sí se tocaron:** a la card de detalle de cada entidad se le quitó el encabezado (nombre, subtítulo y dato a la derecha), y en la variante también los tiles. `DetailsCard` ya no exige esos datos.
+- **Un dato que falta ya no se omite:** se muestra apagado y dice que falta ("Sin teléfono", "Sin marca", "Sin descripción", "Sin costo" no, que es una cifra). Ver §2.
+- **El SKU de la variante** va siempre en el subtítulo; la tira muestra el código de barras.
+- Se sumaron `StatTile tone`, `DragScroll`, `DetailListItem struckVariant` y `valueTooltip`, y las mismas ideas llegaron al detalle del turno de caja (`CashShiftDetail`).
+- `formatSummaryDate` usa el huso de Argentina.
+
+El detalle de cada cambio está en la fila de `agent-os/refactor-log.md` de la rama `refactor/detail-pages-industrial`.
