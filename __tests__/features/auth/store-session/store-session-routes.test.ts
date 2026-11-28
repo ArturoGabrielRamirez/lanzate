@@ -308,13 +308,53 @@ describe('start route', () => {
     expectSafeHeaders(response)
   })
 
-  it('without AUTH_HANDOFF_SECRET: the link of today, no cookie, no error', async () => {
+  it('without AUTH_HANDOFF_SECRET: the link of today, no new cookie but the deletion of the logout mark, no error', async () => {
     delete process.env.AUTH_HANDOFF_SECRET
     const response = await startGET(req(`${APP}${START_PATH}?next=/es/s/test&locale=es`, { host: STORE_HOST }))
     expect(response.status).toBe(307)
     expect(new URL(response.headers.get('location') as string).pathname).toBe('/es/login')
-    expect(setCookies(response)).toHaveLength(0)
+    // S3: `complete` never runs here, so `start` deletes the mark (same attributes as when it is written)
+    const cookies = setCookies(response)
+    expect(cookies).toHaveLength(1)
+    const mark = findCookie(response, 'lz-store-logout') as string
+    expect(mark).toBeString()
+    expect(attrValue(mark, 'Max-Age')).toBe('0')
+    expect(new Date(attrValue(mark, 'Expires') as string).getTime()).toBeLessThan(Date.now())
+    expect(hasAttr(mark, 'HttpOnly')).toBe(true)
+    expect(attrValue(mark, 'SameSite')?.toLowerCase()).toBe('lax')
+    expect(attrValue(mark, 'Path')).toBe('/')
+    expect(hasAttr(mark, 'Secure')).toBe(false)
+    expect(attrValue(mark, 'Domain')).toBeUndefined()
+    expect(findCookie(response, 'lz-store-session-state')).toBeUndefined()
     expectSafeHeaders(response)
+  })
+
+  it('without AUTH_HANDOFF_SECRET and with the mark: the same single deletion, the link has no choose', async () => {
+    delete process.env.AUTH_HANDOFF_SECRET
+    const response = await startGET(
+      req(`${APP}${START_PATH}?next=/es/s/test&locale=es`, { host: STORE_HOST, cookie: 'lz-store-logout=1' }),
+    )
+    expect(new URL(response.headers.get('location') as string).searchParams.has('choose')).toBe(false)
+    expect(setCookies(response)).toHaveLength(1)
+    expect(attrValue(findCookie(response, 'lz-store-logout') as string, 'Max-Age')).toBe('0')
+  })
+
+  it('production over https without the secret: deletes __Host-lz-store-logout with Secure', async () => {
+    process.env.NEXT_PUBLIC_APP_URL = 'https://lanzate.app'
+    delete process.env.AUTH_HANDOFF_SECRET
+    const response = await startGET(
+      req(`http://internal-host:8080${START_PATH}?next=/es/s/test&locale=es`, {
+        host: 'internal-host:8080',
+        'x-forwarded-host': 'test.lanzate.app',
+        'x-forwarded-proto': 'https',
+      }),
+    )
+    const mark = findCookie(response, '__Host-lz-store-logout') as string
+    expect(mark).toBeString()
+    expect(hasAttr(mark, 'Secure')).toBe(true)
+    expect(attrValue(mark, 'Max-Age')).toBe('0')
+    expect(new Date(attrValue(mark, 'Expires') as string).getTime()).toBeLessThan(Date.now())
+    expect(setCookies(response)).toHaveLength(1)
   })
 })
 

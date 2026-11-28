@@ -31,6 +31,8 @@ export const issueStoreSessionQuerySchema = yup.object({
   locale: localeField,
   page: pageField,
   claimed: yup.number().integer().min(1).max(1000).optional(),
+  /** Only `start` writes it: the person signed out on purpose, so ask which account to use */
+  choose: yup.string().oneOf(['1']).optional(),
 });
 
 export const completeStoreSessionQuerySchema = yup

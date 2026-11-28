@@ -299,6 +299,12 @@ describe('startStoreSessionService - no secret (step 7)', () => {
     expect(decision.location).toContain('/es/login?redirect=')
   })
 
+  it('the exit without secret asks to clear the logout mark (S3: complete never runs), with or without the mark', async () => {
+    delete process.env.AUTH_HANDOFF_SECRET
+    expect((await run({ logoutMark: true })).clearLogoutMark).toBe(true)
+    expect((await run({ logoutMark: false })).clearLogoutMark).toBe(true)
+  })
+
   it.each(['null', 'garbage', '', 'javascript:alert(1)'])(
     'without secret and requestOrigin %p: does not throw and never uses that origin',
     async (requestOrigin) => {
@@ -365,6 +371,30 @@ describe('startStoreSessionService - logout mark (spec 4.3)', () => {
     findStoreBySubdomainData.mockImplementation(async () => ({ ...VISIBLE_STORE, storefrontEnabled: false }))
     const decision = await run({ logoutMark: true })
     expect(decision).toEqual({ location: `${STORE_ORIGIN}/es?auth_notice=store_session_failed` })
+  })
+})
+
+describe('startStoreSessionService - clearLogoutMark only on the exit without secret (S3)', () => {
+  it.each([
+    ['the happy path (state cookie, on to issue)', async () => run({ logoutMark: true })],
+    ['the happy path without the mark', async () => run({ logoutMark: false })],
+    ['the store already has a session', async () => {
+      getUser.mockImplementation(async () => ({ data: { user: { id: 'u1' } }, error: null }))
+      return run({ logoutMark: true })
+    }],
+    ['an invalid query', async () => run({ query: { next: '/p', locale: 'fr' }, logoutMark: true })],
+    ['a host that is not a store', async () => run({ requestHost: 'evil.com', requestOrigin: 'https://evil.com', logoutMark: true })],
+    ['a rate limited browser', async () => {
+      guardStoreSessionRateService.mockImplementation(async () => 'limited')
+      return run({ logoutMark: true })
+    }],
+    ['a hidden store', async () => {
+      findStoreBySubdomainData.mockImplementation(async () => ({ ...VISIBLE_STORE, storefrontEnabled: false }))
+      return run({ logoutMark: true })
+    }],
+  ])('%s: the decision does not carry clearLogoutMark', async (_label, act) => {
+    const decision = await act()
+    expect('clearLogoutMark' in decision).toBe(false)
   })
 })
 

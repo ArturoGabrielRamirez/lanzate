@@ -22,11 +22,12 @@ import { getStoreSessionKeys, sealStoreSessionCode } from '@/features/auth/utils
 import { isAppHost, parseStoreHost } from '@/features/auth/utils/store-session-host';
 import { sanitizeStoreSessionNext } from '@/features/auth/utils/store-session-next';
 import {
+  buildRootAuthPageUrl,
   buildRootHomeUrl,
   buildStoreCompleteCodeUrl,
   buildStoreCompleteErrorUrl,
+  buildStoreSessionContinueUrl,
   buildStoreSessionIssueUrl,
-  getStoreSessionAppOrigin,
 } from '@/features/auth/utils/store-session-urls';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
 import { needsTermsAcceptance } from '@/features/legal/utils/needs-terms-acceptance';
@@ -55,7 +56,7 @@ export async function issueStoreSessionService(input: IssueStoreSessionInput): P
   } catch {
     return { location: buildRootHomeUrl(routing.defaultLocale) };
   }
-  const { locale, page, sh, claimed } = parsed;
+  const { locale, page, sh, claimed, choose } = parsed;
 
   // 3. Host of the store (never redirect to the received host) and way back
   const store = parseStoreHost(parsed.host);
@@ -82,10 +83,7 @@ export async function issueStoreSessionService(input: IssueStoreSessionInput): P
   if (!keys) return toComplete('store_session_unavailable');
 
   // The address of this same step (what login, signup, terms and claim come back to)
-  const thisAddress = encodeURIComponent(
-    buildStoreSessionIssueUrl({ host: store.host, sh, next, locale, page, claimed }),
-  );
-  const appOrigin = getStoreSessionAppOrigin();
+  const thisAddress = buildStoreSessionIssueUrl({ host: store.host, sh, next, locale, page, claimed });
 
   // 6. Session of the root
   const supabase = await createClient();
@@ -97,7 +95,7 @@ export async function issueStoreSessionService(input: IssueStoreSessionInput): P
   } catch {
     return toComplete('store_session_unavailable');
   }
-  if (!user) return { location: `${appOrigin}/${locale}/${page}?redirect=${thisAddress}` };
+  if (!user) return { location: buildRootAuthPageUrl({ locale, page, redirect: thisAddress }) };
 
   // 7. Database user
   let dbUser;
@@ -109,6 +107,12 @@ export async function issueStoreSessionService(input: IssueStoreSessionInput): P
   }
   if (dbUser.isAnonymized) return toComplete('store_session_failed');
 
+  // 7b. Signed out of the store on purpose: ask which account before anything is issued
+  // (no token, no rate limit, nothing sealed; the terms come after the person chooses)
+  if (choose === '1') {
+    return { location: buildStoreSessionContinueUrl({ host: store.host, sh, next, locale, page, claimed }) };
+  }
+
   let publishedTermsVersion: number | undefined;
   try {
     publishedTermsVersion = (await getLegalContentService('TERMS'))?.version;
@@ -118,7 +122,7 @@ export async function issueStoreSessionService(input: IssueStoreSessionInput): P
     return toComplete('store_session_unavailable');
   }
   if (needsTermsAcceptance(dbUser, publishedTermsVersion)) {
-    return { location: `${appOrigin}/${locale}/accept-terms?redirect=${thisAddress}` };
+    return { location: buildRootAuthPageUrl({ locale, page: 'accept-terms', redirect: thisAddress }) };
   }
 
   // 8. Rate limit per account
