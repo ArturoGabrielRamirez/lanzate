@@ -44,6 +44,17 @@ export const WEEK_DAY_KEYS = [
 
 export type WeekDayKey = typeof WEEK_DAY_KEYS[number];
 
+/** Day names indexed like `Date#getDay()` (0 = Sunday): how a schedule's `days` are saved. */
+export const WEEK_DAY_KEY_BY_JS_DAY: readonly WeekDayKey[] = [
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+];
+
 /**
  * Initial form values for branch creation
  */
