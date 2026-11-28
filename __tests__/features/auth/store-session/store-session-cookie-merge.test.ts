@@ -14,6 +14,9 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
+// Internal Next paths (no public API for this merge), checked against next 16.4.6. They copy what
+// `finalizeResponse` does in next/dist/server/route-modules/app-route/module.js. If a newer Next moves
+// them and this import breaks, look for `appendMutableCookies` in node_modules/next/dist/server.
 import { RequestCookies } from 'next/dist/compiled/@edge-runtime/cookies'
 import {
   MutableRequestCookiesAdapter,
@@ -37,7 +40,7 @@ const SB_1 = 'sb-abcdefgh-auth-token.1'
 const SB_VALUE_0 = 'base64-' + 'A'.repeat(3000)
 const SB_VALUE_1 = 'B'.repeat(1200)
 
-const CLEAR_ALL = { location: '/', clearStateCookie: true, clearLogoutMark: true } as unknown as StoreSessionDecision
+const CLEAR_ALL: StoreSessionDecision = { location: '/', clearStateCookie: true, clearLogoutMark: true }
 
 let savedApp: string | undefined
 
@@ -90,7 +93,7 @@ describe.each([
       expect(line.startsWith(`${name}=;`)).toBe(true)
       expect(line).toContain('Path=/')
       expect(line).toContain('HttpOnly')
-      expect(line).toContain('SameSite=lax')
+      expect(line).toMatch(/samesite=lax/i)
       expect(line.includes('Secure')).toBe(secure)
       if (name.startsWith('__Host-')) expect(line).not.toContain('Domain=')
     }
@@ -102,13 +105,13 @@ describe.each([
       const line = byName(lines, name)
       expect(line).toContain(`${name}=${value};`)
       expect(line).toContain(`Max-Age=${SB_MAX_AGE}`)
-      expect(line).toContain('SameSite=lax')
+      expect(line).toMatch(/samesite=lax/i)
       expect(line).toContain('Path=/')
     }
   })
 
   it('clearStateCookie alone: only that deletion survives next to the sb- cookies', () => {
-    const decision = { location: '/', clearStateCookie: true } as unknown as StoreSessionDecision
+    const decision: StoreSessionDecision = { location: '/', clearStateCookie: true }
     const lines = finalSetCookies(applyStoreSessionDecision(decision, origin), simulateSupabaseWrites())
     expect(lines.length).toBe(3)
     expect(byName(lines, getStoreSessionStateCookieName(origin))).toContain(`Expires=${EPOCH}`)
@@ -118,6 +121,8 @@ describe.each([
 
 describe('regression documented: deletion with only maxAge: 0 (Next behavior)', () => {
   it('loses Max-Age=0 in the merge, which is why the deletions also carry Expires', () => {
+    // If this test FAILS, Next now keeps Max-Age=0 in the merge: the `expires: new Date(0)` in
+    // store-session-response.ts is no longer needed (check, then remove it and this test).
     const res = NextResponse.redirect(new URL('/', 'http://localhost:3000'))
     res.cookies.set('lz-store-session-state', '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 })
 
