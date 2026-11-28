@@ -13,8 +13,8 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 
 import { cleanup, fireEvent, render, waitFor } from '@/__tests__/helpers/render-with-intl'
-import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { RowActions } from '@/features/global/components/row-actions/row-actions'
+import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import type { RowActionItem } from '@/features/global/types/row-actions.types'
 
 afterEach(() => {
