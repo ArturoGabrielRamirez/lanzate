@@ -154,3 +154,25 @@ describe('invitation row', () => {
     expect(container.textContent).toContain('Vence el 08/11/2026');
   });
 });
+
+describe('EmployeesPageContent pagination', () => {
+  it('goes back to page 1 when the search changes', async () => {
+    const { EmployeesPageContent } = await import('@/features/employees/components/employees-page-content');
+    const employees = Array.from({ length: 25 }, (_, index) => {
+      const row = employee() as unknown as Record<string, unknown>;
+      const name = `Emp ${String(index + 1).padStart(2, '0')}`;
+      return { ...row, id: `e${index}`, userId: `u${index}`, user: { id: `u${index}`, displayName: name, username: null, email: `e${index}@lanzate.test`, avatarUrl: null } };
+    }) as never;
+
+    render(
+      <EmployeesPageContent employees={employees} invitations={[]} storeId="s1" subdomain="shop" accountType="PRO" isOwner currentUserId="nobody" />,
+      { nuqs: { searchParams: { page: '2' }, hasMemory: true } },
+    );
+    expect(screen.queryByText('Emp 01')).toBeNull();
+    expect(screen.getByText('Emp 11')).not.toBeNull();
+
+    fireEvent.change(screen.getByLabelText(/buscar/i), { target: { value: 'emp' } });
+
+    expect(await screen.findByText('Emp 01')).not.toBeNull();
+  });
+});

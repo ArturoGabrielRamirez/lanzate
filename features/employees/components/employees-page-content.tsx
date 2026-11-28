@@ -81,7 +81,26 @@ export function EmployeesPageContent({
 
   const activeFiltersCount = [search.trim() !== '', role !== '', status !== ''].filter(Boolean).length;
 
+  // A filter change narrows the list, so the paginator starts over (page size changes already do)
+  const resetPage = () => setPagination({ page: 1 });
+
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    resetPage();
+  };
+
+  const handleRoleChange = (value: StoreEmployeeRole | '') => {
+    setRole(value);
+    resetPage();
+  };
+
+  const handleStatusChange = (value: EmployeeListStatusFilter) => {
+    setStatus(value);
+    resetPage();
+  };
+
   const handleClearFilters = () => {
+    resetPage();
     setSearch('');
     setRole('');
     setStatus('');
@@ -93,7 +112,7 @@ export function EmployeesPageContent({
         label={t('searchLabel')}
         placeholder={t('searchPlaceholder')}
         value={search}
-        onValueChange={setSearch}
+        onValueChange={handleSearchChange}
         clearLabel={t('clearSearch')}
       />
     </div>
@@ -104,7 +123,7 @@ export function EmployeesPageContent({
       <FiltersDialogField label={t('filters.roleLabel')}>
         <OptionSelect
           value={role}
-          onChange={(value) => setRole(value === 'MANAGER' || value === 'EMPLOYEE' ? value : '')}
+          onChange={(value) => handleRoleChange(value === 'MANAGER' || value === 'EMPLOYEE' ? value : '')}
           options={[
             { value: '', label: t('filters.roleAll') },
             { value: 'MANAGER', label: t('filters.roleManager') },
@@ -115,7 +134,7 @@ export function EmployeesPageContent({
       <FiltersDialogField label={t('filters.statusLabel')}>
         <OptionSelect
           value={status}
-          onChange={(value) => setStatus(STATUS_VALUES.find((option) => option === value) ?? '')}
+          onChange={(value) => handleStatusChange(STATUS_VALUES.find((option) => option === value) ?? '')}
           options={[
             { value: '', label: t('filters.statusAll') },
             { value: 'active', label: t('filters.statusActive') },

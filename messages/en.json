@@ -4487,14 +4487,11 @@
       },
       "rowActions": {
         "editAria": "Edit employee",
-        "editTooltip": "Edit the employee's role, permissions and details",
         "removeAria": "Remove employee",
-        "removeTooltip": "Remove from the team (loses access to the store)",
         "removeDialogTitle": "Remove employee?",
         "removeDialogDescription": "{name} will lose access to the store panel.",
         "removeConfirm": "Remove",
         "leaveAria": "Leave the team",
-        "leaveTooltip": "Leave this team",
         "leaveDialogTitle": "Leave the team?",
         "leaveDialogDescription": "You will immediately lose access to the store panel. This action is irreversible.",
         "leaveConfirm": "Leave"
@@ -4517,9 +4514,7 @@
       },
       "invitationActions": {
         "resendAria": "Resend invitation",
-        "resendTooltip": "Resend the email and renew the expiry date",
         "cancelAria": "Cancel invitation",
-        "cancelTooltip": "Cancel the invitation",
         "cancelDialogTitle": "Cancel invitation?",
         "cancelDialogDescription": "The invitation sent to {email} will be cancelled.",
         "cancelDialogConfirm": "Cancel invitation",
