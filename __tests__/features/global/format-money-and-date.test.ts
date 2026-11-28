@@ -45,6 +45,14 @@ describe('formatDisplayDate / formatDisplayDateTime', () => {
     expect(formatDisplayDateTime('2026-11-29T01:30:00Z', 'UTC')).toBe('29/11/2026 01:30')
   })
 
+  it('returns the em dash, without throwing, for an invalid or missing date', () => {
+    const invalid = ['x', '', new Date('x'), null, undefined] as const
+    for (const value of invalid) {
+      expect(formatDisplayDate(value)).toBe('—')
+      expect(formatDisplayDateTime(value)).toBe('—')
+    }
+  })
+
   it('shows midnight as 00, not 24', () => {
     expect(formatDisplayDateTime('2026-11-29T03:05:00Z')).toBe('29/11/2026 00:05')
   })
