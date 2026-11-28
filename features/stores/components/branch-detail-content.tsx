@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { DetailPageLayout } from "@/features/global/components/detail-page-layout";
+import { DetailSummaryCardSkeleton } from "@/features/global/components/detail-summary-card";
 import { DetailRowsSkeleton } from "@/features/global/components/details-card/detail-rows-skeleton";
 import { DetailSideCardSkeleton } from "@/features/global/components/details-card/detail-side-card-skeleton";
 import { Item } from "@/features/global/components/item/item";
@@ -11,6 +12,7 @@ import { BranchDetailActionsCard } from "@/features/stores/components/branch-det
 import { BranchDetailInfoFetcher } from "@/features/stores/components/branch-detail-info-fetcher";
 import { BranchEmployeesInfoCard } from "@/features/stores/components/branch-employees-info-card";
 import { BranchHeroCard } from "@/features/stores/components/branch-hero-card";
+import { BranchSummaryFetcher } from "@/features/stores/components/branch-summary-fetcher";
 import {
   BRANCH_ACTIONS_SKELETON_CLASSNAME,
   BRANCH_ACTIVITY_SKELETON_ROWS,
@@ -22,6 +24,7 @@ import type { BranchDetailContentProps } from "@/features/stores/types/branch-de
 export async function BranchDetailContent({
   branch,
   storeId,
+  storeName,
   subdomain,
 }: BranchDetailContentProps) {
   const isArchived = branch.deletedAt !== null;
@@ -29,6 +32,11 @@ export async function BranchDetailContent({
 
   return (
     <DetailPageLayout
+      topSection={
+        <Suspense fallback={<DetailSummaryCardSkeleton />}>
+          <BranchSummaryFetcher branch={branch} storeName={storeName} />
+        </Suspense>
+      }
       leftColumn={
         <>
           {isArchived && (

@@ -1,4 +1,5 @@
 import { DetailPageLayout } from '@/features/global/components/detail-page-layout';
+import { DetailSummaryCardSkeleton } from '@/features/global/components/detail-summary-card';
 import { DetailRowsSkeleton } from '@/features/global/components/details-card/detail-rows-skeleton';
 import { DetailSideCardSkeleton } from '@/features/global/components/details-card/detail-side-card-skeleton';
 import { DetailsCardSkeleton } from '@/features/global/components/details-card/details-card-skeleton';
@@ -14,6 +15,7 @@ import {
 export function BranchDetailSkeleton() {
   return (
     <DetailPageLayout
+      topSection={<DetailSummaryCardSkeleton />}
       leftColumn={<DetailsCardSkeleton tiles={3} sections={BRANCH_DETAIL_SKELETON_SECTIONS} subheader={false} />}
       rightColumn={
         <>

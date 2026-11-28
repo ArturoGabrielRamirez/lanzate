@@ -54,7 +54,14 @@ export interface BranchDetailPageProps {
 export interface BranchDetailContentProps {
     branch: SerializedBranch;
     storeId: string;
+    /** Name of the store the branch belongs to, shown in the strip of the summary card. */
+    storeName: string;
     subdomain: string;
+}
+
+export interface BranchSummaryFetcherProps {
+    branch: SerializedBranch;
+    storeName: string;
 }
 
 export interface BranchEmployeesInfoCardProps {

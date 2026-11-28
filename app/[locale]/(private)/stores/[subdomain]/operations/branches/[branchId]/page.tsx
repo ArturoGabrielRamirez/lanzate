@@ -65,7 +65,12 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
             />
 
             <Suspense fallback={<BranchDetailSkeleton />}>
-                <BranchDetailContent branch={serializedBranch} storeId={accessContext.store.id} subdomain={subdomain} />
+                <BranchDetailContent
+                    branch={serializedBranch}
+                    storeId={accessContext.store.id}
+                    storeName={branch.store.name}
+                    subdomain={subdomain}
+                />
             </Suspense>
         </ContainerInner>
     );

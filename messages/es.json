@@ -1857,6 +1857,13 @@
         "closedNow": "Cerrada",
         "archivedBadge": "Archivada",
         "archivedBanner": "Esta sucursal fue archivada. Se muestra en modo solo lectura como historial.",
+        "summary": {
+          "tag": "Sucursal",
+          "today": "Hoy",
+          "paymentMethods": "{count, plural, one {# medio de pago} other {# medios de pago}}",
+          "stockLabel": "Stock en sucursal",
+          "stockCaption": "{products} productos · {low} bajo · {out} sin stock"
+        },
         "todayActivityArchivedPlaceholder": "Sin actividad — sucursal archivada.",
         "mainBranchBadge": "Principal",
         "goToStore": "Ir a tienda",

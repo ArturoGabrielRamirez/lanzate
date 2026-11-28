@@ -1853,6 +1853,13 @@
         "closedNow": "Closed",
         "archivedBadge": "Archived",
         "archivedBanner": "This branch was archived. It's shown in read-only historical mode.",
+        "summary": {
+          "tag": "Branch",
+          "today": "Today",
+          "paymentMethods": "{count, plural, one {# payment method} other {# payment methods}}",
+          "stockLabel": "Branch stock",
+          "stockCaption": "{products} products · {low} low · {out} out of stock"
+        },
         "todayActivityArchivedPlaceholder": "No activity — archived branch.",
         "mainBranchBadge": "Main",
         "goToStore": "Go to store",
