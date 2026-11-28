@@ -24,7 +24,7 @@ export interface DetailsCardProps {
 }
 
 export interface DetailsItemProps {
-  label: string;
+  label: React.ReactNode;
   /** Muted line under the label, for a row that needs to say what it is for (a switch). */
   description?: React.ReactNode;
   value: React.ReactNode;

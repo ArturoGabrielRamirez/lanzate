@@ -3919,7 +3919,6 @@
         "statusActive": "Active",
         "statusPaused": "Paused",
         "statusArchived": "Archived",
-        "statusLabel": "Status",
         "sortLabel": "Sort",
         "sortNewest": "Newest",
         "sortStartAt": "Starting first",
@@ -5422,7 +5421,12 @@
         "hint": "If it isn't paid before then, the order is cancelled and the stock released.",
         "expiredTitle": "The reservation expired",
         "expiredHint": "The stock is already released and the order will be cancelled in a few minutes. If the customer still wants it, extend the reservation.",
-        "extend": "Extend reservation"
+        "extend": "Extend reservation",
+        "sectionTitle": "Stock reservation",
+        "statusLabel": "Status",
+        "activeStatus": "Active",
+        "expiredStatus": "Expired",
+        "untilLabel": "Until"
       },
       "refundRow": {
         "label": "Refund",

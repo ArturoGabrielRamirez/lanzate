@@ -12,7 +12,7 @@ import { buildFulfillmentTimeRows } from '@/features/sales/utils/build-fulfillme
 import { fulfillmentStatusVariant, fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { Link } from '@/i18n/navigation';
 
-export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEmail = null, actions }: FulfillmentCardProps) {
+export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEmail = null }: FulfillmentCardProps) {
   const t = useTranslations('orders');
 
   const scheduledDate = fulfillment.scheduledFor
@@ -57,7 +57,8 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
       )}
 
       <div className="flex flex-col">
-        {fulfillment.branch && (
+        {/* A digital delivery has no branch (the sale's branch is saved on it, but it says nothing) */}
+        {fulfillment.type !== 'DIGITAL' && fulfillment.branch && (
           <DetailsItem
             label={t('detail.branch')}
             value={
@@ -129,7 +130,6 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
         </Text>
       )}
 
-      {actions && <div className="flex justify-end">{actions}</div>}
     </div>
   );
 }

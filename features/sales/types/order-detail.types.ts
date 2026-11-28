@@ -179,7 +179,9 @@ export interface OrderTimeRow {
 /** A line of the order as a row of the details card: product and variant, quantity and line total. */
 export interface OrderItemRow {
   key: string;
-  label: string;
+  name: string;
+  /** Variant of the line ("Rojo / M"), shown muted next to the name; `null` for a simple product. */
+  variant: string | null;
   value: string;
 }
 
@@ -348,12 +350,6 @@ export interface FulfillmentCardProps {
   hideHeader?: boolean;
   /** The order's buyer email — where the download links go (fase 6 of sales-digital-delivery-plan.md). */
   customerEmail?: string | null;
-  /**
-   * This fulfillment's own action buttons, when the order has more than one
-   * (a mixed physical + digital order, or several physical groups): the outer
-   * card's footer can only act on one of them (sales-digital-delivery-plan.md, pendientes).
-   */
-  actions?: ReactNode;
 }
 
 export interface DigitalDownloadsPanelProps {

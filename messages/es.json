@@ -3928,7 +3928,6 @@
         "statusActive": "Activo",
         "statusPaused": "Pausado",
         "statusArchived": "Archivado",
-        "statusLabel": "Estado",
         "sortLabel": "Orden",
         "sortNewest": "Más recientes",
         "sortStartAt": "Empiezan antes",
@@ -5431,7 +5430,12 @@
         "hint": "Si no se paga antes, el pedido se cancela y el stock se libera.",
         "expiredTitle": "La reserva venció",
         "expiredHint": "El stock ya está liberado y el pedido se va a cancelar en unos minutos. Si el cliente todavía lo quiere, extendé la reserva.",
-        "extend": "Extender reserva"
+        "extend": "Extender reserva",
+        "sectionTitle": "Reserva de stock",
+        "statusLabel": "Estado",
+        "activeStatus": "Vigente",
+        "expiredStatus": "Vencida",
+        "untilLabel": "Hasta"
       }
     },
     "refund": {

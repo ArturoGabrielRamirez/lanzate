@@ -27,13 +27,21 @@ describe('buildOrderItemRows', () => {
   it('shows the product with its variant, the quantity and the line total', () => {
     const [row] = buildOrderItemRows([item({})], 'ARS');
     expect(row.key).toBe('i1');
-    expect(row.label).toBe('Remera básica · Rojo / M');
+    expect(row.name).toBe('Remera básica');
+    expect(row.variant).toBe('Rojo / M');
     expect(row.value).toBe(`x2 · ${formatCurrency(3000, 'es-AR', 'ARS')}`);
   });
 
-  it('shows only the product name when the line has no variant name (a simple product)', () => {
-    const [row] = buildOrderItemRows([item({ variantNameSnapshot: null })], 'ARS');
-    expect(row.label).toBe('Remera básica');
+  it('has no variant for a simple product', () => {
+    const [row] = buildOrderItemRows([item({ variantNameSnapshot: null, variant: null })], 'ARS');
+    expect(row.name).toBe('Remera básica');
+    expect(row.variant).toBeNull();
+  });
+
+  it('falls back to the attribute values of the variant when the line has no variant name saved', () => {
+    const variant = { attributeValues: [{ attributeValue: { value: 'Rojo' } }, { attributeValue: { value: 'M' } }] };
+    const [row] = buildOrderItemRows([item({ variantNameSnapshot: null, variant })], 'ARS');
+    expect(row.variant).toBe('Rojo / M');
   });
 
   it('keeps the order of the lines, one row each', () => {

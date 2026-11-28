@@ -5,6 +5,7 @@ import { DetailsCard } from "@/features/global/components/details-card/details-c
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
+import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { OrderFulfillmentWidget } from "@/features/sales/components/order-detail/order-fulfillment-widget";
 import type { OrderDetailsCardProps } from "@/features/sales/types/order-detail.types";
@@ -70,7 +71,24 @@ export async function OrderDetailsCard({ order }: OrderDetailsCardProps) {
       {/* Productos comprados, uno debajo del otro */}
       <DetailsSection title={t("detail.itemsSection")} first>
         {itemRows.length > 0 ? (
-          itemRows.map((row) => <DetailsItem key={row.key} label={row.label} value={row.value} hideEditButton />)
+          itemRows.map((row) => (
+            <DetailsItem
+              key={row.key}
+              label={
+                <>
+                  {row.name}
+                  {row.variant && (
+                    <Text as="span" size="inherit" tone="foreground">
+                      {" · "}
+                      {row.variant}
+                    </Text>
+                  )}
+                </>
+              }
+              value={row.value}
+              hideEditButton
+            />
+          ))
         ) : (
           <DetailsItem muted label={t("detail.itemsSection")} value={t("detail.noItems")} hideEditButton />
         )}

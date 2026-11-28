@@ -64,7 +64,7 @@ export async function DetailsCard({
       ) : null}
       {tiles && tiles.length > 0 && (
         // Without the entity header (its own top padding gave the air under the strip) the tiles bring it
-        <div className={cn("grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2 px-3 pb-3", !hasHeader && "pt-3")}>
+        <div className={cn("grid grid-flow-col auto-cols-[minmax(9rem,1fr)] gap-2 overflow-x-auto px-3 pb-3", !hasHeader && "pt-3")}>
           {tiles.map((tile, index) => (
             <StatTile key={index} {...tile} />
           ))}

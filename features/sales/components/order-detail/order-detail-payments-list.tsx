@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Plus, Receipt } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -9,9 +9,9 @@ import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { DetailHeroCard } from '@/features/global/components/detail-hero-card';
 import { DetailList } from '@/features/global/components/detail-list';
+import { DetailsItem } from '@/features/global/components/details-card/details-item';
 import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { AddPaymentDialog } from '@/features/sales/components/order-detail/add-payment-dialog';
-import { OrderDetailEmptyState } from '@/features/sales/components/order-detail/order-detail-empty-state';
 import { PaymentActions } from '@/features/sales/components/order-detail/payment-actions';
 import { PaymentCardRow } from '@/features/sales/components/order-detail/payment-card-row';
 import { VerifyMpPaymentButton } from '@/features/sales/components/order-detail/verify-mp-payment-button';
@@ -89,10 +89,8 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
         }
       >
         {payments.length === 0 ? (
-          <OrderDetailEmptyState
-            icon={<Receipt />}
-            text={t('detail.noPayments')}
-          />
+          // Same style as the rows of a details card, greyed: nothing registered yet
+          <DetailsItem muted label={t('detail.paymentsSection')} value={t('detail.noPayments')} hideEditButton />
         ) : (
           <DetailList as={motion.ul} rootProps={{ variants: containerVariants, initial: 'hidden', animate: 'visible' }}>
             {payments.map((payment) => (
