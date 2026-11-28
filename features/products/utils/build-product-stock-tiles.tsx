@@ -8,7 +8,8 @@ import type { AdminProductDetail } from '@/features/products/types/product-detai
 
 /**
  * The tiles of the product details card: total stock, low stock, out of stock and the value of the
- * stock at sale price (price times units of every variant that counts its stock). The count of
+ * stock at sale price (price times units of every variant that counts its stock). Orange, amber and
+ * red when there is some stock, low stock or out of stock; the last two are muted at 0. The count of
  * branches, the price and the variants are not here: the summary card already shows them. `t` is the
  * root translator.
  */
@@ -23,21 +24,23 @@ export function buildProductStockTiles(product: AdminProductDetail, t: Translate
       label: t(PRODUCT_SUMMARY_MESSAGES.TILE_TOTAL_STOCK),
       value: product.hasTrackedStock ? product.totalStock : t(INVENTORY_STATUS_MESSAGES.UNLIMITED),
       tooltip: t(PRODUCT_SUMMARY_MESSAGES.TILE_TOTAL_STOCK_TOOLTIP),
-      highlight: true,
+      tone: product.hasTrackedStock && product.totalStock > 0 ? 'primary' : undefined,
     },
     {
       icon: <AlertTriangle className="size-3.5" />,
       label: t(PRODUCT_SUMMARY_MESSAGES.TILE_LOW_STOCK),
       value: product.lowStockVariantCount,
       tooltip: t(PRODUCT_SUMMARY_MESSAGES.TILE_LOW_STOCK_TOOLTIP),
-      highlight: product.lowStockVariantCount > 0,
+      tone: product.lowStockVariantCount > 0 ? 'warning' : undefined,
+      dimmed: product.lowStockVariantCount === 0 || undefined,
     },
     {
       icon: <XCircle className="size-3.5" />,
       label: t(PRODUCT_SUMMARY_MESSAGES.TILE_NO_STOCK),
       value: product.outOfStockVariantCount,
       tooltip: t(PRODUCT_SUMMARY_MESSAGES.TILE_NO_STOCK_TOOLTIP),
-      highlight: product.outOfStockVariantCount > 0,
+      tone: product.outOfStockVariantCount > 0 ? 'destructive' : undefined,
+      dimmed: product.outOfStockVariantCount === 0 || undefined,
     },
     {
       icon: <DollarSign className="size-3.5" />,

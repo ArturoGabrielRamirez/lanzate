@@ -170,9 +170,8 @@ export function OrderDetailActionsCard({
       {isRefundOffered && (
         <>
           <Button
-            variant="secondary"
+            variant="destructive"
             size="sm"
-           
             startIcon={<ArrowDownCircle className="size-3.5" />}
             onClick={() => setIsRefundOpen(true)}
           >

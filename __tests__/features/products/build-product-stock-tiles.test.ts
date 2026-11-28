@@ -46,13 +46,21 @@ describe('buildProductStockTiles', () => {
     expect(buildProductStockTiles(product, t)[3].value).toBe(formatCurrency(1000).replace(',00', ''));
   });
 
-  it('highlights low stock and out of stock only when there are some', () => {
-    const some = buildProductStockTiles(makeProduct(), t);
-    expect(some[1].highlight).toBe(true);
-    expect(some[2].highlight).toBe(true);
-    const none = buildProductStockTiles(makeProduct({ lowStockVariantCount: 0, outOfStockVariantCount: 0 }), t);
-    expect(none[1].highlight).toBe(false);
-    expect(none[2].highlight).toBe(false);
+  it('orange, amber and red when each one has more than 0', () => {
+    const tiles = buildProductStockTiles(makeProduct(), t);
+    expect(tiles.slice(0, 3).map((tile) => tile.tone)).toEqual(['primary', 'warning', 'destructive']);
+    expect(tiles.some((tile) => tile.dimmed)).toBe(false);
+  });
+
+  it('low and out of stock are muted at 0 (no tone, dimmed)', () => {
+    const [, low, out] = buildProductStockTiles(makeProduct({ lowStockVariantCount: 0, outOfStockVariantCount: 0 }), t);
+    expect([low.tone, low.dimmed]).toEqual([undefined, true]);
+    expect([out.tone, out.dimmed]).toEqual([undefined, true]);
+  });
+
+  it('total stock has no tone when there is none to count', () => {
+    const [total] = buildProductStockTiles(makeProduct({ totalStock: 0 }), t);
+    expect(total.tone).toBeUndefined();
   });
 
   it('a product that counts no stock shows "unlimited" and no value for the stock', () => {

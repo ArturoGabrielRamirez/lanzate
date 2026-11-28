@@ -35,15 +35,6 @@ export async function OrderDetailsCard({ order }: OrderDetailsCardProps) {
     <DetailsCard
       className="h-full"
       title={t("detail.detailsCardTitle")}
-      // Where the order goes, as a widget under everything
-      footer={
-        <OrderFulfillmentWidget
-          fulfillments={order.fulfillments}
-          channel={order.channel}
-          // The fulfillment's branch: a POS sale may be picked up at another branch (M3)
-          branchName={order.fulfillments[0]?.branch?.name ?? order.branch?.name ?? null}
-        />
-      }
       // The progress of the order (created, payment, fulfillment, complete) as tiles, in place of its
       // activity timeline, which is hidden for now (OrderStatusTimeline stays in place)
       tiles={buildOrderStepTiles(
@@ -156,6 +147,14 @@ export async function OrderDetailsCard({ order }: OrderDetailsCardProps) {
           <DetailsItem label={t("detail.paid")} value={formatCurrency(paidTotal, "es-AR", currency)} hideEditButton />
         )}
       </DetailsSection>
+
+      {/* Where the order goes, as a widget under everything */}
+      <OrderFulfillmentWidget
+        fulfillments={order.fulfillments}
+        channel={order.channel}
+        // The fulfillment's branch: a POS sale may be picked up at another branch (M3)
+        branchName={order.fulfillments[0]?.branch?.name ?? order.branch?.name ?? null}
+      />
     </DetailsCard>
   );
 }

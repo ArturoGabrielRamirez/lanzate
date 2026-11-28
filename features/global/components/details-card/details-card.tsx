@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import { DragScroll } from "@/features/global/components/drag-scroll";
 import { IndustrialCard } from "@/features/global/components/industrial-card";
 import { StatTile } from "@/features/global/components/stat-tile/stat-tile";
 import { Text } from "@/features/global/components/typography/text/text";
@@ -18,7 +19,6 @@ export async function DetailsCard({
   children,
   className,
   subheaderSlot,
-  footer,
   tiles,
 }: DetailsCardProps) {
   const t = await getTranslations('global.detailsCard');
@@ -31,7 +31,6 @@ export async function DetailsCard({
       rev={badge}
       className={className}
       contentClassName="gap-0 pb-2"
-      footer={footer}
     >
       {/* Entity title + meta (both optional) */}
       {hasHeader ? (
@@ -64,11 +63,11 @@ export async function DetailsCard({
       ) : null}
       {tiles && tiles.length > 0 && (
         // Without the entity header (its own top padding gave the air under the strip) the tiles bring it
-        <div className={cn("grid grid-flow-col auto-cols-[minmax(9rem,1fr)] gap-2 overflow-x-auto px-3 pb-3", !hasHeader && "pt-3")}>
+        <DragScroll className={cn("grid grid-flow-col auto-cols-[minmax(9rem,1fr)] gap-2 overflow-x-auto px-3 pb-3", !hasHeader && "pt-3")}>
           {tiles.map((tile, index) => (
             <StatTile key={index} {...tile} />
           ))}
-        </div>
+        </DragScroll>
       )}
       <div className="px-2">
         {subheaderSlot}
