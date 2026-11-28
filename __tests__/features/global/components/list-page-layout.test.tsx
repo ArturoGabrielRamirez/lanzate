@@ -11,6 +11,7 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 
 import { cleanup, render } from '@/__tests__/helpers/render-with-intl'
+import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge'
 import { ListFooter } from '@/features/global/components/list-footer/list-footer'
 import { ListPageLayout } from '@/features/global/components/list-page-layout/list-page-layout'
 import { ListToolbar } from '@/features/global/components/list-toolbar/list-toolbar'
@@ -37,6 +38,33 @@ describe('ListToolbar', () => {
   })
 })
 
+describe.each([0, 2])('ListToolbar end group with a real badge (count %i)', (count) => {
+  it('keeps the primary action in the end group, outside the left cluster, with no conditional margin', () => {
+    const { getByTestId, container } = render(
+      <ListToolbar
+        search={<input aria-label="search" />}
+        filters={<button>filters</button>}
+        activeFilters={<ActiveFiltersBadge count={count} onClear={() => {}} />}
+        trailing={<button>trailing</button>}
+        primaryAction={<button data-testid="primary">primary</button>}
+      />,
+    )
+    const row = container.firstElementChild as HTMLElement
+    const primary = getByTestId('primary')
+    const endGroup = primary.parentElement as HTMLElement
+    expect(endGroup.parentElement).toBe(row)
+    expect(endGroup.className).not.toContain('ml-auto')
+    const cluster = row.firstElementChild as HTMLElement
+    expect(cluster).not.toBe(endGroup)
+    expect(cluster.contains(primary)).toBe(false)
+    expect(cluster.querySelector('input')).toBeTruthy()
+    expect(row.className).not.toContain('flex-wrap')
+    const order = Array.from(row.querySelectorAll('input, button')).map((el) => el.getAttribute('aria-label') ?? el.textContent)
+    expect(order.slice(0, 2)).toEqual(['search', 'filters'])
+    expect(order.slice(-2)).toEqual(['trailing', 'primary'])
+  })
+})
+
 describe('ListPageLayout', () => {
   it('puts the footer last, after the banner, toolbar and children', () => {
     const { getByTestId } = render(
@@ -53,7 +81,7 @@ describe('ListPageLayout', () => {
   })
 
   it('keeps the banner and the toolbar with an empty list', () => {
-    const { getByText, queryByText } = render(
+    const { getByText, queryByRole } = render(
       <ListPageLayout
         banner={<div>banner</div>}
         toolbar={<div>toolbar</div>}
@@ -65,7 +93,7 @@ describe('ListPageLayout', () => {
     expect(getByText('banner')).toBeTruthy()
     expect(getByText('toolbar')).toBeTruthy()
     expect(getByText('empty state')).toBeTruthy()
-    expect(queryByText('Filas por página')).toBeNull()
+    expect(queryByRole('combobox')).toBeNull()
   })
 })
 
