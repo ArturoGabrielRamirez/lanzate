@@ -63,7 +63,8 @@ export default async function MyOrdersPage({ params, searchParams }: MyOrdersPag
   try {
     dbUser = await getUserBySupabaseId(user.id)
   } catch {
-    redirect(await getStorefrontLoginUrlForRequest(locale, `/s/${subdomain}/my-orders`))
+    // Signed in but no DB row: the login would hand the session straight back to this page (loop)
+    redirect(`/${locale}/s/${subdomain}`)
   }
 
   // ── Claimable guest orders (same email, still unlinked, this store) ────────
