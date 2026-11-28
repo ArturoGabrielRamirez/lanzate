@@ -12,7 +12,7 @@
  *   with "Reintentar", which reads again.
  */
 
-import { cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 
 import { render } from '@/__tests__/helpers/render-with-intl';
@@ -269,9 +269,18 @@ describe('CashShiftsHistory: toolbar and row (list unification)', () => {
     const expand = view.getByRole('button', { name: messages.global.actions.expand });
     expect(expand.className).toContain('size-6');
 
+    // The expandable content is always in the DOM (collapsed with CSS): assert the state, not the presence
+    const expandable = view.container.querySelector('[data-slot="base-card-expandable"]') as HTMLElement;
+    expect(expand.getAttribute('aria-expanded')).toBe('false');
+    expect(expandable.getAttribute('data-expanded')).toBe('false');
+
     fireEvent.click(expand);
-    await waitFor(() => expect(view.getByText(t.detail.expected)).toBeTruthy());
-    expect(view.getAllByText(money(1234.56)).length).toBeGreaterThan(0);
-    expect(view.getAllByText(money(1200)).length).toBeGreaterThan(0);
+    await waitFor(() => expect(expandable.getAttribute('data-expanded')).toBe('true'));
+    expect(view.getByRole('button', { name: messages.global.actions.collapse }).getAttribute('aria-expanded')).toBe('true');
+
+    const inside = within(expandable);
+    expect(inside.getByText(t.detail.expected)).toBeTruthy();
+    expect(inside.getAllByText(money(1234.56)).length).toBeGreaterThan(0);
+    expect(inside.getAllByText(money(1200)).length).toBeGreaterThan(0);
   });
 });

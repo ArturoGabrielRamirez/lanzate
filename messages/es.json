@@ -2467,7 +2467,7 @@
         "search": {
           "label": "Buscar turnos",
           "placeholder": "Caja, sucursal o cajero",
-        "clear": "Borrar búsqueda"
+          "clear": "Borrar búsqueda"
         },
         "detail": {
           "expected": "Efectivo esperado",

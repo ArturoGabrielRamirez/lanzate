@@ -2463,7 +2463,7 @@
         "search": {
           "label": "Search shifts",
           "placeholder": "Register, branch or cashier",
-        "clear": "Clear search"
+          "clear": "Clear search"
         },
         "detail": {
           "expected": "Expected cash",

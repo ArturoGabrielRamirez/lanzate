@@ -18,6 +18,7 @@ const STORE_ID = CASH_REGISTERS_PREVIEW_STORE_IDS[0];
 
 let isOwner = false;
 let permissions: Record<string, boolean> = {};
+let hasAccess = true;
 
 mock.module('next/cache', () => ({ revalidatePath: () => {}, revalidateTag: () => {} }));
 mock.module('next-intl/server', () => ({
@@ -30,6 +31,7 @@ mock.module('@/features/auth/utils', () => ({
   requireAuth: async () => ({ dbUser: { id: 'viewer-1', email: 'viewer@test.com' } }),
 }));
 function accessContext(storeId: string) {
+  if (!hasAccess) return null;
   const store = { id: storeId, isEnabled: true, deletedAt: null };
   if (isOwner) return { store, isOwner: true, permissions: null };
   return { store, isOwner: false, permissions: { can_supervise_cash_registers: false, ...permissions } };
@@ -70,6 +72,7 @@ const lines = (csv: string) => csv.replace(/^﻿/, '').trim().split('\r\n');
 
 beforeEach(() => {
   isOwner = false;
+  hasAccess = true;
   permissions = { can_supervise_cash_registers: true };
   allRows = [shift(1), shift(2)];
   reportedTotal = null;
@@ -79,6 +82,13 @@ beforeEach(() => {
 describe('exportCashShiftsCsvAction', () => {
   it('rejects someone who does not supervise, and reads nothing', async () => {
     permissions = { can_operate_cash_register: true };
+    const result = await exportCashShiftsCsvAction(STORE_ID, {});
+    expect('error' in result).toBe(true);
+    expect(listCashShiftsService).not.toHaveBeenCalled();
+  });
+
+  it('rejects someone without access to the store (no access context), and reads nothing', async () => {
+    hasAccess = false;
     const result = await exportCashShiftsCsvAction(STORE_ID, {});
     expect('error' in result).toBe(true);
     expect(listCashShiftsService).not.toHaveBeenCalled();
