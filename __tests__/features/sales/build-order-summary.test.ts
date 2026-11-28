@@ -25,6 +25,7 @@ function makeOrder(overrides: Partial<Record<string, unknown>> = {}): Order {
     placedAt: '2026-11-26T12:08:00.000Z',
     createdAt: '2026-11-20T12:00:00.000Z',
     branch: { name: 'Sucursal Lo de Mauri' },
+    channel: 'POS',
     lifecycleStatus: 'OPEN',
     paymentStatus: 'UNPAID',
     total: 4100,
@@ -53,11 +54,12 @@ describe('buildOrderSummary', () => {
     expect(summary.subtitle).toBe('cardRow.unknownCustomer');
   });
 
-  it('shows the order status and the payment status as badges', () => {
+  it('shows the order status, the payment status and the channel as badges', () => {
     const summary = buildOrderSummary(makeOrder(), false, t);
     expect(summary.badges).toEqual([
       { label: 'lifecycleStatus.OPEN', variant: 'info' },
       { label: 'paymentStatus.UNPAID', variant: 'info' },
+      { label: 'channel.POS', variant: 'outline' },
     ]);
   });
 
@@ -67,7 +69,7 @@ describe('buildOrderSummary', () => {
       label: 'detail.summary.reservationActive',
       variant: 'primary',
     });
-    expect(buildOrderSummary(makeOrder(), false, t).badges).toHaveLength(2);
+    expect(buildOrderSummary(makeOrder(), false, t).badges).toHaveLength(3);
   });
 
   it('falls back to createdAt when the order has no placedAt', () => {

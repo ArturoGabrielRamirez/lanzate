@@ -147,6 +147,13 @@ export interface OrderDetailsCardProps {
   order: Order;
 }
 
+/** A line of the order as a row of the details card: product and variant, quantity and line total. */
+export interface OrderItemRow {
+  key: string;
+  label: string;
+  value: string;
+}
+
 export interface OrderFulfillmentHeroCardProps {
   fulfillments: Order['fulfillments'];
   channel: Order['channel'];

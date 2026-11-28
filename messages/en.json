@@ -5114,6 +5114,8 @@
       "customerName": "Customer",
       "customerEmail": "Email",
       "customerPhone": "Phone",
+      "noCustomerPhone": "No phone",
+      "noCustomerEmail": "No email",
       "createdBy": "Served by",
       "deletedUser": "Deleted user",
       "notes": "Customer notes",

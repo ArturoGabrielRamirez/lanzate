@@ -21,6 +21,7 @@ export function buildOrderSummary(order: Order, hasActiveReservation: boolean, t
     { label: t(`lifecycleStatus.${order.lifecycleStatus}`), variant: lifecycleBadgeVariant(order.lifecycleStatus) },
     { label: t(`paymentStatus.${order.paymentStatus}`), variant: paymentBadgeVariant(order.paymentStatus) },
   ];
+  badges.push({ label: t(`channel.${order.channel}`), variant: 'outline' });
   if (hasActiveReservation) {
     badges.push({ label: t('detail.summary.reservationActive'), variant: 'primary' });
   }

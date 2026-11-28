@@ -9,10 +9,11 @@ export type IconVariant = NonNullable<ItemProps["iconVariant"]>;
 export interface DetailsCardProps {
   title: string;
   badge?: React.ReactNode;
-  entityTitle: string;
+  /** Name of the entity with its meta figure on the right. Without `entityTitle` and `metaValue` the card has no such header (a DetailSummaryCard above already says it). */
+  entityTitle?: string;
   entitySubtitle?: string | null;
-  metaLabel: string;
-  metaValue: React.ReactNode;
+  metaLabel?: string;
+  metaValue?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   /** Figures of the entity as a row of square tiles, above the timeline and the sections. */

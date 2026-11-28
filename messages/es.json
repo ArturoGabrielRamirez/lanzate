@@ -5118,6 +5118,8 @@
       "customerName": "Cliente",
       "customerEmail": "Email",
       "customerPhone": "Teléfono",
+      "noCustomerPhone": "Sin teléfono",
+      "noCustomerEmail": "Sin email",
       "createdBy": "Atendido por",
       "deletedUser": "Usuario eliminado",
       "notes": "Notas del cliente",

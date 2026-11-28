@@ -8,12 +8,15 @@ import { DetailsSection } from "@/features/global/components/details-card/detail
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import type { OrderDetailsCardProps } from "@/features/sales/types/order-detail.types";
 import { toIso } from "@/features/sales/utils";
+import { buildOrderItemRows } from "@/features/sales/utils/build-order-item-rows";
 import { buildOrderStepTiles } from "@/features/sales/utils/build-order-step-tiles";
 import { buildOrderTimelineItems } from "@/features/sales/utils/build-order-timeline-items";
 import { lifecycleBadgeVariant, paymentBadgeVariant } from "@/features/sales/utils/order-status-display";
 
 export async function OrderDetailsCard({ order }: OrderDetailsCardProps) {
   const t = await getTranslations("orders");
+
+  const itemRows = buildOrderItemRows(order.items, order.currency);
 
   const {
     subtotal,
@@ -25,16 +28,6 @@ export async function OrderDetailsCard({ order }: OrderDetailsCardProps) {
     paidTotal,
     currency,
   } = order;
-
-  const placedDate = order.placedAt
-    ? new Date(order.placedAt).toLocaleDateString("es-AR")
-    : new Date(order.createdAt).toLocaleDateString("es-AR");
-
-  const uniqueProductCount = order.items.length;
-  const totalUnits = order.items.reduce((sum, item) => sum + item.quantity, 0);
-
-  const fulfillmentType = order.fulfillments[0]?.type ?? null;
-  const fulfillmentStatus = order.fulfillments[0]?.status ?? null;
 
   return (
     <DetailsCard
@@ -63,33 +56,13 @@ export async function OrderDetailsCard({ order }: OrderDetailsCardProps) {
           </Badge>
         </DetailsCardBadges>
       }
-      entityTitle={`${t("detail.saleNumber")}${order.saleNumber}`}
-      entitySubtitle={order.customerName ?? t("cardRow.unknownCustomer")}
-      metaLabel={t("detail.total")}
-      metaValue={formatCurrency(total, "es-AR", currency)}
     >
-      {/* Datos de la orden */}
-      <DetailsSection title={t("detail.orderInfo")} first>
-        <DetailsItem
-          label={t("detail.channel")}
-          value={
-            <Badge variant="outline" size="sm">
-              {t(`channel.${order.channel}` as Parameters<typeof t>[0])}
-            </Badge>
-          }
-          hideEditButton
-        />
-        <DetailsItem
-          label={t("detail.date")}
-          value={placedDate}
-          hideEditButton
-        />
-        {order.branch && (
-          <DetailsItem
-            label={t("detail.branch")}
-            value={order.branch.name}
-            hideEditButton
-          />
+      {/* Productos comprados, uno debajo del otro */}
+      <DetailsSection title={t("detail.itemsSection")} first>
+        {itemRows.length > 0 ? (
+          itemRows.map((row) => <DetailsItem key={row.key} label={row.label} value={row.value} hideEditButton />)
+        ) : (
+          <DetailsItem muted label={t("detail.itemsSection")} value={t("detail.noItems")} hideEditButton />
         )}
       </DetailsSection>
 
@@ -101,20 +74,18 @@ export async function OrderDetailsCard({ order }: OrderDetailsCardProps) {
           value={order.customerName ?? t("cardRow.unknownCustomer")}
           hideEditButton
         />
-        {order.customerEmail && (
-          <DetailsItem
-            label={t("detail.customerEmail")}
-            value={order.customerEmail}
-            hideEditButton
-          />
-        )}
-        {order.customerPhone && (
-          <DetailsItem
-            label={t("detail.customerPhone")}
-            value={order.customerPhone}
-            hideEditButton
-          />
-        )}
+        <DetailsItem
+          muted={!order.customerEmail}
+          label={t("detail.customerEmail")}
+          value={order.customerEmail ?? t("detail.noCustomerEmail")}
+          hideEditButton
+        />
+        <DetailsItem
+          muted={!order.customerPhone}
+          label={t("detail.customerPhone")}
+          value={order.customerPhone ?? t("detail.noCustomerPhone")}
+          hideEditButton
+        />
       </DetailsSection>
 
       {/* Resumen financiero */}
@@ -156,17 +127,6 @@ export async function OrderDetailsCard({ order }: OrderDetailsCardProps) {
         {paidTotal > 0 && paidTotal < total && (
           <DetailsItem label={t("detail.paid")} value={formatCurrency(paidTotal, "es-AR", currency)} hideEditButton />
         )}
-      </DetailsSection>
-
-      {/* Fulfillment */}
-      <DetailsSection title={t("detail.fulfillmentSection")}>
-        <DetailsItem
-          muted={fulfillmentStatus === "PENDING" || !fulfillmentStatus}
-          label={fulfillmentType ? t(`fulfillmentType.${fulfillmentType}` as Parameters<typeof t>[0]) : t("detail.fulfillmentSection")}
-          value={fulfillmentStatus ? t(`fulfillmentStatus.${fulfillmentStatus}` as Parameters<typeof t>[0]) : "—"}
-          hideEditButton
-        />
-        <DetailsItem label={t("detail.itemsSection")} value={`${uniqueProductCount} · ${totalUnits} u.`} hideEditButton />
       </DetailsSection>
     </DetailsCard>
   );
