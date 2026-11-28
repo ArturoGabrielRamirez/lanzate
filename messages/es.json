@@ -1860,6 +1860,45 @@
         "closedNow": "Cerrada",
         "archivedBadge": "Archivada",
         "archivedBanner": "Esta sucursal fue archivada. Se muestra en modo solo lectura como historial.",
+        "cash": {
+          "sectionTitle": "Cajas",
+          "stateTitle": "Estado",
+          "modeLabel": "Control de cajas",
+          "mode": {
+            "DISABLED": "Desactivado",
+            "OPTIONAL": "Opcional",
+            "REQUIRED": "Obligatorio"
+          },
+          "registersLabel": "Cajas de la sucursal",
+          "registerCount": "{count, plural, one {# caja} other {# cajas}}",
+          "noRegisters": "Sin cajas",
+          "shiftsTitle": "Últimos turnos",
+          "noShifts": "Sin turnos",
+          "shiftOpen": "Abierto desde {date}",
+          "shiftClosed": "Cerrado {date}",
+          "shiftConflict": "Conflicto sin conexión",
+          "viewShifts": "Ver turnos"
+        },
+        "inventory": {
+          "columnProduct": "Producto",
+          "columnStatus": "Estado",
+          "columnStock": "Stock",
+          "empty": "Sin productos cargados en esta sucursal.",
+          "topProduct": "Producto con más stock",
+          "stockState": "Estado del stock",
+          "allGood": "Todo en orden",
+          "needsRestock": "{count, plural, one {# artículo para reponer} other {# artículos para reponer}}"
+        },
+        "summary": {
+          "tag": "Sucursal",
+          "today": "Hoy",
+          "paymentMethods": "{count, plural, one {# medio de pago} other {# medios de pago}}",
+          "stockLabel": "Stock en sucursal",
+          "stockCaption": "{products} productos · {low} bajo · {out} sin stock",
+          "noChannels": "Sin canales",
+          "noEmail": "Sin email",
+          "noPaymentMethods": "Sin medios de pago"
+        },
         "todayActivityArchivedPlaceholder": "Sin actividad — sucursal archivada.",
         "mainBranchBadge": "Principal",
         "goToStore": "Ir a tienda",
@@ -1935,7 +1974,8 @@
           "sectionTitle": "Empleados",
           "infoTitle": "Empleados de toda la tienda",
           "infoDescription": "Los empleados no se asignan a una sucursal: cada uno puede trabajar en cualquiera y rotar entre ellas.",
-          "viewEmployees": "Ver empleados"
+          "viewEmployees": "Ver empleados",
+          "scope": "Toda la tienda"
         },
         "history": {
           "sectionTitle": "Historial de la sucursal",
@@ -2476,6 +2516,10 @@
         "noCorrections": "El conteo no se corrigió.",
         "correctionLine": "{previous} → {corrected}",
         "correctCount": "Corregir conteo",
+        "summary": {
+          "tag": "Turno de caja",
+          "withDifference": "Con diferencia"
+        },
         "print": "Imprimir"
       },
       "list": {
@@ -3891,7 +3935,6 @@
         "statusActive": "Activo",
         "statusPaused": "Pausado",
         "statusArchived": "Archivado",
-        "statusLabel": "Estado",
         "sortLabel": "Orden",
         "sortNewest": "Más recientes",
         "sortStartAt": "Empiezan antes",
@@ -5084,6 +5127,14 @@
       "title": "Venta #{number}",
       "titleFallback": "Detalle de venta",
       "detailsCardTitle": "Detalle",
+      "summary": {
+        "tag": "Registro de venta",
+        "orderTitle": "Orden",
+        "customerChip": "Cliente",
+        "reservationActive": "Reserva activa",
+        "productsAndUnits": "{products, plural, one {# producto} other {# productos}} · {units} u.",
+        "total": "Total de orden"
+      },
       "actionsTitle": "Acciones",
       "saleNumber": "Venta #",
       "orderInfo": "Datos de la venta",
@@ -5098,10 +5149,13 @@
       "shipping": "Envío",
       "total": "Total",
       "paid": "Pagado",
+      "balance": "Saldo",
       "customerSection": "Cliente",
       "customerName": "Cliente",
       "customerEmail": "Email",
       "customerPhone": "Teléfono",
+      "noCustomerPhone": "Sin teléfono",
+      "noCustomerEmail": "Sin email",
       "createdBy": "Atendido por",
       "deletedUser": "Usuario eliminado",
       "notes": "Notas del cliente",
@@ -5124,6 +5178,9 @@
       "noPayments": "Sin pagos registrados",
       "fulfillmentSection": "Entrega",
       "scheduledFor": "Programado para",
+      "pickedUpAt": "Retirado el",
+      "dispatchedAt": "Despachado el",
+      "deliveredAt": "Entregado el",
       "trackingNumber": "N° seguimiento",
       "downloads": "Descargas",
       "digital": {
@@ -5161,6 +5218,11 @@
           "FULFILLMENT_AWAITING_COURIER": "Esperando courier",
           "FULFILLMENT_IN_TRANSIT": "En camino",
           "FULFILLMENT_DELIVERED": "Entregado",
+          "FULFILLMENT_ARRIVING": "Llegando",
+          "FULFILLMENT_PENDING": "Pendiente",
+          "FULFILLMENT_AVAILABLE": "Disponible",
+          "FULFILLMENT_EXPIRED": "Vencido",
+          "FULFILLMENT_REVOKED": "Revocado",
           "CANCELLED": "Orden cancelada",
           "REFUNDED": "Reembolso procesado",
           "NOTE_ADDED": "Nota agregada",
@@ -5375,7 +5437,12 @@
         "hint": "Si no se paga antes, el pedido se cancela y el stock se libera.",
         "expiredTitle": "La reserva venció",
         "expiredHint": "El stock ya está liberado y el pedido se va a cancelar en unos minutos. Si el cliente todavía lo quiere, extendé la reserva.",
-        "extend": "Extender reserva"
+        "extend": "Extender reserva",
+        "sectionTitle": "Reserva de stock",
+        "statusLabel": "Estado",
+        "activeStatus": "Vigente",
+        "expiredStatus": "Vencida",
+        "untilLabel": "Hasta"
       }
     },
     "refund": {
@@ -6318,6 +6385,29 @@
       "notConfigured": "No configurado",
       "expiryTitle": "Vencimiento"
     },
+    "productSummary": {
+      "tag": "Ficha de producto",
+      "created": "Alta {date}",
+      "variants": "{count, plural, one {# variante} other {# variantes}}",
+      "branchesWithStock": "{count, plural, one {# sucursal con stock} other {# sucursales con stock}}",
+      "expiryBadge": "Vencimientos",
+      "tileLowStock": "Stock bajo",
+      "tileLowStockTooltip": "Variantes con pocas unidades en alguna sucursal.",
+      "tileStockValue": "Valor del stock",
+      "tileStockValueTooltip": "Unidades en stock por su precio de venta (solo variantes con stock contado).",
+      "rowWeekUnits": "Ventas esta semana",
+      "rowWeekRevenue": "Ingresos esta semana",
+      "rowTotalUnits": "Ventas totales",
+      "rowTotalRevenue": "Ingresos totales"
+    },
+    "variantSummary": {
+      "tag": "Variante",
+      "branches": "{count, plural, one {# sucursal} other {# sucursales}}",
+      "lowBranches": "{count} con stock bajo",
+      "outBranches": "{count} sin stock",
+      "margin": "margen {percent}%",
+      "totalStock": "Stock total"
+    },
     "variantDetail": {
       "detailsCardTitle": "Detalle",
       "actionsTitle": "Acciones",
@@ -6329,6 +6419,9 @@
       "totalStockLabel": "Stock total",
       "totalStockTooltip": "Total de unidades disponibles en todas las sucursales",
       "branchesLabel": "Sucursales",
+      "branchColumn": "Sucursal",
+      "statusColumn": "Estado",
+      "stockColumn": "Stock",
       "branchesTooltip": "Sucursales con stock registrado para esta variante",
       "lowStockLabel": "Stock bajo",
       "lowStockTooltip": "Sucursales por debajo del umbral mínimo de stock",

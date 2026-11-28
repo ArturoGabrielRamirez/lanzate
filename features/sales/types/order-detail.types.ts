@@ -145,18 +145,50 @@ export interface OrderDetailInfoFetcherProps {
 
 export interface OrderDetailsCardProps {
   order: Order;
-  subheaderSlot: ReactNode;
 }
 
-export interface OrderFulfillmentHeroCardProps {
+export interface GetPaymentActionFlagsInput {
+  payment: {
+    method: string;
+    status: string;
+    cashShiftId: string | null;
+    mpPaymentId?: string | null;
+    mpExternalReference?: string | null;
+    mpPreferenceId?: string | null;
+  };
+  orderLifecycleStatus: string;
+  canUpdateOrders: boolean;
+  canProcessRefunds: boolean;
+  cashContext: OrderDetailCashContext;
+}
+
+/** What a payment can do: change its method, be voided, and the access to its cash shift (R6). */
+export interface PaymentActionFlags {
+  canChange: boolean;
+  canVoid: boolean;
+  shiftAccess: PaymentShiftAccess;
+}
+
+/** A "when" row of a fulfillment card (picked up, dispatched, delivered). */
+export interface OrderTimeRow {
+  key: string;
+  label: string;
+  value: string;
+}
+
+/** A line of the order as a row of the details card: product and variant, quantity and line total. */
+export interface OrderItemRow {
+  key: string;
+  name: string;
+  /** Variant of the line ("Rojo / M"), shown muted next to the name; `null` for a simple product. */
+  variant: string | null;
+  value: string;
+}
+
+export interface OrderFulfillmentWidgetProps {
   fulfillments: Order['fulfillments'];
   channel: Order['channel'];
   branchName: string | null;
-}
-
-export interface OrderFulfillmentHeroFetcherProps {
-  orderId: string;
-  storeId: string;
 }
 
 export interface OrderDetailActionsCardProps {
@@ -262,16 +294,18 @@ export type Payment = Order['payments'][number];
 export interface PaymentCardRowProps {
   payment: Payment;
   currency: string;
-  isMobile: boolean;
-  orderId: string;
-  orderLifecycleStatus: string;
-  branchPaymentMethods?: BranchPaymentMethodRow[];
-  /** "Cambiar método" needs "Editar órdenes" (point 13). */
-  canUpdateOrders: boolean;
-  /** "Anular" needs "Procesar reembolsos" (point 13). */
-  canProcessRefunds: boolean;
-  /** The payment's register line and R6 (cash registers §6.2). Absent = "Sin cajas". */
+  /** The payment's register line (cash registers §6.2). Absent = "Sin cajas". */
   cashContext?: OrderDetailCashContext;
+}
+
+export interface PaymentActionsProps {
+  payment: Payment;
+  currency: string;
+  orderId: string;
+  branchPaymentMethods?: BranchPaymentMethodRow[];
+  flags: PaymentActionFlags;
+  /** Method name added to the buttons when the card has several payments with actions. */
+  methodLabel?: string;
 }
 
 export interface OrderDetailPaymentsListProps {
@@ -316,12 +350,6 @@ export interface FulfillmentCardProps {
   hideHeader?: boolean;
   /** The order's buyer email — where the download links go (fase 6 of sales-digital-delivery-plan.md). */
   customerEmail?: string | null;
-  /**
-   * This fulfillment's own action buttons, when the order has more than one
-   * (a mixed physical + digital order, or several physical groups): the outer
-   * card's footer can only act on one of them (sales-digital-delivery-plan.md, pendientes).
-   */
-  actions?: ReactNode;
 }
 
 export interface DigitalDownloadsPanelProps {

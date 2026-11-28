@@ -1,0 +1,51 @@
+import { cva } from "class-variance-authority"
+
+/**
+ * Surface of the IndustrialCard. `default` is the flat bg-card of the store and POS cards.
+ * `raised` is for the detail pages: it has to stand out from the page background in light and dark.
+ * - dark: the same bg-card as the dashboard cards (the page is darker, so it stands out);
+ * - light: the card is white on cream and white cannot get lighter, so the whole card (content and
+ *   footer too) takes the tint of the header strip, bg-card mixed with 40% of bg-muted, and the
+ *   border is a bit stronger.
+ */
+export const industrialCardVariants = cva("relative flex flex-col overflow-hidden border transition-colors", {
+  variants: {
+    tone: {
+      default: "border-border bg-card",
+      raised: "border-foreground/25 bg-[color-mix(in_oklch,var(--card)_60%,var(--muted))] dark:border-border dark:bg-card",
+    },
+  },
+  defaultVariants: {
+    tone: "default",
+  },
+})
+
+/** Mono data-plate strip on top of the card. */
+export const industrialCardHeaderVariants = cva(
+  "flex items-center justify-between border-b border-border px-3 py-1.5 font-mono text-[10px] tracking-wide text-muted-foreground",
+  {
+    variants: {
+      tone: {
+        default: "",
+        // Own background (data-plate look). The label's hover opacity lives in industrialCardTagVariants.
+        raised: "group/header bg-muted/40",
+      },
+    },
+    defaultVariants: {
+      tone: "default",
+    },
+  },
+)
+
+/** The strip's label: in `raised` it rests at 70% and comes to full opacity when the strip is hovered. */
+export const industrialCardTagVariants = cva("min-w-0 truncate", {
+  variants: {
+    tone: {
+      default: "",
+      raised: "opacity-70 transition-opacity group-hover/header:opacity-100",
+    },
+  },
+  defaultVariants: {
+    tone: "default",
+  },
+})

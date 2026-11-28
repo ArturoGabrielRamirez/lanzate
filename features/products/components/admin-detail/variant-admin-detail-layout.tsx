@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { DetailPageLayout } from "@/features/global/components/detail-page-layout";
+import { DetailSummaryCardSkeleton } from "@/features/global/components/detail-summary-card";
 import { DetailSideCardSkeleton } from "@/features/global/components/details-card/detail-side-card-skeleton";
 import { DetailsCardSkeleton } from "@/features/global/components/details-card/details-card-skeleton";
 import { Typography } from "@/features/global/components/typography/typography/typography";
@@ -13,6 +14,7 @@ import { ProductAdminVariantsSkeleton } from "@/features/products/components/adm
 import { VariantDetailActionsFetcher } from "@/features/products/components/admin-detail/variant-detail-actions-fetcher";
 import { VariantDetailInfoFetcher } from "@/features/products/components/admin-detail/variant-detail-info-fetcher";
 import { VariantHeroFetcher } from "@/features/products/components/admin-detail/variant-hero-fetcher";
+import { VariantSummaryFetcher } from "@/features/products/components/admin-detail/variant-summary-fetcher";
 import {
   VARIANT_ACTIONS_SKELETON_CLASSNAME,
   VARIANT_DETAIL_MESSAGES,
@@ -44,8 +46,13 @@ export async function VariantAdminDetailLayout({
 
   return (
     <DetailPageLayout
+      topSection={
+        <Suspense fallback={<DetailSummaryCardSkeleton />}>
+          <VariantSummaryFetcher variantId={variantId} subdomain={subdomain} />
+        </Suspense>
+      }
       leftColumn={
-        <Suspense fallback={<DetailsCardSkeleton sections={VARIANT_DETAIL_SKELETON_SECTIONS} />}>
+        <Suspense fallback={<DetailsCardSkeleton tiles={3} sections={VARIANT_DETAIL_SKELETON_SECTIONS} subheader={false} />}>
           <VariantDetailInfoFetcher variantId={variantId} productId={productId} subdomain={subdomain} />
         </Suspense>
       }

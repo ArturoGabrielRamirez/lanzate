@@ -171,7 +171,8 @@ describe('CashShiftDetail: the three numbers', () => {
     expect(view.getByText(t.closingDifference)).toBeTruthy();
     // 14.000 − 15.000 = −1.000 at the close; −1.000 of cash adjustments (MP ignored); explained 0
     expect(view.getAllByText(money(-1000)).length).toBeGreaterThanOrEqual(2);
-    expect(view.getByText(money(0))).toBeTruthy();
+    // The explained difference is in its tile and in the summary card
+    expect(view.getAllByText(money(0)).length).toBeGreaterThanOrEqual(2);
     expect(view.getByText(new RegExp(t.adjustmentInformational))).toBeTruthy();
     expect(view.getByText(t.adjustmentKinds.MP_REVERSAL)).toBeTruthy();
   });
@@ -193,7 +194,8 @@ describe('CashShiftDetail: corrections', () => {
       }),
     );
 
-    expect(view.getByText(t.correctedCount)).toBeTruthy();
+    // The summary card says it in the caption of the counted figure, and the closing card has its row
+    expect(view.getAllByText(t.correctedCount).length).toBeGreaterThanOrEqual(2);
     expect(view.getByText(`${money(14000)} → ${money(14500)}`)).toBeTruthy();
     expect(view.getByText(`${money(14500)} → ${money(15000)}`)).toBeTruthy();
     expect(view.getByText('apareció un fajo')).toBeTruthy();

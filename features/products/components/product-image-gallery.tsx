@@ -23,6 +23,7 @@ import { BaseSurface } from "@/features/global/components/base-surface/base-surf
 import { Button } from "@/features/global/components/button/button";
 import { ImageLightbox } from "@/features/global/components/media/image-lightbox/image-lightbox";
 import { Text } from "@/features/global/components/typography/text/text";
+import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import type { CropCoords } from "@/features/global/types/media.types";
 import { getCropStyle } from "@/features/global/utils/media/crop-css";
 import type { ProductImageGalleryProps } from "@/features/products/types/components";
@@ -99,7 +100,7 @@ export function ProductImageGallery({
     return (
       <BaseSurface
         variant={"muted"}
-        rounded={"md"}
+        rounded={"control"}
         className={`flex flex-col gap-2 justify-center items-center h-full opacity-50 border-dashed! border! border-primary! ${aspectClassName}`}
       >
         <Package className="h-6 w-6 text-muted-foreground/50" />
@@ -117,7 +118,7 @@ export function ProductImageGallery({
         {/* Exception: the whole image is the click target (it opens the zoom), not a labelled button */}
         <button
           type="button"
-          className={`relative block ${aspectClassName} w-full overflow-hidden rounded-lg bg-muted cursor-zoom-in`}
+          className={`relative block ${aspectClassName} w-full overflow-hidden ${FIELD_RADIUS_CLASSNAME} bg-muted cursor-zoom-in`}
           onClick={handleMainImageClick}
           aria-label={t("expandedImageAria", { name: productName })}
         >
@@ -174,7 +175,7 @@ export function ProductImageGallery({
             <button
               key={image.id}
               type="button"
-              className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded border-2 transition-all duration-200 ${
+              className={`relative h-16 w-16 flex-shrink-0 overflow-hidden ${FIELD_RADIUS_CLASSNAME} border-2 transition-all duration-200 ${
                 selectedImageIndex === index
                   ? "border-primary ring-2 ring-primary/20"
                   : "border-transparent hover:border-muted-foreground/20"

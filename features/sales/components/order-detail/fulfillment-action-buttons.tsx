@@ -181,7 +181,6 @@ export function FulfillmentActionButtons({
             {t("detail.actions.markReady")}
           </Button>
           <Button
-            variant="outline"
             size="sm"
             startIcon={<UserCheck className="h-4 w-4" />}
             onClick={() => handleUpdate('directPickUp', { pickupStatus: "PICKED_UP" }, 'detail.actions.directPickUpSuccess')}

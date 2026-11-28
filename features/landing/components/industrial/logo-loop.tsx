@@ -3,6 +3,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { LogoLoopItem, LogoLoopProps } from '@/features/landing/types/industrial-landing.types';
+
 import type { CSSProperties, RefObject } from 'react';
 
 const ANIMATION_CONFIG = { SMOOTH_TAU: 0.25, MIN_COPIES: 2, COPY_HEADROOM: 2 };

@@ -46,7 +46,6 @@ export function ReopenOrderButton({ orderId, blocker }: ReopenOrderButtonProps) 
       <Button
         variant="outline"
         size="sm"
-        className="justify-start"
         startIcon={<RotateCcw className="size-3.5" />}
         disabled={blocker !== null}
         onClick={() => setOpen(true)}

@@ -20,7 +20,7 @@ export function ClosedShiftAdjustmentNotice({ shift }: ClosedShiftAdjustmentNoti
   const date = formatShiftOpenedAt(shift.openedAt);
 
   return (
-    <BaseSurface variant="warning" padding="sm" rounded="md" role="status" className="flex gap-2">
+    <BaseSurface variant="warning" padding="sm" rounded="control" role="status" className="flex gap-2">
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" />
       <Text size="xs" tone="warning">
         {shift.cashierName

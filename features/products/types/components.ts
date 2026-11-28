@@ -354,7 +354,6 @@ export interface MetaItemProps {
 }
 
 export interface ProductPricingCardProps {
-  product: Pick<AdminProductDetail, "priceRange" | "variants" | "totalStock" | "hasTrackedStock" | "unlimitedVariantCount" | "branchCount" | "storeBranchCount" | "lowStockVariantCount" | "outOfStockVariantCount">;
   salesStats: ProductSalesStats | null;
 }
 
@@ -364,20 +363,6 @@ export interface ProductPricingChangeBadgeProps {
 
 export interface ProductSalesChartProps {
   data: DaySales[];
-}
-
-export interface ProductInventoryCardProps {
-  product: Pick<
-    AdminProductDetail,
-    | "trackInventory"
-    | "totalStock"
-    | "hasTrackedStock"
-    | "unlimitedVariantCount"
-    | "branchCount"
-    | "storeBranchCount"
-    | "lowStockVariantCount"
-    | "outOfStockVariantCount"
-  >;
 }
 
 export interface ProductVariantsSectionProps {
@@ -394,10 +379,15 @@ export interface ProductVariantsSectionProps {
 
 export interface VariantDetailsCardProps {
   variant: AdminVariantDetail;
-  subheaderSlot: ReactNode;
+  subheaderSlot?: ReactNode;
   subdomain: string;
   /** The user can manage stock: only then do the branch rows get the pencil that adjusts it. */
   canManageStock: boolean;
+}
+
+export interface VariantSummaryFetcherProps {
+  variantId: string;
+  subdomain: string;
 }
 
 export interface VariantDetailInfoFetcherProps {

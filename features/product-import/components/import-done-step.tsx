@@ -27,9 +27,9 @@ export function ImportDoneStep({
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-3 gap-2">
-        <StatTile icon={<CheckCircle2 className="size-5" />} label={t("statCreated")} value={summary.created} highlight />
-        <StatTile icon={<SkipForward className="size-5" />} label={t("statSkipped")} value={summary.skipped} />
-        <StatTile icon={<TriangleAlert className="size-5" />} label={t("statFailed")} value={summary.failed} />
+        <StatTile icon={<CheckCircle2 className="size-3.5" />} label={t("statCreated")} value={summary.created} highlight />
+        <StatTile icon={<SkipForward className="size-3.5" />} label={t("statSkipped")} value={summary.skipped} />
+        <StatTile icon={<TriangleAlert className="size-3.5" />} label={t("statFailed")} value={summary.failed} />
       </div>
 
       {runFailed && (

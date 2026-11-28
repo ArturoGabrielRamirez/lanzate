@@ -18,7 +18,7 @@ export function MpChargebackAlert({ amount, currency, chargebackDate }: MpCharge
   const formattedDate = formatAbsoluteDate(new Date(chargebackDate), 'es-AR');
 
   return (
-    <BaseSurface variant="destructive" padding="md" rounded="md" role="alert" className="flex flex-col gap-3">
+    <BaseSurface variant="destructive" padding="md" rounded="control" role="alert" className="flex flex-col gap-3">
       <div className="flex items-start gap-3">
         <AlertTriangle className="size-5 text-destructive mt-0.5 shrink-0" />
         <div className="flex flex-col gap-1 min-w-0">

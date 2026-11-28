@@ -18,6 +18,8 @@ export {
   PRODUCT_LIST_MESSAGES,
   PRODUCT_DETAIL_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
+  VARIANT_SUMMARY_MESSAGES,
+  PRODUCT_SUMMARY_MESSAGES,
   PRODUCT_METADATA_MESSAGES,
 } from "@/features/products/constants/messages";
 
@@ -66,6 +68,7 @@ export {
   PRODUCT_SALES_CHART_DAYS_ES,
 } from "@/features/products/constants/product-sales-chart.constants";
 
+export { VARIANT_SUMMARY_MAX_VALUES_WITH_PRODUCT_TITLE } from "@/features/products/constants/variant-summary.constants";
 export { LOW_STOCK_DEFAULT_THRESHOLD } from "@/features/products/constants/product-inventory.constants";
 
 export { PRODUCT_ROW_GRID_CLASSNAME } from "@/features/products/constants/product-table.constants";

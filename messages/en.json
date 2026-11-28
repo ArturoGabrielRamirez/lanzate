@@ -1856,6 +1856,45 @@
         "closedNow": "Closed",
         "archivedBadge": "Archived",
         "archivedBanner": "This branch was archived. It's shown in read-only historical mode.",
+        "cash": {
+          "sectionTitle": "Cash registers",
+          "stateTitle": "Status",
+          "modeLabel": "Cash register control",
+          "mode": {
+            "DISABLED": "Off",
+            "OPTIONAL": "Optional",
+            "REQUIRED": "Required"
+          },
+          "registersLabel": "Branch registers",
+          "registerCount": "{count, plural, one {# register} other {# registers}}",
+          "noRegisters": "No registers",
+          "shiftsTitle": "Last shifts",
+          "noShifts": "No shifts",
+          "shiftOpen": "Open since {date}",
+          "shiftClosed": "Closed {date}",
+          "shiftConflict": "Offline conflict",
+          "viewShifts": "View shifts"
+        },
+        "inventory": {
+          "columnProduct": "Product",
+          "columnStatus": "Status",
+          "columnStock": "Stock",
+          "empty": "No products loaded in this branch.",
+          "topProduct": "Product with the most stock",
+          "stockState": "Stock status",
+          "allGood": "All good",
+          "needsRestock": "{count, plural, one {# item to restock} other {# items to restock}}"
+        },
+        "summary": {
+          "tag": "Branch",
+          "today": "Today",
+          "paymentMethods": "{count, plural, one {# payment method} other {# payment methods}}",
+          "stockLabel": "Branch stock",
+          "stockCaption": "{products} products · {low} low · {out} out of stock",
+          "noChannels": "No channels",
+          "noEmail": "No email",
+          "noPaymentMethods": "No payment methods"
+        },
         "todayActivityArchivedPlaceholder": "No activity — archived branch.",
         "mainBranchBadge": "Main",
         "goToStore": "Go to store",
@@ -1931,7 +1970,8 @@
           "sectionTitle": "Employees",
           "infoTitle": "Store-wide employees",
           "infoDescription": "Employees are not assigned to a branch: each one can work at any of them and rotate between branches.",
-          "viewEmployees": "View employees"
+          "viewEmployees": "View employees",
+          "scope": "Whole store"
         },
         "history": {
           "sectionTitle": "Branch history",
@@ -2472,6 +2512,10 @@
         "noCorrections": "The count was not corrected.",
         "correctionLine": "{previous} → {corrected}",
         "correctCount": "Correct count",
+        "summary": {
+          "tag": "Cash shift",
+          "withDifference": "With difference"
+        },
         "print": "Print"
       },
       "list": {
@@ -3882,7 +3926,6 @@
         "statusActive": "Active",
         "statusPaused": "Paused",
         "statusArchived": "Archived",
-        "statusLabel": "Status",
         "sortLabel": "Sort",
         "sortNewest": "Newest",
         "sortStartAt": "Starting first",
@@ -5080,6 +5123,14 @@
       "title": "Sale #{number}",
       "titleFallback": "Sale detail",
       "detailsCardTitle": "Details",
+      "summary": {
+        "tag": "Sales record",
+        "orderTitle": "Order",
+        "customerChip": "Customer",
+        "reservationActive": "Stock reserved",
+        "productsAndUnits": "{products, plural, one {# product} other {# products}} · {units} units",
+        "total": "Order total"
+      },
       "actionsTitle": "Actions",
       "saleNumber": "Sale #",
       "orderInfo": "Order info",
@@ -5094,10 +5145,13 @@
       "shipping": "Shipping",
       "total": "Total",
       "paid": "Paid",
+      "balance": "Balance due",
       "customerSection": "Customer",
       "customerName": "Customer",
       "customerEmail": "Email",
       "customerPhone": "Phone",
+      "noCustomerPhone": "No phone",
+      "noCustomerEmail": "No email",
       "createdBy": "Served by",
       "deletedUser": "Deleted user",
       "notes": "Customer notes",
@@ -5118,6 +5172,9 @@
       "noPayments": "No payments recorded",
       "fulfillmentSection": "Fulfillment",
       "scheduledFor": "Scheduled for",
+      "pickedUpAt": "Picked up on",
+      "dispatchedAt": "Dispatched on",
+      "deliveredAt": "Delivered on",
       "trackingNumber": "Tracking #",
       "downloads": "Downloads",
       "digital": {
@@ -5155,6 +5212,11 @@
           "FULFILLMENT_AWAITING_COURIER": "Awaiting courier",
           "FULFILLMENT_IN_TRANSIT": "In transit",
           "FULFILLMENT_DELIVERED": "Delivered",
+          "FULFILLMENT_ARRIVING": "Arriving",
+          "FULFILLMENT_PENDING": "Pending",
+          "FULFILLMENT_AVAILABLE": "Available",
+          "FULFILLMENT_EXPIRED": "Expired",
+          "FULFILLMENT_REVOKED": "Revoked",
           "CANCELLED": "Order cancelled",
           "REFUNDED": "Refund processed",
           "NOTE_ADDED": "Note added",
@@ -5366,7 +5428,12 @@
         "hint": "If it isn't paid before then, the order is cancelled and the stock released.",
         "expiredTitle": "The reservation expired",
         "expiredHint": "The stock is already released and the order will be cancelled in a few minutes. If the customer still wants it, extend the reservation.",
-        "extend": "Extend reservation"
+        "extend": "Extend reservation",
+        "sectionTitle": "Stock reservation",
+        "statusLabel": "Status",
+        "activeStatus": "Active",
+        "expiredStatus": "Expired",
+        "untilLabel": "Until"
       },
       "refundRow": {
         "label": "Refund",
@@ -6314,6 +6381,29 @@
       "notConfigured": "Not configured",
       "expiryTitle": "Expiry"
     },
+    "productSummary": {
+      "tag": "Product sheet",
+      "created": "Added {date}",
+      "variants": "{count, plural, one {# variant} other {# variants}}",
+      "branchesWithStock": "{count, plural, one {# branch with stock} other {# branches with stock}}",
+      "expiryBadge": "Expiry tracking",
+      "tileLowStock": "Low stock",
+      "tileLowStockTooltip": "Variants with few units in some branch.",
+      "tileStockValue": "Stock value",
+      "tileStockValueTooltip": "Units in stock times their sale price (only variants that count their stock).",
+      "rowWeekUnits": "Sales this week",
+      "rowWeekRevenue": "Revenue this week",
+      "rowTotalUnits": "Total sales",
+      "rowTotalRevenue": "Total revenue"
+    },
+    "variantSummary": {
+      "tag": "Variant",
+      "branches": "{count, plural, one {# branch} other {# branches}}",
+      "lowBranches": "{count} low on stock",
+      "outBranches": "{count} out of stock",
+      "margin": "margin {percent}%",
+      "totalStock": "Total stock"
+    },
     "variantDetail": {
       "detailsCardTitle": "Details",
       "actionsTitle": "Actions",
@@ -6325,6 +6415,9 @@
       "totalStockLabel": "Total stock",
       "totalStockTooltip": "Total units available across all branches",
       "branchesLabel": "Branches",
+      "branchColumn": "Branch",
+      "statusColumn": "Status",
+      "stockColumn": "Stock",
       "branchesTooltip": "Branches with registered stock for this variant",
       "lowStockLabel": "Low stock",
       "lowStockTooltip": "Branches below the minimum stock threshold",

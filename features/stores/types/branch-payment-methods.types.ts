@@ -93,11 +93,6 @@ export interface PaymentMethodsStepProps {
     storeId?: string;
 }
 
-export interface BranchPaymentMethodsSectionProps {
-    branchId: string;
-    storeId: string;
-}
-
 export interface BranchWithPaymentMethods {
     id: string;
     name: string;

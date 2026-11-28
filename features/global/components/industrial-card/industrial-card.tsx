@@ -1,4 +1,9 @@
 import { GrainOverlay } from "@/features/global/components/grain-overlay"
+import {
+  industrialCardHeaderVariants,
+  industrialCardTagVariants,
+  industrialCardVariants,
+} from "@/features/global/components/industrial-card/industrial-card-variants"
 import { cn } from "@/features/shadcn/utils/cn"
 
 import type { ComponentPropsWithoutRef, ReactNode } from "react"
@@ -9,6 +14,12 @@ interface IndustrialCardProps extends Omit<ComponentPropsWithoutRef<"div">, "cla
   tag?: ReactNode
   /** Right side of the mono data-plate strip — a short meta value (e.g. a date). */
   rev?: ReactNode
+  /** `raised` lifts the card off the page background (detail pages) and tints the header strip. */
+  tone?: "default" | "raised"
+  /** Right side of the strip for buttons or a pencil. Shown next to `rev`. */
+  action?: ReactNode
+  /** Bottom area, separated by a border (e.g. a "see all" button). */
+  footer?: ReactNode
   /** Adds a primary-tinted border on hover. */
   hover?: boolean
   /** Adds cursor-pointer + press feedback, for cards that are themselves a single click target. */
@@ -29,6 +40,9 @@ export function IndustrialCard({
   children,
   tag,
   rev,
+  tone,
+  action,
+  footer,
   hover,
   interactive,
   grainy,
@@ -39,7 +53,7 @@ export function IndustrialCard({
   return (
     <div
       className={cn(
-        "relative flex flex-col overflow-hidden border border-border bg-card transition-colors",
+        industrialCardVariants({ tone }),
         hover && "hover:border-primary/40",
         interactive && "cursor-pointer select-none active:scale-[0.98]",
         className,
@@ -52,14 +66,21 @@ export function IndustrialCard({
       <span aria-hidden="true" className="absolute -bottom-px -left-px z-10 h-2 w-2 border-b border-l border-primary/60" />
       <span aria-hidden="true" className="absolute -bottom-px -right-px z-10 h-2 w-2 border-b border-r border-primary/60" />
 
-      {(tag || rev) && (
-        <div className="flex items-center justify-between border-b border-border px-3 py-1.5 font-mono text-[10px] tracking-wide text-muted-foreground">
-          <span className="min-w-0 truncate">{tag}</span>
-          {rev && <span className="shrink-0 pl-2">{rev}</span>}
+      {(tag || rev || action) && (
+        <div className={industrialCardHeaderVariants({ tone })}>
+          <span className={industrialCardTagVariants({ tone })}>{tag}</span>
+          {(rev || action) && (
+            <span className="flex shrink-0 items-center gap-2 pl-2">
+              {rev}
+              {action}
+            </span>
+          )}
         </div>
       )}
 
       <div className={cn("relative flex flex-1 flex-col overflow-hidden", contentClassName)}>{children}</div>
+
+      {footer && <div data-slot="industrial-card-footer" className="relative border-t border-border">{footer}</div>}
     </div>
   )
 }

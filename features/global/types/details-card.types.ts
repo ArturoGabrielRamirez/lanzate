@@ -1,4 +1,5 @@
 import type { ItemProps } from "@/features/global/types/item.types";
+import type { StatTileProps } from "@/features/global/types/stat-tile.types";
 
 import type * as React from "react";
 
@@ -7,22 +8,26 @@ export type IconVariant = NonNullable<ItemProps["iconVariant"]>;
 
 export interface DetailsCardProps {
   title: string;
-  icon: React.ReactNode;
   badge?: React.ReactNode;
-  entityTitle: string;
+  /** Name of the entity with its meta figure on the right. Without `entityTitle` and `metaValue` the card has no such header (a DetailSummaryCard above already says it). */
+  entityTitle?: string;
   entitySubtitle?: string | null;
-  metaLabel: string;
-  metaValue: React.ReactNode;
+  metaLabel?: string;
+  metaValue?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  /** Figures of the entity as a row of square tiles, above the timeline and the sections. */
+  tiles?: StatTileProps[];
   subheaderSlot?: React.ReactNode;
 }
 
 export interface DetailsItemProps {
-  icon: React.ReactNode;
-  iconVariant?: IconVariant;
-  label: string;
+  label: React.ReactNode;
+  /** Muted line under the label, for a row that needs to say what it is for (a switch). */
+  description?: React.ReactNode;
   value: React.ReactNode;
+  /** Greys the figure: the datum is not loaded yet. */
+  muted?: boolean;
   editTooltip?: string;
   className?: string;
   /**

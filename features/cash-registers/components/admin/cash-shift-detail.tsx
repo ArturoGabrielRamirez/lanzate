@@ -10,32 +10,30 @@ import type {
   CashShiftDetailProps,
   CashShiftReceiptMethodLine,
 } from '@/features/cash-registers/types/cash-registers.types';
+import { buildCashShiftCloseTiles } from '@/features/cash-registers/utils/build-cash-shift-close-tiles';
+import { buildCashShiftSummary } from '@/features/cash-registers/utils/build-cash-shift-summary';
 import { formatShiftOpenedAt } from '@/features/cash-registers/utils/format-shift-opened-at';
 import { formatSignedCash } from '@/features/cash-registers/utils/format-signed-cash';
 import { isCashShiftClosed } from '@/features/cash-registers/utils/is-cash-shift-still-open';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
+import { DetailHeroCard } from '@/features/global/components/detail-hero-card';
+import { DetailList, DetailListItem } from '@/features/global/components/detail-list';
 import { DetailPageLayout } from '@/features/global/components/detail-page-layout';
+import { DetailSummaryCard } from '@/features/global/components/detail-summary-card';
+import { DetailsItem } from '@/features/global/components/details-card/details-item';
+import { DragScroll } from '@/features/global/components/drag-scroll';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { IndustrialDataTable } from '@/features/global/components/industrial-table';
+import { StatTile } from '@/features/global/components/stat-tile/stat-tile';
 import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { safeTranslate } from '@/features/global/utils/translate-message-key';
 import { ALL_PAYMENT_METHODS } from '@/features/sales/constants/payment-methods';
-import { cn } from '@/features/shadcn/utils/cn';
 import { useRouter } from '@/i18n/navigation';
 
 import type { OrderPaymentMethod } from '@prisma/client';
-
-/** One label/value line of a detail card. */
-function DetailRow({ label, value, strong = false }: { label: string; value: React.ReactNode; strong?: boolean }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3 py-1 text-sm">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className={cn('text-right tabular-nums', strong && 'font-semibold')}>{value}</dd>
-    </div>
-  );
-}
 
 /**
  * Cash Shift Detail (stage 13, spec §6.3)
@@ -52,6 +50,9 @@ function DetailRow({ label, value, strong = false }: { label: string; value: Rea
  * the final one, "Primer conteo: $X" shows next to the counted (hallazgo 15).
  * "Corregir conteo" (supervisor, closed shift) and "Imprimir" (closed shift).
  * An open shift has nothing frozen yet: no totals, no differences.
+ *
+ * Built with the same global pieces as the other detail pages (raised IndustrialCard, StatTile,
+ * DetailsItem, DetailList, IndustrialDataTable): it was the reference for that style.
  */
 export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDetailProps) {
   const t = useTranslations('store.cashRegisters.shiftDetail');
@@ -59,17 +60,19 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
   const tMethod = useTranslations('orders.paymentMethod');
   const tTxn = useTranslations('orders.paymentTxnStatus');
   const tCategory = useTranslations('store.cashRegisters.categories');
+  const tRoot = useTranslations();
   const locale = useLocale();
   const router = useRouter();
   const [isCorrecting, setCorrecting] = useState(false);
 
   // Stage 19: a closed `CONFLICT` keeps its status; `closedAt` tells it is closed
   const isClosed = isCashShiftClosed(detail);
-  const { closingDifference, adjustmentsTotal, explainedDifference, effectiveCountedCash } = detail.difference;
+  const { effectiveCountedCash } = detail.difference;
   const latestCorrection = detail.corrections.at(-1) ?? null;
   const showFirstCount =
     detail.revealedCountedCash !== null && detail.closingCountedCash !== null && detail.revealedCountedCash !== detail.closingCountedCash;
   const openingDifference = Math.round((detail.openingCountedCash - detail.openingExpectedCash) * 100) / 100;
+  const closeTiles = buildCashShiftCloseTiles(detail, (key, values) => tRoot(key as Parameters<typeof tRoot>[0], values));
   const notCounted = tReceipt('notCounted');
   const unknownPerson = tReceipt('unknownPerson');
 
@@ -85,126 +88,141 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
   const leftColumn = (
     <div className="flex min-w-0 flex-col gap-4">
       {isClosed && (
-        <IndustrialCard tag={t('closeTitle')} rev={detail.closedAt ? formatShiftOpenedAt(detail.closedAt) : null} contentClassName="p-3">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <div className="border border-border p-3">
-              <Text size="caption">{t('closingDifference')}</Text>
-              <Text size="lg" tone="inherit" mono tabular>
-                {closingDifference === null ? notCounted : formatSignedCash(closingDifference)}
+        <DetailHeroCard
+          title={t('closeTitle')}
+          action={
+            detail.closedAt ? (
+              <Text as="span" size="eyebrow">
+                {formatShiftOpenedAt(detail.closedAt)}
               </Text>
-            </div>
-            <div className="border border-border p-3">
-              <Text size="caption">{t('adjustmentsTotal')}</Text>
-              <Text size="lg" tone="inherit" mono tabular>{formatSignedCash(adjustmentsTotal)}</Text>
-            </div>
-            <div className="border border-primary/40 p-3">
-              <Text size="caption">{t('explainedDifference')}</Text>
-              <Text size="lg" tone="inherit" mono tabular>
-                {explainedDifference === null ? notCounted : formatSignedCash(explainedDifference)}
-              </Text>
-            </div>
-          </div>
+            ) : undefined
+          }
+          // The actions of the shift are in the footer of its closing card
+          footer={
+            <>
+              {/* Stage 19: a closed `CONFLICT` shift is corrected like a `CLOSED` one */}
+              {canSupervise && (
+                <Button size="sm" variant="outline" startIcon={<PencilLine className="size-3.5" />} onClick={() => setCorrecting(true)}>
+                  {t('correctCount')}
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                startIcon={<Printer className="size-3.5" />}
+                // Same as the close's step 5: the ticket opens in another tab
+                onClick={() => window.open(`/${locale}/stores/${subdomain}/cash-shifts/${detail.shiftId}/print`, '_blank', 'noopener,noreferrer')}
+              >
+                {t('print')}
+              </Button>
+            </>
+          }
+        >
+          <div className="flex flex-col gap-3">
+            <DragScroll className="grid grid-flow-col auto-cols-[minmax(9rem,1fr)] gap-2 overflow-x-auto">
+              {closeTiles.map((tile, index) => (
+                <StatTile key={index} {...tile} />
+              ))}
+            </DragScroll>
 
-          <dl className="mt-3 divide-y divide-border/40">
-            <DetailRow
-              label={tReceipt('expectedCash')}
-              value={detail.closingExpectedCash === null ? '—' : formatCurrency(detail.closingExpectedCash)}
-            />
-            <DetailRow
-              label={tReceipt('countedCash')}
-              value={
-                <span className="flex flex-col items-end">
-                  <span>{detail.closingCountedCash === null ? notCounted : formatCurrency(detail.closingCountedCash)}</span>
-                  {showFirstCount && detail.revealedCountedCash !== null && (
-                    <span className="text-xs text-muted-foreground">
-                      {t('firstCount', { amount: formatCurrency(detail.revealedCountedCash) })}
-                    </span>
-                  )}
-                </span>
-              }
-            />
-            {latestCorrection && effectiveCountedCash !== null && (
-              <DetailRow label={t('correctedCount')} value={formatCurrency(effectiveCountedCash)} strong />
+            <div className="flex flex-col">
+              <DetailsItem
+                label={tReceipt('expectedCash')}
+                value={detail.closingExpectedCash === null ? '—' : formatCurrency(detail.closingExpectedCash)}
+                hideEditButton
+              />
+              <DetailsItem
+                label={tReceipt('countedCash')}
+                value={
+                  <span className="flex flex-col items-end">
+                    <span>{detail.closingCountedCash === null ? notCounted : formatCurrency(detail.closingCountedCash)}</span>
+                    {showFirstCount && detail.revealedCountedCash !== null && (
+                      <Text as="span" size="caption">
+                        {t('firstCount', { amount: formatCurrency(detail.revealedCountedCash) })}
+                      </Text>
+                    )}
+                  </span>
+                }
+                hideEditButton
+              />
+              {latestCorrection && effectiveCountedCash !== null && (
+                <DetailsItem
+                  label={t('correctedCount')}
+                  value={<Text as="span" size="inherit" tone="inherit" weight="bold">{formatCurrency(effectiveCountedCash)}</Text>}
+                  hideEditButton
+                />
+              )}
+              {detail.closingDifferenceReason && (
+                <DetailsItem label={tReceipt('differenceReason')} value={detail.closingDifferenceReason} hideEditButton />
+              )}
+              {detail.closingWithdrawal !== null && (
+                <DetailsItem label={tReceipt('withdrawal')} value={formatCurrency(detail.closingWithdrawal)} hideEditButton />
+              )}
+              {detail.leftInRegister !== null && (
+                <DetailsItem label={tReceipt('leftInRegister')} value={formatCurrency(detail.leftInRegister)} hideEditButton />
+              )}
+            </div>
+            {detail.closeKind && detail.closeKind !== 'COUNTED' && (
+              <Text size="caption">{tReceipt(`closeKind.${detail.closeKind}`)}</Text>
             )}
-            {detail.closingDifferenceReason && <DetailRow label={tReceipt('differenceReason')} value={detail.closingDifferenceReason} />}
-            {detail.closingWithdrawal !== null && <DetailRow label={tReceipt('withdrawal')} value={formatCurrency(detail.closingWithdrawal)} />}
-            {detail.leftInRegister !== null && <DetailRow label={tReceipt('leftInRegister')} value={formatCurrency(detail.leftInRegister)} />}
-          </dl>
-          {detail.closeKind && detail.closeKind !== 'COUNTED' && (
-            <Text size="caption" className="mt-2">{tReceipt(`closeKind.${detail.closeKind}`)}</Text>
-          )}
-        </IndustrialCard>
+          </div>
+        </DetailHeroCard>
       )}
 
       {isClosed && (
-        <IndustrialCard tag={tReceipt('methodsTitle')} contentClassName="p-3">
-          {detail.methodTotals.length === 0 ? (
-            <Text size="xs">{tReceipt('noMethods')}</Text>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                    <th className="py-1.5 font-medium">{tReceipt('method')}</th>
-                    <th className="py-1.5 text-right font-medium">{tReceipt('collected')}</th>
-                    <th className="py-1.5 text-right font-medium">{tReceipt('refunded')}</th>
-                    <th className="py-1.5 text-right font-medium">{tReceipt('expected')}</th>
-                    <th className="py-1.5 text-right font-medium">{tReceipt('declared')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {detail.methodTotals.map((line) => (
-                    <tr key={`${line.method}:${line.customKey ?? ''}:${line.mpVerified}`} className="border-b border-border/40 last:border-0">
-                      <td className="py-1.5">{methodLineLabel(line)}</td>
-                      <td className="py-1.5 text-right tabular-nums">{formatCurrency(line.collected)}</td>
-                      <td className="py-1.5 text-right tabular-nums">{line.refunded ? formatCurrency(line.refunded) : '—'}</td>
-                      <td className="py-1.5 text-right tabular-nums">{formatCurrency(line.expected)}</td>
-                      <td className="py-1.5 text-right tabular-nums">{line.declared === null ? '—' : formatCurrency(line.declared)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+        <IndustrialCard tone="raised" grainy tag={tReceipt('methodsTitle')} contentClassName="p-3">
+          <IndustrialDataTable
+            rows={detail.methodTotals}
+            getRowKey={(line) => `${line.method}:${line.customKey ?? ''}:${line.mpVerified}`}
+            emptyMessage={tReceipt('noMethods')}
+            columns={[
+              { id: 'method', header: tReceipt('method'), accessor: methodLineLabel },
+              { id: 'collected', header: tReceipt('collected'), accessor: (line) => formatCurrency(line.collected) },
+              { id: 'refunded', header: tReceipt('refunded'), accessor: (line) => (line.refunded ? formatCurrency(line.refunded) : '—') },
+              { id: 'expected', header: tReceipt('expected'), accessor: (line) => formatCurrency(line.expected) },
+              { id: 'declared', header: tReceipt('declared'), accessor: (line) => (line.declared === null ? '—' : formatCurrency(line.declared)) },
+            ]}
+          />
         </IndustrialCard>
       )}
 
-      <IndustrialCard tag={t('movementsTitle')} rev={String(detail.movements.length)} contentClassName="p-3">
+      <IndustrialCard tone="raised" grainy tag={t('movementsTitle')} rev={String(detail.movements.length)} contentClassName="p-3">
         <CashMovementList movements={detail.movements} canVoid={false} onVoided={() => router.refresh()} />
       </IndustrialCard>
 
-      <IndustrialCard tag={t('paymentsTitle')} rev={String(detail.payments.length)} contentClassName="p-3">
+      <IndustrialCard tone="raised" grainy tag={t('paymentsTitle')} rev={String(detail.payments.length)} contentClassName="p-3">
         {detail.payments.length === 0 ? (
-          <Text size="xs">{t('noPayments')}</Text>
+          <DetailsItem muted label={t('paymentsTitle')} value={t('noPayments')} hideEditButton />
         ) : (
-          <ul className="flex flex-col divide-y divide-border/40">
+          <DetailList>
             {detail.payments.map((payment) => (
-              <li key={payment.id} className="flex items-center gap-3 py-2">
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm font-medium">
-                    {t('paymentLine', { number: payment.orderSaleNumber, method: methodName(payment.method, payment.methodLabel) })}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {payment.paidAt ? formatShiftOpenedAt(payment.paidAt) : '—'}
-                  </span>
-                </div>
-                {payment.status !== 'CAPTURED' && (
-                  <Badge size="sm" variant="muted">
-                    {safeTranslate(tTxn, payment.status, payment.status)}
-                  </Badge>
-                )}
-                <span className={cn('text-sm font-semibold tabular-nums', payment.status !== 'CAPTURED' && 'text-muted-foreground line-through')}>
-                  {formatCurrency(payment.amount)}
-                </span>
-                <ViewDetailsButton
-                  href={`/stores/${subdomain}/orders/${payment.orderId}`}
-                  size="icon-xs"
-                  variant="ghost"
-                  label={t('viewOrder', { number: payment.orderSaleNumber })}
-                />
-              </li>
+              <DetailListItem
+                key={payment.id}
+                title={t('paymentLine', { number: payment.orderSaleNumber, method: methodName(payment.method, payment.methodLabel) })}
+                description={payment.paidAt ? formatShiftOpenedAt(payment.paidAt) : '—'}
+                // A cancelled payment is already told by its struck, red figure (with the tooltip): no badge for it
+                badge={
+                  payment.status !== 'CAPTURED' && payment.status !== 'CANCELLED' ? (
+                    <Badge size="sm" variant="muted">
+                      {safeTranslate(tTxn, payment.status, payment.status)}
+                    </Badge>
+                  ) : undefined
+                }
+                value={formatCurrency(payment.amount)}
+                struck={payment.status !== 'CAPTURED'}
+                struckVariant={payment.status === 'CANCELLED' ? 'destructive' : 'muted'}
+                valueTooltip={payment.status === 'CANCELLED' ? safeTranslate(tTxn, payment.status, payment.status) : undefined}
+                action={
+                  <ViewDetailsButton
+                    href={`/stores/${subdomain}/orders/${payment.orderId}`}
+                    size="icon-xs"
+                    variant="ghost"
+                    label={t('viewOrder', { number: payment.orderSaleNumber })}
+                  />
+                }
+              />
             ))}
-          </ul>
+          </DetailList>
         )}
       </IndustrialCard>
     </div>
@@ -212,104 +230,116 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
 
   const rightColumn = (
     <>
-      <IndustrialCard tag={t('shiftTitle')} rev={<Badge size="sm" variant={detail.status === 'OPEN' ? 'info' : 'muted'}>{t(`status.${detail.status}`)}</Badge>} contentClassName="p-3">
-        <dl className="divide-y divide-border/40">
-          <DetailRow label={tReceipt('cashier')} value={detail.cashierName ?? unknownPerson} />
-          <DetailRow label={tReceipt('openedAt')} value={formatShiftOpenedAt(detail.openedAt)} />
-          {detail.closedAt && <DetailRow label={tReceipt('closedAt')} value={formatShiftOpenedAt(detail.closedAt)} />}
-          {detail.closedByUserId && detail.closedByUserId !== detail.openedByUserId && (
-            <DetailRow label={tReceipt('closedBy')} value={detail.closedByName ?? unknownPerson} />
+      <IndustrialCard tone="raised" grainy tag={t('openingTitle')} contentClassName="p-3">
+        <div className="flex flex-col">
+          <DetailsItem label={t('openingExpected')} value={formatCurrency(detail.openingExpectedCash)} hideEditButton />
+          <DetailsItem label={t('openingCounted')} value={formatCurrency(detail.openingCountedCash)} hideEditButton />
+          {openingDifference !== 0 && (
+            <DetailsItem
+              label={t('openingDifference')}
+              value={<Text as="span" size="inherit" tone="inherit" weight="bold">{formatSignedCash(openingDifference)}</Text>}
+              hideEditButton
+            />
           )}
-        </dl>
+          {detail.openingDifferenceReason && (
+            <DetailsItem label={tReceipt('differenceReason')} value={detail.openingDifferenceReason} hideEditButton />
+          )}
+        </div>
       </IndustrialCard>
 
-      <IndustrialCard tag={t('openingTitle')} contentClassName="p-3">
-        <dl className="divide-y divide-border/40">
-          <DetailRow label={t('openingExpected')} value={formatCurrency(detail.openingExpectedCash)} />
-          <DetailRow label={t('openingCounted')} value={formatCurrency(detail.openingCountedCash)} />
-          {openingDifference !== 0 && <DetailRow label={t('openingDifference')} value={formatSignedCash(openingDifference)} strong />}
-          {detail.openingDifferenceReason && <DetailRow label={tReceipt('differenceReason')} value={detail.openingDifferenceReason} />}
-        </dl>
-      </IndustrialCard>
-
-      <IndustrialCard tag={t('betweenShiftsTitle')} contentClassName="p-3">
-        <Text size="caption" className="mb-2">{t('betweenShiftsDescription')}</Text>
+      <IndustrialCard tone="raised" grainy tag={t('betweenShiftsTitle')} contentClassName="gap-2 p-3">
+        <Text size="caption">{t('betweenShiftsDescription')}</Text>
         {detail.betweenShiftMovements.length === 0 ? (
-          <Text size="xs">{t('noBetweenShifts')}</Text>
+          <DetailsItem muted label={t('betweenShiftsTitle')} value={t('noBetweenShifts')} hideEditButton />
         ) : (
-          <ul className="flex flex-col divide-y divide-border/40">
+          <DetailList>
             {detail.betweenShiftMovements.map((movement) => (
-              <li key={movement.id} className="flex items-start justify-between gap-3 py-2">
-                <div className="flex min-w-0 flex-col">
-                  <span className="text-sm font-medium">{tCategory(movement.category)}</span>
-                  <span className="truncate text-xs text-muted-foreground">{movement.reason}</span>
-                  <Text as="span" size="2xs">
-                    {formatShiftOpenedAt(movement.createdAt)} · {movement.createdByName ?? unknownPerson}
+              <DetailListItem
+                key={movement.id}
+                title={tCategory(movement.category)}
+                description={
+                  <>
+                    <Text as="span" size="caption" truncate>{movement.reason}</Text>
+                    <Text as="span" size="2xs">
+                      {formatShiftOpenedAt(movement.createdAt)} · {movement.createdByName ?? unknownPerson}
+                    </Text>
+                  </>
+                }
+                value={
+                  <Text as="span" size="inherit" tone={movement.type === 'INCOME' ? 'success' : 'destructive'}>
+                    {movement.type === 'INCOME' ? '+' : '−'} {formatCurrency(movement.amount)}
                   </Text>
-                </div>
-                <span className={cn('shrink-0 text-sm font-semibold tabular-nums', movement.type === 'INCOME' ? 'text-emerald-500' : 'text-destructive')}>
-                  {movement.type === 'INCOME' ? '+' : '−'} {formatCurrency(movement.amount)}
-                </span>
-              </li>
+                }
+              />
             ))}
-          </ul>
+          </DetailList>
         )}
       </IndustrialCard>
 
       {isClosed && (
-        <IndustrialCard tag={t('adjustmentsTitle')} rev={String(detail.adjustments.length)} contentClassName="p-3">
+        <IndustrialCard tone="raised" grainy tag={t('adjustmentsTitle')} rev={String(detail.adjustments.length)} contentClassName="p-3">
           {detail.adjustments.length === 0 ? (
-            <Text size="xs">{t('noAdjustments')}</Text>
+            <DetailsItem muted label={t('adjustmentsTitle')} value={t('noAdjustments')} hideEditButton />
           ) : (
-            <ul className="flex flex-col divide-y divide-border/40">
+            <DetailList>
               {detail.adjustments.map((adjustment) => (
-                <li key={adjustment.id} className="flex items-start justify-between gap-3 py-2">
-                  <div className="flex min-w-0 flex-col">
-                    <span className="text-sm font-medium">
-                      {/* Stage 19: a late offline movement shares the kind of a late sale; it points at its movement */}
-                      {adjustment.kind === 'LATE_OFFLINE_SALE' && adjustment.cashMovementId
-                        ? t('adjustmentKinds.LATE_OFFLINE_MOVEMENT')
-                        : t(`adjustmentKinds.${adjustment.kind}`)}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {methodName(adjustment.method, adjustment.methodLabel)}
-                      {adjustment.orderSaleNumber !== null && ` · ${t('orderNumber', { number: adjustment.orderSaleNumber })}`}
-                      {adjustment.method !== 'CASH' && ` · ${t('adjustmentInformational')}`}
-                    </span>
-                    {adjustment.reason && <span className="text-xs text-muted-foreground">{adjustment.reason}</span>}
-                    <Text as="span" size="2xs">
-                      {formatShiftOpenedAt(adjustment.createdAt)} · {adjustment.actorName ?? t('system')}
-                    </Text>
-                  </div>
-                  <Text as="span" size="xs" mono tone="inherit" weight="semibold" className="shrink-0">{formatSignedCash(adjustment.amount)}</Text>
-                </li>
+                <DetailListItem
+                  key={adjustment.id}
+                  // Stage 19: a late offline movement shares the kind of a late sale; it points at its movement
+                  title={
+                    adjustment.kind === 'LATE_OFFLINE_SALE' && adjustment.cashMovementId
+                      ? t('adjustmentKinds.LATE_OFFLINE_MOVEMENT')
+                      : t(`adjustmentKinds.${adjustment.kind}`)
+                  }
+                  description={
+                    <>
+                      <Text as="span" size="caption">
+                        {methodName(adjustment.method, adjustment.methodLabel)}
+                        {adjustment.orderSaleNumber !== null && ` · ${t('orderNumber', { number: adjustment.orderSaleNumber })}`}
+                        {adjustment.method !== 'CASH' && ` · ${t('adjustmentInformational')}`}
+                      </Text>
+                      {adjustment.reason && <Text as="span" size="caption">{adjustment.reason}</Text>}
+                      <Text as="span" size="2xs">
+                        {formatShiftOpenedAt(adjustment.createdAt)} · {adjustment.actorName ?? t('system')}
+                      </Text>
+                    </>
+                  }
+                  value={<Text as="span" size="inherit" tone="inherit" mono>{formatSignedCash(adjustment.amount)}</Text>}
+                />
               ))}
-            </ul>
+            </DetailList>
           )}
         </IndustrialCard>
       )}
 
       {isClosed && (
-        <IndustrialCard tag={t('correctionsTitle')} rev={String(detail.corrections.length)} contentClassName="p-3">
+        <IndustrialCard tone="raised" grainy tag={t('correctionsTitle')} rev={String(detail.corrections.length)} contentClassName="p-3">
           {detail.corrections.length === 0 ? (
-            <Text size="xs">{t('noCorrections')}</Text>
+            <DetailsItem muted label={t('correctionsTitle')} value={t('noCorrections')} hideEditButton />
           ) : (
-            <ul className="flex flex-col divide-y divide-border/40">
+            <DetailList>
               {detail.corrections.map((correction) => (
-                <li key={correction.id} className="flex flex-col gap-0.5 py-2">
-                  <span className="text-sm font-medium tabular-nums">
-                    {t('correctionLine', {
-                      previous: correction.previousCountedCash === null ? notCounted : formatCurrency(correction.previousCountedCash),
-                      corrected: formatCurrency(correction.correctedCountedCash),
-                    })}
-                  </span>
-                  <span className="text-xs text-muted-foreground">{correction.reason}</span>
-                  <Text as="span" size="2xs">
-                    {formatShiftOpenedAt(correction.createdAt)} · {correction.correctedByName ?? unknownPerson}
-                  </Text>
-                </li>
+                <DetailListItem
+                  key={correction.id}
+                  title={
+                    <Text as="span" size="inherit" tone="inherit" tabular>
+                      {t('correctionLine', {
+                        previous: correction.previousCountedCash === null ? notCounted : formatCurrency(correction.previousCountedCash),
+                        corrected: formatCurrency(correction.correctedCountedCash),
+                      })}
+                    </Text>
+                  }
+                  description={
+                    <>
+                      <Text as="span" size="caption">{correction.reason}</Text>
+                      <Text as="span" size="2xs">
+                        {formatShiftOpenedAt(correction.createdAt)} · {correction.correctedByName ?? unknownPerson}
+                      </Text>
+                    </>
+                  }
+                />
               ))}
-            </ul>
+            </DetailList>
           )}
         </IndustrialCard>
       )}
@@ -318,33 +348,11 @@ export function CashShiftDetail({ detail, subdomain, canSupervise }: CashShiftDe
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-col">
-          <span className="truncate text-sm font-medium">{t('heading', { register: detail.registerName, branch: detail.branchName })}</span>
-          <span className="text-xs text-muted-foreground">{detail.cashierName ?? unknownPerson}</span>
-        </div>
-        {isClosed && (
-          <div className="flex items-center gap-2">
-            {/* Stage 19: a closed `CONFLICT` shift is corrected like a `CLOSED` one */}
-            {canSupervise && (
-              <Button size="sm" variant="outline" startIcon={<PencilLine className="size-3.5" />} onClick={() => setCorrecting(true)}>
-                {t('correctCount')}
-              </Button>
-            )}
-            <Button
-              size="sm"
-              variant="outline"
-              startIcon={<Printer className="size-3.5" />}
-              // Same as the close's step 5: the ticket opens in another tab
-              onClick={() => window.open(`/${locale}/stores/${subdomain}/cash-shifts/${detail.shiftId}/print`, '_blank', 'noopener,noreferrer')}
-            >
-              {t('print')}
-            </Button>
-          </div>
-        )}
-      </div>
-
-      <DetailPageLayout leftColumn={leftColumn} rightColumn={rightColumn} />
+      <DetailPageLayout
+        topSection={<DetailSummaryCard {...buildCashShiftSummary(detail, (key, values) => tRoot(key as Parameters<typeof tRoot>[0], values))} />}
+        leftColumn={leftColumn}
+        rightColumn={rightColumn}
+      />
 
       {isCorrecting && (
         <CorrectCountDialog

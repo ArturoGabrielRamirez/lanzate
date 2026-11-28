@@ -1,19 +1,4 @@
-import {
-  Archive,
-  CheckCircle2,
-  Clock,
-  DollarSign,
-  FolderOpen,
-  Globe,
-  Layers,
-  Package,
-  Pencil,
-  Percent,
-  Sparkles,
-  Star,
-  Tag,
-  Warehouse,
-} from "lucide-react";
+import { Pencil } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/features/global/components/badge/badge";
@@ -38,6 +23,7 @@ import {
   VARIANT_DETAIL_MESSAGES,
 } from "@/features/products/constants";
 import type { ProductDetailsCardProps } from "@/features/products/types/components";
+import { buildProductStockTiles } from "@/features/products/utils/build-product-stock-tiles";
 import { isSimpleProductVariant } from "@/features/products/utils/is-simple-product-variant";
 import { productStatusBadgeVariant } from "@/features/products/utils/product-status-display";
 
@@ -78,27 +64,12 @@ export async function ProductDetailsCard({
 
   const statusLabel = t(PRODUCT_STATUS_MESSAGES[product.status]);
 
-  const statusIcon =
-    product.status === "ACTIVE" ? (
-      <CheckCircle2 className="size-3.5" />
-    ) : product.status === "DRAFT" ? (
-      <Clock className="size-3.5" />
-    ) : (
-      <Archive className="size-3.5" />
-    );
-
   const isSinglePrice = product.priceRange.min === product.priceRange.max;
   const priceDisplay = isSinglePrice
     ? formatCurrency(product.priceRange.min)
     : `${formatCurrency(product.priceRange.min)} – ${formatCurrency(product.priceRange.max)}`;
 
   const totalStockText = product.hasTrackedStock ? `${product.totalStock} u.` : t(INVENTORY_STATUS_MESSAGES.UNLIMITED);
-  // Some variants count their stock and others do not: the total leaves the unlimited ones out, so say how many
-  const alsoUnlimited =
-    product.hasTrackedStock && product.unlimitedVariantCount > 0
-      ? t(INVENTORY_STATUS_MESSAGES.ALSO_UNLIMITED, { count: product.unlimitedVariantCount })
-      : null;
-
   // The total is the stock of its only variant when the product is simple, so it can be changed from
   // here; with variants it is a sum, and each variant is adjusted in its own line of the variants tab
   const simpleVariant = product.variants.length === 1 && isSimpleProductVariant(true, product.variants[0].attributeValues)
@@ -108,9 +79,10 @@ export async function ProductDetailsCard({
   return (
     <DetailsCard
       className="h-full"
-      icon={<Layers className="size-4" />}
       title={t(PRODUCT_DETAIL_MESSAGES.DETAILS_CARD_TITLE)}
       subheaderSlot={activitySlot}
+      // Stock figures as tiles (they were in the side card); price, variants and branches are in the summary card
+      tiles={buildProductStockTiles(product, (key, values) => t(key as Parameters<typeof t>[0], values))}
       badge={
         <DetailsCardBadges>
           <Badge variant={productStatusBadgeVariant(product.status)} size="sm">
@@ -118,49 +90,22 @@ export async function ProductDetailsCard({
           </Badge>
         </DetailsCardBadges>
       }
-      entityTitle={product.name}
-      entitySubtitle={product.description}
-      metaLabel={t(PRODUCT_DETAIL_MESSAGES.TOTAL_STOCK)}
-      metaValue={
-        simpleVariant ? (
-          <VariantStockAdjust variant={simpleVariant} storeId={product.storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock} canEdit={canEdit} explainLocked>
-            <span>{totalStockText}</span>
-          </VariantStockAdjust>
-        ) : alsoUnlimited ? (
-          <span>
-            {totalStockText} <span className="text-xs font-normal text-muted-foreground">{alsoUnlimited}</span>
-          </span>
-        ) : (
-          totalStockText
-        )
-      }
     >
       {/* Identidad */}
       <DetailsSection title={t(PRODUCT_DETAIL_MESSAGES.IDENTITY_TITLE)} first>
         <DetailsItem
-          icon={
-            product.isDigital ? (
-              <Globe className="size-3.5" />
-            ) : (
-              <Package className="size-3.5" />
-            )
-          }
-          iconVariant="primary"
           label={t(PRODUCT_DETAIL_MESSAGES.TYPE)}
           value={product.isDigital ? t(PRODUCT_UI_MESSAGES.DIGITAL) : t(PRODUCT_DETAIL_MESSAGES.PHYSICAL)}
           {...editProps(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
         />
         <DetailsItem
-          icon={statusIcon}
-          iconVariant={product.status === "ACTIVE" ? "primary" : "muted"}
+          muted={!(product.status === "ACTIVE")}
           label={t(PRODUCT_LIST_MESSAGES.COLUMN_STATUS)}
           value={statusLabel}
           {...editProps(PRODUCT_FORM_STEPS.BASIC_INFO)}
         />
         {product.brand && (
           <DetailsItem
-            icon={<Tag className="size-3.5" />}
-            iconVariant="primary"
             label={t(PRODUCT_CARD_ROW_MESSAGES.BRAND)}
             value={product.brand}
             {...editProps(PRODUCT_FORM_STEPS.BASIC_INFO)}
@@ -172,17 +117,34 @@ export async function ProductDetailsCard({
       {product.variants.length > 0 && (
         <DetailsSection title={t(PRODUCT_DETAIL_MESSAGES.VARIANTS_PRICING_TITLE)}>
           <DetailsItem
-            icon={<DollarSign className="size-3.5" />}
-            iconVariant="primary"
             label={t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
             value={priceDisplay}
             {...editProps(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
           />
+          {/* The stock of a simple product is adjusted from here (it used to be the meta of the card header) */}
+          {simpleVariant && (
+            <DetailsItem
+              label={t(PRODUCT_DETAIL_MESSAGES.TOTAL_STOCK)}
+              value={
+                <VariantStockAdjust
+                  pencilAlign="start"
+                  variant={simpleVariant}
+                  storeId={product.storeId}
+                  subdomain={subdomain}
+                  productId={product.id}
+                  canManageStock={canManageStock}
+                  canEdit={canEdit}
+                  explainLocked
+                >
+                  <span>{totalStockText}</span>
+                </VariantStockAdjust>
+              }
+              hideEditButton
+            />
+          )}
           {product.attributes.map((attr) => (
             <DetailsItem
               key={attr.id}
-              icon={<Layers className="size-3.5" />}
-              iconVariant="muted"
               label={attr.name}
               value={
                 <BadgeOverflowList
@@ -199,8 +161,6 @@ export async function ProductDetailsCard({
       {/* Categorías y etiquetas */}
       <DetailsSection title={t(PRODUCT_DETAIL_MESSAGES.CATEGORIES_TAGS_TITLE)}>
         <DetailsItem
-          icon={<FolderOpen className="size-3.5" />}
-          iconVariant="muted"
           label={t(PRODUCT_DETAIL_MESSAGES.CATEGORIES)}
           value={
             <span className="text-muted-foreground/60 italic text-xs">
@@ -209,8 +169,6 @@ export async function ProductDetailsCard({
           }
         />
         <DetailsItem
-          icon={<Tag className="size-3.5" />}
-          iconVariant="muted"
           label={t(PRODUCT_DETAIL_MESSAGES.TAGS)}
           value={
             <span className="text-muted-foreground/60 italic text-xs">
@@ -223,30 +181,22 @@ export async function ProductDetailsCard({
       {/* Configuración */}
       <DetailsSection title={t(PRODUCT_UI_MESSAGES.STEP_CONFIGURATIONS)}>
         <DetailsItem
-          icon={<Warehouse className="size-3.5" />}
-          iconVariant="muted"
           label={t(PRODUCT_DETAIL_MESSAGES.TRACK_INVENTORY)}
           // "Stock ilimitado" is per variant: counted when any variant counts it
           value={product.hasTrackedStock ? t(PRODUCT_DETAIL_MESSAGES.TRACKED) : t(PRODUCT_DETAIL_MESSAGES.NOT_TRACKED)}
           {...editProps(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
         />
         <DetailsItem
-          icon={<Percent className="size-3.5" />}
-          iconVariant="muted"
           label={t(PRODUCT_DETAIL_MESSAGES.ALLOW_PROMOTIONS)}
           value={product.allowPromotions ? t(PRODUCT_STATUS_MESSAGES.ACTIVE) : t(PRODUCT_DETAIL_MESSAGES.INACTIVE)}
           {...editProps(PRODUCT_FORM_STEPS.CONFIGURATIONS)}
         />
         <DetailsItem
-          icon={<Star className="size-3.5" />}
-          iconVariant="muted"
           label={t(PRODUCT_UI_MESSAGES.FEATURED)}
           value={product.isFeatured ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
           {...editProps(PRODUCT_FORM_STEPS.CONFIGURATIONS)}
         />
         <DetailsItem
-          icon={<Sparkles className="size-3.5" />}
-          iconVariant="muted"
           label={t(PRODUCT_UI_MESSAGES.NEW)}
           value={product.isNew ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
           {...editProps(PRODUCT_FORM_STEPS.CONFIGURATIONS)}

@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { Item } from "@/features/global/components/item/item";
 import {
   Tooltip,
   TooltipContent,
@@ -16,10 +15,10 @@ import { cn } from "@/features/shadcn/utils/cn";
 
 
 export function DetailsItem({
-  icon,
-  iconVariant = "primary",
   label,
+  description,
   value,
+  muted = false,
   editTooltip,
   editTrigger,
   hideEditButton = false,
@@ -27,49 +26,50 @@ export function DetailsItem({
 }: DetailsItemProps) {
   const t = useTranslations('global.detailsItem');
   const editTip = editTooltip ?? t('editTooltip');
+
+  // The compact line of the detail pages (as in the cash shift): muted label, solid figure, a
+  // divider under it, as tall as its text. `muted` greys the figure of a datum that is not loaded.
   return (
-    <Item
-      layout="horizontal"
-      size="sm"
-      padding="none"
-      rounded="md"
-      variant="ghost"
-      hover="primary"
-      iconVariant={iconVariant}
-      icon={
-        <span className="opacity-70 transition-opacity group-hover/row:opacity-100">
-          {icon}
-        </span>
-      }
-      label={
-        <span className="opacity-70 transition-opacity group-hover/row:opacity-100">
+    <div
+      className={cn(
+        "group/row flex items-center justify-between gap-3 border-b border-border/40 py-1",
+        className,
+      )}
+    >
+      {description ? (
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <Text as="span" size="sm" tone="muted">
+            {label}
+          </Text>
+          <Text as="span" size="caption">{description}</Text>
+        </div>
+      ) : (
+        <Text as="span" size="sm" tone="muted">
           {label}
-        </span>
-      }
-      className={cn("group/row pl-0 pr-3 bg-transparent dark:bg-transparent", className)}
-      suffix={
-        <div className="flex items-center gap-1">
-          <div className="text-sm font-medium text-foreground text-right opacity-70 transition-opacity group-hover/row:opacity-100">
-            {value}
-          </div>
-          {/*
-            The pencil has its own fixed-width slot at the right edge, after the value, so the pencils
-            of all the rows line up in one column whatever the width of the value (and the values
-            line up too, with or without a pencil). Shown on hover; on a touch screen there is no
-            hover, so it is always shown. A row with no edit action has no pencil: a disabled one
-            that does nothing only suggests something that is not there.
-          */}
+        </Text>
+      )}
+      <div className="flex items-center gap-1">
+        {/*
+          The pencil goes before the figure, so the figures of all the rows end at the same edge,
+          flush against the side of the card, whether or not the row has a pencil. It is as tall as
+          the text, 14px (the button overflows it), so a row with a pencil is not taller than one
+          without. Shown on hover; on a touch screen there is no hover, so it is always shown. A row
+          with no edit action has no pencil: a disabled one that does nothing only suggests something
+          that is not there.
+        */}
+        {!hideEditButton && editTrigger ? (
           <div
             data-slot="details-item-actions"
-            className="flex size-6 shrink-0 items-center justify-center opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
+            className="flex h-3.5 w-6 shrink-0 items-center justify-center opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
           >
-            {!hideEditButton && editTrigger ? (
-              <EditTriggerTooltip tip={editTip}>{editTrigger}</EditTriggerTooltip>
-            ) : null}
+            <EditTriggerTooltip tip={editTip}>{editTrigger}</EditTriggerTooltip>
           </div>
-        </div>
-      }
-    />
+        ) : null}
+        <Text as="div" size="sm" tone={muted ? "muted" : "inherit"} align="right" tabular>
+          {value}
+        </Text>
+      </div>
+    </div>
   );
 }
 

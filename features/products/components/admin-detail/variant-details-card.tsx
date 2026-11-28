@@ -1,22 +1,4 @@
-import {
-  AlertTriangle,
-  ArrowLeftRight,
-  ArrowUpDown,
-  Box,
-  Building2,
-  Download,
-  DollarSign,
-  FileText,
-  HardDrive,
-  Hash,
-  Layers,
-  Link,
-  Package,
-  Pencil,
-  Tag,
-  Weight,
-  XCircle,
-} from "lucide-react";
+import { Pencil } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 
@@ -27,6 +9,7 @@ import { DetailsCard } from "@/features/global/components/details-card/details-c
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
+import { IndustrialDataTable } from "@/features/global/components/industrial-table";
 import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { VariantStockAdjust } from "@/features/products/components/admin-detail/variant-stock-adjust";
@@ -67,6 +50,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
    */
   const branchStock = (branchId: string, content: ReactNode) => (
     <VariantStockAdjust
+      pencilAlign="start"
       variant={{ id: variant.id, sku: variant.sku, isStockTracked: variant.isStockTracked, tracksExpiry: variant.product.tracksExpiry, inventory: variant.inventory }}
       storeId={variant.product.storeId}
       subdomain={subdomain}
@@ -78,17 +62,39 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
     </VariantStockAdjust>
   );
 
-  const branchCount = variant.inventory.length;
-  // "1 of 2" when there are branches left without stock: it says there is somewhere else to load it
-  const storeBranchCount = branchCount + (variant.isStockTracked ? variant.branchesWithoutStock.length : 0);
-  // An unlimited variant never runs low or out, whatever its rows say
-  const lowStockBranches = variant.isStockTracked
-    ? variant.inventory.filter((i) => getInventoryStatus(i.quantity) === "LOW_STOCK").length
-    : 0;
-  const outOfStockBranches = variant.isStockTracked
-    ? variant.inventory.filter((i) => getInventoryStatus(i.quantity) === "OUT_OF_STOCK").length
-    : 0;
   const gapByBranch = new Map(variant.stockGaps.map((gap) => [gap.branchId, gap]));
+  // One row per branch: with stock (a lots gap replaces the figure), without a stock row (open
+  // branches that can load their first units) and branches that only have lots (stock 0)
+  const stockRows = [
+    ...variant.inventory.map((inv) => ({
+      branchId: inv.branchId,
+      branchName: inv.branchName,
+      isMain: inv.isMain,
+      quantity: inv.quantity as number | null,
+      status: variant.isStockTracked ? getInventoryStatus(inv.quantity) : null,
+      gap: gapByBranch.get(inv.branchId),
+    })),
+    ...(variant.isStockTracked
+      ? variant.branchesWithoutStock.map((branch) => ({
+          branchId: branch.branchId,
+          branchName: branch.branchName,
+          isMain: branch.isMain,
+          quantity: null as number | null,
+          status: null,
+          gap: undefined,
+        }))
+      : []),
+    ...variant.stockGaps
+      .filter((gap) => !variant.inventory.some((inv) => inv.branchId === gap.branchId))
+      .map((gap) => ({
+        branchId: gap.branchId,
+        branchName: gap.branchName,
+        isMain: false,
+        quantity: null as number | null,
+        status: null,
+        gap,
+      })),
+  ];
   /** "10 u. · lotes 7" with a warning badge pointing to Vencimientos (bloque 2). */
   const renderGap = (gap: { stock: number; lots: number }) => (
     <span className="inline-flex items-center gap-1.5">
@@ -102,7 +108,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
   return (
     <DetailsCard
       className="h-full"
-      icon={<Tag className="size-4" />}
       title={t(VARIANT_DETAIL_MESSAGES.DETAILS_CARD_TITLE)}
       subheaderSlot={subheaderSlot}
       badge={
@@ -112,16 +117,10 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
           </Badge>
         </DetailsCardBadges>
       }
-      entityTitle={variant.sku}
-      entitySubtitle={variant.product.name}
-      metaLabel={t(VARIANT_DETAIL_MESSAGES.TOTAL_UNITS_LABEL)}
-      metaValue={variant.isStockTracked ? `${variant.totalStock} u.` : t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}
     >
       {/* Identificadores */}
       <DetailsSection title={t(VARIANT_DETAIL_MESSAGES.IDENTIFIERS_TITLE)} first>
         <DetailsItem
-          icon={<Hash className="size-3.5" />}
-          iconVariant="primary"
           label="SKU"
           value={
             <div className="flex items-center gap-1">
@@ -132,8 +131,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
           editTrigger={editTrigger()}
         />
         <DetailsItem
-          icon={<Hash className="size-3.5" />}
-          iconVariant={variant.barcode ? "primary" : "muted"}
+          muted={!(variant.barcode)}
           label={t(VARIANT_DETAIL_MESSAGES.BARCODE_LABEL)}
           value={
             variant.barcode ? (
@@ -152,16 +150,12 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
       {/* Precios */}
       <DetailsSection title={t(VARIANT_DETAIL_MESSAGES.PRICING_TITLE)}>
         <DetailsItem
-          icon={<DollarSign className="size-3.5" />}
-          iconVariant="primary"
           label={t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
           value={formatCurrency(variant.price)}
           editTrigger={editTrigger()}
         />
         {variant.cost != null && (
           <DetailsItem
-            icon={<Tag className="size-3.5" />}
-            iconVariant="muted"
             label={t(VARIANT_DETAIL_MESSAGES.COST_LABEL)}
             value={formatCurrency(variant.cost)}
             editTrigger={editTrigger()}
@@ -173,23 +167,19 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
       {variant.product.isDigital ? (
         <DetailsSection title={t("products.editVariant.digitalSectionTitle")}>
           <DetailsItem
-            icon={<Link className="size-3.5" />}
-            iconVariant={variant.downloadUrl ? "primary" : "muted"}
+            muted={!(variant.downloadUrl)}
             label={t("products.create.steps.typeSpecific.downloadUrlLabel")}
             value={variant.downloadUrl ?? t(VARIANT_DETAIL_MESSAGES.NOT_SET)}
             editTrigger={editTrigger()}
           />
           <DetailsItem
-            icon={<FileText className="size-3.5" />}
-            iconVariant={variant.fileName ? "primary" : "muted"}
+            muted={!(variant.fileName)}
             label={t("products.create.steps.typeSpecific.fileNameLabel")}
             value={variant.fileName ?? t(VARIANT_DETAIL_MESSAGES.NOT_SET)}
             editTrigger={editTrigger()}
           />
           {variant.fileSize != null && (
             <DetailsItem
-              icon={<HardDrive className="size-3.5" />}
-              iconVariant="primary"
               label={t("products.create.steps.typeSpecific.fileSizeLabel")}
               value={`${variant.fileSize} MB`}
               editTrigger={editTrigger()}
@@ -197,8 +187,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
           )}
           {variant.downloadLimit != null && (
             <DetailsItem
-              icon={<Download className="size-3.5" />}
-              iconVariant="primary"
               label={t("products.create.steps.typeSpecific.downloadLimitLabel")}
               value={`${variant.downloadLimit}`}
               editTrigger={editTrigger()}
@@ -208,8 +196,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
       ) : (
         <DetailsSection title={t("products.editVariant.physicalSectionTitle")}>
           <DetailsItem
-            icon={<Weight className="size-3.5" />}
-            iconVariant={variant.weight != null ? "primary" : "muted"}
+            muted={!(variant.weight != null)}
             label={t("products.create.steps.typeSpecific.weightLabel")}
             value={
               variant.weight != null
@@ -219,8 +206,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
             editTrigger={editTrigger()}
           />
           <DetailsItem
-            icon={<ArrowLeftRight className="size-3.5" />}
-            iconVariant={variant.width != null ? "primary" : "muted"}
+            muted={!(variant.width != null)}
             label={t("products.create.steps.typeSpecific.widthLabel")}
             value={
               variant.width != null
@@ -230,8 +216,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
             editTrigger={editTrigger()}
           />
           <DetailsItem
-            icon={<ArrowUpDown className="size-3.5" />}
-            iconVariant={variant.height != null ? "primary" : "muted"}
+            muted={!(variant.height != null)}
             label={t("products.create.steps.typeSpecific.heightLabel")}
             value={
               variant.height != null
@@ -241,8 +226,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
             editTrigger={editTrigger()}
           />
           <DetailsItem
-            icon={<Box className="size-3.5" />}
-            iconVariant={variant.depth != null ? "primary" : "muted"}
+            muted={!(variant.depth != null)}
             label={t("products.create.steps.typeSpecific.depthLabel")}
             value={
               variant.depth != null
@@ -260,8 +244,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
           {variant.attributeValues.map((av, i) => (
             <DetailsItem
               key={i}
-              icon={<Layers className="size-3.5" />}
-              iconVariant="muted"
               label={av.attribute.name}
               value={av.value}
             />
@@ -269,72 +251,58 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
         </DetailsSection>
       )}
 
-      {/* Inventario */}
+      {/* Inventario: one row per branch (with stock, without it, or only lots), and the pencil to adjust it */}
+      {stockRows.length > 0 && (
       <DetailsSection title={t(VARIANT_DETAIL_MESSAGES.INVENTORY_TITLE)}>
-        <DetailsItem
-          icon={<Building2 className="size-3.5" />}
-          iconVariant="primary"
-          label={t(VARIANT_DETAIL_MESSAGES.BRANCHES_LABEL)}
-          value={storeBranchCount > branchCount ? t(INVENTORY_STATUS_MESSAGES.BRANCHES_OF, { count: branchCount, total: storeBranchCount }) : `${branchCount}`}
-          hideEditButton
+        <IndustrialDataTable
+          rows={stockRows}
+          getRowKey={(row) => row.branchId}
+          columns={[
+            {
+              id: "branch",
+              header: t(VARIANT_DETAIL_MESSAGES.BRANCH_COLUMN),
+              accessor: (row) =>
+                row.isMain ? `${row.branchName} · ${t(VARIANT_DETAIL_MESSAGES.MAIN_BRANCH_BADGE)}` : row.branchName,
+            },
+            {
+              id: "status",
+              header: t(VARIANT_DETAIL_MESSAGES.STATUS_COLUMN),
+              accessor: (row) => row.status,
+              align: "left",
+              cell: (_value, row) => {
+                if (row.status === null) return "—";
+                const variantByStatus = { IN_STOCK: "muted", LOW_STOCK: "warning", OUT_OF_STOCK: "destructive" } as const;
+                const messageByStatus = {
+                  IN_STOCK: INVENTORY_STATUS_MESSAGES.IN_STOCK,
+                  LOW_STOCK: INVENTORY_STATUS_MESSAGES.LOW_STOCK,
+                  OUT_OF_STOCK: INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK,
+                } as const;
+                return (
+                  <Badge size="sm" variant={variantByStatus[row.status]}>
+                    {t(messageByStatus[row.status])}
+                  </Badge>
+                );
+              },
+            },
+            {
+              id: "stock",
+              header: t(VARIANT_DETAIL_MESSAGES.STOCK_COLUMN),
+              accessor: (row) => row.branchId,
+              cell: (_value, row) => {
+                if (row.gap) return renderGap(row.gap);
+                if (row.quantity === null) {
+                  return branchStock(
+                    row.branchId,
+                    <Text as="span" size="inherit" tone="muted">{t(VARIANT_DETAIL_MESSAGES.NO_STOCK_IN_BRANCH)}</Text>,
+                  );
+                }
+                return branchStock(row.branchId, `${row.quantity} u.`);
+              },
+            },
+          ]}
         />
-        <DetailsItem
-          icon={<AlertTriangle className="size-3.5" />}
-          iconVariant={lowStockBranches > 0 ? "primary" : "muted"}
-          label={t(VARIANT_DETAIL_MESSAGES.LOW_STOCK_LABEL)}
-          value={`${lowStockBranches}`}
-          hideEditButton
-        />
-        <DetailsItem
-          icon={<XCircle className="size-3.5" />}
-          iconVariant={outOfStockBranches > 0 ? "primary" : "muted"}
-          label={t(VARIANT_DETAIL_MESSAGES.OUT_OF_STOCK_LABEL)}
-          value={`${outOfStockBranches}`}
-          hideEditButton
-        />
-        {variant.inventory.map((inv) => {
-          const gap = gapByBranch.get(inv.branchId);
-          return (
-            <DetailsItem
-              key={inv.branchId}
-              icon={gap ? <AlertTriangle className="size-3.5" /> : <Package className="size-3.5" />}
-              iconVariant={gap ? "primary" : "muted"}
-              label={
-                inv.isMain
-                  ? `${inv.branchName} · ${t(VARIANT_DETAIL_MESSAGES.MAIN_BRANCH_BADGE)}`
-                  : inv.branchName
-              }
-              value={gap ? renderGap(gap) : branchStock(inv.branchId, `${inv.quantity} u.`)}
-              hideEditButton
-            />
-          );
-        })}
-        {/* Open branches with no stock row: they say so, with the pencil to load the first units */}
-        {variant.isStockTracked &&
-          variant.branchesWithoutStock.map((branch) => (
-            <DetailsItem
-              key={branch.branchId}
-              icon={<Package className="size-3.5" />}
-              iconVariant="muted"
-              label={branch.isMain ? `${branch.branchName} · ${t(VARIANT_DETAIL_MESSAGES.MAIN_BRANCH_BADGE)}` : branch.branchName}
-              value={branchStock(branch.branchId, <span className="text-muted-foreground">{t(VARIANT_DETAIL_MESSAGES.NO_STOCK_IN_BRANCH)}</span>)}
-              hideEditButton
-            />
-          ))}
-        {/* Lots at a branch with no stock row (stock 0): the gap still shows */}
-        {variant.stockGaps
-          .filter((gap) => !variant.inventory.some((inv) => inv.branchId === gap.branchId))
-          .map((gap) => (
-            <DetailsItem
-              key={gap.branchId}
-              icon={<AlertTriangle className="size-3.5" />}
-              iconVariant="primary"
-              label={gap.branchName}
-              value={renderGap(gap)}
-              hideEditButton
-            />
-          ))}
       </DetailsSection>
+      )}
     </DetailsCard>
   );
 }

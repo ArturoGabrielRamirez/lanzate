@@ -5,6 +5,7 @@
  */
 
 import { WEEK_DAY_KEYS } from "@/features/stores/constants";
+import { WEEK_DAY_KEY_BY_JS_DAY } from "@/features/stores/constants/create-branch-form";
 import type { WeekDayKey } from "@/features/stores/constants/create-branch-form";
 import type { OverlapError, TimeSlotGroup } from "@/features/stores/types/branch";
 import type { OpeningHours } from "@/features/stores/types/branch";
@@ -131,11 +132,10 @@ export function getTodaySchedule(
   if (!hours) return null;
   if (hours.isOpen24Hours) return { openTime: "00:00", closeTime: "24:00" };
 
-  const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
-  const todayKey = DAY_KEYS[nowArgentina().day];
+  const todayKey = WEEK_DAY_KEY_BY_JS_DAY[nowArgentina().day];
 
   for (const slot of hours.schedules) {
-    if (slot.days.includes(todayKey as never)) {
+    if (slot.days.includes(todayKey)) {
       return { openTime: slot.openTime, closeTime: slot.closeTime };
     }
   }
