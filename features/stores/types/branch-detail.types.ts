@@ -51,11 +51,6 @@ export interface BranchDetailPageProps {
     params: Promise<{ subdomain: string; branchId: string; locale: string }>;
 }
 
-export interface BranchDetailHeaderProps {
-    branch: SerializedBranch;
-    subdomain: string;
-}
-
 export interface BranchDetailContentProps {
     branch: SerializedBranch;
     storeId: string;
@@ -158,10 +153,6 @@ export interface BranchActivityLogFetcherProps {
     branchId: string;
     storeId: string;
     subdomain: string;
-}
-
-export interface BranchOpeningHoursCardProps {
-  openingHours: unknown;
 }
 
 export interface BranchDeleteButtonProps {

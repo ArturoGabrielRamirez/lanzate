@@ -366,20 +366,6 @@ export interface ProductSalesChartProps {
   data: DaySales[];
 }
 
-export interface ProductInventoryCardProps {
-  product: Pick<
-    AdminProductDetail,
-    | "trackInventory"
-    | "totalStock"
-    | "hasTrackedStock"
-    | "unlimitedVariantCount"
-    | "branchCount"
-    | "storeBranchCount"
-    | "lowStockVariantCount"
-    | "outOfStockVariantCount"
-  >;
-}
-
 export interface ProductVariantsSectionProps {
   variants: AdminProductVariant[];
   storeId: string;
