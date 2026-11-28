@@ -2513,6 +2513,10 @@
         "noCorrections": "El conteo no se corrigió.",
         "correctionLine": "{previous} → {corrected}",
         "correctCount": "Corregir conteo",
+        "summary": {
+          "tag": "Turno de caja",
+          "withDifference": "Con diferencia"
+        },
         "print": "Imprimir"
       },
       "list": {

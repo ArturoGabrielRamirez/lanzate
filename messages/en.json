@@ -2509,6 +2509,10 @@
         "noCorrections": "The count was not corrected.",
         "correctionLine": "{previous} → {corrected}",
         "correctCount": "Correct count",
+        "summary": {
+          "tag": "Cash shift",
+          "withDifference": "With difference"
+        },
         "print": "Print"
       },
       "list": {
