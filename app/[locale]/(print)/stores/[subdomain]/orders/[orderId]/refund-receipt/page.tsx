@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
 
 import { requireAuth } from '@/features/auth/utils';
-import { getOrderDetailData } from '@/features/sales/data/get-order-detail.data';
 import { OrderRefundReceipt } from '@/features/sales/components/print/order-refund-receipt';
 import { PrintPageShell } from '@/features/sales/components/print/print-page-shell';
+import { getOrderDetailData } from '@/features/sales/data/get-order-detail.data';
 import type { OrderPrintPageProps } from '@/features/sales/types/order-detail.types';
 import { serializeOrderDetail } from '@/features/sales/utils/serialize-order-detail';
 import { getStoreAccessContextData } from '@/features/stores/data';
