@@ -50,23 +50,23 @@ Estado: hecha (2026-11-28, ff95f500d). Revisión de código 1: LISTO (`reviews/s
 
 ## Etapa 2. La marca de "cerré sesión a propósito"
 
-Estado: pendiente
+Estado: hecha (2026-11-28, 805b61f5d). Prueba manual hecha el 2026-11-28 (marca escrita y leída, `choose=1`, cierre local por tienda y por navegador, cierre global desde la raíz; encontró el bug del borrado, ya corregido con `Expires` en el pasado y verificado en los encabezados). Revisión de código 1: LISTO (`reviews/stage-2-code-review-1.md`); menor 1 (atributos repetidos) resuelto con `getStoreSessionLogoutMarkCookieOptions`; menor 2 (marca escrita aunque no hubiera sesión) aceptado, fijado por un test. Tests: `reviews/stage-2-tests-1.md` (653 en verde en `features/auth/store-session/`).
 
 **Depende de:** nada técnico (se puede hacer antes que la 1); se mergea después para revisarlo junto a la 3 si Horacio lo prefiere. **Avisar a Horacio antes** (cierre de sesión de la tienda y `start`).
 
 **Objetivo:** que cerrar sesión en una tienda deje una marca que `start` lee y le pasa a `issue` (`choose=1`), sin que `issue` la use todavía (el comportamiento visible no cambia).
 
 **Tareas**
-- [ ] Leer en `node_modules/next/dist/docs/` la guía de `cookies` y `headers` para acciones de servidor (T5) antes de escribir.
-- [ ] `features/auth/constants/store-session.constants.ts`: `STORE_SESSION_LOGOUT_MARK_COOKIE`, `STORE_SESSION_LOGOUT_MARK_TTL_S`, `STORE_SESSION_CHOOSE_PARAM`, `STORE_SESSION_CONTINUE_ROUTE` (4.0.2).
-- [ ] `features/auth/types/store-session.types.ts`: `clearLogoutMark` en `StoreSessionDecision`; `logoutMark` en `StartStoreSessionInput` (4.0.3).
-- [ ] `features/auth/utils/store-session-response.ts`: `getStoreSessionLogoutMarkCookieName(origin)`; `applyStoreSessionDecision` borra la marca (`maxAge: 0`) cuando la decisión trae `clearLogoutMark` (4.5).
-- [ ] `features/auth/utils/store-session-urls.ts`: `buildStoreSessionIssueUrl` acepta `choose?: boolean` y agrega `choose=1` solo si es `true`.
-- [ ] `features/auth/actions/handle-store-logout.action.ts`: tras un `signOut` sin error, si el host es una tienda (`readStoreSessionRequestBase(await headers(), '')` + `parseStoreHost`), escribe la marca; si falla, lo atrapa y loguea `[store-session] logout mark not set` (4.4).
-- [ ] `app/auth/store-session/start/route.ts`: leer la marca y pasar `logoutMark` (4.3).
-- [ ] `features/auth/services/start-store-session.service.ts`: paso 8 con `choose: input.logoutMark` (4.3).
-- [ ] `features/auth/services/complete-store-session.service.ts`: `clearLogoutMark: true` en el paso 8 con la sesión ya puesta, el 11 y el 14 (4.5). `home(...)` y las demás salidas no.
-- [ ] Confirmar que `issue` **ignora** `choose` por ahora (`stripUnknown` lo descarta): no se toca `issue` en esta etapa.
+- [x] Leer en `node_modules/next/dist/docs/` la guía de `cookies` y `headers` para acciones de servidor (T5) antes de escribir.
+- [x] `features/auth/constants/store-session.constants.ts`: `STORE_SESSION_LOGOUT_MARK_COOKIE`, `STORE_SESSION_LOGOUT_MARK_TTL_S`, `STORE_SESSION_CHOOSE_PARAM`, `STORE_SESSION_CONTINUE_ROUTE` (4.0.2).
+- [x] `features/auth/types/store-session.types.ts`: `clearLogoutMark` en `StoreSessionDecision`; `logoutMark` en `StartStoreSessionInput` (4.0.3).
+- [x] `features/auth/utils/store-session-response.ts`: `getStoreSessionLogoutMarkCookieName(origin)`; `applyStoreSessionDecision` borra la marca (`maxAge: 0`) cuando la decisión trae `clearLogoutMark` (4.5).
+- [x] `features/auth/utils/store-session-urls.ts`: `buildStoreSessionIssueUrl` acepta `choose?: boolean` y agrega `choose=1` solo si es `true`.
+- [x] `features/auth/actions/handle-store-logout.action.ts`: tras un `signOut` sin error, si el host es una tienda (`readStoreSessionRequestBase(await headers(), '')` + `parseStoreHost`), escribe la marca; si falla, lo atrapa y loguea `[store-session] logout mark not set` (4.4).
+- [x] `app/auth/store-session/start/route.ts`: leer la marca y pasar `logoutMark` (4.3).
+- [x] `features/auth/services/start-store-session.service.ts`: paso 8 con `choose: input.logoutMark` (4.3).
+- [x] `features/auth/services/complete-store-session.service.ts`: `clearLogoutMark: true` en el paso 8 con la sesión ya puesta, el 11 y el 14 (4.5). `home(...)` y las demás salidas no.
+- [x] Confirmar que `issue` **ignora** `choose` por ahora (`stripUnknown` lo descarta): no se toca `issue` en esta etapa.
 
 **Criterio de terminado:** cerrar sesión en la tienda deja la cookie con el nombre, los atributos y la vida de 4.0.1 (no en modo ruta ni en hosts sin forma de tienda); `start` agrega `choose=1` cuando hay marca; `complete` la borra al entrar bien; el traspaso se comporta igual que hoy (la persona sigue entrando directo, `issue` aún no pregunta); `tsc` y `eslint` limpios; tests en verde.
 

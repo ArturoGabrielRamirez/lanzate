@@ -1,6 +1,6 @@
 # Login con info de la tienda y elegir cuenta (S1): diseño técnico
 
-Estado: **en implementación**. Plan aprobado el 2026-11-28 (revisiones 1 y 2 aplicadas). Etapa 1 implementada y revisada (`reviews/stage-1-code-review-1.md`), en tests. Requisitos: `planning/requirements.md` (decisiones P1 a P4 ✅ del 2026-11-28). Etapas: `tasks.md`.
+Estado: **en implementación**. Plan aprobado el 2026-11-28 (revisiones 1 y 2 aplicadas). Etapa 1 hecha (ff95f500d). Etapa 2 implementada y revisada (`reviews/stage-2-code-review-1.md`), en tests. Requisitos: `planning/requirements.md` (decisiones P1 a P4 ✅ del 2026-11-28). Etapas: `tasks.md`.
 Rama: `feature/store-login-context`. Responsable: Arturo. **Toca la autenticación** (rutas `issue` y `start`, cierre de sesión de la tienda): Horacio revisa el PR antes de mergear, igual que el traspaso.
 Parte de: `agent-os/specs/2026-11-26-store-session-handoff/` (`spec.md` y `tasks.md`, hecho y mergeado en `dev` v0.111.10). Las referencias "traspaso 4.x" son secciones de ese `spec.md`.
 
@@ -293,6 +293,8 @@ No hay decisiones ❓ abiertas.
 - **Etapa 1, términos (P4, T11):** el banner se pudo poner sin costo en `accept-terms`, arriba del encabezado y dentro del `BaseSurface`. Queda incluido.
 - **Etapa 1, banner:** usa solo `Avatar` y `Title`, sin `Text`. Recibe el texto ya traducido en la prop `label`. `Store.logoCrop` es JSON libre, así que el banner lo pasa por `toCropCoords` y, si no tiene forma de recorte, lo descarta. Es una copia de `parseCropCoords` (`store-header-visual.tsx:44`); queda como menor en la revisión 1.
 - **Etapa 1, servicio:** el `try/catch` envuelve también el análisis del `redirect`, no solo la búsqueda en la base, así que ningún dato raro puede tirar el login.
+- **Etapa 2, atributos de la marca:** el menor 1 de `reviews/stage-2-code-review-1.md` se resolvió con `getStoreSessionLogoutMarkCookieOptions(origin, maxAge)`, que usan la acción de cierre (escribe) y `applyStoreSessionDecision` (borra).
+- **Etapa 2, borrado de cookies (hallazgo de la prueba manual, 2026-11-28):** en el camino exitoso de `complete`, donde Supabase escribe sus cookies `sb-` en la misma respuesta, Next vuelve a armar los `Set-Cookie` y **descarta `Max-Age=0`** (valor falso). El navegador no borraba `lz-store-session-state` ni `lz-store-logout`: quedaban como cookies vacías de sesión. Pasaba también con la cookie de `state` desde la etapa 2b, sin consecuencias porque un valor vacío no coincide con ningún `state` ni con `1`. Se arregló agregando `Expires` en el pasado (`new Date(0)`) a los dos borrados, que Next sí conserva; los tests de `store-session-response.test.ts` fijan los dos. Los tests de la etapa no lo habían visto porque la respuesta de prueba no pasa por Supabase.
 
 ## Cambios por revisión 1
 
