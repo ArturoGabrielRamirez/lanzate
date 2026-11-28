@@ -1,4 +1,4 @@
-import { AlertTriangle, Building2, Pencil, XCircle } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 
@@ -62,16 +62,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
     </VariantStockAdjust>
   );
 
-  const branchCount = variant.inventory.length;
-  // "1 of 2" when there are branches left without stock: it says there is somewhere else to load it
-  const storeBranchCount = branchCount + (variant.isStockTracked ? variant.branchesWithoutStock.length : 0);
-  // An unlimited variant never runs low or out, whatever its rows say
-  const lowStockBranches = variant.isStockTracked
-    ? variant.inventory.filter((i) => getInventoryStatus(i.quantity) === "LOW_STOCK").length
-    : 0;
-  const outOfStockBranches = variant.isStockTracked
-    ? variant.inventory.filter((i) => getInventoryStatus(i.quantity) === "OUT_OF_STOCK").length
-    : 0;
   const gapByBranch = new Map(variant.stockGaps.map((gap) => [gap.branchId, gap]));
   // One row per branch: with stock (a lots gap replaces the figure), without a stock row (open
   // branches that can load their first units) and branches that only have lots (stock 0)
@@ -120,15 +110,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
       className="h-full"
       title={t(VARIANT_DETAIL_MESSAGES.DETAILS_CARD_TITLE)}
       subheaderSlot={subheaderSlot}
-      tiles={[
-        {
-          label: t(VARIANT_DETAIL_MESSAGES.BRANCHES_LABEL),
-          value: storeBranchCount > branchCount ? t(INVENTORY_STATUS_MESSAGES.BRANCHES_OF, { count: branchCount, total: storeBranchCount }) : branchCount,
-          icon: <Building2 className="size-3.5" />,
-        },
-        { label: t(VARIANT_DETAIL_MESSAGES.LOW_STOCK_LABEL), value: lowStockBranches, icon: <AlertTriangle className="size-3.5" />, highlight: lowStockBranches > 0 },
-        { label: t(VARIANT_DETAIL_MESSAGES.OUT_OF_STOCK_LABEL), value: outOfStockBranches, icon: <XCircle className="size-3.5" />, highlight: outOfStockBranches > 0 },
-      ]}
       badge={
         <DetailsCardBadges>
           <Badge variant={productStatusBadgeVariant(variant.product.status)} size="sm">
@@ -136,10 +117,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
           </Badge>
         </DetailsCardBadges>
       }
-      entityTitle={variant.sku}
-      entitySubtitle={variant.product.name}
-      metaLabel={t(VARIANT_DETAIL_MESSAGES.TOTAL_UNITS_LABEL)}
-      metaValue={variant.isStockTracked ? `${variant.totalStock} u.` : t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}
     >
       {/* Identificadores */}
       <DetailsSection title={t(VARIANT_DETAIL_MESSAGES.IDENTIFIERS_TITLE)} first>
