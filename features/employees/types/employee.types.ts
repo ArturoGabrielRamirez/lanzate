@@ -143,7 +143,7 @@ export interface EmployeeListFilters {
 }
 
 export interface EmployeesTableProps {
-  /** Employees and pending invitations, already filtered. */
+  /** Employees and pending invitations, already filtered and paginated. */
   rows: EmployeeListRow[];
   subdomain: string;
   isOwner: boolean;
@@ -187,6 +187,8 @@ export interface EmployeesPageContentProps {
   accountType: AccountType;
   isOwner: boolean;
   currentUserId: string;
+  /** Rendered above the toolbar (built by the page, e.g. invitations about to expire). */
+  banner?: React.ReactNode;
 }
 
 export interface EmployeeRowActionsProps {

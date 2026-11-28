@@ -4454,6 +4454,9 @@
       "searchPlaceholder": "Buscar por nombre o email...",
       "clearSearch": "Limpiar búsqueda",
       "noResultsFiltered": "Ningún empleado coincide con la búsqueda o los filtros.",
+      "bannerExpiringTitle": "Invitaciones por vencer",
+      "bannerExpiringMessage": "{count, plural, one {# invitación vence} other {# invitaciones vencen}} en los próximos {days} días. Reenviala para renovar el vencimiento.",
+      "moreOptionsAria": "Más opciones",
       "columns": {
         "employee": "Empleado",
         "role": "Rol",

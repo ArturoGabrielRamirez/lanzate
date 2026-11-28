@@ -11,15 +11,20 @@
 
 import { Search, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { parseAsInteger, useQueryStates } from 'nuqs';
 import { useMemo, useState } from 'react';
 
 import { EmployeesTable } from '@/features/employees/components/employees-table';
 import { InviteEmployeeButtonGate } from '@/features/employees/components/invite-employee-button-gate';
+import { EMPLOYEE_DEFAULT_PAGE_SIZE } from '@/features/employees/constants';
 import type { EmployeeListStatusFilter, EmployeesPageContentProps } from '@/features/employees/types';
 import { buildEmployeeListRows, filterEmployeeRows } from '@/features/employees/utils/filter-employee-rows';
 import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
+import { ListFooter } from '@/features/global/components/list-footer/list-footer';
+import { ListPageLayout } from '@/features/global/components/list-page-layout/list-page-layout';
+import { ListToolbar } from '@/features/global/components/list-toolbar/list-toolbar';
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { SearchField } from '@/features/global/components/search-field/search-field';
 
@@ -35,6 +40,7 @@ export function EmployeesPageContent({
   accountType,
   isOwner,
   currentUserId,
+  banner,
 }: EmployeesPageContentProps) {
   const t = useTranslations('store.employees');
   const [search, setSearch] = useState('');
@@ -47,6 +53,32 @@ export function EmployeesPageContent({
     [rows, search, role, status],
   );
 
+  const [pagination, setPagination] = useQueryStates(
+    {
+      page: parseAsInteger.withDefault(1),
+      pageSize: parseAsInteger.withDefault(EMPLOYEE_DEFAULT_PAGE_SIZE),
+    },
+    { shallow: false },
+  );
+
+  // Clamp defensively (not via effect) so a stale page number left over from
+  // a bigger result set never renders an empty page.
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pagination.pageSize));
+  const currentPage = Math.min(pagination.page, totalPages);
+  const pageRows = useMemo(() => {
+    const start = (currentPage - 1) * pagination.pageSize;
+    return filteredRows.slice(start, start + pagination.pageSize);
+  }, [filteredRows, currentPage, pagination.pageSize]);
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage < 1 || newPage > totalPages) return;
+    setPagination({ page: newPage });
+  };
+
+  const handlePageSizeChange = (newSize: string) => {
+    setPagination({ pageSize: parseInt(newSize, 10), page: 1 });
+  };
+
   const activeFiltersCount = [search.trim() !== '', role !== '', status !== ''].filter(Boolean).length;
 
   const handleClearFilters = () => {
@@ -55,64 +87,83 @@ export function EmployeesPageContent({
     setStatus('');
   };
 
-  return (
-    <div className="flex flex-col gap-4 grow">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex flex-1 items-center gap-2">
-          <div className="flex-1 md:flex-none md:w-55">
-            <SearchField
-              label={t('searchLabel')}
-              placeholder={t('searchPlaceholder')}
-              value={search}
-              onValueChange={setSearch}
-              clearLabel={t('clearSearch')}
-            />
-          </div>
-          <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters}>
-            <FiltersDialogField label={t('filters.roleLabel')}>
-              <OptionSelect
-                value={role}
-                onChange={(value) => setRole(value === 'MANAGER' || value === 'EMPLOYEE' ? value : '')}
-                options={[
-                  { value: '', label: t('filters.roleAll') },
-                  { value: 'MANAGER', label: t('filters.roleManager') },
-                  { value: 'EMPLOYEE', label: t('filters.roleEmployee') },
-                ]}
-              />
-            </FiltersDialogField>
-            <FiltersDialogField label={t('filters.statusLabel')}>
-              <OptionSelect
-                value={status}
-                onChange={(value) => setStatus(STATUS_VALUES.find((option) => option === value) ?? '')}
-                options={[
-                  { value: '', label: t('filters.statusAll') },
-                  { value: 'active', label: t('filters.statusActive') },
-                  { value: 'inactive', label: t('filters.statusInactive') },
-                  { value: 'pending', label: t('filters.statusPending') },
-                ]}
-              />
-            </FiltersDialogField>
-          </FiltersDialog>
-          {/* Filters on the client: no loading state */}
-          <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} />
-        </div>
-        <InviteEmployeeButtonGate
-          storeId={storeId}
-          subdomain={subdomain}
-          accountType={accountType}
-          currentEmployeeCount={employees.length + invitations.length}
-        />
-      </div>
-
-      <section className="flex flex-1 flex-col gap-3 grow">
-        {rows.length === 0 ? (
-          <EmptyState icon={<Users className="h-4 w-4" />} title={t('noActiveEmployees')} />
-        ) : filteredRows.length === 0 ? (
-          <EmptyState icon={<Search className="h-4 w-4" />} title={t('noResultsFiltered')} />
-        ) : (
-          <EmployeesTable rows={filteredRows} subdomain={subdomain} isOwner={isOwner} currentUserId={currentUserId} />
-        )}
-      </section>
+  const searchField = (
+    <div className="flex-1 md:flex-none md:w-55">
+      <SearchField
+        label={t('searchLabel')}
+        placeholder={t('searchPlaceholder')}
+        value={search}
+        onValueChange={setSearch}
+        clearLabel={t('clearSearch')}
+      />
     </div>
+  );
+
+  const filtersDialog = (
+    <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters}>
+      <FiltersDialogField label={t('filters.roleLabel')}>
+        <OptionSelect
+          value={role}
+          onChange={(value) => setRole(value === 'MANAGER' || value === 'EMPLOYEE' ? value : '')}
+          options={[
+            { value: '', label: t('filters.roleAll') },
+            { value: 'MANAGER', label: t('filters.roleManager') },
+            { value: 'EMPLOYEE', label: t('filters.roleEmployee') },
+          ]}
+        />
+      </FiltersDialogField>
+      <FiltersDialogField label={t('filters.statusLabel')}>
+        <OptionSelect
+          value={status}
+          onChange={(value) => setStatus(STATUS_VALUES.find((option) => option === value) ?? '')}
+          options={[
+            { value: '', label: t('filters.statusAll') },
+            { value: 'active', label: t('filters.statusActive') },
+            { value: 'inactive', label: t('filters.statusInactive') },
+            { value: 'pending', label: t('filters.statusPending') },
+          ]}
+        />
+      </FiltersDialogField>
+    </FiltersDialog>
+  );
+
+  return (
+    <ListPageLayout
+      banner={banner}
+      toolbar={
+        <ListToolbar
+          search={searchField}
+          filters={filtersDialog}
+          // Filters on the client: no loading state
+          activeFilters={<ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} />}
+          primaryAction={
+            <InviteEmployeeButtonGate
+              storeId={storeId}
+              subdomain={subdomain}
+              accountType={accountType}
+              currentEmployeeCount={employees.length + invitations.length}
+            />
+          }
+        />
+      }
+      footer={
+        // Employees and invitations are loaded whole by the page, so the paginator slices them here
+        <ListFooter
+          currentPage={currentPage}
+          pageSize={pagination.pageSize}
+          totalItems={filteredRows.length}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      }
+    >
+      {rows.length === 0 ? (
+        <EmptyState icon={<Users className="h-4 w-4" />} title={t('noActiveEmployees')} />
+      ) : filteredRows.length === 0 ? (
+        <EmptyState icon={<Search className="h-4 w-4" />} title={t('noResultsFiltered')} />
+      ) : (
+        <EmployeesTable rows={pageRows} subdomain={subdomain} isOwner={isOwner} currentUserId={currentUserId} />
+      )}
+    </ListPageLayout>
   );
 }

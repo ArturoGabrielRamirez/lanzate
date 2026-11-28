@@ -9,8 +9,8 @@ import { leaveStoreAction } from '@/features/employees/actions/leave-store.actio
 import { removeEmployeeAction } from '@/features/employees/actions/remove-employee.action';
 import { EditEmployeeDialog } from '@/features/employees/components/edit-employee-dialog';
 import type { EmployeeRowActionsProps } from '@/features/employees/types';
-import { Button } from '@/features/global/components/button/button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
+import { RowActions } from '@/features/global/components/row-actions/row-actions';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
 export function EmployeeRowActions({ employee, subdomain, isOwner, isSelf }: EmployeeRowActionsProps) {
@@ -48,21 +48,27 @@ export function EmployeeRowActions({ employee, subdomain, isOwner, isSelf }: Emp
     });
   }
 
-  // Non-owner viewing their own card: show "Leave" button only.
+  const menuTitle = t('store.employees.moreOptionsAria');
+  const menuDescription = [employeeName, employee.user.email].join(' · ');
+
+  // Non-owner viewing their own card: "Leave" only.
   if (isSelf && !isOwner) {
     return (
       <>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          className="text-destructive hover:text-destructive"
-          onClick={() => setLeaveOpen(true)}
-          disabled={isPending}
-          aria-label={tRow('leaveAria')}
-          tooltip={tRow('leaveTooltip')}
-        >
-          <LogOut className="size-3.5" />
-        </Button>
+        <RowActions
+          menuTitle={menuTitle}
+          menuDescription={menuDescription}
+          actions={[
+            {
+              key: 'leave',
+              label: tRow('leaveAria'),
+              icon: <LogOut />,
+              destructive: true,
+              disabled: isPending,
+              onSelect: () => setLeaveOpen(true),
+            },
+          ]}
+        />
         <ConfirmDialog
           open={leaveOpen}
           onOpenChange={setLeaveOpen}
@@ -81,28 +87,21 @@ export function EmployeeRowActions({ employee, subdomain, isOwner, isSelf }: Emp
 
   return (
     <>
-      <div className="flex items-center gap-1">
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          onClick={() => setEditOpen(true)}
-          aria-label={tRow('editAria')}
-          tooltip={tRow('editTooltip')}
-        >
-          <Pencil className="size-3.5" />
-        </Button>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          className="text-destructive hover:text-destructive"
-          onClick={() => setConfirmOpen(true)}
-          disabled={isPending}
-          aria-label={tRow('removeAria')}
-          tooltip={tRow('removeTooltip')}
-        >
-          <Trash2 className="size-3.5" />
-        </Button>
-      </div>
+      <RowActions
+        menuTitle={menuTitle}
+        menuDescription={menuDescription}
+        actions={[
+          { key: 'edit', kind: 'edit', label: tRow('editAria'), icon: <Pencil />, onSelect: () => setEditOpen(true) },
+          {
+            key: 'remove',
+            label: tRow('removeAria'),
+            icon: <Trash2 />,
+            destructive: true,
+            disabled: isPending,
+            onSelect: () => setConfirmOpen(true),
+          },
+        ]}
+      />
       <EditEmployeeDialog employee={employee} subdomain={subdomain} open={editOpen} onOpenChange={setEditOpen} />
       <ConfirmDialog
         open={confirmOpen}

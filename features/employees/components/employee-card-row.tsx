@@ -4,7 +4,7 @@ import { User } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { EmployeeRowActions } from "@/features/employees/components/employee-row-actions";
-import { EMPLOYEE_ROW_GRID_CLASSNAME, ROLE_BADGE_VARIANTS, ROLE_LABELS } from "@/features/employees/constants";
+import { EMPLOYEE_ROW_GRID_CLASSNAME, EMPLOYEE_STATUS_TONE, ROLE_BADGE_VARIANTS, ROLE_LABELS } from "@/features/employees/constants";
 import type { EmployeeCardRowProps } from "@/features/employees/types";
 import { Avatar } from "@/features/global/components/avatar/avatar";
 import { Badge } from "@/features/global/components/badge/badge";
@@ -14,17 +14,12 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { IndustrialTableRow } from "@/features/global/components/industrial-table";
-
-function formatDate(date: Date): string {
-  return new Date(date).toLocaleDateString("es-ES", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
+import { StatusBadge } from "@/features/global/components/status-badge/status-badge";
+import { formatDisplayDate } from "@/features/global/utils/format-display-date";
 
 export function EmployeeCardRow({ employee, subdomain, isOwner, isSelf }: EmployeeCardRowProps) {
   const t = useTranslations("store.employees.columns");
+  const status = employee.is_active ? "active" : "inactive";
   const name = employee.user.displayName ?? employee.user.username ?? employee.user.email;
 
   return (
@@ -46,13 +41,11 @@ export function EmployeeCardRow({ employee, subdomain, isOwner, isSelf }: Employ
       </BaseCardContent>
 
       <BaseCardContent className="hidden items-center justify-center md:flex">
-        <Badge size="sm" variant={employee.is_active ? "success" : "danger"}>
-          {employee.is_active ? t("active") : t("inactive")}
-        </Badge>
+        <StatusBadge tone={EMPLOYEE_STATUS_TONE[status]}>{t(status)}</StatusBadge>
       </BaseCardContent>
 
       <BaseCardContent className="hidden xl:flex flex-col justify-center gap-0.5">
-        <span className="text-xs text-muted-foreground">{formatDate(employee.hired_at)}</span>
+        <span className="text-xs text-muted-foreground">{formatDisplayDate(employee.hired_at)}</span>
         {(employee.position || employee.department) && (
           <span className="text-xs text-muted-foreground truncate">
             {[employee.position, employee.department].filter(Boolean).join(" · ")}

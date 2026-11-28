@@ -4450,6 +4450,9 @@
       "searchPlaceholder": "Search by name or email...",
       "clearSearch": "Clear search",
       "noResultsFiltered": "No employee matches the search or filters.",
+      "bannerExpiringTitle": "Invitations about to expire",
+      "bannerExpiringMessage": "{count, plural, one {# invitation expires} other {# invitations expire}} within the next {days} days. Resend it to renew the expiry date.",
+      "moreOptionsAria": "More options",
       "columns": {
         "employee": "Employee",
         "role": "Role",

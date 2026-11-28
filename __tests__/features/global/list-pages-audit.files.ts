@@ -15,4 +15,17 @@ export const LIST_PAGE_AUDIT_FILES: string[] = [
   'features/stores/components/branch-list-skeleton.tsx',
   'features/stores/utils/build-branches-banner.ts',
   'features/stores/data/count-branches-without-opening-hours.data.ts',
+  // operations/employees
+  'app/[locale]/(private)/stores/[subdomain]/operations/employees/page.tsx',
+  'app/[locale]/(private)/stores/[subdomain]/operations/employees/loading.tsx',
+  'features/employees/components/employees-page-content.tsx',
+  'features/employees/components/employees-table.tsx',
+  'features/employees/components/employee-card-row.tsx',
+  'features/employees/components/employee-row-actions.tsx',
+  'features/employees/components/invitation-card-row.tsx',
+  'features/employees/components/invitation-row-actions.tsx',
+  'features/employees/components/employee-list-column-header.tsx',
+  'features/employees/components/employees-list-skeleton.tsx',
+  'features/employees/utils/build-employees-banner.ts',
+  'features/employees/constants/employee-status.constants.ts',
 ];

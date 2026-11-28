@@ -4,7 +4,7 @@ import { Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { InvitationRowActions } from "@/features/employees/components/invitation-row-actions";
-import { EMPLOYEE_ROW_GRID_CLASSNAME, ROLE_BADGE_VARIANTS, ROLE_LABELS } from "@/features/employees/constants";
+import { EMPLOYEE_ROW_GRID_CLASSNAME, EMPLOYEE_STATUS_TONE, ROLE_BADGE_VARIANTS, ROLE_LABELS } from "@/features/employees/constants";
 import type { InvitationCardRowProps } from "@/features/employees/types";
 import { Avatar } from "@/features/global/components/avatar/avatar";
 import { Badge } from "@/features/global/components/badge/badge";
@@ -14,14 +14,8 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { IndustrialTableRow } from "@/features/global/components/industrial-table";
-
-function formatDate(date: Date): string {
-  return new Date(date).toLocaleDateString("es-ES", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
+import { StatusBadge } from "@/features/global/components/status-badge/status-badge";
+import { formatDisplayDate } from "@/features/global/utils/format-display-date";
 
 /**
  * A pending invitation in the employees list: same columns as an employee row, with
@@ -49,14 +43,12 @@ export function InvitationCardRow({ invitation, subdomain }: InvitationCardRowPr
       </BaseCardContent>
 
       <BaseCardContent className="hidden items-center justify-center md:flex">
-        <Badge size="sm" variant="warning">
-          {t("pending")}
-        </Badge>
+        <StatusBadge tone={EMPLOYEE_STATUS_TONE.pending}>{t("pending")}</StatusBadge>
       </BaseCardContent>
 
       <BaseCardContent className="hidden xl:flex flex-col justify-center gap-0.5">
-        <span className="text-xs text-muted-foreground">{t("sentOn", { date: formatDate(invitation.createdAt) })}</span>
-        <span className="text-xs text-muted-foreground">{t("expiresOn", { date: formatDate(invitation.expiresAt) })}</span>
+        <span className="text-xs text-muted-foreground">{t("sentOn", { date: formatDisplayDate(invitation.createdAt) })}</span>
+        <span className="text-xs text-muted-foreground">{t("expiresOn", { date: formatDisplayDate(invitation.expiresAt) })}</span>
       </BaseCardContent>
 
       <BaseCardFooter align="center">
