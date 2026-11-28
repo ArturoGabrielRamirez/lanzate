@@ -6,6 +6,7 @@ import { DetailsCardBadges } from "@/features/global/components/details-card/det
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
+import { OrderFulfillmentWidget } from "@/features/sales/components/order-detail/order-fulfillment-widget";
 import type { OrderDetailsCardProps } from "@/features/sales/types/order-detail.types";
 import { toIso } from "@/features/sales/utils";
 import { buildOrderItemRows } from "@/features/sales/utils/build-order-item-rows";
@@ -33,6 +34,15 @@ export async function OrderDetailsCard({ order }: OrderDetailsCardProps) {
     <DetailsCard
       className="h-full"
       title={t("detail.detailsCardTitle")}
+      // Where the order goes, as a widget under everything
+      footer={
+        <OrderFulfillmentWidget
+          fulfillments={order.fulfillments}
+          channel={order.channel}
+          // The fulfillment's branch: a POS sale may be picked up at another branch (M3)
+          branchName={order.fulfillments[0]?.branch?.name ?? order.branch?.name ?? null}
+        />
+      }
       // The progress of the order (created, payment, fulfillment, complete) as tiles, in place of its
       // activity timeline, which is hidden for now (OrderStatusTimeline stays in place)
       tiles={buildOrderStepTiles(

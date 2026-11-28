@@ -1,4 +1,5 @@
 import { itemIconContainerVariants } from '@/features/global/components/item/item-variants';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/global/components/tooltip/tooltip';
 import { Text } from '@/features/global/components/typography/text/text';
 import type { DetailListItemProps } from '@/features/global/types/detail-list.types';
 import { cn } from '@/features/shadcn/utils/cn';
@@ -15,6 +16,8 @@ export function DetailListItem({
   value,
   valueNote,
   struck = false,
+  struckVariant = 'muted',
+  valueTooltip,
   action,
   children,
   as: Element = 'li',
@@ -39,18 +42,32 @@ export function DetailListItem({
         {badge}
         {(value !== undefined || valueNote) && (
           <div className="flex shrink-0 flex-col items-end">
-            {value !== undefined && (
-              <Text
-                as="span"
-                size="sm"
-                tone={struck ? 'muted' : 'inherit'}
-                weight="semibold"
-                tabular
-                className={cn(struck && 'line-through')}
-              >
-                {value}
-              </Text>
-            )}
+            {value !== undefined && (() => {
+              const figure = (
+                <Text
+                  as="span"
+                  size="sm"
+                  tone={struck ? struckVariant : 'inherit'}
+                  weight="semibold"
+                  tabular
+                  className={cn(struck && 'line-through')}
+                >
+                  {value}
+                </Text>
+              );
+              return valueTooltip ? (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>{figure}</TooltipTrigger>
+                    <TooltipContent>
+                      <Text size="inherit" tone="inherit">{valueTooltip}</Text>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              ) : (
+                figure
+              );
+            })()}
             {valueNote}
           </div>
         )}

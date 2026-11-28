@@ -1,22 +1,18 @@
 import { Building2, Download, Package, Truck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import { DetailHeroCard } from "@/features/global/components/detail-hero-card";
 import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
-import type { OrderFulfillmentHeroCardProps } from "@/features/sales/types/order-detail.types";
+import type { OrderFulfillmentWidgetProps } from "@/features/sales/types/order-detail.types";
 
-export async function OrderFulfillmentHeroCard({
+/** Where the order goes (delivery, pickup at a branch, digital): the footer widget of the order details card. */
+export async function OrderFulfillmentWidget({
   fulfillments,
   channel,
   branchName,
-}: OrderFulfillmentHeroCardProps) {
+}: OrderFulfillmentWidgetProps) {
   const t = await getTranslations("orders");
 
   const type = fulfillments[0]?.type ?? null;
-
-  const headerTitle = type
-    ? t(`fulfillmentType.${type}` as Parameters<typeof t>[0])
-    : t("detail.fulfillmentSection");
 
   const bannerIcon =
     type === "DELIVERY" ? <Truck className="size-8 text-primary" /> :
@@ -30,8 +26,7 @@ export async function OrderFulfillmentHeroCard({
     : `${t("detail.channel")} · ${t(`channel.${channel}` as Parameters<typeof t>[0])}`;
 
   return (
-    <DetailHeroCard title={headerTitle} padded={false}>
-        <div className="relative h-56 bg-muted/30">
+    <div className="relative h-56 bg-muted/30">
           <div className="relative h-full w-full bg-[size:32px_32px] bg-[linear-gradient(to_right,rgba(0,0,0,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.07)_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.07)_1px,transparent_1px)]">
             <div className="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary/15 ring-8 ring-primary/10">
               {bannerIcon}
@@ -40,7 +35,6 @@ export async function OrderFulfillmentHeroCard({
               {bannerLabel}
             </div>
           </div>
-        </div>
-    </DetailHeroCard>
+    </div>
   );
 }

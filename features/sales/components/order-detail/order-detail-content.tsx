@@ -12,7 +12,6 @@ import { OrderDetailFulfillmentFetcher } from '@/features/sales/components/order
 import { OrderDetailInfoFetcher } from '@/features/sales/components/order-detail/order-detail-info-fetcher';
 import { OrderDetailItemsFetcher } from '@/features/sales/components/order-detail/order-detail-items-fetcher';
 import { OrderDetailPaymentsFetcher } from '@/features/sales/components/order-detail/order-detail-payments-fetcher';
-import { OrderFulfillmentHeroFetcher } from '@/features/sales/components/order-detail/order-fulfillment-hero-fetcher';
 import { OrderMpPaymentIssuesFetcher } from '@/features/sales/components/order-detail/order-mp-payment-issues-fetcher';
 import { OrderReservationFetcher } from '@/features/sales/components/order-detail/order-reservation-fetcher';
 import { OrderStockAlertFetcher } from '@/features/sales/components/order-detail/order-stock-alert-fetcher';
@@ -20,7 +19,6 @@ import { OrderSummaryFetcher } from '@/features/sales/components/order-detail/or
 import {
   ORDER_ACTIONS_SKELETON_CLASSNAME,
   ORDER_DETAIL_SKELETON_SECTIONS,
-  ORDER_FULFILLMENT_SKELETON_CLASSNAME,
   ORDER_ITEMS_SKELETON_ROWS,
   ORDER_PAYMENTS_SKELETON_CLASSNAME,
   ORDER_PICKUP_SKELETON_CLASSNAME,
@@ -56,9 +54,6 @@ export function OrderDetailContent({ orderId, storeId, subdomain, canProcessRefu
           </Suspense>
           <Suspense fallback={null}>
             <OrderStockAlertFetcher orderId={orderId} storeId={storeId} />
-          </Suspense>
-          <Suspense fallback={<DetailSideCardSkeleton className={ORDER_FULFILLMENT_SKELETON_CLASSNAME} />}>
-            <OrderFulfillmentHeroFetcher orderId={orderId} storeId={storeId} />
           </Suspense>
           <Suspense fallback={<DetailSideCardSkeleton className={ORDER_PAYMENTS_SKELETON_CLASSNAME} />}>
             <OrderDetailPaymentsFetcher orderId={orderId} storeId={storeId} canUpdateOrders={canUpdateOrders} canProcessRefunds={canProcessRefunds} />

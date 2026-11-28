@@ -5152,6 +5152,9 @@
       "noPayments": "Sin pagos registrados",
       "fulfillmentSection": "Entrega",
       "scheduledFor": "Programado para",
+      "pickedUpAt": "Retirado el",
+      "dispatchedAt": "Despachado el",
+      "deliveredAt": "Entregado el",
       "trackingNumber": "N° seguimiento",
       "downloads": "Descargas",
       "digital": {

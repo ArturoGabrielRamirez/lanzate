@@ -6,7 +6,7 @@
 
 import { describe, it, expect, afterEach } from 'bun:test';
 
-import { render, screen, cleanup } from '@/__tests__/helpers/render-with-intl';
+import { render, screen, cleanup, fireEvent } from '@/__tests__/helpers/render-with-intl';
 import { DetailList, DetailListItem } from '@/features/global/components/detail-list';
 
 afterEach(() => {
@@ -34,6 +34,29 @@ describe('DetailList', () => {
       </DetailList>,
     );
     expect(screen.getByText('$ 10').className).toContain('line-through');
+  });
+
+  it('a struck figure is muted by default and red with struckVariant="destructive"', () => {
+    render(
+      <DetailList>
+        <DetailListItem title="A" value="$ 10" struck />
+        <DetailListItem title="B" value="$ 20" struck struckVariant="destructive" />
+      </DetailList>,
+    );
+    expect(screen.getByText('$ 10').className).toContain('text-muted-foreground');
+    expect(screen.getByText('$ 20').className).toContain('line-through');
+    expect(screen.getByText('$ 20').className).toContain('text-destructive');
+    expect(screen.getByText('$ 20').className).not.toContain('text-muted-foreground');
+  });
+
+  it('shows the tooltip of the figure on hover', async () => {
+    render(
+      <DetailList>
+        <DetailListItem title="A" value="$ 10" struck valueTooltip="Cancelado" />
+      </DetailList>,
+    );
+    fireEvent.pointerMove(screen.getByText('$ 10'), { pointerType: 'mouse' });
+    expect((await screen.findAllByText('Cancelado')).length).toBeGreaterThan(0);
   });
 
   it('shows the icon, the notes under the figure and the full-width content under the row', () => {

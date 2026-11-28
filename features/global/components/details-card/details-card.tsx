@@ -18,6 +18,7 @@ export async function DetailsCard({
   children,
   className,
   subheaderSlot,
+  footer,
   tiles,
 }: DetailsCardProps) {
   const t = await getTranslations('global.detailsCard');
@@ -30,6 +31,7 @@ export async function DetailsCard({
       rev={badge}
       className={className}
       contentClassName="gap-0 pb-2"
+      footer={footer}
     >
       {/* Entity title + meta (both optional) */}
       {hasHeader ? (

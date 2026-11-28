@@ -8,6 +8,7 @@ import { Item } from '@/features/global/components/item/item';
 import { Text } from '@/features/global/components/typography/text/text';
 import { DigitalDownloadsPanel } from '@/features/sales/components/order-detail/digital-downloads-panel';
 import type { FulfillmentCardProps } from '@/features/sales/types/order-detail.types';
+import { buildFulfillmentTimeRows } from '@/features/sales/utils/build-fulfillment-time-rows';
 import { fulfillmentStatusVariant, fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { Link } from '@/i18n/navigation';
 
@@ -78,6 +79,10 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
             hideEditButton
           />
         )}
+
+        {buildFulfillmentTimeRows(fulfillment, (key) => t(key as Parameters<typeof t>[0])).map((row) => (
+          <DetailsItem key={row.key} label={row.label} value={row.value} hideEditButton />
+        ))}
 
         {fulfillment.type === 'DELIVERY' && fulfillment.trackingNumber && (
           <>

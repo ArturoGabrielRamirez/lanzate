@@ -12,10 +12,12 @@ import { DetailList } from '@/features/global/components/detail-list';
 import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { AddPaymentDialog } from '@/features/sales/components/order-detail/add-payment-dialog';
 import { OrderDetailEmptyState } from '@/features/sales/components/order-detail/order-detail-empty-state';
+import { PaymentActions } from '@/features/sales/components/order-detail/payment-actions';
 import { PaymentCardRow } from '@/features/sales/components/order-detail/payment-card-row';
 import { VerifyMpPaymentButton } from '@/features/sales/components/order-detail/verify-mp-payment-button';
 import { ORDER_DETAIL_NO_CASH_CONTEXT } from '@/features/sales/constants/order-detail-cash.constants';
 import type { OrderDetailPaymentsListProps } from '@/features/sales/types/order-detail.types';
+import { getPaymentActionFlags } from '@/features/sales/utils/get-payment-action-flags';
 import { isCounterCashBlocked } from '@/features/sales/utils/order-detail-cash';
 import { containerVariants } from '@/features/sales/utils/order-detail-list-animations';
 import { paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
@@ -33,6 +35,14 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
   const canAddPayment = canUpdateOrders && !isTerminal && !isPaid && (multiplePaymentsEnabled || capturedCount === 0 || isRecoveryMode);
   // A MercadoPago payment still waiting for its notification (block 1)
   const canVerifyMpPayment = canUpdateOrders && orderLifecycleStatus !== 'CANCELLED' && payments.some((p) => p.method === 'MERCADOPAGO' && p.status === 'PENDING' && p.mpExternalReference);
+
+  // "Cambiar método" / "Anular pago" go in the footer, not in the rows: one set per payment that has actions
+  const actionable = payments
+    .map((payment) => ({
+      payment,
+      flags: getPaymentActionFlags({ payment, orderLifecycleStatus, canUpdateOrders, canProcessRefunds, cashContext }),
+    }))
+    .filter(({ flags }) => flags.canChange || flags.canVoid);
 
   useEffect(() => {
     if (!canAddPayment) return
@@ -54,9 +64,20 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
           ) : null
         }
         footer={
-          canAddPayment || canVerifyMpPayment ? (
+          canAddPayment || canVerifyMpPayment || actionable.length > 0 ? (
             <>
               {canVerifyMpPayment && <VerifyMpPaymentButton orderId={orderId} />}
+              {actionable.map(({ payment, flags }) => (
+                <PaymentActions
+                  key={payment.id}
+                  payment={payment}
+                  currency={currency}
+                  orderId={orderId}
+                  branchPaymentMethods={branchPaymentMethods}
+                  flags={flags}
+                  methodLabel={actionable.length > 1 ? (payment.methodLabel ?? t(`paymentMethod.${payment.method}`)) : undefined}
+                />
+              ))}
               {canAddPayment && (
                 <Button size="sm" variant="default" onClick={() => setPaymentOpen(true)} className="gap-1.5" startIcon={<Plus />}>
                   {t('detail.actions.addPayment')}
@@ -75,17 +96,7 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
         ) : (
           <DetailList as={motion.ul} rootProps={{ variants: containerVariants, initial: 'hidden', animate: 'visible' }}>
             {payments.map((payment) => (
-              <PaymentCardRow
-                key={payment.id}
-                payment={payment}
-                currency={currency}
-                orderId={orderId}
-                orderLifecycleStatus={orderLifecycleStatus}
-                branchPaymentMethods={branchPaymentMethods}
-                canUpdateOrders={canUpdateOrders}
-                canProcessRefunds={canProcessRefunds}
-                cashContext={cashContext}
-              />
+              <PaymentCardRow key={payment.id} payment={payment} currency={currency} cashContext={cashContext} />
             ))}
           </DetailList>
         )}

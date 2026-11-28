@@ -5146,6 +5146,9 @@
       "noPayments": "No payments recorded",
       "fulfillmentSection": "Fulfillment",
       "scheduledFor": "Scheduled for",
+      "pickedUpAt": "Picked up on",
+      "dispatchedAt": "Dispatched on",
+      "deliveredAt": "Delivered on",
       "trackingNumber": "Tracking #",
       "downloads": "Downloads",
       "digital": {

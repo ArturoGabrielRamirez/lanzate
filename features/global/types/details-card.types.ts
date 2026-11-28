@@ -19,6 +19,8 @@ export interface DetailsCardProps {
   /** Figures of the entity as a row of square tiles, above the timeline and the sections. */
   tiles?: StatTileProps[];
   subheaderSlot?: React.ReactNode;
+  /** Full-width block at the bottom of the card, under a divider (a widget, a map). */
+  footer?: React.ReactNode;
 }
 
 export interface DetailsItemProps {

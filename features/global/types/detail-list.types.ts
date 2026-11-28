@@ -22,8 +22,12 @@ export interface DetailListItemProps {
   value?: React.ReactNode;
   /** Muted notes under the figure (change given, surcharge). */
   valueNote?: React.ReactNode;
-  /** Mutes and strikes the value, for something voided. */
+  /** Strikes the value, for something voided (muted by default, see `struckVariant`). */
   struck?: boolean;
+  /** Color of a struck value: `muted` (default) or `destructive` (red, for a cancelled payment). */
+  struckVariant?: 'muted' | 'destructive';
+  /** Tooltip on the value (why it is struck: "Cancelado"). */
+  valueTooltip?: string;
   /** Button or link at the end of the row. */
   action?: React.ReactNode;
   /** Full-width content under the row: buttons, a nested block (refunds), or the dialogs the row opens. */

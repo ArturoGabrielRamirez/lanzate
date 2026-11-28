@@ -6,7 +6,6 @@ import { DetailsCardSkeleton } from '@/features/global/components/details-card/d
 import {
   ORDER_ACTIONS_SKELETON_CLASSNAME,
   ORDER_DETAIL_SKELETON_SECTIONS,
-  ORDER_FULFILLMENT_SKELETON_CLASSNAME,
   ORDER_ITEMS_SKELETON_ROWS,
   ORDER_PAYMENTS_SKELETON_CLASSNAME,
   ORDER_PICKUP_SKELETON_CLASSNAME,
@@ -20,7 +19,6 @@ export function OrderDetailSkeleton() {
       leftColumn={<DetailsCardSkeleton tiles={4} sections={ORDER_DETAIL_SKELETON_SECTIONS} subheader={false} />}
       rightColumn={
         <>
-          <DetailSideCardSkeleton className={ORDER_FULFILLMENT_SKELETON_CLASSNAME} />
           <DetailSideCardSkeleton className={ORDER_PAYMENTS_SKELETON_CLASSNAME} />
           <DetailSideCardSkeleton className={ORDER_PICKUP_SKELETON_CLASSNAME} />
           <DetailSideCardSkeleton className={ORDER_ACTIONS_SKELETON_CLASSNAME} />

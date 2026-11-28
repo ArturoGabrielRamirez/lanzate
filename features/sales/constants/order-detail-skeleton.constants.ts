@@ -1,8 +1,7 @@
-/** Rows of each section of the order details card (sale data, customer, financial summary, delivery). */
-export const ORDER_DETAIL_SKELETON_SECTIONS = [3, 2, 3, 1];
+/** Rows of each section of the order details card (products, customer, financial summary). */
+export const ORDER_DETAIL_SKELETON_SECTIONS = [2, 3, 3];
 
 /** Heights of the cards beside the order details, as measured on the loaded page. */
-export const ORDER_FULFILLMENT_SKELETON_CLASSNAME = "h-66";
 export const ORDER_PAYMENTS_SKELETON_CLASSNAME = "h-37";
 export const ORDER_PICKUP_SKELETON_CLASSNAME = "h-35";
 export const ORDER_ACTIONS_SKELETON_CLASSNAME = "h-31";

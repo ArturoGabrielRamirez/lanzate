@@ -1,27 +1,19 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowLeftRight, Ban, ChevronDown, RotateCcw } from 'lucide-react';
+import { ChevronDown, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
-import { toast } from 'sonner';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
 import { DetailListItem } from '@/features/global/components/detail-list';
-import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
-import { safeTranslate, translateMessageKey } from '@/features/global/utils/translate-message-key';
-import { voidOrderPaymentAction } from '@/features/sales/actions/void-order-payment.action';
-import { ChangePaymentMethodDialog } from '@/features/sales/components/order-detail/change-payment-method-dialog';
-import { VoidPaymentReasonDialog } from '@/features/sales/components/order-detail/void-payment-reason-dialog';
 import { ORDER_DETAIL_NO_CASH_CONTEXT } from '@/features/sales/constants/order-detail-cash.constants';
 import type { PaymentCardRowProps } from '@/features/sales/types/order-detail.types';
-import { isProviderBackedMpPayment } from '@/features/sales/utils/mp-payment-kind';
-import { getPaymentShiftAccess, showsCashRegisters } from '@/features/sales/utils/order-detail-cash';
+import { showsCashRegisters } from '@/features/sales/utils/order-detail-cash';
 import { itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 import { paymentMethodIcon, paymentStatusVariant } from '@/features/sales/utils/payment-display';
 import { getCashTendered, getMetaNumber, getMetaString } from '@/features/sales/utils/payment-metadata.utils';
@@ -34,47 +26,12 @@ interface MetaLine {
   mono: boolean;
 }
 
-export function PaymentCardRow({
-  payment,
-  currency,
-  orderId,
-  orderLifecycleStatus,
-  branchPaymentMethods,
-  canUpdateOrders,
-  canProcessRefunds,
-  cashContext = ORDER_DETAIL_NO_CASH_CONTEXT,
-}: Omit<PaymentCardRowProps, 'isMobile'>) {
+export function PaymentCardRow({ payment, currency, cashContext = ORDER_DETAIL_NO_CASH_CONTEXT }: PaymentCardRowProps) {
   const t = useTranslations('orders');
-  const tGlobal = useTranslations();
-  const [changeOpen, setChangeOpen] = useState(false);
-  const [voidOpen, setVoidOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
 
   const paidDate = payment.paidAt
     ? new Date(payment.paidAt).toLocaleDateString('es-AR')
     : null;
-
-  // Cash registers R6 (§4.9, §6.2): a payment of someone else's open shift, or
-  // of a closed one, only for whoever the server lets change it; a closed
-  // shift also asks for a reason. A payment without a shift goes on as before
-  const shiftAccess = getPaymentShiftAccess(payment.cashShiftId, cashContext);
-
-  // Each action shows only with its permission (point 13): the server checks it too.
-  // A real Mercado Pago payment goes back through a refund; one typed in by hand
-  // can be changed or voided like a transfer (sales-bajo-mp-payment-change.md)
-  const canChange =
-    canUpdateOrders &&
-    shiftAccess.allowed &&
-    payment.status === 'CAPTURED' &&
-    !isProviderBackedMpPayment(payment) &&
-    orderLifecycleStatus !== 'CANCELLED';
-
-  const canVoid =
-    canProcessRefunds &&
-    shiftAccess.allowed &&
-    payment.status === 'CAPTURED' &&
-    !isProviderBackedMpPayment(payment) &&
-    !['CANCELLED', 'COMPLETED'].includes(orderLifecycleStatus);
 
   // The payment's register line ("Caja principal · turno de Ana" / "Sin caja"),
   // only with cash registers on and only on a captured payment (§6.2)
@@ -98,27 +55,8 @@ export function PaymentCardRow({
   const cashTendered = payment.method === 'CASH' ? getCashTendered(payment.metadata) : undefined;
   const cashChange = payment.method === 'CASH' ? getMetaNumber(payment.metadata, 'change') : undefined;
 
-  const handleVoidConfirm = () => {
-    const unexpectedError = safeTranslate(tGlobal, 'global.errors.unexpected', 'Ocurrió un error inesperado');
-    const toastId = toast.loading(safeTranslate(tGlobal, 'global.loading', 'Cargando...'));
-
-    startTransition(async () => {
-      try {
-        const result = await voidOrderPaymentAction({ orderId, paymentId: payment.id });
-        if (result.hasError) {
-          toast.error(translateMessageKey(result.message, tGlobal, unexpectedError, result.messageValues), { id: toastId });
-        } else {
-          toast.success(t('detail.actions.voidPaymentSuccess'), { id: toastId });
-          setVoidOpen(false);
-        }
-      } catch {
-        toast.error(unexpectedError, { id: toastId });
-      }
-    });
-  };
-
-  const hasActions = canVoid || canChange;
-  const showStatusBadge = payment.status !== 'CAPTURED';
+  // A cancelled payment is already told by its struck, red figure (with the tooltip): no badge for it
+  const showStatusBadge = payment.status !== 'CAPTURED' && payment.status !== 'CANCELLED';
 
   const metaLines: MetaLine[] = [];
   if (aliasSnapshot) metaLines.push({ label: t('detail.aliasUsed'), value: aliasSnapshot, mono: true });
@@ -134,6 +72,8 @@ export function PaymentCardRow({
       icon={paymentMethodIcon(payment.method)}
       title={payment.methodLabel ?? t(`paymentMethod.${payment.method}`)}
       struck={payment.status === 'CANCELLED'}
+      struckVariant="destructive"
+      valueTooltip={payment.status === 'CANCELLED' ? t('paymentTxnStatus.CANCELLED') : undefined}
       value={formatCurrency(payment.amount, 'es-AR', currency)}
       description={
         <>
@@ -189,71 +129,12 @@ export function PaymentCardRow({
         </>
       }
     >
-      {(showStatusBadge || hasActions) && (
-        <div className="flex flex-wrap items-center justify-end gap-1">
-          {showStatusBadge && (
-            <Badge variant={paymentStatusVariant(payment.status)} size="sm">
-              {t(`paymentTxnStatus.${payment.status}`)}
-            </Badge>
-          )}
-          {canVoid && (
-            <Button
-              variant="destructive"
-              size="xs"
-              onClick={() => setVoidOpen(true)}
-              disabled={isPending}
-              startIcon={<Ban className="h-3 w-3" />}
-            >
-              {t('detail.actions.voidPayment')}
-            </Button>
-          )}
-          {canChange && (
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={() => setChangeOpen(true)}
-              disabled={isPending}
-              startIcon={<ArrowLeftRight className="h-3 w-3" />}
-            >
-              {t('detail.actions.changePaymentMethod')}
-            </Button>
-          )}
+      {showStatusBadge && (
+        <div className="flex justify-end">
+          <Badge variant={paymentStatusVariant(payment.status)} size="sm">
+            {t(`paymentTxnStatus.${payment.status}`)}
+          </Badge>
         </div>
-      )}
-
-      {canVoid && shiftAccess.closedShift && (
-        <VoidPaymentReasonDialog
-          orderId={orderId}
-          paymentId={payment.id}
-          closedShift={shiftAccess.closedShift}
-          open={voidOpen}
-          onOpenChange={setVoidOpen}
-        />
-      )}
-
-      {canVoid && !shiftAccess.closedShift && (
-        <ConfirmDialog
-          open={voidOpen}
-          onOpenChange={setVoidOpen}
-          title={t('detail.actions.voidPayment')}
-          description={t('detail.actions.voidPaymentConfirmation')}
-          confirmLabel={t('detail.actions.voidPayment')}
-          variant="destructive"
-          isPending={isPending}
-          onConfirm={handleVoidConfirm}
-        />
-      )}
-
-      {canChange && (
-        <ChangePaymentMethodDialog
-          orderId={orderId}
-          payment={payment}
-          currency={currency}
-          open={changeOpen}
-          onOpenChange={setChangeOpen}
-          branchPaymentMethods={branchPaymentMethods}
-          closedShift={shiftAccess.closedShift}
-        />
       )}
 
       {payment.refunds
