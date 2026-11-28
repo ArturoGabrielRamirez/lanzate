@@ -1,16 +1,16 @@
-import { Suspense } from "react";
-
 import { notFoundOrThrow } from "@/features/global/utils/not-found-or-throw";
 import { getVariantAdminDetailAction } from "@/features/products/actions/get-variant-admin-detail.action";
-import { ProductAdminTimelineFetcher } from "@/features/products/components/admin-detail/product-admin-timeline-fetcher";
 import { VariantDetailsCard } from "@/features/products/components/admin-detail/variant-details-card";
 import { getCanManageStockService } from "@/features/products/services/get-can-manage-stock.service";
 import type { VariantDetailInfoFetcherProps } from "@/features/products/types/components";
-import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 
+/**
+ * The variant details card. The variant's activity timeline (`ProductAdminTimelineFetcher` in
+ * `variant` mode, passed as the card's `subheaderSlot`) is hidden for now: the component stays in
+ * place, so showing it again is passing the slot back.
+ */
 export async function VariantDetailInfoFetcher({
   variantId,
-  productId,
   subdomain,
 }: VariantDetailInfoFetcherProps) {
   const [result, canManageStock] = await Promise.all([
@@ -25,11 +25,6 @@ export async function VariantDetailInfoFetcher({
       variant={result.payload}
       subdomain={subdomain}
       canManageStock={canManageStock}
-      subheaderSlot={
-        <Suspense fallback={<Skeleton className="mx-3 mb-3 h-10 rounded-lg" />}>
-          <ProductAdminTimelineFetcher productId={productId} subdomain={subdomain} mode="variant" />
-        </Suspense>
-      }
     />
   );
 }

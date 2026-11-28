@@ -12,7 +12,7 @@ import {
 export function VariantAdminDetailSkeleton() {
   return (
     <DetailPageLayout
-      leftColumn={<DetailsCardSkeleton tiles={3} sections={VARIANT_DETAIL_SKELETON_SECTIONS} />}
+      leftColumn={<DetailsCardSkeleton tiles={3} sections={VARIANT_DETAIL_SKELETON_SECTIONS} subheader={false} />}
       rightColumn={
         <>
           <DetailSideCardSkeleton className={VARIANT_IMAGES_SKELETON_CLASSNAME} />

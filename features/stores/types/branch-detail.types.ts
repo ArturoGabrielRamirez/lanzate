@@ -76,7 +76,7 @@ export interface BranchDetailsCardProps {
     branch: SerializedBranch;
     storeId: string;
     subdomain: string;
-    subheaderSlot: ReactNode;
+    subheaderSlot?: ReactNode;
 }
 
 export interface BranchHeroCardProps {

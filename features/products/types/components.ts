@@ -394,7 +394,7 @@ export interface ProductVariantsSectionProps {
 
 export interface VariantDetailsCardProps {
   variant: AdminVariantDetail;
-  subheaderSlot: ReactNode;
+  subheaderSlot?: ReactNode;
   subdomain: string;
   /** The user can manage stock: only then do the branch rows get the pencil that adjusts it. */
   canManageStock: boolean;

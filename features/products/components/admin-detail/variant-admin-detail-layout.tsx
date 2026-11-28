@@ -45,7 +45,7 @@ export async function VariantAdminDetailLayout({
   return (
     <DetailPageLayout
       leftColumn={
-        <Suspense fallback={<DetailsCardSkeleton tiles={3} sections={VARIANT_DETAIL_SKELETON_SECTIONS} />}>
+        <Suspense fallback={<DetailsCardSkeleton tiles={3} sections={VARIANT_DETAIL_SKELETON_SECTIONS} subheader={false} />}>
           <VariantDetailInfoFetcher variantId={variantId} productId={productId} subdomain={subdomain} />
         </Suspense>
       }
