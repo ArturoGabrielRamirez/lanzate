@@ -1,4 +1,4 @@
-import { Layers, Package, Pencil, XCircle } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { getCanManageEmployeesService } from "@/features/employees/services/get-can-manage-employees.service";
@@ -21,6 +21,7 @@ import { getBranchTopProductsService } from "@/features/stores/services/get-bran
 import type { BranchDetailsCardProps } from "@/features/stores/types/branch-detail.types";
 import { branchOpenBadgeVariant } from "@/features/stores/utils/branch-status-display";
 import { buildBranchInventory } from "@/features/stores/utils/build-branch-inventory";
+import { buildBranchStockTiles } from "@/features/stores/utils/build-branch-stock-tiles";
 import {
   getTodaySchedule,
   isOpenNow,
@@ -87,13 +88,7 @@ export async function BranchDetailsCard({ branch, storeId, subdomain, subheaderS
       title={tDetail("detailsCardTitle")}
       subheaderSlot={subheaderSlot}
       tiles={
-        isArchived
-          ? undefined
-          : [
-              { label: tDetail("stockSummary.distinctProducts"), value: stockSummary.distinctProducts, icon: <Layers className="size-3.5" /> },
-              { label: tDetail("stockSummary.lowStockItems"), value: stockSummary.lowStockItems, icon: <Package className="size-3.5" />, highlight: stockSummary.lowStockItems > 0 },
-              { label: tDetail("stockSummary.outOfStockItems"), value: stockSummary.outOfStockItems, icon: <XCircle className="size-3.5" />, highlight: stockSummary.outOfStockItems > 0 },
-            ]
+        isArchived ? undefined : buildBranchStockTiles(stockSummary, (key, values) => t(key as Parameters<typeof t>[0], values))
       }
       badge={
         <DetailsCardBadges>

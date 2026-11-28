@@ -21,6 +21,9 @@ export type StatTileProps = {
   pulse?: boolean;
   /** Faded tile, for something that has not happened yet. */
   dimmed?: boolean;
+  /** Tints the border and the figure: `primary` (orange), `warning` (amber) or `destructive` (red). */
+  tone?: 'primary' | 'warning' | 'destructive';
+  /** The primary tint on the border only (older spelling of `tone="primary"` without the figure). */
   highlight?: boolean;
   tooltip?: string;
   className?: string;

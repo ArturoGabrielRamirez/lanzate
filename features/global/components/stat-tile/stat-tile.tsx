@@ -6,6 +6,7 @@ import {
   TooltipTrigger,
 } from "@/features/global/components/tooltip/tooltip"
 import { Text } from "@/features/global/components/typography/text/text"
+import { STAT_TILE_TONE_CLASSNAME } from "@/features/global/constants/stat-tile.constants"
 import type { StatTileProps } from "@/features/global/types/stat-tile.types"
 import { cn } from "@/features/shadcn/utils/cn"
 
@@ -26,6 +27,7 @@ export function StatTile({
   pulse = false,
   dimmed = false,
   highlight = false,
+  tone,
   tooltip,
   className,
 }: StatTileProps) {
@@ -45,7 +47,7 @@ export function StatTile({
       className={cn(
         "flex min-w-0 flex-col gap-1 border p-3",
         centered && "items-center text-center",
-        highlight ? "border-primary/40" : "border-border",
+        tone ? STAT_TILE_TONE_CLASSNAME[tone].border : highlight ? "border-primary/40" : "border-border",
         dimmed && "opacity-50",
         className,
       )}
@@ -58,7 +60,7 @@ export function StatTile({
         </div>
       )}
       {mono ? (
-        <Text size="lg" tone="inherit" mono tabular>
+        <Text size="lg" tone="inherit" mono tabular className={tone ? STAT_TILE_TONE_CLASSNAME[tone].figure : undefined}>
           {value}
         </Text>
       ) : (
