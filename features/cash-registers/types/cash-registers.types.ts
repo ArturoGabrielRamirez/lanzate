@@ -786,6 +786,8 @@ export interface CashRegisterSummaryRow {
   openShift: { id: string; openedByUserId: string; openedAt: Date } | null;
   /** Stage 16: the register's `PENDING` supplier payments; always `[]` unless the viewer is a supervisor (spec §4.8). */
   pendingSupplierPayments: CashShiftPendingSupplierPaymentRow[];
+  /** When the register's latest shift (open or closed) was opened; `null` if it never had one. */
+  lastShiftOpenedAt: Date | null;
 }
 
 /** "Retirar efectivo" / "Aportar efectivo" on a free register, between shifts (spec §4.17). */
@@ -834,15 +836,23 @@ export interface CashRegistersScreenBranch {
   isMain: boolean;
 }
 
-/** Everything `operations/cash-registers` reads to render (spec §6.3). */
+/**
+ * Everything `operations/cash-registers` reads to render (spec §6.3). `registers` is one page of the
+ * filtered list; `total` is the filtered count and `page` the effective page (clamped to the last).
+ * Without a query `getCashRegistersScreenData` returns every register (`pageSize` = their count).
+ */
 export interface CashRegistersScreenData {
   settings: StoreCashSettingsRow;
   branches: CashRegistersScreenBranch[];
   registers: CashRegisterScreenRow[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 export interface CashRegistersPageProps {
   params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /** What the viewer may do on the cash-registers screen (spec §7). */
@@ -876,15 +886,17 @@ export interface CashRegisterListFilters {
   sort: string;
 }
 
+/** The filters plus the paging of the cash-registers list, as the server reads them from the URL. */
+export type CashRegisterListQuery = CashRegisterListFilters & { page: number; pageSize: number };
+
 export interface CashRegistersFiltersProps {
-  filters: CashRegisterListFilters;
-  onChange: (patch: Partial<CashRegisterListFilters>) => void;
-  onClear: () => void;
   branches: CashRegistersScreenBranch[];
   /** Offers the "pending supplier payments" filter. */
   canSupervise: boolean;
-  /** Shown at the right end of the row (the store's cash mode and "Nueva caja"). */
+  /** Before the primary action at the end of the row (the store's cash mode). */
   trailing?: ReactNode;
+  /** The row's CTA ("Nueva caja"). */
+  primaryAction?: ReactNode;
 }
 
 export interface CashRegisterModeBadgeProps {

@@ -5,9 +5,9 @@ import {
 import type { CashRegisterListFilters, CashRegisterScreenRow } from '@/features/cash-registers/types/cash-registers.types';
 
 /**
- * The registers the cash-registers list shows for its filters. The screen
- * already has every active register, so it filters here instead of asking the
- * server again.
+ * The registers the cash-registers list shows for its filters. Server-only: the
+ * screen's data function builds every register (the plan-blocked status and the
+ * cashier names need the whole set), applies this and then cuts the page.
  *
  * - `search`: part of the register's, the branch's or the cashier's name, ignoring case and accents.
  * - `branchId`, `status`: an exact match; empty = all.

@@ -86,6 +86,7 @@ function register(overrides: Partial<CashRegisterScreenRow> = {}): CashRegisterS
     lastClosedCash: 1200,
     openShift: null,
     pendingSupplierPayments: [],
+    lastShiftOpenedAt: null,
     cashierName: null,
     ...overrides,
   };
@@ -102,6 +103,9 @@ describe('cash-registers screen permissions and row states', () => {
         settings={settings}
         branches={[{ id: 'branch-1', name: 'Centro', isMain: true }]}
         registers={[register()]}
+        total={[register()].length}
+        page={1}
+        pageSize={10}
         canConfigure={false}
         canSupervise
         canRecordMovements={false}
@@ -134,6 +138,9 @@ describe('cash-registers screen permissions and row states', () => {
         settings={settings}
         branches={[{ id: 'branch-1', name: 'Centro', isMain: true }]}
         registers={[register()]}
+        total={[register()].length}
+        page={1}
+        pageSize={10}
         canConfigure
         canSupervise={false}
         canRecordMovements={false}
@@ -151,7 +158,10 @@ describe('cash-registers screen permissions and row states', () => {
     expect(view.queryByText(/Lo puede cambiar el dueño/)).toBeNull();
     expect(view.getByRole('button', { name: 'Nueva caja' })).toBeTruthy();
     expect(view.getByRole('button', { name: 'Renombrar Caja principal' })).toBeTruthy();
-    expect(view.getByRole('button', { name: 'Archivar Caja principal' })).toBeTruthy();
+    // Archive is destructive, so it lives in the row's menu
+    expect(view.queryByRole('button', { name: 'Archivar Caja principal' })).toBeNull();
+    fireEvent.keyDown(view.getByRole('button', { name: 'Más opciones' }), { key: 'ArrowDown' });
+    expect(await view.findByText('Archivar Caja principal')).toBeTruthy();
     expect(view.queryByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeNull();
     expect(view.queryByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeNull();
   });
@@ -256,6 +266,9 @@ async function renderScreen(props: {
       settings={settings}
       branches={props.branches ?? BRANCHES}
       registers={props.registers ?? [register()]}
+      total={(props.registers ?? [register()]).length}
+      page={1}
+      pageSize={10}
       canConfigure={props.canConfigure ?? false}
       canSupervise={props.canSupervise}
       canRecordMovements={false}
@@ -305,7 +318,7 @@ describe('the registers list: one table with a filter row', () => {
     expect(view.getAllByText('Norte').length).toBeGreaterThan(0);
   });
 
-  it('the search in the URL keeps only the matching registers', async () => {
+  it('does not filter on the client: the server already did, so every row it sent is shown', async () => {
     const view = await renderScreen({
       canSupervise: true,
       branches: [...BRANCHES, NORTE],
@@ -313,11 +326,11 @@ describe('the registers list: one table with a filter row', () => {
       searchParams: { search: 'norte' },
     });
     expect(view.getByText('Caja Norte')).toBeTruthy();
-    expect(view.queryByText('Caja principal')).toBeNull();
+    expect(view.getByText('Caja principal')).toBeTruthy();
   });
 
   it('a filter that matches nothing says so', async () => {
-    const view = await renderScreen({ canSupervise: true, searchParams: { status: 'IN_USE' } });
+    const view = await renderScreen({ canSupervise: true, registers: [], searchParams: { status: 'IN_USE' } });
     expect(view.getByText(tCash.list.emptyFiltered)).toBeTruthy();
   });
 

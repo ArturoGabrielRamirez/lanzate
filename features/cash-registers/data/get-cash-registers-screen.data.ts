@@ -1,7 +1,9 @@
 import { ensureMainCashRegisterData } from '@/features/cash-registers/data/ensure-main-cash-register.data';
 import { getStoreCashSettingsData } from '@/features/cash-registers/data/get-store-cash-settings.data';
 import { listStoreCashRegistersData } from '@/features/cash-registers/data/list-store-cash-registers.data';
-import type { CashRegistersScreenData } from '@/features/cash-registers/types/cash-registers.types';
+import type { CashRegisterListQuery, CashRegistersScreenData } from '@/features/cash-registers/types/cash-registers.types';
+import { filterCashRegisters } from '@/features/cash-registers/utils/filter-cash-registers';
+import { paginate } from '@/features/global/utils/paginate';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -21,8 +23,20 @@ import { prisma } from '@/lib/prisma';
  * The caller has already checked the release flag and the viewer's permission
  * (spec §7). `viewerIsSupervisor` is passed through for the blind-close rule
  * of `listStoreCashRegistersData`.
+ *
+ * With a `query` (the list's filters, sort and paging, read from the URL) it
+ * builds every row first (the `PLAN_BLOCKED` status depends on the whole
+ * branch, and the cashier's name is searchable), filters and sorts them with
+ * `filterCashRegisters`, and returns just the requested page with the filtered
+ * `total`. The `pending` filter only applies to supervisors, the only ones who
+ * get the payments. Without a `query` (the cash-shifts page) every register
+ * comes back unpaginated.
  */
-export async function getCashRegistersScreenData(storeId: string, viewerIsSupervisor: boolean): Promise<CashRegistersScreenData> {
+export async function getCashRegistersScreenData(
+  storeId: string,
+  viewerIsSupervisor: boolean,
+  query?: CashRegisterListQuery,
+): Promise<CashRegistersScreenData> {
   const [settings, branches] = await Promise.all([
     getStoreCashSettingsData(prisma, storeId),
     prisma.branch.findMany({
@@ -58,12 +72,17 @@ export async function getCashRegistersScreenData(storeId: string, viewerIsSuperv
     cashiers.map((user) => [user.id, user.isAnonymized ? null : (user.displayName ?? user.username)]),
   );
 
-  return {
-    settings,
-    branches,
-    registers: registers.map((register) => ({
-      ...register,
-      cashierName: register.openShift ? (cashierNameById.get(register.openShift.openedByUserId) ?? null) : null,
-    })),
-  };
+  const screenRows = registers.map((register) => ({
+    ...register,
+    cashierName: register.openShift ? (cashierNameById.get(register.openShift.openedByUserId) ?? null) : null,
+  }));
+
+  if (!query) {
+    return { settings, branches, registers: screenRows, total: screenRows.length, page: 1, pageSize: screenRows.length };
+  }
+
+  const filtered = filterCashRegisters(screenRows, { ...query, pending: viewerIsSupervisor ? query.pending : '' });
+  const { items, total, page } = paginate(filtered, query.page, query.pageSize);
+
+  return { settings, branches, registers: items, total, page, pageSize: query.pageSize };
 }

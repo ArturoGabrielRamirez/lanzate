@@ -1,7 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useQueryStates } from 'nuqs';
+import { useEffect, useState, useTransition } from 'react';
 
+import { CASH_REGISTER_LIST_QUERY_PARSERS } from '@/features/cash-registers/constants/cash-register-list-query.constants';
 import {
   CASH_REGISTER_LIST_DEFAULT_SORT,
   CASH_REGISTER_LIST_PENDING_ONLY,
@@ -11,22 +14,61 @@ import {
 import type { CashRegistersFiltersProps } from '@/features/cash-registers/types/cash-registers.types';
 import { ActiveFiltersBadge } from '@/features/global/components/active-filters-badge/active-filters-badge';
 import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
+import { ListToolbar } from '@/features/global/components/list-toolbar/list-toolbar';
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { SearchField } from '@/features/global/components/search-field/search-field';
+import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 
 /** The "all" option of each select filter. */
 const ALL = '';
 
 /**
- * The filter row of the cash-registers list: a search box (register, branch
- * or cashier name) and the Filters dialog with branch, status, pending
- * supplier payments (supervisors only) and order, plus ActiveFiltersBadge to
- * clear them all. The values live in the URL (the parent owns them); the
- * list is filtered on the client, so nothing waits for the server.
+ * The toolbar of the cash-registers list: a search box (register, branch or
+ * cashier name) and the Filters dialog with branch, status, pending supplier
+ * payments (supervisors only) and order, plus ActiveFiltersBadge to clear
+ * them all. The values live in the URL and the server filters, sorts and
+ * pages (`getCashRegistersScreenData`), so every change writes the URL with
+ * `shallow: false` and goes back to page 1.
  */
-export function CashRegistersFilters({ filters, onChange, onClear, branches, canSupervise, trailing }: CashRegistersFiltersProps) {
+export function CashRegistersFilters({ branches, canSupervise, trailing, primaryAction }: CashRegistersFiltersProps) {
   const t = useTranslations('store.cashRegisters.list');
   const tStatus = useTranslations('store.cashRegisters.status');
+  const [isPending, startTransition] = useTransition();
+
+  // shallow: false makes the server run the filters again
+  const [params, setParams] = useQueryStates(CASH_REGISTER_LIST_QUERY_PARSERS, { shallow: false });
+
+  const [localSearch, setLocalSearch] = useState(params.search);
+
+  // Follow the URL (browser back/forward, "clear")
+  useEffect(() => {
+    setLocalSearch(params.search);
+  }, [params.search]);
+
+  // Debounced search write
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (localSearch !== params.search) {
+        startTransition(() => {
+          void setParams({ search: localSearch, page: 1 });
+        });
+      }
+    }, DEBOUNCE_SEARCH);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [localSearch]);
+
+  const change = (patch: Partial<typeof params>) => {
+    startTransition(() => {
+      void setParams({ ...patch, page: 1 });
+    });
+  };
+
+  const clearDialogFilters = () => change({ branchId: ALL, status: ALL, pending: ALL, sort: CASH_REGISTER_LIST_DEFAULT_SORT });
+  const clearAll = () => {
+    setLocalSearch('');
+    change({ search: '', branchId: ALL, status: ALL, pending: ALL, sort: CASH_REGISTER_LIST_DEFAULT_SORT });
+  };
 
   const branchOptions = [
     { value: ALL, label: t('filters.allBranches') },
@@ -47,47 +89,50 @@ export function CashRegistersFilters({ filters, onChange, onClear, branches, can
   ];
 
   const dialogFiltersCount = [
-    filters.branchId !== ALL,
-    filters.status !== ALL,
-    canSupervise && filters.pending !== ALL,
-    filters.sort !== CASH_REGISTER_LIST_DEFAULT_SORT,
+    params.branchId !== ALL,
+    params.status !== ALL,
+    canSupervise && params.pending !== ALL,
+    params.sort !== CASH_REGISTER_LIST_DEFAULT_SORT,
   ].filter(Boolean).length;
-  const activeFiltersCount = dialogFiltersCount + (filters.search ? 1 : 0);
+  const activeFiltersCount = dialogFiltersCount + (params.search ? 1 : 0);
 
   return (
-    <div className="flex items-center gap-2">
-      <div className="min-w-0 flex-1 md:w-55 md:flex-none">
-        <SearchField
-          label={t('search.label')}
-          placeholder={t('search.placeholder')}
-          value={filters.search}
-          onValueChange={(value) => onChange({ search: value })}
-          clearLabel={t('search.clear')}
-        />
-      </div>
-      <FiltersDialog
-        count={dialogFiltersCount}
-        onClear={() => onChange({ branchId: ALL, status: ALL, pending: ALL, sort: CASH_REGISTER_LIST_DEFAULT_SORT })}
-      >
-        {branches.length > 1 && (
-          <FiltersDialogField label={t('filters.branchLabel')}>
-            <OptionSelect value={filters.branchId} onChange={(value) => onChange({ branchId: value })} options={branchOptions} />
+    <ListToolbar
+      search={
+        <div className="min-w-0 flex-1 md:w-55 md:flex-none">
+          <SearchField
+            label={t('search.label')}
+            placeholder={t('search.placeholder')}
+            value={localSearch}
+            onValueChange={setLocalSearch}
+            clearLabel={t('search.clear')}
+            isPending={isPending}
+          />
+        </div>
+      }
+      filters={
+        <FiltersDialog count={dialogFiltersCount} onClear={clearDialogFilters} isPending={isPending}>
+          {branches.length > 1 && (
+            <FiltersDialogField label={t('filters.branchLabel')}>
+              <OptionSelect value={params.branchId} onChange={(value) => change({ branchId: value })} options={branchOptions} />
+            </FiltersDialogField>
+          )}
+          <FiltersDialogField label={t('filters.statusLabel')}>
+            <OptionSelect value={params.status} onChange={(value) => change({ status: value })} options={statusOptions} />
           </FiltersDialogField>
-        )}
-        <FiltersDialogField label={t('filters.statusLabel')}>
-          <OptionSelect value={filters.status} onChange={(value) => onChange({ status: value })} options={statusOptions} />
-        </FiltersDialogField>
-        {canSupervise && (
-          <FiltersDialogField label={t('filters.pendingLabel')}>
-            <OptionSelect value={filters.pending} onChange={(value) => onChange({ pending: value })} options={pendingOptions} />
+          {canSupervise && (
+            <FiltersDialogField label={t('filters.pendingLabel')}>
+              <OptionSelect value={params.pending} onChange={(value) => change({ pending: value })} options={pendingOptions} />
+            </FiltersDialogField>
+          )}
+          <FiltersDialogField label={t('filters.sortLabel')}>
+            <OptionSelect value={params.sort} onChange={(value) => change({ sort: value })} options={sortOptions} />
           </FiltersDialogField>
-        )}
-        <FiltersDialogField label={t('filters.sortLabel')}>
-          <OptionSelect value={filters.sort} onChange={(value) => onChange({ sort: value })} options={sortOptions} />
-        </FiltersDialogField>
-      </FiltersDialog>
-      <ActiveFiltersBadge count={activeFiltersCount} onClear={onClear} />
-      {trailing && <div className="ml-auto flex shrink-0 items-center gap-2">{trailing}</div>}
-    </div>
+        </FiltersDialog>
+      }
+      activeFilters={<ActiveFiltersBadge count={activeFiltersCount} onClear={clearAll} isPending={isPending} />}
+      trailing={trailing}
+      primaryAction={primaryAction}
+    />
   );
 }

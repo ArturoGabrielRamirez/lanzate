@@ -90,6 +90,7 @@ function register(overrides: Partial<CashRegisterScreenRow> = {}): CashRegisterS
     lastClosedCash: 0,
     openShift: null,
     pendingSupplierPayments: [],
+    lastShiftOpenedAt: null,
     cashierName: null,
     ...overrides,
   };
@@ -115,6 +116,9 @@ describe('cash-registers screen: "Asignar pago a proveedor" and the table', () =
         settings={{ mode: options.mode ?? 'OPTIONAL', closeTolerance: 0, blindClose: false, largeExpenseThreshold: null }}
         branches={[{ id: 'branch-1', name: 'Centro', isMain: true }]}
         registers={options.registers ?? [register()]}
+        total={(options.registers ?? [register()]).length}
+        page={1}
+        pageSize={10}
         canConfigure={false}
         canSupervise={options.canSupervise ?? true}
         canRecordMovements={options.canRecordMovements ?? false}

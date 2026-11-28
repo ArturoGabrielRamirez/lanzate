@@ -2057,7 +2057,10 @@
         "viewShiftAria": "View the open shift on {name}",
         "closeShiftAria": "Close the open shift on {name}",
         "assignSupplierPaymentAria": "Assign a supplier payment on {name}",
-        "reserved": "{amount} reserved"
+        "reserved": "{amount} reserved",
+        "lastOpening": "Last opened: {date}",
+        "neverOpened": "No shifts yet",
+        "moreOptionsAria": "More options"
       },
       "actions": {
         "create": "New register",

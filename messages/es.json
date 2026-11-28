@@ -2061,7 +2061,10 @@
         "viewShiftAria": "Ver el turno abierto en {name}",
         "closeShiftAria": "Cerrar el turno abierto en {name}",
         "assignSupplierPaymentAria": "Asignar pago a proveedor en {name}",
-        "reserved": "{amount} reservados"
+        "reserved": "{amount} reservados",
+        "lastOpening": "Última apertura: {date}",
+        "neverOpened": "Sin turnos todavía",
+        "moreOptionsAria": "Más opciones"
       },
       "actions": {
         "create": "Nueva caja",

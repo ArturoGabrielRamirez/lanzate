@@ -28,4 +28,15 @@ export const LIST_PAGE_AUDIT_FILES: string[] = [
   'features/employees/components/employees-list-skeleton.tsx',
   'features/employees/utils/build-employees-banner.ts',
   'features/employees/constants/employee-status.constants.ts',
+  // operations/cash-registers
+  'app/[locale]/(private)/stores/[subdomain]/operations/cash-registers/page.tsx',
+  'app/[locale]/(private)/stores/[subdomain]/operations/cash-registers/loading.tsx',
+  'features/cash-registers/components/admin/cash-registers-page-content.tsx',
+  'features/cash-registers/components/admin/cash-registers-filters.tsx',
+  'features/cash-registers/components/admin/cash-register-row.tsx',
+  'features/cash-registers/components/admin/cash-register-list-column-header.tsx',
+  'features/cash-registers/components/admin/cash-registers-list-skeleton.tsx',
+  'features/cash-registers/utils/parse-cash-register-list-params.ts',
+  'features/cash-registers/constants/cash-register-status.constants.ts',
+  'features/cash-registers/constants/cash-register-list-query.constants.ts',
 ];

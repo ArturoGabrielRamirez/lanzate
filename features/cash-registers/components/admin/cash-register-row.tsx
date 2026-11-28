@@ -1,22 +1,20 @@
 'use client';
 
-import { Archive, Banknote, BanknoteArrowDown, BanknoteArrowUp, Lock, Pencil, ReceiptText } from 'lucide-react';
+import { Archive, Banknote, BanknoteArrowDown, BanknoteArrowUp, Eye, Lock, Pencil, ReceiptText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import {
-  CASH_REGISTER_ROW_GRID_CLASSNAME,
-  CASH_REGISTER_STATUS_BADGE_VARIANTS,
-} from '@/features/cash-registers/constants/cash-registers-table.constants';
+import { CASH_REGISTER_STATUS_TONE } from '@/features/cash-registers/constants/cash-register-status.constants';
+import { CASH_REGISTER_ROW_GRID_CLASSNAME } from '@/features/cash-registers/constants/cash-registers-table.constants';
 import type { CashRegisterRowProps } from '@/features/cash-registers/types/cash-registers.types';
 import { cashShiftDetailHref } from '@/features/cash-registers/utils/cash-shift-detail-href';
-import { formatShiftOpenedAt } from '@/features/cash-registers/utils/format-shift-opened-at';
-import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
-import { Button } from '@/features/global/components/button/button';
-import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
+import { Money } from '@/features/global/components/money/money';
+import { RowActions } from '@/features/global/components/row-actions/row-actions';
+import { StatusBadge } from '@/features/global/components/status-badge/status-badge';
 import { Text } from '@/features/global/components/typography/text/text';
-import { formatCurrency } from '@/features/global/utils/format-currency';
+import { formatDisplayDateTime } from '@/features/global/utils/format-display-date';
+import { formatMoney } from '@/features/global/utils/format-money';
 
 /**
  * One register of the cash-registers screen (spec §6.3): name, status, the cash
@@ -29,10 +27,13 @@ import { formatCurrency } from '@/features/global/utils/format-currency';
  * - supervisor, stage 16: "Asignar pago a proveedor" while the store mode isn't
  *   "Sin cajas" and the register isn't blocked by the plan (spec §4.8), and the
  *   "reservados" line when the register has pending supplier payments;
- * - `can_manage_branches`: rename and archive;
+ * - `can_manage_branches`: rename and archive (archive, being destructive, lives in the row's menu);
  * - supervisor, on a register in use (stage 13): see the open shift's detail
  *   and close it, whoever's it is (spec §6.3).
  * The server re-checks every one of them.
+ *
+ * Under the name, a register that isn't in use says when it was last opened
+ * (`lastShiftOpenedAt`) or that it never was; one in use shows who has it and since when.
  */
 export function CashRegisterRow({
   register,
@@ -50,10 +51,17 @@ export function CashRegisterRow({
   const t = useTranslations('store.cashRegisters');
 
   const statusLabel = t(`status.${register.status}`);
+  const statusTone = CASH_REGISTER_STATUS_TONE[register.status];
   // null: hidden by the blind close for someone who doesn't supervise (spec §4.2 "Listar").
-  const cashLabel = register.lastClosedCash === null ? t('row.cashHidden') : formatCurrency(register.lastClosedCash);
+  const cashLabel = register.lastClosedCash === null ? t('row.cashHidden') : formatMoney(register.lastClosedCash);
   const cashierLabel = register.openShift ? (register.cashierName ?? t('row.unknownCashier')) : null;
-  const sinceLabel = register.openShift ? t('row.since', { date: formatShiftOpenedAt(register.openShift.openedAt) }) : null;
+  const sinceLabel = register.openShift ? t('row.since', { date: formatDisplayDateTime(register.openShift.openedAt) }) : null;
+  const lastOpeningLabel =
+    register.status === 'IN_USE'
+      ? null
+      : register.lastShiftOpenedAt
+        ? t('row.lastOpening', { date: formatDisplayDateTime(register.lastShiftOpenedAt) })
+        : t('row.neverOpened');
 
   const hasNoShift = register.status !== 'IN_USE';
   const canWithdraw = canSupervise && hasNoShift && (register.lastClosedCash ?? 0) > 0;
@@ -62,7 +70,7 @@ export function CashRegisterRow({
   const reservedLabel =
     register.pendingSupplierPayments.length > 0
       ? t('row.reserved', {
-          amount: formatCurrency(Math.round(register.pendingSupplierPayments.reduce((sum, payment) => sum + payment.assignedAmount, 0) * 100) / 100),
+          amount: formatMoney(Math.round(register.pendingSupplierPayments.reduce((sum, payment) => sum + payment.assignedAmount, 0) * 100) / 100),
         })
       : null;
   const openShiftId = canSupervise && register.status === 'IN_USE' ? (register.openShift?.id ?? null) : null;
@@ -77,9 +85,7 @@ export function CashRegisterRow({
             {showBranch && <span className="block truncate text-xs text-muted-foreground">{register.branchName}</span>}
             {/* Below md the status and cash columns are hidden: keep them readable here. */}
             <span className="flex flex-wrap items-center gap-2 md:hidden">
-              <Badge size="sm" variant={CASH_REGISTER_STATUS_BADGE_VARIANTS[register.status]}>
-                {statusLabel}
-              </Badge>
+              <StatusBadge tone={statusTone}>{statusLabel}</StatusBadge>
               <Text as="span" size="caption" mono>{cashLabel}</Text>
             </span>
             {cashierLabel && (
@@ -87,19 +93,22 @@ export function CashRegisterRow({
                 {cashierLabel} · {sinceLabel}
               </span>
             )}
+            {lastOpeningLabel && <span className="block truncate text-xs text-muted-foreground">{lastOpeningLabel}</span>}
             {reservedLabel && <span className="block truncate text-xs text-muted-foreground">{reservedLabel}</span>}
           </>
         }
       />
 
       <BaseCardContent className="hidden items-center justify-center md:flex">
-        <Badge size="sm" variant={CASH_REGISTER_STATUS_BADGE_VARIANTS[register.status]}>
-          {statusLabel}
-        </Badge>
+        <StatusBadge tone={statusTone}>{statusLabel}</StatusBadge>
       </BaseCardContent>
 
       <BaseCardContent className="hidden items-center justify-center md:flex">
-        <Text as="span" size="xs" mono tone="inherit">{cashLabel}</Text>
+        {register.lastClosedCash === null ? (
+          <Text as="span" size="xs" mono tone="inherit">{cashLabel}</Text>
+        ) : (
+          <Money amount={register.lastClosedCash} />
+        )}
       </BaseCardContent>
 
       <BaseCardContent className="hidden flex-col justify-center gap-0.5 xl:flex">
@@ -113,84 +122,65 @@ export function CashRegisterRow({
         )}
       </BaseCardContent>
 
-      <BaseCardFooter align="center">
-        <div className="flex items-center gap-1">
-          {openShiftId && (
-            <>
-              <ViewDetailsButton
-                href={cashShiftDetailHref(subdomain, openShiftId)}
-                size="icon-xs"
-                variant="ghost"
-                label={t('row.viewShiftAria', { name: register.name })}
-              />
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                onClick={() => onCloseShift(register)}
-                aria-label={t('row.closeShiftAria', { name: register.name })}
-                tooltip={t('actions.closeShift')}
-              >
-                <Lock className="size-3.5" />
-              </Button>
-            </>
-          )}
-          {canWithdraw && (
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              onClick={() => onMoveCash(register, 'withdraw')}
-              aria-label={t('row.withdrawAria', { name: register.name })}
-              tooltip={t('actions.withdraw')}
-            >
-              <BanknoteArrowDown className="size-3.5" />
-            </Button>
-          )}
-          {canContribute && (
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              onClick={() => onMoveCash(register, 'contribute')}
-              aria-label={t('row.contributeAria', { name: register.name })}
-              tooltip={t('actions.contribute')}
-            >
-              <BanknoteArrowUp className="size-3.5" />
-            </Button>
-          )}
-          {canAssignSupplierPayment && (
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              onClick={() => onAssignSupplierPayment(register)}
-              aria-label={t('row.assignSupplierPaymentAria', { name: register.name })}
-              tooltip={t('actions.assignSupplierPayment')}
-            >
-              <ReceiptText className="size-3.5" />
-            </Button>
-          )}
-          {canConfigure && (
-            <>
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                onClick={() => onRename(register)}
-                aria-label={t('row.renameAria', { name: register.name })}
-                tooltip={t('actions.rename')}
-              >
-                <Pencil className="size-3.5" />
-              </Button>
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                className="text-destructive! hover:text-destructive!"
-                onClick={() => onArchive(register)}
-                aria-label={t('row.archiveAria', { name: register.name })}
-                tooltip={t('actions.archive')}
-              >
-                <Archive className="size-3.5" />
-              </Button>
-            </>
-          )}
-        </div>
+      <BaseCardFooter align="center" className="gap-1.5">
+        <RowActions
+          menuTitle={t('row.moreOptionsAria')}
+          menuDescription={[register.name, register.branchName].join(' · ')}
+          actions={[
+            {
+              key: 'view-shift',
+              kind: 'view',
+              label: t('row.viewShiftAria', { name: register.name }),
+              icon: <Eye />,
+              href: openShiftId ? cashShiftDetailHref(subdomain, openShiftId) : undefined,
+              hidden: !openShiftId,
+            },
+            {
+              key: 'close-shift',
+              label: t('row.closeShiftAria', { name: register.name }),
+              icon: <Lock />,
+              hidden: !openShiftId,
+              onSelect: () => onCloseShift(register),
+            },
+            {
+              key: 'withdraw',
+              label: t('row.withdrawAria', { name: register.name }),
+              icon: <BanknoteArrowDown />,
+              hidden: !canWithdraw,
+              onSelect: () => onMoveCash(register, 'withdraw'),
+            },
+            {
+              key: 'contribute',
+              label: t('row.contributeAria', { name: register.name }),
+              icon: <BanknoteArrowUp />,
+              hidden: !canContribute,
+              onSelect: () => onMoveCash(register, 'contribute'),
+            },
+            {
+              key: 'assign-supplier-payment',
+              label: t('row.assignSupplierPaymentAria', { name: register.name }),
+              icon: <ReceiptText />,
+              hidden: !canAssignSupplierPayment,
+              onSelect: () => onAssignSupplierPayment(register),
+            },
+            {
+              key: 'rename',
+              kind: 'edit',
+              label: t('row.renameAria', { name: register.name }),
+              icon: <Pencil />,
+              hidden: !canConfigure,
+              onSelect: () => onRename(register),
+            },
+            {
+              key: 'archive',
+              label: t('row.archiveAria', { name: register.name }),
+              icon: <Archive />,
+              destructive: true,
+              hidden: !canConfigure,
+              onSelect: () => onArchive(register),
+            },
+          ]}
+        />
       </BaseCardFooter>
     </IndustrialTableRow>
   );
