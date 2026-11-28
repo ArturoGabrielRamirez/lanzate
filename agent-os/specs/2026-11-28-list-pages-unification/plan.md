@@ -26,6 +26,7 @@
 - Moneda `$ 1.234,56` (espacio fino U+202F tras el símbolo, mono con `tabular-nums`, a la derecha); fechas `dd/MM/yyyy HH:mm` en 24 h y zona `DEFAULT_TIME_ZONE` de `features/global/constants/time-zone.constants.ts`.
 - Orden de acciones por fila: ver, editar, copiar, duplicar, acciones propias, y `DropDrawer` con lo destructivo al final. Toda acción lleva tooltip y `aria-label`. Una acción que no aplica al estado se muestra deshabilitada con tooltip del motivo; las de permisos se siguen ocultando.
 - No se borra ninguna acción existente de ninguna fila ni de ningún slot.
+- **Un solo estilo para todos los botones de fila** (acciones, ver detalle, expandir, copiar): `variant="outline"` y `size="icon-xs"`, siempre. Las constantes `ROW_ACTION_BUTTON_VARIANT` y `ROW_ACTION_BUTTON_SIZE` de `features/global/constants/row-actions.constants.ts` son la única fuente: ninguna fila escribe `ghost`, `default` ni `icon-sm` a mano. Hoy `ExpandToggleButton` sin `size` cae en `icon-sm` (es el expandir más grande de `products/expiry`) y varias filas usan `ghost` (empleados, invitaciones, cajas, turnos, lotes).
 
 ## Ajustes respecto del diseño (decisiones de este plan)
 
@@ -118,7 +119,7 @@
 ### Task 5: RowActions
 
 **Files:**
-- Create: `features/global/components/row-actions/row-actions.tsx`, `features/global/types/row-actions.types.ts`
+- Create: `features/global/components/row-actions/row-actions.tsx`, `features/global/types/row-actions.types.ts`, `features/global/constants/row-actions.constants.ts` (`ROW_ACTION_BUTTON_VARIANT = 'outline'`, `ROW_ACTION_BUTTON_SIZE = 'icon-xs'`; las usan `RowActions` y todas las filas para `ViewDetailsButton` y `ExpandToggleButton`)
 - Test: `__tests__/features/global/components/row-actions.test.tsx`
 
 **Interfaces:**
@@ -133,9 +134,9 @@
   }
   RowActions({ actions, menuTitle, menuDescription, isSelected? }): JSX
   ```
-  Orden: `view`, `edit`, `copy`, `duplicate`, `custom` (en el orden recibido). En escritorio las no destructivas son `Button variant="ghost" size="icon-xs"` con tooltip y `aria-label`; las destructivas van dentro de un `DropDrawer` (botón "más acciones"). En celular todo va dentro del `DropDrawer`. `hidden` no se dibuja; `disabled` se dibuja deshabilitada y el tooltip muestra `disabledReason`. Si hay `shortcut`, se envuelve con `WithShortcut` y, con `isSelected`, se muestra el `ShortcutBadge`, igual que las filas de hoy.
+  Orden: `view`, `edit`, `copy`, `duplicate`, `custom` (en el orden recibido). En escritorio las no destructivas son `Button` con `ROW_ACTION_BUTTON_VARIANT` y `ROW_ACTION_BUTTON_SIZE` (outline, `icon-xs`) con tooltip y `aria-label`; las destructivas van dentro de un `DropDrawer` (botón "más acciones"). En celular todo va dentro del `DropDrawer`. `hidden` no se dibuja; `disabled` se dibuja deshabilitada y el tooltip muestra `disabledReason`. Si hay `shortcut`, se envuelve con `WithShortcut` y, con `isSelected`, se muestra el `ShortcutBadge`, igual que las filas de hoy.
 
-- [ ] **Step 1: Write the failing tests**: (a) con acciones dadas en desorden (`custom`, `edit`, `view`) el DOM las muestra como ver, editar, custom; (b) una acción `destructive` no aparece como botón suelto sino dentro del menú; (c) una `disabled` con `disabledReason` está `disabled` y su tooltip tiene ese texto; (d) una `hidden` no está en el DOM; (e) todo botón tiene `aria-label`.
+- [ ] **Step 1: Write the failing tests**: (a) con acciones dadas en desorden (`custom`, `edit`, `view`) el DOM las muestra como ver, editar, custom; (b) una acción `destructive` no aparece como botón suelto sino dentro del menú; (c) una `disabled` con `disabledReason` está `disabled` y su tooltip tiene ese texto; (d) una `hidden` no está en el DOM; (e) todo botón tiene `aria-label`; (f) todo botón de `RowActions`, incluido el del menú "más acciones", tiene las clases de `variant="outline"` y `size="icon-xs"` (no `ghost`).
 - [ ] **Step 2: Run to verify they fail**: `bun run test row-actions` → FAIL.
 - [ ] **Step 3: Implement.** `view` con `href` reutiliza `ViewDetailsButton`; `copy` reutiliza `CopyButton`. Mirar `branch-card-row.tsx` y `product-card-row.tsx` para conservar el comportamiento del menú de celular y de los atajos antes de reemplazarlos.
 - [ ] **Step 4: Run to verify they pass**: `bun run test row-actions` → PASS.
@@ -214,6 +215,8 @@
 
 Cada tarea de esta fase usa los globales de la Fase A, **conserva todas las acciones y controles existentes** (ver tablas del diseño), reemplaza los formatos locales por `formatMoney`, `formatDisplayDate` y `formatDisplayDateTime`, pasa los estados a `StatusBadge` con un mapa estado → tono en `constants/` de su feature, y actualiza el skeleton de la lista para que tenga la misma barra y footer (regla del refactor-log). Cada tarea termina con `bun run test <feature>`, `bun lint` y `bun typecheck` en verde, y un commit `refactor: <ruta> on shared list components`.
 
+Regla de botones en esta fase: en cada fila migrada, `ViewDetailsButton` y `ExpandToggleButton` reciben `variant={ROW_ACTION_BUTTON_VARIANT}` y `size={ROW_ACTION_BUTTON_SIZE}`; los demás botones de fila salen de `RowActions`. Si una fila tiene un botón propio fuera de `RowActions` (por ejemplo un `Button` de "Reportar" con texto), no es un botón de ícono y queda como está. El expandir de `products/expiry` (`expiry-tracked-section.tsx`) deja de usar `icon-sm`.
+
 Reglas de archivos en esta fase: cada `build*Banner`, parser de parámetros y action de exportar va en su propio archivo; los tipos que declaran (entradas, resultados, `CashRegisterListFilters` y similares) se agregan al archivo `types/*.types.ts` de la feature, no al util; los umbrales (3 días, 24 h) y los mapas estado → tono van en `constants/`. `ListBannerSpec` se define una sola vez en `features/global/types/list-banner.types.ts` (Tarea 4) y las features lo importan.
 
 Mapa de tonos común: activo, completado, gratis, aprobado → `success`; pendiente → `warning`; vencido, rechazado, retirado, error → `danger`; en revisión, informativo → `info`; inactivo, cancelado → `muted`.
@@ -246,7 +249,7 @@ Mapa de tonos común: activo, completado, gratis, aprobado → `success`; pendie
 
 ### Task 12: `operations/cash-registers` (filtros y paginación en servidor)
 
-**Files:** Modify `app/[locale]/(private)/stores/[subdomain]/operations/cash-registers/page.tsx`, `features/cash-registers/types/cash-registers.types.ts` (`CashRegistersPageProps` suma `searchParams`; `CashRegistersScreenData` pasa a llevar `registers` de la página más `total`, `page`, `pageSize`), `features/cash-registers/data/get-cash-registers-screen.data.ts`, `features/cash-registers/components/admin/cash-registers-page-content.tsx`, `cash-registers-filters.tsx`, `cash-register-row.tsx`, `cash-registers-list-skeleton.tsx`. Create `features/cash-registers/utils/parse-cash-register-list-params.ts`. Test `__tests__/features/cash-registers/cash-registers-list.test.tsx`, `__tests__/features/cash-registers/get-cash-registers-screen-paging.test.ts`.
+**Files:** Modify `app/[locale]/(private)/stores/[subdomain]/operations/cash-registers/page.tsx`, `features/cash-registers/types/cash-registers.types.ts` (`CashRegistersPageProps` suma `searchParams`; `CashRegistersScreenData` pasa a llevar `registers` de la página más `total`, `page`, `pageSize`; `CashRegisterSummaryRow` suma `lastShiftOpenedAt: Date | null`), `features/cash-registers/data/list-store-cash-registers.data.ts` (calcula `lastShiftOpenedAt` con un `prisma.cashShift.groupBy({ by: ['registerId'], where: { registerId: { in: ids } }, _max: { openedAt: true } })`, una sola consulta para todas las cajas), `features/cash-registers/data/get-cash-registers-screen.data.ts`, `features/cash-registers/components/admin/cash-registers-page-content.tsx`, `cash-registers-filters.tsx`, `cash-register-row.tsx`, `cash-registers-list-skeleton.tsx`. Create `features/cash-registers/utils/parse-cash-register-list-params.ts`. Test `__tests__/features/cash-registers/cash-registers-list.test.tsx`, `__tests__/features/cash-registers/get-cash-registers-screen-paging.test.ts`.
 
 **Interfaces:**
 - Consumes: `parseListPagination`, `paginate`, `filterCashRegisters` (que pasa a usarse solo en el servidor), `ListFooter`, `RowActions`, `formatMoney`.
@@ -254,9 +257,9 @@ Mapa de tonos común: activo, completado, gratis, aprobado → `success`; pendie
   - `parseCashRegisterListParams(searchParams): CashRegisterListFilters & { page: number; pageSize: number }`.
   - `getCashRegistersScreenData(storeId: string, viewerIsSupervisor: boolean, query: CashRegisterListFilters & { page: number; pageSize: number }): Promise<CashRegistersScreenData>` donde `registers` es solo la página y se suman `total: number`, `page: number`, `pageSize: number`. Arma todas las filas como hoy (incluido `PLAN_BLOCKED` y el nombre del cajero), aplica `filterCashRegisters` y `paginate`.
 
-- [ ] **Step 1: Write the failing tests**: con 12 cajas y `pageSize: 10`, la página 1 trae 10 filas y `total: 12`; la página 2 trae 2; `status: 'PLAN_BLOCKED'` filtra antes de paginar (el `total` es el de las filtradas); `page: 9` devuelve la última. UI: el footer muestra "12 ítems"; cambiar un filtro actualiza la URL con `page` en 1 y `shallow: false`. Acciones de una fila: ver turno, cerrar turno (si hay turno abierto), retirar, aportar, asignar pago a proveedor, renombrar y "archivar" dentro del menú (destructivo). El importe de última caja cerrada usa `$ 1.234,56`.
+- [ ] **Step 1: Write the failing tests**: con 12 cajas y `pageSize: 10`, la página 1 trae 10 filas y `total: 12`; la página 2 trae 2; `status: 'PLAN_BLOCKED'` filtra antes de paginar (el `total` es el de las filtradas); `page: 9` devuelve la última. UI: el footer muestra "12 ítems"; cambiar un filtro actualiza la URL con `page` en 1 y `shallow: false`. Acciones de una fila: ver turno, cerrar turno (si hay turno abierto), retirar, aportar, asignar pago a proveedor, renombrar y "archivar" dentro del menú (destructivo). El importe de última caja cerrada usa `$ 1.234,56`. Línea bajo el nombre de la caja: una caja libre o bloqueada por plan con `lastShiftOpenedAt = null` muestra `Sin turnos todavía`; con una fecha muestra `Última apertura: 28/11/2026 22:30` (`formatDisplayDateTime`); una caja en uso conserva su línea de hoy (`Abierta desde ... · cajero`) y no muestra la nueva. Datos: `listStoreCashRegistersData` devuelve el máximo de `openedAt` de todos sus turnos (abiertos o cerrados) por caja, y `null` si no tuvo ninguno (test con una caja sin turnos y otra con dos).
 - [ ] **Step 2: Run to verify they fail** → FAIL.
-- [ ] **Step 3: Implement.** Los filtros del componente escriben a la URL con `useQueryStates(..., { shallow: false })` y ya no filtran en el cliente. Botón "crear caja" (`actions.create`) como `primaryAction`, junto al badge de modo de caja. La tabla de pagos pendientes de proveedor muestra los de las cajas de la página. Las tarjetas de turnos vencidos y conflictos no cambian (no hay banner nuevo).
+- [ ] **Step 3: Implement.** Los filtros del componente escriben a la URL con `useQueryStates(..., { shallow: false })` y ya no filtran en el cliente. Botón "crear caja" (`actions.create`) como `primaryAction`, junto al badge de modo de caja. Los textos nuevos van en `store.cashRegisters.row.lastOpening` (con `{date}`) y `store.cashRegisters.row.neverOpened` en `es.json` y `en.json`. La línea va dentro del `description` del `BaseCardHeader`, en el estilo de las otras líneas secundarias (`text-xs text-muted-foreground`). La tabla de pagos pendientes de proveedor muestra los de las cajas de la página. Las tarjetas de turnos vencidos y conflictos no cambian (no hay banner nuevo).
 - [ ] **Step 4: Run to verify they pass** → PASS.
 - [ ] **Step 5: Commit.**
 
@@ -361,9 +364,9 @@ Mapa de tonos común: activo, completado, gratis, aprobado → `success`; pendie
 
 **Files:**
 - Create: `__tests__/features/global/list-pages-audit.test.ts`
-- Modify: `agent-os/refactor-log.md` (filas nuevas en el catálogo de la sección 2 para `ListPageLayout`, `ListToolbar`, `ListBanner`, `StatusBadge`, `RowActions`, `ListFooter`, `ExportCsvButton`, `Money`, `parseListPagination` y `paginate`; la fila del historial de la sección 3 se agrega al mergear), `agent-os/specs/2026-11-28-list-pages-unification/design.md` (estado: implementado)
+- Modify: `agent-os/refactor-log.md` (filas nuevas en el catálogo de la sección 2 (y corregir la fila "Botón de ícono solo" (hoy dice `ghost icon-xs` para filas de lista: pasa a `outline icon-xs`) para `ListPageLayout`, `ListToolbar`, `ListBanner`, `StatusBadge`, `RowActions`, `ListFooter`, `ExportCsvButton`, `Money`, `parseListPagination` y `paginate`; la fila del historial de la sección 3 se agrega al mergear), `agent-os/specs/2026-11-28-list-pages-unification/design.md` (estado: implementado)
 
-- [ ] **Step 1: Write the failing test**: lee los archivos de lista de las 10 rutas (los de las Tareas 10 a 19) y espera que ninguno contenga `toLocaleString(`, `new Intl.NumberFormat(`, ni `formatCurrency(`; ni `bg-green-`, `bg-red-`, `bg-amber-`, `bg-yellow-`, `bg-blue-`; y que todos los `*-list-container`/contenedores de lista importen `ListFooter`.
+- [ ] **Step 1: Write the failing test**: lee los archivos de lista de las 10 rutas (los de las Tareas 10 a 19) y espera que ninguno contenga `toLocaleString(`, `new Intl.NumberFormat(`, ni `formatCurrency(`; ni `bg-green-`, `bg-red-`, `bg-amber-`, `bg-yellow-`, `bg-blue-`; y que todos los `*-list-container`/contenedores de lista importen `ListFooter`; que en esos archivos todo `<ExpandToggleButton` y `<ViewDetailsButton` pase `ROW_ACTION_BUTTON_SIZE` y `ROW_ACTION_BUTTON_VARIANT`, y que ninguno tenga `size="icon-xs"` junto a `variant="ghost"`.
 - [ ] **Step 2: Run to verify it fails**: `bun run test list-pages-audit` → FAIL si queda algún formato o color a mano.
 - [ ] **Step 3: Corregir** lo que marque el test y actualizar el refactor-log.
 - [ ] **Step 4: Run the full suite**: `bun run test`, `bun lint` y `bun typecheck` → PASS.
