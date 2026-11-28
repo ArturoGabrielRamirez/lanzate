@@ -12,11 +12,21 @@ import { splitCurrencyDecimals } from '@/features/global/utils/split-currency-de
 
 describe('formatSummaryDate', () => {
   it('formats a date as dd.MM.yy', () => {
-    expect(formatSummaryDate(new Date(2026, 8, 12))).toBe('12.09.26');
+    expect(formatSummaryDate(new Date('2026-09-12T15:00:00Z'))).toBe('12.09.26');
   });
 
   it('accepts an ISO string', () => {
-    expect(formatSummaryDate(new Date(2026, 10, 26, 12).toISOString())).toBe('26.11.26');
+    expect(formatSummaryDate('2026-11-26T15:00:00.000Z')).toBe('26.11.26');
+  });
+
+  it('uses the Argentina day, whatever the time zone of the machine (a sale at 23:00 is not tomorrow)', () => {
+    // 2026-11-26 02:00 UTC is still the 25th at 23:00 in Argentina
+    expect(formatSummaryDate('2026-11-26T02:00:00Z')).toBe('25.11.26');
+  });
+
+  it('keeps the Argentina day just after UTC midnight and just before it', () => {
+    expect(formatSummaryDate('2026-11-26T02:59:00Z')).toBe('25.11.26');
+    expect(formatSummaryDate('2026-11-26T03:00:00Z')).toBe('26.11.26');
   });
 });
 
