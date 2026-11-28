@@ -2687,6 +2687,7 @@
       "settingsDanger": "Danger zone",
       "categories": "Categories",
       "expiry": "Batches",
+      "expiryReports": "Batch reports",
       "employees": "Employees",
       "cashRegisters": "Cash registers",
       "cashShifts": "Shift history",

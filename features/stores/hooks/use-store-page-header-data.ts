@@ -51,7 +51,16 @@ export function useStorePageHeaderData(subdomain: string): SectionPageHeaderData
   let title: string
   let breadcrumbs: BreadcrumbEntry[]
 
-  if (isProductSubPage) {
+  if (isProductSubPage && segments[1] === "expiry" && segments[2] === "reports") {
+    title = t("expiryReports")
+    breadcrumbs = [
+      { label: tLayout("stores"), href: storesListHref },
+      { label: subdomain, href: storeBase },
+      { label: config.label, href: `${storeBase}/products` },
+      { label: t("expiry"), href: `${storeBase}/products/expiry` },
+      { label: title },
+    ]
+  } else if (isProductSubPage) {
     const subsegment = segments[1] ?? ""
     const subPageLabel =
       subsegment === "categories" ? t("categories")
