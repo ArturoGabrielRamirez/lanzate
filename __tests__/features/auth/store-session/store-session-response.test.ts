@@ -12,6 +12,8 @@ import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 import {
   applyStoreSessionDecision,
   buildStoreSessionFallbackResponse,
+  getStoreSessionLogoutMarkCookieName,
+  getStoreSessionLogoutMarkCookieOptions,
   getStoreSessionStateCookieName,
   isSecureStoreSessionOrigin,
   logStoreSessionHostMismatch,
@@ -51,6 +53,95 @@ describe('isSecureStoreSessionOrigin / getStoreSessionStateCookieName', () => {
     expect(isSecureStoreSessionOrigin('')).toBe(false)
     expect(isSecureStoreSessionOrigin('null')).toBe(false)
     expect(getStoreSessionStateCookieName('')).toBe('lz-store-session-state')
+  })
+})
+
+describe('getStoreSessionLogoutMarkCookieName / Options', () => {
+  it('https: __Host- name; http, empty or odd origin: plain name', () => {
+    expect(getStoreSessionLogoutMarkCookieName('https://test.lanzate.app')).toBe('__Host-lz-store-logout')
+    expect(getStoreSessionLogoutMarkCookieName('http://test.localhost:3000')).toBe('lz-store-logout')
+    expect(getStoreSessionLogoutMarkCookieName('')).toBe('lz-store-logout')
+    expect(getStoreSessionLogoutMarkCookieName('null')).toBe('lz-store-logout')
+  })
+
+  it('https: Secure, HttpOnly, Lax, Path=/ and the given maxAge, no domain', () => {
+    expect(getStoreSessionLogoutMarkCookieOptions('https://test.lanzate.app', 604800)).toEqual({
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 604800,
+      secure: true,
+    })
+  })
+
+  it('http: no Secure; maxAge 0 is kept and Expires goes to the past (delete)', () => {
+    expect(getStoreSessionLogoutMarkCookieOptions('http://test.localhost:3000', 0)).toEqual({
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 0,
+      expires: new Date(0),
+      secure: false,
+    })
+  })
+
+  it('a write (maxAge > 0) carries no Expires', () => {
+    expect(getStoreSessionLogoutMarkCookieOptions('http://test.localhost:3000', 604800)).not.toHaveProperty('expires')
+  })
+})
+
+describe('deletions carry an Expires in the past (Next drops Max-Age=0 when it rebuilds the lines)', () => {
+  it('clearLogoutMark: Expires=Thu, 01 Jan 1970 next to Max-Age=0', () => {
+    const [cookie] = applyStoreSessionDecision({ location: '/es', clearLogoutMark: true }, 'http://test.localhost:3000').headers.getSetCookie()
+    expect(cookie).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT')
+    expect(cookie).toContain('Max-Age=0')
+  })
+
+  it('clearStateCookie: Expires=Thu, 01 Jan 1970 next to Max-Age=0', () => {
+    const [cookie] = applyStoreSessionDecision({ location: '/es', clearStateCookie: true }, 'http://test.localhost:3000').headers.getSetCookie()
+    expect(cookie).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT')
+    expect(cookie).toContain('Max-Age=0')
+  })
+
+  it('setting the state cookie carries no Expires in the past', () => {
+    const [cookie] = applyStoreSessionDecision({ location: '/es', setStateCookie: 'abc' }, 'http://test.localhost:3000').headers.getSetCookie()
+    expect(cookie).not.toContain('1970')
+  })
+})
+
+describe('applyStoreSessionDecision - clearLogoutMark', () => {
+  it('over http: deletes the plain-named mark with Max-Age=0 and the same attributes', () => {
+    const response = applyStoreSessionDecision({ location: '/es', clearLogoutMark: true }, 'http://test.localhost:3000')
+    const cookies = response.headers.getSetCookie()
+    expect(cookies).toHaveLength(1)
+    expect(cookies[0].startsWith('lz-store-logout=;')).toBe(true)
+    expect(cookies[0]).toContain('Max-Age=0')
+    expect(cookies[0]).toContain('HttpOnly')
+    expect(cookies[0]).toContain('Path=/')
+    expect(cookies[0].toLowerCase()).toContain('samesite=lax')
+    expect(cookies[0]).not.toContain('Secure')
+    expect(cookies[0]).not.toContain('Domain')
+  })
+
+  it('over https: deletes the __Host- mark with Secure', () => {
+    const response = applyStoreSessionDecision({ location: '/es', clearLogoutMark: true }, 'https://test.lanzate.app')
+    const [cookie] = response.headers.getSetCookie()
+    expect(cookie.startsWith('__Host-lz-store-logout=;')).toBe(true)
+    expect(cookie).toContain('Max-Age=0')
+    expect(cookie).toContain('Secure')
+  })
+
+  it('without the field (or false) the mark is not touched', () => {
+    expect(applyStoreSessionDecision({ location: '/es' }, APP).headers.getSetCookie()).toHaveLength(0)
+    expect(applyStoreSessionDecision({ location: '/es', clearLogoutMark: false }, APP).headers.getSetCookie()).toHaveLength(0)
+  })
+
+  it('together with clearStateCookie: two Set-Cookie, one per name, independent', () => {
+    const response = applyStoreSessionDecision({ location: '/es', clearStateCookie: true, clearLogoutMark: true }, APP)
+    const cookies = response.headers.getSetCookie()
+    expect(cookies).toHaveLength(2)
+    expect(cookies.some((c) => c.startsWith('lz-store-session-state=;'))).toBe(true)
+    expect(cookies.some((c) => c.startsWith('lz-store-logout=;'))).toBe(true)
   })
 })
 

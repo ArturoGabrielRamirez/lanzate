@@ -26,6 +26,25 @@ export const STORE_SESSION_STATE_COOKIE = {
   insecure: 'lz-store-session-state',
 } as const;
 
+/**
+ * Name of the "signed out on purpose" mark: a cookie of the store host that
+ * `handleStoreLogoutAction` leaves and `start` reads. Same __Host- rules as the
+ * state cookie. Carries no data (value `1`).
+ */
+export const STORE_SESSION_LOGOUT_MARK_COOKIE = {
+  secure: '__Host-lz-store-logout',
+  insecure: 'lz-store-logout',
+} as const;
+
+/** Life of the logout mark (seconds): 7 days. Not a security control */
+export const STORE_SESSION_LOGOUT_MARK_TTL_S = 604800;
+
+/** Query param `start` adds to `issue` when the mark is set (the only accepted value is `1`) */
+export const STORE_SESSION_CHOOSE_PARAM = 'choose';
+
+/** Route (after the locale) of the "continue as" screen on the root */
+export const STORE_SESSION_CONTINUE_ROUTE = '/store-session/continue';
+
 /** Max length of the path to go back to */
 export const STORE_SESSION_NEXT_MAX_LENGTH = 1024;
 

@@ -136,6 +136,7 @@ export async function startStoreSessionService(input: StartStoreSessionInput): P
     next,
     locale,
     page,
+    choose: input.logoutMark,
   });
 
   return { location, setStateCookie: state };
