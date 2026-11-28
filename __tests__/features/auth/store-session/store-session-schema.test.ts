@@ -93,6 +93,23 @@ describe('issueStoreSessionQuerySchema', () => {
   })
 })
 
+describe('issueStoreSessionQuerySchema - choose', () => {
+  const base = { host: 'test.localhost:3000', sh: VALID_SH, next: '/es/s/test' }
+
+  it("accepts '1' and keeps it", () => {
+    expect(issueStoreSessionQuerySchema.validateSync({ ...base, choose: '1' }).choose).toBe('1')
+  })
+
+  it('is optional', () => {
+    expect(valid(issueStoreSessionQuerySchema, base)).toBe(true)
+    expect(issueStoreSessionQuerySchema.validateSync(base).choose).toBeUndefined()
+  })
+
+  it.each(['0', '2', '', 'true', '01', 'yes'])('rejects %p', (choose) => {
+    expect(valid(issueStoreSessionQuerySchema, { ...base, choose })).toBe(false)
+  })
+})
+
 describe('completeStoreSessionQuerySchema - exactly one of code or error', () => {
   it('code alone is valid', () => {
     expect(valid(completeStoreSessionQuerySchema, { code: 'v1.abc' })).toBe(true)

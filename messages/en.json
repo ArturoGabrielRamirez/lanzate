@@ -283,6 +283,15 @@
     "storeContext": {
       "signingInFor": "You are signing in to {store}"
     },
+    "storeContinue": {
+      "title": "Which account do you want to use for {store}?",
+      "continueAs": "Continue as {name}",
+      "useOtherAccount": "Use another account",
+      "logoutWarning": "Your Lanzate session will be closed in this browser, including the panel. Then you choose which account to use for {store}.",
+      "backToStore": "Cancel and go back to the store",
+      "logoutError": "We couldn't sign you out. Try again.",
+      "pageTitle": "Choose an account"
+    },
     "login": {
       "page": {
         "title": "Login",

@@ -243,6 +243,15 @@
     "storeContext": {
       "signingInFor": "Iniciás sesión para {store}"
     },
+    "storeContinue": {
+      "title": "¿Con qué cuenta querés entrar a {store}?",
+      "continueAs": "Continuar como {name}",
+      "useOtherAccount": "Usar otra cuenta",
+      "logoutWarning": "Se cerrará tu sesión de Lanzate en este navegador, también la del panel. Después elegís con qué cuenta entrar a {store}.",
+      "backToStore": "Cancelar y volver a la tienda",
+      "logoutError": "No pudimos cerrar tu sesión. Probá de nuevo.",
+      "pageTitle": "Elegir cuenta"
+    },
     "login": {
       "page": {
         "title": "Iniciar sesion",

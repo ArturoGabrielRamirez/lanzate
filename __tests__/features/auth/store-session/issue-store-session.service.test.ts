@@ -470,3 +470,100 @@ describe('issueStoreSessionService - exits are absolute and never relative', () 
     expect(new URL(redirect).searchParams.get('host')).toBe('test.lanzate.app')
   })
 })
+
+describe('issueStoreSessionService - choose=1 (step 7b, spec 4.2)', () => {
+  const choose = (extra: Record<string, string | undefined> = {}) => baseQuery({ choose: '1', ...extra })
+
+  it('with a session: the "Continue as..." screen of the root; no generateLink, no limit, nothing sealed', async () => {
+    const decision = await run({ query: choose() })
+    const url = new URL(decision.location)
+    expect(url.origin).toBe(APP)
+    expect(url.pathname).toBe('/es/store-session/continue')
+    expect(url.searchParams.get('host')).toBe(STORE_HOST)
+    expect(url.searchParams.get('sh')).toBe(SH)
+    expect(url.searchParams.get('next')).toBe('/es/s/test/checkout')
+    expect(url.searchParams.get('page')).toBe('login')
+    expect(url.searchParams.has('choose')).toBe(false)
+    expect(url.searchParams.has('code')).toBe(false)
+    expect(decision.location).not.toContain('/complete')
+    expect(decision.setStateCookie).toBeUndefined()
+    expect(generateStoreSessionTokenData).not.toHaveBeenCalled()
+    expect(guardStoreSessionRateService).not.toHaveBeenCalled()
+    expect(burnStoreSessionTokenData).not.toHaveBeenCalled()
+  })
+
+  it('claimed travels to the screen', async () => {
+    const decision = await run({ query: choose({ claimed: '3' }) })
+    expect(new URL(decision.location).searchParams.get('claimed')).toBe('3')
+  })
+
+  it('a hostile next is replaced before reaching the screen', async () => {
+    const decision = await run({ query: choose({ next: '//evil.com' }) })
+    expect(new URL(decision.location).searchParams.get('next')).toBe('/es')
+    expect(decision.location).not.toContain('evil')
+  })
+
+  it('without a session: login whose redirect is this address WITHOUT choose', async () => {
+    getUser.mockImplementation(async () => ({ data: { user: null }, error: null }))
+    const decision = await run({ query: choose() })
+    expect(decision.location).toBe(`${APP}/es/login?redirect=${encodeURIComponent(expectedIssueAddress())}`)
+    const redirect = new URL(decision.location).searchParams.get('redirect') as string
+    expect(new URL(redirect).searchParams.has('choose')).toBe(false)
+    expect(generateStoreSessionTokenData).not.toHaveBeenCalled()
+  })
+
+  it('old terms: the screen comes first (no accept-terms yet), nothing issued', async () => {
+    getUserBySupabaseId.mockImplementation(async () => ({ ...GOOD_DB_USER, termsAcceptedVersion: 1 }))
+    const decision = await run({ query: choose() })
+    expect(new URL(decision.location).pathname).toBe('/es/store-session/continue')
+    expect(getLegalContentService).not.toHaveBeenCalled()
+    expect(generateStoreSessionTokenData).not.toHaveBeenCalled()
+  })
+
+  it('after continuing (issue without choose) old terms go to accept-terms, whose redirect has no choose', async () => {
+    getUserBySupabaseId.mockImplementation(async () => ({ ...GOOD_DB_USER, termsAcceptedVersion: 1 }))
+    const decision = await run()
+    expect(decision.location).toBe(`${APP}/es/accept-terms?redirect=${encodeURIComponent(expectedIssueAddress())}`)
+  })
+
+  it('an anonymized account: failed, no screen', async () => {
+    getUserBySupabaseId.mockImplementation(async () => ({ ...GOOD_DB_USER, isAnonymized: true }))
+    const decision = await run({ query: choose() })
+    expect(decision).toEqual({ location: `${STORE_ORIGIN}/auth/store-session/complete?error=store_session_failed` })
+  })
+
+  it('no row for the user: failed, no screen', async () => {
+    getUserBySupabaseId.mockImplementation(async () => {
+      throw new Error('not found')
+    })
+    const decision = await run({ query: choose() })
+    expect(decision).toEqual({ location: `${STORE_ORIGIN}/auth/store-session/complete?error=store_session_failed` })
+  })
+
+  it('without choose: the same exit as today (a code to complete, limit counted)', async () => {
+    const decision = await run()
+    expect(new URL(decision.location).pathname).toBe('/auth/store-session/complete')
+    expect(generateStoreSessionTokenData).toHaveBeenCalledTimes(1)
+    expect(guardStoreSessionRateService).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['2', '0', ''])('choose=%p fails the schema: the root home, no screen, no token', async (value) => {
+    const decision = await run({ query: choose({ choose: value }) })
+    expect(decision).toEqual({ location: `${APP}/es` })
+    expect(generateStoreSessionTokenData).not.toHaveBeenCalled()
+    expect(getUser).not.toHaveBeenCalled()
+  })
+
+  it('choose=1 with a tampered host or a hidden store never gets to the screen', async () => {
+    expect(await run({ query: choose({ host: 'evil.com' }) })).toEqual({ location: `${APP}/es` })
+    findStoreBySubdomainData.mockImplementation(async () => ({ ...VISIBLE_STORE, storefrontEnabled: false }))
+    expect(await run({ query: choose() })).toEqual({ location: `${APP}/es` })
+    expect(getUser).not.toHaveBeenCalled()
+  })
+
+  it('without the secret choose=1 still ends in unavailable (never the screen)', async () => {
+    delete process.env.AUTH_HANDOFF_SECRET
+    const decision = await run({ query: choose() })
+    expect(decision.location).toBe(`${STORE_ORIGIN}/auth/store-session/complete?error=store_session_unavailable`)
+  })
+})

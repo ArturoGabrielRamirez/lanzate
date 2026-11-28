@@ -104,3 +104,29 @@ export interface StoreSessionRequestBase {
   /** diagnostic only: request.url host differs from the header host */
   headerMismatch: boolean;
 }
+
+/** What the "Continue as..." screen draws (all addresses are built and validated on the server) */
+export interface StoreContinueView {
+  store: StoreLoginContextData;
+  account: {
+    username: string;
+    /** Null for accounts without an email (e.g. Facebook): the line is not drawn */
+    email: string | null;
+    avatarUrl: string | null;
+  };
+  /** `issue` without `choose`: continuing hands the session over */
+  continueUrl: string;
+  /** Login (or signup) of the root that comes back to `issue` without `choose` */
+  loginUrl: string;
+  /** Home of the store, to cancel without touching anything */
+  backToStoreUrl: string;
+  locale: string;
+}
+
+export type StoreContinueViewResult = { redirect: string } | { view: StoreContinueView };
+
+/** Props of the client part of the "Continue as..." screen */
+export interface StoreContinueActionsProps {
+  loginUrl: string;
+  storeName: string;
+}
