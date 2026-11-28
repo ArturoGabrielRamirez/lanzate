@@ -29,6 +29,27 @@ export interface BranchTopProductItem {
     hasOutOfStock: boolean;  // any variant has quantity === 0
 }
 
+/** A product of the branch as a row of the "Stock" section: its units and whether it is low or out of stock. */
+export interface BranchInventoryRow {
+    productId: string;
+    name: string;
+    status: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+    units: number;
+}
+
+/** A row of the summary version of the "Stock" section. */
+export interface BranchInventorySummaryItem {
+    key: 'totalUnits' | 'topProduct' | 'stockState';
+    label: string;
+    value: string;
+    /** Greys the value: nothing to pay attention to. */
+    muted?: boolean;
+}
+
+export type BranchInventoryView =
+    | { mode: 'table'; rows: BranchInventoryRow[] }
+    | { mode: 'summary'; items: BranchInventorySummaryItem[] };
+
 export interface GetBranchTopProductsInput {
     branchId: string;
     limit?: number;

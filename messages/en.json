@@ -1853,6 +1853,16 @@
         "closedNow": "Closed",
         "archivedBadge": "Archived",
         "archivedBanner": "This branch was archived. It's shown in read-only historical mode.",
+        "inventory": {
+          "columnProduct": "Product",
+          "columnStatus": "Status",
+          "columnStock": "Stock",
+          "empty": "No products loaded in this branch.",
+          "topProduct": "Product with the most stock",
+          "stockState": "Stock status",
+          "allGood": "All good",
+          "needsRestock": "{count, plural, one {# item to restock} other {# items to restock}}"
+        },
         "summary": {
           "tag": "Branch",
           "today": "Today",

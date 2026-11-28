@@ -1857,6 +1857,16 @@
         "closedNow": "Cerrada",
         "archivedBadge": "Archivada",
         "archivedBanner": "Esta sucursal fue archivada. Se muestra en modo solo lectura como historial.",
+        "inventory": {
+          "columnProduct": "Producto",
+          "columnStatus": "Estado",
+          "columnStock": "Stock",
+          "empty": "Sin productos cargados en esta sucursal.",
+          "topProduct": "Producto con más stock",
+          "stockState": "Estado del stock",
+          "allGood": "Todo en orden",
+          "needsRestock": "{count, plural, one {# artículo para reponer} other {# artículos para reponer}}"
+        },
         "summary": {
           "tag": "Sucursal",
           "today": "Hoy",

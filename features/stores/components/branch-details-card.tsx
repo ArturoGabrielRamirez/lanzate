@@ -7,13 +7,18 @@ import { DetailsCard } from "@/features/global/components/details-card/details-c
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
+import { IndustrialDataTable } from "@/features/global/components/industrial-table";
 import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
+import { INVENTORY_STATUS_MESSAGES } from "@/features/products/constants";
 import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
+import { BRANCH_INVENTORY_TABLE_MAX_PRODUCTS, BRANCH_INVENTORY_BADGE_VARIANT } from "@/features/stores/constants";
 import { getBranchPaymentMethodsData } from "@/features/stores/data/get-branch-payment-methods.data";
 import { getBranchStockSummaryService } from "@/features/stores/services/get-branch-stock-summary.service";
+import { getBranchTopProductsService } from "@/features/stores/services/get-branch-top-products.service";
 import type { BranchDetailsCardProps } from "@/features/stores/types/branch-detail.types";
 import { branchOpenBadgeVariant } from "@/features/stores/utils/branch-status-display";
+import { buildBranchInventory } from "@/features/stores/utils/build-branch-inventory";
 import {
   getTodaySchedule,
   isOpenNow,
@@ -23,12 +28,21 @@ import {
 export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: BranchDetailsCardProps) {
   const isArchived = branch.deletedAt !== null;
 
-  const [t, tDetail, stockSummary, paymentMethods] = await Promise.all([
+  const [t, tDetail, tRoot, stockSummary, paymentMethods, topProducts] = await Promise.all([
     getTranslations("store.branches"),
     getTranslations("store.branches.detail"),
+    getTranslations(),
     getBranchStockSummaryService(branch.id),
     getBranchPaymentMethodsData(branch.id),
+    isArchived
+      ? Promise.resolve([])
+      : getBranchTopProductsService({ branchId: branch.id, limit: BRANCH_INVENTORY_TABLE_MAX_PRODUCTS }),
   ]);
+
+  // Up to a few products it lists them; with more it summarizes (so a big branch never prints hundreds of rows)
+  const inventory = isArchived
+    ? null
+    : buildBranchInventory(stockSummary, topProducts, (key, values) => t(key as Parameters<typeof t>[0], values));
 
   const hours = parseOpeningHours(branch.openingHours);
   const todaySchedule = getTodaySchedule(hours);
@@ -96,10 +110,6 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
           )}
         </DetailsCardBadges>
       }
-      entityTitle={branch.name}
-      entitySubtitle={branch.address ?? t("noAddress")}
-      metaLabel={tDetail("stockSummary.totalUnits")}
-      metaValue={isArchived ? "—" : `${stockSummary.totalUnits} u.`}
     >
       {/* Contacto */}
       <DetailsSection title={tDetail("location.sectionTitle")} first>
@@ -153,6 +163,39 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
           />
         )}
       </DetailsSection>
+
+      {/* Stock: the products of a small branch, or a summary of a big one (the figures are also the tiles above) */}
+      {inventory?.mode === "table" && (
+        <DetailsSection title={tDetail("stockSummary.sectionTitle")}>
+          <IndustrialDataTable
+            rows={inventory.rows}
+            getRowKey={(row) => row.productId}
+            emptyMessage={tDetail("inventory.empty")}
+            columns={[
+              { id: "product", header: tDetail("inventory.columnProduct"), accessor: (row) => row.name },
+              {
+                id: "status",
+                header: tDetail("inventory.columnStatus"),
+                accessor: (row) => row.status,
+                align: "left",
+                cell: (_value, row) => (
+                  <Badge size="sm" variant={BRANCH_INVENTORY_BADGE_VARIANT[row.status]}>
+                    {tRoot(INVENTORY_STATUS_MESSAGES[row.status])}
+                  </Badge>
+                ),
+              },
+              { id: "stock", header: tDetail("inventory.columnStock"), accessor: (row) => `${row.units} u.` },
+            ]}
+          />
+        </DetailsSection>
+      )}
+      {inventory?.mode === "summary" && (
+        <DetailsSection title={tDetail("stockSummary.sectionTitle")}>
+          {inventory.items.map((item) => (
+            <DetailsItem key={item.key} label={item.label} value={item.value} muted={item.muted} hideEditButton />
+          ))}
+        </DetailsSection>
+      )}
 
       {/* Inventario: the figures are the tiles above; an archived branch says why it has none */}
       {isArchived && (
