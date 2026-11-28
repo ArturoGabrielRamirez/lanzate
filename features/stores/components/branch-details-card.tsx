@@ -125,6 +125,7 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
         )}
         {!branch.phone && !branch.email && (
           <DetailsItem
+            muted
             label={tDetail("location.phoneLabel")}
             value={t("noPhone")}
             editTrigger={editTrigger(2)}
