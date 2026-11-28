@@ -1,40 +1,19 @@
-import { Building2, DollarSign, Package, XCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { DetailHeroCard } from "@/features/global/components/detail-hero-card";
-import { StatTile } from "@/features/global/components/stat-tile/stat-tile";
+import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { Text } from "@/features/global/components/typography/text/text";
-import { formatCurrency } from "@/features/global/utils/format-currency";
 import { ProductPricingChangeBadge } from "@/features/products/components/admin-detail/product-pricing-change-badge";
 import { ProductSalesChart } from "@/features/products/components/admin-detail/product-sales-chart";
-import { INVENTORY_STATUS_MESSAGES } from "@/features/products/constants";
 import type { ProductPricingCardProps } from "@/features/products/types/components";
 import { buildPlaceholderDays } from "@/features/products/utils";
+import { buildProductSalesRows } from "@/features/products/utils/build-product-sales-rows";
 
-export async function ProductPricingCard({
-  product,
-  salesStats,
-}: ProductPricingCardProps) {
+export async function ProductPricingCard({ salesStats }: ProductPricingCardProps) {
   const t = await getTranslations('products.pricingCard');
-  const tStatus = await getTranslations();
-  const { min, max } = product.priceRange;
-  const isSinglePrice = min === max;
-  const variantCount = product.variants.length;
+  const tRoot = await getTranslations();
   const chartData = salesStats?.days ?? buildPlaceholderDays();
-
-  const branchNames = [
-    ...new Set(product.variants.flatMap((v) => v.inventory.map((i) => i.branchName))),
-  ];
-
-  const priceValue =
-    variantCount === 0
-      ? "—"
-      : isSinglePrice
-        ? formatCurrency(min)
-        : `${formatCurrency(min)} – ${formatCurrency(max)}`;
-
-  const priceLabel =
-    variantCount === 0 ? t('noPrice') : isSinglePrice ? t('priceLabel') : t('priceRangeLabel');
+  const salesRows = buildProductSalesRows(salesStats, (key, values) => tRoot(key as Parameters<typeof tRoot>[0], values));
 
   return (
     <DetailHeroCard
@@ -51,43 +30,13 @@ export async function ProductPricingCard({
           <ProductSalesChart data={chartData} />
         </div>
 
-        <div className="grid grid-cols-2 gap-2 mt-2">
-          <StatTile
-            icon={<Package className="size-3.5" />}
-            label={product.hasTrackedStock && product.unlimitedVariantCount > 0 ? `${t('totalStock')} ${tStatus(INVENTORY_STATUS_MESSAGES.ALSO_UNLIMITED, { count: product.unlimitedVariantCount })}` : t('totalStock')}
-            value={product.hasTrackedStock ? product.totalStock : tStatus(INVENTORY_STATUS_MESSAGES.UNLIMITED)}
-            tooltip={t('totalStockTooltip')}
-            highlight
-          />
-          <StatTile
-            icon={<Building2 className="size-3.5" />}
-            label={t('branches')}
-            value={product.hasTrackedStock && product.storeBranchCount > 1 ? tStatus(INVENTORY_STATUS_MESSAGES.BRANCHES_OF, { count: product.branchCount, total: product.storeBranchCount }) : product.branchCount}
-            tooltip={
-              branchNames.length === 0
-                ? t('branchesNoStock')
-                : t('branchesWithList', { names: branchNames.join(', ') })
-            }
-          />
-          <StatTile
-            icon={<XCircle className="size-3.5" />}
-            label={t('noStock')}
-            value={product.outOfStockVariantCount}
-            tooltip={t('noStockTooltip')}
-          />
-          <StatTile
-            icon={<DollarSign className="size-3.5" />}
-            label={priceLabel}
-            value={priceValue}
-            tooltip={
-              variantCount === 0
-                ? t('noVariantsPrice')
-                : isSinglePrice
-                  ? t('singlePriceTooltip', { price: formatCurrency(min) })
-                  : t('priceRangeTooltip', { min: formatCurrency(min), max: formatCurrency(max) })
-            }
-          />
-        </div>
+        {salesRows.length > 0 && (
+          <div className="flex flex-col">
+            {salesRows.map((row) => (
+              <DetailsItem key={row.key} label={row.label} value={row.value} muted={row.muted} hideEditButton />
+            ))}
+          </div>
+        )}
       </div>
     </DetailHeroCard>
   );

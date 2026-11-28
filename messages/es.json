@@ -6359,7 +6359,15 @@
       "created": "Alta {date}",
       "variants": "{count, plural, one {# variante} other {# variantes}}",
       "branchesWithStock": "{count, plural, one {# sucursal con stock} other {# sucursales con stock}}",
-      "expiryBadge": "Vencimientos"
+      "expiryBadge": "Vencimientos",
+      "tileLowStock": "Stock bajo",
+      "tileLowStockTooltip": "Variantes con pocas unidades en alguna sucursal.",
+      "tileStockValue": "Valor del stock",
+      "tileStockValueTooltip": "Unidades en stock por su precio de venta (solo variantes con stock contado).",
+      "rowWeekUnits": "Ventas esta semana",
+      "rowWeekRevenue": "Ingresos esta semana",
+      "rowTotalUnits": "Ventas totales",
+      "rowTotalRevenue": "Ingresos totales"
     },
     "variantSummary": {
       "tag": "Variante",

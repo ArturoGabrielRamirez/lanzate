@@ -6355,7 +6355,15 @@
       "created": "Added {date}",
       "variants": "{count, plural, one {# variant} other {# variants}}",
       "branchesWithStock": "{count, plural, one {# branch with stock} other {# branches with stock}}",
-      "expiryBadge": "Expiry tracking"
+      "expiryBadge": "Expiry tracking",
+      "tileLowStock": "Low stock",
+      "tileLowStockTooltip": "Variants with few units in some branch.",
+      "tileStockValue": "Stock value",
+      "tileStockValueTooltip": "Units in stock times their sale price (only variants that count their stock).",
+      "rowWeekUnits": "Sales this week",
+      "rowWeekRevenue": "Revenue this week",
+      "rowTotalUnits": "Total sales",
+      "rowTotalRevenue": "Total revenue"
     },
     "variantSummary": {
       "tag": "Variant",

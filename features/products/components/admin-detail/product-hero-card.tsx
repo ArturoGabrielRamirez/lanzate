@@ -26,14 +26,16 @@ export async function ProductHeroCard({ product, imageAspectRatio = "square", ca
             section={PRODUCT_FORM_STEPS.MEDIA}
             trigger={
               <Button
-                size="icon-sm"
+                size="icon-xs"
                 variant="ghost"
+                // The size of the line of text of the strip (14 px): a bigger button made this header taller than the rest
+                className="size-3.5"
                 aria-label={t(PRODUCT_DETAIL_MESSAGES.EDIT_IMAGES)}
                 // `title`, not `tooltip`: with `tooltip` the Button's root is the tooltip wrapper, so the
                 // dialog trigger that wraps this button hands its attributes to the wrapper and the click opens nothing
                 title={t(PRODUCT_DETAIL_MESSAGES.EDIT_IMAGES)}
               >
-                <Pencil className="size-3.5" />
+                <Pencil className="size-3" />
               </Button>
             }
           />

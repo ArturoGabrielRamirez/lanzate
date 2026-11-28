@@ -617,4 +617,18 @@ export const PRODUCT_SUMMARY_MESSAGES = {
   VARIANTS: 'products.productSummary.variants',
   BRANCHES_WITH_STOCK: 'products.productSummary.branchesWithStock',
   EXPIRY_BADGE: 'products.productSummary.expiryBadge',
+  // Tiles of the details card (the first and the third were the side card's)
+  TILE_TOTAL_STOCK: 'products.pricingCard.totalStock',
+  TILE_TOTAL_STOCK_TOOLTIP: 'products.pricingCard.totalStockTooltip',
+  TILE_LOW_STOCK: 'products.productSummary.tileLowStock',
+  TILE_LOW_STOCK_TOOLTIP: 'products.productSummary.tileLowStockTooltip',
+  TILE_NO_STOCK: 'products.pricingCard.noStock',
+  TILE_NO_STOCK_TOOLTIP: 'products.pricingCard.noStockTooltip',
+  TILE_STOCK_VALUE: 'products.productSummary.tileStockValue',
+  TILE_STOCK_VALUE_TOOLTIP: 'products.productSummary.tileStockValueTooltip',
+  // Sales rows of the side card
+  ROW_WEEK_UNITS: 'products.productSummary.rowWeekUnits',
+  ROW_WEEK_REVENUE: 'products.productSummary.rowWeekRevenue',
+  ROW_TOTAL_UNITS: 'products.productSummary.rowTotalUnits',
+  ROW_TOTAL_REVENUE: 'products.productSummary.rowTotalRevenue',
 } as const;

@@ -23,6 +23,7 @@ import {
   VARIANT_DETAIL_MESSAGES,
 } from "@/features/products/constants";
 import type { ProductDetailsCardProps } from "@/features/products/types/components";
+import { buildProductStockTiles } from "@/features/products/utils/build-product-stock-tiles";
 import { isSimpleProductVariant } from "@/features/products/utils/is-simple-product-variant";
 import { productStatusBadgeVariant } from "@/features/products/utils/product-status-display";
 
@@ -80,6 +81,8 @@ export async function ProductDetailsCard({
       className="h-full"
       title={t(PRODUCT_DETAIL_MESSAGES.DETAILS_CARD_TITLE)}
       subheaderSlot={activitySlot}
+      // Stock figures as tiles (they were in the side card); price, variants and branches are in the summary card
+      tiles={buildProductStockTiles(product, (key, values) => t(key as Parameters<typeof t>[0], values))}
       badge={
         <DetailsCardBadges>
           <Badge variant={productStatusBadgeVariant(product.status)} size="sm">
