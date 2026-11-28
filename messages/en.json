@@ -4853,6 +4853,9 @@
       "imageProcessFailed": "Error processing the image",
       "imageLoadFailed": "Error loading the image"
     },
+    "listBanner": {
+      "dismiss": "Dismiss notice"
+    },
     "activeFilters": {
       "count": "{count, plural, one {# active filter} other {# active filters}}",
       "clear": "Clear",

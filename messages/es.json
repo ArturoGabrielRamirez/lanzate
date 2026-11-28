@@ -4857,6 +4857,9 @@
       "imageProcessFailed": "Error al procesar la imagen",
       "imageLoadFailed": "Error al cargar la imagen"
     },
+    "listBanner": {
+      "dismiss": "Cerrar aviso"
+    },
     "activeFilters": {
       "count": "{count, plural, one {# filtro activo} other {# filtros activos}}",
       "clear": "Limpiar",
