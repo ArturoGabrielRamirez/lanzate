@@ -605,3 +605,16 @@ export const VARIANT_SUMMARY_MESSAGES = {
   MARGIN: 'products.variantSummary.margin',
   TOTAL_STOCK: 'products.variantSummary.totalStock',
 } as const;
+
+/**
+ * Product Summary Message Keys
+ *
+ * Translation keys for the summary card at the top of the admin product detail page.
+ */
+export const PRODUCT_SUMMARY_MESSAGES = {
+  TAG: 'products.productSummary.tag',
+  CREATED: 'products.productSummary.created',
+  VARIANTS: 'products.productSummary.variants',
+  BRANCHES_WITH_STOCK: 'products.productSummary.branchesWithStock',
+  EXPIRY_BADGE: 'products.productSummary.expiryBadge',
+} as const;

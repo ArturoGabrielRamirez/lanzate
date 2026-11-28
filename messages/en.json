@@ -6332,6 +6332,13 @@
       "notConfigured": "Not configured",
       "expiryTitle": "Expiry"
     },
+    "productSummary": {
+      "tag": "Product sheet",
+      "created": "Added {date}",
+      "variants": "{count} variants",
+      "branchesWithStock": "{count, plural, one {# branch with stock} other {# branches with stock}}",
+      "expiryBadge": "Expiry tracking"
+    },
     "variantSummary": {
       "tag": "Variant",
       "branches": "{count, plural, one {# branch} other {# branches}}",

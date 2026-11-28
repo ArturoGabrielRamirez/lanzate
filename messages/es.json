@@ -6336,6 +6336,13 @@
       "notConfigured": "No configurado",
       "expiryTitle": "Vencimiento"
     },
+    "productSummary": {
+      "tag": "Ficha de producto",
+      "created": "Alta {date}",
+      "variants": "{count} variantes",
+      "branchesWithStock": "{count, plural, one {# sucursal con stock} other {# sucursales con stock}}",
+      "expiryBadge": "Vencimientos"
+    },
     "variantSummary": {
       "tag": "Variante",
       "branches": "{count, plural, one {# sucursal} other {# sucursales}}",
