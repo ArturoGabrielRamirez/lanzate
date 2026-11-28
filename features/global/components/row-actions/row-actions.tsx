@@ -35,8 +35,12 @@ export function RowActions({ actions, menuTitle, menuDescription, isSelected }: 
   const isMobile = useIsMobile();
   const visible = sortActions(actions.filter((action) => !action.hidden));
   const regular = visible.filter((action) => !action.destructive);
-  const destructive = visible.filter((action) => action.destructive);
-  const buttons = isMobile ? [] : regular;
+  const allDestructive = visible.filter((action) => action.destructive);
+  // On desktop a destructive action with a shortcut stays a visible button (the list's keyboard
+  // handler clicks it), after the others; the rest of the destructive ones go in the menu
+  const shortcutDestructive = isMobile ? [] : allDestructive.filter((action) => action.shortcut);
+  const destructive = isMobile ? allDestructive : allDestructive.filter((action) => !action.shortcut);
+  const buttons = isMobile ? [] : [...regular, ...shortcutDestructive];
   const menuRegular = isMobile ? regular : [];
 
   return (

@@ -7,15 +7,18 @@ import { WithShortcut } from "@/features/global/components/keyboard-shortcuts/sh
 import {
   ROW_ACTION_BUTTON_SIZE,
   ROW_ACTION_BUTTON_VARIANT,
+  ROW_ACTION_DESTRUCTIVE_KEYBOARD_ATTRIBUTE,
   ROW_ACTION_KEYBOARD_ATTRIBUTE,
 } from "@/features/global/constants/row-actions.constants";
 import type { RowActionButtonProps } from "@/features/global/types/row-actions.types";
 
 /** One non-destructive action of a row as an icon button with tooltip and aria-label. */
 export function RowActionButton({ action, isSelected }: RowActionButtonProps) {
-  const { label, icon, kind = "custom", href, copyValue, disabled, disabledReason, onSelect, shortcut } = action;
+  const { label, icon, destructive, kind = "custom", href, copyValue, disabled, disabledReason, onSelect, shortcut } = action;
   const tooltip = disabled && disabledReason ? disabledReason : label;
-  const keyboardAttribute = ROW_ACTION_KEYBOARD_ATTRIBUTE[kind];
+  const keyboardAttribute = destructive
+    ? ROW_ACTION_DESTRUCTIVE_KEYBOARD_ATTRIBUTE
+    : ROW_ACTION_KEYBOARD_ATTRIBUTE[kind];
   const keyboardProps = {
     "data-row-interactive": "true",
     ...(keyboardAttribute ? { [keyboardAttribute]: "true" } : {}),

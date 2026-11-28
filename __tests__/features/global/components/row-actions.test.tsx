@@ -13,6 +13,7 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 
 import { cleanup, fireEvent, render, waitFor } from '@/__tests__/helpers/render-with-intl'
+import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { RowActions } from '@/features/global/components/row-actions/row-actions'
 import type { RowActionItem } from '@/features/global/types/row-actions.types'
 
@@ -101,5 +102,40 @@ describe('RowActions', () => {
       }
       for (const cls of ['text-foreground', 'size-8', 'size-7']) expect(classes).not.toContain(cls)
     }
+  })
+
+  it('keeps a destructive action with a shortcut as a visible button with the keyboard hook', () => {
+    const { getByRole, getAllByRole } = renderActions([
+      { key: 'd', label: 'Eliminar', icon, destructive: true, shortcut: '⌫', onSelect: () => {} },
+      { key: 'e', label: 'Editar', icon, kind: 'edit', onSelect: () => {} },
+    ])
+    const button = getByRole('button', { name: 'Eliminar' })
+    expect(button.getAttribute('data-keyboard-delete')).toBe('true')
+    // after the non-destructive buttons, and no menu button (nothing left for it)
+    expect(getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Editar', 'Eliminar'])
+  })
+
+  it('keeps a destructive action without a shortcut only inside the menu', async () => {
+    const { queryByRole, getByRole, findByRole } = renderActions([
+      { key: 'd', label: 'Eliminar', icon, destructive: true, onSelect: () => {} },
+      { key: 's', label: 'Borrar rapido', icon, destructive: true, shortcut: '⌫', onSelect: () => {} },
+    ])
+    expect(queryByRole('button', { name: 'Eliminar' })).toBeNull()
+    expect(queryByRole('button', { name: 'Borrar rapido' })).toBeTruthy()
+    openMenu(getByRole)
+    expect(await findByRole('menuitem', { name: 'Eliminar' })).toBeTruthy()
+    expect(queryByRole('menuitem', { name: 'Borrar rapido' })).toBeNull()
+  })
+
+  it('shows the shortcut badge of the visible destructive button when the row is selected', () => {
+    useKeyboardShortcutsStore.setState({ hintMode: 'inline' })
+    const { getByText } = render(
+      <RowActions
+        isSelected
+        menuTitle="Mas acciones"
+        actions={[{ key: 'd', label: 'Eliminar', icon, destructive: true, shortcut: '⌫', onSelect: () => {} }]}
+      />,
+    )
+    expect(getByText('⌫')).toBeTruthy()
   })
 })
