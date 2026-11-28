@@ -43,7 +43,7 @@ export function DetailSummaryCard({
           </Title>
           {subtitle || chip ? (
             <div className="flex flex-wrap items-center gap-2">
-              {subtitle ? <Text size="sm">{subtitle}</Text> : null}
+              {subtitle ? <Text size="sm" tone="muted">{subtitle}</Text> : null}
               {chip ? (
                 <Badge variant="muted" size="sm" data-slot="detail-summary-chip">
                   {chip}

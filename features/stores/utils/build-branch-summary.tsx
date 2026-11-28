@@ -8,7 +8,7 @@ import { getTodaySchedule, isOpenNow, parseOpeningHours } from '@/features/store
 
 /**
  * Props of the summary card at the top of the branch detail. `t` is the `store.branches` translator.
- * What the branch does not have (phone, email, channels, hours, payment methods) is left out.
+ * Hours, channels, phone, email and payment methods always show: what is missing says so, muted.
  */
 export function buildBranchSummary(
   { branch, storeName, stockSummary, paymentMethodCount }: BuildBranchSummaryInput,
@@ -48,13 +48,21 @@ export function buildBranchSummary(
     subtitle: branch.address ?? t('noAddress'),
     badges,
     meta: [
-      todayHours ? { icon: <Clock />, label: t('detail.summary.today'), value: todayHours } : null,
-      channels.length > 0 ? { icon: <Truck />, value: channels.join(' · ') } : null,
-      branch.phone ? { icon: <Phone />, value: branch.phone } : null,
-      branch.email ? { icon: <Mail />, value: branch.email } : null,
+      todayHours
+        ? { icon: <Clock />, label: t('detail.summary.today'), value: todayHours }
+        : { icon: <Clock />, value: t('hours.noSchedule'), muted: true },
+      channels.length > 0
+        ? { icon: <Truck />, value: channels.join(' · ') }
+        : { icon: <Truck />, value: t('detail.summary.noChannels'), muted: true },
+      branch.phone
+        ? { icon: <Phone />, value: branch.phone }
+        : { icon: <Phone />, value: t('noPhone'), muted: true },
+      branch.email
+        ? { icon: <Mail />, value: branch.email }
+        : { icon: <Mail />, value: t('detail.summary.noEmail'), muted: true },
       paymentMethodCount > 0
         ? { icon: <CreditCard />, value: t('detail.summary.paymentMethods', { count: paymentMethodCount }) }
-        : null,
+        : { icon: <CreditCard />, value: t('detail.summary.noPaymentMethods'), muted: true },
     ],
     figures: isArchived
       ? []

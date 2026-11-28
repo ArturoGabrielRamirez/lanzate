@@ -18,7 +18,7 @@ import { productStatusBadgeVariant } from '@/features/products/utils/product-sta
 
 /**
  * Props of the summary card at the top of the variant detail. `t` is the root translator
- * (the message constants hold the full keys). What the variant does not have (cost) is left out.
+ * (the message constants hold the full keys). The cost is left out when the variant has none; the branch counts always show (greyed at 0).
  */
 export function buildVariantSummary(variant: AdminVariantDetail, t: Translate): DetailSummaryCardProps {
   const values = variant.attributeValues.map((attributeValue) => attributeValue.value);
@@ -52,25 +52,40 @@ export function buildVariantSummary(variant: AdminVariantDetail, t: Translate): 
 
   return {
     tag: t(VARIANT_SUMMARY_MESSAGES.TAG),
-    rev: (
+    rev: variant.barcode ? (
       <>
-        SKU {variant.sku} <CopyButton value={variant.sku} variant="outline" size="icon-xs" />
+        {t(VARIANT_DETAIL_MESSAGES.BARCODE_LABEL)} {variant.barcode}{' '}
+        <CopyButton value={variant.barcode} variant="outline" size="icon-xs" />
       </>
+    ) : (
+      t(VARIANT_DETAIL_MESSAGES.NO_BARCODE)
     ),
     title: valuesAsTitle ? values.join(' / ') : variant.product.name,
     titleAccent: !valuesAsTitle && values.length > 0 ? values.join(' / ') : undefined,
-    subtitle: valuesAsTitle ? variant.product.name : undefined,
+    // The SKU is always in the subtitle (never in the strip); with the combination as the title the product name goes with it
+    subtitle: (
+      <>
+        {valuesAsTitle ? `${variant.product.name} · ` : null}SKU {variant.sku}{' '}
+        <CopyButton value={variant.sku} variant="outline" size="icon-xs" />
+      </>
+    ),
     badges,
     meta: [
-      variant.inventory.length > 0
-        ? { icon: <Building2 />, value: t(VARIANT_SUMMARY_MESSAGES.BRANCHES, { count: variant.inventory.length }) }
-        : null,
-      lowBranches > 0
-        ? { icon: <AlertTriangle />, value: t(VARIANT_SUMMARY_MESSAGES.LOW_BRANCHES, { count: lowBranches }) }
-        : null,
-      outBranches > 0
-        ? { icon: <CircleX />, value: t(VARIANT_SUMMARY_MESSAGES.OUT_BRANCHES, { count: outBranches }) }
-        : null,
+      {
+        icon: <Building2 />,
+        value: t(VARIANT_SUMMARY_MESSAGES.BRANCHES, { count: variant.inventory.length }),
+        muted: variant.inventory.length === 0,
+      },
+      {
+        icon: <AlertTriangle />,
+        value: t(VARIANT_SUMMARY_MESSAGES.LOW_BRANCHES, { count: lowBranches }),
+        muted: lowBranches === 0,
+      },
+      {
+        icon: <CircleX />,
+        value: t(VARIANT_SUMMARY_MESSAGES.OUT_BRANCHES, { count: outBranches }),
+        muted: outBranches === 0,
+      },
     ],
     figures: [
       { label: t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL), value: price.main, suffix: price.decimals || undefined },

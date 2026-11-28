@@ -32,6 +32,7 @@ function makeVariant(overrides: Partial<Record<string, unknown>> = {}): AdminVar
   return {
     id: 'v1',
     sku: 'REM-ROJ-M',
+    barcode: '7791234567890',
     price: 12000,
     cost: 7800,
     totalStock: 38,
@@ -49,31 +50,30 @@ function makeVariant(overrides: Partial<Record<string, unknown>> = {}): AdminVar
 const attrs = (...values: string[]) =>
   values.map((value) => ({ attribute: { name: 'x', type: 'TEXT' }, value }));
 
-const visibleValues = (meta: unknown[] | undefined) =>
-  (meta ?? [])
-    .filter((m): m is DetailMetaItem => Boolean(m) && !(m as DetailMetaItem).hidden)
-    .map((m) => m.value);
+const text = (node: unknown) => JSON.stringify(node);
 
-describe('buildVariantSummary: title', () => {
-  it('with two attributes the title is the product and the accent the values', () => {
+describe('buildVariantSummary: title and subtitle', () => {
+  it('with two attributes the title is the product, the accent the values and the subtitle the SKU', () => {
     const summary = buildVariantSummary(makeVariant(), t);
     expect(summary.title).toBe('Remera básica');
     expect(summary.titleAccent).toBe('Rojo / M');
-    expect(summary.subtitle).toBeUndefined();
+    expect(text(summary.subtitle)).toContain('REM-ROJ-M');
+    expect(text(summary.subtitle)).not.toContain('Remera básica');
   });
 
-  it('with three attributes the title is only the values and the product moves to the subtitle', () => {
+  it('with three attributes the title is only the values and the subtitle has the product and the SKU', () => {
     const summary = buildVariantSummary(makeVariant({ attributeValues: attrs('Rojo', 'M', 'Algodón') }), t);
     expect(summary.title).toBe('Rojo / M / Algodón');
     expect(summary.titleAccent).toBeUndefined();
-    expect(summary.subtitle).toBe('Remera básica');
+    expect(text(summary.subtitle)).toContain('Remera básica');
+    expect(text(summary.subtitle)).toContain('REM-ROJ-M');
   });
 
-  it('with no attributes (a simple product) the title is the product, with no accent or subtitle', () => {
+  it('with no attributes (a simple product) the title is the product and the subtitle the SKU', () => {
     const summary = buildVariantSummary(makeVariant({ attributeValues: [] }), t);
     expect(summary.title).toBe('Remera básica');
     expect(summary.titleAccent).toBeUndefined();
-    expect(summary.subtitle).toBeUndefined();
+    expect(text(summary.subtitle)).toContain('REM-ROJ-M');
   });
 
   it('with six attributes the title lists them all', () => {
@@ -81,10 +81,19 @@ describe('buildVariantSummary: title', () => {
     expect(summary.title).toBe('a / b / c / d / e / f');
   });
 
-  it('shows the SKU in the strip', () => {
+  it('the SKU is never in the strip', () => {
+    expect(text(buildVariantSummary(makeVariant(), t).rev)).not.toContain('REM-ROJ-M');
+  });
+
+  it('shows the barcode in the strip', () => {
     const summary = buildVariantSummary(makeVariant(), t);
     expect(summary.tag).toBe(VARIANT_SUMMARY_MESSAGES.TAG);
-    expect(JSON.stringify(summary.rev)).toContain('REM-ROJ-M');
+    expect(text(summary.rev)).toContain('7791234567890');
+    expect(text(summary.rev)).toContain(VARIANT_DETAIL_MESSAGES.BARCODE_LABEL);
+  });
+
+  it('says "no barcode" in the strip when the variant has none', () => {
+    expect(buildVariantSummary(makeVariant({ barcode: null }), t).rev).toBe(VARIANT_DETAIL_MESSAGES.NO_BARCODE);
   });
 });
 
@@ -112,28 +121,40 @@ describe('buildVariantSummary: badges', () => {
 });
 
 describe('buildVariantSummary: meta', () => {
-  it('counts the branches, the low ones and the ones out of stock (only when they exist)', () => {
-    const values = visibleValues(
-      buildVariantSummary(makeVariant({ inventory: [inv('a', 3), inv('b', 40), inv('c', 0)] }), t).meta,
-    );
-    expect(values).toEqual([
+  const metaOf = (overrides: Partial<Record<string, unknown>>) =>
+    (buildVariantSummary(makeVariant(overrides), t).meta ?? []).filter((m): m is DetailMetaItem => Boolean(m));
+
+  it('always shows the branches, the low ones and the ones out of stock', () => {
+    const meta = metaOf({ inventory: [inv('a', 3), inv('b', 40), inv('c', 0)] });
+    expect(meta.map((m) => m.value)).toEqual([
       `${VARIANT_SUMMARY_MESSAGES.BRANCHES}:{"count":3}`,
       `${VARIANT_SUMMARY_MESSAGES.LOW_BRANCHES}:{"count":1}`,
       `${VARIANT_SUMMARY_MESSAGES.OUT_BRANCHES}:{"count":1}`,
     ]);
+    expect(meta.some((m) => m.muted)).toBe(false);
   });
 
-  it('leaves out low and out of stock when there are none', () => {
-    expect(visibleValues(buildVariantSummary(makeVariant(), t).meta)).toEqual([
+  it('greys low and out of stock when there are none, but still shows them', () => {
+    const meta = metaOf({});
+    expect(meta.map((m) => m.value)).toEqual([
       `${VARIANT_SUMMARY_MESSAGES.BRANCHES}:{"count":2}`,
+      `${VARIANT_SUMMARY_MESSAGES.LOW_BRANCHES}:{"count":0}`,
+      `${VARIANT_SUMMARY_MESSAGES.OUT_BRANCHES}:{"count":0}`,
     ]);
+    expect(meta.map((m) => m.muted === true)).toEqual([false, true, true]);
   });
 
   it('an unlimited variant counts no low or out of stock branches', () => {
-    const values = visibleValues(
-      buildVariantSummary(makeVariant({ isStockTracked: false, inventory: [inv('a', 0), inv('b', 3)] }), t).meta,
-    );
-    expect(values).toEqual([`${VARIANT_SUMMARY_MESSAGES.BRANCHES}:{"count":2}`]);
+    const meta = metaOf({ isStockTracked: false, inventory: [inv('a', 0), inv('b', 3)] });
+    expect(meta.map((m) => m.value)).toEqual([
+      `${VARIANT_SUMMARY_MESSAGES.BRANCHES}:{"count":2}`,
+      `${VARIANT_SUMMARY_MESSAGES.LOW_BRANCHES}:{"count":0}`,
+      `${VARIANT_SUMMARY_MESSAGES.OUT_BRANCHES}:{"count":0}`,
+    ]);
+  });
+
+  it('greys the branch count when the variant is in no branch', () => {
+    expect(metaOf({ inventory: [] })[0].muted).toBe(true);
   });
 });
 

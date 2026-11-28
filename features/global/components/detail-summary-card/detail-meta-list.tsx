@@ -18,7 +18,7 @@ export function DetailMetaList({ items }: DetailMetaListProps) {
               {item.label}
             </Text>
           ) : null}
-          <Text as="span" size="sm" tone="foreground">
+          <Text as="span" size="sm" tone={item.muted ? "muted" : "foreground"}>
             {item.value}
           </Text>
         </li>

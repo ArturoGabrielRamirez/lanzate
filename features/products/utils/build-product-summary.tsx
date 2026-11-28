@@ -22,8 +22,8 @@ const withoutZeroCents = (amount: number) => formatCurrency(amount).replace(/,00
 
 /**
  * Props of the summary card at the top of the product detail. `t` is the root translator
- * (the message constants hold the full keys). What the product does not have (brand, description,
- * variants, branches with stock) is left out.
+ * (the message constants hold the full keys). Brand, variants and branches with stock always show; what is
+ * missing says so, greyed ("no brand", "no description").
  */
 export function buildProductSummary(product: AdminProductDetail, t: Translate): DetailSummaryCardProps {
   const badges: DetailSummaryBadge[] = [
@@ -40,17 +40,23 @@ export function buildProductSummary(product: AdminProductDetail, t: Translate): 
     tag: t(PRODUCT_SUMMARY_MESSAGES.TAG),
     rev: t(PRODUCT_SUMMARY_MESSAGES.CREATED, { date: formatSummaryDate(product.createdAt) }),
     title: product.name,
-    subtitle: product.description ?? undefined,
+    subtitle: product.description?.trim() || t('global.detailsCard.noDescription'),
     chip: product.isDigital ? t(PRODUCT_UI_MESSAGES.DIGITAL) : t(PRODUCT_DETAIL_MESSAGES.PHYSICAL),
     badges,
     meta: [
-      product.brand ? { icon: <Tag />, label: t(PRODUCT_CARD_ROW_MESSAGES.BRAND), value: product.brand } : null,
-      product.variants.length > 1
-        ? { icon: <Layers />, value: t(PRODUCT_SUMMARY_MESSAGES.VARIANTS, { count: product.variants.length }) }
-        : null,
-      product.branchCount > 0
-        ? { icon: <Building2 />, value: t(PRODUCT_SUMMARY_MESSAGES.BRANCHES_WITH_STOCK, { count: product.branchCount }) }
-        : null,
+      product.brand
+        ? { icon: <Tag />, label: t(PRODUCT_CARD_ROW_MESSAGES.BRAND), value: product.brand }
+        : { icon: <Tag />, value: t(PRODUCT_CARD_ROW_MESSAGES.NO_BRAND), muted: true },
+      {
+        icon: <Layers />,
+        value: t(PRODUCT_SUMMARY_MESSAGES.VARIANTS, { count: product.variants.length }),
+        muted: product.variants.length === 0,
+      },
+      {
+        icon: <Building2 />,
+        value: t(PRODUCT_SUMMARY_MESSAGES.BRANCHES_WITH_STOCK, { count: product.branchCount }),
+        muted: product.branchCount === 0,
+      },
     ],
     figures: [
       ...(product.variants.length === 0

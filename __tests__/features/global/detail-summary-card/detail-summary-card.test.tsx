@@ -33,6 +33,11 @@ describe('DetailSummaryCard', () => {
     expect(screen.getByText('Cliente')).toBeTruthy();
   });
 
+  it('draws the subtitle muted', () => {
+    render(<DetailSummaryCard tag="t" title="Orden" subtitle="Ana" />);
+    expect(screen.getByText('Ana').className).toContain('text-muted-foreground');
+  });
+
   it('leaves out the accent, subtitle and chip when they are not given', () => {
     const { container } = render(<DetailSummaryCard tag="t" title="Orden" />);
     expect(screen.queryByText('Cliente')).toBeNull();
@@ -79,6 +84,19 @@ describe('DetailMetaList', () => {
     );
     expect(screen.getByText('Visible')).toBeTruthy();
     expect(screen.queryByText('Hidden')).toBeNull();
+  });
+
+  it('draws a muted item (a datum that is not loaded) in the muted color and the others in the normal one', () => {
+    render(
+      <DetailMetaList
+        items={[
+          { icon: <i />, value: 'Sin teléfono', muted: true },
+          { icon: <i />, value: '11 5555-1234' },
+        ]}
+      />,
+    );
+    expect(screen.getByText('Sin teléfono').className).toContain('text-muted-foreground');
+    expect(screen.getByText('11 5555-1234').className).not.toContain('text-muted-foreground');
   });
 
   it('draws nothing when no item is left', () => {

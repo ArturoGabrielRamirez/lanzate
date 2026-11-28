@@ -1858,7 +1858,10 @@
           "today": "Today",
           "paymentMethods": "{count, plural, one {# payment method} other {# payment methods}}",
           "stockLabel": "Branch stock",
-          "stockCaption": "{products} products · {low} low · {out} out of stock"
+          "stockCaption": "{products} products · {low} low · {out} out of stock",
+          "noChannels": "No channels",
+          "noEmail": "No email",
+          "noPaymentMethods": "No payment methods"
         },
         "todayActivityArchivedPlaceholder": "No activity — archived branch.",
         "mainBranchBadge": "Main",
@@ -6335,7 +6338,7 @@
     "productSummary": {
       "tag": "Product sheet",
       "created": "Added {date}",
-      "variants": "{count} variants",
+      "variants": "{count, plural, one {# variant} other {# variants}}",
       "branchesWithStock": "{count, plural, one {# branch with stock} other {# branches with stock}}",
       "expiryBadge": "Expiry tracking"
     },

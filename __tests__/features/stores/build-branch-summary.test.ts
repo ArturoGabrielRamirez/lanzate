@@ -36,10 +36,10 @@ function makeBranch(overrides: Partial<Record<string, unknown>> = {}): Serialize
 const build = (branch: SerializedBranch, paymentMethodCount = 4, stockSummary = stock) =>
   buildBranchSummary({ branch, storeName: 'Acme Store', stockSummary, paymentMethodCount }, t);
 
-const visibleValues = (meta: unknown[] | undefined) =>
-  (meta ?? [])
-    .filter((m): m is DetailMetaItem => Boolean(m) && !(m as DetailMetaItem).hidden)
-    .map((m) => m.value);
+const visibleMeta = (meta: unknown[] | undefined) =>
+  (meta ?? []).filter((m): m is DetailMetaItem => Boolean(m) && !(m as DetailMetaItem).hidden);
+
+const visibleValues = (meta: unknown[] | undefined) => visibleMeta(meta).map((m) => m.value);
 
 describe('buildBranchSummary', () => {
   it('fills the strip, the title and the address', () => {
@@ -83,14 +83,25 @@ describe('buildBranchSummary', () => {
     ]);
   });
 
-  it('leaves out what the branch does not have', () => {
-    const values = visibleValues(
+  it('says so, muted, for what the branch does not have', () => {
+    const meta = visibleMeta(
       build(
         makeBranch({ phone: null, email: null, supportsPickup: false, supportsDelivery: false, openingHours: null }),
         0,
       ).meta,
     );
-    expect(values).toEqual([]);
+    expect(meta.map((m) => m.value)).toEqual([
+      'hours.noSchedule',
+      'detail.summary.noChannels',
+      'noPhone',
+      'detail.summary.noEmail',
+      'detail.summary.noPaymentMethods',
+    ]);
+    expect(meta.every((m) => m.muted === true)).toBe(true);
+  });
+
+  it('does not grey what the branch has', () => {
+    expect(visibleMeta(build(makeBranch()).meta).some((m) => m.muted)).toBe(false);
   });
 
   it('shows the stock with a caption of products, low and out', () => {

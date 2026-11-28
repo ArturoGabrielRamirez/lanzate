@@ -47,4 +47,13 @@ describe('Title', () => {
     const heading = screen.getByRole('heading', { level: 1, name: 'Usuario no encontrado' })
     expect(heading.className).toContain('text-xl')
   })
+
+  it.each(['lg', 'md', 'sm', 'xs'] as const)('size %s has no bottom border, padding or margin of its own', (size) => {
+    render(<Title size={size}>Titulo</Title>)
+
+    const classes = screen.getByRole('heading', { name: 'Titulo' }).className.split(/\s+/)
+    expect(classes).not.toContain('border-b')
+    expect(classes).not.toContain('pb-2')
+    expect(classes).not.toContain('mb-1')
+  })
 })

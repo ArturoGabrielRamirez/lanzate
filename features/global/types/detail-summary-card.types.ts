@@ -21,7 +21,9 @@ export interface DetailMetaItem {
   icon: ReactNode;
   value: ReactNode;
   label?: ReactNode;
-  /** Leaves the item out, so a datum that does not exist leaves no gap. */
+  /** Greys the value: the datum is not loaded ("Sin teléfono"). */
+  muted?: boolean;
+  /** Leaves the item out. */
   hidden?: boolean;
 }
 

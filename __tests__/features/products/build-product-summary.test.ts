@@ -12,6 +12,7 @@ import { formatCurrency } from '@/features/global/utils/format-currency';
 import { formatSummaryDate } from '@/features/global/utils/format-summary-date';
 import {
   INVENTORY_STATUS_MESSAGES,
+  PRODUCT_CARD_ROW_MESSAGES,
   PRODUCT_DETAIL_MESSAGES,
   PRODUCT_STATUS_MESSAGES,
   PRODUCT_SUMMARY_MESSAGES,
@@ -47,11 +48,6 @@ function makeProduct(overrides: Partial<Record<string, unknown>> = {}): AdminPro
   } as unknown as AdminProductDetail;
 }
 
-const visibleValues = (meta: unknown[] | undefined) =>
-  (meta ?? [])
-    .filter((m): m is DetailMetaItem => Boolean(m) && !(m as DetailMetaItem).hidden)
-    .map((m) => m.value);
-
 describe('buildProductSummary: header', () => {
   it('fills the strip, the title, the description and the type chip', () => {
     const summary = buildProductSummary(makeProduct(), t);
@@ -66,8 +62,10 @@ describe('buildProductSummary: header', () => {
     expect(buildProductSummary(makeProduct({ isDigital: true }), t).chip).toBe(PRODUCT_UI_MESSAGES.DIGITAL);
   });
 
-  it('leaves out the subtitle when there is no description', () => {
-    expect(buildProductSummary(makeProduct({ description: null }), t).subtitle).toBeUndefined();
+  it('says "no description" when the product has none (the chip stays)', () => {
+    const summary = buildProductSummary(makeProduct({ description: null }), t);
+    expect(summary.subtitle).toBe('global.detailsCard.noDescription');
+    expect(summary.chip).toBe(PRODUCT_DETAIL_MESSAGES.PHYSICAL);
   });
 });
 
@@ -92,20 +90,34 @@ describe('buildProductSummary: badges', () => {
 });
 
 describe('buildProductSummary: meta', () => {
-  it('shows brand, variants and branches with stock', () => {
-    expect(visibleValues(buildProductSummary(makeProduct(), t).meta)).toEqual([
+  const metaOf = (overrides: Partial<Record<string, unknown>>) =>
+    (buildProductSummary(makeProduct(overrides), t).meta ?? []).filter((m): m is DetailMetaItem => Boolean(m));
+
+  it('always shows brand, variants and branches with stock', () => {
+    const meta = metaOf({});
+    expect(meta.map((m) => m.value)).toEqual([
       'Acme',
       `${PRODUCT_SUMMARY_MESSAGES.VARIANTS}:{"count":6}`,
       `${PRODUCT_SUMMARY_MESSAGES.BRANCHES_WITH_STOCK}:{"count":3}`,
     ]);
+    expect(meta.some((m) => m.muted)).toBe(false);
   });
 
-  it('leaves out the brand when the product has none', () => {
-    expect(visibleValues(buildProductSummary(makeProduct({ brand: null }), t).meta)).not.toContain('Acme');
+  it('says "no brand", muted, when the product has none', () => {
+    const [brand] = metaOf({ brand: null });
+    expect(brand.value).toBe(PRODUCT_CARD_ROW_MESSAGES.NO_BRAND);
+    expect(brand.muted).toBe(true);
   });
 
-  it('a product with one variant and no branch with stock shows no facts', () => {
-    expect(visibleValues(buildProductSummary(makeProduct({ brand: null, variants: [{}], branchCount: 0 }), t).meta)).toEqual([]);
+  it('greys the counts that are 0 but still shows them', () => {
+    const meta = metaOf({ brand: null, variants: [], branchCount: 0 });
+    expect(meta.map((m) => m.muted === true)).toEqual([true, true, true]);
+    expect(meta[1].value).toBe(`${PRODUCT_SUMMARY_MESSAGES.VARIANTS}:{"count":0}`);
+    expect(meta[2].value).toBe(`${PRODUCT_SUMMARY_MESSAGES.BRANCHES_WITH_STOCK}:{"count":0}`);
+  });
+
+  it('shows one variant as a count too', () => {
+    expect(metaOf({ variants: [{}] })[1].value).toBe(`${PRODUCT_SUMMARY_MESSAGES.VARIANTS}:{"count":1}`);
   });
 });
 

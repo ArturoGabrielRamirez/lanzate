@@ -1862,7 +1862,10 @@
           "today": "Hoy",
           "paymentMethods": "{count, plural, one {# medio de pago} other {# medios de pago}}",
           "stockLabel": "Stock en sucursal",
-          "stockCaption": "{products} productos · {low} bajo · {out} sin stock"
+          "stockCaption": "{products} productos · {low} bajo · {out} sin stock",
+          "noChannels": "Sin canales",
+          "noEmail": "Sin email",
+          "noPaymentMethods": "Sin medios de pago"
         },
         "todayActivityArchivedPlaceholder": "Sin actividad — sucursal archivada.",
         "mainBranchBadge": "Principal",
@@ -6339,7 +6342,7 @@
     "productSummary": {
       "tag": "Ficha de producto",
       "created": "Alta {date}",
-      "variants": "{count} variantes",
+      "variants": "{count, plural, one {# variante} other {# variantes}}",
       "branchesWithStock": "{count, plural, one {# sucursal con stock} other {# sucursales con stock}}",
       "expiryBadge": "Vencimientos"
     },
