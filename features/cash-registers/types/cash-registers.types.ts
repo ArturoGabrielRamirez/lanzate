@@ -1831,6 +1831,8 @@ export interface CashShiftsHistoryProps {
   branches: CashRegistersScreenBranch[];
   registers: CashRegisterScreenRow[];
   cashiers: CashShiftCashierOption[];
+  /** The notice above the toolbar (`buildCashShiftsBanner`, already rendered). */
+  banner?: ReactNode;
 }
 
 export interface CashShiftsHistorySkeletonProps {

@@ -2463,7 +2463,35 @@
         "search": {
           "label": "Search shifts",
           "placeholder": "Register, branch or cashier",
-          "clear": "Clear search"
+        "clear": "Clear search"
+        },
+        "detail": {
+          "expected": "Expected cash",
+          "counted": "Counted cash",
+          "closingDifference": "Difference at close",
+          "adjustments": "Later adjustments",
+          "explainedDifference": "Explained difference"
+        },
+        "bannerConflictTitle": "Unclosed clash shifts",
+        "bannerConflictMessage": "{count, plural, one {There is # offline clash shift not closed.} other {There are # offline clash shifts not closed.}} Close them from Registers so they reach the history.",
+        "bannerConflictAction": "Go to Registers",
+        "export": {
+          "label": "Export CSV",
+          "tooMany": "There are more than {max} shifts with these filters. Narrow the date range and export again.",
+          "columns": {
+            "id": "ID",
+            "closedAt": "Closed",
+            "openedAt": "Opened",
+            "register": "Register",
+            "branch": "Branch",
+            "cashier": "Cashier",
+            "expected": "Expected cash",
+            "counted": "Counted cash",
+            "closingDifference": "Difference at close",
+            "adjustments": "Later adjustments",
+            "explainedDifference": "Explained difference",
+            "flags": "Status"
+          }
         }
       },
       "correctCountDialog": {

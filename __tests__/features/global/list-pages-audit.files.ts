@@ -39,4 +39,15 @@ export const LIST_PAGE_AUDIT_FILES: string[] = [
   'features/cash-registers/utils/parse-cash-register-list-params.ts',
   'features/cash-registers/constants/cash-register-status.constants.ts',
   'features/cash-registers/constants/cash-register-list-query.constants.ts',
+  // operations/cash-shifts
+  'app/[locale]/(private)/stores/[subdomain]/operations/cash-shifts/page.tsx',
+  'app/[locale]/(private)/stores/[subdomain]/operations/cash-shifts/loading.tsx',
+  'features/cash-registers/components/admin/cash-shifts-history.tsx',
+  'features/cash-registers/components/admin/cash-shift-history-row.tsx',
+  'features/cash-registers/components/admin/cash-shift-history-column-header.tsx',
+  'features/cash-registers/components/admin/cash-shifts-history-skeleton.tsx',
+  'features/cash-registers/utils/build-cash-shifts-banner.ts',
+  'features/cash-registers/actions/export-cash-shifts-csv.action.ts',
+  'features/cash-registers/utils/build-cash-shifts-csv.ts',
+  'features/cash-registers/constants/cash-shift-history-status.constants.ts',
 ];

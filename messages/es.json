@@ -2467,7 +2467,35 @@
         "search": {
           "label": "Buscar turnos",
           "placeholder": "Caja, sucursal o cajero",
-          "clear": "Borrar búsqueda"
+        "clear": "Borrar búsqueda"
+        },
+        "detail": {
+          "expected": "Efectivo esperado",
+          "counted": "Efectivo contado",
+          "closingDifference": "Diferencia al cierre",
+          "adjustments": "Ajustes posteriores",
+          "explainedDifference": "Diferencia explicada"
+        },
+        "bannerConflictTitle": "Hay turnos con choque sin cerrar",
+        "bannerConflictMessage": "{count, plural, one {Hay # turno con choque sin conexión sin cerrar.} other {Hay # turnos con choque sin conexión sin cerrar.}} Cerralos desde Cajas para que entren al historial.",
+        "bannerConflictAction": "Ir a Cajas",
+        "export": {
+          "label": "Exportar CSV",
+          "tooMany": "Hay más de {max} turnos con estos filtros. Acotá el rango de fechas y volvé a exportar.",
+          "columns": {
+            "id": "ID",
+            "closedAt": "Cierre",
+            "openedAt": "Apertura",
+            "register": "Caja",
+            "branch": "Sucursal",
+            "cashier": "Cajero",
+            "expected": "Efectivo esperado",
+            "counted": "Efectivo contado",
+            "closingDifference": "Diferencia al cierre",
+            "adjustments": "Ajustes posteriores",
+            "explainedDifference": "Diferencia explicada",
+            "flags": "Estado"
+          }
         }
       },
       "correctCountDialog": {

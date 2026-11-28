@@ -18,8 +18,9 @@ import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { render } from '@/__tests__/helpers/render-with-intl';
 import type { CashShiftHistoryPage, CashShiftHistoryRow } from '@/features/cash-registers/types/cash-registers.types';
 import { computeExplainedDifference } from '@/features/cash-registers/utils/compute-explained-difference';
+import { StatusBadge } from '@/features/global/components/status-badge/status-badge';
 import type { ServerResponse } from '@/features/global/types/action-wrapper.types';
-import { formatCurrency } from '@/features/global/utils/format-currency';
+import { formatMoney } from '@/features/global/utils/format-money';
 import messages from '@/messages/es.json';
 
 type ListImpl = (input: Record<string, unknown>) => Promise<ServerResponse<CashShiftHistoryPage>>;
@@ -68,8 +69,8 @@ const listCashShiftsAction = mock((input: Record<string, unknown>) => listImpl(i
 mock.module('@/features/cash-registers/actions/list-cash-shifts.action', () => ({ listCashShiftsAction }));
 
 const t = messages.store.cashRegisters.history;
-/** formatCurrency with its non-breaking space collapsed, as Testing Library's text matcher reads it. */
-const money = (amount: number) => formatCurrency(amount).replace(/\s+/g, ' ');
+/** formatMoney with its non-breaking space collapsed, as Testing Library's text matcher reads it. */
+const money = (amount: number) => formatMoney(amount).replace(/\s+/g, ' ');
 
 async function renderHistory() {
   const { CashShiftsHistory } = await import('@/features/cash-registers/components/admin/cash-shifts-history');
@@ -113,8 +114,8 @@ describe('CashShiftsHistory: rows', () => {
     await waitFor(() => expect(view.getByText('Caja 1 · Centro')).toBeTruthy());
 
     // Corrected: −1.000 at the close, −500 adjustments, 14.500 − (15.000 − 500) = 0 explained
-    expect(view.getByText(money(-1000))).toBeTruthy();
-    expect(view.getByText(money(-500))).toBeTruthy();
+    expect(view.getAllByText(money(-1000)).length).toBeGreaterThan(0);
+    expect(view.getAllByText(money(-500)).length).toBeGreaterThan(0);
     expect(view.getAllByText(new RegExp(t.corrected)).length).toBe(1);
     // Automatic close: "Cerrado sin conteo" and "Sin conteo" instead of the differences
     expect(view.getByText('Caja 2 · Centro')).toBeTruthy();
@@ -207,5 +208,70 @@ describe('CashShiftsHistory: a failed read', () => {
     };
     const view = await renderHistory();
     await waitFor(() => expect(view.getByText(t.loadError)).toBeTruthy());
+  });
+});
+
+describe('CashShiftsHistory: toolbar and row (list unification)', () => {
+  it('puts the export button in the toolbar and exports with the filters on screen', async () => {
+    const exportAction = mock(async (storeId: string, filters: Record<string, unknown>) => ({ error: `sin permiso ${storeId} ${Object.keys(filters).length}` }));
+    mock.module('@/features/cash-registers/actions/export-cash-shifts-csv.action', () => ({ exportCashShiftsCsvAction: exportAction }));
+    const view = await renderHistory();
+    await waitFor(() => expect(view.getByText('Caja 1 · Centro')).toBeTruthy());
+
+    fireEvent.click(view.getByRole('button', { name: messages.store.cashRegisters.history.export.label }));
+    await waitFor(() => expect(exportAction).toHaveBeenCalled());
+    expect(exportAction.mock.calls[0]).toEqual([
+      'store-1',
+      { search: '', branchId: '', registerId: '', cashierUserId: '', from: '', to: '' },
+    ]);
+  });
+
+  it('badges are StatusBadges with the warning, info and muted tones', async () => {
+    listImpl = async () => ({
+      hasError: false,
+      message: '',
+      payload: { total: 1, rows: [row({ id: 'all', isConflict: true, hasCorrection: true, closeKind: 'AUTO_STORE_CLOSED' })] },
+    });
+    const view = await renderHistory();
+    await waitFor(() => expect(view.getByText(t.conflict)).toBeTruthy());
+
+    // Each badge carries the classes StatusBadge gives its tone
+    const toneClass = (tone: 'warning' | 'info' | 'muted') => {
+      const reference = render(<StatusBadge tone={tone}>ref-{tone}</StatusBadge>);
+      return reference.getByText(`ref-${tone}`).className.split(' ').filter((name) => /^(bg|text|border)-/.test(name));
+    };
+    for (const [text, tone] of [[t.conflict, 'warning'], [t.corrected, 'info'], [t.autoClosed, 'muted']] as const) {
+      const classes = view.getByText(text).className;
+      for (const name of toneClass(tone)) expect(classes).toContain(name);
+    }
+  });
+
+  it('view and expand buttons are outline / icon-xs, and expanding shows the cash figures as money', async () => {
+    listImpl = async () => ({
+      hasError: false,
+      message: '',
+      payload: {
+        total: 1,
+        rows: [
+          row({
+            id: 'big',
+            closingExpectedCash: 1234.56,
+            difference: computeExplainedDifference({ closingExpectedCash: 1234.56, closingCountedCash: 1200, correctedCountedCash: null, adjustments: [] }),
+          }),
+        ],
+      },
+    });
+    const view = await renderHistory();
+    await waitFor(() => expect(view.getByText('Caja 1 · Centro')).toBeTruthy());
+
+    const link = view.getByRole('link', { name: messages.global.actions.viewDetails });
+    expect(link.className).toContain('size-6');
+    const expand = view.getByRole('button', { name: messages.global.actions.expand });
+    expect(expand.className).toContain('size-6');
+
+    fireEvent.click(expand);
+    await waitFor(() => expect(view.getByText(t.detail.expected)).toBeTruthy());
+    expect(view.getAllByText(money(1234.56)).length).toBeGreaterThan(0);
+    expect(view.getAllByText(money(1200)).length).toBeGreaterThan(0);
   });
 });
