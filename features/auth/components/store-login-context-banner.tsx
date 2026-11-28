@@ -1,13 +1,7 @@
-import type { StoreLoginContextData } from '@/features/auth/types/store-session.types';
+import type { StoreLoginContextBannerProps } from '@/features/auth/types/store-session.types';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Title } from '@/features/global/components/typography/title/title';
 import type { CropCoords } from '@/features/global/types/media.types';
-
-interface StoreLoginContextBannerProps {
-  context: StoreLoginContextData;
-  /** Already translated: "Signing in to {store}" */
-  label: string;
-}
 
 /** Store.logoCrop is free JSON in the database: keep it only when it has the crop shape */
 function toCropCoords(value: unknown): CropCoords | undefined {

@@ -24,6 +24,13 @@ export interface StoreLoginContextData {
   logoCrop: unknown | null;
 }
 
+/** Props of the banner that shows the store on the login, signup and terms pages */
+export interface StoreLoginContextBannerProps {
+  context: StoreLoginContextData;
+  /** Already translated: "Signing in to {store}" */
+  label: string;
+}
+
 /** What the sealed code carries. Times are in ms since the epoch */
 export interface StoreSessionCodePayload {
   /** normalized host of the destination store */
