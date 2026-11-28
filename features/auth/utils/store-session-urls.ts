@@ -2,6 +2,7 @@ import { hasLocale } from 'next-intl';
 
 import { DEFAULT_APP_URL } from '@/features/auth/constants/routes';
 import {
+  STORE_SESSION_CHOOSE_PARAM,
   STORE_SESSION_COMPLETE_ROUTE,
   STORE_SESSION_ISSUE_ROUTE,
   STORE_SESSION_NOTICE_PARAM,
@@ -35,6 +36,8 @@ export function buildStoreSessionIssueUrl(params: {
   locale: string;
   page: string;
   claimed?: number;
+  /** Adds `choose=1` (the person signed out on purpose); only when true */
+  choose?: boolean;
 }): string {
   const url = new URL(STORE_SESSION_ISSUE_ROUTE, getStoreSessionAppOrigin());
   url.searchParams.set('host', params.host);
@@ -43,6 +46,7 @@ export function buildStoreSessionIssueUrl(params: {
   url.searchParams.set('locale', params.locale);
   url.searchParams.set('page', params.page);
   if (params.claimed !== undefined) url.searchParams.set('claimed', String(params.claimed));
+  if (params.choose) url.searchParams.set(STORE_SESSION_CHOOSE_PARAM, '1');
   return url.toString();
 }
 

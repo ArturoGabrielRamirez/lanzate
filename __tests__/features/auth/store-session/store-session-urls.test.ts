@@ -78,6 +78,14 @@ describe('buildStoreSessionIssueUrl', () => {
     expect(buildStoreSessionIssueUrl({ ...base, claimed: 3 })).toEndWith('&page=signup&claimed=3')
   })
 
+  it('choose=1 only when choose is true, after the other params', () => {
+    const base = { host: 'test.localhost:3000', sh: SH, next: '/p', locale: 'es', page: 'login' }
+    expect(buildStoreSessionIssueUrl({ ...base, choose: true })).toEndWith('&page=login&choose=1')
+    expect(buildStoreSessionIssueUrl({ ...base, claimed: 2, choose: true })).toEndWith('&page=login&claimed=2&choose=1')
+    expect(buildStoreSessionIssueUrl({ ...base, choose: false })).not.toContain('choose')
+    expect(buildStoreSessionIssueUrl(base)).not.toContain('choose')
+  })
+
   it('encodes a next that has its own query, so it stays one param', () => {
     const url = new URL(
       buildStoreSessionIssueUrl({ host: 'test.localhost:3000', sh: SH, next: '/p?a=1&b=2#x', locale: 'es', page: 'login' }),

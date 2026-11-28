@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import {
+  STORE_SESSION_LOGOUT_MARK_COOKIE,
   STORE_SESSION_STATE_COOKIE,
   STORE_SESSION_STATE_TTL_S,
 } from '@/features/auth/constants/store-session.constants';
@@ -20,6 +21,32 @@ export function isSecureStoreSessionOrigin(origin: string): boolean {
 
 export function getStoreSessionStateCookieName(origin: string): string {
   return isSecureStoreSessionOrigin(origin) ? STORE_SESSION_STATE_COOKIE.secure : STORE_SESSION_STATE_COOKIE.insecure;
+}
+
+/** Name of the "signed out on purpose" cookie, by origin (same rule as the state cookie) */
+export function getStoreSessionLogoutMarkCookieName(origin: string): string {
+  return isSecureStoreSessionOrigin(origin)
+    ? STORE_SESSION_LOGOUT_MARK_COOKIE.secure
+    : STORE_SESSION_LOGOUT_MARK_COOKIE.insecure;
+}
+
+/**
+ * Attributes of the "signed out on purpose" cookie. One place for writing it (the
+ * store logout action) and for deleting it (`maxAge: 0`): the browser only deletes a
+ * cookie whose name, path and attributes match the one it holds.
+ */
+export function getStoreSessionLogoutMarkCookieOptions(origin: string, maxAge: number) {
+  return {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    path: '/',
+    maxAge,
+    // A deletion also carries an `Expires` in the past: when Supabase writes its own cookies
+    // in the same response, Next rebuilds the `Set-Cookie` lines and drops `Max-Age=0`
+    // (falsy), which would leave an empty cookie instead of deleting it.
+    ...(maxAge === 0 ? { expires: new Date(0) } : {}),
+    secure: isSecureStoreSessionOrigin(origin),
+  };
 }
 
 /**
@@ -66,13 +93,23 @@ export function applyStoreSessionDecision(decision: StoreSessionDecision, reques
       secure,
     });
   } else if (decision.clearStateCookie) {
+    // Deletion: `Expires` in the past too (see getStoreSessionLogoutMarkCookieOptions)
     response.cookies.set(cookieName, '', {
       httpOnly: true,
       sameSite: 'lax',
       path: '/',
       maxAge: 0,
+      expires: new Date(0),
       secure,
     });
+  }
+
+  if (decision.clearLogoutMark) {
+    response.cookies.set(
+      getStoreSessionLogoutMarkCookieName(requestOrigin),
+      '',
+      getStoreSessionLogoutMarkCookieOptions(requestOrigin, 0),
+    );
   }
 
   return response;

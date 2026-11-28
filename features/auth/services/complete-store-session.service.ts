@@ -111,7 +111,7 @@ export async function completeStoreSessionService(input: CompleteStoreSessionInp
     console.error('[store-session] complete: state_mismatch');
     await burn();
     // Reload or back after a success: the cookie is gone but the store has this person's session
-    if ((await currentUserId()) === payload.uid) return { location: backToStore() };
+    if ((await currentUserId()) === payload.uid) return { location: backToStore(), clearLogoutMark: true };
     return home(locale, 'store_session_failed');
   }
 
@@ -126,7 +126,7 @@ export async function completeStoreSessionService(input: CompleteStoreSessionInp
   const existingUserId = await currentUserId();
   if (existingUserId === payload.uid) {
     await burn();
-    return { location: backToStore(), clearStateCookie: true };
+    return { location: backToStore(), clearStateCookie: true, clearLogoutMark: true };
   }
 
   // 11b. A session of someone else: close it (local) before opening the new one
@@ -163,5 +163,5 @@ export async function completeStoreSessionService(input: CompleteStoreSessionInp
   }
 
   // 14. Done
-  return { location: backToStore(), clearStateCookie: true };
+  return { location: backToStore(), clearStateCookie: true, clearLogoutMark: true };
 }
