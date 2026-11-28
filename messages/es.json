@@ -1972,8 +1972,6 @@
         },
         "employees": {
           "sectionTitle": "Empleados",
-          "infoTitle": "Empleados de toda la tienda",
-          "infoDescription": "Los empleados no se asignan a una sucursal: cada uno puede trabajar en cualquiera y rotar entre ellas.",
           "viewEmployees": "Ver empleados",
           "scope": "Toda la tienda"
         },
@@ -5433,9 +5431,7 @@
         "OVERPAID": "Mercado Pago cobró {received} y el pedido debía {expected}: un link viejo se pagó después de cobrar en el local. Quedó registrado lo que entró: devolvé la diferencia con \"Reembolsar\"."
       },
       "reservation": {
-        "title": "Reserva hasta {time}",
         "hint": "Si no se paga antes, el pedido se cancela y el stock se libera.",
-        "expiredTitle": "La reserva venció",
         "expiredHint": "El stock ya está liberado y el pedido se va a cancelar en unos minutos. Si el cliente todavía lo quiere, extendé la reserva.",
         "extend": "Extender reserva",
         "sectionTitle": "Reserva de stock",

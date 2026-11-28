@@ -1968,8 +1968,6 @@
         },
         "employees": {
           "sectionTitle": "Employees",
-          "infoTitle": "Store-wide employees",
-          "infoDescription": "Employees are not assigned to a branch: each one can work at any of them and rotate between branches.",
           "viewEmployees": "View employees",
           "scope": "Whole store"
         },
@@ -5424,9 +5422,7 @@
         "OVERPAID": "Mercado Pago charged {received} and the order owed {expected}: an old link was paid after charging in the store. What came in was recorded: refund the difference with \"Refund\"."
       },
       "reservation": {
-        "title": "Reserved until {time}",
         "hint": "If it isn't paid before then, the order is cancelled and the stock released.",
-        "expiredTitle": "The reservation expired",
         "expiredHint": "The stock is already released and the order will be cancelled in a few minutes. If the customer still wants it, extend the reservation.",
         "extend": "Extend reservation",
         "sectionTitle": "Stock reservation",
