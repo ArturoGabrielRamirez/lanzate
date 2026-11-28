@@ -148,7 +148,7 @@ Estado: hecha (2026-11-27, 61ec9ee7a)
 
 ## Etapa 3. Conectar la tienda: enlaces, aviso y cerrar sesión solo en la tienda
 
-Estado: pendiente
+Estado: hecha en código y tests (2026-11-27, 9ee26e23c); prueba manual a medias, el resto queda pendiente de Arturo (`reviews/stage-3-manual-1.md`). Tests en verde: `reviews/stage-3-tests-1.md`.
 
 **Depende de:** etapa 2b. **Avisar a Horacio antes de mergear** (tienda pública y cierre de sesión). Condiciones para mergear a `main`:
 las de "Reglas de este trabajo" (secreto en Vercel, A1 anotado y revisado con Horacio, A2 anotado).
@@ -156,16 +156,16 @@ las de "Reglas de este trabajo" (secreto en Vercel, A1 anotado y revisado con Ho
 **Objetivo:** que "Iniciar sesión" en una tienda por subdominio use el traspaso, que una falla se vea con un aviso claro y que cerrar sesión **en la tienda** cierre solo esa tienda (cerrar en la raíz sigue cerrando todo, sin cambios).
 
 **Tareas**
-- [ ] `features/storefront/utils/storefront-auth-url.ts`: en `buildStorefrontAuthUrl`, mismo host → igual que hoy; otro host con `parseStoreHost(current.host)` no `null` → `{current.origin}/auth/store-session/start?next={camino+query actual}&locale={locale}&page={page}`; cualquier otro host → `buildLegacyStorefrontAuthUrl`. Corregir el comentario de las líneas 16-30 (la sesión **no** se comparte; se traspasa).
-- [ ] `features/storefront/types/storefront.types.ts`: comentario de `BuildStorefrontAuthUrlInput`.
-- [ ] `features/auth/actions/handle-store-logout.action.ts` (nuevo, `'use server'`): `handleStoreLogoutAction()` sin parámetros, con `actionWrapper`; lee la identidad antes de cerrar (`getAuthUser` + `getUserBySupabaseId`), llama `supabase.auth.signOut({ scope: 'local' })`, `fireLog` de `USER_LOGOUT`, `revalidatePath('/')`, mismos mensajes que `handleLogoutAction` (4.4). Comentario: cierra solo esta tienda; el panel usa `handleLogoutAction` (global).
-- [ ] `features/auth/actions/index.ts:9`: exportar `handleStoreLogoutAction`.
-- [ ] `features/storefront/components/storefront-account-menu.tsx:20,37` y `storefront-mobile-menu.tsx:8,34`: importar y llamar `handleStoreLogoutAction` en lugar de `handleLogoutAction`. **No tocar** `handle-logout.action.ts`, `user-avatar-menu.tsx`, `logout-button.tsx` ni los `signOut()` de `danger-zone-container.tsx:65`, `AccountRemovedHandler.tsx:38` y `ensure-db-user.service.ts:103`.
-- [ ] `features/storefront/components/storefront-session-notice.tsx` (cliente): lee `auth_notice`, muestra `toast.error` de `sonner` una vez para los cuatro valores conocidos, limpia el parámetro con `router.replace` (6).
-- [ ] `app/[locale]/s/[subdomain]/layout.tsx`: montar `<Suspense fallback={null}><StorefrontSessionNotice /></Suspense>` dentro de `StorefrontLayout`.
-- [ ] `app/[locale]/s/[subdomain]/my-orders/page.tsx:63-66` y `profile/page.tsx:68-72`: si `getUserBySupabaseId` falla con sesión abierta, `redirect(\`/${locale}/s/${subdomain}\`)` en lugar del login (2.1 punto 2).
-- [ ] `messages/es.json` y `messages/en.json`: `storefront.sessionNotice.{expired,failed,unavailable,wait}` con los textos de 6, junto a `storefront.header`.
-- [ ] `planning/requirements.md` §3: anotar que el cierre de sesión quedó implementado con `handleStoreLogoutAction` (`local`) en la tienda y `handleLogoutAction` (global, sin cambios) en la raíz.
+- [x] `features/storefront/utils/storefront-auth-url.ts`: en `buildStorefrontAuthUrl`, mismo host → igual que hoy; otro host con `parseStoreHost(current.host)` no `null` → `{current.origin}/auth/store-session/start?next={camino+query actual}&locale={locale}&page={page}`; cualquier otro host → `buildLegacyStorefrontAuthUrl`. Corregir el comentario de las líneas 16-30 (la sesión **no** se comparte; se traspasa).
+- [x] `features/storefront/types/storefront.types.ts`: comentario de `BuildStorefrontAuthUrlInput`.
+- [x] `features/auth/actions/handle-store-logout.action.ts` (nuevo, `'use server'`): `handleStoreLogoutAction()` sin parámetros, con `actionWrapper`; lee la identidad antes de cerrar (`getAuthUser` + `getUserBySupabaseId`), llama `supabase.auth.signOut({ scope: 'local' })`, `fireLog` de `USER_LOGOUT`, `revalidatePath('/')`, mismos mensajes que `handleLogoutAction` (4.4). Comentario: cierra solo esta tienda; el panel usa `handleLogoutAction` (global).
+- [x] `features/auth/actions/index.ts:9`: exportar `handleStoreLogoutAction`.
+- [x] `features/storefront/components/storefront-account-menu.tsx:20,37` y `storefront-mobile-menu.tsx:8,34`: importar y llamar `handleStoreLogoutAction` en lugar de `handleLogoutAction`. **No tocar** `handle-logout.action.ts`, `user-avatar-menu.tsx`, `logout-button.tsx` ni los `signOut()` de `danger-zone-container.tsx:65`, `AccountRemovedHandler.tsx:38` y `ensure-db-user.service.ts:103`.
+- [x] `features/storefront/components/storefront-session-notice.tsx` (cliente): lee `auth_notice`, muestra `toast.error` de `sonner` una vez para los cuatro valores conocidos, limpia el parámetro con `router.replace` (6).
+- [x] `app/[locale]/s/[subdomain]/layout.tsx`: montar `<Suspense fallback={null}><StorefrontSessionNotice /></Suspense>` dentro de `StorefrontLayout`.
+- [x] `app/[locale]/s/[subdomain]/my-orders/page.tsx:63-66` y `profile/page.tsx:68-72`: si `getUserBySupabaseId` falla con sesión abierta, `redirect(\`/${locale}/s/${subdomain}\`)` en lugar del login (2.1 punto 2).
+- [x] `messages/es.json` y `messages/en.json`: `storefront.sessionNotice.{expired,failed,unavailable,wait}` con los textos de 6, junto a `storefront.header`.
+- [x] `planning/requirements.md` §3: anotar que el cierre de sesión quedó implementado con `handleStoreLogoutAction` (`local`) en la tienda y `handleLogoutAction` (global, sin cambios) en la raíz.
 - [ ] Antes de mergear: anotar en `spec.md` §10.1 (A1) el valor de "Auth → Rate limits → Token verifications" del panel de Supabase (lo lee el usuario) y la decisión con Horacio.
 
 **Criterio de terminado:** pruebas manuales 1 a 10 (incluida la 4b) de "Pruebas a mano" de `spec.md` (local) dan lo esperado; `bunx tsc --noEmit` sin

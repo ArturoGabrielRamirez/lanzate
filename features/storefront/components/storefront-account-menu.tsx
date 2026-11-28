@@ -17,7 +17,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useTransition } from 'react'
 
-import { handleLogoutAction } from '@/features/auth/actions'
+import { handleStoreLogoutAction } from '@/features/auth/actions'
 import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
 import { StorefrontDropdownMenu, StorefrontDropdownMenuContent, StorefrontDropdownMenuItem, StorefrontDropdownMenuSeparator, StorefrontDropdownMenuTrigger } from '@/features/storefront/components/ui/storefront-dropdown-menu'
 import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
@@ -34,7 +34,7 @@ export function StorefrontAccountMenu({
 
   function handleLogout() {
     startTransition(async () => {
-      await handleLogoutAction()
+      await handleStoreLogoutAction()
       router.push(`/s/${subdomain}`)
       router.refresh()
     })

@@ -7042,6 +7042,12 @@
         "logout": "Log out"
       }
     },
+    "sessionNotice": {
+      "expired": "The sign-in link expired or was already used. Tap “Log in” again.",
+      "failed": "We couldn't sign you in to this store. Tap “Log in” again.",
+      "unavailable": "Signing in to this store isn't available right now. Try again later.",
+      "wait": "Wait a minute and tap “Log in” again."
+    },
     "meta": {
       "storeNotFound": "Store not found",
       "defaultDescription": "Shop {name} online.",

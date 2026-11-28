@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
-import { handleLogoutAction } from '@/features/auth/actions';
+import { handleStoreLogoutAction } from '@/features/auth/actions';
 import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link';
 import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
 import { StorefrontDropDrawer, StorefrontDropDrawerContent, StorefrontDropDrawerGroup, StorefrontDropDrawerItem, StorefrontDropDrawerLabel, StorefrontDropDrawerTrigger } from '@/features/storefront/components/ui/storefront-drop-drawer';
@@ -31,7 +31,7 @@ export function StorefrontMobileMenu({
 
   function handleLogout() {
     startTransition(async () => {
-      await handleLogoutAction();
+      await handleStoreLogoutAction();
       router.push(`/s/${subdomain}`);
       router.refresh();
     });

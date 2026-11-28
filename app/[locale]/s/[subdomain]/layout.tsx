@@ -15,13 +15,14 @@
 
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { cache } from 'react';
+import { cache, Suspense } from 'react';
 
 import {
     StorefrontFooter,
     StorefrontHeader,
     StorefrontLayout,
 } from '@/features/storefront/components';
+import { StorefrontSessionNotice } from '@/features/storefront/components/storefront-session-notice';
 import { StorefrontWithdrawalStrip } from '@/features/storefront/components/storefront-withdrawal-strip';
 import { CartContextProvider } from '@/features/storefront/context/cart-context';
 import { StorefrontContextProvider } from '@/features/storefront/context/storefront-context';
@@ -75,6 +76,10 @@ export default async function StorefrontShellLayout({
     return (
         <StorefrontLayout store={store} theme={theme}>
             <CartContextProvider storeId={store.id}>
+                {/* Notice left by the store session handoff (?auth_notice=...); useSearchParams needs Suspense */}
+                <Suspense fallback={null}>
+                    <StorefrontSessionNotice />
+                </Suspense>
                 <StorefrontHeader store={store} theme={theme} />
                 <StorefrontContextProvider value={{ store, theme, homeSections }}>
                     {children}
