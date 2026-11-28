@@ -1797,6 +1797,8 @@
       "expandAria": "Show details",
       "collapseAria": "Hide details",
       "viewDetailAria": "View branch",
+      "bannerNoHoursTitle": "Branches without opening hours",
+      "bannerNoHoursMessage": "{count, plural, one {# branch has no opening hours set.} other {# branches have no opening hours set.}} Edit the branch to fill them in.",
       "detailPageTitle": "Branch detail",
       "hours": {
         "noSchedule": "No schedule",

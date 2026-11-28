@@ -1,9 +1,8 @@
 "use client";
 
-import { ArrowRightLeft, Calendar, Edit, Eye, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
-import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { ArrowRightLeft, Calendar, Edit, Eye, Mail, MapPin, Phone, Star, Store, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Avatar } from "@/features/global/components/avatar/avatar";
@@ -13,23 +12,14 @@ import {
     BaseCardFooter,
     BaseCardHeader,
 } from "@/features/global/components/base-card";
-import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
-import { ViewDetailsButton } from "@/features/global/components/button/view-details-button";
 import { IndustrialTableRow } from "@/features/global/components/industrial-table";
-import { WithShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
+import { RowActions } from "@/features/global/components/row-actions/row-actions";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Typography } from "@/features/global/components/typography/typography/typography";
+import { ROW_ACTION_BUTTON_SIZE, ROW_ACTION_BUTTON_VARIANT } from "@/features/global/constants/row-actions.constants";
+import { formatDisplayDate } from "@/features/global/utils/format-display-date";
 import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
-import {
-    DropDrawer,
-    DropDrawerContent,
-    DropDrawerGroup,
-    DropDrawerItem,
-    DropDrawerLabel,
-    DropDrawerSeparator,
-    DropDrawerTrigger,
-} from "@/features/shadcn/components/ui/dropdrawer";
 import { cn } from "@/features/shadcn/utils/cn";
 import { setMainBranchAction } from "@/features/stores/actions/set-main-branch.action";
 import { DeleteBranchDialog } from "@/features/stores/components/delete-branch-dialog";
@@ -37,6 +27,7 @@ import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
 import { OpeningHoursCardDisplay } from "@/features/stores/components/opening-hours-card-display";
 import { BRANCH_ROW_GRID_CLASSNAME } from "@/features/stores/constants";
 import type { BranchCardRowProps } from "@/features/stores/types";
+import { Link } from "@/i18n/navigation";
 
 /**
  * BranchCardRow Component
@@ -49,15 +40,14 @@ import type { BranchCardRowProps } from "@/features/stores/types";
  */
 export function BranchCardRow({ branch, storeId, subdomain, canManageStock = true }: BranchCardRowProps) {
     const t = useTranslations('store.branches');
-    const locale = useLocale();
+    const editTriggerRef = useRef<HTMLButtonElement>(null);
     const [transferOpen, setTransferOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [expanded, setExpanded] = useState(false);
     const [isSettingMain, startSetMainTransition] = useTransition();
 
     const detailPath = `/stores/${subdomain}/operations/branches/${branch.id}` as const;
-    const detailHref = `/${locale}${detailPath}`;
-    const createdAt = Intl.DateTimeFormat("ES-ar", {}).format(branch.createdAt);
+    const createdAt = formatDisplayDate(branch.createdAt);
 
     function handleSetMain() {
         startSetMainTransition(async () => {
@@ -95,7 +85,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                         </Avatar>
                     }
                     title={
-                        <Link href={detailHref} className="hover:underline underline-offset-2 text-sm font-medium">
+                        <Link href={detailPath} className="hover:underline underline-offset-2 text-sm font-medium">
                             {branch.name}
                         </Link>
                     }
@@ -149,134 +139,64 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
 
                 {/* Col 5: Actions */}
                 <BaseCardFooter align="center" className="gap-1.5">
-                    {/* Mobile: DropDrawer for edit/transfer/delete */}
-                    <DropDrawer>
-                        <DropDrawerTrigger asChild>
-                            <Button
-                                variant="outline"
-                                size="icon-xs"
-                                aria-label={t('moreOptionsAria')}
-                                className="md:hidden"
-                                data-row-interactive="true"
-                                onClick={(e) => e.stopPropagation()}
-                            >
-                                <MoreHorizontal />
-                            </Button>
-                        </DropDrawerTrigger>
-                        <DropDrawerContent>
-                            <DropDrawerLabel description={branch.address || branch.email || t('noAddress')}>{branch.name}</DropDrawerLabel>
-                            <DropDrawerSeparator />
-                            <DropDrawerGroup>
-                                <DropDrawerItem asChild>
-                                    <Link href={detailHref}>
-                                        <Eye className="h-4 w-4 mr-2" />
-                                        {t('viewDetailAria')}
-                                    </Link>
-                                </DropDrawerItem>
-                                <EditBranchForm
-                                    branchId={branch.id}
-                                    storeId={storeId}
-                                    trigger={
-                                        <DropDrawerItem onSelect={() => {}}>
-                                            <Edit className="h-4 w-4 mr-2" />
-                                            {t('editAria')}
-                                        </DropDrawerItem>
-                                    }
-                                />
-                                {canManageStock && (
-                                    <DropDrawerItem onSelect={() => setTransferOpen(true)}>
-                                        <ArrowRightLeft className="h-4 w-4 mr-2" />
-                                        {t('transferStock')}
-                                    </DropDrawerItem>
-                                )}
-                                {!branch.isMain && (
-                                    <DropDrawerItem onSelect={handleSetMain} disabled={isSettingMain}>
-                                        <Star className="h-4 w-4 mr-2" />
-                                        {t('setMainAria')}
-                                    </DropDrawerItem>
-                                )}
-                            </DropDrawerGroup>
-                            <DropDrawerSeparator />
-                            <DropDrawerGroup>
-                                <DropDrawerItem variant="destructive" onSelect={() => setDeleteOpen(true)}>
-                                    <Trash2 className="h-4 w-4 mr-2" />
-                                    {t('deleteAria')}
-                                </DropDrawerItem>
-                            </DropDrawerGroup>
-                        </DropDrawerContent>
-                    </DropDrawer>
-
-                    {/* Desktop: individual action buttons */}
-                    <div className="hidden md:flex items-center gap-1.5">
-                        <WithShortcut letter="E">
-                            <EditBranchForm
-                                branchId={branch.id}
-                                storeId={storeId}
-                                trigger={
-                                    <Button
-                                        variant="outline"
-                                        size="icon-xs"
-                                        aria-label={t('editAria')}
-                                        tooltip={t('editAria')}
-                                        data-row-interactive="true"
-                                        data-keyboard-edit="true"
-                                        onClick={(e) => e.stopPropagation()}
-                                    >
-                                        <Edit />
-                                    </Button>
-                                }
-                            />
-                        </WithShortcut>
-                        {canManageStock && (
-                            <Button
-                                variant="outline"
-                                size="icon-xs"
-                                aria-label={t('transferStock')}
-                                tooltip={t('transferStock')}
-                                data-row-interactive="true"
-                                onClick={(e) => { e.stopPropagation(); setTransferOpen(true); }}
-                            >
-                                <ArrowRightLeft />
-                            </Button>
-                        )}
-                        {!branch.isMain && (
-                            <Button
-                                variant="outline"
-                                size="icon-xs"
-                                aria-label={t('setMainAria')}
-                                tooltip={t('setMainAria')}
-                                data-row-interactive="true"
-                                disabled={isSettingMain}
-                                onClick={(e) => { e.stopPropagation(); handleSetMain(); }}
-                            >
-                                <Star />
-                            </Button>
-                        )}
-                        <Button
-                            variant="outline"
-                            size="icon-xs"
-                            className="text-destructive/60 hover:text-destructive hover:bg-destructive/10 border-destructive/30"
-                            aria-label={t('deleteAria')}
-                            tooltip={t('deleteAria')}
-                            data-row-interactive="true"
-                            onClick={(e) => { e.stopPropagation(); setDeleteOpen(true); }}
-                        >
-                            <Trash2 />
-                        </Button>
-                    </div>
-
-                    {/* View detail — always visible */}
-                    <ViewDetailsButton
-                        href={detailPath}
-                        label={t('viewDetailAria')}
-                        data-row-interactive="true"
-                        onClick={(e) => e.stopPropagation()}
+                    <RowActions
+                        menuTitle={t('moreOptionsAria')}
+                        menuDescription={branch.name}
+                        actions={[
+                            { key: 'view', kind: 'view', label: t('viewDetailAria'), icon: <Eye />, href: detailPath },
+                            {
+                                key: 'edit',
+                                kind: 'edit',
+                                label: t('editAria'),
+                                icon: <Edit />,
+                                shortcut: 'E',
+                                onSelect: () => editTriggerRef.current?.click(),
+                            },
+                            {
+                                key: 'transfer',
+                                label: t('transferStock'),
+                                icon: <ArrowRightLeft />,
+                                hidden: !canManageStock,
+                                onSelect: () => setTransferOpen(true),
+                            },
+                            {
+                                key: 'set-main',
+                                label: t('setMainAria'),
+                                icon: <Star />,
+                                hidden: branch.isMain,
+                                disabled: isSettingMain,
+                                onSelect: handleSetMain,
+                            },
+                            {
+                                key: 'delete',
+                                label: t('deleteAria'),
+                                icon: <Trash2 />,
+                                destructive: true,
+                                onSelect: () => setDeleteOpen(true),
+                            },
+                        ]}
                     />
 
-                    {/* Mobile: expand chevron — always rightmost */}
+                    {/* The edit dialog opens from its own trigger; the "edit" action above clicks this one */}
+                    <EditBranchForm
+                        branchId={branch.id}
+                        storeId={storeId}
+                        trigger={
+                            <button
+                                ref={editTriggerRef}
+                                type="button"
+                                hidden
+                                aria-hidden="true"
+                                tabIndex={-1}
+                                onClick={(e) => e.stopPropagation()}
+                            />
+                        }
+                    />
+
+                    {/* Mobile: expand chevron, always rightmost */}
                     <ExpandToggleButton
-                      variant="outline"
-                      size="icon-xs"
+                      variant={ROW_ACTION_BUTTON_VARIANT}
+                      size={ROW_ACTION_BUTTON_SIZE}
                       isExpanded={expanded}
                       onToggle={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
                       aria-label={expanded ? t('collapseAria') : t('expandAria')}

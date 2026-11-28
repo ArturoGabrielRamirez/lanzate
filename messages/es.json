@@ -1801,6 +1801,8 @@
       "expandAria": "Ver detalles",
       "collapseAria": "Ocultar detalles",
       "viewDetailAria": "Ver sucursal",
+      "bannerNoHoursTitle": "Sucursales sin horario",
+      "bannerNoHoursMessage": "{count, plural, one {# sucursal no tiene horario de atención cargado.} other {# sucursales no tienen horario de atención cargado.}} Editá la sucursal para completarlo.",
       "detailPageTitle": "Detalle de sucursal",
       "hours": {
         "noSchedule": "Sin horario",

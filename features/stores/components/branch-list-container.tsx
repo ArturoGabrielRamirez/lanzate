@@ -9,7 +9,7 @@ import { useHotkeys } from "react-hotkeys-hook";
 
 import { EmptyState } from "@/features/global/components/empty-state/empty-state";
 import { IndustrialTableShell } from "@/features/global/components/industrial-table";
-import { ListPagination } from "@/features/global/components/pagination/list-pagination";
+import { ListFooter } from "@/features/global/components/list-footer/list-footer";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
@@ -145,7 +145,7 @@ export function BranchListContainer({
                     </IndustrialTableShell>
                 )}
             </div>
-            <ListPagination
+            <ListFooter
                 currentPage={searchParams.page}
                 pageSize={searchParams.pageSize}
                 totalItems={total}

@@ -10,7 +10,7 @@ export function ListPageLayout({ banner, toolbar, children, footer }: ListPageLa
         <ContainerInner className="grow flex flex-col gap-4">
             {banner}
             {toolbar}
-            <div className="flex-1">{children}</div>
+            <div className="flex flex-1 flex-col">{children}</div>
             {footer}
         </ContainerInner>
     )
