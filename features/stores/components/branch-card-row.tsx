@@ -40,7 +40,9 @@ import { Link } from "@/i18n/navigation";
  */
 export function BranchCardRow({ branch, storeId, subdomain, canManageStock = true }: BranchCardRowProps) {
     const t = useTranslations('store.branches');
-    const editTriggerRef = useRef<HTMLButtonElement>(null);
+    const [editOpen, setEditOpen] = useState(false);
+    // Controlled dialog has no trigger, so the element that had focus gets it back on close
+    const editOpenerRef = useRef<HTMLElement | null>(null);
     const [transferOpen, setTransferOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [expanded, setExpanded] = useState(false);
@@ -141,7 +143,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                 <BaseCardFooter align="center" className="gap-1.5">
                     <RowActions
                         menuTitle={t('moreOptionsAria')}
-                        menuDescription={branch.name}
+                        menuDescription={[branch.name, branch.address || branch.email || t('noAddress')].join(' · ')}
                         actions={[
                             { key: 'view', kind: 'view', label: t('viewDetailAria'), icon: <Eye />, href: detailPath },
                             {
@@ -150,7 +152,10 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                                 label: t('editAria'),
                                 icon: <Edit />,
                                 shortcut: 'E',
-                                onSelect: () => editTriggerRef.current?.click(),
+                                onSelect: () => {
+                                    editOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+                                    setEditOpen(true);
+                                },
                             },
                             {
                                 key: 'transfer',
@@ -175,22 +180,6 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                                 onSelect: () => setDeleteOpen(true),
                             },
                         ]}
-                    />
-
-                    {/* The edit dialog opens from its own trigger; the "edit" action above clicks this one */}
-                    <EditBranchForm
-                        branchId={branch.id}
-                        storeId={storeId}
-                        trigger={
-                            <button
-                                ref={editTriggerRef}
-                                type="button"
-                                hidden
-                                aria-hidden="true"
-                                tabIndex={-1}
-                                onClick={(e) => e.stopPropagation()}
-                            />
-                        }
                     />
 
                     {/* Mobile: expand chevron, always rightmost */}
@@ -254,6 +243,19 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                     onOpenChange={setTransferOpen}
                 />
             )}
+            <EditBranchForm
+                branchId={branch.id}
+                storeId={storeId}
+                open={editOpen}
+                onOpenChange={setEditOpen}
+                onCloseAutoFocus={(event) => {
+                    const opener = editOpenerRef.current;
+                    if (opener?.isConnected) {
+                        event.preventDefault();
+                        opener.focus();
+                    }
+                }}
+            />
             <DeleteBranchDialog
                 branchId={branch.id}
                 storeId={storeId}

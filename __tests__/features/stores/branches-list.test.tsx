@@ -11,11 +11,10 @@ import { afterEach, describe, expect, it, mock } from 'bun:test';
 
 import { cleanup, fireEvent, render, screen } from '@/__tests__/helpers/render-with-intl';
 
-import type { ReactNode } from 'react';
 
 
 mock.module('@/features/stores/components/edit-branch-form', () => ({
-  EditBranchForm: ({ trigger }: { trigger: ReactNode }) => <>{trigger}</>,
+  EditBranchForm: () => null,
 }));
 mock.module('@/features/stores/components/delete-branch-dialog', () => ({ DeleteBranchDialog: () => null }));
 mock.module('@/features/products/components/inventory/transfer-stock-dialog', () => ({ TransferStockDialog: () => null }));
@@ -56,6 +55,12 @@ describe('buildBranchesBanner', () => {
     expect(banner?.variant).toBe('warning');
     expect(banner?.message).toBeTruthy();
   });
+
+  it('applies the translator to the texts', () => {
+    const banner = buildBranchesBanner(2, (key, values) => `${key}:${values?.count ?? ''}`);
+    expect(banner?.title).toBe('bannerNoHoursTitle:');
+    expect(banner?.message).toBe('bannerNoHoursMessage:2');
+  });
 });
 
 describe('BranchCardRow actions', () => {
@@ -85,6 +90,12 @@ describe('BranchCardRow actions', () => {
     renderRow({ isMain: true });
 
     expect(screen.queryByRole('button', { name: 'Marcar como principal' })).toBeNull();
+  });
+
+  it('hides the transfer action without stock permission', () => {
+    render(<BranchCardRow branch={branch} storeId="s1" subdomain="shop" canManageStock={false} />);
+
+    expect(screen.queryByRole('button', { name: 'Transferir stock' })).toBeNull();
   });
 
   it('expands the row', () => {
