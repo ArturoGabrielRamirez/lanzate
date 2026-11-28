@@ -16,6 +16,7 @@ import { cn } from "@/features/shadcn/utils/cn";
 
 export function DetailsItem({
   label,
+  description,
   value,
   muted = false,
   editTooltip,
@@ -35,9 +36,18 @@ export function DetailsItem({
         className,
       )}
     >
-      <Text as="span" size="sm" tone="muted">
-        {label}
-      </Text>
+      {description ? (
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <Text as="span" size="sm" tone="muted">
+            {label}
+          </Text>
+          <Text as="span" size="caption">{description}</Text>
+        </div>
+      ) : (
+        <Text as="span" size="sm" tone="muted">
+          {label}
+        </Text>
+      )}
       <div className="flex items-center gap-1">
         {/*
           The pencil goes before the figure, so the figures of all the rows end at the same edge,

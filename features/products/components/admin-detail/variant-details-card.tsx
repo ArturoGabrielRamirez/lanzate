@@ -50,6 +50,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, ca
    */
   const branchStock = (branchId: string, content: ReactNode) => (
     <VariantStockAdjust
+      pencilAlign="start"
       variant={{ id: variant.id, sku: variant.sku, isStockTracked: variant.isStockTracked, tracksExpiry: variant.product.tracksExpiry, inventory: variant.inventory }}
       storeId={variant.product.storeId}
       subdomain={subdomain}

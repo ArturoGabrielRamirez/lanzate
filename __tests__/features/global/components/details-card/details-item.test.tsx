@@ -118,3 +118,12 @@ describe('DetailsItem layout', () => {
   });
 });
 
+describe('DetailsItem description', () => {
+  it('shows a muted hint under the label, for a row that needs to say what it is for', () => {
+    render(<DetailsItem label="Controlar vencimiento" description="Seguimiento de lotes" value={<span>switch</span>} hideEditButton />);
+    expect(screen.getByText('Controlar vencimiento')).toBeTruthy();
+    expect(screen.getByText('Seguimiento de lotes')).toBeTruthy();
+    expect(screen.getByText('switch')).toBeTruthy();
+  });
+});
+
