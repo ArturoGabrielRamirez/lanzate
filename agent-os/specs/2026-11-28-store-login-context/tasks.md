@@ -1,6 +1,6 @@
 # Login con info de la tienda y elegir cuenta (S1): etapas
 
-Plan: segunda vuelta (corregido por las revisiones 1 y 2), pendiente de revisión. Leer primero `spec.md` (diseño) y `planning/requirements.md`. Las referencias "4.x" son secciones de `spec.md`; "traspaso 4.x" son las de `agent-os/specs/2026-11-26-store-session-handoff/spec.md`. Rutas desde la raíz del repo. **Horacio revisa el PR antes de mergear** (toca autenticación y el cierre de sesión de la tienda).
+Plan aprobado: 2026-11-28 (corregido por las revisiones 1 y 2; la vuelta 3 no se hizo, los cambios de la 2 eran correcciones de texto dictadas por el revisor). Leer primero `spec.md` (diseño) y `planning/requirements.md`. Las referencias "4.x" son secciones de `spec.md`; "traspaso 4.x" son las de `agent-os/specs/2026-11-26-store-session-handoff/spec.md`. Rutas desde la raíz del repo. **Horacio revisa el PR antes de mergear** (toca autenticación y el cierre de sesión de la tienda).
 
 Reglas que valen para todas las etapas (`agent-os/standards/feature-pipeline.md`): imports con `@/`, Prisma solo en `*.data.ts` (acá no hay Prisma nuevo), acciones con `actionWrapper`, Yup, tipos en `types/`, constantes en `constants/`, textos en `messages/es.json` y `messages/en.json`, UI con componentes globales (`agent-os/refactor-log.md`: `Text`, `Title`, `Button`, `Avatar`, `BaseSurface`). Nunca correr un `*.integration.test.ts`. **Sin migración**, sin variables de entorno nuevas, sin tocar `proxy.ts` ni `lib/supabase/*`.
 
@@ -14,20 +14,20 @@ Reglas que valen para todas las etapas (`agent-os/standards/feature-pipeline.md`
 
 ## Etapa 1. Contexto de la tienda en el login, el registro y los términos
 
-Estado: pendiente
+Estado: hecha (2026-11-28, ff95f500d). Revisión de código 1: LISTO (`reviews/stage-1-code-review-1.md`); tests: `reviews/stage-1-tests-1.md`, 59 en verde; menor 4 corregido; menor 3 resuelto (avatar `md` y título `sm`); prueba manual: login, registro, términos, sin banner, consulta rota, inglés, tienda sin logo y tienda oculta probados el 2026-11-28; quedó el menor 1 (copia de `toCropCoords`) como deuda y el menor 2 (espacio doble en términos) sin mirar.
 
 **Depende de:** nada.
 
 **Objetivo:** que quien llega al login desde una tienda vea su logo y nombre, sin cambiar a dónde vuelve.
 
 **Tareas**
-- [ ] `features/auth/types/store-session.types.ts`: `StoreLoginContextData` (`name`, `logoUrl`, `logoCrop`) (4.0.3).
-- [ ] `features/auth/utils/parse-store-session-issue-redirect.ts` (nuevo, puro): `parseStoreSessionIssueRedirect(redirect, options?)` -> `StoreHost | null`; valida también el resto de la consulta con `issueStoreSessionQuerySchema` (4.1 punto 1). Reusa `parseStoreHost`, `STORE_SESSION_ISSUE_ROUTE` y `getStoreSessionAppOrigin`.
-- [ ] `features/auth/services/get-store-login-context.service.ts` (nuevo): `getStoreLoginContextService(redirect)` -> `StoreLoginContextData | null` con `findStoreBySubdomainData` + `isStorefrontPublic`; atrapa todo error y devuelve `null` (4.1 punto 2).
-- [ ] `features/auth/components/store-login-context-banner.tsx` (nuevo, servidor): `StoreLoginContextBanner`: `Avatar` + `Text`/`Title` globales, «Iniciás sesión para {store}» (4.1 punto 3).
-- [ ] `app/[locale]/(public)/login/page.tsx` y `app/[locale]/(public)/signup/page.tsx`: leer el contexto con el `redirect` ya validado y dibujarlo dentro del `AuthCard`, encima del formulario, solo si existe. No cambiar `redirectTo` de los formularios ni de los botones sociales.
-- [ ] `messages/es.json` y `messages/en.json`: `auth.storeContext.signingInFor`.
-- [ ] `app/[locale]/(legal)/accept-terms/page.tsx`: el mismo componente arriba del encabezado, **solo si sale sin costo** (P4, T11); si complica, dejarlo y anotarlo en el informe.
+- [x] `features/auth/types/store-session.types.ts`: `StoreLoginContextData` (`name`, `logoUrl`, `logoCrop`) (4.0.3).
+- [x] `features/auth/utils/parse-store-session-issue-redirect.ts` (nuevo, puro): `parseStoreSessionIssueRedirect(redirect, options?)` -> `StoreHost | null`; valida también el resto de la consulta con `issueStoreSessionQuerySchema` (4.1 punto 1). Reusa `parseStoreHost`, `STORE_SESSION_ISSUE_ROUTE` y `getStoreSessionAppOrigin`.
+- [x] `features/auth/services/get-store-login-context.service.ts` (nuevo): `getStoreLoginContextService(redirect)` -> `StoreLoginContextData | null` con `findStoreBySubdomainData` + `isStorefrontPublic`; atrapa todo error y devuelve `null` (4.1 punto 2).
+- [x] `features/auth/components/store-login-context-banner.tsx` (nuevo, servidor): `StoreLoginContextBanner`: `Avatar` + `Text`/`Title` globales, «Iniciás sesión para {store}» (4.1 punto 3).
+- [x] `app/[locale]/(public)/login/page.tsx` y `app/[locale]/(public)/signup/page.tsx`: leer el contexto con el `redirect` ya validado y dibujarlo dentro del `AuthCard`, encima del formulario, solo si existe. No cambiar `redirectTo` de los formularios ni de los botones sociales.
+- [x] `messages/es.json` y `messages/en.json`: `auth.storeContext.signingInFor`.
+- [x] `app/[locale]/(legal)/accept-terms/page.tsx`: el mismo componente arriba del encabezado, **solo si sale sin costo** (P4, T11); si complica, dejarlo y anotarlo en el informe.
 
 **Criterio de terminado:** con una dirección de `issue` válida como `redirect` se ve el logo y el nombre; con un camino, una tienda cerrada u oculta, un `host` raro o sin `redirect`, el login se ve exactamente como hoy; el camino de vuelta no cambió; `bunx tsc --noEmit` sin errores nuevos; `bunx eslint` limpio en los archivos tocados; tests de la etapa en verde.
 
