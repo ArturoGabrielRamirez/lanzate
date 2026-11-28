@@ -5081,6 +5081,14 @@
       "title": "Venta #{number}",
       "titleFallback": "Detalle de venta",
       "detailsCardTitle": "Detalle",
+      "summary": {
+        "tag": "Registro de venta",
+        "orderTitle": "Orden",
+        "customerChip": "Cliente",
+        "reservationActive": "Reserva activa",
+        "productsAndUnits": "{products, plural, one {# producto} other {# productos}} · {units} u.",
+        "total": "Total de orden"
+      },
       "actionsTitle": "Acciones",
       "saleNumber": "Venta #",
       "orderInfo": "Datos de la venta",

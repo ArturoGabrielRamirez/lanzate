@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { DetailPageLayout } from '@/features/global/components/detail-page-layout';
+import { DetailSummaryCardSkeleton } from '@/features/global/components/detail-summary-card';
 import { DetailRowsSkeleton } from '@/features/global/components/details-card/detail-rows-skeleton';
 import { DetailSideCardSkeleton } from '@/features/global/components/details-card/detail-side-card-skeleton';
 import { DetailsCardSkeleton } from '@/features/global/components/details-card/details-card-skeleton';
@@ -15,6 +16,7 @@ import { OrderFulfillmentHeroFetcher } from '@/features/sales/components/order-d
 import { OrderMpPaymentIssuesFetcher } from '@/features/sales/components/order-detail/order-mp-payment-issues-fetcher';
 import { OrderReservationFetcher } from '@/features/sales/components/order-detail/order-reservation-fetcher';
 import { OrderStockAlertFetcher } from '@/features/sales/components/order-detail/order-stock-alert-fetcher';
+import { OrderSummaryFetcher } from '@/features/sales/components/order-detail/order-summary-fetcher';
 import {
   ORDER_ACTIONS_SKELETON_CLASSNAME,
   ORDER_DETAIL_SKELETON_SECTIONS,
@@ -28,6 +30,11 @@ import type { OrderDetailContentProps } from '@/features/sales/types/order-detai
 export function OrderDetailContent({ orderId, storeId, subdomain, canProcessRefunds, canUpdateOrders, canUndoHandoverPermission }: OrderDetailContentProps) {
   return (
     <DetailPageLayout
+      topSection={
+        <Suspense fallback={<DetailSummaryCardSkeleton />}>
+          <OrderSummaryFetcher orderId={orderId} storeId={storeId} />
+        </Suspense>
+      }
       leftColumn={
         <Suspense fallback={<DetailsCardSkeleton tiles={4} sections={ORDER_DETAIL_SKELETON_SECTIONS} subheader={false} />}>
           <OrderDetailInfoFetcher orderId={orderId} storeId={storeId} />

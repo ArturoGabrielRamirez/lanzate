@@ -5077,6 +5077,14 @@
       "title": "Sale #{number}",
       "titleFallback": "Sale detail",
       "detailsCardTitle": "Details",
+      "summary": {
+        "tag": "Sales record",
+        "orderTitle": "Order",
+        "customerChip": "Customer",
+        "reservationActive": "Stock reserved",
+        "productsAndUnits": "{products, plural, one {# product} other {# products}} · {units} units",
+        "total": "Order total"
+      },
       "actionsTitle": "Actions",
       "saleNumber": "Sale #",
       "orderInfo": "Order info",
