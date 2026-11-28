@@ -7,6 +7,8 @@ import { FacebookAuthButton } from "@/features/auth/components/FacebookAuthButto
 import { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { LoginPageMessage } from "@/features/auth/components/LoginPageMessage";
+import { StoreLoginContextBanner } from "@/features/auth/components/store-login-context-banner";
+import { getStoreLoginContextService } from "@/features/auth/services/get-store-login-context.service";
 import type { LoginPageProps } from "@/features/auth/types";
 import { safeAuthRedirectValue } from "@/features/auth/utils/resolve-auth-redirect";
 import { Text } from "@/features/global/components/typography/text/text";
@@ -33,8 +35,10 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
   // Only a path of this site or a page of the app's own domain / its stores
   // (a buyer coming from a store, sales-bajo-checkout-unused-settings.md)
   const redirect = safeAuthRedirectValue(rawRedirect);
+  const storeContext = await getStoreLoginContextService(redirect);
   const t = await getTranslations("auth.login");
   const tNav = await getTranslations("nav");
+  const tStore = await getTranslations("auth.storeContext");
 
   return (
     <div className="w-full self-stretch">
@@ -106,6 +110,9 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
                   </div>
                 }
               >
+                {storeContext && (
+                  <StoreLoginContextBanner context={storeContext} label={tStore("signingInFor", { store: storeContext.name })} />
+                )}
                 {(message || error || info) && <LoginPageMessage message={message} error={error} info={info} />}
                 <LoginForm redirectTo={redirect} submitButtonClassName="rounded-sm" />
               </AuthCard>

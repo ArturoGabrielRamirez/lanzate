@@ -16,6 +16,21 @@ export interface StoreHost {
   origin: string;
 }
 
+/** The public bits of a visible store shown on the login (never ids, owner or tax data) */
+export interface StoreLoginContextData {
+  name: string;
+  logoUrl: string | null;
+  /** Raw JSON as stored; the banner narrows it to crop coordinates */
+  logoCrop: unknown | null;
+}
+
+/** Props of the banner that shows the store on the login, signup and terms pages */
+export interface StoreLoginContextBannerProps {
+  context: StoreLoginContextData;
+  /** Already translated: "Signing in to {store}" */
+  label: string;
+}
+
 /** What the sealed code carries. Times are in ms since the epoch */
 export interface StoreSessionCodePayload {
   /** normalized host of the destination store */
