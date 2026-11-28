@@ -2,7 +2,8 @@
  * buildCsv
  *
  * Covers: BOM at the start, comma separator, \r\n line ends, quoting of cells with comma / quote /
- * line break, quote doubling, leading ' on cells that start with = + - @, header-only for no rows.
+ * line break, quote doubling, leading ' on cells that start with = + - @ tab or CR (plain numbers,
+ * negative ones included, are left alone), header-only for no rows.
  */
 
 import { describe, expect, it } from 'bun:test'
@@ -28,12 +29,19 @@ describe('buildCsv', () => {
   })
 
   it('prefixes a quote to cells that start like a formula', () => {
-    const csv = buildCsv(['a'], [['=SUM(A1)'], ['+1'], ['-1'], ['@x'], ['ok=1']])
-    expect(csv).toContain("\r\n'=SUM(A1)\r\n")
-    expect(csv).toContain("\r\n'+1\r\n")
-    expect(csv).toContain("\r\n'-1\r\n")
-    expect(csv).toContain("\r\n'@x\r\n")
-    expect(csv).toContain('\r\nok=1\r\n')
+    const cells = ['=SUM(A1)', '+5', '-1+2', '-5.00abc', '@x', '\tfoo']
+    const csv = buildCsv(['a'], cells.map((cell) => [cell]))
+    for (const cell of cells) expect(csv).toContain(`\r\n'${cell}\r\n`)
+    expect(buildCsv(['a'], [['ok=1']])).toBe('﻿a\r\nok=1\r\n')
+  })
+
+  it('prefixes a cell that starts with a carriage return, before quoting', () => {
+    expect(buildCsv(['a'], [['\rfoo']])).toBe('﻿a\r\n"\'\rfoo"\r\n')
+  })
+
+  it('leaves plain numbers alone, negative ones included', () => {
+    const csv = buildCsv(['a'], [['-5.00'], ['-5'], ['5.5'], ['0']])
+    expect(csv).toBe('﻿a\r\n-5.00\r\n-5\r\n5.5\r\n0\r\n')
   })
 
   it('escapes the header too', () => {
