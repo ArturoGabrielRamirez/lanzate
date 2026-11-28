@@ -2064,7 +2064,14 @@
         "reserved": "{amount} reservados",
         "lastOpening": "Última apertura: {date}",
         "neverOpened": "Sin turnos todavía",
-        "moreOptionsAria": "Más opciones"
+        "noOpenShiftReason": "Esta caja no tiene un turno abierto",
+        "withdrawInUseReason": "Hay un turno abierto: cerralo antes de retirar efectivo",
+        "withdrawNoCashReason": "La caja no tiene efectivo para retirar",
+        "contributeInUseReason": "Hay un turno abierto: cerralo antes de aportar efectivo",
+        "contributeBlockedReason": "Caja bloqueada por el plan",
+        "assignBlockedReason": "Caja bloqueada por el plan",
+        "modeDisabledReason": "La tienda está en modo Sin cajas",
+        "moreOptionsAria": "Más opciones de {name}"
       },
       "actions": {
         "create": "Nueva caja",

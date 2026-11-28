@@ -160,13 +160,13 @@ describe('cash-registers screen permissions and row states', () => {
     expect(view.getByRole('button', { name: 'Renombrar Caja principal' })).toBeTruthy();
     // Archive is destructive, so it lives in the row's menu
     expect(view.queryByRole('button', { name: 'Archivar Caja principal' })).toBeNull();
-    fireEvent.keyDown(view.getByRole('button', { name: 'Más opciones' }), { key: 'ArrowDown' });
+    fireEvent.keyDown(view.getByRole('button', { name: 'Más opciones de Caja principal' }), { key: 'ArrowDown' });
     expect(await view.findByText('Archivar Caja principal')).toBeTruthy();
     expect(view.queryByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeNull();
     expect(view.queryByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeNull();
   });
 
-  it('hides contribute in “Sin cajas” mode while preserving an available withdrawal', async () => {
+  it('disables contribute in “Sin cajas” mode while preserving an available withdrawal', async () => {
     const { CashRegisterRow } = await import('@/features/cash-registers/components/admin/cash-register-row');
     const view = render(
       <CashRegisterRow
@@ -183,11 +183,11 @@ describe('cash-registers screen permissions and row states', () => {
       />,
     );
 
-    expect(view.getByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeTruthy();
-    expect(view.queryByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeNull();
+    expect((view.getByRole('button', { name: 'Retirar efectivo de Caja principal' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((view.getByRole('button', { name: 'Aportar efectivo a Caja principal' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('shows plan-blocked status and allows a supervisor to withdraw, but not contribute', async () => {
+  it('shows plan-blocked status and allows a supervisor to withdraw, with contribute disabled', async () => {
     const { CashRegisterRow } = await import('@/features/cash-registers/components/admin/cash-register-row');
     const view = render(
       <CashRegisterRow
@@ -205,11 +205,11 @@ describe('cash-registers screen permissions and row states', () => {
     );
 
     expect(view.getAllByText('Bloqueada por el plan').length).toBeGreaterThan(0);
-    expect(view.getByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeTruthy();
-    expect(view.queryByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeNull();
+    expect((view.getByRole('button', { name: 'Retirar efectivo de Caja principal' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((view.getByRole('button', { name: 'Aportar efectivo a Caja principal' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('does not offer between-shift cash actions while a register is in use', async () => {
+  it('disables between-shift cash actions while a register is in use', async () => {
     const { CashRegisterRow } = await import('@/features/cash-registers/components/admin/cash-register-row');
     const view = render(
       <CashRegisterRow
@@ -231,8 +231,8 @@ describe('cash-registers screen permissions and row states', () => {
       />,
     );
 
-    expect(view.queryByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeNull();
-    expect(view.queryByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeNull();
+    expect((view.getByRole('button', { name: 'Retirar efectivo de Caja principal' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((view.getByRole('button', { name: 'Aportar efectivo a Caja principal' }) as HTMLButtonElement).disabled).toBe(true);
     expect(view.getAllByText('En uso').length).toBeGreaterThan(0);
   });
 });
@@ -395,10 +395,11 @@ describe('stage 13: "Ver turno" and "Cerrar turno" on a register in use', () => 
     expect(view.queryByRole('button', { name: 'Cerrar el turno abierto en Caja principal' })).toBeNull();
   });
 
-  it('a free register has neither, also for a supervisor', async () => {
+  it('a free register has both disabled, also for a supervisor', async () => {
     const view = await renderRow(register(), true);
     expect(view.queryByRole('link', { name: 'Ver el turno abierto en Caja principal' })).toBeNull();
-    expect(view.queryByRole('button', { name: 'Cerrar el turno abierto en Caja principal' })).toBeNull();
+    expect((view.getByRole('button', { name: 'Ver el turno abierto en Caja principal' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((view.getByRole('button', { name: 'Cerrar el turno abierto en Caja principal' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('from the screen, "Cerrar turno" on the row opens the foreign close for that shift', async () => {

@@ -146,9 +146,9 @@ describe('cash-registers screen: "Asignar pago a proveedor" and the table', () =
     expect(view.getByRole('button', { name: ASSIGN })).toBeTruthy();
   });
 
-  it('in "Sin cajas" there is no "Asignar" (every assignment is rejected there)', async () => {
+  it('in "Sin cajas" "Asignar" is disabled (every assignment is rejected there)', async () => {
     const view = await renderScreen({ mode: 'DISABLED' });
-    expect(view.queryByRole('button', { name: ASSIGN })).toBeNull();
+    expect((view.getByRole('button', { name: ASSIGN }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('without "Supervisar cajas" there is no "Asignar"', async () => {
@@ -156,9 +156,9 @@ describe('cash-registers screen: "Asignar pago a proveedor" and the table', () =
     expect(view.queryByRole('button', { name: ASSIGN })).toBeNull();
   });
 
-  it('a register blocked by the plan has no "Asignar"', async () => {
+  it('a register blocked by the plan has "Asignar" disabled', async () => {
     const view = await renderScreen({ registers: [register({ status: 'PLAN_BLOCKED' })] });
-    expect(view.queryByRole('button', { name: ASSIGN })).toBeNull();
+    expect((view.getByRole('button', { name: ASSIGN }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('"Asignar" opens the assign dialog for that register', async () => {

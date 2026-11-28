@@ -20,7 +20,8 @@ import { formatMoney } from '@/features/global/utils/format-money';
  * One register of the cash-registers screen (spec §6.3): name, status, the cash
  * left inside and, when in use, who has it and since when.
  *
- * Actions by permission (spec §7):
+ * Actions by permission (spec §7); permissions hide an action, a state that
+ * doesn't allow it shows it disabled with the reason as its tooltip:
  * - supervisor: "Retirar efectivo" on a register without a shift that has cash
  *   (also when blocked by the plan, and in any store mode), and "Aportar
  *   efectivo" on a free register while the store mode isn't "Sin cajas" (§4.17);
@@ -63,17 +64,31 @@ export function CashRegisterRow({
         ? t('row.lastOpening', { date: formatDisplayDateTime(register.lastShiftOpenedAt) })
         : t('row.neverOpened');
 
-  const hasNoShift = register.status !== 'IN_USE';
-  const canWithdraw = canSupervise && hasNoShift && (register.lastClosedCash ?? 0) > 0;
-  const canContribute = canSupervise && register.status === 'FREE' && mode !== 'DISABLED';
-  const canAssignSupplierPayment = canSupervise && mode !== 'DISABLED' && register.status !== 'PLAN_BLOCKED';
+  const isInUse = register.status === 'IN_USE';
+  const isBlocked = register.status === 'PLAN_BLOCKED';
+  const modeDisabled = mode === 'DISABLED';
+  // Permission gates hide an action; a state that doesn't allow it only disables it, with the reason as tooltip
+  const openShiftId = isInUse ? (register.openShift?.id ?? null) : null;
+  const noOpenShiftReason = openShiftId ? undefined : t('row.noOpenShiftReason');
+  const withdrawReason = isInUse
+    ? t('row.withdrawInUseReason')
+    : register.lastClosedCash !== null && register.lastClosedCash <= 0
+      ? t('row.withdrawNoCashReason')
+      : undefined;
+  const contributeReason = isInUse
+    ? t('row.contributeInUseReason')
+    : isBlocked
+      ? t('row.contributeBlockedReason')
+      : modeDisabled
+        ? t('row.modeDisabledReason')
+        : undefined;
+  const assignReason = modeDisabled ? t('row.modeDisabledReason') : isBlocked ? t('row.assignBlockedReason') : undefined;
   const reservedLabel =
     register.pendingSupplierPayments.length > 0
       ? t('row.reserved', {
           amount: formatMoney(Math.round(register.pendingSupplierPayments.reduce((sum, payment) => sum + payment.assignedAmount, 0) * 100) / 100),
         })
       : null;
-  const openShiftId = canSupervise && register.status === 'IN_USE' ? (register.openShift?.id ?? null) : null;
 
   return (
     <IndustrialTableRow gridClassName={CASH_REGISTER_ROW_GRID_CLASSNAME}>
@@ -124,7 +139,7 @@ export function CashRegisterRow({
 
       <BaseCardFooter align="center" className="gap-1.5">
         <RowActions
-          menuTitle={t('row.moreOptionsAria')}
+          menuTitle={t('row.moreOptionsAria', { name: register.name })}
           menuDescription={[register.name, register.branchName].join(' · ')}
           actions={[
             {
@@ -133,34 +148,44 @@ export function CashRegisterRow({
               label: t('row.viewShiftAria', { name: register.name }),
               icon: <Eye />,
               href: openShiftId ? cashShiftDetailHref(subdomain, openShiftId) : undefined,
-              hidden: !openShiftId,
+              hidden: !canSupervise,
+              disabled: !openShiftId,
+              disabledReason: noOpenShiftReason,
             },
             {
               key: 'close-shift',
               label: t('row.closeShiftAria', { name: register.name }),
               icon: <Lock />,
-              hidden: !openShiftId,
+              hidden: !canSupervise,
+              disabled: !openShiftId,
+              disabledReason: noOpenShiftReason,
               onSelect: () => onCloseShift(register),
             },
             {
               key: 'withdraw',
               label: t('row.withdrawAria', { name: register.name }),
               icon: <BanknoteArrowDown />,
-              hidden: !canWithdraw,
+              hidden: !canSupervise,
+              disabled: withdrawReason !== undefined,
+              disabledReason: withdrawReason,
               onSelect: () => onMoveCash(register, 'withdraw'),
             },
             {
               key: 'contribute',
               label: t('row.contributeAria', { name: register.name }),
               icon: <BanknoteArrowUp />,
-              hidden: !canContribute,
+              hidden: !canSupervise,
+              disabled: contributeReason !== undefined,
+              disabledReason: contributeReason,
               onSelect: () => onMoveCash(register, 'contribute'),
             },
             {
               key: 'assign-supplier-payment',
               label: t('row.assignSupplierPaymentAria', { name: register.name }),
               icon: <ReceiptText />,
-              hidden: !canAssignSupplierPayment,
+              hidden: !canSupervise,
+              disabled: assignReason !== undefined,
+              disabledReason: assignReason,
               onSelect: () => onAssignSupplierPayment(register),
             },
             {

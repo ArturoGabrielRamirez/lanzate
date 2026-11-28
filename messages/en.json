@@ -2060,7 +2060,14 @@
         "reserved": "{amount} reserved",
         "lastOpening": "Last opened: {date}",
         "neverOpened": "No shifts yet",
-        "moreOptionsAria": "More options"
+        "noOpenShiftReason": "This register has no open shift",
+        "withdrawInUseReason": "A shift is open: close it before withdrawing cash",
+        "withdrawNoCashReason": "The register has no cash to withdraw",
+        "contributeInUseReason": "A shift is open: close it before contributing cash",
+        "contributeBlockedReason": "Register blocked by the plan",
+        "assignBlockedReason": "Register blocked by the plan",
+        "modeDisabledReason": "The store is in No registers mode",
+        "moreOptionsAria": "More options for {name}"
       },
       "actions": {
         "create": "New register",

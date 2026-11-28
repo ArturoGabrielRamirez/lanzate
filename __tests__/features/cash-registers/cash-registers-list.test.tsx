@@ -17,6 +17,7 @@ import type {
   CashRegisterScreenRow,
   StoreCashSettingsRow,
 } from '@/features/cash-registers/types/cash-registers.types';
+import messages from '@/messages/es.json';
 
 mock.module('@/features/cash-registers/actions/archive-cash-register.action', () => ({
   archiveCashRegisterAction: mock(async () => ({ hasError: false })),
@@ -93,19 +94,25 @@ async function renderContent(
   );
 }
 
-async function renderRow(row: CashRegisterScreenRow, { canSupervise = true, canConfigure = true } = {}) {
+const isDisabled = (name: string) => (screen.getByRole('button', { name }) as HTMLButtonElement).disabled;
+
+async function renderRow(
+  row: CashRegisterScreenRow,
+  { canSupervise = true, canConfigure = true, mode = 'OPTIONAL' as 'OPTIONAL' | 'DISABLED' } = {},
+  handlers: { onMoveCash?: () => void; onCloseShift?: () => void } = {},
+) {
   const { CashRegisterRow } = await import('@/features/cash-registers/components/admin/cash-register-row');
   return render(
     <CashRegisterRow
       register={row}
-      mode="OPTIONAL"
+      mode={mode}
       showBranch
       canConfigure={canConfigure}
       canSupervise={canSupervise}
       onRename={() => {}}
       onArchive={() => {}}
-      onMoveCash={() => {}}
-      onCloseShift={() => {}}
+      onMoveCash={handlers.onMoveCash ?? (() => {})}
+      onCloseShift={handlers.onCloseShift ?? (() => {})}
       onAssignSupplierPayment={() => {}}
       subdomain="tienda"
     />,
@@ -146,37 +153,94 @@ describe('filters write the URL', () => {
 });
 
 describe('row actions', () => {
-  it('a free register: rename (edit) first, then withdraw, contribute, assign supplier payment, then the menu', async () => {
+  const MENU = 'Más opciones de Caja principal';
+
+  it('a free register: the same buttons as any other, the ones that do not apply disabled', async () => {
     const { container } = await renderRow(register());
 
     expect(ariaNames(container)).toEqual([
+      'Ver el turno abierto en Caja principal',
       'Renombrar Caja principal',
+      'Cerrar el turno abierto en Caja principal',
       'Retirar efectivo de Caja principal',
       'Aportar efectivo a Caja principal',
       'Asignar pago a proveedor en Caja principal',
-      'Más opciones',
+      MENU,
     ]);
+    expect(isDisabled('Ver el turno abierto en Caja principal')).toBe(true);
+    expect(isDisabled('Cerrar el turno abierto en Caja principal')).toBe(true);
+    expect(isDisabled('Retirar efectivo de Caja principal')).toBe(false);
+    expect(isDisabled('Aportar efectivo a Caja principal')).toBe(false);
+    expect(isDisabled('Asignar pago a proveedor en Caja principal')).toBe(false);
+    expect(isDisabled('Renombrar Caja principal')).toBe(false);
   });
 
-  it('a register in use: view shift first, then rename, close shift, assign, the menu', async () => {
+  it('a register in use: the same set, withdraw and contribute disabled with their reason', async () => {
     const { container } = await renderRow(IN_USE);
 
     expect(ariaNames(container)).toEqual([
       'Ver el turno abierto en Caja principal',
       'Renombrar Caja principal',
       'Cerrar el turno abierto en Caja principal',
+      'Retirar efectivo de Caja principal',
+      'Aportar efectivo a Caja principal',
       'Asignar pago a proveedor en Caja principal',
-      'Más opciones',
+      MENU,
     ]);
+    expect(isDisabled('Cerrar el turno abierto en Caja principal')).toBe(false);
+    expect(isDisabled('Retirar efectivo de Caja principal')).toBe(true);
+    expect(isDisabled('Aportar efectivo a Caja principal')).toBe(true);
+    expect(isDisabled('Asignar pago a proveedor en Caja principal')).toBe(false);
     const link = screen.getByRole('link', { name: 'Ver el turno abierto en Caja principal' });
     expect(link.getAttribute('href')?.endsWith('/stores/tienda/operations/cash-shifts/shift-1')).toBe(true);
+  });
+
+  it('with the store in "Sin cajas" contribute and assign are disabled (not hidden)', async () => {
+    await renderRow(register(), { mode: 'DISABLED' });
+    expect(isDisabled('Aportar efectivo a Caja principal')).toBe(true);
+    expect(isDisabled('Asignar pago a proveedor en Caja principal')).toBe(true);
+    expect(isDisabled('Retirar efectivo de Caja principal')).toBe(false);
+  });
+
+  it('shows the reason as the tooltip of a disabled action', async () => {
+    await renderRow(IN_USE);
+
+    fireEvent.focus(screen.getByRole('button', { name: 'Retirar efectivo de Caja principal' }));
+    expect((await screen.findAllByText(messages.store.cashRegisters.row.withdrawInUseReason)).length).toBeGreaterThan(0);
+  });
+
+  it('plan-blocked: contribute and assign disabled, withdraw stays available with cash', async () => {
+    await renderRow(register({ status: 'PLAN_BLOCKED' }));
+    expect(isDisabled('Aportar efectivo a Caja principal')).toBe(true);
+    expect(isDisabled('Asignar pago a proveedor en Caja principal')).toBe(true);
+    expect(isDisabled('Retirar efectivo de Caja principal')).toBe(false);
+  });
+
+  it('withdraw is disabled on a free register with no cash', async () => {
+    await renderRow(register({ lastClosedCash: 0 }));
+    expect(isDisabled('Retirar efectivo de Caja principal')).toBe(true);
+  });
+
+  it('a disabled button does not fire its handler', async () => {
+    const onMoveCash = mock(() => {});
+    const onCloseShift = mock(() => {});
+    await renderRow(register(), {}, { onMoveCash, onCloseShift });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar el turno abierto en Caja principal' }));
+    expect(onCloseShift).not.toHaveBeenCalled();
+
+    cleanup();
+    await renderRow(IN_USE, {}, { onMoveCash, onCloseShift });
+    fireEvent.click(screen.getByRole('button', { name: 'Retirar efectivo de Caja principal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Aportar efectivo a Caja principal' }));
+    expect(onMoveCash).not.toHaveBeenCalled();
   });
 
   it('keeps "Archivar" inside the menu, not as a button', async () => {
     const { container } = await renderRow(register());
 
     expect(ariaNames(container)).not.toContain('Archivar Caja principal');
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Más opciones' }), { key: 'ArrowDown' });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Más opciones de Caja principal' }), { key: 'ArrowDown' });
     expect(await screen.findByText('Archivar Caja principal')).not.toBeNull();
   });
 
