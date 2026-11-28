@@ -1,6 +1,8 @@
 import { FileText, Scale } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
+import { StoreLoginContextBanner } from '@/features/auth/components/store-login-context-banner';
+import { getStoreLoginContextService } from '@/features/auth/services/get-store-login-context.service';
 import { requireAuth } from '@/features/auth/utils';
 import { safeAuthRedirectValue } from '@/features/auth/utils/resolve-auth-redirect';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
@@ -29,6 +31,9 @@ export default async function AcceptTermsPage({
     // domain or one of its stores).
     const redirectTo = safeAuthRedirectValue(redirectParam);
 
+    const storeContext = await getStoreLoginContextService(redirectTo);
+    const tStore = await getTranslations('auth.storeContext');
+
     const isFirstTime = dbUser.termsAcceptedVersion === 0;
     // Terms up to date but no birth date saved yet: only the 18+ check is missing, not new terms
     const isAgeCheckOnly =
@@ -40,6 +45,10 @@ export default async function AcceptTermsPage({
                 grainy
                 className="flex flex-col gap-6 p-8 bg-card/10 backdrop-blur-2xl relative dark:shadow-2xl shadow-xl"
             >
+                {storeContext && (
+                    <StoreLoginContextBanner context={storeContext} label={tStore('signingInFor', { store: storeContext.name })} />
+                )}
+
                 {/* Header */}
                 <div className="flex items-start gap-4">
                     <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary/10 shrink-0 mt-0.5">

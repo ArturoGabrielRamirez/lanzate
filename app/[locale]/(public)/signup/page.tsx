@@ -6,6 +6,8 @@ import { AuthCard } from "@/features/auth/components/AuthCard";
 import { FacebookAuthButton } from "@/features/auth/components/FacebookAuthButton";
 import { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
 import { SignupForm } from "@/features/auth/components/SignupForm";
+import { StoreLoginContextBanner } from "@/features/auth/components/store-login-context-banner";
+import { getStoreLoginContextService } from "@/features/auth/services/get-store-login-context.service";
 import { safeAuthRedirectValue } from "@/features/auth/utils/resolve-auth-redirect";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
@@ -52,6 +54,8 @@ export default async function SignupPage({
   const rawEmail = resolvedSearch?.email
   const defaultEmail = sanitizeEmailParam(rawEmail)
   const redirectTo = safeAuthRedirectValue(resolvedSearch?.redirect)
+  const storeContext = await getStoreLoginContextService(redirectTo)
+  const tStore = await getTranslations("auth.storeContext");
 
   const pageTitle = t("page.header.title");
 
@@ -120,6 +124,9 @@ export default async function SignupPage({
                   </div>
                 }
               >
+                {storeContext && (
+                  <StoreLoginContextBanner context={storeContext} label={tStore("signingInFor", { store: storeContext.name })} />
+                )}
                 <SignupForm defaultEmail={defaultEmail} redirectTo={redirectTo} submitButtonClassName="rounded-sm" />
               </AuthCard>
             </Reveal>

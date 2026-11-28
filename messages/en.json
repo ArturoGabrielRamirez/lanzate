@@ -280,6 +280,9 @@
         }
       }
     },
+    "storeContext": {
+      "signingInFor": "You are signing in to {store}"
+    },
     "login": {
       "page": {
         "title": "Login",
