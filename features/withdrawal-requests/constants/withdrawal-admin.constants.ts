@@ -4,7 +4,7 @@ import type { WithdrawalRequestStatus } from '@prisma/client'
  * Constants of the store's withdrawal requests screen (Pedidos > Arrepentimientos).
  */
 
-export const WITHDRAWAL_LIST_PAGE_SIZE = 20
+export const WITHDRAWAL_LIST_PAGE_SIZE = 10
 
 /** Which requests the list shows: all, those with an order of the buyer found, or those without one. */
 export const WITHDRAWAL_LIST_SCOPES = ['all', 'linked', 'unlinked'] as const

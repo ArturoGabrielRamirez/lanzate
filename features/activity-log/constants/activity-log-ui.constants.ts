@@ -5,6 +5,7 @@
  * Action labels live in messages (`activityLog.actions.*`).
  */
 
+import { DEFAULT_PAGE_SIZE } from '@/features/global/constants';
 import type { BadgeVariant } from '@/features/global/types/badge.types';
 
 /**
@@ -17,7 +18,7 @@ export const ACTIVITY_LOG_DEFAULTS = {
   DATE_FROM: '',
   DATE_TO: '',
   PAGE: 1,
-  PAGE_SIZE: 5,
+  PAGE_SIZE: DEFAULT_PAGE_SIZE,
 } as const;
 
 /** Admin screens (not the public storefront) for each entity type that has one. */

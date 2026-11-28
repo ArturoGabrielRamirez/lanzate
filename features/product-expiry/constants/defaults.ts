@@ -19,7 +19,7 @@ export const EXPIRY_ALERT_DAYS_MAX = 365;
 export const BATCH_PAGE_SIZE = 25;
 
 /** Default page size for the store-wide batch adjustment reports list — the "last 5" dialog overrides this explicitly. */
-export const BATCH_ADJUSTMENT_PAGE_SIZE = 25;
+export const BATCH_ADJUSTMENT_PAGE_SIZE = 10;
 
 /** All valid adjustment types for schema validation. */
 export const VALID_ADJUSTMENT_TYPES = [

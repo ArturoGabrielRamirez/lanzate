@@ -11,6 +11,7 @@ import { EmptyState } from '@/features/global/components/empty-state/empty-state
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
+import { DEFAULT_PAGE_SIZE } from '@/features/global/constants';
 import { markNotificationReadAction } from '@/features/notifications/actions/mark-notification-read.action';
 import { markNotificationsReadAction } from '@/features/notifications/actions/mark-notifications-read.action';
 import { NotificationItemRow } from '@/features/notifications/components/notification-item-row';
@@ -59,7 +60,7 @@ export function NotificationsPageContainer({
   const [searchParams, setSearchParams] = useQueryStates(
     {
       page: parseAsInteger.withDefault(1),
-      pageSize: parseAsInteger.withDefault(20),
+      pageSize: parseAsInteger.withDefault(DEFAULT_PAGE_SIZE),
       category: parseAsStringEnum<NotificationCategory>(['all', 'account', 'operational']).withDefault('all'),
     },
     { shallow: false },
