@@ -8,15 +8,15 @@ import { DetailRowsSkeleton } from "@/features/global/components/details-card/de
 import { DetailSideCardSkeleton } from "@/features/global/components/details-card/detail-side-card-skeleton";
 import { Item } from "@/features/global/components/item/item";
 import { BranchActivityLogFetcher } from "@/features/stores/components/branch-activity-log-fetcher";
+import { BranchCashCard } from "@/features/stores/components/branch-cash-card";
 import { BranchDetailActionsCard } from "@/features/stores/components/branch-detail-actions-card";
 import { BranchDetailInfoFetcher } from "@/features/stores/components/branch-detail-info-fetcher";
-import { BranchEmployeesInfoCard } from "@/features/stores/components/branch-employees-info-card";
 import { BranchHeroCard } from "@/features/stores/components/branch-hero-card";
 import { BranchSummaryFetcher } from "@/features/stores/components/branch-summary-fetcher";
 import {
   BRANCH_ACTIONS_SKELETON_CLASSNAME,
   BRANCH_ACTIVITY_SKELETON_ROWS,
-  BRANCH_EMPLOYEES_SKELETON_CLASSNAME,
+  BRANCH_CASH_SKELETON_CLASSNAME,
   BRANCH_HERO_SKELETON_CLASSNAME,
 } from "@/features/stores/constants";
 import type { BranchDetailContentProps } from "@/features/stores/types/branch-detail.types";
@@ -24,6 +24,7 @@ import type { BranchDetailContentProps } from "@/features/stores/types/branch-de
 export async function BranchDetailContent({
   branch,
   storeId,
+  canSeeCashShifts,
   storeName,
   subdomain,
 }: BranchDetailContentProps) {
@@ -58,8 +59,8 @@ export async function BranchDetailContent({
           <Suspense fallback={<DetailSideCardSkeleton className={BRANCH_HERO_SKELETON_CLASSNAME} />}>
             <BranchHeroCard branchName={branch.name} address={branch.address} />
           </Suspense>
-          <Suspense fallback={<DetailSideCardSkeleton className={BRANCH_EMPLOYEES_SKELETON_CLASSNAME} />}>
-            <BranchEmployeesInfoCard subdomain={subdomain} />
+          <Suspense fallback={<DetailSideCardSkeleton className={BRANCH_CASH_SKELETON_CLASSNAME} />}>
+            <BranchCashCard branchId={branch.id} storeId={storeId} subdomain={subdomain} canSeeShifts={canSeeCashShifts} />
           </Suspense>
           {!isArchived && (
             <Suspense fallback={<DetailSideCardSkeleton className={BRANCH_ACTIONS_SKELETON_CLASSNAME} />}>

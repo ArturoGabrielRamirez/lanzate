@@ -75,6 +75,8 @@ export interface BranchDetailPageProps {
 export interface BranchDetailContentProps {
     branch: SerializedBranch;
     storeId: string;
+    /** The viewer supervises cash registers (owner or `can_supervise_cash_registers`): the cash card lists the shifts. */
+    canSeeCashShifts: boolean;
     /** Name of the store the branch belongs to, shown in the strip of the summary card. */
     storeName: string;
     subdomain: string;
@@ -93,8 +95,55 @@ export interface BranchSummaryFetcherProps {
     storeName: string;
 }
 
-export interface BranchEmployeesInfoCardProps {
+/** A shift of a register of the branch, as the cash card lists it. */
+export interface BranchCashShiftRow {
+    id: string;
+    status: 'OPEN' | 'CLOSED' | 'CONFLICT';
+    openedAt: Date;
+    closedAt: Date | null;
+    registerName: string;
+    /** `null` for an anonymized or unknown cashier. */
+    cashierName: string | null;
+}
+
+export interface BranchCashSummary {
+    /** How the store works with cash registers (`DISABLED` = "Sin cajas"). */
+    mode: 'DISABLED' | 'OPTIONAL' | 'REQUIRED';
+    /** Active registers of this branch. */
+    registerCount: number;
+    shifts: BranchCashShiftRow[];
+}
+
+/** A row of the cash card of the branch detail. */
+export interface BranchCashRow {
+    key: string;
+    label: string;
+    value: string;
+    /** Greys the value: nothing to show. */
+    muted?: boolean;
+}
+
+export interface BranchCashView {
+    stateRows: BranchCashRow[];
+    shiftRows: BranchCashRow[];
+}
+
+export interface BranchCashCardProps {
+    branchId: string;
+    storeId: string;
     subdomain: string;
+    /** The viewer supervises cash registers: only then are the shifts listed. */
+    canSeeShifts: boolean;
+}
+
+export interface BranchEmployeesItemProps {
+    subdomain: string;
+    /** The viewer can manage employees: only then does the row have the pencil to the employees page. */
+    canManage: boolean;
+    label: string;
+    value: string;
+    /** Tooltip and accessible name of the pencil. */
+    tooltip: string;
 }
 
 export interface BranchDetailInfoFetcherProps {

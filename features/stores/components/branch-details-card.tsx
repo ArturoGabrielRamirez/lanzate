@@ -1,6 +1,7 @@
 import { Layers, Package, Pencil, XCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { getCanManageEmployeesService } from "@/features/employees/services/get-can-manage-employees.service";
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import { DetailsCard } from "@/features/global/components/details-card/details-card";
@@ -11,6 +12,7 @@ import { IndustrialDataTable } from "@/features/global/components/industrial-tab
 import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { INVENTORY_STATUS_MESSAGES } from "@/features/products/constants";
+import { BranchEmployeesItem } from "@/features/stores/components/branch-employees-item";
 import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
 import { BRANCH_INVENTORY_TABLE_MAX_PRODUCTS, BRANCH_INVENTORY_BADGE_VARIANT } from "@/features/stores/constants";
 import { getBranchPaymentMethodsData } from "@/features/stores/data/get-branch-payment-methods.data";
@@ -25,10 +27,10 @@ import {
   parseOpeningHours,
 } from "@/features/stores/utils/opening-hours.utils";
 
-export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: BranchDetailsCardProps) {
+export async function BranchDetailsCard({ branch, storeId, subdomain, subheaderSlot }: BranchDetailsCardProps) {
   const isArchived = branch.deletedAt !== null;
 
-  const [t, tDetail, tRoot, stockSummary, paymentMethods, topProducts] = await Promise.all([
+  const [t, tDetail, tRoot, stockSummary, paymentMethods, topProducts, canManageEmployees] = await Promise.all([
     getTranslations("store.branches"),
     getTranslations("store.branches.detail"),
     getTranslations(),
@@ -37,6 +39,7 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
     isArchived
       ? Promise.resolve([])
       : getBranchTopProductsService({ branchId: branch.id, limit: BRANCH_INVENTORY_TABLE_MAX_PRODUCTS }),
+    getCanManageEmployeesService(subdomain),
   ]);
 
   // Up to a few products it lists them; with more it summarizes (so a big branch never prints hundreds of rows)
@@ -213,6 +216,14 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
           label={tDetail("paymentMethods.sectionTitle")}
           value={`${paymentMethods.length}`}
           editTrigger={editTrigger(6)}
+        />
+        {/* Employees are of the whole store, not of the branch: the row says so and the pencil leads to where they are managed */}
+        <BranchEmployeesItem
+          subdomain={subdomain}
+          canManage={canManageEmployees}
+          label={tDetail("employees.sectionTitle")}
+          value={tDetail("employees.scope")}
+          tooltip={tDetail("employees.viewEmployees")}
         />
       </DetailsSection>
     </DetailsCard>

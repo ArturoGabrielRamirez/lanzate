@@ -1857,6 +1857,25 @@
         "closedNow": "Cerrada",
         "archivedBadge": "Archivada",
         "archivedBanner": "Esta sucursal fue archivada. Se muestra en modo solo lectura como historial.",
+        "cash": {
+          "sectionTitle": "Cajas",
+          "stateTitle": "Estado",
+          "modeLabel": "Control de cajas",
+          "mode": {
+            "DISABLED": "Desactivado",
+            "OPTIONAL": "Opcional",
+            "REQUIRED": "Obligatorio"
+          },
+          "registersLabel": "Cajas de la sucursal",
+          "registerCount": "{count, plural, one {# caja} other {# cajas}}",
+          "noRegisters": "Sin cajas",
+          "shiftsTitle": "Últimos turnos",
+          "noShifts": "Sin turnos",
+          "shiftOpen": "Abierto desde {date}",
+          "shiftClosed": "Cerrado {date}",
+          "shiftConflict": "Conflicto sin conexión",
+          "viewShifts": "Ver turnos"
+        },
         "inventory": {
           "columnProduct": "Producto",
           "columnStatus": "Estado",
@@ -1952,7 +1971,8 @@
           "sectionTitle": "Empleados",
           "infoTitle": "Empleados de toda la tienda",
           "infoDescription": "Los empleados no se asignan a una sucursal: cada uno puede trabajar en cualquiera y rotar entre ellas.",
-          "viewEmployees": "Ver empleados"
+          "viewEmployees": "Ver empleados",
+          "scope": "Toda la tienda"
         },
         "history": {
           "sectionTitle": "Historial de la sucursal",

@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
+import { canSeeCashShiftsScreen } from '@/features/cash-registers/utils/can-see-cash-shifts-screen';
 import { ContainerInner } from '@/features/global/components/container';
 import { BranchDetailContent } from '@/features/stores/components/branch-detail-content';
 import { BranchDetailSkeleton } from '@/features/stores/components/branch-detail-skeleton';
@@ -69,6 +70,7 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
                     branch={serializedBranch}
                     storeId={accessContext.store.id}
                     storeName={branch.store.name}
+                    canSeeCashShifts={canSeeCashShiftsScreen(accessContext.store.id, accessContext)}
                     subdomain={subdomain}
                 />
             </Suspense>

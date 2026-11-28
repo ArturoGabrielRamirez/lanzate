@@ -1853,6 +1853,25 @@
         "closedNow": "Closed",
         "archivedBadge": "Archived",
         "archivedBanner": "This branch was archived. It's shown in read-only historical mode.",
+        "cash": {
+          "sectionTitle": "Cash registers",
+          "stateTitle": "Status",
+          "modeLabel": "Cash register control",
+          "mode": {
+            "DISABLED": "Off",
+            "OPTIONAL": "Optional",
+            "REQUIRED": "Required"
+          },
+          "registersLabel": "Branch registers",
+          "registerCount": "{count, plural, one {# register} other {# registers}}",
+          "noRegisters": "No registers",
+          "shiftsTitle": "Last shifts",
+          "noShifts": "No shifts",
+          "shiftOpen": "Open since {date}",
+          "shiftClosed": "Closed {date}",
+          "shiftConflict": "Offline conflict",
+          "viewShifts": "View shifts"
+        },
         "inventory": {
           "columnProduct": "Product",
           "columnStatus": "Status",
@@ -1948,7 +1967,8 @@
           "sectionTitle": "Employees",
           "infoTitle": "Store-wide employees",
           "infoDescription": "Employees are not assigned to a branch: each one can work at any of them and rotate between branches.",
-          "viewEmployees": "View employees"
+          "viewEmployees": "View employees",
+          "scope": "Whole store"
         },
         "history": {
           "sectionTitle": "Branch history",

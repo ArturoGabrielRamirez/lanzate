@@ -7,7 +7,7 @@ import {
   BRANCH_ACTIONS_SKELETON_CLASSNAME,
   BRANCH_ACTIVITY_SKELETON_ROWS,
   BRANCH_DETAIL_SKELETON_SECTIONS,
-  BRANCH_EMPLOYEES_SKELETON_CLASSNAME,
+  BRANCH_CASH_SKELETON_CLASSNAME,
   BRANCH_HERO_SKELETON_CLASSNAME,
 } from '@/features/stores/constants';
 
@@ -20,7 +20,7 @@ export function BranchDetailSkeleton() {
       rightColumn={
         <>
           <DetailSideCardSkeleton className={BRANCH_HERO_SKELETON_CLASSNAME} />
-          <DetailSideCardSkeleton className={BRANCH_EMPLOYEES_SKELETON_CLASSNAME} />
+          <DetailSideCardSkeleton className={BRANCH_CASH_SKELETON_CLASSNAME} />
           <DetailSideCardSkeleton className={BRANCH_ACTIONS_SKELETON_CLASSNAME} />
         </>
       }
