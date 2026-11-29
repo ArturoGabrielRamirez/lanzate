@@ -89,6 +89,7 @@ export function useReportRowActions({
     isApproved,
     isRejected,
     openEdit: () => setEditOpen(true),
+    openView: () => (isPending ? setReviewOpen(true) : setViewApprovedOpen(true)),
     openReview: () => setReviewOpen(true),
     openViewApproved: () => setViewApprovedOpen(true),
     dialogs,

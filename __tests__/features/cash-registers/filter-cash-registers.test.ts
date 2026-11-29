@@ -23,6 +23,7 @@ function register(overrides: Partial<CashRegisterScreenRow>): CashRegisterScreen
     lastClosedCash: 0,
     openShift: null,
     pendingSupplierPayments: [],
+    lastShiftOpenedAt: null,
     cashierName: null,
     ...overrides,
   };

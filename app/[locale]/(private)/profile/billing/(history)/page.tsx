@@ -16,6 +16,7 @@ import { getSubscriptionByUserEmailData } from '@/features/billing/data';
 import type { PaymentStatus, SubscriptionStatus } from '@/features/billing/types/billing';
 import type { BillingPageProps } from '@/features/billing/types/components';
 import { ErrorState } from '@/features/global/components/error-state/error-state';
+import { PAGE_SIZE_OPTIONS } from '@/features/global/constants';
 /* import { ACCOUNT_TYPES } from '@/features/subscriptions/config'; */
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,7 +39,7 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
   const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
 
   const pageSizeRaw = parseInt(pageSizeParam ?? String(BILLING_DEFAULT_PAGE_SIZE), 10);
-  const pageSize = [5, 10, 20, 50, 100].includes(pageSizeRaw) ? pageSizeRaw : BILLING_DEFAULT_PAGE_SIZE;
+  const pageSize = (PAGE_SIZE_OPTIONS as readonly string[]).includes(String(pageSizeRaw)) ? pageSizeRaw : BILLING_DEFAULT_PAGE_SIZE;
 
   const status =
     statusParam && (BILLING_PAYMENT_STATUS_FILTER_VALUES as readonly string[]).includes(statusParam)

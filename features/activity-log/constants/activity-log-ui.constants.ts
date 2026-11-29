@@ -5,6 +5,7 @@
  * Action labels live in messages (`activityLog.actions.*`).
  */
 
+import { DEFAULT_PAGE_SIZE } from '@/features/global/constants';
 import type { BadgeVariant } from '@/features/global/types/badge.types';
 
 /**
@@ -17,7 +18,7 @@ export const ACTIVITY_LOG_DEFAULTS = {
   DATE_FROM: '',
   DATE_TO: '',
   PAGE: 1,
-  PAGE_SIZE: 5,
+  PAGE_SIZE: DEFAULT_PAGE_SIZE,
 } as const;
 
 /** Admin screens (not the public storefront) for each entity type that has one. */
@@ -57,4 +58,4 @@ export const FALLBACK_BADGE_VARIANT: BadgeVariant = 'muted';
 export const ACTIVITY_LOG_SKELETON_ROWS = 5;
 
 /** Grid template shared by the activity log table header and rows. */
-export const ACTIVITY_LOG_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1.5fr_1fr_1fr_1fr_80px]';
+export const ACTIVITY_LOG_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1.5fr_1fr_1fr_1fr_78px]';

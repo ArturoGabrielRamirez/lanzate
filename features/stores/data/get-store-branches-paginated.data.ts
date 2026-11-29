@@ -48,7 +48,7 @@ export async function getStoreBranchesPaginatedData(
             ? { name: sortOrder }
             : { createdAt: sortOrder };
 
-    const [total, data] = await Promise.all([
+    const [total, data, activeEmployeeCount] = await Promise.all([
         prisma.branch.count({ where }),
         prisma.branch.findMany({
             where,
@@ -56,7 +56,39 @@ export async function getStoreBranchesPaginatedData(
             skip,
             take: pageSize,
         }),
+        prisma.storeEmployee.count({
+            where: { storeId, is_active: true },
+        }),
     ]);
+
+    const branchIds = data.map((branch) => branch.id);
+    const [cashRegisterRows, openShiftRows] = branchIds.length > 0
+        ? await Promise.all([
+            prisma.cashRegister.groupBy({
+                by: ['branchId'],
+                where: { storeId, deletedAt: null, branchId: { in: branchIds } },
+                _count: { _all: true },
+            }),
+            prisma.cashShift.groupBy({
+                by: ['branchId'],
+                where: { storeId, status: 'OPEN', branchId: { in: branchIds } },
+                _count: { _all: true },
+            }),
+        ])
+        : [[], []];
+
+    const cashRegisterCounts = new Map(cashRegisterRows.map((row) => [row.branchId, row._count._all]));
+    const openShiftCounts = new Map(openShiftRows.map((row) => [row.branchId, row._count._all]));
+    const summaries = Object.fromEntries(
+        branchIds.map((branchId) => [
+            branchId,
+            {
+                cashRegisterCount: cashRegisterCounts.get(branchId) ?? 0,
+                openShiftCount: openShiftCounts.get(branchId) ?? 0,
+                activeEmployeeCount,
+            },
+        ]),
+    );
 
     return {
         data: data.map((b) => ({
@@ -68,5 +100,6 @@ export async function getStoreBranchesPaginatedData(
         page,
         pageSize,
         totalPages: Math.max(1, Math.ceil(total / pageSize)),
+        summaries,
     };
 }

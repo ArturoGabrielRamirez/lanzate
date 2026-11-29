@@ -1203,7 +1203,9 @@
       "untrackedStockDeclared": "Batch created with the units that had none.",
       "batchAdjustmentRejected": "Report rejected. The batch can be sold again.",
       "batchReportWithdrawn": "Report withdrawn. The batch can be sold again.",
-      "stockReconciled": "Stock now matches the batches."
+      "stockReconciled": "Stock now matches the batches.",
+      "expiryTrackingEnabled": "Expiry tracking enabled.",
+      "expiryTrackingDisabled": "Expiry tracking disabled."
     },
     "employees": {
       "invitationAccepted": "Invitation accepted. You are now part of the team.",
@@ -1797,15 +1799,24 @@
       "noContact": "No contact info",
       "mainTitle": "Main branch",
       "mainBadge": "Main",
+      "secondaryBadge": "Secondary",
+      "createdAt": "Created {date}",
+      "activitySummary": "Activity summary",
+      "cashRegisters": "Registers",
+      "activeEmployees": "Active employees",
+      "openShifts": "Open shifts",
       "editAria": "Edit branch",
       "deleteAria": "Delete branch",
       "setMainAria": "Set as main",
+      "alreadyMain": "This is already the main branch",
       "setMainSuccess": "Main branch updated.",
       "setMainFailed": "Could not update the main branch.",
       "moreOptionsAria": "More options",
       "expandAria": "Show details",
       "collapseAria": "Hide details",
       "viewDetailAria": "View branch",
+      "bannerNoHoursTitle": "Branches without opening hours",
+      "bannerNoHoursMessage": "{count, plural, one {# branch has no opening hours set.} other {# branches have no opening hours set.}} Edit the branch to fill them in.",
       "detailPageTitle": "Branch detail",
       "hours": {
         "noSchedule": "No schedule",
@@ -2064,7 +2075,27 @@
         "viewShiftAria": "View the open shift on {name}",
         "closeShiftAria": "Close the open shift on {name}",
         "assignSupplierPaymentAria": "Assign a supplier payment on {name}",
-        "reserved": "{amount} reserved"
+        "reserved": "{amount} reserved",
+        "lastOpening": "Last opened: {date}",
+        "neverOpened": "No shifts yet",
+        "noOpenShiftReason": "This register has no open shift",
+        "withdrawInUseReason": "A shift is open: close it before withdrawing cash",
+        "withdrawNoCashReason": "The register has no cash to withdraw",
+        "contributeInUseReason": "A shift is open: close it before contributing cash",
+        "contributeBlockedReason": "Register blocked by the plan",
+        "assignBlockedReason": "Register blocked by the plan",
+        "modeDisabledReason": "The store is in No registers mode",
+        "moreOptionsAria": "More options for {name}",
+        "details": {
+          "expand": "Show details",
+          "collapse": "Hide details",
+          "registerInfo": "Register information",
+          "shiftActivity": "Shift activity",
+          "openSince": "Open since {date}",
+          "supplierPayments": "Pending supplier payments",
+          "noSupplierPayments": "No pending supplier payments",
+          "noOpenShift": "No open shift"
+        }
       },
       "actions": {
         "create": "New register",
@@ -2461,6 +2492,34 @@
           "label": "Search shifts",
           "placeholder": "Register, branch or cashier",
           "clear": "Clear search"
+        },
+        "detail": {
+          "expected": "Expected cash",
+          "counted": "Counted cash",
+          "closingDifference": "Difference at close",
+          "adjustments": "Later adjustments",
+          "explainedDifference": "Explained difference"
+        },
+        "bannerConflictTitle": "Unclosed clash shifts",
+        "bannerConflictMessage": "{count, plural, one {There is # offline clash shift not closed.} other {There are # offline clash shifts not closed.}} Close them from Registers so they reach the history.",
+        "bannerConflictAction": "Go to Registers",
+        "export": {
+          "label": "Export CSV",
+          "tooMany": "There are more than {max} shifts with these filters. Narrow the date range and export again.",
+          "columns": {
+            "id": "ID",
+            "closedAt": "Closed",
+            "openedAt": "Opened",
+            "register": "Register",
+            "branch": "Branch",
+            "cashier": "Cashier",
+            "expected": "Expected cash",
+            "counted": "Counted cash",
+            "closingDifference": "Difference at close",
+            "adjustments": "Later adjustments",
+            "explainedDifference": "Explained difference",
+            "flags": "Status"
+          }
         }
       },
       "correctCountDialog": {
@@ -2696,6 +2755,7 @@
       "settingsDanger": "Danger zone",
       "categories": "Categories",
       "expiry": "Batches",
+      "expiryReports": "Batch reports",
       "employees": "Employees",
       "cashRegisters": "Cash registers",
       "cashShifts": "Shift history",
@@ -3880,6 +3940,8 @@
     },
     "saleEvents": {
       "pageTitle": "Promotions",
+      "bannerEndingSoonTitle": "Campaigns about to end",
+      "bannerEndingSoonMessage": "{count, plural, one {# active campaign ends} other {# active campaigns end}} in the next {days} days. Check whether you want to extend them.",
       "newButton": "New promotion",
       "emptyState": "No promotions yet. Create one to get started.",
       "emptyStateWithFilters": "No promotions found with the selected filters.",
@@ -3902,11 +3964,25 @@
         "moreActions": "More actions",
         "viewDetail": "View details"
       },
+      "details": {
+        "expandAria": "Show details",
+        "collapseAria": "Hide details",
+        "mobileSummary": "Summary",
+        "configuration": "Configuration",
+        "coverage": "Covered products",
+        "statusAndDates": "Status and dates",
+        "createdAt": "Created {date}",
+        "storeWide": "All store products"
+      },
       "actions": {
         "edit": "Edit",
         "pause": "Pause",
         "resume": "Resume",
-        "archive": "Archive"
+        "archive": "Archive",
+        "editUnavailable": "An archived campaign can't be edited. Reactivate it first.",
+        "flyerUnavailable": "Only scheduled, running or paused campaigns can generate a flyer.",
+        "pauseUnavailable": "An expired campaign can't be paused any more.",
+        "archiveUnavailable": "This campaign is already archived."
       },
       "discountTypes": {
         "PERCENTAGE": "Percentage",
@@ -4129,7 +4205,22 @@
         "sortNewest": "Newest",
         "sortOldest": "Oldest",
         "sortHighestLoss": "Biggest loss",
-        "sortHighestLossDescription": "Reports without a loss amount go last"
+        "sortHighestLossDescription": "Reports without a loss amount go last",
+        "expandAria": "Show report details",
+        "collapseAria": "Hide report details",
+        "detail": {
+          "reason": "Reason",
+          "loss": "Loss amount",
+          "batchQuantity": "Batch quantity",
+          "batchQuantityValue": "{count} u.",
+          "reportedBy": "Reported by",
+          "approvedBy": "Approved by",
+          "rejectedBy": "Rejected by",
+          "withdrawnBy": "Withdrawn by",
+          "rejectionReason": "Rejection reason",
+          "withdrawalReason": "Withdrawal reason",
+          "whoAndWhen": "{name} · {date}"
+        }
       },
       "recentReports": {
         "statusRejected": "Rejected",
@@ -4150,6 +4241,7 @@
         "moreActions": "More actions",
         "report": "Report",
         "editReport": "Edit report",
+        "editReportClosed": "Only a pending report can be edited.",
         "registerWriteOff": "Register Write-off",
         "addBatch": "Add Batch",
         "approve": "Approve adjustment",
@@ -4159,7 +4251,6 @@
         "viewCorrection": "View correction",
         "resolveHold": "Credit received",
         "viewBatchHistory": "View this batch's history",
-        "reportMenuTitle": "Report actions",
         "reportMenuDescription": "Choose what to do with this report.",
         "batchMenuTitle": "Batch actions",
         "batchMenuDescription": "Choose what to do with this batch."
@@ -4169,6 +4260,12 @@
         "waiting": "{count, plural, one {# report is waiting for the owner's approval.} other {# reports are waiting for the owner's approval.}}",
         "review": "Review",
         "view": "View reports"
+      },
+      "banners": {
+        "expiredTitle": "Expired batches",
+        "expiredMessage": "{count, plural, one {# expired batch still has stock. Report it to take it out of stock.} other {# expired batches still have stock. Report them to take them out of stock.}}",
+        "nearExpiryTitle": "Batches about to expire",
+        "nearExpiryMessage": "{count, plural, one {# batch expires soon: sell it first or report it.} other {# batches expire soon: sell them first or report them.}}"
       },
       "reportState": {
         "pending": "Report pending"
@@ -4350,6 +4447,7 @@
         "disable": "Disable",
         "disableAria": "Disable tracking",
         "disableTooltip": "Close all active batches before disabling",
+        "disablingTracking": "Disabling tracking…",
         "moreActionsAria": "More actions",
         "expandAria": "View batches",
         "collapseAria": "Hide batches",
@@ -4388,15 +4486,13 @@
       "untrackedRow": {
         "activating": "Activating…",
         "activate": "Enable tracking"
-      },
-      "operationsPage": {
-        "loading": "Loading…"
       }
     },
     "pos": {
       "expiryWarning": {
         "expired": "This product has expired batches — verify before selling.",
-        "nearExpiry": "This product has batches expiring soon — check the batch."
+        "nearExpiry": "This product has batches expiring soon — check the batch.",
+        "dismiss": "Dismiss warning"
       }
     },
     "marketplace": {
@@ -4456,6 +4552,9 @@
       "searchPlaceholder": "Search by name or email...",
       "clearSearch": "Clear search",
       "noResultsFiltered": "No employee matches the search or filters.",
+      "bannerExpiringTitle": "Invitations about to expire",
+      "bannerExpiringMessage": "{count, plural, one {# invitation expires} other {# invitations expire}} within the next {days} days. Resend it to renew the expiry date.",
+      "moreOptionsAria": "More options",
       "columns": {
         "employee": "Employee",
         "role": "Role",
@@ -4490,14 +4589,11 @@
       },
       "rowActions": {
         "editAria": "Edit employee",
-        "editTooltip": "Edit the employee's role, permissions and details",
         "removeAria": "Remove employee",
-        "removeTooltip": "Remove from the team (loses access to the store)",
         "removeDialogTitle": "Remove employee?",
         "removeDialogDescription": "{name} will lose access to the store panel.",
         "removeConfirm": "Remove",
         "leaveAria": "Leave the team",
-        "leaveTooltip": "Leave this team",
         "leaveDialogTitle": "Leave the team?",
         "leaveDialogDescription": "You will immediately lose access to the store panel. This action is irreversible.",
         "leaveConfirm": "Leave"
@@ -4520,9 +4616,7 @@
       },
       "invitationActions": {
         "resendAria": "Resend invitation",
-        "resendTooltip": "Resend the email and renew the expiry date",
         "cancelAria": "Cancel invitation",
-        "cancelTooltip": "Cancel the invitation",
         "cancelDialogTitle": "Cancel invitation?",
         "cancelDialogDescription": "The invitation sent to {email} will be cancelled.",
         "cancelDialogConfirm": "Cancel invitation",
@@ -4566,6 +4660,20 @@
         "can_operate_cash_register": "Operate cash register",
         "can_record_cash_movements": "Cash movements",
         "can_supervise_cash_registers": "Supervise cash registers"
+      },
+      "employeeDetails": {
+        "expand": "Show details",
+        "collapse": "Hide details",
+        "permissionsAssigned": "Assigned permissions",
+        "noPermissions": "No permissions assigned",
+        "lastLogin": "Last login",
+        "neverLoggedIn": "Never logged in",
+        "recentShifts": "Recent cash shifts",
+        "hiredOn": "Hired",
+        "noRecentShifts": "No cash shifts taken yet",
+        "shiftOpen": "Open",
+        "shiftClosed": "Closed",
+        "shiftConflict": "Conflict"
       }
     },
     "appearance": {
@@ -4862,6 +4970,9 @@
       "imageProcessFailed": "Error processing the image",
       "imageLoadFailed": "Error loading the image"
     },
+    "listBanner": {
+      "dismiss": "Dismiss notice"
+    },
     "activeFilters": {
       "count": "{count, plural, one {# active filter} other {# active filters}}",
       "clear": "Clear",
@@ -5065,7 +5176,11 @@
       "noOrdersDescriptionLine1": "There are no orders in this store yet.",
       "noOrdersDescriptionLine2": "Orders will appear here once created from the POS or storefront.",
       "noResultsFiltered": "No orders matched the applied filters.",
-      "errorLoading": "Error loading orders. Please try again."
+      "errorLoading": "Error loading orders. Please try again.",
+      "newSale": "New sale",
+      "bannerUnpaidTitle": "Pending payments",
+      "bannerUnpaidMessage": "{count, plural, one {# open order has not received any payment yet.} other {# open orders have not received any payment yet.}}",
+      "bannerUnpaidAction": "View unpaid orders"
     },
     "cardRow": {
       "unknownCustomer": "Unknown customer",
@@ -5076,6 +5191,13 @@
       "printReceipt": "Print receipt",
       "expandAria": "Expand order details",
       "collapseAria": "Collapse order details",
+      "summary": "Summary",
+      "purchased": "Purchase",
+      "units": "units",
+      "paymentSummary": "Payments",
+      "remaining": "Outstanding balance:",
+      "customer": "Customer",
+      "branchLabel": "{branch}",
       "orderIconAlt": "Order"
     },
     "lifecycleStatus": {
@@ -5501,6 +5623,7 @@
     },
     "withdrawals": {
       "pageTitle": "Withdrawals",
+      "moreActions": "More actions",
       "orderShort": "Order {order}",
       "noOrder": "No linked order",
       "scope": {
@@ -6278,6 +6401,8 @@
       "createButton": "Create product",
       "noResultsFiltered": "No products found with the applied filters. Try adjusting your search or filter criteria.",
       "clearFilters": "Clear filters",
+      "bannerOutOfStockTitle": "Products out of stock",
+      "bannerOutOfStockMessage": "{count, plural, one {# active product has run out of stock} other {# active products have run out of stock}}. Restock them to keep selling them.",
       "columnProduct": "Product",
       "columnSku": "SKU",
       "columnStatus": "Status",
@@ -6303,6 +6428,8 @@
       "moreActionsButton": "More actions",
       "editAria": "Edit",
       "copySkuAria": "Copy SKU",
+      "noSkuToCopy": "This product has no SKU to copy",
+      "noVariantsToTransfer": "This product has no variants to transfer",
       "editPrice": "Edit price",
       "priceUpdated": "Price updated",
       "edit": "Edit",
@@ -8282,10 +8409,25 @@
       "type": "Type",
       "entity": "Entity",
       "details": "Details",
-      "date": "Date"
+      "date": "Date",
+      "actions": "Actions"
     },
     "viewDetailTooltip": "View detail",
     "deletedUser": "Deleted user",
+    "export": {
+      "label": "Export CSV",
+      "tooMany": "There are more than {max} entries with these filters. Narrow the date range and export again.",
+      "columns": {
+        "id": "ID",
+        "date": "Date",
+        "user": "User",
+        "action": "Action",
+        "entityType": "Type",
+        "entityName": "Entity",
+        "entityId": "Entity ID",
+        "details": "Details"
+      }
+    },
     "filters": {
       "searchLabel": "Search activity",
       "searchPlaceholder": "Search activity...",

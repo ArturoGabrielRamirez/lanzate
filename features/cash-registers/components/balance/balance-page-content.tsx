@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Plus, Scale } from 'lucide-react';
+import { Plus, Scale } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -11,19 +11,15 @@ import { BalanceResultView } from '@/features/cash-registers/components/balance/
 import { StoreExpenseDialog } from '@/features/cash-registers/components/balance/store-expense-dialog';
 import { StoreExpenseList } from '@/features/cash-registers/components/balance/store-expense-list';
 import { VoidStoreExpenseDialog } from '@/features/cash-registers/components/balance/void-store-expense-dialog';
-import { BALANCE_MAX_RANGE_DAYS } from '@/features/cash-registers/constants/cash-registers.constants';
 import type {
   BalancePageContentProps,
   BalanceStoreExpenseItem,
   BalanceView,
 } from '@/features/cash-registers/types/cash-registers.types';
-import { formatBalanceDay } from '@/features/cash-registers/utils/format-balance-day';
 import { Button } from '@/features/global/components/button/button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { SelectableChip } from '@/features/global/components/selectable-chip/selectable-chip';
-import { Text } from '@/features/global/components/typography/text/text';
-import { Typography } from '@/features/global/components/typography/typography/typography';
-import { Link, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 
 /**
  * Balance Page Content (stage 17, spec §4.14, §6.3)
@@ -54,30 +50,18 @@ export function BalancePageContent({ report, subdomain, storeId, branches, regis
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <Typography as="h1" variant="h4" weight="bold" className="flex items-center gap-2">
-            <Scale className="size-4 shrink-0" aria-hidden="true" />
-            {t('pageTitle')}
-          </Typography>
-          <Text size="caption">
-            {t('period', { from: formatBalanceDay(report.filters.from), to: formatBalanceDay(report.filters.to) })}
-          </Text>
-          {report.filters.rangeCapped && (
-            <Text size="caption" tone="warning">
-              {t('rangeCapped', { days: BALANCE_MAX_RANGE_DAYS, from: formatBalanceDay(report.filters.from) })}
-            </Text>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/stores/${subdomain}/analytics`}>
-              <ArrowLeft className="size-3.5" aria-hidden="true" />
-              {t('backToAnalytics')}
-            </Link>
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => setCreatingExpense(true)}>
-            <Plus className="size-3.5" aria-hidden="true" />
+      <div className="flex flex-wrap items-center justify-between">
+        <BalanceFiltersBar filters={report.filters} branches={branches} registers={registers} cashiers={cashiers} />
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="field"
+            startIcon={<Plus className="size-3.5" aria-hidden="true" />}
+            onClick={() => setCreatingExpense(true)}
+            hideTextOnMobile
+            aria-label={t('storeExpenses.newButton')}
+          >
             {t('storeExpenses.newButton')}
           </Button>
           <BalanceCsvExportButton
@@ -91,7 +75,7 @@ export function BalancePageContent({ report, subdomain, storeId, branches, regis
         </div>
       </div>
 
-      <BalanceFiltersBar filters={report.filters} branches={branches} registers={registers} cashiers={cashiers} />
+
 
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('views.aria')}>
         <SelectableChip selected={view === 'flow'} onClick={() => setView('flow')}>

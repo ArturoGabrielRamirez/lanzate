@@ -9,7 +9,7 @@ import { useHotkeys } from "react-hotkeys-hook";
 
 import { EmptyState } from "@/features/global/components/empty-state/empty-state";
 import { IndustrialTableShell } from "@/features/global/components/industrial-table";
-import { ListPagination } from "@/features/global/components/pagination/list-pagination";
+import { ListFooter } from "@/features/global/components/list-footer/list-footer";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
@@ -43,7 +43,10 @@ const itemVariants: Variants = {
 
 export function BranchListContainer({
     branches,
+    summaries = {},
     total,
+    page,
+    pageSize,
     storeId,
     subdomain,
     canManageStock = true,
@@ -77,7 +80,7 @@ export function BranchListContainer({
         });
     };
 
-    const totalPages = Math.ceil(total / searchParams.pageSize);
+    const totalPages = Math.ceil(total / pageSize);
 
     // In-row edit shortcut — use data attribute to find selected row, avoiding motion.div ref forwarding issues
     useHotkeys('e', (e) => {
@@ -93,13 +96,13 @@ export function BranchListContainer({
     useHotkeys('comma', (e) => {
         if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
         e.preventDefault();
-        handlePageChange(searchParams.page - 1);
+        handlePageChange(page - 1);
     }, { enableOnFormTags: true });
 
     useHotkeys('period', (e) => {
         if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
         e.preventDefault();
-        handlePageChange(searchParams.page + 1);
+        handlePageChange(page + 1);
     }, { enableOnFormTags: true });
 
     return (
@@ -137,7 +140,13 @@ export function BranchListContainer({
                                         exit="exit"
                                         className={cn(selectedIndex === index ? 'relative z-10 ring-2 ring-inset ring-primary' : undefined)}
                                     >
-                                        <BranchCardRow branch={branch} storeId={storeId} subdomain={subdomain} canManageStock={canManageStock} />
+                                        <BranchCardRow
+                                            branch={branch}
+                                            summary={summaries[branch.id] ?? { cashRegisterCount: 0, openShiftCount: 0, activeEmployeeCount: 0 }}
+                                            storeId={storeId}
+                                            subdomain={subdomain}
+                                            canManageStock={canManageStock}
+                                        />
                                     </motion.div>
                                 ))}
                             </AnimatePresence>
@@ -145,9 +154,9 @@ export function BranchListContainer({
                     </IndustrialTableShell>
                 )}
             </div>
-            <ListPagination
-                currentPage={searchParams.page}
-                pageSize={searchParams.pageSize}
+            <ListFooter
+                currentPage={page}
+                pageSize={pageSize}
                 totalItems={total}
                 onPageChange={handlePageChange}
                 onPageSizeChange={handlePageSizeChange}

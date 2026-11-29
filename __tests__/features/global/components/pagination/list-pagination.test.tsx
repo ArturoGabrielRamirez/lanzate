@@ -48,4 +48,10 @@ describe('ListPagination', () => {
     expect((screen.getByRole('button', { name: 'Siguiente' }) as HTMLButtonElement).disabled).toBe(false);
     expect((screen.getByRole('button', { name: 'Anterior' }) as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it('shows a page size that is not an option, e.g. an old ?pageSize=5 link', () => {
+    render(<ListPagination currentPage={1} pageSize={5} totalItems={12} />);
+
+    expect(screen.getByRole('combobox').textContent).toContain('5');
+  });
 });

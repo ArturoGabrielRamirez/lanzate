@@ -86,6 +86,7 @@ function register(overrides: Partial<CashRegisterScreenRow> = {}): CashRegisterS
     lastClosedCash: 1200,
     openShift: null,
     pendingSupplierPayments: [],
+    lastShiftOpenedAt: null,
     cashierName: null,
     ...overrides,
   };
@@ -102,6 +103,9 @@ describe('cash-registers screen permissions and row states', () => {
         settings={settings}
         branches={[{ id: 'branch-1', name: 'Centro', isMain: true }]}
         registers={[register()]}
+        total={[register()].length}
+        page={1}
+        pageSize={10}
         canConfigure={false}
         canSupervise
         canRecordMovements={false}
@@ -134,6 +138,9 @@ describe('cash-registers screen permissions and row states', () => {
         settings={settings}
         branches={[{ id: 'branch-1', name: 'Centro', isMain: true }]}
         registers={[register()]}
+        total={[register()].length}
+        page={1}
+        pageSize={10}
         canConfigure
         canSupervise={false}
         canRecordMovements={false}
@@ -152,11 +159,12 @@ describe('cash-registers screen permissions and row states', () => {
     expect(view.getByRole('button', { name: 'Nueva caja' })).toBeTruthy();
     expect(view.getByRole('button', { name: 'Renombrar Caja principal' })).toBeTruthy();
     expect(view.getByRole('button', { name: 'Archivar Caja principal' })).toBeTruthy();
+    expect(view.queryByRole('button', { name: 'Más opciones de Caja principal' })).toBeNull();
     expect(view.queryByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeNull();
     expect(view.queryByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeNull();
   });
 
-  it('hides contribute in “Sin cajas” mode while preserving an available withdrawal', async () => {
+  it('disables contribute in “Sin cajas” mode while preserving an available withdrawal', async () => {
     const { CashRegisterRow } = await import('@/features/cash-registers/components/admin/cash-register-row');
     const view = render(
       <CashRegisterRow
@@ -173,11 +181,11 @@ describe('cash-registers screen permissions and row states', () => {
       />,
     );
 
-    expect(view.getByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeTruthy();
-    expect(view.queryByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeNull();
+    expect((view.getByRole('button', { name: 'Retirar efectivo de Caja principal' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((view.getByRole('button', { name: 'Aportar efectivo a Caja principal' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('shows plan-blocked status and allows a supervisor to withdraw, but not contribute', async () => {
+  it('shows plan-blocked status and allows a supervisor to withdraw, with contribute disabled', async () => {
     const { CashRegisterRow } = await import('@/features/cash-registers/components/admin/cash-register-row');
     const view = render(
       <CashRegisterRow
@@ -195,11 +203,11 @@ describe('cash-registers screen permissions and row states', () => {
     );
 
     expect(view.getAllByText('Bloqueada por el plan').length).toBeGreaterThan(0);
-    expect(view.getByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeTruthy();
-    expect(view.queryByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeNull();
+    expect((view.getByRole('button', { name: 'Retirar efectivo de Caja principal' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((view.getByRole('button', { name: 'Aportar efectivo a Caja principal' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('does not offer between-shift cash actions while a register is in use', async () => {
+  it('disables between-shift cash actions while a register is in use', async () => {
     const { CashRegisterRow } = await import('@/features/cash-registers/components/admin/cash-register-row');
     const view = render(
       <CashRegisterRow
@@ -221,8 +229,8 @@ describe('cash-registers screen permissions and row states', () => {
       />,
     );
 
-    expect(view.queryByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeNull();
-    expect(view.queryByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeNull();
+    expect((view.getByRole('button', { name: 'Retirar efectivo de Caja principal' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((view.getByRole('button', { name: 'Aportar efectivo a Caja principal' }) as HTMLButtonElement).disabled).toBe(true);
     expect(view.getAllByText('En uso').length).toBeGreaterThan(0);
   });
 });
@@ -256,6 +264,9 @@ async function renderScreen(props: {
       settings={settings}
       branches={props.branches ?? BRANCHES}
       registers={props.registers ?? [register()]}
+      total={(props.registers ?? [register()]).length}
+      page={1}
+      pageSize={10}
       canConfigure={props.canConfigure ?? false}
       canSupervise={props.canSupervise}
       canRecordMovements={false}
@@ -305,7 +316,7 @@ describe('the registers list: one table with a filter row', () => {
     expect(view.getAllByText('Norte').length).toBeGreaterThan(0);
   });
 
-  it('the search in the URL keeps only the matching registers', async () => {
+  it('does not filter on the client: the server already did, so every row it sent is shown', async () => {
     const view = await renderScreen({
       canSupervise: true,
       branches: [...BRANCHES, NORTE],
@@ -313,11 +324,11 @@ describe('the registers list: one table with a filter row', () => {
       searchParams: { search: 'norte' },
     });
     expect(view.getByText('Caja Norte')).toBeTruthy();
-    expect(view.queryByText('Caja principal')).toBeNull();
+    expect(view.getByText('Caja principal')).toBeTruthy();
   });
 
   it('a filter that matches nothing says so', async () => {
-    const view = await renderScreen({ canSupervise: true, searchParams: { status: 'IN_USE' } });
+    const view = await renderScreen({ canSupervise: true, registers: [], searchParams: { status: 'IN_USE' } });
     expect(view.getByText(tCash.list.emptyFiltered)).toBeTruthy();
   });
 
@@ -382,10 +393,11 @@ describe('stage 13: "Ver turno" and "Cerrar turno" on a register in use', () => 
     expect(view.queryByRole('button', { name: 'Cerrar el turno abierto en Caja principal' })).toBeNull();
   });
 
-  it('a free register has neither, also for a supervisor', async () => {
+  it('a free register has both disabled, also for a supervisor', async () => {
     const view = await renderRow(register(), true);
     expect(view.queryByRole('link', { name: 'Ver el turno abierto en Caja principal' })).toBeNull();
-    expect(view.queryByRole('button', { name: 'Cerrar el turno abierto en Caja principal' })).toBeNull();
+    expect((view.getByRole('button', { name: 'Ver el turno abierto en Caja principal' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((view.getByRole('button', { name: 'Cerrar el turno abierto en Caja principal' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('from the screen, "Cerrar turno" on the row opens the foreign close for that shift', async () => {

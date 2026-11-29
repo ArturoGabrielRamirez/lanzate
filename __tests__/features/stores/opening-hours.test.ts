@@ -13,7 +13,7 @@
 import { describe, it, expect } from 'bun:test';
 
 import type { TimeSlotGroup } from '@/features/stores/types/branch';
-import { detectOverlaps } from '@/features/stores/utils/opening-hours.utils';
+import { detectOverlaps, groupConsecutiveDays } from '@/features/stores/utils/opening-hours.utils';
 
 // ---------------------------------------------------------------------------
 // Group 2 — detectOverlaps
@@ -52,6 +52,26 @@ describe('detectOverlaps', () => {
         const result = detectOverlaps(schedules);
 
         expect(result).toHaveLength(0);
+    });
+});
+
+describe('groupConsecutiveDays', () => {
+    it('groups consecutive weekdays into ranges and keeps gaps separate', () => {
+        expect(groupConsecutiveDays([
+            'monday',
+            'wednesday',
+            'thursday',
+            'saturday',
+            'sunday',
+        ])).toEqual([
+            ['monday'],
+            ['wednesday', 'thursday'],
+            ['saturday', 'sunday'],
+        ]);
+    });
+
+    it('does not repeat a single day or duplicate days', () => {
+        expect(groupConsecutiveDays(['tuesday', 'tuesday'])).toEqual([['tuesday']]);
     });
 });
 

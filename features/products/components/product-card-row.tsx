@@ -2,9 +2,9 @@
 
 import { Duplicate } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRightLeft, Edit2, Eye, MoreHorizontal, Package, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, Copy, Edit2, Eye, Package, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useOptimistic, useState, useTransition } from 'react';
+import React, { useOptimistic, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
@@ -16,17 +16,17 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import { CopyButton } from '@/features/global/components/button/copy-button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
-import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { Item } from '@/features/global/components/item/item';
-import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
+import { RowActions } from '@/features/global/components/row-actions/row-actions';
+import { StatusBadge } from '@/features/global/components/status-badge/status-badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/global/components/tooltip/tooltip';
 import { Typography } from '@/features/global/components/typography/typography/typography';
+import { ROW_ACTION_BUTTON_SIZE, ROW_ACTION_BUTTON_VARIANT } from '@/features/global/constants/row-actions.constants';
 import type { CropCoords } from '@/features/global/types/media.types';
-import { formatCurrency } from '@/features/global/utils/format-currency';
+import { formatMoney } from '@/features/global/utils/format-money';
 import { deleteProductAction } from '@/features/products/actions/delete-product.action';
 import { duplicateProductAction } from '@/features/products/actions/duplicate-product.action';
 import { LockedEditPencil } from '@/features/products/components/admin-detail/locked-edit-pencil';
@@ -36,19 +36,11 @@ import { VariantStockAdjust } from '@/features/products/components/admin-detail/
 import { EditProductForm } from '@/features/products/components/edit-form/edit-product-form';
 import { TransferStockDialog } from '@/features/products/components/inventory/transfer-stock-dialog';
 import { INVENTORY_STATUS_MESSAGES, PRODUCT_CARD_ROW_MESSAGES, PRODUCT_ERROR_MESSAGES, PRODUCT_FORM_STEPS, PRODUCT_ROW_GRID_CLASSNAME, PRODUCT_STATUS_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
+import { PRODUCT_STATUS_TONE, PRODUCT_STOCK_TONE } from '@/features/products/constants/product-status-tone.constants';
 import { useDeleteSaleEventNotice, withSaleEventNotice } from '@/features/products/hooks/use-delete-sale-event-notice';
 import type { ProductCardRowProps } from '@/features/products/types';
 import { isStockTracked } from '@/features/products/utils/is-stock-tracked';
 import { toStockAdjustVariant } from '@/features/products/utils/to-stock-adjust-variant';
-import {
-  DropDrawer,
-  DropDrawerContent,
-  DropDrawerGroup,
-  DropDrawerItem,
-  DropDrawerLabel,
-  DropDrawerSeparator,
-  DropDrawerTrigger,
-} from '@/features/shadcn/components/ui/dropdrawer';
 import { Link, useRouter } from '@/i18n/navigation';
 
 import type { ProductImage } from '@prisma/client';
@@ -85,6 +77,9 @@ export function ProductCardRow({
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  // The controlled edit dialog has no trigger, so the element that had focus gets it back on close
+  const editOpenerRef = useRef<HTMLElement | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isPendingDelete, startDeleteTransition] = useTransition();
   const [isOptimisticallyDeleting, setOptimisticDeleting] = useOptimistic(false);
@@ -92,12 +87,6 @@ export function ProductCardRow({
   const [isDuplicateOpen, setIsDuplicateOpen] = useState(false);
   const [isPendingDuplicate, startDuplicateTransition] = useTransition();
   const [isOptimisticallyDuplicating, setOptimisticDuplicating] = useOptimistic(false);
-
-  const statusVariants = {
-    ACTIVE: 'default',
-    DRAFT: 'outline',
-    ARCHIVED: 'outline',
-  } as const;
 
   const startingPrice = product.variants.length > 0
     ? Math.min(...product.variants.map(v => Number(v.price)))
@@ -121,12 +110,6 @@ export function ProductCardRow({
 
   const inventoryStatus = isUnlimitedStock ? null : getInventoryStatus(totalStock);
 
-  const inventoryBadgeVariants = {
-    IN_STOCK: 'default',
-    LOW_STOCK: 'secondary',
-    OUT_OF_STOCK: 'destructive',
-  } as const;
-
   const firstVariantSku = product.variants[0]?.sku ?? null;
 
   const isSimpleProduct =
@@ -136,10 +119,6 @@ export function ProductCardRow({
   // The price and the stock of the row are those of its only variant when the product is simple; with
   // variants they are a "from" price and a sum, so they are edited in each variant's own line
   const simpleVariant = isSimpleProduct ? product.variants[0] : null;
-
-  const handleView = () => {
-    router.push(`/stores/${subdomain}/products/${product.id}`);
-  };
 
   const handleDuplicate = () => {
     startDuplicateTransition(async () => {
@@ -196,16 +175,16 @@ export function ProductCardRow({
     inventoryStatus === null ? (
       <span className="text-sm text-muted-foreground">{t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}</span>
     ) : inventoryStatus === 'OUT_OF_STOCK' ? (
-      <Badge variant="danger" size="sm">
+      <StatusBadge tone={PRODUCT_STOCK_TONE.OUT_OF_STOCK}>
         {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
-      </Badge>
+      </StatusBadge>
     ) : (
       <div className="flex items-center gap-2">
         <span className="text-sm text-foreground">{totalStock} uds.</span>
         {inventoryStatus === 'LOW_STOCK' && (
-          <Badge variant={inventoryBadgeVariants.LOW_STOCK} size="sm">
+          <StatusBadge tone={PRODUCT_STOCK_TONE.LOW_STOCK}>
             {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
-          </Badge>
+          </StatusBadge>
         )}
       </div>
     );
@@ -251,7 +230,7 @@ export function ProductCardRow({
               </span>
             ) : (
               <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
-                <span className="text-sm font-semibold">{startingPrice > 0 ? formatCurrency(startingPrice) : '—'}</span>
+                <span className="text-sm font-semibold">{formatMoney(startingPrice > 0 ? startingPrice : null)}</span>
                 {variantsPencil('price')}
               </span>
             )
@@ -274,9 +253,9 @@ export function ProductCardRow({
 
         {/* Desktop: Col 2 — Status */}
         <BaseCardContent className="hidden items-center justify-center md:flex">
-          <Badge variant={statusVariants[product.status]} size="sm">
+          <StatusBadge tone={PRODUCT_STATUS_TONE[product.status]}>
             {t(PRODUCT_STATUS_MESSAGES[product.status])}
-          </Badge>
+          </StatusBadge>
         </BaseCardContent>
 
         {/* Desktop: Col 3 — Stock */}
@@ -294,8 +273,7 @@ export function ProductCardRow({
 
         {/* Desktop xl: Col 4 — SKU */}
         {/* Same height as the status and stock cells (h-11), so the column separators are inset the same.
-            The SKU sits on the left and the copy button on the right edge, so both line up in every row
-            whatever the length of the SKU (centering the pair made the button shift from row to row) */}
+            Copying the SKU is the "copy" action of the row (RowActions), not a button in the cell */}
         <BaseCardContent className="items-center gap-2 hidden xl:flex h-11 py-0">
           <Item
             className="w-full"
@@ -303,166 +281,79 @@ export function ProductCardRow({
             padding="none"
             label={firstVariantSku ?? "—"}
             description={firstVariantSku ? t('products.cardRow.moreVariants', { count: product.variants.length - 1 }) : undefined}
-            suffix={firstVariantSku ? (
-              <CopyButton
-                value={firstVariantSku}
-                size="icon-xs"
-                variant="default"
-                data-row-interactive="true"
-                onMouseDown={(event) => event.stopPropagation()}
-                aria-label={t('products.cardRow.copySkuAria')}
-              />
-            ) : undefined}
           />
         </BaseCardContent>
 
         {/* Actions footer */}
         <BaseCardFooter align="center" className="gap-1.5">
-          {/* Mobile/mid: DropDrawer (hasta xl) */}
-          <DropDrawer>
-            <DropDrawerTrigger asChild>
-              <Button
-                data-row-interactive="true"
-                size="icon-xs"
-                variant="outline"
-                aria-label={t('products.cardRow.moreActionsAria')}
-                onClick={(event) => event.stopPropagation()}
-                className="xl:hidden"
-              >
-                <MoreHorizontal />
-              </Button>
-            </DropDrawerTrigger>
-            <DropDrawerContent>
-              <DropDrawerLabel description={product.brand || t('products.cardRow.noBrand')}>{product.name}</DropDrawerLabel>
-              <DropDrawerSeparator />
-              <DropDrawerGroup>
-                <DropDrawerItem onClick={handleView}>
-                  <Eye className="h-4 w-4 mr-2" />
-                  {t('products.cardRow.viewDetails')}
-                </DropDrawerItem>
-                {canEdit && (
-                  <EditProductForm
-                    productId={product.id}
-                    storeId={storeId}
-                    subdomain={subdomain}
-                    canManageStock={canManageStock}
-                    trigger={(
-                      <DropDrawerItem>
-                        <Edit2 className="h-4 w-4 mr-2" />
-                        {t('products.cardRow.edit')}
-                      </DropDrawerItem>
-                    )}
-                  />
-                )}
-                {canDuplicate && (
-                  <DropDrawerItem onClick={() => setIsDuplicateOpen(true)}>
-                    <HugeiconsIcon icon={Duplicate} className="h-4 w-4 mr-2" />
-                    {t('products.cardRow.duplicate')}
-                  </DropDrawerItem>
-                )}
-              </DropDrawerGroup>
-              <DropDrawerSeparator />
-              {canManageStock && (
-                <DropDrawerGroup>
-                  <DropDrawerItem onSelect={() => setTransferOpen(true)}>
-                    <ArrowRightLeft className="h-4 w-4 mr-2" />
-                    {t('products.cardRow.transferStock')}
-                  </DropDrawerItem>
-                </DropDrawerGroup>
-              )}
-              {canDelete && (
-                <>
-                  <DropDrawerSeparator />
-                  <DropDrawerGroup>
-                    <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      {t('products.cardRow.delete')}
-                    </DropDrawerItem>
-                  </DropDrawerGroup>
-                </>
-              )}
-            </DropDrawerContent>
-          </DropDrawer>
-
-          {/* Desktop xl: botones individuales */}
-          <div className="hidden xl:flex items-center gap-1.5">
-            {canEdit && (
-              <EditProductForm
-                productId={product.id}
-                storeId={storeId}
-                subdomain={subdomain}
-                canManageStock={canManageStock}
-                trigger={(
-                  <Button
-                    size="icon-xs"
-                    variant="outline"
-                    data-row-interactive="true"
-                    data-keyboard-edit="true"
-                    shortcutKey="E"
-                    tooltip={t('products.cardRow.edit')}
-                    aria-label={t('products.cardRow.editAria')}
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    <Edit2 />
-                  </Button>
-                )}
-              />
-            )}
-            {canDuplicate && (
-              <Button
-                size="icon-xs"
-                variant="outline"
-                data-row-interactive="true"
-                tooltip={t('products.cardRow.duplicate')}
-                onClick={(event) => { event.stopPropagation(); setIsDuplicateOpen(true); }}
-                aria-label={t('products.cardRow.duplicate')}
-                isLoading={isPendingDuplicate || isOptimisticallyDuplicating}
-                disabled={isPendingDuplicate || isOptimisticallyDuplicating}
-              >
-                <HugeiconsIcon icon={Duplicate} />
-              </Button>
-            )}
-            {canManageStock && (
-              <Button
-                size="icon-xs"
-                variant="outline"
-                data-row-interactive="true"
-                tooltip={t('products.cardRow.transferStock')}
-                onClick={(event) => { event.stopPropagation(); setTransferOpen(true); }}
-                aria-label={t('products.cardRow.transferStock')}
-              >
-                <ArrowRightLeft />
-              </Button>
-            )}
-            {canDelete && (
-              <WithShortcut letter="⌫">
-                <Button
-                  size="icon-xs"
-                  variant="outline"
-                  data-row-interactive="true"
-                  data-keyboard-delete="true"
-                  tooltip={t('products.cardRow.delete')}
-                  onClick={(event) => { event.stopPropagation(); setIsDeleteOpen(true); }}
-                  aria-label={t('products.cardRow.delete')}
-                >
-                  <Trash2 />
-                </Button>
-              </WithShortcut>
-            )}
-          </div>
-
-          {/* Siempre visible: View Detail */}
-          <ViewDetailsButton
-            href={`/stores/${subdomain}/products/${product.id}`}
-            label={t('products.cardRow.viewDetails')}
-            data-row-interactive="true"
-            onClick={(event) => event.stopPropagation()}
+          <RowActions
+            menuTitle={t('products.cardRow.moreActionsAria')}
+            menuDescription={[product.name, product.brand || t('products.cardRow.noBrand')].join(' · ')}
+            actions={[
+              {
+                key: 'view',
+                kind: 'view',
+                label: t('products.cardRow.viewDetails'),
+                icon: <Eye />,
+                href: `/stores/${subdomain}/products/${product.id}`,
+              },
+              {
+                key: 'edit',
+                kind: 'edit',
+                label: t('products.cardRow.edit'),
+                icon: <Edit2 />,
+                shortcut: 'E',
+                hidden: !canEdit,
+                onSelect: () => {
+                  editOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+                  setEditOpen(true);
+                },
+              },
+              {
+                key: 'copy-sku',
+                kind: 'copy',
+                label: t('products.cardRow.copySkuAria'),
+                icon: <Copy />,
+                copyValue: firstVariantSku ?? undefined,
+                // A product without variants has no SKU: the action stays, saying why it does nothing
+                disabled: !firstVariantSku,
+                disabledReason: t('products.cardRow.noSkuToCopy'),
+              },
+              {
+                key: 'duplicate',
+                kind: 'duplicate',
+                label: t('products.cardRow.duplicate'),
+                icon: <HugeiconsIcon icon={Duplicate} />,
+                hidden: !canDuplicate,
+                disabled: isPendingDuplicate || isOptimisticallyDuplicating,
+                onSelect: () => setIsDuplicateOpen(true),
+              },
+              {
+                key: 'transfer-stock',
+                label: t('products.cardRow.transferStock'),
+                icon: <ArrowRightLeft />,
+                hidden: !canManageStock,
+                // The transfer dialog needs a variant to move: without them the action says why it does nothing
+                disabled: product.variants.length === 0,
+                disabledReason: t('products.cardRow.noVariantsToTransfer'),
+                onSelect: () => setTransferOpen(true),
+              },
+              {
+                key: 'delete',
+                label: t('products.cardRow.delete'),
+                icon: <Trash2 />,
+                destructive: true,
+                shortcut: '⌫',
+                hidden: !canDelete,
+                onSelect: () => setIsDeleteOpen(true),
+              },
+            ]}
           />
 
           {/* Siempre visible: Expand (útil en desktop también para ver variantes) */}
           <ExpandToggleButton
-            variant="outline"
-            size="icon-xs"
+            variant={ROW_ACTION_BUTTON_VARIANT}
+            size={ROW_ACTION_BUTTON_SIZE}
             isExpanded={expanded}
             onToggle={(event) => { event.stopPropagation(); setExpanded(v => !v); }}
             aria-label={expanded ? t('products.cardRow.collapseAria') : t('products.cardRow.expandAria')}
@@ -474,23 +365,23 @@ export function ProductCardRow({
           <div className="bg-muted/30 px-4 py-4">
             {/* Status + Stock — solo visible en mobile (columnas ocultas en md+) */}
             <div className="flex flex-wrap items-center gap-2 mb-3 md:hidden">
-              <Badge variant={statusVariants[product.status]} size="sm">
+              <StatusBadge tone={PRODUCT_STATUS_TONE[product.status]}>
                 {t(PRODUCT_STATUS_MESSAGES[product.status])}
-              </Badge>
+              </StatusBadge>
               {inventoryStatus === null ? (
                 <span className="text-xs text-muted-foreground">{t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}</span>
               ) : inventoryStatus === 'OUT_OF_STOCK' ? (
-                <Badge variant="danger" size="sm">
+                <StatusBadge tone={PRODUCT_STOCK_TONE.OUT_OF_STOCK}>
                   {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
-                </Badge>
+                </StatusBadge>
               ) : (
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-foreground">{totalStock} uds.</span>
                   {alsoUnlimited && <span className="text-xs text-muted-foreground">{alsoUnlimited}</span>}
                   {inventoryStatus === 'LOW_STOCK' && (
-                    <Badge variant={inventoryBadgeVariants.LOW_STOCK} size="sm">
+                    <StatusBadge tone={PRODUCT_STOCK_TONE.LOW_STOCK}>
                       {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
-                    </Badge>
+                    </StatusBadge>
                   )}
                 </div>
               )}
@@ -584,7 +475,7 @@ export function ProductCardRow({
                           {!isVariantTracked(variant) ? (
                             <span className="text-xs text-muted-foreground">{t('products.cardRow.unlimitedStock')}</span>
                           ) : variant.totalStock === 0 ? (
-                            <Badge variant="danger" size="sm">{t('products.cardRow.outOfStock')}</Badge>
+                            <StatusBadge tone={PRODUCT_STOCK_TONE.OUT_OF_STOCK}>{t('products.cardRow.outOfStock')}</StatusBadge>
                           ) : (
                             <TooltipProvider>
                               <Tooltip>
@@ -636,8 +527,8 @@ export function ProductCardRow({
                               storeId={storeId}
                               trigger={
                                 <Button
-                                  size="icon-xs"
-                                  variant="ghost"
+                                  size={ROW_ACTION_BUTTON_SIZE}
+                                  variant={ROW_ACTION_BUTTON_VARIANT}
                                   data-row-interactive="true"
                                   aria-label={t('products.cardRow.transferStockAria', { name: variant.sku })}
                                   className="hidden md:inline-flex"
@@ -668,6 +559,24 @@ export function ProductCardRow({
           storeId={storeId}
           open={transferOpen}
           onOpenChange={setTransferOpen}
+        />
+      )}
+
+      {canEdit && (
+        <EditProductForm
+          productId={product.id}
+          storeId={storeId}
+          subdomain={subdomain}
+          canManageStock={canManageStock}
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          onCloseAutoFocus={(event) => {
+            const opener = editOpenerRef.current;
+            if (opener?.isConnected) {
+              event.preventDefault();
+              opener.focus();
+            }
+          }}
         />
       )}
 

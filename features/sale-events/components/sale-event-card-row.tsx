@@ -1,19 +1,8 @@
 'use client';
 
-import {
-  AlertTriangle,
-  Archive,
-  ExternalLink,
-  Eye,
-  ImageDown,
-  MoreHorizontal,
-  Pause,
-  Pencil,
-  Play,
-  Tag,
-} from 'lucide-react';
+import { AlertTriangle, ExternalLink, Tag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, type MouseEvent } from 'react';
+import { useState } from 'react';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
@@ -26,13 +15,15 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
-import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/global/components/tooltip/tooltip';
 import { Text } from '@/features/global/components/typography/text/text';
-import { formatShortDate } from '@/features/global/utils/date-formatting';
+import { ROW_ACTION_BUTTON_SIZE, ROW_ACTION_BUTTON_VARIANT } from '@/features/global/constants/row-actions.constants';
+import { formatDisplayDate, formatDisplayDateTime } from '@/features/global/utils/format-display-date';
+import { formatMoney } from '@/features/global/utils/format-money';
 import { EditSaleEventDialog } from '@/features/sale-events/components/edit-sale-event-dialog';
 import { GenerateFlyerDialog } from '@/features/sale-events/components/generate-flyer-dialog';
 import { SaleEventDetailDialog } from '@/features/sale-events/components/sale-event-detail-dialog';
+import { SaleEventRowActions } from '@/features/sale-events/components/sale-event-row-actions';
 import { SaleEventStatusChip } from '@/features/sale-events/components/sale-event-status-chip';
 import {
   DISCOUNT_TYPE_BADGE_VARIANTS,
@@ -42,15 +33,6 @@ import {
 import { useSaleEventRowActions } from '@/features/sale-events/hooks/use-sale-event-row-actions';
 import type { SaleEventCardRowProps } from '@/features/sale-events/types';
 import { describeSaleEventTargets, getSaleEventTargetsForDisplay } from '@/features/sale-events/utils/describe-sale-event-targets';
-import {
-  DropDrawer,
-  DropDrawerContent,
-  DropDrawerGroup,
-  DropDrawerItem,
-  DropDrawerLabel,
-  DropDrawerSeparator,
-  DropDrawerTrigger,
-} from '@/features/shadcn/components/ui/dropdrawer';
 import { Link } from '@/i18n/navigation';
 
 /** How many targeted products the scope cell lists before "y N más". */
@@ -63,7 +45,7 @@ const VISIBLE_TARGETS = 2;
  * orders and branches.
  *
  * Desktop grid: Campaign | Discount | Scope | Status | Dates | Actions
- * Mobile: name + status, the rest in the expandable section and the actions in a DropDrawer.
+ * Mobile: name + status, the rest in the expandable section and the actions in the RowActions sheet.
  * Campaigns have no detail page: the name and the eye open SaleEventDetailDialog.
  */
 export function SaleEventCardRow({
@@ -74,18 +56,27 @@ export function SaleEventCardRow({
   isSelected = false,
 }: SaleEventCardRowProps) {
   const t = useTranslations('store.saleEvents');
-  const tFlyer = useTranslations('store.saleEvents.flyer');
   const [expanded, setExpanded] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [flyerOpen, setFlyerOpen] = useState(false);
   const actions = useSaleEventRowActions(event, subdomain);
+  const expandableId = `sale-event-${event.id}`;
 
   // Whole products and picked variants ("Remera · Rojo / M") — point 10
   const targets =
     event.scope === 'SPECIFIC_PRODUCTS' ? describeSaleEventTargets(getSaleEventTargetsForDisplay(event)) : [];
-  const startLabel = formatShortDate(event.startAt);
-  const endLabel = event.endAt ? formatShortDate(event.endAt) : t('table.noEndDate');
+  const startLabel = formatDisplayDate(event.startAt);
+  const endLabel = event.endAt ? formatDisplayDate(event.endAt) : t('table.noEndDate');
+  const eventValue =
+    typeof event.value === 'object' && 'toNumber' in event.value
+      ? (event.value as { toNumber: () => number }).toNumber()
+      : Number(event.value);
+  const exactValue =
+    event.discountType === 'PERCENTAGE'
+      ? `${eventValue}%`
+      : formatMoney(eventValue);
+  const createdLabel = formatDisplayDateTime(event.createdAt);
 
   const discountBadges = (
     <span className="flex flex-wrap items-center gap-1">
@@ -112,8 +103,6 @@ export function SaleEventCardRow({
       {targets.length > VISIBLE_TARGETS && ` ${t('table.targetsMore', { count: targets.length - VISIBLE_TARGETS })}`}
     </span>
   );
-
-  const stop = (e: MouseEvent) => e.stopPropagation();
 
   return (
     <>
@@ -198,177 +187,80 @@ export function SaleEventCardRow({
 
         {/* Col 6: Actions */}
         <BaseCardFooter align="center" className="gap-1.5">
-          {/* Mobile: DropDrawer with every action */}
-          <DropDrawer>
-            <DropDrawerTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon-xs"
-                aria-label={t('table.moreActions')}
-                className="md:hidden"
-                data-row-interactive="true"
-                onClick={stop}
-              >
-                <MoreHorizontal />
-              </Button>
-            </DropDrawerTrigger>
-            <DropDrawerContent>
-              <DropDrawerLabel description={<>{startLabel} → {endLabel}</>}>{event.name}</DropDrawerLabel>
-              <DropDrawerSeparator />
-              <DropDrawerGroup>
-                <DropDrawerItem onSelect={() => setDetailOpen(true)}>
-                  <Eye className="h-4 w-4 mr-2" />
-                  {t('table.viewDetail')}
-                </DropDrawerItem>
-                {actions.canEdit && (
-                  <DropDrawerItem onSelect={() => setEditOpen(true)}>
-                    <Pencil className="h-4 w-4 mr-2" />
-                    {t('actions.edit')}
-                  </DropDrawerItem>
-                )}
-                {actions.canGenerateFlyer && (
-                  <DropDrawerItem onSelect={() => setFlyerOpen(true)}>
-                    <ImageDown className="h-4 w-4 mr-2" />
-                    {tFlyer('generateMenuItem')}
-                  </DropDrawerItem>
-                )}
-                {actions.canPause && (
-                  <DropDrawerItem onSelect={actions.pause} disabled={actions.isPending}>
-                    <Pause className="h-4 w-4 mr-2" />
-                    {t('actions.pause')}
-                  </DropDrawerItem>
-                )}
-                {actions.canResume && (
-                  <DropDrawerItem onSelect={actions.resume} disabled={actions.isPending}>
-                    <Play className="h-4 w-4 mr-2" />
-                    {t('actions.resume')}
-                  </DropDrawerItem>
-                )}
-              </DropDrawerGroup>
-              {actions.canArchive && (
-                <>
-                  <DropDrawerSeparator />
-                  <DropDrawerGroup>
-                    <DropDrawerItem variant="destructive" onSelect={actions.archive} disabled={actions.isPending}>
-                      <Archive className="h-4 w-4 mr-2" />
-                      {t('actions.archive')}
-                    </DropDrawerItem>
-                  </DropDrawerGroup>
-                </>
-              )}
-            </DropDrawerContent>
-          </DropDrawer>
+          <SaleEventRowActions
+            event={event}
+            actions={actions}
+            dates={`${startLabel} → ${endLabel}`}
+            isSelected={isSelected}
+            onView={() => setDetailOpen(true)}
+            onEdit={() => setEditOpen(true)}
+            onGenerateFlyer={() => setFlyerOpen(true)}
+          />
 
-          {/* Desktop: one button per action */}
-          <div className="hidden items-center gap-1.5 md:flex">
-            {actions.canEdit && (
-              <div className="relative">
-                <Button
-                  variant="outline"
-                  size="icon-xs"
-                  aria-label={t('actions.edit')}
-                  tooltip={t('actions.edit')}
-                  data-row-interactive="true"
-                  data-keyboard-edit="true"
-                  onClick={(e) => { e.stopPropagation(); setEditOpen(true); }}
-                >
-                  <Pencil />
-                </Button>
-                {isSelected && <ShortcutBadge letter="E" />}
-              </div>
-            )}
-            {actions.canGenerateFlyer && (
-              <Button
-                variant="outline"
-                size="icon-xs"
-                aria-label={tFlyer('generateMenuItem')}
-                tooltip={tFlyer('generateMenuItem')}
-                data-row-interactive="true"
-                onClick={(e) => { e.stopPropagation(); setFlyerOpen(true); }}
-              >
-                <ImageDown />
-              </Button>
-            )}
-            {actions.canPause && (
-              <Button
-                variant="outline"
-                size="icon-xs"
-                aria-label={t('actions.pause')}
-                tooltip={t('actions.pause')}
-                data-row-interactive="true"
-                disabled={actions.isPending}
-                onClick={(e) => { e.stopPropagation(); actions.pause(); }}
-              >
-                <Pause />
-              </Button>
-            )}
-            {actions.canResume && (
-              <Button
-                variant="outline"
-                size="icon-xs"
-                aria-label={t('actions.resume')}
-                tooltip={t('actions.resume')}
-                data-row-interactive="true"
-                disabled={actions.isPending}
-                onClick={(e) => { e.stopPropagation(); actions.resume(); }}
-              >
-                <Play />
-              </Button>
-            )}
-            {actions.canArchive && (
-              <Button
-                variant="outline"
-                size="icon-xs"
-                className="text-destructive/60 hover:text-destructive hover:bg-destructive/10 border-destructive/30"
-                aria-label={t('actions.archive')}
-                tooltip={t('actions.archive')}
-                data-row-interactive="true"
-                disabled={actions.isPending}
-                onClick={(e) => { e.stopPropagation(); actions.archive(); }}
-              >
-                <Archive />
-              </Button>
-            )}
-          </div>
-
-          {/* View detail — always visible. Same look as ViewDetailsButton, but it opens the sheet (no detail page) */}
-          <div className="relative">
-            <Button
-              variant="outline"
-              size="icon-xs"
-              aria-label={t('table.viewDetail')}
-              tooltip={t('table.viewDetail')}
-              data-row-interactive="true"
-              data-keyboard-view="true"
-              onClick={(e) => { e.stopPropagation(); setDetailOpen(true); }}
-            >
-              <Eye />
-            </Button>
-            {isSelected && <ShortcutBadge letter="↵" />}
-          </div>
-
-          {/* Mobile: expand chevron — always rightmost */}
+          {/* Expand chevron: on mobile it reveals hidden columns; on desktop it reveals extra data */}
           <ExpandToggleButton
-            variant="outline"
-            size="icon-xs"
+            variant={ROW_ACTION_BUTTON_VARIANT}
+            size={ROW_ACTION_BUTTON_SIZE}
             isExpanded={expanded}
             onToggle={(e) => { e.stopPropagation(); setExpanded((v) => !v); }}
-            className="md:hidden"
+            aria-controls={expandableId}
+            aria-label={expanded ? t('details.collapseAria') : t('details.expandAria')}
             data-row-interactive="true"
           />
         </BaseCardFooter>
 
-        {/* Mobile expandable — discount, scope and dates */}
-        <BaseCardExpandable>
-          <div className="flex flex-col gap-2 border-t border-border/50 px-4 pb-3 pt-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {discountBadges}
-              {scopeBadge}
+        {/* Desktop: extra campaign configuration. Mobile: also repeats the hidden row columns. */}
+        <BaseCardExpandable id={expandableId}>
+          <div className="grid gap-4 border-t border-border/50 px-4 pb-3 pt-3 md:grid-cols-3">
+            <div className="flex flex-col gap-2 md:hidden">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                {t('details.mobileSummary')}
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {discountBadges}
+                {scopeBadge}
+                <SaleEventStatusChip displayStatus={actions.displayStatus} />
+              </div>
+              <span className="text-xs text-muted-foreground" suppressHydrationWarning>
+                {startLabel} → {endLabel}
+              </span>
             </div>
-            {targetsSummary}
-            <span className="text-xs text-muted-foreground" suppressHydrationWarning>
-              {startLabel} → {endLabel}
-            </span>
+
+            <div className="flex flex-col gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                {t('details.configuration')}
+              </span>
+              <div className="text-sm font-semibold">{t(`discountTypes.${event.discountType}` as Parameters<typeof t>[0])} · {exactValue}</div>
+              <div className="text-xs text-muted-foreground">
+                {event.combinable ? t('detail.combinableYes') : t('detail.combinableNo')}
+              </div>
+              <div className="text-[10px] text-muted-foreground">{t('details.createdAt', { date: createdLabel })}</div>
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                {t('details.coverage')}
+              </span>
+              {targets.length > 0 ? (
+                <ul className="flex flex-col gap-1">
+                  {targets.map((target) => (
+                    <li key={target} className="truncate text-xs text-muted-foreground" title={target}>{target}</li>
+                  ))}
+                </ul>
+              ) : (
+                <span className="text-xs text-muted-foreground">{t('details.storeWide')}</span>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                {t('details.statusAndDates')}
+              </span>
+              <SaleEventStatusChip displayStatus={actions.displayStatus} />
+              <span className="text-xs text-muted-foreground" suppressHydrationWarning>
+                {startLabel} → {endLabel}
+              </span>
+            </div>
           </div>
         </BaseCardExpandable>
       </IndustrialTableRow>

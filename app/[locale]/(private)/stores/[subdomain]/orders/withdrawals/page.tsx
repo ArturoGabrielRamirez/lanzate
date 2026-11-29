@@ -2,16 +2,16 @@ import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
 import { requireAuth } from '@/features/auth/utils'
-import { ContainerInner } from '@/features/global/components/container'
+import { ListPageLayout } from '@/features/global/components/list-page-layout/list-page-layout'
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied'
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data'
 import { OrdersViewToggle } from '@/features/withdrawal-requests/components/orders-view-toggle'
 import { WithdrawalRequestListContainer } from '@/features/withdrawal-requests/components/withdrawal-request-list-container'
+import { WithdrawalRequestsToolbar } from '@/features/withdrawal-requests/components/withdrawal-requests-toolbar'
 import { countOpenWithdrawalRequestsData } from '@/features/withdrawal-requests/data/count-open-withdrawal-requests.data'
-import { listWithdrawalRequestsData } from '@/features/withdrawal-requests/data/list-withdrawal-requests.data'
 import type { WithdrawalsPageProps } from '@/features/withdrawal-requests/types/withdrawal-admin.types'
 import { canManageWithdrawals } from '@/features/withdrawal-requests/utils/can-manage-withdrawals'
-import { parseWithdrawalListParams } from '@/features/withdrawal-requests/utils/parse-withdrawal-list-params'
+import { loadWithdrawalRequestsPage } from '@/features/withdrawal-requests/utils/load-withdrawal-requests-page'
 
 import type { Metadata } from 'next'
 
@@ -26,7 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
  * The buyers' right-of-withdrawal requests (Disposición 954/2025) of the store.
  * Guard: store access, and the owner or an employee who can update orders (the
  * same ones the new-request alert reaches). The list is always scoped to this
- * store; the scope and the page come from the URL.
+ * store; the scope and the page come from the URL (valid page sizes only, a stale page clamped to
+ * the last one). Built on ListPageLayout: the toolbar has the scope switch and the Orders /
+ * Withdrawals switch; the footer lives in the list container, which holds the total.
  */
 export default async function WithdrawalsPage({ params, searchParams }: WithdrawalsPageProps) {
   const { subdomain, locale } = await params
@@ -41,19 +43,27 @@ export default async function WithdrawalsPage({ params, searchParams }: Withdraw
   }
 
   const storeId = accessContext.store.id
-  const [list, openWithdrawals] = await Promise.all([
-    listWithdrawalRequestsData(storeId, parseWithdrawalListParams(resolvedSearchParams)),
+  const [loaded, openWithdrawals] = await Promise.all([
+    loadWithdrawalRequestsPage(storeId, resolvedSearchParams),
     countOpenWithdrawalRequestsData(storeId),
   ])
 
   return (
-    <ContainerInner className="grow flex flex-col gap-4">
+    <ListPageLayout
+      toolbar={
+        <WithdrawalRequestsToolbar
+          viewToggle={<OrdersViewToggle subdomain={subdomain} active="withdrawals" openWithdrawals={openWithdrawals} />}
+        />
+      }
+    >
       <WithdrawalRequestListContainer
-        requests={list.data}
-        total={list.total}
+        requests={loaded.requests}
+        total={loaded.total}
+        page={loaded.page}
+        pageSize={loaded.pageSize}
+        scope={loaded.scope}
         subdomain={subdomain}
-        viewToggle={<OrdersViewToggle subdomain={subdomain} active="withdrawals" openWithdrawals={openWithdrawals} />}
       />
-    </ContainerInner>
+    </ListPageLayout>
   )
 }

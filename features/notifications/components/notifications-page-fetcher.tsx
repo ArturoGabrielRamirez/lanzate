@@ -1,9 +1,8 @@
 import { ErrorState } from '@/features/global/components/error-state/error-state';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/features/global/constants';
 import { getNotificationsPageAction } from '@/features/notifications/actions/get-notifications-page.action';
 import { NotificationsPageContainer } from '@/features/notifications/components/notifications-page-container';
 import type { NotificationCategory } from '@/features/notifications/types/notification.types';
-
-const DEFAULT_PAGE_SIZE = 20;
 
 export interface NotificationsPageFetcherProps {
   searchParams: { page?: string; pageSize?: string; category?: string };
@@ -14,7 +13,7 @@ export async function NotificationsPageFetcher({ searchParams }: NotificationsPa
   const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
 
   const pageSizeRaw = parseInt(searchParams.pageSize ?? String(DEFAULT_PAGE_SIZE), 10);
-  const pageSize = [10, 20, 50].includes(pageSizeRaw) ? pageSizeRaw : DEFAULT_PAGE_SIZE;
+  const pageSize = (PAGE_SIZE_OPTIONS as readonly string[]).includes(String(pageSizeRaw)) ? pageSizeRaw : DEFAULT_PAGE_SIZE;
 
   const category: NotificationCategory =
     searchParams.category === 'account' || searchParams.category === 'operational'

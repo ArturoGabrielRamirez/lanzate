@@ -19,6 +19,8 @@ export const PRODUCT_EXPIRY_SUCCESS_MESSAGES = {
   UNTRACKED_COUNT_FETCHED: 'success.productExpiry.untrackedCountFetched',
   UNTRACKED_STOCK_DECLARED: 'success.productExpiry.untrackedStockDeclared',
   STOCK_RECONCILED: 'success.productExpiry.stockReconciled',
+  TRACKING_ENABLED: 'success.productExpiry.expiryTrackingEnabled',
+  TRACKING_DISABLED: 'success.productExpiry.expiryTrackingDisabled',
   BATCH_ADJUSTMENT_REJECTED: 'success.productExpiry.batchAdjustmentRejected',
   BATCH_REPORT_WITHDRAWN: 'success.productExpiry.batchReportWithdrawn',
 } as const;

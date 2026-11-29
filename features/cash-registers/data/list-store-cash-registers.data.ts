@@ -21,6 +21,10 @@ import { prisma } from '@/lib/prisma';
  * Read-only, no lock. The caller groups "por sucursal" for display; this
  * returns a flat list with each row's `branchId` and `branchName`.
  *
+ * Each row also carries `lastShiftOpenedAt`: the latest `openedAt` of any of
+ * its shifts, open or closed (`null` if it never had one), read for every
+ * register at once with a single `groupBy`.
+ *
  * `viewerIsSupervisor` applies the blind-close rule (hallazgo-free reading of
  * §4.2): under a blind close, an `IN_USE` register's `lastClosedCash` is
  * withheld from a viewer who isn't the owner or a supervisor (a
@@ -57,6 +61,14 @@ export async function listStoreCashRegistersData(storeId: string, viewerIsSuperv
   }));
   const blocked = blockedRegistersByPlan(forPlanCheck, limit);
 
+  // One query for the whole store: the latest opening of each register (open or closed shifts)
+  const lastOpenings = await prisma.cashShift.groupBy({
+    by: ['registerId'],
+    where: { registerId: { in: registers.map((register) => register.id) } },
+    _max: { openedAt: true },
+  });
+  const lastShiftOpenedAtByRegister = new Map(lastOpenings.map((group) => [group.registerId, group._max.openedAt]));
+
   // Stage 16 (spec §4.8): one query for the whole store, only for who supervises
   const pendingPayments = viewerIsSupervisor
     ? await prisma.cashSupplierPayment.findMany({
@@ -91,6 +103,7 @@ export async function listStoreCashRegistersData(storeId: string, viewerIsSuperv
       lastClosedCash: hideCash ? null : register.lastClosedCash.toNumber(),
       openShift: openShift ? { id: openShift.id, openedByUserId: openShift.openedByUserId, openedAt: openShift.openedAt } : null,
       pendingSupplierPayments: pendingByRegister.get(register.id) ?? [],
+      lastShiftOpenedAt: lastShiftOpenedAtByRegister.get(register.id) ?? null,
     };
   });
 }

@@ -49,3 +49,13 @@ export type ProductWithBasicRelations = Product & {
     promotionalPrice?: number;
   }[];
 };
+
+/**
+ * Result of loading the page of products a URL asks for. `payload` is null when the products could
+ * not be read; `page` is the effective page (the last one when the URL asked for one past the end).
+ */
+export interface LoadedProductsPage {
+  payload: NonNullable<Awaited<ReturnType<typeof import('@/features/products/actions/get-products.action').getProductsAction>>['payload']> | null;
+  page: number;
+  pageSize: number;
+}

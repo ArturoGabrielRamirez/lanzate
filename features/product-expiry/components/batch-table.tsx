@@ -5,18 +5,19 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
+import { StatusBadge } from '@/features/global/components/status-badge/status-badge';
 import { DataTable } from '@/features/global/components/table';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import type { ColumnDef } from '@/features/global/types/data-table';
-import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { formatNumber } from '@/features/global/utils/format-currency';
-import { BatchCardList } from '@/features/product-expiry/components/batch-card';
+import { formatDisplayDate } from '@/features/global/utils/format-display-date';
+import { BatchCardList } from '@/features/product-expiry/components/batch-card-list';
 import { BatchReportChip } from '@/features/product-expiry/components/batch-report-chip';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
-import { STATUS_BADGE_VARIANT } from '@/features/product-expiry/constants';
+import { EXPIRY_DATE_TIME_ZONE } from '@/features/product-expiry/constants/defaults';
+import { BATCH_PENDING_CREDIT_TONE, EXPIRY_STATUS_TONE } from '@/features/product-expiry/constants/expiry-status-tone.constants';
 import type { BatchTableProps, ProductBatchRow } from '@/features/product-expiry/types';
 import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
 
@@ -66,13 +67,13 @@ export function BatchTable({
       accessor: (row) => row.expiryStatus,
       cell: (_value, row) => (
         <div className="flex flex-col gap-1">
-          <Badge size="sm" variant={STATUS_BADGE_VARIANT[row.expiryStatus]}>
+          <StatusBadge tone={EXPIRY_STATUS_TONE[row.expiryStatus]}>
             {t(`status.${row.expiryStatus}` as Parameters<typeof t>[0])}
-          </Badge>
+          </StatusBadge>
           {row.holdStatus === 'PENDING_CREDIT' && (
-            <Badge size="sm" variant="info">
+            <StatusBadge tone={BATCH_PENDING_CREDIT_TONE}>
               {t('status.PENDING_CREDIT')}
-            </Badge>
+            </StatusBadge>
           )}
           <BatchReportChip batch={row} />
         </div>
@@ -84,7 +85,7 @@ export function BatchTable({
       accessor: (row) => row.expiryDate.toString(),
       cell: (_value, row) => (
         <span className="text-sm text-muted-foreground">
-          {formatShortDate(row.expiryDate)}
+          {formatDisplayDate(row.expiryDate, EXPIRY_DATE_TIME_ZONE)}
         </span>
       ),
       sortable: true,
@@ -95,7 +96,7 @@ export function BatchTable({
       accessor: (row) => row.receivedAt.toString(),
       cell: (_value, row) => (
         <span className="text-sm text-muted-foreground">
-          {formatShortDate(row.receivedAt)}
+          {formatDisplayDate(row.receivedAt)}
         </span>
       ),
     },

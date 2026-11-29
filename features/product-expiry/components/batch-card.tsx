@@ -2,20 +2,21 @@
 
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@/features/global/components/badge/badge";
 import {
   BaseCard,
   BaseCardContent,
   BaseCardFooter,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
-import { formatShortDate } from "@/features/global/utils/date-formatting";
+import { StatusBadge } from "@/features/global/components/status-badge/status-badge";
 import { formatNumber } from "@/features/global/utils/format-currency";
+import { formatDisplayDate } from "@/features/global/utils/format-display-date";
 import { BatchReportChip } from "@/features/product-expiry/components/batch-report-chip";
 import { BatchReportHint } from "@/features/product-expiry/components/batch-report-hint";
 import { BatchRowActions } from "@/features/product-expiry/components/batch-row-actions";
-import { STATUS_BADGE_VARIANT } from "@/features/product-expiry/constants";
-import type { BatchCardListProps, BatchCardProps } from "@/features/product-expiry/types/batch-card.types";
+import { EXPIRY_DATE_TIME_ZONE } from "@/features/product-expiry/constants/defaults";
+import { BATCH_PENDING_CREDIT_TONE, EXPIRY_STATUS_TONE } from "@/features/product-expiry/constants/expiry-status-tone.constants";
+import type { BatchCardProps } from "@/features/product-expiry/types/batch-card.types";
 import { variantDisplaySku } from "@/features/products/utils/variant-display-sku";
 
 /**
@@ -30,8 +31,8 @@ export function BatchCard({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchCa
     { key: "branch", label: t("table.branch"), value: batch.branch.name },
     { key: "batchCode", label: t("table.batchCode"), value: batch.batchCode ?? "—" },
     { key: "quantity", label: t("table.quantity"), value: formatNumber(batch.quantity) },
-    { key: "expiryDate", label: t("table.expiryDate"), value: formatShortDate(batch.expiryDate) },
-    { key: "receivedAt", label: t("table.receivedAt"), value: formatShortDate(batch.receivedAt) },
+    { key: "expiryDate", label: t("table.expiryDate"), value: formatDisplayDate(batch.expiryDate, EXPIRY_DATE_TIME_ZONE) },
+    { key: "receivedAt", label: t("table.receivedAt"), value: formatDisplayDate(batch.receivedAt) },
   ];
 
   return (
@@ -41,13 +42,13 @@ export function BatchCard({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchCa
         description={batch.variant ? variantDisplaySku(batch.variant) : undefined}
         action={
           <div className="flex flex-col items-end gap-1">
-            <Badge size="sm" variant={STATUS_BADGE_VARIANT[batch.expiryStatus]}>
+            <StatusBadge tone={EXPIRY_STATUS_TONE[batch.expiryStatus]}>
               {t(`status.${batch.expiryStatus}` as Parameters<typeof t>[0])}
-            </Badge>
+            </StatusBadge>
             {batch.holdStatus === "PENDING_CREDIT" && (
-              <Badge size="sm" variant="info">
+              <StatusBadge tone={BATCH_PENDING_CREDIT_TONE}>
                 {t("status.PENDING_CREDIT")}
-              </Badge>
+              </StatusBadge>
             )}
             <BatchReportChip batch={batch} />
           </div>
@@ -70,16 +71,5 @@ export function BatchCard({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchCa
         <BatchRowActions batch={batch} storeId={storeId} subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} />
       </BaseCardFooter>
     </BaseCard>
-  );
-}
-
-/** The batches as a list of cards. */
-export function BatchCardList({ batches, storeId, subdomain, isOwnerOrAdmin }: BatchCardListProps) {
-  return (
-    <div className="flex flex-col gap-3">
-      {batches.map((batch) => (
-        <BatchCard key={batch.id} batch={batch} storeId={storeId} subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} />
-      ))}
-    </div>
   );
 }

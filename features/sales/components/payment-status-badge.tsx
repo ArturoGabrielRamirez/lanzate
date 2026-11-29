@@ -2,16 +2,13 @@
 
 import { useTranslations } from 'next-intl';
 
-import { Badge } from '@/features/global/components/badge/badge';
+import { StatusBadge } from '@/features/global/components/status-badge/status-badge';
 import type { PaymentStatusBadgeProps } from '@/features/sales/types/components';
-import { paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
+import { paymentStatusTone } from '@/features/sales/utils/order-status-display';
 
+/** The payment status of an order (paid, pending, partial, refunded) as a StatusBadge with its short label. */
 export function PaymentStatusBadge({ status }: PaymentStatusBadgeProps) {
   const t = useTranslations('orders.paymentStatus');
 
-  return (
-    <Badge variant={paymentBadgeVariant(status)} size="sm">
-      {t(status as Parameters<typeof t>[0], { defaultValue: status })}
-    </Badge>
-  );
+  return <StatusBadge tone={paymentStatusTone(status)}>{t(status as Parameters<typeof t>[0], { defaultValue: status })}</StatusBadge>;
 }

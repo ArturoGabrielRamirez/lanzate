@@ -228,7 +228,8 @@ export interface SaleEventStatusChipProps {
 }
 
 export interface SaleEventFiltersProps {
-  className?: string;
+  /** The page's main button (new campaign): the last element of the toolbar. */
+  primaryAction?: ReactNode;
 }
 
 /** One of SALE_EVENT_SORTS. */
@@ -355,6 +356,9 @@ export interface SaleEventListContainerProps {
   events: SaleEventWithProducts[];
   /** Events matching the filters across every page. */
   total: number;
+  /** Effective page (the asked one, or the last when it was past the end). */
+  page: number;
+  pageSize: number;
   storeId: string;
   subdomain: string;
   hasFilters?: boolean;
@@ -365,8 +369,6 @@ export interface SaleEventListContainerProps {
 export interface SaleEventsPageContentProps {
   storeId: string;
   subdomain: string;
-  /** RSC subtree (Suspense + SaleEventListFetcher) passed from the RSC page */
-  children: ReactNode;
 }
 
 export interface SaleEventListSkeletonProps {

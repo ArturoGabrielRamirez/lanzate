@@ -1,13 +1,18 @@
 'use client';
 
-import { Badge } from '@/features/global/components/badge/badge';
-import { DISPLAY_STATUS_BADGE_VARIANTS, DISPLAY_STATUS_LABELS } from '@/features/sale-events/constants';
+import { useTranslations } from 'next-intl';
+
+import { StatusBadge } from '@/features/global/components/status-badge/status-badge';
+import { SALE_EVENT_DISPLAY_STATUS_TONE } from '@/features/sale-events/constants/sale-event-status-tone.constants';
 import type { SaleEventStatusChipProps } from '@/features/sale-events/types';
 
+/** The status of a campaign as a StatusBadge: its tone comes from the feature map, its short label from i18n. */
 export function SaleEventStatusChip({ displayStatus }: SaleEventStatusChipProps) {
+  const t = useTranslations('store.saleEvents.displayStatuses');
+
   return (
-    <Badge size="sm" variant={DISPLAY_STATUS_BADGE_VARIANTS[displayStatus]}>
-      {DISPLAY_STATUS_LABELS[displayStatus]}
-    </Badge>
+    <StatusBadge tone={SALE_EVENT_DISPLAY_STATUS_TONE[displayStatus]} size="sm">
+      {t(displayStatus)}
+    </StatusBadge>
   );
 }

@@ -90,6 +90,7 @@ function register(overrides: Partial<CashRegisterScreenRow> = {}): CashRegisterS
     lastClosedCash: 0,
     openShift: null,
     pendingSupplierPayments: [],
+    lastShiftOpenedAt: null,
     cashierName: null,
     ...overrides,
   };
@@ -115,6 +116,9 @@ describe('cash-registers screen: "Asignar pago a proveedor" and the table', () =
         settings={{ mode: options.mode ?? 'OPTIONAL', closeTolerance: 0, blindClose: false, largeExpenseThreshold: null }}
         branches={[{ id: 'branch-1', name: 'Centro', isMain: true }]}
         registers={options.registers ?? [register()]}
+        total={(options.registers ?? [register()]).length}
+        page={1}
+        pageSize={10}
         canConfigure={false}
         canSupervise={options.canSupervise ?? true}
         canRecordMovements={options.canRecordMovements ?? false}
@@ -142,9 +146,9 @@ describe('cash-registers screen: "Asignar pago a proveedor" and the table', () =
     expect(view.getByRole('button', { name: ASSIGN })).toBeTruthy();
   });
 
-  it('in "Sin cajas" there is no "Asignar" (every assignment is rejected there)', async () => {
+  it('in "Sin cajas" "Asignar" is disabled (every assignment is rejected there)', async () => {
     const view = await renderScreen({ mode: 'DISABLED' });
-    expect(view.queryByRole('button', { name: ASSIGN })).toBeNull();
+    expect((view.getByRole('button', { name: ASSIGN }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('without "Supervisar cajas" there is no "Asignar"', async () => {
@@ -152,9 +156,9 @@ describe('cash-registers screen: "Asignar pago a proveedor" and the table', () =
     expect(view.queryByRole('button', { name: ASSIGN })).toBeNull();
   });
 
-  it('a register blocked by the plan has no "Asignar"', async () => {
+  it('a register blocked by the plan has "Asignar" disabled', async () => {
     const view = await renderScreen({ registers: [register({ status: 'PLAN_BLOCKED' })] });
-    expect(view.queryByRole('button', { name: ASSIGN })).toBeNull();
+    expect((view.getByRole('button', { name: ASSIGN }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('"Asignar" opens the assign dialog for that register', async () => {

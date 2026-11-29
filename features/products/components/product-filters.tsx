@@ -10,15 +10,15 @@ import { useState, useEffect, useTransition, useOptimistic } from "react";
 
 import { ActiveFiltersBadge } from "@/features/global/components/active-filters-badge/active-filters-badge";
 import { FiltersDialog, FiltersDialogField } from "@/features/global/components/filters-dialog/filters-dialog";
+import { ListToolbar } from "@/features/global/components/list-toolbar/list-toolbar";
 import { OptionSelect } from "@/features/global/components/option-select/option-select";
 import { SearchField } from "@/features/global/components/search-field/search-field";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
 import { AddProductButtonGate } from "@/features/products/components/add-product-button-gate";
 import { PRODUCT_DEFAULT_SORT, PRODUCT_STATUS_MESSAGES, getProductSortOptions } from "@/features/products/constants";
 import type { ProductFiltersProps } from "@/features/products/types";
-import { cn } from "@/features/shadcn/utils/cn";
 
-export function ProductFilters({ className = "", storeId, accountType, currentProductCount, canCreate = true }: ProductFiltersProps) {
+export function ProductFilters({ storeId, accountType, currentProductCount, canCreate = true }: ProductFiltersProps) {
   const t = useTranslations();
   const tSort = useTranslations("products.sortOptions");
   const [isPending, startTransition] = useTransition();
@@ -99,52 +99,46 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
   ];
 
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
-      <div className="flex gap-2 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
-          <div className="flex w-full items-center gap-2">
-            <div className="flex-1 md:flex-none md:w-55">
-              <SearchField
-                label={t("products.filters.searchLabel")}
-                placeholder={t("products.filters.searchPlaceholder")}
-                value={localSearch}
-                onValueChange={setLocalSearch}
-                clearLabel={t("products.filters.searchClearAria")}
-                isPending={isPending}
-              />
-            </div>
-
-
-            <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending}>
-              <FiltersDialogField label={t("products.filters.statusLabel")}>
-                <OptionSelect value={optimisticStatus} onChange={handleStatusChange} options={statusOptions} />
-              </FiltersDialogField>
-              <FiltersDialogField label={t("products.filters.sortLabel")}>
-                <OptionSelect
-                  value={optimisticSort}
-                  onChange={handleSortChange}
-                  options={getProductSortOptions(tSort)}
-                  menuClassName="w-56"
-                />
-              </FiltersDialogField>
-            </FiltersDialog>
-          </div>
-
-          <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
+    <ListToolbar
+      search={
+        <div className="flex-1 md:flex-none md:w-55">
+          <SearchField
+            label={t("products.filters.searchLabel")}
+            placeholder={t("products.filters.searchPlaceholder")}
+            value={localSearch}
+            onValueChange={setLocalSearch}
+            clearLabel={t("products.filters.searchClearAria")}
+            isPending={isPending}
+          />
         </div>
-
-        {storeId && accountType !== undefined && currentProductCount !== undefined && (
-          <div className="flex items-center gap-2">
-            <AddProductButtonGate
-              storeId={storeId}
-              accountType={accountType}
-              currentProductCount={currentProductCount}
-              canCreate={canCreate}
-              hideTextOnMobile
+      }
+      filters={
+        <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending}>
+          <FiltersDialogField label={t("products.filters.statusLabel")}>
+            <OptionSelect value={optimisticStatus} onChange={handleStatusChange} options={statusOptions} />
+          </FiltersDialogField>
+          <FiltersDialogField label={t("products.filters.sortLabel")}>
+            <OptionSelect
+              value={optimisticSort}
+              onChange={handleSortChange}
+              options={getProductSortOptions(tSort)}
+              menuClassName="w-56"
             />
-          </div>
-        )}
-      </div>
-    </div>
+          </FiltersDialogField>
+        </FiltersDialog>
+      }
+      activeFilters={<ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />}
+      primaryAction={
+        storeId && accountType !== undefined && currentProductCount !== undefined ? (
+          <AddProductButtonGate
+            storeId={storeId}
+            accountType={accountType}
+            currentProductCount={currentProductCount}
+            canCreate={canCreate}
+            hideTextOnMobile
+          />
+        ) : undefined
+      }
+    />
   );
 }

@@ -197,7 +197,7 @@ describe('correctCashShiftCountSchema', () => {
 describe('listCashShiftsSchema', () => {
   it('empty filters become null, and page and size get their defaults', async () => {
     const value = await listCashShiftsSchema.validate({ storeId: 's', branchId: '', registerId: '', cashierUserId: '', from: '', to: '' });
-    expect(value).toMatchObject({ branchId: null, registerId: null, cashierUserId: null, from: null, to: null, page: 1, pageSize: 20 });
+    expect(value).toMatchObject({ branchId: null, registerId: null, cashierUserId: null, from: null, to: null, page: 1, pageSize: 10 });
   });
 
   it('a malformed day, a page below 1 or a size above the cap is rejected', async () => {

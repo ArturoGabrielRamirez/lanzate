@@ -1,7 +1,8 @@
 /**
  * Reports flow UI Tests
  *
- * The notice on the expiry page (how many reports wait for approval, told as each user sees it),
+ * The pending-reports banner of the expiry page (how many reports wait for approval, told as each
+ * user sees it; it replaced the old notice),
  * the reports page's empty state (how a report works and who approves it, the page's only
  * explanation since the notice above the filters was removed) and its filter row (search, type
  * menu, status toggle with the pending count one tap away), and the row actions of a report: only
@@ -9,8 +10,10 @@
  */
 
 import { describe, it, expect, mock, afterEach } from 'bun:test';
+import { createTranslator } from 'next-intl';
 
 import { render, screen, cleanup, fireEvent, waitFor } from '@/__tests__/helpers/render-with-intl';
+import messages from '@/messages/es.json';
 
 let mobile = false;
 mock.module('@/features/global/hooks/use-mobile', () => ({ useIsMobile: () => mobile }));
@@ -20,7 +23,8 @@ mock.module('@/features/product-expiry/components/view-adjustment-dialog', () =>
 mock.module('@/features/product-expiry/components/renewal-approval-dialog', () => ({ RenewalApprovalDialog: dialog }));
 mock.module('@/features/product-expiry/components/correction-approval-dialog', () => ({ CorrectionApprovalDialog: dialog }));
 
-const { ExpiryPendingReportsNotice } = await import('@/features/product-expiry/components/expiry-pending-reports-notice');
+const { ListBanner } = await import('@/features/global/components/list-banner/list-banner');
+const { buildExpiryBanners } = await import('@/features/product-expiry/utils/build-expiry-banners');
 const { ExpiryReportsContainer } = await import('@/features/product-expiry/components/expiry-reports-container');
 const { ExpiryReportsFilters } = await import('@/features/product-expiry/components/expiry-reports-filters');
 const { ReportRowActions } = await import('@/features/product-expiry/components/report-row-actions');
@@ -31,15 +35,25 @@ afterEach(() => {
   mobile = false;
 });
 
-describe('ExpiryPendingReportsNotice', () => {
+// The old notice is now the "pending reports" banner of the list (buildExpiryBanners + ListBanner)
+describe('pending reports banner', () => {
+  const t = createTranslator({ locale: 'es', messages, namespace: 'store.productExpiry' });
+  const renderBanner = (pendingReportsCount: number, canApprove: boolean) => {
+    const banners = buildExpiryBanners(
+      { expiredCount: 0, nearExpiryCount: 0, pendingReportsCount, canApprove, subdomain: 'shop' },
+      (key, values) => t(key, values),
+    );
+    return render(<>{banners.map((banner) => <ListBanner key={banner.variant} {...banner} />)}</>);
+  };
+
   it('says nothing when no report is pending', () => {
-    const { container } = render(<ExpiryPendingReportsNotice count={0} subdomain="shop" canApprove />);
+    const { container } = renderBanner(0, true);
 
     expect(container.textContent).toBe('');
   });
 
   it('tells who can approve that the reports wait for them, with a link to the pending ones', () => {
-    render(<ExpiryPendingReportsNotice count={2} subdomain="shop" canApprove />);
+    renderBanner(2, true);
 
     expect(screen.getByRole('status').textContent).toContain('Hay 2 reportes esperando tu aprobación.');
     const link = screen.getByRole('link', { name: 'Revisar' });
@@ -47,13 +61,13 @@ describe('ExpiryPendingReportsNotice', () => {
   });
 
   it('uses the singular for one report', () => {
-    render(<ExpiryPendingReportsNotice count={1} subdomain="shop" canApprove />);
+    renderBanner(1, true);
 
     expect(screen.getByRole('status').textContent).toContain('Hay 1 reporte esperando tu aprobación.');
   });
 
   it('tells who cannot approve that the reports wait for the owner, and only offers to see them', () => {
-    render(<ExpiryPendingReportsNotice count={3} subdomain="shop" canApprove={false} />);
+    renderBanner(3, false);
 
     expect(screen.getByRole('status').textContent).toContain('esperando la aprobación del dueño');
     expect(screen.queryByRole('link', { name: 'Revisar' })).toBeNull();
@@ -63,7 +77,7 @@ describe('ExpiryPendingReportsNotice', () => {
 
 describe('ExpiryReportsContainer empty state', () => {
   it('explains how a report works, tells who can approve the pending ones will wait for them, and links to Lotes', () => {
-    render(<ExpiryReportsContainer adjustments={[]} total={0} subdomain="shop" isOwnerOrAdmin />);
+    render(<ExpiryReportsContainer adjustments={[]} total={0} page={1} pageSize={10} subdomain="shop" isOwnerOrAdmin />);
 
     expect(screen.getByText(/Un reporte se crea desde un lote vencido o por vencer/)).toBeDefined();
     expect(screen.getByText(/te van a esperar acá para que los apruebes/)).toBeDefined();
@@ -71,14 +85,14 @@ describe('ExpiryReportsContainer empty state', () => {
   });
 
   it('tells who cannot approve that the owner does', () => {
-    render(<ExpiryReportsContainer adjustments={[]} total={0} subdomain="shop" isOwnerOrAdmin={false} />);
+    render(<ExpiryReportsContainer adjustments={[]} total={0} page={1} pageSize={10} subdomain="shop" isOwnerOrAdmin={false} />);
 
     expect(screen.getByText(/Los aprueba el dueño/)).toBeDefined();
     expect(screen.queryByText(/para que los apruebes/)).toBeNull();
   });
 
   it('says nothing matches, without the explanation or the link, when a search is on', () => {
-    render(<ExpiryReportsContainer adjustments={[]} total={0} subdomain="shop" isOwnerOrAdmin />, {
+    render(<ExpiryReportsContainer adjustments={[]} total={0} page={1} pageSize={10} subdomain="shop" isOwnerOrAdmin />, {
       nuqs: { searchParams: { search: 'leche' } },
     });
 

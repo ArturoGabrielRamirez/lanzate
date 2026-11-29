@@ -12,6 +12,7 @@ import type { GlobalMyOrdersPageProps } from '@/features/auth/types'
 import { EmptyState } from '@/features/global/components/empty-state/empty-state'
 import { ErrorState } from '@/features/global/components/error-state/error-state'
 import { IndustrialTableShell } from '@/features/global/components/industrial-table'
+import { PAGE_SIZE_OPTIONS } from '@/features/global/constants'
 import { createClient } from '@/lib/supabase/server'
 
 
@@ -42,7 +43,7 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
   const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1
 
   const pageSizeRaw = parseInt(pageSizeParam ?? String(MY_ORDERS_DEFAULT_PAGE_SIZE), 10)
-  const pageSize = [5, 10, 20, 50, 100].includes(pageSizeRaw) ? pageSizeRaw : MY_ORDERS_DEFAULT_PAGE_SIZE
+  const pageSize = (PAGE_SIZE_OPTIONS as readonly string[]).includes(String(pageSizeRaw)) ? pageSizeRaw : MY_ORDERS_DEFAULT_PAGE_SIZE
 
   const result = await getGlobalBuyerOrdersAction(page, pageSize)
 

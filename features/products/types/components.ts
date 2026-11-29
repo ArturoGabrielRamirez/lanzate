@@ -113,6 +113,9 @@ export interface ProductListContainerProps {
   products: ProductListItem[];
   /** Total number of products for pagination */
   total: number;
+  /** Effective page (already clamped by the server) and page size */
+  page: number;
+  pageSize: number;
   /** Total number of products in the store ignoring filters (quota checks) */
   totalAll: number;
   /** Store ID for the current store */
@@ -214,26 +217,12 @@ export interface ProductCardRowProps {
  * Props for ProductFilters component
  */
 export interface ProductFiltersProps {
-  className?: string;
   storeId?: string;
   /** Optional account type for AddProductButtonGate limit checking */
   accountType?: AccountType;
   /** Optional current product count for AddProductButtonGate limit checking */
   currentProductCount?: number;
   canCreate?: boolean;
-}
-
-/**
- * Props for ProductPagination component
- */
-export interface ProductPaginationProps {
-  currentPage: number;
-  pageSize: number;
-  totalItems: number;
-  isLoading?: boolean;
-  onPageChange: (page: number) => void;
-  onPageSizeChange: (pageSize: string) => void;
-  isPending?: boolean;
 }
 
 // ---------------------------------------------------------------------------

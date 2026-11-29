@@ -10,13 +10,13 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { Button } from "@/features/global/components/button/button";
 import { EmptyState } from "@/features/global/components/empty-state/empty-state";
 import { IndustrialTableShell } from "@/features/global/components/industrial-table";
+import { ListFooter } from "@/features/global/components/list-footer/list-footer";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
 import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
 import { ProductCardRow } from "@/features/products/components/product-card-row";
 import { ProductListColumnHeader } from "@/features/products/components/product-list-column-header";
-import { ProductPagination } from "@/features/products/components/product-pagination";
 import { PRODUCT_DEFAULT_PAGE_SIZE, PRODUCT_DEFAULT_SORT, PRODUCT_UI_MESSAGES } from "@/features/products/constants";
 import type { ProductListContainerProps } from "@/features/products/types";
 import { cn } from "@/features/shadcn/utils/cn";
@@ -47,6 +47,8 @@ const itemVariants: Variants = {
 export function ProductListContainer({
   products,
   total: _total,
+  page,
+  pageSize,
   storeId,
   subdomain,
   canCreate = true,
@@ -84,7 +86,7 @@ export function ProductListContainer({
     });
   };
 
-  const totalPages = Math.ceil(_total / searchParams.pageSize);
+  const totalPages = Math.ceil(_total / pageSize);
 
   const hasActiveFilters = [
     searchParams.search !== "",
@@ -134,13 +136,13 @@ export function ProductListContainer({
   useHotkeys('comma', (ev) => {
     if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
     ev.preventDefault();
-    handlePageChange(searchParams.page - 1);
+    handlePageChange(page - 1);
   }, { enableOnFormTags: true });
 
   useHotkeys('period', (ev) => {
     if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
     ev.preventDefault();
-    handlePageChange(searchParams.page + 1);
+    handlePageChange(page + 1);
   }, { enableOnFormTags: true });
 
   return (
@@ -217,9 +219,9 @@ export function ProductListContainer({
           </IndustrialTableShell>
         )}
       </div>
-      <ProductPagination
-        currentPage={searchParams.page}
-        pageSize={searchParams.pageSize}
+      <ListFooter
+        currentPage={page}
+        pageSize={pageSize}
         totalItems={_total}
         onPageChange={handlePageChange}
         onPageSizeChange={handlePageSizeChange}

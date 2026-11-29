@@ -2,23 +2,24 @@
 
 import { useTranslations } from 'next-intl';
 
-import { Badge } from '@/features/global/components/badge/badge';
+import { StatusBadge } from '@/features/global/components/status-badge/status-badge';
 import type { ProductNotSellableBadgeProps } from '@/features/product-expiry/types';
 import { PRODUCT_STATUS_MESSAGES } from '@/features/products/constants/messages';
-import { PRODUCT_STATUS_BADGE_VARIANTS } from '@/features/products/constants/product-status.constants';
+import { PRODUCT_STATUS_TONE } from '@/features/products/constants/product-status-tone.constants';
 
 /**
  * "Archivado" / "Borrador": the product isn't sold at the POS or in the store, but its lots are
  * still listed (and still expire), so the tag says why they don't sell and the tooltip what to do
- * (agent-os/audits/sales-bajo-archived-product-lots.md). Nothing for an active product.
+ * (agent-os/audits/sales-bajo-archived-product-lots.md). Nothing for an active product. The tone is
+ * the one the products list gives the status (muted).
  */
 export function ProductNotSellableBadge({ status }: ProductNotSellableBadgeProps) {
   const t = useTranslations();
   const tExpiry = useTranslations('store.productExpiry.productNotSellable');
   if (status === 'ACTIVE') return null;
   return (
-    <Badge variant={PRODUCT_STATUS_BADGE_VARIANTS[status]} size="sm" className="shrink-0" tooltip={tExpiry(status)}>
+    <StatusBadge tone={PRODUCT_STATUS_TONE[status]} tooltip={tExpiry(status)}>
       {t(PRODUCT_STATUS_MESSAGES[status])}
-    </Badge>
+    </StatusBadge>
   );
 }

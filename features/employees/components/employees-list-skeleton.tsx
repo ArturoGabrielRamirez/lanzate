@@ -1,36 +1,29 @@
-'use client';
-
 import { EmployeeListColumnHeader } from '@/features/employees/components/employee-list-column-header';
 import {
   EMPLOYEE_DEFAULT_PAGE_SIZE,
   EMPLOYEE_LIST_SKELETON_ROWS,
   EMPLOYEE_ROW_GRID_CLASSNAME,
 } from '@/features/employees/constants';
+import { ListFooter } from '@/features/global/components/list-footer/list-footer';
+import { ListPageLayout } from '@/features/global/components/list-page-layout/list-page-layout';
 import { ListSkeleton } from '@/features/global/components/list-skeleton/list-skeleton';
 import { ListToolbarSkeleton } from '@/features/global/components/list-skeleton/list-toolbar-skeleton';
-import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 
-/** Loading state of the employees page: the filter row (search, Filters, invite), then the table and its pagination. */
+/** Loading state of the employees page: the page frame with the toolbar (search, Filters, invite), the table and the footer. */
 export function EmployeesListSkeleton() {
   return (
-    <div aria-hidden="true" className="flex grow flex-col gap-4">
-      <ListToolbarSkeleton />
+    <ListPageLayout toolbar={<ListToolbarSkeleton />}>
       <ListSkeleton
         header={<EmployeeListColumnHeader />}
         rows={EMPLOYEE_LIST_SKELETON_ROWS}
         gridClassName={EMPLOYEE_ROW_GRID_CLASSNAME}
         columns={5}
-        actionButtons={1}
+        actionButtons={3}
         middleCells={['md:flex', 'md:flex', 'xl:flex']}
         pagination={
-          <ListPagination
-            currentPage={1}
-            pageSize={EMPLOYEE_DEFAULT_PAGE_SIZE}
-            totalItems={0}
-            isLoading={true}
-          />
+          <ListFooter currentPage={1} pageSize={EMPLOYEE_DEFAULT_PAGE_SIZE} totalItems={0} isLoading={true} />
         }
       />
-    </div>
+    </ListPageLayout>
   );
 }

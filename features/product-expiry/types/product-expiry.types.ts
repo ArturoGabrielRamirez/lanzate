@@ -52,6 +52,9 @@ export type SerializableBatchAdjustment = Omit<BatchAdjustment, 'costAmount' | '
  */
 export type ExpiryStatus = 'EXPIRED' | 'NEAR_EXPIRY' | 'OK';
 
+/** The state a lot report reads as: the three statuses plus "withdrawn" (rejected by its own reporter). */
+export type BatchAdjustmentStatusKey = 'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN';
+
 /** A batch classified as EXPIRED or NEAR_EXPIRY by classifyStoreBatchAlertsService, with enough display info for consumers. */
 export interface ClassifiedBatchAlert {
   id: string;
@@ -158,6 +161,7 @@ export interface UseReportRowActionsResult {
   /** Rejected or withdrawn — `openViewApproved` opens it read-only too. */
   isRejected: boolean;
   openEdit: () => void;
+  openView: () => void;
   openReview: () => void;
   openViewApproved: () => void;
   /**
@@ -175,6 +179,13 @@ export interface ReportRowActionsProps {
   batch: ReportBatchPricingContext;
   subdomain: string;
   isOwnerOrAdmin: boolean;
+}
+
+export interface ReportRowActionButtonsProps extends ReportRowActionsProps {
+  isPending: boolean;
+  isRejected: boolean;
+  openEdit: () => void;
+  openView: () => void;
 }
 
 /** Option shown in the variant picker when a product has more than one active variant. */
@@ -399,6 +410,7 @@ export type BatchAdjustmentWithContext = Prisma.BatchAdjustmentGetPayload<{
     };
     reportedBy: { select: { id: true; username: true; displayName: true } };
     approvedBy: { select: { id: true; username: true; displayName: true } };
+    rejectedBy: { select: { id: true; username: true; displayName: true } };
   };
 }>;
 
@@ -793,7 +805,7 @@ export interface AlertDaysEditorProps {
 /** Sort orders of the tracked list of the batches page (`?sort=`), one of EXPIRY_TRACKED_SORTS. */
 export type ExpiryTrackedSort = 'name-asc' | 'name-desc' | 'expiry-asc';
 
-/** Filters of the tracked list of the batches page, applied on the client by filterTrackedProducts. */
+/** Filters of the tracked list of the batches page, applied on the server by filterTrackedProducts. */
 export interface TrackedProductFilters {
   search?: string;
   /** '' = every status. */
@@ -804,21 +816,38 @@ export interface TrackedProductFilters {
 }
 
 export interface ExpiryTrackedSectionProps {
+  /** The current page, already filtered and sorted on the server. */
   products: TrackedProductRow[];
+  /** Products that match the filters (all pages), for the footer. */
+  total: number;
+  page: number;
+  pageSize: number;
+  /** A search or a filter is on (the empty state says nothing matched instead of "no products"). */
+  isFiltered: boolean;
   storeId: string;
   subdomain: string;
   isOwnerOrAdmin: boolean;
   /** Can fix stock ↔ lots gaps (can_manage_stock or owner). */
   canManageStock: boolean;
-  /** Search box text, lot status, branch and sort of the filter row; applied on the client. */
-  filters?: TrackedProductFilters;
 }
 
 /** Which list the batches page shows (EXPIRY_LIST_VIEWS). */
 export type ExpiryListView = 'tracked' | 'untracked';
 
 export interface ExpiryListSwitcherProps {
+  /** The current page of the tracked list, filtered and sorted on the server. */
   trackedProducts: TrackedProductRow[];
+  /** Tracked products that match the filters (all pages). */
+  trackedTotal: number;
+  /** Effective page of the tracked list. */
+  trackedPage: number;
+  pageSize: number;
+  /** Every tracked product of the store (the count on the toggle). */
+  trackedCount: number;
+  /** Branches of the active lots, for the branch filter (shown with more than one). */
+  branches: { id: string; name: string }[];
+  /** The banners (expired lots, lots about to expire, pending reports), above the toolbar. */
+  banner?: ReactNode;
   storeId: string;
   subdomain: string;
   isOwnerOrAdmin: boolean;
@@ -840,6 +869,8 @@ export interface ExpiryUntrackedPanelProps {
 export interface ExpiryUntrackedFetcherProps {
   subdomain: string;
   search?: string;
+  page: number;
+  pageSize: number;
 }
 
 export interface ExpiryUntrackedRowProps {

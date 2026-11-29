@@ -176,12 +176,13 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
         type="button"
         variant="outline"
         size="field"
+        startIcon={<RefreshCw className={cn('size-3.5', isPending && 'animate-spin')} />}
         onClick={handleRefresh}
         disabled={isPending}
         aria-label={t('filters.refreshAria')}
-        className="shrink-0 gap-1.5"
+        className={cn('shrink-0 ml-auto', activeFiltersCount > 0 && 'md:ml-0')}
+        hideTextOnMobile
       >
-        <RefreshCw className={cn('size-3.5', isPending && 'animate-spin')} />
         {t('filters.refresh')}
       </Button>
 

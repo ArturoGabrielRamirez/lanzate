@@ -1,11 +1,11 @@
 /**
  * Batches page ("Lotes") components
  *
- * ExpiryListSwitcher: the filter row switches between the tracked and the untracked list with a
- * ToggleGroup, and one search box filters whichever list is on (the tracked one on the client, the
- * untracked one through `?q=` on the server). ExpiryTrackedSection: rows, archived tag, the
- * "add batch" dialog, and a product with nothing to show inside starting folded.
- * ExpiryUntrackedPanel: "all tracked" message or the frame of the list.
+ * ExpiryListSwitcher: the toolbar switches between the tracked and the untracked list with a
+ * ToggleGroup, and one search box (`?q=`) filters whichever list is on; both are filtered and
+ * paged on the server, so here only the URL changes. ExpiryTrackedSection: rows (one page, already
+ * filtered), archived tag, the "add batch" dialog, and a product with nothing to show inside
+ * starting folded. ExpiryUntrackedPanel: "all tracked" message or the list the server fetched.
  *
  * Rendered with the real Spanish messages and nuqs' testing adapter (render-with-intl).
  */
@@ -83,10 +83,24 @@ function makeTrackedProduct(overrides: Partial<TrackedProductRow> = {}): Tracked
   };
 }
 
-const sectionProps = { storeId: 'store-1', subdomain: 'mystore', isOwnerOrAdmin: false, canManageStock: false };
+const sectionProps = {
+  storeId: 'store-1',
+  subdomain: 'mystore',
+  isOwnerOrAdmin: false,
+  canManageStock: false,
+  page: 1,
+  pageSize: 10,
+  isFiltered: false,
+};
 
 const switcherProps = {
-  ...sectionProps,
+  storeId: 'store-1',
+  subdomain: 'mystore',
+  isOwnerOrAdmin: false,
+  canManageStock: false,
+  trackedPage: 1,
+  pageSize: 10,
+  branches: [{ id: 'branch-1', name: 'Sucursal Norte' }],
   pendingCount: 0,
   untrackedCount: 3,
   untrackedList: <div data-testid="untracked-list">lista sin seguimiento</div>,
@@ -101,7 +115,7 @@ function expandButtonOf(productId: string) {
 
 describe('ExpiryTrackedSection', () => {
   it('renders the empty state when there is no tracked product', () => {
-    render(<ExpiryTrackedSection products={[]} {...sectionProps} />);
+    render(<ExpiryTrackedSection products={[]} total={0} {...sectionProps} />);
 
     expect(screen.getByTestId('expiry-tracked-empty').textContent).toContain(
       'No hay productos con seguimiento de vencimientos registrados.',
@@ -112,6 +126,7 @@ describe('ExpiryTrackedSection', () => {
     const { container } = render(
       <ExpiryTrackedSection
         products={[makeTrackedProduct({ id: 'prod-1', name: 'Leche' }), makeTrackedProduct({ id: 'prod-2', name: 'Yogur' })]}
+        total={2}
         {...sectionProps}
       />,
     );
@@ -120,21 +135,8 @@ describe('ExpiryTrackedSection', () => {
     expect(container.textContent).toContain('Yogur');
   });
 
-  it('filters by the search it gets, ignoring case and surrounding spaces', () => {
-    const { container } = render(
-      <ExpiryTrackedSection
-        products={[makeTrackedProduct({ id: 'prod-1', name: 'Leche' }), makeTrackedProduct({ id: 'prod-2', name: 'Yogur' })]}
-        {...sectionProps}
-        filters={{ search: '  YOG ' }}
-      />,
-    );
-
-    expect(container.textContent).toContain('Yogur');
-    expect(container.textContent).not.toContain('Leche');
-  });
-
-  it('says no product matches when the search leaves nothing', () => {
-    render(<ExpiryTrackedSection products={[makeTrackedProduct()]} {...sectionProps} filters={{ search: 'queso' }} />);
+  it('says no product matches when a search or a filter left the page empty', () => {
+    render(<ExpiryTrackedSection products={[]} total={0} {...sectionProps} isFiltered />);
 
     expect(screen.getByTestId('expiry-tracked-empty').textContent).toContain('No hay productos que coincidan con la búsqueda o los filtros.');
   });
@@ -147,6 +149,7 @@ describe('ExpiryTrackedSection', () => {
           makeTrackedProduct({ id: 'prod-1', name: 'Leche', status: 'ARCHIVED' }),
           makeTrackedProduct({ id: 'prod-2', name: 'Yogur', status: 'ACTIVE' }),
         ]}
+        total={2}
         {...sectionProps}
       />,
     );
@@ -156,16 +159,16 @@ describe('ExpiryTrackedSection', () => {
   });
 
   it('opens CreateBatchDialog with the product when "Agregar lote" is clicked', () => {
-    render(<ExpiryTrackedSection products={[makeTrackedProduct({ id: 'prod-99', name: 'Queso' })]} {...sectionProps} />);
+    render(<ExpiryTrackedSection products={[makeTrackedProduct({ id: 'prod-99', name: 'Queso' })]} total={1} {...sectionProps} />);
 
     expect(screen.queryByTestId('create-batch-dialog')).toBeNull();
-    fireEvent.click(screen.getByTestId('add-batch-btn-prod-99'));
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar lote' }));
 
     expect(screen.getByTestId('create-batch-dialog').getAttribute('data-product-id')).toBe('prod-99');
   });
 
   it('starts a product with lots unfolded', () => {
-    render(<ExpiryTrackedSection products={[makeTrackedProduct({ id: 'with-lots' })]} {...sectionProps} />);
+    render(<ExpiryTrackedSection products={[makeTrackedProduct({ id: 'with-lots' })]} total={1} {...sectionProps} />);
 
     expect(expandButtonOf('with-lots').getAttribute('aria-expanded')).toBe('true');
   });
@@ -174,6 +177,7 @@ describe('ExpiryTrackedSection', () => {
     render(
       <ExpiryTrackedSection
         products={[makeTrackedProduct({ id: 'no-lots', activeBatchCount: 0, batches: [] })]}
+        total={1}
         {...sectionProps}
       />,
     );
@@ -199,6 +203,7 @@ describe('ExpiryTrackedSection', () => {
     render(
       <ExpiryTrackedSection
         products={[makeTrackedProduct({ id: 'gap', activeBatchCount: 0, batches: [], stockGaps: [gap] })]}
+        total={1}
         {...sectionProps}
       />,
     );
@@ -238,9 +243,10 @@ describe('ExpiryUntrackedPanel', () => {
 
 describe('ExpiryListSwitcher', () => {
   const products = [makeTrackedProduct({ id: 'prod-1', name: 'Leche' }), makeTrackedProduct({ id: 'prod-2', name: 'Yogur' })];
+  const props = { ...switcherProps, trackedProducts: products, trackedTotal: 2, trackedCount: 2 };
 
   it('shows the tracked list by default, with both options and their counts', () => {
-    const { container } = render(<ExpiryListSwitcher trackedProducts={products} {...switcherProps} />);
+    const { container } = render(<ExpiryListSwitcher {...props} />);
 
     const tracked = screen.getByRole('button', { name: /Con seguimiento \(2\)/ });
     const untracked = screen.getByRole('button', { name: /Sin seguimiento \(3\)/ });
@@ -251,7 +257,7 @@ describe('ExpiryListSwitcher', () => {
   });
 
   it('shows the untracked list when the URL says so', () => {
-    const { container } = render(<ExpiryListSwitcher trackedProducts={products} {...switcherProps} />, {
+    const { container } = render(<ExpiryListSwitcher {...props} />, {
       nuqs: { searchParams: { view: 'untracked' } },
     });
 
@@ -261,7 +267,7 @@ describe('ExpiryListSwitcher', () => {
 
   it('switches to the untracked list with a server render, taking the typed search along', async () => {
     const urls: string[] = [];
-    render(<ExpiryListSwitcher trackedProducts={products} {...switcherProps} />, {
+    render(<ExpiryListSwitcher {...props} />, {
       nuqs: { onUrlUpdate: ({ queryString }) => urls.push(queryString), hasMemory: true },
     });
 
@@ -274,52 +280,40 @@ describe('ExpiryListSwitcher', () => {
     });
   });
 
-  it('filters the tracked list by the lot status of the URL and counts it as a filter', () => {
-    render(<ExpiryListSwitcher trackedProducts={products} {...switcherProps} />, {
+  it('counts the lot status of the URL as a filter', () => {
+    render(<ExpiryListSwitcher {...props} />, {
       nuqs: { searchParams: { status: 'EXPIRED' } },
     });
 
-    expect(screen.getByTestId('expiry-tracked-empty')).toBeDefined();
     expect(screen.getByText('1 filtro activo')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Abrir filtros' }).textContent).toContain('1');
   });
 
   it('offers the Filters button only in the tracked view', () => {
-    render(<ExpiryListSwitcher trackedProducts={products} {...switcherProps} />, {
+    render(<ExpiryListSwitcher {...props} />, {
       nuqs: { searchParams: { view: 'untracked', status: 'EXPIRED' } },
     });
 
     expect(screen.queryByRole('button', { name: 'Abrir filtros' })).toBeNull();
-    // The tracked filters stay in the URL but do not count in the untracked view
+    // A tracked filter left in the URL does not count in the untracked view
     expect(screen.queryByText(/filtros? activos?/)).toBeNull();
   });
 
-  it('filters the tracked list as the user types, before the URL is written', () => {
-    const { container } = render(<ExpiryListSwitcher trackedProducts={products} {...switcherProps} />);
-
-    fireEvent.change(screen.getByRole('textbox', { name: 'Buscar producto' }), { target: { value: 'yog' } });
-
-    expect(container.textContent).toContain('Yogur');
-    expect(container.textContent).not.toContain('Leche');
-  });
-
   it('keeps the search from the URL when coming back to the tracked list', () => {
-    const { container } = render(<ExpiryListSwitcher trackedProducts={products} {...switcherProps} />, {
+    render(<ExpiryListSwitcher {...props} />, {
       nuqs: { searchParams: { view: 'untracked', q: 'lec' } },
     });
 
     fireEvent.click(screen.getByRole('button', { name: /Con seguimiento/ }));
 
     expect((screen.getByRole('textbox', { name: 'Buscar producto' }) as HTMLInputElement).value).toBe('lec');
-    expect(container.textContent).toContain('Leche');
-    expect(container.textContent).not.toContain('Yogur');
   });
 
-  it('shows a loading line while the untracked list has not arrived from the server yet', () => {
-    render(<ExpiryListSwitcher trackedProducts={products} {...switcherProps} untrackedList={null} />, {
+  it('shows the loading state of the list while the untracked list has not arrived from the server yet', () => {
+    const { container } = render(<ExpiryListSwitcher {...props} untrackedList={null} />, {
       nuqs: { searchParams: { view: 'untracked' } },
     });
 
-    expect(screen.getByText('Cargando…')).toBeDefined();
+    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
   });
 });

@@ -4,12 +4,12 @@
  * ExpiryWarningChip Component
  *
  * Non-blocking inline chip shown below/beside a POS cart item when
- * the product has EXPIRED or NEAR_EXPIRY batches.
+ * the product has EXPIRED or NEAR_EXPIRY batches. It is a warning
+ * sentence, not a status badge: it wraps inside the narrow cart line.
  *
  * Dismissible per-item via local state (no page reload required).
  * Cashier can proceed with the sale without interacting with this chip.
  */
-
 
 import { AlertTriangle, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -48,7 +48,7 @@ export function ExpiryWarningChip({ expiryStatus }: ExpiryWarningChipProps) {
         variant="ghost"
         size="icon-xs"
         onClick={() => setDismissed(true)}
-        aria-label="Dismiss warning"
+        aria-label={t('dismiss')}
         className="ml-1 size-4 rounded-sm opacity-70 hover:opacity-100"
       >
         <X className="size-3" />

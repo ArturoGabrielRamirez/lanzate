@@ -7,6 +7,7 @@
  */
 
 import type { ActivityLog } from '@prisma/client';
+import type { ReactNode } from 'react';
 
 // ---------------------------------------------------------------------------
 // Data layer types
@@ -103,12 +104,15 @@ export interface ActivityLogFetcherProps {
 
 /**
  * Props for ActivityLogContainer (Client Component).
- * Receives initial data from the Fetcher and owns nuqs filter + pagination state.
+ * Receives the page the server read (and clamped) from the Fetcher; the footer writes the URL.
  */
 export interface ActivityLogContainerProps {
   initialEntries: ActivityLogEntry[];
   initialTotal: number;
-  storeId: string;
+  /** Effective page the server read. */
+  page: number;
+  /** Effective page size the server read (one of the footer's options). */
+  pageSize: number;
   subdomain: string;
 }
 
@@ -131,7 +135,8 @@ export interface ActivityLogEntryCardDefaultProps {
 }
 
 export interface ActivityLogFiltersProps {
-  className?: string;
+  /** Controls at the right end of the toolbar (the export button). */
+  trailing?: ReactNode;
 }
 
 export interface HistoryPageProps {

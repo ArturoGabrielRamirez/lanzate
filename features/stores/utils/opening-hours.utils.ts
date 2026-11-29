@@ -114,6 +114,30 @@ export function groupByDays(schedules: OpeningHours["schedules"]) {
     return groups;
 }
 
+export function groupConsecutiveDays(days: WeekDayKey[]): WeekDayKey[][] {
+    const sortedDays = [...new Set(days)].sort(
+        (a, b) => WEEK_DAY_KEYS.indexOf(a) - WEEK_DAY_KEYS.indexOf(b)
+    );
+    const groups: WeekDayKey[][] = [];
+
+    for (const day of sortedDays) {
+        const currentGroup = groups[groups.length - 1];
+        const previousDay = currentGroup?.[currentGroup.length - 1];
+
+        if (
+            currentGroup &&
+            previousDay !== undefined &&
+            WEEK_DAY_KEYS.indexOf(day) === WEEK_DAY_KEYS.indexOf(previousDay) + 1
+        ) {
+            currentGroup.push(day);
+        } else {
+            groups.push([day]);
+        }
+    }
+
+    return groups;
+}
+
 // Argentina is UTC-3 with no DST — apply offset directly to UTC values.
 export function nowArgentina(): { day: number; hours: number; minutes: number } {
   const now = new Date();
