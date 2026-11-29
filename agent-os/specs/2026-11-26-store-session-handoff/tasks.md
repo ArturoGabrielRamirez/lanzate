@@ -203,3 +203,4 @@ ninguno, el trabajo se detiene y hay que replantearlo); no hace falta tabla nuev
 del merge a `main`) ni la espera de la decisión de A1 con Horacio.
 
 **Fuera de estas etapas (decisión pendiente, `spec.md` 4.5 y T18):** que cambiar la contraseña cierre las demás sesiones (`signOut({ scope: 'others' })` en `handle-change-password.action.ts`). Sería una etapa 4 de unos 0,25 día, sin depender de las demás; no se implementa salvo decisión del usuario.
+  - **Actualización (2026-11-28):** Arturo decidió hacerla. Quedó implementada como trabajo aparte, también para «olvidé mi contraseña», en la rama `feature/password-change-close-sessions`: ver `../2026-11-28-password-change-sessions/spec.md`. Estado allí (código revisado; faltan tests, prueba manual y la revisión de Horacio).

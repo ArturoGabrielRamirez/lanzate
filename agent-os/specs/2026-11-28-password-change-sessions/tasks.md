@@ -8,21 +8,21 @@ Reglas (`agent-os/standards/feature-pipeline.md`): imports con `@/`, acciones co
 
 ## Etapa 1. El cambio de contraseña y «olvidé mi contraseña» cierran las otras sesiones
 
-Estado: pendiente
+Estado: hecha (2026-11-29, 6b084ed67; revisión de código 1: LISTO, `reviews/stage-1-code-review-1.md`; tests: `reviews/stage-1-tests-1.md`, 68 en verde en los 8 filtros del spec §9; prueba manual aprobada, `reviews/stage-1-manual-1.md`)
 
 **Depende de:** nada.
 
 **Objetivo:** tras un `updateUser({ password })` exitoso, cerrar las otras sesiones de la cuenta con `signOut({ scope: 'others' })` y avisarlo en el mensaje de éxito.
 
 **Tareas**
-- [ ] `features/auth/services/close-other-sessions.service.ts` (nuevo): `closeOtherSessionsService(supabase: SupabaseClient): Promise<boolean>`. Llama `supabase.auth.signOut({ scope: 'others' })` (scope fijo, sin parámetro); si no hay error, verifica con `supabase.auth.getUser()` (mismo cliente) y devuelve `true` solo si tampoco da error (si la sesión propia ya no existe, el SDK se traga el 403 del `signOut` y `getUser` lo detecta); con error devuelto, `getUser` con error o excepción: una línea `console.error('[closeOtherSessionsService] Could not close the other sessions')` sin datos y `false`. Nunca lanza (4.1).
-- [ ] `features/auth/services/index.ts`: exportar `closeOtherSessionsService`.
-- [ ] `features/auth/constants/messages.ts`: sumar `PASSWORD_CHANGE_SHORT: "auth.success.passwordChangeShort"` y `PASSWORD_RESET_SHORT: "auth.success.passwordResetShort"` junto a sus hermanas.
-- [ ] `messages/es.json` (`auth.success`, junto a `:560` y `:565`): cambiar `passwordChange` y `passwordReset` y sumar `passwordChangeShort` y `passwordResetShort`, con los textos de 4.4.
-- [ ] `messages/en.json` (`auth.success`, junto a `:556` y `:561`): lo mismo, con los textos en inglés de 4.4.
-- [ ] `features/auth/actions/handle-change-password.action.ts`: importar el servicio por su ruta directa; después del `updateUser` correcto (no antes, y nunca en los dos caminos de error) llamar `closeOtherSessionsService(supabase)` con el **mismo** `supabase`; devolver `PASSWORD_CHANGE` si salió bien y `PASSWORD_CHANGE_SHORT` si no; actualizar el JSDoc de «Flow» (4.2).
-- [ ] `features/auth/actions/handle-reset-password.action.ts`: lo mismo, con la llamada entre el `updateUser` y el `getUser` (antes de `ensureDbUserService`, 4.3); devolver `PASSWORD_RESET` o `PASSWORD_RESET_SHORT`; actualizar el JSDoc. No tocar el `try/catch` de `ensureDbUserService`.
-- [ ] Comprobar con `Grep` que no hay otro `updateUser({ password` en `features/` ni en `app/` aparte de estos dos y `handle-setup-password.action.ts` (que no se toca).
+- [x] `features/auth/services/close-other-sessions.service.ts` (nuevo): `closeOtherSessionsService(supabase: SupabaseClient): Promise<boolean>`. Llama `supabase.auth.signOut({ scope: 'others' })` (scope fijo, sin parámetro); si no hay error, verifica con `supabase.auth.getUser()` (mismo cliente) y devuelve `true` solo si tampoco da error (si la sesión propia ya no existe, el SDK se traga el 403 del `signOut` y `getUser` lo detecta); con error devuelto, `getUser` con error o excepción: una línea `console.error('[closeOtherSessionsService] Could not close the other sessions')` sin datos y `false`. Nunca lanza (4.1).
+- [x] `features/auth/services/index.ts`: exportar `closeOtherSessionsService`.
+- [x] `features/auth/constants/messages.ts`: sumar `PASSWORD_CHANGE_SHORT: "auth.success.passwordChangeShort"` y `PASSWORD_RESET_SHORT: "auth.success.passwordResetShort"` junto a sus hermanas.
+- [x] `messages/es.json` (`auth.success`, junto a `:560` y `:565`): cambiar `passwordChange` y `passwordReset` y sumar `passwordChangeShort` y `passwordResetShort`, con los textos de 4.4.
+- [x] `messages/en.json` (`auth.success`, junto a `:556` y `:561`): lo mismo, con los textos en inglés de 4.4.
+- [x] `features/auth/actions/handle-change-password.action.ts`: importar el servicio por su ruta directa; después del `updateUser` correcto (no antes, y nunca en los dos caminos de error) llamar `closeOtherSessionsService(supabase)` con el **mismo** `supabase`; devolver `PASSWORD_CHANGE` si salió bien y `PASSWORD_CHANGE_SHORT` si no; actualizar el JSDoc de «Flow» (4.2).
+- [x] `features/auth/actions/handle-reset-password.action.ts`: lo mismo, con la llamada entre el `updateUser` y el `getUser` (antes de `ensureDbUserService`, 4.3); devolver `PASSWORD_RESET` o `PASSWORD_RESET_SHORT`; actualizar el JSDoc. No tocar el `try/catch` de `ensureDbUserService`.
+- [x] Comprobar con `Grep` que no hay otro `updateUser({ password` en `features/` ni en `app/` aparte de estos dos y `handle-setup-password.action.ts` (que no se toca).
 
 **Criterio de terminado:** el cambio de contraseña del perfil y la recuperación cierran las otras sesiones y muestran el mensaje nuevo; si el cierre falla, la contraseña igual se cambia y sale el mensaje corto; la sesión actual sigue abierta en los dos caminos; `handle-setup-password`, los tres logouts, `proxy.ts` y `lib/supabase/*` sin cambios en `git diff`; `bunx tsc --noEmit` sin errores nuevos; `bunx eslint` limpio en los archivos tocados.
 
