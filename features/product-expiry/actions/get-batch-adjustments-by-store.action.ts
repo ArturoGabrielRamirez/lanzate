@@ -3,7 +3,8 @@
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { EXPIRY_REPORTS_SORTS } from '@/features/product-expiry/constants/defaults';
+import { normalizePageSize } from '@/features/global/utils/normalize-page-size';
+import { EXPIRY_REPORTS_SORTS, RECENT_REPORTS_COUNT } from '@/features/product-expiry/constants/defaults';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { getBatchAdjustmentsByStoreService } from '@/features/product-expiry/services/get-batch-adjustments-by-store.service';
 import type { BatchAdjustmentStatus, BatchAdjustmentType, ExpiryReportsSort } from '@/features/product-expiry/types';
@@ -55,7 +56,8 @@ export async function getBatchAdjustmentsByStoreAction(
         search,
         sort,
         page: isNaN(page) ? 1 : page,
-        pageSize: isNaN(pageSize) ? undefined : pageSize,
+        // The footer options, plus the size the recent-reports dialog asks for; anything else is 10
+        pageSize: isNaN(pageSize) ? undefined : normalizePageSize(pageSize, [RECENT_REPORTS_COUNT]),
       },
     });
 
