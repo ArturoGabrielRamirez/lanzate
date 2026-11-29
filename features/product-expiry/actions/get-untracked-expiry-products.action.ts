@@ -6,13 +6,21 @@ import { PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/const
 import { getProductsWithoutExpiryTrackingService } from '@/features/product-expiry/services/get-products-without-expiry-tracking.service';
 import { requireExpiryViewAccessService } from '@/features/product-expiry/services/require-expiry-view-access.service';
 
-/** The products that do not track expiry yet, filtered by name, for the "Sin seguimiento" panel. */
-export async function getUntrackedExpiryProductsAction(subdomain: string, search?: string) {
+/**
+ * One page of the products that do not track expiry yet, filtered by name, for the "Sin
+ * seguimiento" list (paged in the query; the total counts with the same search).
+ */
+export async function getUntrackedExpiryProductsAction(
+  subdomain: string,
+  search: string | undefined,
+  page: number,
+  pageSize: number,
+) {
   return actionWrapper(async () => {
     const { storeId } = await requireExpiryViewAccessService(subdomain);
 
-    const products = await getProductsWithoutExpiryTrackingService(storeId, search);
+    const result = await getProductsWithoutExpiryTrackingService(storeId, search, page, pageSize);
 
-    return formatSuccess(PRODUCT_EXPIRY_SUCCESS_MESSAGES.UNTRACKED_PRODUCTS_FETCHED, products);
+    return formatSuccess(PRODUCT_EXPIRY_SUCCESS_MESSAGES.UNTRACKED_PRODUCTS_FETCHED, result);
   });
 }

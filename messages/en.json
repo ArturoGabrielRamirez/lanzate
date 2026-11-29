@@ -4202,6 +4202,12 @@
         "review": "Review",
         "view": "View reports"
       },
+      "banners": {
+        "expiredTitle": "Expired batches",
+        "expiredMessage": "{count, plural, one {# expired batch still has stock. Report it to take it out of stock.} other {# expired batches still have stock. Report them to take them out of stock.}}",
+        "nearExpiryTitle": "Batches about to expire",
+        "nearExpiryMessage": "{count, plural, one {# batch expires soon: sell it first or report it.} other {# batches expire soon: sell them first or report them.}}"
+      },
       "reportState": {
         "pending": "Report pending"
       },
@@ -4428,7 +4434,8 @@
     "pos": {
       "expiryWarning": {
         "expired": "This product has expired batches — verify before selling.",
-        "nearExpiry": "This product has batches expiring soon — check the batch."
+        "nearExpiry": "This product has batches expiring soon — check the batch.",
+        "dismiss": "Dismiss warning"
       }
     },
     "marketplace": {

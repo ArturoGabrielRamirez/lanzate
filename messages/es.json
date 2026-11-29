@@ -4211,6 +4211,12 @@
         "review": "Revisar",
         "view": "Ver reportes"
       },
+      "banners": {
+        "expiredTitle": "Lotes vencidos",
+        "expiredMessage": "{count, plural, one {Hay # lote vencido con stock. Reportalo para sacarlo del stock.} other {Hay # lotes vencidos con stock. Reportalos para sacarlos del stock.}}",
+        "nearExpiryTitle": "Lotes por vencer",
+        "nearExpiryMessage": "{count, plural, one {Hay # lote que vence pronto: vendelo primero o reportalo.} other {Hay # lotes que vencen pronto: vendelos primero o reportalos.}}"
+      },
       "reportState": {
         "pending": "Reporte pendiente"
       },
@@ -4437,7 +4443,8 @@
     "pos": {
       "expiryWarning": {
         "expired": "Este producto tiene lotes vencidos — verificá antes de vender.",
-        "nearExpiry": "Este producto tiene lotes próximos a vencer — controlá el lote."
+        "nearExpiry": "Este producto tiene lotes próximos a vencer — controlá el lote.",
+        "dismiss": "Descartar aviso"
       }
     },
     "marketplace": {

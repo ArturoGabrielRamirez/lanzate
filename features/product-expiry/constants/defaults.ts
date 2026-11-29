@@ -8,6 +8,12 @@
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ExpiryStatus } from '@/features/product-expiry/types';
 
+/**
+ * Time zone a lot's dates are shown in: the expiry date is stored as the UTC midnight of the day,
+ * so showing it in the store's zone would move it back one day.
+ */
+export const EXPIRY_DATE_TIME_ZONE = 'UTC';
+
 /** Days ahead used for per-batch NEAR_EXPIRY status coloring (overridable per product). */
 export const DEFAULT_EXPIRY_THRESHOLD_DAYS = 7;
 
@@ -47,13 +53,6 @@ export const REPORT_TYPE_DESCRIPTION_KEYS: Record<BatchAdjustmentType, string> =
   [BatchAdjustmentType.RENOVADO]: 'report.typeRenovadoDescription',
   [BatchAdjustmentType.CARGA_ERRONEA]: 'report.typeCargaErroneaDescription',
   [BatchAdjustmentType.CORRECCION_CANTIDAD]: 'report.typeCorreccionCantidadDescription',
-};
-
-/** Badge variant map for ExpiryStatus display in the batch table. */
-export const STATUS_BADGE_VARIANT: Record<ExpiryStatus, 'danger' | 'warning' | 'success'> = {
-  EXPIRED: 'danger',
-  NEAR_EXPIRY: 'warning',
-  OK: 'success',
 };
 
 /** Numeric ordering for ExpiryStatus severity — higher = worse. */

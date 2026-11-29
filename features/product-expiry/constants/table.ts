@@ -15,3 +15,6 @@ export const EXPIRY_TRACKED_ROW_GRID_CLASSNAME =
 
 /** Cards the batches loading state draws on a phone (at most). */
 export const BATCH_CARD_SKELETON_ROWS = 3;
+
+/** Placeholder rows the loading state of the lists of the expiry page draws. */
+export const EXPIRY_LIST_SKELETON_ROWS = 6;

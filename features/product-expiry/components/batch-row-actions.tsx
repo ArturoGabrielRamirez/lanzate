@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 
 import { Button } from '@/features/global/components/button/button';
+import { ROW_ACTION_BUTTON_SIZE, ROW_ACTION_BUTTON_VARIANT } from '@/features/global/constants/row-actions.constants';
 import { ReportBatchDialog } from '@/features/product-expiry/components/report-batch-dialog';
 import { ResolveBatchHoldDialog } from '@/features/product-expiry/components/resolve-batch-hold-dialog';
 import { ViewAdjustmentDialog } from '@/features/product-expiry/components/view-adjustment-dialog';
@@ -30,8 +31,9 @@ import { Link } from '@/i18n/navigation';
  * on every active batch with no report pending (a loud one when it expired or is about to, a quiet
  * one otherwise: a report also covers an entry error, a quantity correction or a supplier claim,
  * which have nothing to do with the date), "Revisar y aprobar" for who can approve a report that is
- * waiting. The menu (⋯) keeps the rest (history, the claim, the credit), and is not drawn when it
- * would be empty. Each action is offered only to who can do it (see `useExpiryPermissions`).
+ * waiting. The menu (⋯, the shared outline / icon-xs row button) keeps the rest (history, the
+ * claim, the credit), and is not drawn when it would be empty. Each action is offered only to who
+ * can do it (see `useExpiryPermissions`).
  */
 export function BatchRowActions({
   batch,
@@ -129,7 +131,7 @@ export function BatchRowActions({
         {hasMenu && (
           <DropDrawer>
             <DropDrawerTrigger asChild>
-              <Button size="icon-xs" variant="ghost" aria-label={t('table.actions')}>
+              <Button size={ROW_ACTION_BUTTON_SIZE} variant={ROW_ACTION_BUTTON_VARIANT} aria-label={t('table.actions')} tooltip={t('table.actions')}>
                 <MoreHorizontal className="size-4" />
               </Button>
             </DropDrawerTrigger>

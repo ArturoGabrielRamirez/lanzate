@@ -11,7 +11,7 @@
 
 import { describe, it, expect, mock, afterEach } from 'bun:test';
 
-import { render, screen, cleanup } from '@/__tests__/helpers/render-with-intl';
+import { render, screen, cleanup, fireEvent } from '@/__tests__/helpers/render-with-intl';
 
 const dialog = () => null;
 mock.module('@/features/product-expiry/components/report-batch-dialog', () => ({ ReportBatchDialog: dialog }));
@@ -195,5 +195,58 @@ describe('BatchReportHint', () => {
     renderRow({}, { canReport: false, canApprove: true }, 'hint');
 
     expect(screen.queryByRole('note')).toBeNull();
+  });
+});
+
+// Radix menus ask for requestAnimationFrame, which happy-dom doesn't provide
+globalThis.requestAnimationFrame ??= ((callback: FrameRequestCallback) => setTimeout(() => callback(0), 0) as unknown as number);
+globalThis.cancelAnimationFrame ??= ((handle: number) => clearTimeout(handle));
+
+describe('BatchRowActions menu (list unification)', () => {
+  const approvedClaim = { id: 'a2', status: 'APPROVED', type: 'RECLAMO_PROVEEDOR' };
+
+  async function openMenu() {
+    const trigger = menuButton() as HTMLElement;
+    fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
+    return screen.findAllByRole('menuitem');
+  }
+
+  it('draws the menu trigger with the shared row look (outline, icon-xs)', () => {
+    renderRow({ adjustments: [pendingReport] }, { canReport: true, canApprove: false });
+
+    // outline → dark:bg-input/30; icon-xs → size-6 (ghost has neither)
+    expect(menuButton()?.className).toContain('dark:bg-input/30');
+    expect(menuButton()?.className).toContain('size-6');
+  });
+
+  it('keeps "Editar reporte" and the lot history for a pending report', async () => {
+    renderRow({ adjustments: [pendingReport] }, { canReport: true, canApprove: false });
+
+    const items = (await openMenu()).map((item) => item.textContent);
+    expect(items).toEqual(['Editar reporte', 'Ver historial de este lote']);
+  });
+
+  it('keeps "Ver reporte aprobado" and the lot history for an approved report', async () => {
+    renderRow({ adjustments: [approvedReport] }, { canReport: true, canApprove: true });
+
+    const items = (await openMenu()).map((item) => item.textContent);
+    expect(items).toEqual(['Ver reporte aprobado', 'Ver historial de este lote']);
+  });
+
+  it('keeps the claim, "Crédito recibido" and the lot history for a lot on hold', async () => {
+    renderRow({ holdStatus: 'PENDING_CREDIT', adjustments: [approvedClaim] }, { canReport: true, canApprove: true });
+
+    const items = (await openMenu()).map((item) => item.textContent);
+    expect(items).toEqual(['Ver reclamo al proveedor', 'Crédito recibido', 'Ver historial de este lote']);
+  });
+
+  it('keeps "Reportar" and "Revisar y aprobar" as labelled buttons, not icon actions', () => {
+    renderRow({}, { canReport: true, canApprove: false });
+    // size sm → h-7, a button with its text (an icon row action is size-6)
+    expect(reportButton()?.className).toContain('h-7');
+
+    cleanup();
+    renderRow({ adjustments: [pendingReport] }, { canReport: false, canApprove: true });
+    expect(reviewButton()?.className).toContain('h-7');
   });
 });

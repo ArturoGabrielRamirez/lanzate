@@ -10,14 +10,6 @@ export interface ExpiryReportsContainerProps {
   isOwnerOrAdmin: boolean;
 }
 
-export interface ExpiryPendingReportsNoticeProps {
-  /** Reports of the store waiting for approval; the notice is not drawn without any. */
-  count: number;
-  subdomain: string;
-  /** Who can approve is told the reports wait for them; the rest, that they wait for who approves. */
-  canApprove: boolean;
-}
-
 export interface RecentReportsDialogProps {
   subdomain: string;
   isOwnerOrAdmin: boolean;
