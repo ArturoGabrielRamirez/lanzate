@@ -1,3 +1,4 @@
+import { unstable_rethrow } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { ErrorState } from '@/features/global/components/error-state/error-state';
@@ -15,7 +16,8 @@ export async function OrderListFetcher({ storeId, subdomain, searchParams }: Ord
   let loaded: LoadedOrdersPage;
   try {
     loaded = await loadOrdersPage(storeId, searchParams);
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     const t = await getTranslations();
     return <ErrorState title={t('orders.list.errorLoading')} />;
   }

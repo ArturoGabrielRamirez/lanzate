@@ -8,6 +8,7 @@
  * Wrapped in <Suspense> in the parent page for streaming.
  */
 
+import { unstable_rethrow } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { ErrorState } from '@/features/global/components/error-state/error-state';
@@ -26,7 +27,8 @@ export async function SaleEventListFetcher({
   let loaded: LoadedSaleEventsPage;
   try {
     loaded = await loadSaleEventsPage(storeId, searchParams ?? {});
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return <ErrorState title={t('loadError')} />;
   }
 

@@ -1,3 +1,5 @@
+import { unstable_rethrow } from 'next/navigation';
+
 import { ActivityLogContainer } from '@/features/activity-log/components/activity-log-container';
 import type { ActivityLogFetcherProps, LoadedActivityLogPage } from '@/features/activity-log/types';
 import { loadActivityLogPage } from '@/features/activity-log/utils/load-activity-log-page';
@@ -17,7 +19,8 @@ export async function ActivityLogFetcher({ storeId, subdomain, searchParams }: A
   let loaded: LoadedActivityLogPage;
   try {
     loaded = await loadActivityLogPage(storeId, searchParams);
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return <ErrorState />;
   }
 
