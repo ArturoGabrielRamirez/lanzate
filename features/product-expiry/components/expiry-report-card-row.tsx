@@ -112,11 +112,12 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
             setExpanded((value) => !value);
           }}
           aria-label={t(expanded ? 'reportsPage.collapseAria' : 'reportsPage.expandAria')}
+          aria-controls={`report-${adjustment.id}`}
           data-row-interactive="true"
         />
       </BaseCardFooter>
 
-      <BaseCardExpandable>
+      <BaseCardExpandable id={`report-${adjustment.id}`}>
         <ExpiryReportDetail adjustment={adjustment} />
       </BaseCardExpandable>
     </IndustrialTableRow>

@@ -3,10 +3,10 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
-import { ListBanner } from '@/features/global/components/list-banner/list-banner';
 import { ListPageLayout } from '@/features/global/components/list-page-layout/list-page-layout';
 import { getPendingBatchAdjustmentsCountAction } from '@/features/product-expiry/actions/get-pending-batch-adjustments-count.action';
 import { ExpiryPermissionsProvider } from '@/features/product-expiry/components/expiry-permissions-provider';
+import { ExpiryReportsBatchBanner } from '@/features/product-expiry/components/expiry-reports-batch-banner';
 import { ExpiryReportsFetcher } from '@/features/product-expiry/components/expiry-reports-fetcher';
 import { ExpiryReportsFilters } from '@/features/product-expiry/components/expiry-reports-filters';
 import { ExpiryReportsSkeleton } from '@/features/product-expiry/components/expiry-reports-skeleton';
@@ -62,7 +62,6 @@ export default async function ExpiryReportsPage({
   const pendingReportsResult = await getPendingBatchAdjustmentsCountAction(subdomain);
   const pendingReportsCount = pendingReportsResult.payload ?? 0;
 
-  const t = await getTranslations('store.productExpiry.reportsPage');
   const batchFilter = Array.isArray(resolvedSearchParams.batchId)
     ? resolvedSearchParams.batchId[0]
     : resolvedSearchParams.batchId;
@@ -71,7 +70,7 @@ export default async function ExpiryReportsPage({
     <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)} currentUserId={dbUser.id}>
       <ListPageLayout
         // The one notice the page has: the list is scoped to a single batch (the link to clear it is in the toolbar)
-        banner={batchFilter ? <ListBanner variant="info" message={t('batchFilterNotice')} /> : undefined}
+        banner={<ExpiryReportsBatchBanner batchId={batchFilter} />}
         toolbar={<ExpiryReportsFilters pendingCount={pendingReportsCount} />}
       >
         {/* The footer (paginator) is the last child of the fetched list: it needs the fetched total */}

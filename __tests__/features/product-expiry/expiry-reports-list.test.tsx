@@ -2,8 +2,8 @@
  * products/expiry/reports, the full history of lot reports, on the shared list blocks
  *
  * Covers:
- * - the footer: the page size selector shows 10 by default (the old 25 was not an option, so the
- *   selector came out empty) and shows 25 when that is the size; the page size of the URL is read
+ * - the footer: the page size selector shows 10 by default (the selector used to come out empty: an unvalidated
+ *   `parseInt` of `?pageSize=` plus a separate nuqs default) and shows 25 when that is the size; the page size of the URL is read
  *   with `parseListPagination` (only the valid sizes, anything else falls back to 10)
  * - the toolbar: search, the Filters button, the status ToggleGroup with the pending count and the
  *   "clear batch filter" link only with a `batchId`; no export button
@@ -34,6 +34,22 @@ mock.module('@/features/product-expiry/components/correction-approval-dialog', (
 globalThis.requestAnimationFrame ??= ((callback: FrameRequestCallback) => setTimeout(() => callback(0), 0) as unknown as number);
 globalThis.cancelAnimationFrame ??= ((handle: number) => clearTimeout(handle));
 
+const actionCalls: Array<Record<string, string | string[] | undefined> | undefined> = [];
+const allReports = Array.from({ length: 12 }, (_, index) => ({ id: `adj-${index}` }));
+mock.module('@/features/product-expiry/actions/get-batch-adjustments-by-store.action', () => ({
+  getBatchAdjustmentsByStoreAction: async (_subdomain: string, params?: Record<string, string | string[] | undefined>) => {
+    actionCalls.push(params);
+    const page = Number(params?.page ?? 1);
+    const pageSize = Number(params?.pageSize ?? 10);
+    return {
+      hasError: false,
+      payload: { adjustments: allReports.slice((page - 1) * pageSize, page * pageSize), total: allReports.length, page, pageSize },
+    };
+  },
+}));
+
+const { loadExpiryReportsPage } = await import('@/features/product-expiry/utils/load-expiry-reports-page');
+const { ExpiryReportsBatchBanner } = await import('@/features/product-expiry/components/expiry-reports-batch-banner');
 const { ExpiryReportsContainer } = await import('@/features/product-expiry/components/expiry-reports-container');
 const { ExpiryReportsFilters } = await import('@/features/product-expiry/components/expiry-reports-filters');
 const { ExpiryReportsSkeleton } = await import('@/features/product-expiry/components/expiry-reports-skeleton');
@@ -190,7 +206,7 @@ describe('parseExpiryReportsParams', () => {
     expect(parseExpiryReportsParams({ page: '3', pageSize: '25' })).toMatchObject({ page: 3, pageSize: 25 });
   });
 
-  it('falls back to 10 on a size that is not an option (the empty selector of the old 25 / 5 links)', () => {
+  it('falls back to 10 on a size that is not an option (the empty selector: an unvalidated parseInt)', () => {
     expect(parseExpiryReportsParams({ pageSize: '30' }).pageSize).toBe(10);
     expect(parseExpiryReportsParams({ pageSize: '5' }).pageSize).toBe(10);
     expect(parseExpiryReportsParams({ pageSize: 'abc' }).pageSize).toBe(10);
@@ -266,6 +282,32 @@ describe('the loading state', () => {
 });
 
 describe('the report row', () => {
+  it('links the toggle to the expandable area it opens (aria-controls and id)', () => {
+    const { container } = renderContainer();
+
+    const toggle = screen.getByRole('button', { name: reportsPage.expandAria });
+    expect(toggle.getAttribute('aria-controls')).toBe('report-adj-1');
+    expect(container.querySelector('#report-adj-1')).not.toBeNull();
+  });
+
+  it('labels a withdrawn report as withdrawn, with the withdrawal reason', () => {
+    const withdrawn = makeAdjustment({
+      id: 'adj-w',
+      status: 'REJECTED',
+      rejectedById: 'user-1',
+      rejectedAt: '2026-11-21T11:00:00.000Z',
+      rejectionReason: 'Me equivoqué de lote',
+      rejectedBy: { id: 'user-1', username: 'ana', displayName: 'Ana Gómez' },
+    });
+    const { container } = renderContainer({ adjustments: [withdrawn] });
+    fireEvent.click(screen.getByRole('button', { name: reportsPage.expandAria }));
+
+    const area = container.querySelector('#report-adj-w') as HTMLElement;
+    expect(within(area).getByText(reportsPage.detail.withdrawnBy)).toBeDefined();
+    expect(within(area).getByText(reportsPage.detail.withdrawalReason)).toBeDefined();
+    expect(within(area).queryByText(reportsPage.detail.rejectedBy)).toBeNull();
+  });
+
   it('gives the expand toggle the outline / icon-xs look and flips its state', () => {
     const { container } = renderContainer();
 
@@ -286,21 +328,20 @@ describe('the report row', () => {
     const { container } = renderContainer();
     fireEvent.click(screen.getByRole('button', { name: reportsPage.expandAria }));
 
-    const area = container.querySelector('[data-expanded="true"]') as HTMLElement;
-    expect(area.textContent).toContain(reportsPage.detail.reason);
-    expect(area.textContent).toContain('Se cortó la cadena de frío durante el fin de semana');
-    expect(area.textContent).toContain(reportsPage.detail.loss);
+    const area = container.querySelector('#report-adj-1') as HTMLElement;
+    expect(within(area).getByText(reportsPage.detail.reason)).toBeDefined();
+    expect(within(area).getByText('Se cortó la cadena de frío durante el fin de semana')).toBeDefined();
+    expect(within(area).getByText(reportsPage.detail.loss)).toBeDefined();
     expect(area.textContent).toContain('1.500,00');
-    expect(area.textContent).toContain(reportsPage.detail.reportedBy);
-    expect(area.textContent).toContain('Ana Gómez');
-    expect(area.textContent).toContain('20/11/2026');
+    expect(within(area).getByText(reportsPage.detail.reportedBy)).toBeDefined();
+    expect(within(area).getByText('Ana Gómez · 20/11/2026 12:30')).toBeDefined();
   });
 
   it('shows who approved an approved report and when', () => {
     const { container } = renderContainer({ adjustments: [approvedAdjustment()] });
     fireEvent.click(screen.getByRole('button', { name: reportsPage.expandAria }));
 
-    const area = container.querySelector('[data-expanded="true"]') as HTMLElement;
+    const area = container.querySelector('#report-adj-approved') as HTMLElement;
     expect(area.textContent).toContain(reportsPage.detail.approvedBy);
     expect(area.textContent).toContain('Beto Ruiz');
   });
@@ -309,7 +350,7 @@ describe('the report row', () => {
     const { container } = renderContainer({ adjustments: [rejectedAdjustment()] });
     fireEvent.click(screen.getByRole('button', { name: reportsPage.expandAria }));
 
-    const area = container.querySelector('[data-expanded="true"]') as HTMLElement;
+    const area = container.querySelector('#report-adj-rejected') as HTMLElement;
     expect(area.textContent).toContain(reportsPage.detail.rejectedBy);
     expect(area.textContent).toContain(reportsPage.detail.rejectionReason);
     expect(area.textContent).toContain('La foto no muestra el lote');
@@ -429,5 +470,62 @@ describe('the report status', () => {
     renderContainer();
 
     expect(within(screen.getByRole('button', { name: reportsPage.expandAria }).closest('[data-slot="base-card"]') as HTMLElement).getAllByText(recent.statusPending).length).toBeGreaterThan(0);
+  });
+});
+
+describe('loadExpiryReportsPage', () => {
+  it('clamps a stale page past the end to the last one and returns that page (12 reports, 10 per page)', async () => {
+    actionCalls.length = 0;
+    const { result, page } = await loadExpiryReportsPage('shop', { page: '99' });
+
+    expect(page).toBe(2);
+    expect(result.payload?.adjustments).toHaveLength(2);
+    expect(actionCalls.at(-1)?.page).toBe('2');
+  });
+
+  it('keeps an existing page as it is, with one read', async () => {
+    actionCalls.length = 0;
+    const { page, result } = await loadExpiryReportsPage('shop', { page: '1' });
+
+    expect(page).toBe(1);
+    expect(result.payload?.adjustments).toHaveLength(10);
+    expect(actionCalls).toHaveLength(1);
+  });
+
+  it('reads with the page size of the URL when it is an option', async () => {
+    actionCalls.length = 0;
+    const { pageSize, result } = await loadExpiryReportsPage('shop', { pageSize: '25' });
+
+    expect(pageSize).toBe(25);
+    expect(actionCalls.at(-1)?.pageSize).toBe('25');
+    expect(result.payload?.adjustments).toHaveLength(12);
+  });
+
+  it('renders the clamped page with the footer on page 2, not the empty state', async () => {
+    const { result, page, pageSize } = await loadExpiryReportsPage('shop', { page: '99' });
+    const adjustments = (result.payload?.adjustments ?? []).map((row) => makeAdjustment({ id: row.id }));
+    const { container } = renderContainer({ adjustments, total: result.payload?.total, page, pageSize });
+
+    expect(screen.queryByText(reportsPage.emptyTitle)).toBeNull();
+    expect(screen.getAllByRole('button', { name: reportsPage.expandAria })).toHaveLength(2);
+    expect(container.textContent).toContain('11');
+    expect(container.textContent).toContain('de 12');
+  });
+
+  it('keeps the real empty state on page 1 when there is no report at all', () => {
+    renderContainer({ adjustments: [], total: 0, page: 1 });
+
+    expect(screen.getByText(reportsPage.emptyTitle)).toBeDefined();
+  });
+});
+
+describe('the batch banner', () => {
+  it('shows the notice only while the list is scoped to a batch', () => {
+    const { container, unmount } = render(<ExpiryReportsBatchBanner />);
+    expect(container.textContent).toBe('');
+    unmount();
+
+    render(<ExpiryReportsBatchBanner batchId="b1" />);
+    expect(screen.getByRole('status').textContent).toContain(reportsPage.batchFilterNotice);
   });
 });

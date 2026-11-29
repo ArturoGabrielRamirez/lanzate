@@ -99,4 +99,6 @@ export const LIST_PAGE_AUDIT_FILES: string[] = [
   'features/product-expiry/components/expiry-report-detail.tsx',
   'features/product-expiry/components/report-row-actions.tsx',
   'features/product-expiry/utils/parse-expiry-reports-params.ts',
+  'features/product-expiry/utils/load-expiry-reports-page.ts',
+  'features/product-expiry/components/expiry-reports-batch-banner.tsx',
 ];

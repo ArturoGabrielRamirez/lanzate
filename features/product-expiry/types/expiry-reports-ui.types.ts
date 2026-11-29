@@ -36,6 +36,18 @@ export interface ParsedExpiryReportsParams {
   query: Record<string, string | string[] | undefined>;
 }
 
+export interface LoadedExpiryReportsPage {
+  /** The action's response (of the clamped page when the asked one was past the end). */
+  result: Awaited<ReturnType<typeof import('@/features/product-expiry/actions/get-batch-adjustments-by-store.action').getBatchAdjustmentsByStoreAction>>;
+  /** Effective page: the asked one, or the last when it was past the end. */
+  page: number;
+  pageSize: number;
+}
+
+export interface ExpiryReportsBatchBannerProps {
+  batchId?: string;
+}
+
 export interface RecentReportsDialogProps {
   subdomain: string;
   isOwnerOrAdmin: boolean;
