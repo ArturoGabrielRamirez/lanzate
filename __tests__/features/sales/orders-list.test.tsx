@@ -19,6 +19,7 @@
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@/__tests__/helpers/render-with-intl';
+import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store';
 import messages from '@/messages/es.json';
 
 mock.module('@/features/global/hooks/use-mobile', () => ({ useIsMobile: () => false }));
@@ -245,6 +246,23 @@ describe('the row actions', () => {
     const view = container.querySelector('[data-keyboard-view]') as HTMLElement;
     expect(view.getAttribute('aria-label')).toBe(t.cardRow.viewDetails);
     expect(view.getAttribute('href')).toEndWith('/stores/shop/orders/ord-1');
+  });
+
+  it('shows the I and Enter shortcut badges only on the selected row', () => {
+    const previousHintMode = useKeyboardShortcutsStore.getState().hintMode;
+    useKeyboardShortcutsStore.setState({ hintMode: 'inline' });
+    try {
+      renderRow(makeOrder(), { isSelected: true });
+      expect(screen.queryByText('I')).not.toBeNull();
+      expect(screen.queryByText('↵')).not.toBeNull();
+      cleanup();
+
+      renderRow(makeOrder(), { isSelected: false });
+      expect(screen.queryByText('I')).toBeNull();
+      expect(screen.queryByText('↵')).toBeNull();
+    } finally {
+      useKeyboardShortcutsStore.setState({ hintMode: previousHintMode });
+    }
   });
 
   it('opens the receipt of the order in a new tab from the print action', () => {

@@ -19,7 +19,6 @@ import {
 } from '@/features/product-expiry/constants';
 import {
   PRODUCT_DEFAULT_PAGE_SIZE,
-  PRODUCT_PAGE_SIZE_OPTIONS,
 } from '@/features/products/constants';
 import { SALE_EVENT_DEFAULT_PAGE_SIZE } from '@/features/sale-events/constants';
 import { ORDER_DEFAULT_PAGE_SIZE } from '@/features/sales/constants';
@@ -51,9 +50,5 @@ describe('pagination constants', () => {
     for (const value of defaults) {
       expect(PAGE_SIZE_OPTIONS as readonly string[]).toContain(String(value));
     }
-  });
-
-  it('the product options are derived from PAGE_SIZE_OPTIONS', () => {
-    expect([...PRODUCT_PAGE_SIZE_OPTIONS]).toEqual(PAGE_SIZE_OPTIONS.map(Number));
   });
 });
