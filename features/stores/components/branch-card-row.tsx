@@ -168,8 +168,9 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                                 key: 'set-main',
                                 label: t('setMainAria'),
                                 icon: <Star />,
-                                hidden: branch.isMain,
-                                disabled: isSettingMain,
+                                // State of the item, not a permission: drawn disabled with the reason
+                                disabled: branch.isMain || isSettingMain,
+                                disabledReason: branch.isMain ? t('alreadyMain') : undefined,
                                 onSelect: handleSetMain,
                             },
                             {

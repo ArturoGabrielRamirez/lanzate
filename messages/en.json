@@ -1791,6 +1791,7 @@
       "editAria": "Edit branch",
       "deleteAria": "Delete branch",
       "setMainAria": "Set as main",
+      "alreadyMain": "This is already the main branch",
       "setMainSuccess": "Main branch updated.",
       "setMainFailed": "Could not update the main branch.",
       "moreOptionsAria": "More options",

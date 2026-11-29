@@ -1795,6 +1795,7 @@
       "editAria": "Editar sucursal",
       "deleteAria": "Eliminar sucursal",
       "setMainAria": "Marcar como principal",
+      "alreadyMain": "Esta ya es la sucursal principal",
       "setMainSuccess": "Sucursal principal actualizada.",
       "setMainFailed": "No se pudo actualizar la sucursal principal.",
       "moreOptionsAria": "Más opciones",

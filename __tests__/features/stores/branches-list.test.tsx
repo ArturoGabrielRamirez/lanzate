@@ -9,7 +9,8 @@
 
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 
-import { cleanup, fireEvent, render, screen } from '@/__tests__/helpers/render-with-intl';
+import { cleanup, fireEvent, render, screen, waitFor } from '@/__tests__/helpers/render-with-intl';
+import messages from '@/messages/es.json';
 
 
 
@@ -86,10 +87,20 @@ describe('BranchCardRow actions', () => {
     expect(await screen.findByText('Eliminar sucursal')).not.toBeNull();
   });
 
-  it('does not offer "set as main" on the main branch', () => {
+  it('draws "set as main" disabled, with the reason as tooltip, on the main branch', async () => {
     renderRow({ isMain: true });
 
-    expect(screen.queryByRole('button', { name: 'Marcar como principal' })).toBeNull();
+    const button = screen.getByRole('button', { name: 'Marcar como principal' }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.focus(button);
+    fireEvent.pointerMove(button);
+    await waitFor(() => expect(screen.getAllByText(messages.store.branches.alreadyMain).length).toBeGreaterThan(0));
+  });
+
+  it('keeps "set as main" enabled on a branch that is not the main one', () => {
+    renderRow({ isMain: false });
+
+    expect((screen.getByRole('button', { name: 'Marcar como principal' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('hides the transfer action without stock permission', () => {
@@ -116,5 +127,24 @@ describe('BranchCardRow actions', () => {
       const classes = button.className.split(/\s+/);
       for (const cls of ['size-6', 'border', 'border-primary', 'bg-transparent']) expect(classes).toContain(cls);
     }
+  });
+});
+
+describe('BranchListContainer paging', () => {
+  it('shows the effective page in the footer (page 2 of 12) and its rows, not the empty state', async () => {
+    const { BranchListContainer } = await import('@/features/stores/components/branch-list-container');
+    const rows = [
+      { ...(branch as object), id: 'b10', name: 'Sucursal 10' },
+      { ...(branch as object), id: 'b11', name: 'Sucursal 11' },
+    ] as never[];
+
+    const { container } = render(
+      <BranchListContainer branches={rows} total={12} page={2} pageSize={10} storeId="s1" subdomain="shop" canManageStock />,
+    );
+
+    expect(screen.queryByText(messages.store.branches.emptyTitle)).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Ver detalles' })).toHaveLength(2);
+    expect(container.textContent).toContain('11');
+    expect(container.textContent).toContain('de 12');
   });
 });
