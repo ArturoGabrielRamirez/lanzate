@@ -2,7 +2,6 @@
 import type { WITHDRAWAL_LIST_SCOPES } from '@/features/withdrawal-requests/constants/withdrawal-admin.constants'
 
 import type { OrderPaymentStatus, WithdrawalRequestStatus } from '@prisma/client'
-import type { ReactNode } from 'react'
 
 export type WithdrawalListScope = (typeof WITHDRAWAL_LIST_SCOPES)[number]
 
@@ -74,9 +73,13 @@ export interface OrdersViewToggleProps {
 export interface WithdrawalListContainerProps {
   requests: WithdrawalRequestListItem[]
   total: number
+  /** Effective page the server read. */
+  page: number
+  /** Effective page size the server read (one of the footer's options). */
+  pageSize: number
+  /** The scope of the URL: it decides which empty message shows. */
+  scope: WithdrawalListScope
   subdomain: string
-  /** The orders / withdrawals switch, drawn at the right end of the filter row. */
-  viewToggle?: ReactNode
 }
 
 export interface WithdrawalRequestRowProps {

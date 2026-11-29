@@ -1,13 +1,13 @@
 'use client'
 
-import { Undo2 } from 'lucide-react'
+import { Eye, Undo2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Badge } from '@/features/global/components/badge/badge'
 import { BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card'
-import { ViewDetailsButton } from '@/features/global/components/button/view-details-button'
 import { IndustrialTableRow } from '@/features/global/components/industrial-table'
-import { formatOrderDate } from '@/features/sales/utils/format-order-date'
+import { RowActions } from '@/features/global/components/row-actions/row-actions'
+import { formatDisplayDateTime } from '@/features/global/utils/format-display-date'
 import { WithdrawalStatusBadge } from '@/features/withdrawal-requests/components/withdrawal-status-badge'
 import { WITHDRAWAL_ROW_GRID_CLASSNAME } from '@/features/withdrawal-requests/constants/withdrawal-admin.constants'
 import type { WithdrawalRequestRowProps } from '@/features/withdrawal-requests/types/withdrawal-admin.types'
@@ -16,10 +16,12 @@ import { Link } from '@/i18n/navigation'
 /**
  * One withdrawal request: its code and who asked; the order (from xl; below, in
  * the description); the state with the flags that need attention (late,
- * unanswered, order not confirmed); and when it arrived.
+ * unanswered, order not confirmed); and when it arrived. The one action (view) goes through the
+ * shared RowActions.
  */
 export function WithdrawalRequestRow({ request, subdomain }: WithdrawalRequestRowProps) {
   const t = useTranslations('orders.withdrawals')
+  const tActions = useTranslations('global.actions')
   const detailHref = `/stores/${subdomain}/orders/withdrawals/${request.id}` as const
   const orderLabel = request.orderNumber === null ? null : `#${String(request.orderNumber).padStart(4, '0')}`
 
@@ -80,11 +82,17 @@ export function WithdrawalRequestRow({ request, subdomain }: WithdrawalRequestRo
       </BaseCardContent>
 
       <BaseCardContent className="hidden items-center justify-center md:flex">
-        <span className="text-xs tabular-nums">{formatOrderDate(request.createdAt)}</span>
+        <span className="text-xs tabular-nums">{formatDisplayDateTime(request.createdAt)}</span>
       </BaseCardContent>
 
       <BaseCardFooter align="center">
-        <ViewDetailsButton href={detailHref} size="icon-xs" variant="ghost" />
+        <RowActions
+          menuTitle={t('moreActions')}
+          menuDescription={`${request.code} · ${request.customerName}`}
+          actions={[
+            { key: 'view', kind: 'view', label: tActions('viewDetails'), icon: <Eye />, href: detailHref },
+          ]}
+        />
       </BaseCardFooter>
     </IndustrialTableRow>
   )

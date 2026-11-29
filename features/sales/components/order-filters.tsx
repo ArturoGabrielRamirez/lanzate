@@ -8,6 +8,7 @@ import { ActiveFiltersBadge } from '@/features/global/components/active-filters-
 import { FiltersDialog, FiltersDialogField } from '@/features/global/components/filters-dialog/filters-dialog';
 import { InputField } from '@/features/global/components/form';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
+import { ListToolbar } from '@/features/global/components/list-toolbar/list-toolbar';
 import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { SearchField } from '@/features/global/components/search-field/search-field';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
@@ -19,9 +20,8 @@ import {
 } from '@/features/sales/constants';
 import type { OrderFiltersProps } from '@/features/sales/types/components';
 import type { OrderFilterOptionDefinition } from '@/features/sales/types/order-filter-options.types';
-import { cn } from '@/features/shadcn/utils/cn';
 
-export function OrderFilters({ className = '', trailingActions }: OrderFiltersProps) {
+export function OrderFilters({ trailing, primaryAction }: OrderFiltersProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
 
@@ -122,74 +122,72 @@ export function OrderFilters({ className = '', trailingActions }: OrderFiltersPr
   }, []);
 
   return (
-    <div className={cn('flex flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between', className)}>
-      {/* Left side: search, filters and the active-filters marker */}
-      <div className="flex w-full flex-1 items-center gap-2 md:w-auto">
-            <div className="flex-1 md:flex-none md:w-55" data-keyboard-search="orders">
-              <WithShortcut letter="B">
-                <SearchField
-                  label={t('orders.filters.searchLabel')}
-                  placeholder={t('orders.filters.searchPlaceholder')}
-                  value={localSearch}
-                  onValueChange={setLocalSearch}
-                  clearLabel={t('orders.filters.searchClearAria')}
-                  isPending={isPending}
-                />
-              </WithShortcut>
-            </div>
-
-
-            {/* F opens it (FiltersDialog's own shortcut) */}
-            <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending}>
-              <FiltersDialogField label={t('orders.filters.statusLabel')}>
-                <OptionSelect
-                  value={optimisticStatus}
-                  onChange={handleStatusChange}
-                  options={toOptions(ORDER_LIFECYCLE_STATUS_FILTER_OPTIONS)}
-                />
-              </FiltersDialogField>
-              <FiltersDialogField label={t('orders.filters.paymentStatusLabel')}>
-                <OptionSelect
-                  value={params.paymentStatus}
-                  onChange={handlePaymentStatusChange}
-                  options={toOptions(ORDER_PAYMENT_STATUS_FILTER_OPTIONS)}
-                />
-              </FiltersDialogField>
-              <FiltersDialogField label={t('orders.filters.channelLabel')}>
-                <OptionSelect
-                  value={params.channel}
-                  onChange={handleChannelChange}
-                  options={toOptions(ORDER_CHANNEL_FILTER_OPTIONS)}
-                />
-              </FiltersDialogField>
-              <FiltersDialogField label={t('orders.filters.dateFromLabel')}>
-                <InputField
-                  label={t('orders.filters.dateFromLabel')}
-                  placeholder=""
-                  hideLabel
-                  type="date"
-                  value={params.dateFrom}
-                  max={params.dateTo || undefined}
-                  onChange={(e) => void setParams({ dateFrom: e.currentTarget.value, page: 1 })}
-                />
-              </FiltersDialogField>
-              <FiltersDialogField label={t('orders.filters.dateToLabel')}>
-                <InputField
-                  label={t('orders.filters.dateToLabel')}
-                  placeholder=""
-                  hideLabel
-                  type="date"
-                  value={params.dateTo}
-                  min={params.dateFrom || undefined}
-                  onChange={(e) => void setParams({ dateTo: e.currentTarget.value, page: 1 })}
-                />
-              </FiltersDialogField>
-            </FiltersDialog>
-
-            <ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />
-      </div>
-
-      {trailingActions}
-    </div>
+    <ListToolbar
+      search={
+        <div className="min-w-0 flex-1 md:w-55 md:flex-none" data-keyboard-search="orders">
+          <WithShortcut letter="B">
+            <SearchField
+              label={t('orders.filters.searchLabel')}
+              placeholder={t('orders.filters.searchPlaceholder')}
+              value={localSearch}
+              onValueChange={setLocalSearch}
+              clearLabel={t('orders.filters.searchClearAria')}
+              isPending={isPending}
+            />
+          </WithShortcut>
+        </div>
+      }
+      filters={
+        // F opens it (FiltersDialog's own shortcut)
+        <FiltersDialog count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending}>
+          <FiltersDialogField label={t('orders.filters.statusLabel')}>
+            <OptionSelect
+              value={optimisticStatus}
+              onChange={handleStatusChange}
+              options={toOptions(ORDER_LIFECYCLE_STATUS_FILTER_OPTIONS)}
+            />
+          </FiltersDialogField>
+          <FiltersDialogField label={t('orders.filters.paymentStatusLabel')}>
+            <OptionSelect
+              value={params.paymentStatus}
+              onChange={handlePaymentStatusChange}
+              options={toOptions(ORDER_PAYMENT_STATUS_FILTER_OPTIONS)}
+            />
+          </FiltersDialogField>
+          <FiltersDialogField label={t('orders.filters.channelLabel')}>
+            <OptionSelect
+              value={params.channel}
+              onChange={handleChannelChange}
+              options={toOptions(ORDER_CHANNEL_FILTER_OPTIONS)}
+            />
+          </FiltersDialogField>
+          <FiltersDialogField label={t('orders.filters.dateFromLabel')}>
+            <InputField
+              label={t('orders.filters.dateFromLabel')}
+              placeholder=""
+              hideLabel
+              type="date"
+              value={params.dateFrom}
+              max={params.dateTo || undefined}
+              onChange={(e) => void setParams({ dateFrom: e.currentTarget.value, page: 1 })}
+            />
+          </FiltersDialogField>
+          <FiltersDialogField label={t('orders.filters.dateToLabel')}>
+            <InputField
+              label={t('orders.filters.dateToLabel')}
+              placeholder=""
+              hideLabel
+              type="date"
+              value={params.dateTo}
+              min={params.dateFrom || undefined}
+              onChange={(e) => void setParams({ dateTo: e.currentTarget.value, page: 1 })}
+            />
+          </FiltersDialogField>
+        </FiltersDialog>
+      }
+      activeFilters={<ActiveFiltersBadge count={activeFiltersCount} onClear={handleClearFilters} isPending={isPending} />}
+      trailing={trailing}
+      primaryAction={primaryAction}
+    />
   );
 }

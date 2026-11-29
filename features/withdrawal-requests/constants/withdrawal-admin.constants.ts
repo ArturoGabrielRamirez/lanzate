@@ -1,5 +1,3 @@
-import type { WithdrawalRequestStatus } from '@prisma/client'
-
 /**
  * Constants of the store's withdrawal requests screen (Pedidos > Arrepentimientos).
  */
@@ -23,11 +21,3 @@ export const WITHDRAWAL_CANDIDATE_SEARCH_DAYS = 90
 
 /** Columns: request, [order from xl], status, date, actions. */
 export const WITHDRAWAL_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1fr_1fr_88px] xl:grid-cols-[2fr_1fr_1.2fr_1fr_88px]'
-
-/** Badge color of each state of a request. */
-export const WITHDRAWAL_STATUS_BADGE_VARIANT: Record<WithdrawalRequestStatus, 'info' | 'warning' | 'success' | 'muted'> = {
-  RECEIVED: 'info',
-  IN_PROGRESS: 'warning',
-  RESOLVED: 'success',
-  REJECTED: 'muted',
-}

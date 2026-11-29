@@ -5123,7 +5123,11 @@
       "noOrdersDescriptionLine1": "There are no orders in this store yet.",
       "noOrdersDescriptionLine2": "Orders will appear here once created from the POS or storefront.",
       "noResultsFiltered": "No orders matched the applied filters.",
-      "errorLoading": "Error loading orders. Please try again."
+      "errorLoading": "Error loading orders. Please try again.",
+      "newSale": "New sale",
+      "bannerUnpaidTitle": "Pending payments",
+      "bannerUnpaidMessage": "{count, plural, one {# open order has not received any payment yet.} other {# open orders have not received any payment yet.}}",
+      "bannerUnpaidAction": "View unpaid orders"
     },
     "cardRow": {
       "unknownCustomer": "Unknown customer",
@@ -5559,6 +5563,7 @@
     },
     "withdrawals": {
       "pageTitle": "Withdrawals",
+      "moreActions": "More actions",
       "orderShort": "Order {order}",
       "noOrder": "No linked order",
       "scope": {

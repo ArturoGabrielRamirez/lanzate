@@ -28,8 +28,10 @@ describe('parseWithdrawalListParams', () => {
     })
   })
 
-  it('caps the page size', () => {
-    expect(parseWithdrawalListParams({ pageSize: '100000' }).pageSize).toBe(100)
+  it('only accepts the page sizes the footer offers', () => {
+    expect(parseWithdrawalListParams({ pageSize: '100' }).pageSize).toBe(100)
+    expect(parseWithdrawalListParams({ pageSize: '100000' }).pageSize).toBe(WITHDRAWAL_LIST_PAGE_SIZE)
+    expect(parseWithdrawalListParams({ pageSize: '5' }).pageSize).toBe(WITHDRAWAL_LIST_PAGE_SIZE)
   })
 
   it('takes the first value when a param repeats', () => {

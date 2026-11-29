@@ -67,7 +67,7 @@ describe('OrdersViewToggle', () => {
 
 describe('WithdrawalRequestListContainer', () => {
   it('shows each request with its code, buyer and state', () => {
-    const { getAllByText, getByText } = render(<WithdrawalRequestListContainer requests={[request]} total={1} subdomain="mitienda" />)
+    const { getAllByText, getByText } = render(<WithdrawalRequestListContainer requests={[request]} total={1} page={1} pageSize={10} scope="all" subdomain="mitienda" />)
     expect(getByText('ARR-ABCDEFGH')).toBeTruthy()
     expect(getAllByText(/Ana Pérez/).length).toBeGreaterThan(0)
     // "Recibida" is the state badge and also the date column's header
@@ -76,14 +76,14 @@ describe('WithdrawalRequestListContainer', () => {
 
   it('flags an unanswered, late request', () => {
     const { getByText } = render(
-      <WithdrawalRequestListContainer requests={[{ ...request, unanswered: true, isLate: true }]} total={1} subdomain="mitienda" />,
+      <WithdrawalRequestListContainer requests={[{ ...request, unanswered: true, isLate: true }]} total={1} page={1} pageSize={10} scope="all" subdomain="mitienda" />,
     )
     expect(getByText('Sin respuesta +24 h')).toBeTruthy()
     expect(getByText('Fuera de plazo')).toBeTruthy()
   })
 
   it('shows the empty state without requests', () => {
-    const { getByText } = render(<WithdrawalRequestListContainer requests={[]} total={0} subdomain="mitienda" />)
+    const { getByText } = render(<WithdrawalRequestListContainer requests={[]} total={0} page={1} pageSize={10} scope="all" subdomain="mitienda" />)
     expect(getByText('Todavía no hay solicitudes de arrepentimiento')).toBeTruthy()
   })
 })
@@ -121,7 +121,7 @@ describe('WithdrawalRequestDetail', () => {
 
 describe('WithdrawalRequestListContainer with an unpaid order', () => {
   it('flags the request whose order was not paid', () => {
-    const { getByText } = render(<WithdrawalRequestListContainer requests={[{ ...request, orderUnpaid: true }]} total={1} subdomain="mitienda" />)
+    const { getByText } = render(<WithdrawalRequestListContainer requests={[{ ...request, orderUnpaid: true }]} total={1} page={1} pageSize={10} scope="all" subdomain="mitienda" />)
     expect(getByText('Pedido sin pagar')).toBeTruthy()
   })
 })

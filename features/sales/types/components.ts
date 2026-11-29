@@ -22,9 +22,10 @@ export interface PaymentStatusBadgeProps {
 }
 
 export interface OrderFiltersProps {
-  className?: string;
-  /** Controls at the right end of the filter row (the orders / withdrawals switch). */
-  trailingActions?: ReactNode;
+  /** Controls before the main button, at the right end of the filter row (the orders / withdrawals switch). */
+  trailing?: ReactNode;
+  /** The page's main button, last in the row ("Nueva venta"). */
+  primaryAction?: ReactNode;
 }
 
 export interface OrderCardRowProps {
@@ -41,8 +42,13 @@ export interface OrdersPageProps {
 export interface OrderListContainerProps {
   orders: OrderListItem[];
   total: number;
-  storeId: string;
+  /** Effective page the server read. */
+  page: number;
+  /** Effective page size the server read (one of the footer's options). */
+  pageSize: number;
   subdomain: string;
+  /** Some filter is applied: an empty list then means "nothing matched". */
+  hasFilters: boolean;
 }
 
 export interface PaymentRow {

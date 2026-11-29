@@ -5127,7 +5127,11 @@
       "noOrdersDescriptionLine1": "Aún no hay órdenes en esta tienda.",
       "noOrdersDescriptionLine2": "Las órdenes aparecerán aquí cuando se creen desde el POS o la tienda.",
       "noResultsFiltered": "No se encontraron órdenes con los filtros aplicados.",
-      "errorLoading": "Error al cargar las órdenes. Por favor, inténtalo de nuevo."
+      "errorLoading": "Error al cargar las órdenes. Por favor, inténtalo de nuevo.",
+      "newSale": "Nueva venta",
+      "bannerUnpaidTitle": "Pagos pendientes",
+      "bannerUnpaidMessage": "{count, plural, one {# orden abierta todavía no recibió ningún pago.} other {# órdenes abiertas todavía no recibieron ningún pago.}}",
+      "bannerUnpaidAction": "Ver órdenes sin pagar"
     },
     "cardRow": {
       "unknownCustomer": "Cliente desconocido",
@@ -5564,6 +5568,7 @@
     "withdrawals": {
       "pageTitle": "Arrepentimientos",
       "orderShort": "Pedido {order}",
+      "moreActions": "Más acciones",
       "noOrder": "Sin pedido asociado",
       "scope": {
         "ariaLabel": "Qué solicitudes ver",
