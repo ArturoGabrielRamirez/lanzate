@@ -8353,6 +8353,20 @@
     },
     "viewDetailTooltip": "Ver detalle",
     "deletedUser": "Usuario eliminado",
+    "export": {
+      "label": "Exportar CSV",
+      "tooMany": "Hay más de {max} registros con estos filtros. Acotá el rango de fechas y volvé a exportar.",
+      "columns": {
+        "id": "ID",
+        "date": "Fecha",
+        "user": "Usuario",
+        "action": "Acción",
+        "entityType": "Tipo",
+        "entityName": "Entidad",
+        "entityId": "ID de la entidad",
+        "details": "Detalles"
+      }
+    },
     "filters": {
       "searchLabel": "Buscar actividad",
       "searchPlaceholder": "Buscar actividad...",

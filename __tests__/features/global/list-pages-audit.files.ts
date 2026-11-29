@@ -150,4 +150,15 @@ export const LIST_PAGE_AUDIT_FILES: string[] = [
   'features/withdrawal-requests/utils/load-withdrawal-requests-page.ts',
   'features/withdrawal-requests/utils/parse-withdrawal-list-params.ts',
   'features/withdrawal-requests/constants/withdrawal-status-tone.constants.ts',
+  // history (activity log)
+  'app/[locale]/(private)/stores/[subdomain]/history/page.tsx',
+  'features/activity-log/components/activity-log-filters.tsx',
+  'features/activity-log/components/activity-log-export-button.tsx',
+  'features/activity-log/components/activity-log-container.tsx',
+  'features/activity-log/components/activity-log-fetcher.tsx',
+  'features/activity-log/components/activity-log-footer.tsx',
+  'features/activity-log/components/activity-log-column-header.tsx',
+  'features/activity-log/components/activity-log-skeleton.tsx',
+  'features/activity-log/components/activity-log-card-row.tsx',
+  'features/activity-log/utils/load-activity-log-page.ts',
 ];

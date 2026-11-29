@@ -26,7 +26,9 @@ import {
   TooltipTrigger,
 } from '@/features/global/components/tooltip/tooltip';
 import { Text } from '@/features/global/components/typography/text/text';
+import { ROW_ACTION_BUTTON_SIZE, ROW_ACTION_BUTTON_VARIANT } from '@/features/global/constants/row-actions.constants';
 import { formatTimeAgo } from '@/features/global/utils/date-formatting';
+import { formatDisplayDateTime } from '@/features/global/utils/format-display-date';
 
 export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardProps) {
   const t = useTranslations('activityLog');
@@ -43,7 +45,8 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
   const detailText = useActivityDetailText(entry);
   const badgeVariant = ENTITY_BADGE_VARIANT[entry.entityType] ?? FALLBACK_BADGE_VARIANT;
   const relativeTime = formatTimeAgo(entry.createdAt, locale);
-  const fullDate = new Date(entry.createdAt).toLocaleString(locale);
+  const fullDate = formatDisplayDateTime(entry.createdAt);
+  const expandableId = `activity-log-${entry.id}`;
 
   const entityHref = entry.entityId && ENTITY_ROUTES[entry.entityType]
     ? ENTITY_ROUTES[entry.entityType](subdomain, entry.entityId)
@@ -130,6 +133,8 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
       <BaseCardFooter align="center" className="gap-1.5">
         {entityHref ? (
           <ViewDetailsButton
+            variant={ROW_ACTION_BUTTON_VARIANT}
+            size={ROW_ACTION_BUTTON_SIZE}
             href={entityHref}
             label={t('viewDetailTooltip')}
             data-row-interactive="true"
@@ -140,16 +145,17 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
         )}
 
         <ExpandToggleButton
-          variant="outline"
-          size="icon-xs"
+          variant={ROW_ACTION_BUTTON_VARIANT}
+          size={ROW_ACTION_BUTTON_SIZE}
           isExpanded={expanded}
           onToggle={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
+          aria-controls={expandableId}
           data-row-interactive="true"
         />
       </BaseCardFooter>
 
       {/* Expandable — entity badge + ID + details */}
-      <BaseCardExpandable>
+      <BaseCardExpandable id={expandableId}>
         <div className="flex flex-col gap-2 px-4 pb-3 pt-2 border-t border-border/50">
           <div className="flex items-center gap-2">
             <Badge variant={badgeVariant} size="sm">
