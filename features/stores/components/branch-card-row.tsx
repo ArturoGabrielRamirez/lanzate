@@ -77,10 +77,10 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                         <Avatar shape="square" alt={branch.name}>
                             <div className={cn(
                                 "flex h-full w-full items-center justify-center",
-                                branch.isMain ? "bg-amber-500/20" : "bg-primary/20"
+                                branch.isMain ? "bg-warning/20" : "bg-primary/20"
                             )}>
                                 {branch.isMain
-                                    ? <Star className="h-4 w-4 text-amber-500" />
+                                    ? <Star className="h-4 w-4 text-warning-text" />
                                     : <Store className="h-4 w-4 text-primary" />
                                 }
                             </div>
