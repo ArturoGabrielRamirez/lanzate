@@ -10,6 +10,7 @@ import {
   changePasswordSchema,
   type ChangePasswordInput,
 } from '@/features/auth/schemas/auth.schema';
+import { closeOtherSessionsService } from '@/features/auth/services/close-other-sessions.service';
 import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
@@ -28,9 +29,10 @@ import { createClient } from '@/lib/supabase/server';
  * 2. Call requireAuth() to get the authenticated user
  * 3. Reauthenticate: verify currentPassword via signInWithPassword
  * 4. Update password via Supabase Auth updateUser method
- * 5. Fire-and-forget: log PASSWORD_CHANGE activity
- * 6. Revalidate /profile/password path
- * 7. Return success response
+ * 5. Close the account's other sessions (signOut scope 'others', same client)
+ * 6. Fire-and-forget: log PASSWORD_CHANGE activity
+ * 7. Revalidate /profile/password path
+ * 8. Return success response (short message if closing the other sessions failed)
  *
  * Security Note:
  * - Reauthentication ensures the current password is known before changing it
@@ -82,6 +84,10 @@ export async function handleChangePasswordAction(input: ChangePasswordInput) {
       throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 
+    // Same client: others = every session except the one this client holds.
+    // A failure here never fails the action (the password already changed).
+    const othersClosed = await closeOtherSessionsService(supabase);
+
     // Fire-and-forget: log password change activity — never block response
     fireLog({
       userId: dbUser.id,
@@ -92,6 +98,11 @@ export async function handleChangePasswordAction(input: ChangePasswordInput) {
 
     revalidatePath('/profile/password');
 
-    return formatSuccess(AUTH_SUCCESS_MESSAGES.PASSWORD_CHANGE, null);
+    return formatSuccess(
+      othersClosed
+        ? AUTH_SUCCESS_MESSAGES.PASSWORD_CHANGE
+        : AUTH_SUCCESS_MESSAGES.PASSWORD_CHANGE_SHORT,
+      null,
+    );
   });
 }
