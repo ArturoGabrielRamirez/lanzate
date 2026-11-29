@@ -14,6 +14,7 @@ export const LIST_PAGE_AUDIT_FILES: string[] = [
   'features/stores/components/branch-list-column-header.tsx',
   'features/stores/components/branch-list-skeleton.tsx',
   'features/stores/utils/build-branches-banner.ts',
+  'features/stores/utils/load-branches-page.ts',
   'features/stores/data/count-branches-without-opening-hours.data.ts',
   // operations/employees
   'app/[locale]/(private)/stores/[subdomain]/operations/employees/page.tsx',
@@ -60,6 +61,7 @@ export const LIST_PAGE_AUDIT_FILES: string[] = [
   'features/products/components/product-list-column-header.tsx',
   'features/products/components/product-list-skeleton.tsx',
   'features/products/utils/build-products-banner.ts',
+  'features/products/utils/load-products-page.ts',
   'features/products/data/count-out-of-stock-products.data.ts',
   'features/products/constants/product-status-tone.constants.ts',
   // products/expiry

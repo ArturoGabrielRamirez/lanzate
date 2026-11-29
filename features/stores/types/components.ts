@@ -190,6 +190,9 @@ export interface StoreFloatingNavRegistrarProps {
 export interface BranchListContainerProps {
     branches: SerializedBranch[];
     total: number;
+    /** Effective page (already clamped by the server) and page size */
+    page: number;
+    pageSize: number;
     storeId: string;
     subdomain: string;
     /** Whether the current user can manage stock (gates the transfer-stock trigger) */

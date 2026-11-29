@@ -44,6 +44,8 @@ const itemVariants: Variants = {
 export function BranchListContainer({
     branches,
     total,
+    page,
+    pageSize,
     storeId,
     subdomain,
     canManageStock = true,
@@ -77,7 +79,7 @@ export function BranchListContainer({
         });
     };
 
-    const totalPages = Math.ceil(total / searchParams.pageSize);
+    const totalPages = Math.ceil(total / pageSize);
 
     // In-row edit shortcut — use data attribute to find selected row, avoiding motion.div ref forwarding issues
     useHotkeys('e', (e) => {
@@ -93,13 +95,13 @@ export function BranchListContainer({
     useHotkeys('comma', (e) => {
         if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
         e.preventDefault();
-        handlePageChange(searchParams.page - 1);
+        handlePageChange(page - 1);
     }, { enableOnFormTags: true });
 
     useHotkeys('period', (e) => {
         if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
         e.preventDefault();
-        handlePageChange(searchParams.page + 1);
+        handlePageChange(page + 1);
     }, { enableOnFormTags: true });
 
     return (
@@ -146,8 +148,8 @@ export function BranchListContainer({
                 )}
             </div>
             <ListFooter
-                currentPage={searchParams.page}
-                pageSize={searchParams.pageSize}
+                currentPage={page}
+                pageSize={pageSize}
                 totalItems={total}
                 onPageChange={handlePageChange}
                 onPageSizeChange={handlePageSizeChange}

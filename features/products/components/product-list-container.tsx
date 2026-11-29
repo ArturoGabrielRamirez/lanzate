@@ -47,6 +47,8 @@ const itemVariants: Variants = {
 export function ProductListContainer({
   products,
   total: _total,
+  page,
+  pageSize,
   storeId,
   subdomain,
   canCreate = true,
@@ -84,7 +86,7 @@ export function ProductListContainer({
     });
   };
 
-  const totalPages = Math.ceil(_total / searchParams.pageSize);
+  const totalPages = Math.ceil(_total / pageSize);
 
   const hasActiveFilters = [
     searchParams.search !== "",
@@ -134,13 +136,13 @@ export function ProductListContainer({
   useHotkeys('comma', (ev) => {
     if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
     ev.preventDefault();
-    handlePageChange(searchParams.page - 1);
+    handlePageChange(page - 1);
   }, { enableOnFormTags: true });
 
   useHotkeys('period', (ev) => {
     if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
     ev.preventDefault();
-    handlePageChange(searchParams.page + 1);
+    handlePageChange(page + 1);
   }, { enableOnFormTags: true });
 
   return (
@@ -218,8 +220,8 @@ export function ProductListContainer({
         )}
       </div>
       <ListFooter
-        currentPage={searchParams.page}
-        pageSize={searchParams.pageSize}
+        currentPage={page}
+        pageSize={pageSize}
         totalItems={_total}
         onPageChange={handlePageChange}
         onPageSizeChange={handlePageSizeChange}

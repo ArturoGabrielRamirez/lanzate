@@ -113,6 +113,9 @@ export interface ProductListContainerProps {
   products: ProductListItem[];
   /** Total number of products for pagination */
   total: number;
+  /** Effective page (already clamped by the server) and page size */
+  page: number;
+  pageSize: number;
   /** Total number of products in the store ignoring filters (quota checks) */
   totalAll: number;
   /** Store ID for the current store */

@@ -39,3 +39,13 @@ export interface BranchesPageProps {
     params: Promise<{ subdomain: string; locale: string }>;
     searchParams: Promise<RawSearchParams>;
 }
+
+/**
+ * Result of loading the page of branches a URL asks for. `payload` is null when the branches could
+ * not be read; `page` is the effective page (the last one when the URL asked for one past the end).
+ */
+export interface LoadedBranchesPage {
+    payload: PaginatedBranches | null;
+    page: number;
+    pageSize: number;
+}
