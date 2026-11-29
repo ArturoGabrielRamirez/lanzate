@@ -1,6 +1,17 @@
 # Unificación de las listas de la tienda: diseño
 
-Fecha: 2026-11-28. Estado: **pendiente de aprobación** (nada implementado).
+Fecha: 2026-11-28. Estado: **implementado** el 2026-11-29 en la rama `refactor/list-pages-unification` (20 tareas, plan en `plan.md`). La fila del historial de `agent-os/refactor-log.md` se agrega al mergear.
+
+## Decisiones que cambiaron respecto del primer borrador
+
+- **Paginación en servidor también en Cajas y Vencimientos:** el borrador la daba por hacer en el cliente; las tres listas leen `page` y `pageSize` de la URL y el servidor devuelve solo la página (cajas y productos con seguimiento siguen leyendo todo el conjunto en el servidor porque filtros y estado dependen de él). **Empleados** mantiene la paginación en el cliente, con el pie compartido.
+- **Sin banner en `operations/cash-registers`:** ya muestra las tarjetas de turnos abiertos más de 24 h y de conflictos.
+- **Breadcrumb de `products/expiry`:** el padre usa la etiqueta que ya existía ("Lotes"), no una nueva.
+- **Exportar CSV solo en turnos de caja e historial;** los reportes de lotes van sin exportar.
+- **Botones de fila `outline` + `icon-xs`** (constantes `ROW_ACTION_BUTTON_VARIANT` / `ROW_ACTION_BUTTON_SIZE`), no `ghost`: lo vigila el test de auditoría.
+- **Regla de visibilidad:** una acción que no aplica al estado se muestra deshabilitada con el motivo; solo las de permisos se ocultan.
+- **Cajas muestra la última apertura** de cada caja en su fila.
+- **Auditoría:** `__tests__/features/global/list-pages-audit.test.ts` lee los archivos de `list-pages-audit.files.ts` y falla ante formatos a mano, colores de estado fijos, contenedores sin `ListFooter`, botones de fila sin las constantes, más de un componente por archivo o tipos exportados fuera de `types/`.
 
 ## Intención
 
