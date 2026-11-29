@@ -57,7 +57,7 @@ export const FLYER_ALLOWED_DISPLAY_STATUSES = new Set(['RUNNING', 'SCHEDULED', '
  * Grid template shared by the campaigns table header, rows and skeleton:
  * campaign | discount | scope | status | dates | actions.
  */
-export const SALE_EVENT_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1.2fr_1.5fr_1fr_1.3fr_200px]';
+export const SALE_EVENT_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1.2fr_1.5fr_1fr_1.3fr_204px]';
 
 /** Number of columns of the campaigns table; its skeleton draws as many. */
 export const SALE_EVENT_LIST_COLUMNS = 6;

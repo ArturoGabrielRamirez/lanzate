@@ -3,7 +3,7 @@
  *
  * Covers:
  * - the order is view, edit, copy, duplicate, custom, whatever order they come in
- * - a destructive action is not a loose button: it is inside the "more actions" menu
+ * - every action, including destructive ones, is a separate button on desktop
  * - a disabled action is disabled and its tooltip shows the reason
  * - a hidden action is not in the DOM
  * - every button has an aria-label
@@ -11,12 +11,14 @@
  * - a click on the copy button does not bubble to the row
  */
 
-import { afterEach, describe, expect, it } from 'bun:test'
+import { afterEach, describe, expect, it, mock } from 'bun:test'
 
 import { cleanup, fireEvent, render, waitFor } from '@/__tests__/helpers/render-with-intl'
 import { RowActions } from '@/features/global/components/row-actions/row-actions'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import type { RowActionItem } from '@/features/global/types/row-actions.types'
+
+mock.module('@/features/global/hooks/use-mobile', () => ({ useIsMobile: () => false }))
 
 afterEach(() => {
   cleanup()
@@ -26,11 +28,6 @@ const icon = <svg />
 
 function renderActions(actions: RowActionItem[]) {
   return render(<RowActions actions={actions} menuTitle="Mas acciones" />)
-}
-
-function openMenu(getByRole: ReturnType<typeof render>['getByRole']) {
-  const trigger = getByRole('button', { name: 'Mas acciones' })
-  fireEvent.keyDown(trigger, { key: 'ArrowDown' })
 }
 
 describe('RowActions', () => {
@@ -44,14 +41,13 @@ describe('RowActions', () => {
     expect(labels).toEqual(['Ver', 'Editar', 'Custom'])
   })
 
-  it('puts a destructive action inside the menu, not as a loose button', async () => {
-    const { queryByRole, getByRole, findByRole } = renderActions([
+  it('puts every destructive action in the row on desktop', () => {
+    const { getByRole, queryByRole } = renderActions([
       { key: 'e', label: 'Editar', icon, kind: 'edit', onSelect: () => {} },
       { key: 'd', label: 'Eliminar', icon, destructive: true, onSelect: () => {} },
     ])
-    expect(queryByRole('button', { name: 'Eliminar' })).toBeNull()
-    openMenu(getByRole)
-    expect(await findByRole('menuitem', { name: 'Eliminar' })).toBeTruthy()
+    expect(getByRole('button', { name: 'Eliminar' })).toBeTruthy()
+    expect(queryByRole('button', { name: 'Mas acciones' })).toBeNull()
   })
 
   it('draws a disabled action disabled and its tooltip shows the reason', async () => {
@@ -116,16 +112,14 @@ describe('RowActions', () => {
     expect(getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Editar', 'Eliminar'])
   })
 
-  it('keeps a destructive action without a shortcut only inside the menu', async () => {
-    const { queryByRole, getByRole, findByRole } = renderActions([
+  it('keeps every destructive action visible without a menu', () => {
+    const { getByRole, queryByRole } = renderActions([
       { key: 'd', label: 'Eliminar', icon, destructive: true, onSelect: () => {} },
       { key: 's', label: 'Borrar rapido', icon, destructive: true, shortcut: '⌫', onSelect: () => {} },
     ])
-    expect(queryByRole('button', { name: 'Eliminar' })).toBeNull()
+    expect(getByRole('button', { name: 'Eliminar' })).toBeTruthy()
     expect(queryByRole('button', { name: 'Borrar rapido' })).toBeTruthy()
-    openMenu(getByRole)
-    expect(await findByRole('menuitem', { name: 'Eliminar' })).toBeTruthy()
-    expect(queryByRole('menuitem', { name: 'Borrar rapido' })).toBeNull()
+    expect(queryByRole('button', { name: 'Mas acciones' })).toBeNull()
   })
 
   it('shows the shortcut badge of the visible destructive button when the row is selected', () => {
@@ -152,26 +146,5 @@ describe('RowActions', () => {
     )
     fireEvent.click(getByRole('button', { name: 'Copiar' }))
     expect(rowClicks).toBe(0)
-  })
-})
-
-describe('RowActions menu items: the reason of a disabled action', () => {
-  it('shows the reason as a visible line of a disabled menu item', async () => {
-    const { getByRole, findByRole } = renderActions([
-      { key: 'd', label: 'Desactivar', icon, destructive: true, disabled: true, disabledReason: 'Cerrá los lotes antes', onSelect: () => {} },
-    ])
-    openMenu(getByRole)
-    const item = await findByRole('menuitem', { name: /Desactivar/ })
-    expect(item.textContent).toContain('Cerrá los lotes antes')
-    expect(item.getAttribute('title')).toBe('Cerrá los lotes antes')
-  })
-
-  it('shows no second line on an enabled menu item', async () => {
-    const { getByRole, findByRole } = renderActions([
-      { key: 'd', label: 'Eliminar', icon, destructive: true, disabledReason: 'No debería verse', onSelect: () => {} },
-    ])
-    openMenu(getByRole)
-    const item = await findByRole('menuitem', { name: 'Eliminar' })
-    expect(item.textContent).toBe('Eliminar')
   })
 })

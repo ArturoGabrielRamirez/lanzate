@@ -13,7 +13,7 @@ export interface RowActionItem {
   href?: string
   /** For kind 'copy': the text that goes to the clipboard. */
   copyValue?: string
-  /** Destructive actions live in the "more actions" menu, always last. */
+  /** Destructive actions sort last and keep their destructive style in the mobile sheet. */
   destructive?: boolean
   disabled?: boolean
   /** Text of the tooltip while the action is disabled. */

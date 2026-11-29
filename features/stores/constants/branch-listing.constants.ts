@@ -10,4 +10,4 @@ export function getBranchSortOptions(t: (key: string) => string) {
 }
 
 /** Grid template shared by the branches table header and rows. */
-export const BRANCH_ROW_GRID_CLASSNAME = "md:grid-cols-[2fr_1.5fr_1fr_1.5fr_160px]";
+export const BRANCH_ROW_GRID_CLASSNAME = "md:grid-cols-[2fr_1.5fr_1fr_1.5fr_204px]";

@@ -5,7 +5,7 @@ import type { CashRegisterMode } from '@prisma/client';
 
 /** Grid template shared by the cash-registers table header, its rows and its skeleton. */
 export const CASH_REGISTER_ROW_GRID_CLASSNAME =
-  'md:grid-cols-[2fr_1fr_1fr_152px] xl:grid-cols-[2fr_1fr_1fr_1.5fr_152px]';
+  'md:grid-cols-[2fr_1fr_1fr_264px] xl:grid-cols-[2fr_1fr_1fr_1.5fr_264px]';
 
 /** Grid template of the pending supplier payments table (stage 16): supplier and note, register, amount, actions. */
 export const SUPPLIER_PAYMENT_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1fr_1fr_120px]';
@@ -25,7 +25,7 @@ export const CASH_REGISTER_MODE_BADGE_VARIANTS: Record<CashRegisterMode, BadgeVa
 
 /** Grid template shared by the shift history header, its rows and its skeleton (stage 13). */
 export const CASH_SHIFT_HISTORY_ROW_GRID_CLASSNAME =
-  'md:grid-cols-[2fr_1fr_1fr_88px] xl:grid-cols-[2fr_1.2fr_1fr_1fr_1fr_88px]';
+  'md:grid-cols-[2fr_1fr_1fr_78px] xl:grid-cols-[2fr_1.2fr_1fr_1fr_1fr_78px]';
 
 /** Placeholder rows of the shift history while it loads. */
 export const CASH_SHIFT_HISTORY_SKELETON_ROWS = 5;

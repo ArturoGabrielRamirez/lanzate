@@ -10,4 +10,4 @@ export const ORDER_LIST_SKELETON_ROWS = 5;
 export const POS_SEARCH_SKELETON_TILES = 8;
 
 /** Grid template shared by the orders table header and rows. */
-export const ORDER_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1fr_1fr_1fr_1fr_80px]';
+export const ORDER_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1fr_1fr_1fr_1fr_114px]';
