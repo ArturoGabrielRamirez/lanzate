@@ -333,6 +333,9 @@ export function ProductCardRow({
                 label: t('products.cardRow.transferStock'),
                 icon: <ArrowRightLeft />,
                 hidden: !canManageStock,
+                // The transfer dialog needs a variant to move: without them the action says why it does nothing
+                disabled: product.variants.length === 0,
+                disabledReason: t('products.cardRow.noVariantsToTransfer'),
                 onSelect: () => setTransferOpen(true),
               },
               {

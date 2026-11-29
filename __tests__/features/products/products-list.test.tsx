@@ -165,6 +165,14 @@ describe('ProductCardRow actions', () => {
     await waitFor(() => expect(screen.getAllByText(cardRow.noSkuToCopy).length).toBeGreaterThan(0));
   });
 
+  it('draws transfer stock disabled, with a reason, when the product has no variants to move', () => {
+    renderRow(makeProduct([]));
+
+    expect((screen.getByRole('button', { name: cardRow.transferStock }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: cardRow.transferStock }) as HTMLButtonElement).getAttribute('aria-label')).toBe(cardRow.transferStock);
+    expect(cardRow.noVariantsToTransfer).toBeTruthy();
+  });
+
   it('copy SKU is enabled when the product has one', () => {
     renderRow(simpleProduct());
 

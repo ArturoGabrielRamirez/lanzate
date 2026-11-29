@@ -6339,6 +6339,7 @@
       "editAria": "Edit",
       "copySkuAria": "Copy SKU",
       "noSkuToCopy": "This product has no SKU to copy",
+      "noVariantsToTransfer": "This product has no variants to transfer",
       "editPrice": "Edit price",
       "priceUpdated": "Price updated",
       "edit": "Edit",
