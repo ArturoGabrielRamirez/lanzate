@@ -52,6 +52,9 @@ export type SerializableBatchAdjustment = Omit<BatchAdjustment, 'costAmount' | '
  */
 export type ExpiryStatus = 'EXPIRED' | 'NEAR_EXPIRY' | 'OK';
 
+/** The state a lot report reads as: the three statuses plus "withdrawn" (rejected by its own reporter). */
+export type BatchAdjustmentStatusKey = 'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN';
+
 /** A batch classified as EXPIRED or NEAR_EXPIRY by classifyStoreBatchAlertsService, with enough display info for consumers. */
 export interface ClassifiedBatchAlert {
   id: string;
@@ -399,6 +402,7 @@ export type BatchAdjustmentWithContext = Prisma.BatchAdjustmentGetPayload<{
     };
     reportedBy: { select: { id: true; username: true; displayName: true } };
     approvedBy: { select: { id: true; username: true; displayName: true } };
+    rejectedBy: { select: { id: true; username: true; displayName: true } };
   };
 }>;
 

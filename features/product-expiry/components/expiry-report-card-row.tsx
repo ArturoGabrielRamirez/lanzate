@@ -2,37 +2,35 @@
 
 import { Flag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
-import { Badge } from '@/features/global/components/badge/badge';
-import { BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
+import { BaseCardContent, BaseCardExpandable, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
-import { formatShortDate } from '@/features/global/utils/date-formatting';
+import { StatusBadge } from '@/features/global/components/status-badge/status-badge';
+import { ROW_ACTION_BUTTON_SIZE, ROW_ACTION_BUTTON_VARIANT } from '@/features/global/constants/row-actions.constants';
+import { formatDisplayDateTime } from '@/features/global/utils/format-display-date';
+import { ExpiryReportDetail } from '@/features/product-expiry/components/expiry-report-detail';
 import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
 import { ReportRowActions } from '@/features/product-expiry/components/report-row-actions';
 import { EXPIRY_REPORT_ROW_GRID_CLASSNAME } from '@/features/product-expiry/constants';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
-import type { ReportBatchPricingContext, SerializableBatchAdjustmentWithContext } from '@/features/product-expiry/types';
+import type { ReportBatchPricingContext } from '@/features/product-expiry/types';
+import type { ExpiryReportCardRowProps } from '@/features/product-expiry/types/expiry-reports-ui.types';
 import { reportStatusDisplay } from '@/features/product-expiry/utils/report-status';
 import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
 
-interface ExpiryReportCardRowProps {
-  adjustment: SerializableBatchAdjustmentWithContext;
-  subdomain: string;
-  isOwnerOrAdmin: boolean;
-}
-
 /**
- * ExpiryReportCardRow - one row in /products/expiry/reports, following the
- * same BaseCard grid-row convention as BranchCardRow/ProductCardRow
- * (IndustrialTableShell + desktop grid-cols header + card rows), not a plain
- * <table>. No expand/collapse here — unlike those rows, there's no deeper
- * nested content to reveal; the hidden desktop columns (type/status/
- * reporter/date) are restated under the name on mobile, and the actions
- * collapse into a "⋯" menu (see ReportRowActions).
+ * ExpiryReportCardRow - one row in /products/expiry/reports (IndustrialTableShell + desktop
+ * grid-cols header + card rows). Product, type, status (StatusBadge, tone from the feature map),
+ * who reported it and when, the row actions (RowActions) and the expand toggle, which opens the
+ * reason and the rest of the report (ExpiryReportDetail). The hidden desktop columns
+ * (type/status/reporter/date) are restated under the name on mobile.
  */
 export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: ExpiryReportCardRowProps) {
   const t = useTranslations('store.productExpiry');
+  const [expanded, setExpanded] = useState(false);
 
   const typeLabel: Record<BatchAdjustmentType, string> = {
     [BatchAdjustmentType.PERDIDA_TOTAL]: t('report.typePerdidaTotal'),
@@ -56,10 +54,15 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
   const reporterName = adjustment.reportedBy.displayName ?? adjustment.reportedBy.username;
   const status = reportStatusDisplay(adjustment);
   const statusLabel = t(status.labelKey);
-  const statusVariant = status.variant;
+  const createdAt = formatDisplayDateTime(adjustment.createdAt);
 
   return (
-    <IndustrialTableRow gridClassName={EXPIRY_REPORT_ROW_GRID_CLASSNAME}>
+    <IndustrialTableRow
+      gridClassName={EXPIRY_REPORT_ROW_GRID_CLASSNAME}
+      expandable
+      expanded={expanded}
+      onExpandedChange={setExpanded}
+    >
       <BaseCardHeader
         icon={<Avatar shape="square" alt={adjustment.batch.product.name} fallback={<Flag className="h-4 w-4 text-muted-foreground" />} />}
         title={
@@ -68,8 +71,8 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
             <ProductNotSellableBadge status={adjustment.batch.product.status} />
           </span>
         }
-        // The description is the only text block that gets the row's free width, so on a phone the
-        // detail lives here in stacked lines (SKU · branch, then status and type) instead of a
+        // The description is the only text block that gets the free width of the row, so on a phone
+        // the detail lives here in stacked lines (SKU · branch, then status and type) instead of a
         // third column squeezed between the text and the actions
         description={
           <span className="flex min-w-0 flex-col gap-1.5">
@@ -77,9 +80,9 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
               {(adjustment.batch.variant ? variantDisplaySku(adjustment.batch.variant) : null) ?? adjustment.batch.batchCode ?? '—'} · {adjustment.batch.branch.name}
             </span>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden">
-              <Badge variant={statusVariant} size="sm">{statusLabel}</Badge>
+              <StatusBadge tone={status.tone} size="sm">{statusLabel}</StatusBadge>
               <span className="text-xs text-muted-foreground">{typeLabel[adjustment.type]}</span>
-              <span className="text-[10px] text-muted-foreground/70">{reporterName} · {formatShortDate(adjustment.createdAt)}</span>
+              <span className="text-[10px] text-muted-foreground/70">{reporterName} · {createdAt}</span>
             </span>
           </span>
         }
@@ -90,17 +93,32 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
       </BaseCardContent>
 
       <BaseCardContent className="hidden md:flex items-center justify-center">
-        <Badge variant={statusVariant} size="sm">{statusLabel}</Badge>
+        <StatusBadge tone={status.tone} size="sm">{statusLabel}</StatusBadge>
       </BaseCardContent>
 
       <BaseCardContent className="hidden md:flex flex-col items-center justify-center gap-0.5 text-center">
         <span className="text-xs text-muted-foreground">{reporterName}</span>
-        <span className="text-[10px] text-muted-foreground/70">{formatShortDate(adjustment.createdAt)}</span>
+        <span className="text-[10px] text-muted-foreground/70">{createdAt}</span>
       </BaseCardContent>
 
       <BaseCardFooter align="center" className="gap-1.5">
         <ReportRowActions adjustment={adjustment} batch={batchRef} subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} />
+        <ExpandToggleButton
+          variant={ROW_ACTION_BUTTON_VARIANT}
+          size={ROW_ACTION_BUTTON_SIZE}
+          isExpanded={expanded}
+          onToggle={(event) => {
+            event.stopPropagation();
+            setExpanded((value) => !value);
+          }}
+          aria-label={t(expanded ? 'reportsPage.collapseAria' : 'reportsPage.expandAria')}
+          data-row-interactive="true"
+        />
       </BaseCardFooter>
+
+      <BaseCardExpandable>
+        <ExpiryReportDetail adjustment={adjustment} />
+      </BaseCardExpandable>
     </IndustrialTableRow>
   );
 }

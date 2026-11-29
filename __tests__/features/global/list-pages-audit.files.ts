@@ -86,4 +86,17 @@ export const LIST_PAGE_AUDIT_FILES: string[] = [
   'features/product-expiry/utils/parse-expiry-list-params.ts',
   'features/product-expiry/constants/expiry-status-tone.constants.ts',
   'features/product-expiry/constants/expiry-list-query.constants.ts',
+  // products/expiry/reports
+  'app/[locale]/(private)/stores/[subdomain]/products/expiry/reports/page.tsx',
+  'app/[locale]/(private)/stores/[subdomain]/products/expiry/reports/loading.tsx',
+  'features/product-expiry/components/expiry-reports-filters.tsx',
+  'features/product-expiry/components/expiry-reports-container.tsx',
+  'features/product-expiry/components/expiry-reports-fetcher.tsx',
+  'features/product-expiry/components/expiry-reports-footer.tsx',
+  'features/product-expiry/components/expiry-reports-column-header.tsx',
+  'features/product-expiry/components/expiry-reports-skeleton.tsx',
+  'features/product-expiry/components/expiry-report-card-row.tsx',
+  'features/product-expiry/components/expiry-report-detail.tsx',
+  'features/product-expiry/components/report-row-actions.tsx',
+  'features/product-expiry/utils/parse-expiry-reports-params.ts',
 ];

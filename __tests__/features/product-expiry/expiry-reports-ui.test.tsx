@@ -77,7 +77,7 @@ describe('pending reports banner', () => {
 
 describe('ExpiryReportsContainer empty state', () => {
   it('explains how a report works, tells who can approve the pending ones will wait for them, and links to Lotes', () => {
-    render(<ExpiryReportsContainer adjustments={[]} total={0} subdomain="shop" isOwnerOrAdmin />);
+    render(<ExpiryReportsContainer adjustments={[]} total={0} page={1} pageSize={10} subdomain="shop" isOwnerOrAdmin />);
 
     expect(screen.getByText(/Un reporte se crea desde un lote vencido o por vencer/)).toBeDefined();
     expect(screen.getByText(/te van a esperar acá para que los apruebes/)).toBeDefined();
@@ -85,14 +85,14 @@ describe('ExpiryReportsContainer empty state', () => {
   });
 
   it('tells who cannot approve that the owner does', () => {
-    render(<ExpiryReportsContainer adjustments={[]} total={0} subdomain="shop" isOwnerOrAdmin={false} />);
+    render(<ExpiryReportsContainer adjustments={[]} total={0} page={1} pageSize={10} subdomain="shop" isOwnerOrAdmin={false} />);
 
     expect(screen.getByText(/Los aprueba el dueño/)).toBeDefined();
     expect(screen.queryByText(/para que los apruebes/)).toBeNull();
   });
 
   it('says nothing matches, without the explanation or the link, when a search is on', () => {
-    render(<ExpiryReportsContainer adjustments={[]} total={0} subdomain="shop" isOwnerOrAdmin />, {
+    render(<ExpiryReportsContainer adjustments={[]} total={0} page={1} pageSize={10} subdomain="shop" isOwnerOrAdmin />, {
       nuqs: { searchParams: { search: 'leche' } },
     });
 

@@ -138,12 +138,14 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
                     </span>
                   </div>
 
-                  <ReportRowActions
-                    adjustment={adjustment}
-                    batch={batchRef}
-                    subdomain={subdomain}
-                    isOwnerOrAdmin={isOwnerOrAdmin}
-                  />
+                  <div className="flex items-center gap-1.5">
+                    <ReportRowActions
+                      adjustment={adjustment}
+                      batch={batchRef}
+                      subdomain={subdomain}
+                      isOwnerOrAdmin={isOwnerOrAdmin}
+                    />
+                  </div>
                 </div>
               );
             })}

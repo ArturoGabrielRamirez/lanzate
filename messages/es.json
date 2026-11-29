@@ -4170,7 +4170,22 @@
         "sortNewest": "Más recientes",
         "sortOldest": "Más antiguos",
         "sortHighestLoss": "Mayor pérdida",
-        "sortHighestLossDescription": "Los reportes sin monto de pérdida van al final"
+        "sortHighestLossDescription": "Los reportes sin monto de pérdida van al final",
+        "expandAria": "Ver detalle del reporte",
+        "collapseAria": "Ocultar detalle del reporte",
+        "detail": {
+          "reason": "Motivo",
+          "loss": "Monto de la pérdida",
+          "batchQuantity": "Cantidad del lote",
+          "batchQuantityValue": "{count} u.",
+          "reportedBy": "Reportado por",
+          "approvedBy": "Aprobado por",
+          "rejectedBy": "Rechazado por",
+          "withdrawnBy": "Retirado por",
+          "rejectionReason": "Motivo del rechazo",
+          "withdrawalReason": "Motivo del retiro",
+          "whoAndWhen": "{name} · {date}"
+        }
       },
       "recentReports": {
         "statusRejected": "Rechazado",
@@ -4191,6 +4206,7 @@
         "moreActions": "Más acciones",
         "report": "Reportar",
         "editReport": "Editar reporte",
+        "editReportClosed": "Solo se puede editar un reporte pendiente.",
         "registerWriteOff": "Registrar baja",
         "addBatch": "Agregar lote",
         "approve": "Aprobar ajuste",

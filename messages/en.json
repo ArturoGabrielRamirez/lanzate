@@ -4161,7 +4161,22 @@
         "sortNewest": "Newest",
         "sortOldest": "Oldest",
         "sortHighestLoss": "Biggest loss",
-        "sortHighestLossDescription": "Reports without a loss amount go last"
+        "sortHighestLossDescription": "Reports without a loss amount go last",
+        "expandAria": "Show report details",
+        "collapseAria": "Hide report details",
+        "detail": {
+          "reason": "Reason",
+          "loss": "Loss amount",
+          "batchQuantity": "Batch quantity",
+          "batchQuantityValue": "{count} u.",
+          "reportedBy": "Reported by",
+          "approvedBy": "Approved by",
+          "rejectedBy": "Rejected by",
+          "withdrawnBy": "Withdrawn by",
+          "rejectionReason": "Rejection reason",
+          "withdrawalReason": "Withdrawal reason",
+          "whoAndWhen": "{name} · {date}"
+        }
       },
       "recentReports": {
         "statusRejected": "Rejected",
@@ -4182,6 +4197,7 @@
         "moreActions": "More actions",
         "report": "Report",
         "editReport": "Edit report",
+        "editReportClosed": "Only a pending report can be edited.",
         "registerWriteOff": "Register Write-off",
         "addBatch": "Add Batch",
         "approve": "Approve adjustment",
