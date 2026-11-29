@@ -125,7 +125,11 @@ export async function startStoreSessionService(input: StartStoreSessionInput): P
       console.error('[store-session] AUTH_HANDOFF_SECRET missing');
     }
     // The host was validated: use the store's own origin
-    return legacyDecision({ requestOrigin: store.origin, query: { ...query, locale, page, next } });
+    // `complete` never runs here, so the "signed out on purpose" mark is cleared now
+    return {
+      ...legacyDecision({ requestOrigin: store.origin, query: { ...query, locale, page, next } }),
+      clearLogoutMark: true,
+    };
   }
 
   // 8. State cookie and on to the root
@@ -136,6 +140,7 @@ export async function startStoreSessionService(input: StartStoreSessionInput): P
     next,
     locale,
     page,
+    choose: input.logoutMark,
   });
 
   return { location, setStateCookie: state };

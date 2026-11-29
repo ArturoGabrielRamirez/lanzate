@@ -62,6 +62,8 @@ export interface StoreSessionDecision {
   location: string;
   setStateCookie?: string;
   clearStateCookie?: boolean;
+  /** Delete the "signed out on purpose" mark (the handoff ended well) */
+  clearLogoutMark?: boolean;
 }
 
 /** Raw query of a request, before validation */
@@ -72,6 +74,8 @@ export interface StartStoreSessionInput {
   requestOrigin: string;
   query: StoreSessionRawQuery;
   now: number;
+  /** The store has the "signed out on purpose" mark: `issue` is asked to let the person choose */
+  logoutMark: boolean;
 }
 
 export interface IssueStoreSessionInput {
@@ -99,4 +103,30 @@ export interface StoreSessionRequestBase {
   origin: string;
   /** diagnostic only: request.url host differs from the header host */
   headerMismatch: boolean;
+}
+
+/** What the "Continue as..." screen draws (all addresses are built and validated on the server) */
+export interface StoreContinueView {
+  store: StoreLoginContextData;
+  account: {
+    username: string;
+    /** Null for accounts without an email (e.g. Facebook): the line is not drawn */
+    email: string | null;
+    avatarUrl: string | null;
+  };
+  /** `issue` without `choose`: continuing hands the session over */
+  continueUrl: string;
+  /** Login (or signup) of the root that comes back to `issue` without `choose` */
+  loginUrl: string;
+  /** Home of the store, to cancel without touching anything */
+  backToStoreUrl: string;
+  locale: string;
+}
+
+export type StoreContinueViewResult = { redirect: string } | { view: StoreContinueView };
+
+/** Props of the client part of the "Continue as..." screen */
+export interface StoreContinueActionsProps {
+  loginUrl: string;
+  storeName: string;
 }

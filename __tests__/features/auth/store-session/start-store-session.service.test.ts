@@ -29,12 +29,13 @@ const NOW = 1_800_000_000_000
 
 const VISIBLE_STORE = { id: 's1', subdomain: 'test', storefrontEnabled: true, deletedAt: null }
 
-function run(overrides: { requestHost?: string; requestOrigin?: string; query?: Record<string, string | undefined> } = {}) {
+function run(overrides: { requestHost?: string; requestOrigin?: string; query?: Record<string, string | undefined>; logoutMark?: boolean } = {}) {
   return startStoreSessionService({
     requestHost: overrides.requestHost ?? STORE_HOST,
     requestOrigin: overrides.requestOrigin ?? STORE_ORIGIN,
     query: overrides.query ?? { next: '/es/s/test/checkout', locale: 'es', page: 'login' },
     now: NOW,
+    logoutMark: overrides.logoutMark ?? false,
   })
 }
 
@@ -298,6 +299,12 @@ describe('startStoreSessionService - no secret (step 7)', () => {
     expect(decision.location).toContain('/es/login?redirect=')
   })
 
+  it('the exit without secret asks to clear the logout mark (S3: complete never runs), with or without the mark', async () => {
+    delete process.env.AUTH_HANDOFF_SECRET
+    expect((await run({ logoutMark: true })).clearLogoutMark).toBe(true)
+    expect((await run({ logoutMark: false })).clearLogoutMark).toBe(true)
+  })
+
   it.each(['null', 'garbage', '', 'javascript:alert(1)'])(
     'without secret and requestOrigin %p: does not throw and never uses that origin',
     async (requestOrigin) => {
@@ -316,6 +323,78 @@ describe('startStoreSessionService - no secret (step 7)', () => {
     const missingLogs = errorSpy.mock.calls.filter((call) => String(call[0]).includes('AUTH_HANDOFF_SECRET missing'))
     expect(missingLogs.length).toBeLessThanOrEqual(1)
     expect(JSON.stringify(errorSpy.mock.calls)).not.toContain(SECRET)
+  })
+})
+
+describe('startStoreSessionService - logout mark (spec 4.3)', () => {
+  it('with the mark the address of issue carries choose=1, and the state cookie is still set', async () => {
+    const decision = await run({ logoutMark: true })
+    const url = new URL(decision.location)
+    expect(url.searchParams.get('choose')).toBe('1')
+    expect(url.pathname).toBe('/auth/store-session/issue')
+    expect(decision.setStateCookie).toBeString()
+    expect(url.searchParams.get('sh')).toBe(hashStoreSessionState(decision.setStateCookie as string))
+  })
+
+  it('without the mark there is no choose param at all', async () => {
+    const decision = await run({ logoutMark: false })
+    expect(new URL(decision.location).searchParams.has('choose')).toBe(false)
+  })
+
+  it('the store already has a session: straight to next, no choose, no cookie', async () => {
+    getUser.mockImplementation(async () => ({ data: { user: { id: 'u1' } }, error: null }))
+    const decision = await run({ logoutMark: true })
+    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es/s/test/checkout` })
+  })
+
+  it('no secret: the link of today, no choose, no cookie', async () => {
+    delete process.env.AUTH_HANDOFF_SECRET
+    const decision = await run({ logoutMark: true })
+    expect(decision.setStateCookie).toBeUndefined()
+    expect(decision.location).not.toContain('choose')
+  })
+
+  it.each([
+    ['invalid query', { query: { next: '/p', locale: 'fr' } }],
+    ['host without the shape of a store', { requestHost: 'evil.com', requestOrigin: 'https://evil.com' }],
+  ])('%s: same exit as without the mark', async (_label, extra) => {
+    const withMark = await run({ ...extra, logoutMark: true })
+    const without = await run({ ...extra, logoutMark: false })
+    expect(withMark).toEqual(without)
+    expect(withMark.location).not.toContain('choose')
+  })
+
+  it('a rate limited or hidden store: same exit as without the mark', async () => {
+    guardStoreSessionRateService.mockImplementation(async () => 'limited')
+    expect(await run({ logoutMark: true })).toEqual(await run({ logoutMark: false }))
+    guardStoreSessionRateService.mockImplementation(async () => 'ok')
+    findStoreBySubdomainData.mockImplementation(async () => ({ ...VISIBLE_STORE, storefrontEnabled: false }))
+    const decision = await run({ logoutMark: true })
+    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es?auth_notice=store_session_failed` })
+  })
+})
+
+describe('startStoreSessionService - clearLogoutMark only on the exit without secret (S3)', () => {
+  it.each([
+    ['the happy path (state cookie, on to issue)', async () => run({ logoutMark: true })],
+    ['the happy path without the mark', async () => run({ logoutMark: false })],
+    ['the store already has a session', async () => {
+      getUser.mockImplementation(async () => ({ data: { user: { id: 'u1' } }, error: null }))
+      return run({ logoutMark: true })
+    }],
+    ['an invalid query', async () => run({ query: { next: '/p', locale: 'fr' }, logoutMark: true })],
+    ['a host that is not a store', async () => run({ requestHost: 'evil.com', requestOrigin: 'https://evil.com', logoutMark: true })],
+    ['a rate limited browser', async () => {
+      guardStoreSessionRateService.mockImplementation(async () => 'limited')
+      return run({ logoutMark: true })
+    }],
+    ['a hidden store', async () => {
+      findStoreBySubdomainData.mockImplementation(async () => ({ ...VISIBLE_STORE, storefrontEnabled: false }))
+      return run({ logoutMark: true })
+    }],
+  ])('%s: the decision does not carry clearLogoutMark', async (_label, act) => {
+    const decision = await act()
+    expect('clearLogoutMark' in decision).toBe(false)
   })
 })
 

@@ -2,7 +2,9 @@ import { hasLocale } from 'next-intl';
 
 import { DEFAULT_APP_URL } from '@/features/auth/constants/routes';
 import {
+  STORE_SESSION_CHOOSE_PARAM,
   STORE_SESSION_COMPLETE_ROUTE,
+  STORE_SESSION_CONTINUE_ROUTE,
   STORE_SESSION_ISSUE_ROUTE,
   STORE_SESSION_NOTICE_PARAM,
 } from '@/features/auth/constants/store-session.constants';
@@ -35,6 +37,8 @@ export function buildStoreSessionIssueUrl(params: {
   locale: string;
   page: string;
   claimed?: number;
+  /** Adds `choose=1` (the person signed out on purpose); only when true */
+  choose?: boolean;
 }): string {
   const url = new URL(STORE_SESSION_ISSUE_ROUTE, getStoreSessionAppOrigin());
   url.searchParams.set('host', params.host);
@@ -43,7 +47,38 @@ export function buildStoreSessionIssueUrl(params: {
   url.searchParams.set('locale', params.locale);
   url.searchParams.set('page', params.page);
   if (params.claimed !== undefined) url.searchParams.set('claimed', String(params.claimed));
+  if (params.choose) url.searchParams.set(STORE_SESSION_CHOOSE_PARAM, '1');
   return url.toString();
+}
+
+/**
+ * Address of the "Continue as..." screen on the root (`issue` sends there when the
+ * person signed out on purpose). Never carries `choose`: continuing goes back to `issue`.
+ */
+export function buildStoreSessionContinueUrl(params: {
+  host: string;
+  sh: string;
+  next: string;
+  locale: string;
+  page: string;
+  claimed?: number;
+}): string {
+  const url = new URL(`/${params.locale}${STORE_SESSION_CONTINUE_ROUTE}`, getStoreSessionAppOrigin());
+  url.searchParams.set('host', params.host);
+  url.searchParams.set('sh', params.sh);
+  url.searchParams.set('next', params.next);
+  url.searchParams.set('page', params.page);
+  if (params.claimed !== undefined) url.searchParams.set('claimed', String(params.claimed));
+  return url.toString();
+}
+
+/**
+ * A page of the root that comes back to `redirect` (login, signup, accept-terms).
+ * `redirect` is the raw address; it is encoded here. One builder for `issue` and the
+ * "Continue as..." screen so both login addresses always match.
+ */
+export function buildRootAuthPageUrl(params: { locale: string; page: string; redirect: string }): string {
+  return `${getStoreSessionAppOrigin()}/${params.locale}/${params.page}?redirect=${encodeURIComponent(params.redirect)}`;
 }
 
 /** "Portada de la raíz": {app}/{locale}, no notice */

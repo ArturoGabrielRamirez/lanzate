@@ -83,6 +83,10 @@ function setCookies(response: Response): string[] {
   return response.headers.getSetCookie()
 }
 
+function findCookie(response: Response, name: string): string | undefined {
+  return setCookies(response).find((c) => c.startsWith(`${name}=`))
+}
+
 function attrs(setCookie: string): string[] {
   return setCookie.split(';').map((part) => part.trim())
 }
@@ -202,6 +206,40 @@ describe('start route', () => {
     expect(startStoreSessionService.mock.calls[0][0].requestOrigin).toBe(STORE_ORIGIN)
   })
 
+  it('reads the logout mark by the name of the origin and passes it to the service (http: plain name)', async () => {
+    const response = await startGET(
+      req(`${APP}${START_PATH}?next=/es/s/test&locale=es`, { host: STORE_HOST, cookie: 'lz-store-logout=1' }),
+    )
+    expect(startStoreSessionService.mock.calls[0][0].logoutMark).toBe(true)
+    expect(new URL(response.headers.get('location') as string).searchParams.get('choose')).toBe('1')
+    // start does not delete the mark: only the state cookie is set
+    expect(findCookie(response, 'lz-store-logout')).toBeUndefined()
+    expect(setCookies(response)).toHaveLength(1)
+  })
+
+  it('without the cookie, or with another value, logoutMark is false and there is no choose', async () => {
+    for (const cookie of [undefined, 'lz-store-logout=0', 'lz-store-logout=', 'lz-store-logout=yes', '__Host-lz-store-logout=1']) {
+      startStoreSessionService.mockClear()
+      const headers: Record<string, string> = { host: STORE_HOST }
+      if (cookie) headers.cookie = cookie
+      const response = await startGET(req(`${APP}${START_PATH}?next=/es/s/test&locale=es`, headers))
+      expect(startStoreSessionService.mock.calls[0][0].logoutMark).toBe(false)
+      expect(new URL(response.headers.get('location') as string).searchParams.has('choose')).toBe(false)
+    }
+  })
+
+  it('production over https: reads __Host-lz-store-logout and ignores the plain name', async () => {
+    process.env.NEXT_PUBLIC_APP_URL = 'https://lanzate.app'
+    const headers = { host: 'internal-host:8080', 'x-forwarded-host': 'test.lanzate.app', 'x-forwarded-proto': 'https' }
+    const url = `http://internal-host:8080${START_PATH}?next=/es/s/test&locale=es`
+
+    await startGET(req(url, { ...headers, cookie: '__Host-lz-store-logout=1' }))
+    expect(startStoreSessionService.mock.calls[0][0].logoutMark).toBe(true)
+
+    await startGET(req(url, { ...headers, cookie: 'lz-store-logout=1' }))
+    expect(startStoreSessionService.mock.calls[1][0].logoutMark).toBe(false)
+  })
+
   it('on the app host: absolute Location (the link of today) and it does not throw', async () => {
     const response = await startGET(req(`${APP}${START_PATH}?next=/es&locale=es`, { host: 'localhost:3000' }))
 
@@ -270,13 +308,53 @@ describe('start route', () => {
     expectSafeHeaders(response)
   })
 
-  it('without AUTH_HANDOFF_SECRET: the link of today, no cookie, no error', async () => {
+  it('without AUTH_HANDOFF_SECRET: the link of today, no new cookie but the deletion of the logout mark, no error', async () => {
     delete process.env.AUTH_HANDOFF_SECRET
     const response = await startGET(req(`${APP}${START_PATH}?next=/es/s/test&locale=es`, { host: STORE_HOST }))
     expect(response.status).toBe(307)
     expect(new URL(response.headers.get('location') as string).pathname).toBe('/es/login')
-    expect(setCookies(response)).toHaveLength(0)
+    // S3: `complete` never runs here, so `start` deletes the mark (same attributes as when it is written)
+    const cookies = setCookies(response)
+    expect(cookies).toHaveLength(1)
+    const mark = findCookie(response, 'lz-store-logout') as string
+    expect(mark).toBeString()
+    expect(attrValue(mark, 'Max-Age')).toBe('0')
+    expect(new Date(attrValue(mark, 'Expires') as string).getTime()).toBeLessThan(Date.now())
+    expect(hasAttr(mark, 'HttpOnly')).toBe(true)
+    expect(attrValue(mark, 'SameSite')?.toLowerCase()).toBe('lax')
+    expect(attrValue(mark, 'Path')).toBe('/')
+    expect(hasAttr(mark, 'Secure')).toBe(false)
+    expect(attrValue(mark, 'Domain')).toBeUndefined()
+    expect(findCookie(response, 'lz-store-session-state')).toBeUndefined()
     expectSafeHeaders(response)
+  })
+
+  it('without AUTH_HANDOFF_SECRET and with the mark: the same single deletion, the link has no choose', async () => {
+    delete process.env.AUTH_HANDOFF_SECRET
+    const response = await startGET(
+      req(`${APP}${START_PATH}?next=/es/s/test&locale=es`, { host: STORE_HOST, cookie: 'lz-store-logout=1' }),
+    )
+    expect(new URL(response.headers.get('location') as string).searchParams.has('choose')).toBe(false)
+    expect(setCookies(response)).toHaveLength(1)
+    expect(attrValue(findCookie(response, 'lz-store-logout') as string, 'Max-Age')).toBe('0')
+  })
+
+  it('production over https without the secret: deletes __Host-lz-store-logout with Secure', async () => {
+    process.env.NEXT_PUBLIC_APP_URL = 'https://lanzate.app'
+    delete process.env.AUTH_HANDOFF_SECRET
+    const response = await startGET(
+      req(`http://internal-host:8080${START_PATH}?next=/es/s/test&locale=es`, {
+        host: 'internal-host:8080',
+        'x-forwarded-host': 'test.lanzate.app',
+        'x-forwarded-proto': 'https',
+      }),
+    )
+    const mark = findCookie(response, '__Host-lz-store-logout') as string
+    expect(mark).toBeString()
+    expect(hasAttr(mark, 'Secure')).toBe(true)
+    expect(attrValue(mark, 'Max-Age')).toBe('0')
+    expect(new Date(attrValue(mark, 'Expires') as string).getTime()).toBeLessThan(Date.now())
+    expect(setCookies(response)).toHaveLength(1)
   })
 })
 
@@ -361,15 +439,19 @@ describe('complete route', () => {
     expect(verifyOtp).toHaveBeenCalledTimes(1)
     expect(burnStoreSessionTokenData).not.toHaveBeenCalled()
 
-    const cookies = setCookies(response)
-    expect(cookies).toHaveLength(1)
-    const cookie = cookies[0]
-    expect(cookie.startsWith('lz-store-session-state=;')).toBe(true)
-    expect(attrValue(cookie, 'Max-Age')).toBe('0')
-    expect(hasAttr(cookie, 'HttpOnly')).toBe(true)
-    expect(attrValue(cookie, 'SameSite')?.toLowerCase()).toBe('lax')
-    expect(attrValue(cookie, 'Path')).toBe('/')
-    expect(hasAttr(cookie, 'Secure')).toBe(false)
+    // Two Set-Cookie (state and logout mark), found by name and not by position
+    expect(setCookies(response)).toHaveLength(2)
+    for (const name of ['lz-store-session-state', 'lz-store-logout']) {
+      const cookie = findCookie(response, name) as string
+      expect(cookie).toBeDefined()
+      expect(cookie.startsWith(`${name}=;`)).toBe(true)
+      expect(attrValue(cookie, 'Max-Age')).toBe('0')
+      expect(hasAttr(cookie, 'HttpOnly')).toBe(true)
+      expect(attrValue(cookie, 'SameSite')?.toLowerCase()).toBe('lax')
+      expect(attrValue(cookie, 'Path')).toBe('/')
+      expect(hasAttr(cookie, 'Secure')).toBe(false)
+      expect(attrValue(cookie, 'Domain')).toBeUndefined()
+    }
     expectSafeHeaders(response)
   })
 
@@ -397,13 +479,16 @@ describe('complete route', () => {
     )
 
     expect(response.headers.get('location')).toBe('https://test.lanzate.app/es/s/test/checkout')
-    const cookie = setCookies(response)[0]
-    expect(cookie.startsWith('__Host-lz-store-session-state=;')).toBe(true)
-    expect(attrValue(cookie, 'Max-Age')).toBe('0')
-    expect(hasAttr(cookie, 'Secure')).toBe(true)
-    expect(hasAttr(cookie, 'HttpOnly')).toBe(true)
-    expect(attrValue(cookie, 'Path')).toBe('/')
-    expect(attrValue(cookie, 'Domain')).toBeUndefined()
+    for (const name of ['__Host-lz-store-session-state', '__Host-lz-store-logout']) {
+      const cookie = findCookie(response, name) as string
+      expect(cookie).toBeDefined()
+      expect(cookie.startsWith(`${name}=;`)).toBe(true)
+      expect(attrValue(cookie, 'Max-Age')).toBe('0')
+      expect(hasAttr(cookie, 'Secure')).toBe(true)
+      expect(hasAttr(cookie, 'HttpOnly')).toBe(true)
+      expect(attrValue(cookie, 'Path')).toBe('/')
+      expect(attrValue(cookie, 'Domain')).toBeUndefined()
+    }
     expectSafeHeaders(response)
   })
 

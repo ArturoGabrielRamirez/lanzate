@@ -142,7 +142,7 @@ describe('complete - step 14: everything fine', () => {
   it('redeems with the magiclink type and the token of the code, goes to next and clears the cookie', async () => {
     const decision = await run()
 
-    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es/s/test/checkout?step=2`, clearStateCookie: true })
+    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es/s/test/checkout?step=2`, clearStateCookie: true, clearLogoutMark: true })
     expect(verifyOtp).toHaveBeenCalledTimes(1)
     expect(verifyOtp).toHaveBeenCalledWith({ type: 'magiclink', token_hash: HASHED_TOKEN })
     // Redeemed by the request client: nothing to burn
@@ -367,7 +367,7 @@ describe('complete - step 8: no state or it does not match (burned, cookie untou
   it('reload after the success (cookie gone, session of the same uid): burned, next without a notice', async () => {
     currentSession(USER_ID)
     const decision = await run({ stateCookie: null })
-    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es/s/test/checkout?step=2` })
+    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es/s/test/checkout?step=2`, clearLogoutMark: true })
     expect(decision.location).not.toContain('auth_notice')
     expectBurnedNotRedeemed()
   })
@@ -375,7 +375,7 @@ describe('complete - step 8: no state or it does not match (burned, cookie untou
   it('exchange of state (the victim has a session, the attacker made them open its code): burned and back to the own session', async () => {
     currentSession(USER_ID)
     const decision = await run({ stateCookie: 'the-state-of-the-victim' })
-    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es/s/test/checkout?step=2` })
+    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es/s/test/checkout?step=2`, clearLogoutMark: true })
     expectBurnedNotRedeemed()
   })
 
@@ -427,7 +427,7 @@ describe('complete - step 11: the store already has the session of this person (
   it('burned, next without a notice, clearStateCookie true, no verifyOtp', async () => {
     currentSession(USER_ID)
     const decision = await run()
-    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es/s/test/checkout?step=2`, clearStateCookie: true })
+    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es/s/test/checkout?step=2`, clearStateCookie: true, clearLogoutMark: true })
     expectBurnedNotRedeemed()
     expect(signOut).not.toHaveBeenCalled()
   })
@@ -450,7 +450,7 @@ describe('complete - step 11b: the store has the session of someone else', () =>
 
     expect(order).toEqual(['signOut', 'verifyOtp'])
     expect(signOut).toHaveBeenCalledWith({ scope: 'local' })
-    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es/s/test/checkout?step=2`, clearStateCookie: true })
+    expect(decision).toEqual({ location: `${STORE_ORIGIN}/es/s/test/checkout?step=2`, clearStateCookie: true, clearLogoutMark: true })
     expect(burnStoreSessionTokenData).not.toHaveBeenCalled()
   })
 
@@ -571,6 +571,52 @@ describe('complete - clearStateCookie matrix (spec 4.3)', () => {
   it.each(cases)('%s -> clearStateCookie %p', async (_label, act, expected) => {
     const decision = await act()
     expect(decision.clearStateCookie === true).toBe(expected)
+  })
+})
+
+describe('complete - clearLogoutMark matrix (spec 4.5)', () => {
+  const cases: Array<[string, () => Promise<{ clearLogoutMark?: boolean }>, boolean]> = [
+    ['step 1 invalid query', () => run({ query: {} }), false],
+    ['step 2 error from issue', () => run({ query: { error: 'store_session_failed' } }), false],
+    ['step 4 code that does not open', () => run({ code: 'garbage' }), false],
+    ['step 6 other host', () => run({ code: sealWith({ h: 'other.localhost:3000' }) }), false],
+    ['step 7 hidden store', async () => {
+      findStoreBySubdomainData.mockImplementation(async () => ({ ...VISIBLE_STORE, storefrontEnabled: false }))
+      return run()
+    }, false],
+    ['step 8 no cookie and no session', () => run({ stateCookie: null }), false],
+    ['step 8 cookie that does not match and no session', () => run({ stateCookie: 'other' }), false],
+    ['step 8 no cookie but the session of this uid', async () => {
+      currentSession(USER_ID)
+      return run({ stateCookie: null })
+    }, true],
+    ['step 8 no cookie and the session of someone else', async () => {
+      currentSession(OTHER_USER_ID)
+      return run({ stateCookie: null })
+    }, false],
+    ['step 9 expired', () => run({ code: sealWith({ exp: NOW - 1 }) }), false],
+    ['step 11 same session', async () => {
+      currentSession(USER_ID)
+      return run()
+    }, true],
+    ['step 11b session of someone else', async () => {
+      currentSession(OTHER_USER_ID)
+      return run()
+    }, true],
+    ['step 12 redeem fails', async () => {
+      verifyOtp.mockImplementation(async () => ({ data: null, error: { message: 'x' } }))
+      return run()
+    }, false],
+    ['step 13 uid mismatch', async () => {
+      redeemOk(OTHER_USER_ID)
+      return run()
+    }, false],
+    ['step 14 all good', () => run(), true],
+  ]
+
+  it.each(cases)('%s -> clearLogoutMark %p', async (_label, act, expected) => {
+    const decision = await act()
+    expect(decision.clearLogoutMark === true).toBe(expected)
   })
 })
 

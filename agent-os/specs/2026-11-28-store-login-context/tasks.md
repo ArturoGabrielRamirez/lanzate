@@ -50,23 +50,23 @@ Estado: hecha (2026-11-28, ff95f500d). Revisión de código 1: LISTO (`reviews/s
 
 ## Etapa 2. La marca de "cerré sesión a propósito"
 
-Estado: pendiente
+Estado: hecha (2026-11-28, 805b61f5d). Prueba manual hecha el 2026-11-28 (marca escrita y leída, `choose=1`, cierre local por tienda y por navegador, cierre global desde la raíz; encontró el bug del borrado, ya corregido con `Expires` en el pasado y verificado en los encabezados). Revisión de código 1: LISTO (`reviews/stage-2-code-review-1.md`); menor 1 (atributos repetidos) resuelto con `getStoreSessionLogoutMarkCookieOptions`; menor 2 (marca escrita aunque no hubiera sesión) aceptado, fijado por un test. Tests: `reviews/stage-2-tests-1.md` (653 en verde en `features/auth/store-session/`).
 
 **Depende de:** nada técnico (se puede hacer antes que la 1); se mergea después para revisarlo junto a la 3 si Horacio lo prefiere. **Avisar a Horacio antes** (cierre de sesión de la tienda y `start`).
 
 **Objetivo:** que cerrar sesión en una tienda deje una marca que `start` lee y le pasa a `issue` (`choose=1`), sin que `issue` la use todavía (el comportamiento visible no cambia).
 
 **Tareas**
-- [ ] Leer en `node_modules/next/dist/docs/` la guía de `cookies` y `headers` para acciones de servidor (T5) antes de escribir.
-- [ ] `features/auth/constants/store-session.constants.ts`: `STORE_SESSION_LOGOUT_MARK_COOKIE`, `STORE_SESSION_LOGOUT_MARK_TTL_S`, `STORE_SESSION_CHOOSE_PARAM`, `STORE_SESSION_CONTINUE_ROUTE` (4.0.2).
-- [ ] `features/auth/types/store-session.types.ts`: `clearLogoutMark` en `StoreSessionDecision`; `logoutMark` en `StartStoreSessionInput` (4.0.3).
-- [ ] `features/auth/utils/store-session-response.ts`: `getStoreSessionLogoutMarkCookieName(origin)`; `applyStoreSessionDecision` borra la marca (`maxAge: 0`) cuando la decisión trae `clearLogoutMark` (4.5).
-- [ ] `features/auth/utils/store-session-urls.ts`: `buildStoreSessionIssueUrl` acepta `choose?: boolean` y agrega `choose=1` solo si es `true`.
-- [ ] `features/auth/actions/handle-store-logout.action.ts`: tras un `signOut` sin error, si el host es una tienda (`readStoreSessionRequestBase(await headers(), '')` + `parseStoreHost`), escribe la marca; si falla, lo atrapa y loguea `[store-session] logout mark not set` (4.4).
-- [ ] `app/auth/store-session/start/route.ts`: leer la marca y pasar `logoutMark` (4.3).
-- [ ] `features/auth/services/start-store-session.service.ts`: paso 8 con `choose: input.logoutMark` (4.3).
-- [ ] `features/auth/services/complete-store-session.service.ts`: `clearLogoutMark: true` en el paso 8 con la sesión ya puesta, el 11 y el 14 (4.5). `home(...)` y las demás salidas no.
-- [ ] Confirmar que `issue` **ignora** `choose` por ahora (`stripUnknown` lo descarta): no se toca `issue` en esta etapa.
+- [x] Leer en `node_modules/next/dist/docs/` la guía de `cookies` y `headers` para acciones de servidor (T5) antes de escribir.
+- [x] `features/auth/constants/store-session.constants.ts`: `STORE_SESSION_LOGOUT_MARK_COOKIE`, `STORE_SESSION_LOGOUT_MARK_TTL_S`, `STORE_SESSION_CHOOSE_PARAM`, `STORE_SESSION_CONTINUE_ROUTE` (4.0.2).
+- [x] `features/auth/types/store-session.types.ts`: `clearLogoutMark` en `StoreSessionDecision`; `logoutMark` en `StartStoreSessionInput` (4.0.3).
+- [x] `features/auth/utils/store-session-response.ts`: `getStoreSessionLogoutMarkCookieName(origin)`; `applyStoreSessionDecision` borra la marca (`maxAge: 0`) cuando la decisión trae `clearLogoutMark` (4.5).
+- [x] `features/auth/utils/store-session-urls.ts`: `buildStoreSessionIssueUrl` acepta `choose?: boolean` y agrega `choose=1` solo si es `true`.
+- [x] `features/auth/actions/handle-store-logout.action.ts`: tras un `signOut` sin error, si el host es una tienda (`readStoreSessionRequestBase(await headers(), '')` + `parseStoreHost`), escribe la marca; si falla, lo atrapa y loguea `[store-session] logout mark not set` (4.4).
+- [x] `app/auth/store-session/start/route.ts`: leer la marca y pasar `logoutMark` (4.3).
+- [x] `features/auth/services/start-store-session.service.ts`: paso 8 con `choose: input.logoutMark` (4.3).
+- [x] `features/auth/services/complete-store-session.service.ts`: `clearLogoutMark: true` en el paso 8 con la sesión ya puesta, el 11 y el 14 (4.5). `home(...)` y las demás salidas no.
+- [x] Confirmar que `issue` **ignora** `choose` por ahora (`stripUnknown` lo descarta): no se toca `issue` en esta etapa.
 
 **Criterio de terminado:** cerrar sesión en la tienda deja la cookie con el nombre, los atributos y la vida de 4.0.1 (no en modo ruta ni en hosts sin forma de tienda); `start` agrega `choose=1` cuando hay marca; `complete` la borra al entrar bien; el traspaso se comporta igual que hoy (la persona sigue entrando directo, `issue` aún no pregunta); `tsc` y `eslint` limpios; tests en verde.
 
@@ -93,23 +93,23 @@ Estado: pendiente
 
 ## Etapa 3. Pantalla «Continuar como…» y «Usar otra cuenta»
 
-Estado: pendiente
+Estado: hecha (2026-11-28; prueba manual a medias, ver `reviews/stage-3-manual-1.md`; el resto queda pendiente de Arturo) (tests: `reviews/stage-3-tests-1.md`, 770 en verde en `features/auth/store-session/`). Revisión de código 1: CON OBSERVACIONES (`reviews/stage-3-code-review-1.md`): un importante (la pantalla no usa el marco del login que pide la sección 6 de `spec.md`) y cuatro menores. Revisión de código 2: LISTO (`reviews/stage-3-code-review-2.md`): el importante y los menores 2, 3 y 4 corregidos; el 5 (test de guardas) queda para `feature-tester`. Incluye el cambio S3 de `branch-plan.md` (`start` borra la marca en la salida «sin secreto»), revisado y correcto.
 
 **Depende de:** etapas 1 (componente de contexto) y 2 (marca y `choose`).
 
 **Objetivo:** que `issue`, con la marca, pregunte con qué cuenta entrar antes de emitir el código.
 
 **Tareas**
-- [ ] `features/auth/schemas/store-session.schema.ts`: `choose` opcional (`oneOf(['1'])`) en `issueStoreSessionQuerySchema` (4.2).
-- [ ] `features/auth/utils/store-session-urls.ts`: `buildStoreSessionContinueUrl({ locale, host, sh, next, page, claimed })` -> `{raíz}/{locale}/store-session/continue?...` (sin `choose`).
-- [ ] `features/auth/services/issue-store-session.service.ts`: paso 7b (con `choose === '1'`, después de "usuario en base" y "anonimizada" y antes de "términos") -> `{ location: buildStoreSessionContinueUrl(...) }`; confirmar que `thisAddress` no lleva `choose` (4.2, T10).
-- [ ] `features/auth/actions/handle-switch-account-logout.action.ts` (nuevo) y su export en `features/auth/actions/index.ts`: `handleSwitchAccountLogoutAction()` sin parámetros, `signOut({ scope: 'local' })`, `fireLog`, **sin `revalidatePath`** (4.2).
-- [ ] `features/auth/types/store-session.types.ts`: `StoreContinueView` (4.2).
-- [ ] `features/auth/services/get-store-continue-view.service.ts` (nuevo): `getStoreContinueViewService(locale, rawQuery)` -> `{ redirect } | { view }`, nunca lanza, `catch` general a `buildRootHomeUrl(locale)` (4.2).
-- [ ] `features/auth/components/store-continue-actions.tsx` (nuevo, cliente): aviso (`BaseSurface variant="warning"` + `Text`), `Button variant="outline" isLoading` «Usar otra cuenta» que llama `handleSwitchAccountLogoutAction()` y navega a `loginUrl` (prop del servidor); `toast.error` si falla (4.2).
-- [ ] `app/[locale]/(public)/store-session/continue/page.tsx` (nuevo, servidor): solo llama a `getStoreContinueViewService` y hace `redirect()` **fuera de todo `try`**; con `view` dibuja tienda y cuenta (`Avatar` con `dbUser.avatarUrl`, `Text`, `Title`, `StoreLoginContextBanner`), `Button asChild` con `<a>` «Continuar como {usuario}» a `issue` sin `choose`, `StoreContinueActions` y «Cancelar y volver a la tienda» (`Button asChild variant="link"` con `<a>`). `generateMetadata` con `auth.storeContinue.pageTitle`, `robots: noindex` y `referrer: no-referrer` (4.2).
-- [ ] `messages/es.json` y `messages/en.json`: `auth.storeContinue.*` (7 claves, con `pageTitle`, español e inglés, sección 6 de `spec.md`).
-- [ ] Fijar con un test (`route-guards-store-continue.test.ts`) que `isProtectedRoute('/store-session/continue')` e `isAuthRoute('/store-session/continue')` dan `false`; no se toca `proxy.ts`.
+- [x] `features/auth/schemas/store-session.schema.ts`: `choose` opcional (`oneOf(['1'])`) en `issueStoreSessionQuerySchema` (4.2).
+- [x] `features/auth/utils/store-session-urls.ts`: `buildStoreSessionContinueUrl({ locale, host, sh, next, page, claimed })` -> `{raíz}/{locale}/store-session/continue?...` (sin `choose`).
+- [x] `features/auth/services/issue-store-session.service.ts`: paso 7b (con `choose === '1'`, después de "usuario en base" y "anonimizada" y antes de "términos") -> `{ location: buildStoreSessionContinueUrl(...) }`; confirmar que `thisAddress` no lleva `choose` (4.2, T10).
+- [x] `features/auth/actions/handle-switch-account-logout.action.ts` (nuevo) y su export en `features/auth/actions/index.ts`: `handleSwitchAccountLogoutAction()` sin parámetros, `signOut({ scope: 'local' })`, `fireLog`, **sin `revalidatePath`** (4.2).
+- [x] `features/auth/types/store-session.types.ts`: `StoreContinueView` (4.2).
+- [x] `features/auth/services/get-store-continue-view.service.ts` (nuevo): `getStoreContinueViewService(locale, rawQuery)` -> `{ redirect } | { view }`, nunca lanza, `catch` general a `buildRootHomeUrl(locale)` (4.2).
+- [x] `features/auth/components/store-continue-actions.tsx` (nuevo, cliente): aviso (`BaseSurface variant="warning"` + `Text`), `Button variant="outline" isLoading` «Usar otra cuenta» que llama `handleSwitchAccountLogoutAction()` y navega a `loginUrl` (prop del servidor); `toast.error` si falla (4.2).
+- [x] `app/[locale]/(public)/store-session/continue/page.tsx` (nuevo, servidor): solo llama a `getStoreContinueViewService` y hace `redirect()` **fuera de todo `try`**; con `view` dibuja tienda y cuenta (`Avatar` con `dbUser.avatarUrl`, `Text`, `Title`, `StoreLoginContextBanner`), `Button asChild` con `<a>` «Continuar como {usuario}» a `issue` sin `choose`, `StoreContinueActions` y «Cancelar y volver a la tienda» (`Button asChild variant="link"` con `<a>`). `generateMetadata` con `auth.storeContinue.pageTitle`, `robots: noindex` y `referrer: no-referrer` (4.2).
+- [x] `messages/es.json` y `messages/en.json`: `auth.storeContinue.*` (7 claves, con `pageTitle`, español e inglés, sección 6 de `spec.md`).
+- [ ] (le toca a `feature-tester`; la revisión 1 la desmarcó porque el archivo no existe todavía; `proxy.ts` y las guardas se verificaron a mano y dan `false`) Fijar con un test (`route-guards-store-continue.test.ts`) que `isProtectedRoute('/store-session/continue')` e `isAuthRoute('/store-session/continue')` dan `false`; no se toca `proxy.ts`.
 
 **Criterio de terminado:** con la marca y la raíz logueada, «Iniciar sesión» en la tienda abre la pantalla (tienda + cuenta) y **no** se emite ningún código hasta tocar «Continuar como»; «Usar otra cuenta» cierra la sesión de la raíz y deja en el login con el contexto de la tienda y la vuelta intacta; sin marca el traspaso entra directo como hoy; el login recién hecho no vuelve a preguntar; `tsc` y `eslint` limpios; tests en verde.
 
