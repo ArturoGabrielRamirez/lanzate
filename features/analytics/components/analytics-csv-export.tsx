@@ -77,11 +77,11 @@ export function AnalyticsCsvExport({ kpis, chartData, subdomain, period }: Analy
       type="button"
       variant="outline"
       size="field"
+      startIcon={<Download className="size-3.5" />}
       onClick={handleExport}
-      className="gap-1.5"
+      hideTextOnMobile
       aria-label={t('export.button')}
     >
-      <Download className="size-3.5" />
       {t('export.button')}
     </Button>
   );

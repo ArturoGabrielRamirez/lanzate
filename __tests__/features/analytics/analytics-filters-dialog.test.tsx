@@ -30,7 +30,14 @@ describe('AnalyticsFilters', () => {
   it('keeps Actualizar and the actions on the row and the period inside the dialog', () => {
     render(<AnalyticsFilters branches={branches} action={<span>acciones</span>} />)
 
-    expect(screen.getByRole('button', { name: 'Actualizar analytics' })).toBeTruthy()
+    const refreshButton = screen.getByRole('button', { name: 'Actualizar analytics' })
+    expect(refreshButton).toBeTruthy()
+    expect(refreshButton.classList.contains('ml-auto')).toBe(true)
+    const refreshIcon = refreshButton.querySelector('svg')
+    expect(refreshIcon?.parentElement?.classList.contains('max-md:mr-0')).toBe(true)
+    expect(
+      Array.from(refreshButton.querySelectorAll('span')).some((span) => span.classList.contains('max-md:hidden')),
+    ).toBe(true)
     expect(screen.getByText('acciones')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Últimos 7 días' })).toBeNull()
 
@@ -45,6 +52,7 @@ describe('AnalyticsFilters', () => {
       nuqs: { searchParams: { period: 'custom', branchId: 'b2' } },
     })
 
+    expect(screen.getByRole('button', { name: 'Actualizar analytics' }).classList.contains('md:ml-0')).toBe(true)
     expect(screen.getByText('2 filtros activos')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Abrir filtros' }))
     expect(screen.getByLabelText('Desde')).toBeTruthy()

@@ -122,10 +122,17 @@ export default async function AnalyticsPage({ params, searchParams }: AnalyticsP
           <div className="flex items-center gap-2">
             {/* Cash registers stage 17: the balance, only for a store with the release flag (spec §4.18) */}
             {showBalance && (
-              <Button asChild variant="outline" size="field" className="gap-1.5">
+              <Button
+                asChild
+                variant="outline"
+                size="field"
+                className="gap-1.5"
+                hideTextOnMobile
+                aria-label={t('balance.openButton')}
+              >
                 <Link href={balanceHref(subdomain)}>
                   <Scale className="size-3.5" aria-hidden="true" />
-                  {t('balance.openButton')}
+                  <span className="max-md:hidden">{t('balance.openButton')}</span>
                 </Link>
               </Button>
             )}
