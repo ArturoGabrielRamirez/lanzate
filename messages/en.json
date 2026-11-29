@@ -3912,6 +3912,8 @@
     },
     "saleEvents": {
       "pageTitle": "Promotions",
+      "bannerEndingSoonTitle": "Campaigns about to end",
+      "bannerEndingSoonMessage": "{count, plural, one {# active campaign ends} other {# active campaigns end}} in the next {days} days. Check whether you want to extend them.",
       "newButton": "New promotion",
       "emptyState": "No promotions yet. Create one to get started.",
       "emptyStateWithFilters": "No promotions found with the selected filters.",
@@ -3938,7 +3940,11 @@
         "edit": "Edit",
         "pause": "Pause",
         "resume": "Resume",
-        "archive": "Archive"
+        "archive": "Archive",
+        "editUnavailable": "An archived campaign can't be edited. Reactivate it first.",
+        "flyerUnavailable": "Only scheduled, running or paused campaigns can generate a flyer.",
+        "pauseUnavailable": "An expired campaign can't be paused any more.",
+        "archiveUnavailable": "This campaign is already archived."
       },
       "discountTypes": {
         "PERCENTAGE": "Percentage",

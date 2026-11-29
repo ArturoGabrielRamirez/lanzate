@@ -6,11 +6,8 @@ export {
   DISCOUNT_TYPE_LABELS,
   SCOPE_LABELS,
   STATUS_LABELS,
-  DISPLAY_STATUS_LABELS,
-  DISPLAY_STATUS_BADGE_VARIANT,
   DISCOUNT_TYPE_BADGE_VARIANTS,
   SCOPE_BADGE_VARIANTS,
-  DISPLAY_STATUS_BADGE_VARIANTS,
   FLYER_DEFAULT_TAGLINE,
   FLYER_RATE_LIMIT_MAX,
   FLYER_RATE_LIMIT_WINDOW_MS,
@@ -22,6 +19,8 @@ export {
   SALE_EVENT_DEFAULT_PAGE_SIZE,
   SALE_EVENT_SORTS,
   SALE_EVENT_DEFAULT_SORT,
+  SALE_EVENT_ENDING_SOON_DAYS,
+  SALE_EVENT_ENDING_SOON_WINDOW_MS,
 } from '@/features/sale-events/constants/sale-event.constants';
 
 export {
@@ -29,3 +28,5 @@ export {
   SALE_EVENT_ERROR_MESSAGES,
   SALE_EVENT_FLYER_MESSAGES,
 } from '@/features/sale-events/constants/messages';
+
+export { SALE_EVENT_DISPLAY_STATUS_TONE } from '@/features/sale-events/constants/sale-event-status-tone.constants';

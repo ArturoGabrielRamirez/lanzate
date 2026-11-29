@@ -1,8 +1,9 @@
 /**
  * SaleEventListFetcher Component
  *
- * Async RSC that reads the list URL (search, status, sort, page, page size),
- * fetches that page of campaigns and renders SaleEventListContainer with it.
+ * Async RSC that reads the list URL (search, status, sort, page, page size), loads that page of
+ * campaigns (`loadSaleEventsPage`: valid page sizes only, a stale page clamped to the last one)
+ * and renders SaleEventListContainer with it and the effective page.
  *
  * Wrapped in <Suspense> in the parent page for streaming.
  */
@@ -11,9 +12,9 @@ import { getTranslations } from 'next-intl/server';
 
 import { ErrorState } from '@/features/global/components/error-state/error-state';
 import { SaleEventListContainer } from '@/features/sale-events/components/sale-event-list-container';
-import { getSaleEventsData } from '@/features/sale-events/data';
-import type { SaleEventListFetcherProps, SaleEventWithProducts } from '@/features/sale-events/types';
-import { parseSaleEventListParams } from '@/features/sale-events/utils';
+import type { SaleEventListFetcherProps } from '@/features/sale-events/types';
+import type { LoadedSaleEventsPage } from '@/features/sale-events/types/sale-events-list.types';
+import { loadSaleEventsPage } from '@/features/sale-events/utils/load-sale-events-page';
 
 export async function SaleEventListFetcher({
   storeId,
@@ -21,36 +22,24 @@ export async function SaleEventListFetcher({
   searchParams,
 }: SaleEventListFetcherProps) {
   const t = await getTranslations('store.saleEvents');
-  const { search, status, sort, page, pageSize } = parseSaleEventListParams(searchParams);
 
-  let events: SaleEventWithProducts[] = [];
-  let expiredEventIds = new Set<string>();
-  let total = 0;
-  let hasError = false;
-
+  let loaded: LoadedSaleEventsPage;
   try {
-    const raw = await getSaleEventsData(storeId, { search, status, sort, page, pageSize });
-    events = raw.events.map((e) => ({ ...e, value: e.value.toNumber() })) as unknown as SaleEventWithProducts[];
-    expiredEventIds = raw.expiredEventIds;
-    total = raw.total;
+    loaded = await loadSaleEventsPage(storeId, searchParams ?? {});
   } catch {
-    hasError = true;
-  }
-
-  if (hasError) {
     return <ErrorState title={t('loadError')} />;
   }
 
-  const hasFilters = Boolean(search || status);
-
   return (
     <SaleEventListContainer
-      events={events}
-      total={total}
+      events={loaded.events}
+      total={loaded.total}
+      page={loaded.page}
+      pageSize={loaded.pageSize}
       storeId={storeId}
       subdomain={subdomain}
-      hasFilters={hasFilters}
-      expiredEventIds={expiredEventIds}
+      hasFilters={Boolean(loaded.search || loaded.status)}
+      expiredEventIds={loaded.expiredEventIds}
     />
   );
 }

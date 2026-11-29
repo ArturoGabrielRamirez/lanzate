@@ -3921,6 +3921,8 @@
     },
     "saleEvents": {
       "pageTitle": "Campañas",
+      "bannerEndingSoonTitle": "Campañas por terminar",
+      "bannerEndingSoonMessage": "{count, plural, one {# campaña activa termina} other {# campañas activas terminan}} en los próximos {days} días. Revisá si querés extenderlas.",
       "newButton": "Nueva campaña",
       "emptyState": "¡Todavía no tenés campañas! Creá una para empezar.",
       "emptyStateWithFilters": "No se encontraron campañas con los filtros seleccionados.",
@@ -3947,7 +3949,11 @@
         "edit": "Editar",
         "pause": "Pausar",
         "resume": "Reactivar",
-        "archive": "Archivar"
+        "archive": "Archivar",
+        "editUnavailable": "Una campaña archivada no se puede editar. Reactivala primero.",
+        "flyerUnavailable": "Solo las campañas programadas, en curso o pausadas pueden generar flyer.",
+        "pauseUnavailable": "Una campaña vencida ya no se puede pausar.",
+        "archiveUnavailable": "Esta campaña ya está archivada."
       },
       "discountTypes": {
         "PERCENTAGE": "Porcentaje",

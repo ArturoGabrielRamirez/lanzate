@@ -1,8 +1,5 @@
-import {
-  SALE_EVENT_DEFAULT_PAGE,
-  SALE_EVENT_DEFAULT_PAGE_SIZE,
-  SALE_EVENT_SORTS,
-} from '@/features/sale-events/constants';
+import { parseListPagination } from '@/features/global/utils/parse-list-pagination';
+import { SALE_EVENT_DEFAULT_PAGE_SIZE, SALE_EVENT_SORTS } from '@/features/sale-events/constants';
 import { SaleEventStatus } from '@/features/sale-events/types';
 import type { ParsedSaleEventListParams, SaleEventSort } from '@/features/sale-events/types';
 
@@ -10,15 +7,11 @@ function readString(value: string | string[] | undefined): string | undefined {
   return typeof value === 'string' && value !== '' ? value : undefined;
 }
 
-function readPositiveInt(value: string | string[] | undefined, fallback: number): number {
-  const parsed = typeof value === 'string' ? parseInt(value, 10) : NaN;
-  return !isNaN(parsed) && parsed > 0 ? parsed : fallback;
-}
-
 /**
  * Reads the campaigns list URL (`?search=&status=&sort=&page=&pageSize=`).
- * Unknown status or sort values fall back to "all" and the default order, and
- * a missing or invalid page or page size to the defaults.
+ * Unknown status or sort values fall back to "all" and the default order. The
+ * paging goes through `parseListPagination`: a page size that is not one of the footer's options
+ * (like an old `?pageSize=5` link) falls back to the default 10, and an invalid page to 1.
  */
 export function parseSaleEventListParams(
   searchParams: Record<string, string | string[] | undefined> = {},
@@ -33,7 +26,6 @@ export function parseSaleEventListParams(
     search,
     status,
     sort,
-    page: readPositiveInt(searchParams.page, SALE_EVENT_DEFAULT_PAGE),
-    pageSize: readPositiveInt(searchParams.pageSize, SALE_EVENT_DEFAULT_PAGE_SIZE),
+    ...parseListPagination(searchParams, SALE_EVENT_DEFAULT_PAGE_SIZE),
   };
 }
