@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { WeekDayKey } from "@/features/stores/constants/create-branch-form";
 import type { OpeningHours } from "@/features/stores/types/branch";
 import type { OpeningHoursCardDisplayProps } from "@/features/stores/types/branch-detail.types";
-import { groupByDays } from "@/features/stores/utils";
+import { groupByDays, groupConsecutiveDays } from "@/features/stores/utils";
 
 export function OpeningHoursCardDisplay({ openingHours: raw, variant = "compact" }: OpeningHoursCardDisplayProps) {
 
@@ -28,6 +28,16 @@ export function OpeningHoursCardDisplay({ openingHours: raw, variant = "compact"
     }
 
     const dayLabel = (day: WeekDayKey) => tDays(day).slice(0, 3);
+    const dayRangesLabel = (days: WeekDayKey[]) =>
+        groupConsecutiveDays(days)
+            .map((range) => {
+                const firstDay = range[0];
+                const lastDay = range[range.length - 1];
+                return firstDay === lastDay
+                    ? dayLabel(firstDay)
+                    : `${dayLabel(firstDay)}-${dayLabel(lastDay)}`;
+            })
+            .join(", ");
     const groups = groupByDays(hours.schedules);
 
     if (variant === "pills") {
@@ -58,7 +68,7 @@ export function OpeningHoursCardDisplay({ openingHours: raw, variant = "compact"
         <div className="flex flex-col gap-0.5">
             {groups.map(({ days, timeSlots }, i) => (
                 <span key={i} className="text-xs text-muted-foreground tabular-nums">
-                    {days.map(dayLabel).join(" ")}{" "}
+                    {dayRangesLabel(days)}{" "}
                     {timeSlots.map((s) => `${s.openTime}–${s.closeTime}`).join(" · ")}
                 </span>
             ))}

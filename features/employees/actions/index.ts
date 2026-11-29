@@ -6,3 +6,4 @@ export { removeEmployeeAction } from '@/features/employees/actions/remove-employ
 export { acceptInvitationAction } from '@/features/employees/actions/accept-invitation.action';
 export { declineInvitationAction } from '@/features/employees/actions/decline-invitation.action';
 export { leaveStoreAction } from '@/features/employees/actions/leave-store.action';
+export { getEmployeeActivitySummariesAction } from '@/features/employees/actions/get-employee-activity-summaries.action';

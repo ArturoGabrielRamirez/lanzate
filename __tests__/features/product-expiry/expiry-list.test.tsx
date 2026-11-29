@@ -7,7 +7,7 @@
  *   `shallow: false` (the server filters and pages); switching also clears the tracked filters
  * - the toolbar keeps the Con seguimiento / Sin seguimiento ToggleGroup and the "Reportes" button
  *   with its pending badge
- * - the tracked row: add lot, disable tracking (destructive, in the menu, disabled with its reason
+ * - the tracked row: add lot, disable tracking (destructive, separate on desktop, disabled with its reason
  *   while the product has active lots) and the expand toggle with the outline / icon-xs look whose
  *   state lives on aria-expanded / data-expanded (BaseCardExpandable keeps its children in the DOM)
  * - the expiry statuses take their tone from the feature map (StatusBadge)
@@ -21,14 +21,36 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@/__tests__/helpers
 import type { TrackedProductRow, UntrackedProductRow } from '@/features/product-expiry/types';
 import messages from '@/messages/es.json';
 
+let enableTrackingResult: { hasError: boolean; message?: string } = { hasError: false };
+let disableTrackingResult: { hasError: boolean; message?: string } = { hasError: false };
+const toastEvents: { kind: 'loading' | 'success' | 'error'; message: string; id: string | number }[] = [];
+let toastId = 0;
+
+mock.module('sonner', () => ({
+  toast: {
+    loading: (message: string) => {
+      const id = `toast-${++toastId}`;
+      toastEvents.push({ kind: 'loading', message, id });
+      return id;
+    },
+    success: (message: string, options?: { id?: string | number }) => {
+      toastEvents.push({ kind: 'success', message, id: options?.id ?? '' });
+    },
+    error: (message: string, options?: { id?: string | number }) => {
+      toastEvents.push({ kind: 'error', message, id: options?.id ?? '' });
+    },
+    dismiss: () => undefined,
+  },
+}));
+
 mock.module('@/features/product-expiry/actions/handle-update-expiry-alert-days.action', () => ({
   handleUpdateExpiryAlertDaysAction: async () => ({ hasError: false }),
 }));
 mock.module('@/features/product-expiry/actions/handle-disable-expiry-tracking.action', () => ({
-  handleDisableExpiryTrackingAction: async () => ({ hasError: false }),
+  handleDisableExpiryTrackingAction: async () => disableTrackingResult,
 }));
 mock.module('@/features/product-expiry/actions/handle-enable-expiry-tracking.action', () => ({
-  handleEnableExpiryTrackingAction: async () => ({ hasError: false }),
+  handleEnableExpiryTrackingAction: async () => enableTrackingResult,
 }));
 mock.module('@/features/product-expiry/actions/get-batch-adjustments-by-store.action', () => ({
   getBatchAdjustmentsByStoreAction: async () => ({ hasError: false, payload: { adjustments: [] } }),
@@ -48,17 +70,25 @@ globalThis.cancelAnimationFrame ??= ((handle: number) => clearTimeout(handle));
 const { ExpiryListSwitcher } = await import('@/features/product-expiry/components/expiry-list-switcher');
 const { ExpiryTrackedSection } = await import('@/features/product-expiry/components/expiry-tracked-section');
 const { ExpiryUntrackedList } = await import('@/features/product-expiry/components/expiry-untracked-list');
+const { ExpiryUntrackedRow } = await import('@/features/product-expiry/components/expiry-untracked-row');
 const { ExpiryStatusBadge } = await import('@/features/product-expiry/components/expiry-status-badge');
 const { ExpiryWarningChip } = await import('@/features/product-expiry/components/expiry-warning-chip');
 const { StatusBadge } = await import('@/features/global/components/status-badge/status-badge');
 const { EXPIRY_STATUS_TONE } = await import('@/features/product-expiry/constants/expiry-status-tone.constants');
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  enableTrackingResult = { hasError: false };
+  disableTrackingResult = { hasError: false };
+  toastEvents.length = 0;
+  toastId = 0;
+});
 
 type NuqsOptions = NonNullable<Parameters<typeof render>[1]>['nuqs'];
 type UrlUpdate = { queryString: string; options?: { shallow?: boolean } };
 
 const tracked = messages.store.productExpiry.trackedSection;
+const untrackedRowMessages = messages.store.productExpiry.untrackedRow;
 
 function makeTrackedProduct(overrides: Partial<TrackedProductRow> = {}): TrackedProductRow {
   const id = overrides.id ?? 'prod-1';
@@ -298,6 +328,37 @@ describe('the toolbar keeps its controls', () => {
 });
 
 describe('the tracked row', () => {
+  it('shows loading and success toasts when disabling tracking', async () => {
+    renderSection([makeTrackedProduct({ id: 'empty', activeBatchCount: 0, batches: [] })]);
+
+    fireEvent.click(screen.getByRole('button', { name: tracked.disableAria }));
+
+    const loadingToast = toastEvents.find((event) => event.kind === 'loading');
+    expect(loadingToast?.message).toBe(tracked.disablingTracking);
+
+    await waitFor(() => {
+      expect(toastEvents.some((event) =>
+        event.kind === 'success' &&
+        event.message === messages.success.productExpiry.expiryTrackingDisabled &&
+        event.id === loadingToast?.id,
+      )).toBe(true);
+    });
+  });
+
+  it('shows an error toast when disabling tracking fails', async () => {
+    disableTrackingResult = { hasError: true, message: 'errors.productExpiry.actionFailed' };
+    renderSection([makeTrackedProduct({ id: 'empty', activeBatchCount: 0, batches: [] })]);
+
+    fireEvent.click(screen.getByRole('button', { name: tracked.disableAria }));
+
+    await waitFor(() => {
+      expect(toastEvents.some((event) =>
+        event.kind === 'error' &&
+        event.message === messages.errors.productExpiry.actionFailed,
+      )).toBe(true);
+    });
+  });
+
   it('opens the add-lot dialog from its row action', () => {
     renderSection([makeTrackedProduct({ id: 'prod-99', name: 'Queso' })]);
 
@@ -306,25 +367,20 @@ describe('the tracked row', () => {
     expect(screen.getByTestId('create-batch-dialog').getAttribute('data-product-id')).toBe('prod-99');
   });
 
-  it('keeps "Desactivar seguimiento" in the menu, disabled with its reason while there are active lots', async () => {
+  it('shows "Desactivar seguimiento" as a desktop button, disabled with its reason while there are active lots', async () => {
     renderSection([makeTrackedProduct({ id: 'prod-1' })]);
 
-    fireEvent.pointerDown(screen.getByRole('button', { name: tracked.moreActionsAria }), { button: 0, ctrlKey: false });
-
-    const item = await screen.findByRole('menuitem', { name: new RegExp(tracked.disableAria) });
-    expect(item.getAttribute('aria-disabled') ?? item.getAttribute('data-disabled')).not.toBeNull();
-    expect(item.getAttribute('title')).toBe(tracked.disableTooltip);
-    // The reason is a visible line of the item (a disabled item gets no hover, so no tooltip)
-    expect(item.textContent).toContain(tracked.disableTooltip);
+    const button = screen.getByRole('button', { name: tracked.disableAria }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.focus(button);
+    await waitFor(() => expect(screen.getAllByText(tracked.disableTooltip).length).toBeGreaterThan(0));
   });
 
-  it('lets a product without active lots disable its tracking', async () => {
+  it('lets a product without active lots disable its tracking', () => {
     renderSection([makeTrackedProduct({ id: 'empty', activeBatchCount: 0, batches: [] })]);
 
-    fireEvent.pointerDown(screen.getByRole('button', { name: tracked.moreActionsAria }), { button: 0, ctrlKey: false });
-
-    const item = await screen.findByRole('menuitem', { name: tracked.disableAria });
-    expect(item.getAttribute('data-disabled')).toBeNull();
+    const button = screen.getByRole('button', { name: tracked.disableAria }) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
   });
 
   it('gives the expand toggle the outline / icon-xs look and flips its state', () => {
@@ -372,6 +428,41 @@ describe('the tracked row', () => {
     );
 
     expect(screen.getByTestId('expiry-tracked-empty').textContent).toContain(tracked.searchNoResults);
+  });
+});
+
+describe('the untracked row', () => {
+  const product: UntrackedProductRow = { id: 'untracked-1', name: 'Arroz', status: 'ACTIVE' };
+
+  it('shows loading and success toasts when enabling tracking', async () => {
+    render(<ExpiryUntrackedRow product={product} subdomain="tienda" />);
+
+    fireEvent.click(screen.getByRole('button', { name: untrackedRowMessages.activate }));
+
+    const loadingToast = toastEvents.find((event) => event.kind === 'loading');
+    expect(loadingToast?.message).toBe(untrackedRowMessages.activating);
+
+    await waitFor(() => {
+      expect(toastEvents.some((event) =>
+        event.kind === 'success' &&
+        event.message === messages.success.productExpiry.expiryTrackingEnabled &&
+        event.id === loadingToast?.id,
+      )).toBe(true);
+    });
+  });
+
+  it('shows an error toast when enabling tracking fails', async () => {
+    enableTrackingResult = { hasError: true, message: 'errors.productExpiry.actionFailed' };
+    render(<ExpiryUntrackedRow product={product} subdomain="tienda" />);
+
+    fireEvent.click(screen.getByRole('button', { name: untrackedRowMessages.activate }));
+
+    await waitFor(() => {
+      expect(toastEvents.some((event) =>
+        event.kind === 'error' &&
+        event.message === messages.errors.productExpiry.actionFailed,
+      )).toBe(true);
+    });
   });
 });
 

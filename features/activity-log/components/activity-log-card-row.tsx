@@ -104,7 +104,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
       </BaseCardContent>
 
       {/* Desktop: Column 4 — Details */}
-      <BaseCardContent className="hidden md:flex items-center">
+      <BaseCardContent className="hidden md:flex items-center justify-center">
         <span className="truncate text-xs text-muted-foreground">
           {detailText ?? '—'}
         </span>

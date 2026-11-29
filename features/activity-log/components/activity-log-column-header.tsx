@@ -13,9 +13,9 @@ export function ActivityLogColumnHeader() {
         { key: 'user', label: t('userAction') },
         { key: 'type', label: t('type') },
         { key: 'entity', label: t('entity') },
-        { key: 'details', label: t('details'), align: 'left' },
+        { key: 'details', label: t('details') },
         { key: 'date', label: t('date') },
-        { key: 'actions', align: 'left' },
+        { key: 'actions', label: t('actions') },
       ]}
     />
   );

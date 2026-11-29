@@ -3,8 +3,8 @@
  *
  * Covers:
  * - the banner: nothing for 0 branches without hours, a warning for 1 or more
- * - the row: its actions in the shared order (view, edit, transfer stock, set as main) with
- *   "delete" inside the "more actions" menu, expand still works, and every row button is outline + icon-xs
+ * - the row: its actions in the shared order (view, edit, transfer stock, set as main), delete
+ *   and expand work as separate desktop controls, and every row button is outline + icon-xs
  */
 
 import { afterEach, describe, expect, it, mock } from 'bun:test';
@@ -42,7 +42,13 @@ const branch = {
 
 function renderRow(overrides: Record<string, unknown> = {}) {
   return render(
-    <BranchCardRow branch={{ ...(branch as object), ...overrides } as never} storeId="s1" subdomain="shop" canManageStock />,
+    <BranchCardRow
+      branch={{ ...(branch as object), ...overrides } as never}
+      summary={{ cashRegisterCount: 3, openShiftCount: 2, activeEmployeeCount: 7 }}
+      storeId="s1"
+      subdomain="shop"
+      canManageStock
+    />,
   );
 }
 
@@ -65,7 +71,22 @@ describe('buildBranchesBanner', () => {
 });
 
 describe('BranchCardRow actions', () => {
-  it('shows view, edit, transfer stock and set as main in that order, with delete in the menu', () => {
+  it('compresses consecutive opening days into a range in the row', () => {
+    renderRow({
+      openingHours: {
+        isOpen24Hours: false,
+        schedules: [{
+          days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'],
+          openTime: '09:00',
+          closeTime: '18:00',
+        }],
+      },
+    });
+
+    expect(screen.getByText('Lun-Sáb 09:00–18:00')).not.toBeNull();
+  });
+
+  it('shows view, edit, transfer stock, set as main and delete as separate desktop actions', () => {
     const { container } = renderRow();
 
     // the view action is a link, the others are buttons: read both in DOM order
@@ -75,16 +96,14 @@ describe('BranchCardRow actions', () => {
 
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
-    expect(screen.queryByRole('button', { name: 'Eliminar sucursal' })).toBeNull();
-    expect(names).toContain('Más opciones');
+    expect(screen.getByRole('button', { name: 'Eliminar sucursal' })).toBeTruthy();
+    expect(names).not.toContain('Más opciones');
   });
 
-  it('keeps delete inside the "more actions" menu', async () => {
+  it('shows delete as a separate destructive action', () => {
     renderRow();
 
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Más opciones' }), { key: 'ArrowDown' });
-
-    expect(await screen.findByText('Eliminar sucursal')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Eliminar sucursal' })).not.toBeNull();
   });
 
   it('draws "set as main" disabled, with the reason as tooltip, on the main branch', async () => {
@@ -113,9 +132,16 @@ describe('BranchCardRow actions', () => {
     renderRow();
 
     const toggle = screen.getByRole('button', { name: 'Ver detalles' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-controls')).toBe('branch-b1');
     fireEvent.click(toggle);
 
     expect(screen.getByRole('button', { name: 'Ocultar detalles' })).not.toBeNull();
+    expect(screen.getByText('Resumen de actividad')).not.toBeNull();
+    expect(screen.getByText('Cajas').previousElementSibling?.textContent).toBe('3');
+    expect(screen.getByText('Empleados activos').previousElementSibling?.textContent).toBe('7');
+    expect(screen.getByText('Turnos abiertos').previousElementSibling?.textContent).toBe('2');
+    expect(document.querySelector('[data-slot="base-card-expandable"][data-expanded="true"]')).not.toBeNull();
   });
 
   it('gives the expand toggle, the view button and the actions the outline + icon-xs look', () => {

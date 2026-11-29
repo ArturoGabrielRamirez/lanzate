@@ -1,8 +1,10 @@
 'use client';
 
 import { BellOff, Package, Plus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
+import { toast } from 'sonner';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import {
@@ -25,6 +27,7 @@ import { ProductNotSellableBadge } from '@/features/product-expiry/components/pr
 import { StockGapBadge } from '@/features/product-expiry/components/stock-gap-badge';
 import { StockLotGapsPanel } from '@/features/product-expiry/components/stock-lot-gaps-panel';
 import { EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
+import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import type { TrackedProductCardRowProps } from '@/features/product-expiry/types';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
@@ -44,13 +47,27 @@ export function TrackedProductCardRow({
   onAddBatch,
 }: TrackedProductCardRowProps) {
   const t = useTranslations('store.productExpiry.trackedSection');
+  const tGlobal = useTranslations();
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   // Open by default to show the lots; a product with nothing inside (no lots and no stock ↔ lots
   // gap) starts folded so it doesn't take height
   const [expanded, setExpanded] = useState(product.batches.length > 0 || product.stockGaps.length > 0);
   const batchesLabel = `${product.activeBatchCount} ${t('columns.batches').toLowerCase()}`;
 
   function handleDisable() {
-    void handleDisableExpiryTrackingAction(subdomain, product.id);
+    startTransition(async () => {
+      const toastId = toast.loading(t('disablingTracking'));
+      const result = await handleDisableExpiryTrackingAction(subdomain, product.id);
+
+      if (result.hasError) {
+        toast.error(tGlobal(result.message ?? PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED), { id: toastId });
+        return;
+      }
+
+      toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.TRACKING_DISABLED), { id: toastId });
+      router.refresh();
+    });
   }
 
   function handleCardClick(event: React.MouseEvent<HTMLDivElement>) {
@@ -158,8 +175,8 @@ export function TrackedProductCardRow({
               icon: <BellOff />,
               destructive: true,
               // A product with active lots cannot stop tracking: drawn disabled with the reason
-              disabled: product.activeBatchCount > 0,
-              disabledReason: t('disableTooltip'),
+              disabled: product.activeBatchCount > 0 || isPending,
+              disabledReason: product.activeBatchCount > 0 ? t('disableTooltip') : isPending ? t('disablingTracking') : undefined,
               onSelect: handleDisable,
             },
           ]}

@@ -10,6 +10,7 @@ export function BranchListSkeleton() {
             rows={BRANCH_LIST_SKELETON_ROWS}
             gridClassName={BRANCH_ROW_GRID_CLASSNAME}
             columns={5}
+            actionButtons={6}
             pagination={
                 <ListFooter
                     currentPage={1}

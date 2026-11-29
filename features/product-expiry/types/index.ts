@@ -12,6 +12,7 @@ export type {
   ReportBatchPricingContext,
   BatchRowActionsProps,
   ReportRowActionsProps,
+  ReportRowActionButtonsProps,
   UseReportRowActionsParams,
   UseReportRowActionsResult,
   CreateBatchDialogProps,

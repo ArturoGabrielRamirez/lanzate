@@ -58,4 +58,4 @@ export const FALLBACK_BADGE_VARIANT: BadgeVariant = 'muted';
 export const ACTIVITY_LOG_SKELETON_ROWS = 5;
 
 /** Grid template shared by the activity log table header and rows. */
-export const ACTIVITY_LOG_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1.5fr_1fr_1fr_1fr_80px]';
+export const ACTIVITY_LOG_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1.5fr_1fr_1fr_1fr_78px]';

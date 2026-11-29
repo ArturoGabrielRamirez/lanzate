@@ -23,6 +23,13 @@ export interface PaginatedBranches {
     page: number;
     pageSize: number;
     totalPages: number;
+    summaries: Record<string, BranchActivitySummary>;
+}
+
+export interface BranchActivitySummary {
+    cashRegisterCount: number;
+    openShiftCount: number;
+    activeEmployeeCount: number;
 }
 
 export interface ParsedBranchParams {

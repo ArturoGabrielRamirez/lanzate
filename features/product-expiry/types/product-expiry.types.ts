@@ -161,6 +161,7 @@ export interface UseReportRowActionsResult {
   /** Rejected or withdrawn — `openViewApproved` opens it read-only too. */
   isRejected: boolean;
   openEdit: () => void;
+  openView: () => void;
   openReview: () => void;
   openViewApproved: () => void;
   /**
@@ -178,6 +179,13 @@ export interface ReportRowActionsProps {
   batch: ReportBatchPricingContext;
   subdomain: string;
   isOwnerOrAdmin: boolean;
+}
+
+export interface ReportRowActionButtonsProps extends ReportRowActionsProps {
+  isPending: boolean;
+  isRejected: boolean;
+  openEdit: () => void;
+  openView: () => void;
 }
 
 /** Option shown in the variant picker when a product has more than one active variant. */

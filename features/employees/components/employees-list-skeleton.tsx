@@ -18,7 +18,7 @@ export function EmployeesListSkeleton() {
         rows={EMPLOYEE_LIST_SKELETON_ROWS}
         gridClassName={EMPLOYEE_ROW_GRID_CLASSNAME}
         columns={5}
-        actionButtons={1}
+        actionButtons={3}
         middleCells={['md:flex', 'md:flex', 'xl:flex']}
         pagination={
           <ListFooter currentPage={1} pageSize={EMPLOYEE_DEFAULT_PAGE_SIZE} totalItems={0} isLoading={true} />

@@ -9,6 +9,7 @@ import { CASH_SHIFT_HISTORY_BADGE_TONE } from '@/features/cash-registers/constan
 import type { CashShiftHistoryRowProps } from '@/features/cash-registers/types/cash-registers.types';
 import { cashShiftDetailHref } from '@/features/cash-registers/utils/cash-shift-detail-href';
 import { formatSignedMoney } from '@/features/cash-registers/utils/format-signed-money';
+import { Avatar } from '@/features/global/components/avatar/avatar';
 import { BaseCardContent, BaseCardExpandable, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
@@ -53,7 +54,11 @@ export function CashShiftHistoryRow({ row, subdomain }: CashShiftHistoryRowProps
       onExpandedChange={setExpanded}
     >
       <BaseCardHeader
-        icon={<History className="size-4 text-muted-foreground" />}
+        icon={
+          <Avatar shape="square" size="md" alt={row.registerName}>
+            <History className="size-5" />
+          </Avatar>
+        }
         title={<span className="text-sm font-medium">{t('shiftTitle', { register: row.registerName, branch: row.branchName })}</span>}
         description={
           <>

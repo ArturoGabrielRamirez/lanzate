@@ -19,6 +19,7 @@ export function OrderListSkeleton() {
       gridClassName={ORDER_ROW_GRID_CLASSNAME}
       columns={6}
       showAmount
+      actionButtons={3}
       pagination={<ListFooter currentPage={1} pageSize={DEFAULT_PAGE_SIZE} totalItems={0} isLoading={true} />}
     />
   );

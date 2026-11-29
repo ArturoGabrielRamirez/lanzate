@@ -24,7 +24,7 @@ export function CashRegistersListSkeleton() {
         rows={CASH_REGISTER_LIST_SKELETON_ROWS}
         gridClassName={CASH_REGISTER_ROW_GRID_CLASSNAME}
         columns={5}
-        actionButtons={2}
+        actionButtons={8}
         middleCells={['md:flex', 'md:flex', 'xl:flex']}
         pagination={<ListFooter currentPage={1} pageSize={DEFAULT_PAGE_SIZE} totalItems={0} isLoading={true} />}
       />

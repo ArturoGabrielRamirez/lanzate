@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, Calendar, Edit, Eye, Mail, MapPin, Phone, Star, Store, Trash2 } from "lucide-react";
+import { ArrowRightLeft, Banknote, Calendar, Clock3, Edit, Eye, Mail, MapPin, Phone, Star, Store, Trash2, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -38,7 +38,13 @@ import { Link } from "@/i18n/navigation";
  * Desktop grid: Branch name | Address | Contact | Hours | Actions
  * Mobile: header only (name + icon), details revealed via expandable section.
  */
-export function BranchCardRow({ branch, storeId, subdomain, canManageStock = true }: BranchCardRowProps) {
+export function BranchCardRow({
+    branch,
+    summary = { cashRegisterCount: 0, openShiftCount: 0, activeEmployeeCount: 0 },
+    storeId,
+    subdomain,
+    canManageStock = true,
+}: BranchCardRowProps) {
     const t = useTranslations('store.branches');
     const [editOpen, setEditOpen] = useState(false);
     // Controlled dialog has no trigger, so the element that had focus gets it back on close
@@ -50,6 +56,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
 
     const detailPath = `/stores/${subdomain}/operations/branches/${branch.id}` as const;
     const createdAt = formatDisplayDate(branch.createdAt);
+    const expandableId = `branch-${branch.id}`;
 
     function handleSetMain() {
         startSetMainTransition(async () => {
@@ -183,54 +190,85 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                         ]}
                     />
 
-                    {/* Mobile: expand chevron, always rightmost */}
+                    {/* Expand chevron: details stay available on every screen size */}
                     <ExpandToggleButton
                       variant={ROW_ACTION_BUTTON_VARIANT}
                       size={ROW_ACTION_BUTTON_SIZE}
                       isExpanded={expanded}
                       onToggle={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
                       aria-label={expanded ? t('collapseAria') : t('expandAria')}
-                      className="md:hidden"
+                      aria-controls={expandableId}
+                      data-row-interactive="true"
                     />
                 </BaseCardFooter>
 
-                {/* Mobile expandable — address, contact, hours */}
-                <BaseCardExpandable>
-                    <div className="flex flex-col gap-2 px-4 pb-3 pt-2 border-t border-border/50">
-                        {branch.address ? (
-                            <div className="flex items-start gap-1.5 min-w-0">
-                                <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
-                                <Text size="caption" leading="snug">{branch.address}</Text>
+                {/* Extra activity summary on every screen size. Address, contact and hours
+                    are also shown only on mobile, where their desktop columns are hidden. */}
+                <BaseCardExpandable id={expandableId}>
+                    <div className="grid gap-4 border-t border-border/50 px-4 pb-3 pt-3">
+                        <div className="flex flex-col gap-2">
+                            <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                                {t('activitySummary')}
+                            </span>
+                            <div className="grid grid-cols-3 gap-2">
+                                <div className="flex min-w-0 items-center gap-2 rounded-md border border-border/60 px-3 py-2">
+                                    <Banknote className="h-4 w-4 shrink-0 text-muted-foreground" />
+                                    <div className="min-w-0">
+                                        <div className="text-sm font-semibold tabular-nums">{summary.cashRegisterCount}</div>
+                                        <div className="truncate text-[10px] text-muted-foreground">{t('cashRegisters')}</div>
+                                    </div>
+                                </div>
+                                <div className="flex min-w-0 items-center gap-2 rounded-md border border-border/60 px-3 py-2">
+                                    <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
+                                    <div className="min-w-0">
+                                        <div className="text-sm font-semibold tabular-nums">{summary.activeEmployeeCount}</div>
+                                        <div className="truncate text-[10px] text-muted-foreground">{t('activeEmployees')}</div>
+                                    </div>
+                                </div>
+                                <div className="flex min-w-0 items-center gap-2 rounded-md border border-border/60 px-3 py-2">
+                                    <Clock3 className="h-4 w-4 shrink-0 text-muted-foreground" />
+                                    <div className="min-w-0">
+                                        <div className="text-sm font-semibold tabular-nums">{summary.openShiftCount}</div>
+                                        <div className="truncate text-[10px] text-muted-foreground">{t('openShifts')}</div>
+                                    </div>
+                                </div>
                             </div>
-                        ) : (
-                            <div className="flex items-center gap-1.5">
-                                <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                                <Typography variant="muted">{t('noAddress')}</Typography>
+
+                            <div className="mt-1 flex flex-col gap-1 md:hidden">
+                                {branch.address ? (
+                                    <div className="flex items-start gap-1.5 min-w-0">
+                                        <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
+                                        <Text size="caption" leading="snug">{branch.address}</Text>
+                                    </div>
+                                ) : (
+                                    <div className="flex items-center gap-1.5">
+                                        <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                        <Typography variant="muted">{t('noAddress')}</Typography>
+                                    </div>
+                                )}
+                                {branch.phone && (
+                                    <div className="flex items-center gap-1.5">
+                                        <Phone className="h-3 w-3 shrink-0 text-muted-foreground" />
+                                        <Typography variant="muted">{branch.phone}</Typography>
+                                    </div>
+                                )}
+                                {branch.email && (
+                                    <div className="flex items-center gap-1.5">
+                                        <Mail className="h-3 w-3 shrink-0 text-muted-foreground" />
+                                        <Typography variant="muted">{branch.email}</Typography>
+                                    </div>
+                                )}
+                                {!branch.phone && !branch.email && (
+                                    <div className="flex items-center gap-1.5">
+                                        <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                        <Typography variant="muted">{t('noContact')}</Typography>
+                                    </div>
+                                )}
+                                <div className="flex items-start gap-1.5">
+                                    <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
+                                    <OpeningHoursCardDisplay openingHours={branch.openingHours} variant="pills" />
+                                </div>
                             </div>
-                        )}
-                        <div className="flex flex-col gap-1">
-                            {branch.phone && (
-                                <div className="flex items-center gap-1.5">
-                                    <Phone className="h-3 w-3 shrink-0 text-muted-foreground" />
-                                    <Typography variant="muted">{branch.phone}</Typography>
-                                </div>
-                            )}
-                            {branch.email && (
-                                <div className="flex items-center gap-1.5">
-                                    <Mail className="h-3 w-3 shrink-0 text-muted-foreground" />
-                                    <Typography variant="muted">{branch.email}</Typography>
-                                </div>
-                            )}
-                            {!branch.phone && !branch.email && (
-                                <div className="flex items-center gap-1.5">
-                                    <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                                    <Typography variant="muted">{t('noContact')}</Typography>
-                                </div>
-                            )}
-                        </div>
-                        <div className="flex items-start gap-1.5">
-                            <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
-                            <OpeningHoursCardDisplay openingHours={branch.openingHours} variant="pills" />
                         </div>
                     </div>
                 </BaseCardExpandable>

@@ -40,6 +40,7 @@ export function EmployeesPageContent({
   accountType,
   isOwner,
   currentUserId,
+  summaries = {},
   banner,
 }: EmployeesPageContentProps) {
   const t = useTranslations('store.employees');
@@ -181,7 +182,7 @@ export function EmployeesPageContent({
       ) : filteredRows.length === 0 ? (
         <EmptyState icon={<Search className="h-4 w-4" />} title={t('noResultsFiltered')} />
       ) : (
-        <EmployeesTable rows={pageRows} subdomain={subdomain} isOwner={isOwner} currentUserId={currentUserId} />
+        <EmployeesTable rows={pageRows} subdomain={subdomain} isOwner={isOwner} currentUserId={currentUserId} summaries={summaries} />
       )}
     </ListPageLayout>
   );

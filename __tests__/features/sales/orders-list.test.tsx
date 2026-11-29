@@ -43,6 +43,10 @@ function makeOrder(overrides: Partial<OrderRow> = {}): OrderRow {
     placedAt: '2026-11-20T15:00:00.000Z',
     createdAt: '2026-11-20T14:00:00.000Z',
     itemCount: 3,
+    unitCount: 5,
+    paidTotal: 500,
+    customerPhone: '11 1234-5678',
+    customerEmail: 'ana@example.com',
     fulfillmentStatus: null,
     branchName: 'Sucursal Centro',
     hasOfflineWarnings: false,
@@ -324,7 +328,10 @@ describe('the expand toggle', () => {
     expect(within(area).getByText(t.lifecycleStatus.OPEN)).toBeTruthy();
     expect(within(area).getByText(t.paymentStatus.UNPAID)).toBeTruthy();
     expect(within(area).getByText(t.channel.POS)).toBeTruthy();
-    expect(within(area).getByText(/3 productos/)).toBeTruthy();
+    expect(within(area).getAllByText('3').length).toBeGreaterThan(0);
+    expect(within(area).getByText(t.cardRow.items)).toBeTruthy();
+    expect(within(area).getByText('5')).toBeTruthy();
+    expect(within(area).getByText(t.cardRow.units)).toBeTruthy();
     expect(within(area).getByText('Sucursal Centro')).toBeTruthy();
   });
 });

@@ -8,7 +8,7 @@
 import type { StoreCashSettingsRow } from '@/features/cash-registers/types/cash-registers.types';
 import type { SectionTopNavItem } from '@/features/global/types/section-top-nav.types';
 import type { BranchStockResolutionInput, SerializedBranch } from '@/features/stores/types/branch';
-import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
+import type { BranchActivitySummary, RawSearchParams } from '@/features/stores/types/branch-listing.types';
 import type { BranchWithPaymentMethods } from '@/features/stores/types/branch-payment-methods.types';
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
 import type { PosCheckoutSettingsRow, PosPermissionsSettingsRow, PosDisplaySettingsRow } from '@/features/stores/types/pos-settings.types';
@@ -189,6 +189,7 @@ export interface StoreFloatingNavRegistrarProps {
 
 export interface BranchListContainerProps {
     branches: SerializedBranch[];
+    summaries?: Record<string, BranchActivitySummary>;
     total: number;
     /** Effective page (already clamped by the server) and page size */
     page: number;
@@ -218,6 +219,7 @@ export interface BranchFiltersProps {
 
 export interface BranchCardRowProps {
     branch: SerializedBranch;
+    summary?: BranchActivitySummary;
     storeId: string;
     subdomain: string;
     /** Whether the current user can manage stock (gates the transfer-stock trigger) */

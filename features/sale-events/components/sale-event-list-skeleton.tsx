@@ -21,7 +21,7 @@ export function SaleEventListSkeleton({ count = SALE_EVENT_SKELETON_ROWS }: Sale
       rows={count}
       gridClassName={SALE_EVENT_ROW_GRID_CLASSNAME}
       columns={SALE_EVENT_LIST_COLUMNS}
-      actionButtons={5}
+      actionButtons={6}
       pagination={<ListFooter currentPage={1} pageSize={DEFAULT_PAGE_SIZE} totalItems={0} isLoading={true} />}
     />
   );

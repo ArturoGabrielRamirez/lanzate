@@ -3,8 +3,7 @@
  *
  * Covers:
  * - the banner: nothing for 0 campaigns ending soon, a warning for 1 or more, the translator is applied
- * - the row actions in the shared order (view, edit, flyer, pause or resume, then archive inside the
- *   "more actions" menu), pause and resume as ONE action that follows the state, actions that the
+ * - the row actions in the shared order (view, edit, flyer, pause or resume, archive), pause and resume as ONE action that follows the state, actions that the
  *   state of the campaign rules out drawn disabled with their reason (never hidden), the expired
  *   products warning kept, every row button outline + icon-xs
  * - the expand toggle: aria-controls + id, state on aria-expanded / data-expanded, the detail scoped
@@ -181,30 +180,39 @@ describe('buildSaleEventsBanner', () => {
 });
 
 describe('the row actions', () => {
-  it('lists view, edit, flyer and pause in that order, then the "more actions" menu', () => {
+  it('expands configuration, coverage and campaign dates', () => {
+    renderRow(running());
+
+    const toggle = screen.getByRole('button', { name: 'Ver detalles' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+
+    expect(screen.getByRole('button', { name: 'Ocultar detalles' })).not.toBeNull();
+    expect(screen.getByText('Configuración')).not.toBeNull();
+    expect(screen.getByText('Productos alcanzados')).not.toBeNull();
+    expect(screen.getByText('Estado y vigencia')).not.toBeNull();
+  });
+
+  it('lists all campaign actions as separate desktop buttons', () => {
     const { container } = renderRow(running());
 
     const names = [...container.querySelectorAll('button[aria-label]')].map((element) => element.getAttribute('aria-label'));
-    const wanted = [t.table.viewDetail, t.actions.edit, messages.store.saleEvents.flyer.generateMenuItem, t.actions.pause, t.table.moreActions];
+    const wanted = [t.table.viewDetail, t.actions.edit, messages.store.saleEvents.flyer.generateMenuItem, t.actions.pause, t.actions.archive];
     const positions = wanted.map((name) => names.indexOf(name));
 
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
-    // archive is not a loose button any more: it lives in the menu
-    expect(names).not.toContain(t.actions.archive);
+    expect(names).toContain(t.actions.archive);
   });
 
-  it('puts "archive" inside the menu', async () => {
+  it('shows "archive" as a separate desktop button', () => {
     renderRow(running());
-    openMenu();
-
-    expect(await screen.findByRole('menuitem', { name: new RegExp(t.actions.archive) })).toBeTruthy();
+    expect(rowButton(t.actions.archive)).toBeTruthy();
   });
 
-  it('archives from the menu', async () => {
+  it('archives from the separate button', async () => {
     renderRow(running());
-    openMenu();
-    fireEvent.click(await screen.findByRole('menuitem', { name: new RegExp(t.actions.archive) }));
+    fireEvent.click(rowButton(t.actions.archive));
 
     await waitFor(() => expect(calls).toEqual(['archive']));
   });
@@ -269,13 +277,10 @@ describe('the row actions', () => {
     }
   });
 
-  it('shows the reason of an action the state rules out in the menu, and archive disabled on an archived campaign', async () => {
+  it('shows the reason of an action the state rules out and keeps archive disabled on an archived campaign', () => {
     renderRow(archived());
-    openMenu();
-
-    const item = await screen.findByRole('menuitem', { name: new RegExp(t.actions.archive) });
-    expect(item.getAttribute('aria-disabled') ?? item.getAttribute('data-disabled')).not.toBeNull();
-    expect(item.textContent).toContain(t.actions.archiveUnavailable);
+    const archive = rowButton(t.actions.archive) as HTMLButtonElement;
+    expect(archive.disabled).toBe(true);
   });
 
   it('opens the detail, edit and flyer dialogs from their actions', () => {
@@ -304,7 +309,7 @@ describe('the row actions', () => {
   it('gives every row button the outline + icon-xs look', () => {
     renderRow(running());
 
-    for (const name of [t.table.viewDetail, t.actions.edit, t.flyer.generateMenuItem, t.actions.pause, t.table.moreActions, 'Expandir']) {
+    for (const name of [t.table.viewDetail, t.actions.edit, t.flyer.generateMenuItem, t.actions.pause, t.actions.archive, 'Ver detalles']) {
       const classes = rowButton(name).className.split(/\s+/);
       // size-6 is icon-xs; border-primary + bg-transparent are the outline look
       for (const cls of ['size-6', 'border', 'border-primary', 'bg-transparent']) expect(classes).toContain(cls);
@@ -323,7 +328,7 @@ describe('the expand toggle', () => {
   it('links the toggle to the expandable area it opens (aria-controls and id)', () => {
     const { container } = renderRow(running());
 
-    const toggle = rowButton('Expandir');
+    const toggle = rowButton(t.details.expandAria);
     const controls = toggle.getAttribute('aria-controls');
     expect(controls).toBe('sale-event-ev-1');
     expect(container.querySelector(`#${controls}`)).not.toBeNull();
@@ -332,13 +337,13 @@ describe('the expand toggle', () => {
   it('flips its state and opens the area with the discount, scope and dates', () => {
     const { container } = renderRow(running());
 
-    const toggle = rowButton('Expandir');
+    const toggle = rowButton(t.details.expandAria);
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(container.querySelector('[data-expanded="true"]')).toBeNull();
 
     fireEvent.click(toggle);
 
-    expect(rowButton('Contraer').getAttribute('aria-expanded')).toBe('true');
+    expect(rowButton(t.details.collapseAria).getAttribute('aria-expanded')).toBe('true');
     const area = container.querySelector('#sale-event-ev-1') as HTMLElement;
     expect(area.getAttribute('data-expanded')).toBe('true');
     expect(within(area).getByText(t.discountTypes.PERCENTAGE)).toBeTruthy();
@@ -416,7 +421,7 @@ describe('loadSaleEventsPage', () => {
     const { container } = renderContainer({ events, total, page, pageSize });
 
     expect(screen.queryByText(t.emptyState)).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Expandir' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: t.details.expandAria })).toHaveLength(2);
     expect(container.textContent).toContain('11');
     expect(container.textContent).toContain('de 12');
   });

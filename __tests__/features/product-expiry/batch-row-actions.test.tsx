@@ -101,8 +101,10 @@ describe('BatchRowActions', () => {
 
     expect(reviewButton()).toBeNull();
     expect(reportButton()).toBeNull();
-    // The reporter still has the menu: edit the report, see the history
-    expect(menuButton()).not.toBeNull();
+    // The reporter still gets separate desktop actions: edit the report and see the history
+    expect(menuButton()).toBeNull();
+    expect(screen.getByRole('button', { name: 'Editar reporte' })).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver historial de este lote' })).not.toBeNull();
   });
 
   it('has only the history in the menu of a closed batch with a report that was not approved', () => {
@@ -110,7 +112,8 @@ describe('BatchRowActions', () => {
 
     expect(reportButton()).toBeNull();
     expect(reviewButton()).toBeNull();
-    expect(menuButton()).not.toBeNull();
+    expect(menuButton()).toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver historial de este lote' })).not.toBeNull();
   });
 
   it('draws nothing for a closed batch with no report', () => {
@@ -122,7 +125,8 @@ describe('BatchRowActions', () => {
   it('keeps the menu of a closed batch with an approved report', () => {
     renderRow({ quantity: 0, adjustments: [approvedReport] }, { canReport: false, canApprove: false });
 
-    expect(menuButton()).not.toBeNull();
+    expect(menuButton()).toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver historial de este lote' })).not.toBeNull();
   });
 
   it('offers nothing outside of the provider (nobody can report or approve by default)', () => {
@@ -205,39 +209,32 @@ globalThis.cancelAnimationFrame ??= ((handle: number) => clearTimeout(handle));
 describe('BatchRowActions menu (list unification)', () => {
   const approvedClaim = { id: 'a2', status: 'APPROVED', type: 'RECLAMO_PROVEEDOR' };
 
-  async function openMenu() {
-    const trigger = menuButton() as HTMLElement;
-    fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
-    return screen.findAllByRole('menuitem');
-  }
-
-  it('draws the menu trigger with the shared row look (outline, icon-xs)', () => {
+  it('does not draw a menu trigger on desktop', () => {
     renderRow({ adjustments: [pendingReport] }, { canReport: true, canApprove: false });
 
-    // outline → dark:bg-input/30; icon-xs → size-6 (ghost has neither)
-    expect(menuButton()?.className).toContain('dark:bg-input/30');
-    expect(menuButton()?.className).toContain('size-6');
+    expect(menuButton()).toBeNull();
   });
 
-  it('keeps "Editar reporte" and the lot history for a pending report', async () => {
+  it('shows "Editar reporte" and the lot history as separate desktop buttons', () => {
     renderRow({ adjustments: [pendingReport] }, { canReport: true, canApprove: false });
 
-    const items = (await openMenu()).map((item) => item.textContent);
-    expect(items).toEqual(['Editar reporte', 'Ver historial de este lote']);
+    expect(screen.getByRole('button', { name: 'Editar reporte' })).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver historial de este lote' })).not.toBeNull();
   });
 
-  it('keeps "Ver reporte aprobado" and the lot history for an approved report', async () => {
+  it('shows "Ver reporte aprobado" and the lot history as separate desktop buttons', () => {
     renderRow({ adjustments: [approvedReport] }, { canReport: true, canApprove: true });
 
-    const items = (await openMenu()).map((item) => item.textContent);
-    expect(items).toEqual(['Ver reporte aprobado', 'Ver historial de este lote']);
+    expect(screen.getByRole('button', { name: 'Ver reporte aprobado' })).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver historial de este lote' })).not.toBeNull();
   });
 
-  it('keeps the claim, "Crédito recibido" and the lot history for a lot on hold', async () => {
+  it('shows claim, credit and history as separate desktop buttons for a lot on hold', () => {
     renderRow({ holdStatus: 'PENDING_CREDIT', adjustments: [approvedClaim] }, { canReport: true, canApprove: true });
 
-    const items = (await openMenu()).map((item) => item.textContent);
-    expect(items).toEqual(['Ver reclamo al proveedor', 'Crédito recibido', 'Ver historial de este lote']);
+    expect(screen.getByRole('button', { name: 'Ver reclamo al proveedor' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Crédito recibido' })).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver historial de este lote' })).not.toBeNull();
   });
 
   it('keeps "Reportar" and "Revisar y aprobar" as labelled buttons, not icon actions', () => {

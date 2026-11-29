@@ -13,7 +13,7 @@ import { IndustrialTableRow } from '@/features/global/components/industrial-tabl
 import { handleEnableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-enable-expiry-tracking.action';
 import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
 import { EXPIRY_UNTRACKED_ROW_GRID_CLASSNAME } from '@/features/product-expiry/constants';
-import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import type { ExpiryUntrackedRowProps } from '@/features/product-expiry/types';
 
 export function ExpiryUntrackedRow({ product, subdomain }: ExpiryUntrackedRowProps) {
@@ -24,13 +24,15 @@ export function ExpiryUntrackedRow({ product, subdomain }: ExpiryUntrackedRowPro
 
   function handleActivate() {
     startTransition(async () => {
+      const toastId = toast.loading(t('activating'));
       const result = await handleEnableExpiryTrackingAction(subdomain, product.id);
 
       if (result.hasError) {
-        toast.error(tGlobal(result.message ?? PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED));
+        toast.error(tGlobal(result.message ?? PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED), { id: toastId });
         return;
       }
 
+      toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.TRACKING_ENABLED), { id: toastId });
       router.refresh();
     });
   }
@@ -47,7 +49,7 @@ export function ExpiryUntrackedRow({ product, subdomain }: ExpiryUntrackedRowPro
         }
       />
       <BaseCardFooter align="center">
-        <Button variant="outline" size="sm" onClick={handleActivate} disabled={isPending}>
+        <Button variant="outline" size="sm" onClick={handleActivate} disabled={isPending} aria-busy={isPending} className="whitespace-nowrap">
           {isPending ? t('activating') : t('activate')}
         </Button>
       </BaseCardFooter>

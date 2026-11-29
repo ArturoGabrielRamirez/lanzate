@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { requireAuth } from '@/features/auth/utils';
 import { getSubscriptionByUserEmailData } from '@/features/billing/data/getSubscriptionByUserEmail.data';
 import { EmployeesPageContent } from '@/features/employees/components/employees-page-content';
+import { getEmployeeActivitySummariesAction } from '@/features/employees/actions/get-employee-activity-summaries.action';
 import { getStoreEmployeesData } from '@/features/employees/data/get-store-employees.data';
 import { getStoreInvitationsData } from '@/features/employees/data/get-store-invitations.data';
 import type { EmployeesPageProps } from '@/features/employees/types';
@@ -61,6 +62,11 @@ export default async function EmployeesPage({ params }: EmployeesPageProps) {
     getSubscriptionByUserEmailData(dbUser.email),
     getTranslations('store.employees'),
   ]);
+  const summariesResult = await getEmployeeActivitySummariesAction(
+    storeId,
+    employees.map((employee) => employee.userId),
+  );
+  const summaries = summariesResult.payload ?? {};
 
   const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
 
@@ -70,6 +76,7 @@ export default async function EmployeesPage({ params }: EmployeesPageProps) {
     <EmployeesPageContent
       employees={employees}
       invitations={invitations}
+      summaries={summaries}
       storeId={storeId}
       subdomain={subdomain}
       accountType={accountType}

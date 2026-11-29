@@ -5,8 +5,7 @@
  * - the banner: nothing without invitations about to expire, `info` for one expiring within 3 days,
  *   an already expired one is not counted, the translator is applied
  * - status tones: active success, inactive muted, pending invitation warning
- * - row actions: own user "leave" in the menu, others edit + remove (remove in the menu),
- *   invitations resend + cancel (cancel in the menu)
+ * - row actions: all employee and invitation actions are separate buttons on desktop
  * - sent / expiry dates use the shared dd/MM/yyyy format
  */
 
@@ -82,8 +81,30 @@ describe('buildEmployeesBanner', () => {
   });
 });
 
+describe('employee row avatars', () => {
+  it('uses square, neutral, medium avatars for employees and invitations', () => {
+    const expectNeutralSquareAvatar = (container: HTMLElement) => {
+      const avatar = container.querySelector('[data-slot="base-card-header-icon"] > div');
+      const content = avatar?.firstElementChild;
+
+      expect(avatar?.className).toContain('h-12');
+      expect(avatar?.className).toContain('w-12');
+      expect(avatar?.className).toContain('rounded-xl');
+      expect(content?.className).toContain('bg-background');
+      expect(content?.className).not.toContain('bg-primary');
+    };
+
+    const employeeRow = render(<EmployeeCardRow employee={employee()} subdomain="shop" isOwner isSelf={false} />);
+    expectNeutralSquareAvatar(employeeRow.container);
+    cleanup();
+
+    const invitationRow = render(<InvitationCardRow invitation={invitation} subdomain="shop" />);
+    expectNeutralSquareAvatar(invitationRow.container);
+  });
+});
+
 describe('status badges', () => {
-  const classesOf = (text: string) => screen.getByText(text).className;
+  const classesOf = (text: string) => screen.getAllByText(text)[0].className;
 
   it('uses different tones for active, inactive and pending', () => {
     render(<EmployeeCardRow employee={employee(true)} subdomain="shop" isOwner isSelf={false} />);
@@ -105,24 +126,51 @@ describe('status badges', () => {
 });
 
 describe('employee row actions', () => {
-  it('shows edit as a button and keeps remove inside the menu', async () => {
+  it('expands assigned permissions and recent cash shifts', () => {
+    render(
+      <EmployeeCardRow
+        employee={employee()}
+        summary={{
+          lastLoginAt: new Date('2026-11-28T13:30:00Z'),
+          recentShifts: [{
+            id: 'shift-1',
+            registerName: 'Caja principal',
+            branchName: 'Centro',
+            openedAt: new Date('2026-11-28T12:00:00Z'),
+            closedAt: new Date('2026-11-28T13:00:00Z'),
+            status: 'CLOSED',
+          }],
+        }}
+        subdomain="shop"
+        isOwner
+        isSelf={false}
+      />,
+    );
+
+    const toggle = screen.getByRole('button', { name: 'Ver detalles' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+
+    expect(screen.getByRole('button', { name: 'Ocultar detalles' })).not.toBeNull();
+    expect(screen.getByText('Permisos asignados')).not.toBeNull();
+    expect(screen.getByText('Últimos turnos en caja')).not.toBeNull();
+    expect(screen.getByText('Caja principal')).not.toBeNull();
+  });
+
+  it('shows edit and remove as separate desktop buttons', () => {
     const { container } = render(<EmployeeCardRow employee={employee()} subdomain="shop" isOwner isSelf={false} />);
 
     const names = ariaNames(container);
     expect(names).toContain('Editar empleado');
-    expect(names).not.toContain('Remover empleado');
-    expect(names.indexOf('Editar empleado')).toBeLessThan(names.indexOf('Más opciones'));
-
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Más opciones' }), { key: 'ArrowDown' });
-    expect(await screen.findByText('Remover empleado')).not.toBeNull();
+    expect(names).toContain('Remover empleado');
+    expect(names).not.toContain('Más opciones');
   });
 
-  it('offers only "leave" (in the menu) to a non-owner viewing their own row', async () => {
+  it('offers only "leave" to a non-owner viewing their own row', () => {
     const { container } = render(<EmployeeCardRow employee={employee()} subdomain="shop" isOwner={false} isSelf />);
 
     expect(ariaNames(container)).not.toContain('Editar empleado');
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Más opciones' }), { key: 'ArrowDown' });
-    expect(await screen.findByText('Renunciar al equipo')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Renunciar al equipo' })).not.toBeNull();
   });
 
   it('hides every action from a non-owner on a manager row', () => {
@@ -136,15 +184,26 @@ describe('employee row actions', () => {
 });
 
 describe('invitation row', () => {
-  it('shows resend as a button and keeps cancel inside the menu', async () => {
+  it('expands role, status and invitation dates on mobile', () => {
+    render(<InvitationCardRow invitation={invitation} subdomain="shop" />);
+
+    const toggle = screen.getByRole('button', { name: 'Ver detalles' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+
+    expect(screen.getByRole('button', { name: 'Ocultar detalles' })).not.toBeNull();
+    expect(screen.getAllByText('Pendiente').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Enviada el/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Vence el/).length).toBeGreaterThan(0);
+  });
+
+  it('shows resend and cancel as separate desktop buttons', () => {
     const { container } = render(<InvitationCardRow invitation={invitation} subdomain="shop" />);
 
     const names = ariaNames(container);
     expect(names).toContain('Reenviar invitación');
-    expect(names).not.toContain('Cancelar invitación');
-
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Más opciones' }), { key: 'ArrowDown' });
-    expect(await screen.findByText('Cancelar invitación')).not.toBeNull();
+    expect(names).toContain('Cancelar invitación');
+    expect(names).not.toContain('Más opciones');
   });
 
   it('formats the sent and expiry dates as dd/MM/yyyy', () => {

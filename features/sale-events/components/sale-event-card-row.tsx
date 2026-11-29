@@ -18,7 +18,8 @@ import { IndustrialTableRow } from '@/features/global/components/industrial-tabl
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/global/components/tooltip/tooltip';
 import { Text } from '@/features/global/components/typography/text/text';
 import { ROW_ACTION_BUTTON_SIZE, ROW_ACTION_BUTTON_VARIANT } from '@/features/global/constants/row-actions.constants';
-import { formatDisplayDate } from '@/features/global/utils/format-display-date';
+import { formatDisplayDate, formatDisplayDateTime } from '@/features/global/utils/format-display-date';
+import { formatMoney } from '@/features/global/utils/format-money';
 import { EditSaleEventDialog } from '@/features/sale-events/components/edit-sale-event-dialog';
 import { GenerateFlyerDialog } from '@/features/sale-events/components/generate-flyer-dialog';
 import { SaleEventDetailDialog } from '@/features/sale-events/components/sale-event-detail-dialog';
@@ -67,6 +68,15 @@ export function SaleEventCardRow({
     event.scope === 'SPECIFIC_PRODUCTS' ? describeSaleEventTargets(getSaleEventTargetsForDisplay(event)) : [];
   const startLabel = formatDisplayDate(event.startAt);
   const endLabel = event.endAt ? formatDisplayDate(event.endAt) : t('table.noEndDate');
+  const eventValue =
+    typeof event.value === 'object' && 'toNumber' in event.value
+      ? (event.value as { toNumber: () => number }).toNumber()
+      : Number(event.value);
+  const exactValue =
+    event.discountType === 'PERCENTAGE'
+      ? `${eventValue}%`
+      : formatMoney(eventValue);
+  const createdLabel = formatDisplayDateTime(event.createdAt);
 
   const discountBadges = (
     <span className="flex flex-wrap items-center gap-1">
@@ -187,29 +197,70 @@ export function SaleEventCardRow({
             onGenerateFlyer={() => setFlyerOpen(true)}
           />
 
-          {/* Mobile: expand chevron — always rightmost (the desktop columns already show what it opens) */}
+          {/* Expand chevron: on mobile it reveals hidden columns; on desktop it reveals extra data */}
           <ExpandToggleButton
             variant={ROW_ACTION_BUTTON_VARIANT}
             size={ROW_ACTION_BUTTON_SIZE}
             isExpanded={expanded}
             onToggle={(e) => { e.stopPropagation(); setExpanded((v) => !v); }}
             aria-controls={expandableId}
-            className="md:hidden"
+            aria-label={expanded ? t('details.collapseAria') : t('details.expandAria')}
             data-row-interactive="true"
           />
         </BaseCardFooter>
 
-        {/* Mobile expandable — discount, scope and dates */}
+        {/* Desktop: extra campaign configuration. Mobile: also repeats the hidden row columns. */}
         <BaseCardExpandable id={expandableId}>
-          <div className="flex flex-col gap-2 border-t border-border/50 px-4 pb-3 pt-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {discountBadges}
-              {scopeBadge}
+          <div className="grid gap-4 border-t border-border/50 px-4 pb-3 pt-3 md:grid-cols-3">
+            <div className="flex flex-col gap-2 md:hidden">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                {t('details.mobileSummary')}
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {discountBadges}
+                {scopeBadge}
+                <SaleEventStatusChip displayStatus={actions.displayStatus} />
+              </div>
+              <span className="text-xs text-muted-foreground" suppressHydrationWarning>
+                {startLabel} → {endLabel}
+              </span>
             </div>
-            {targetsSummary}
-            <span className="text-xs text-muted-foreground" suppressHydrationWarning>
-              {startLabel} → {endLabel}
-            </span>
+
+            <div className="flex flex-col gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                {t('details.configuration')}
+              </span>
+              <div className="text-sm font-semibold">{t(`discountTypes.${event.discountType}` as Parameters<typeof t>[0])} · {exactValue}</div>
+              <div className="text-xs text-muted-foreground">
+                {event.combinable ? t('detail.combinableYes') : t('detail.combinableNo')}
+              </div>
+              <div className="text-[10px] text-muted-foreground">{t('details.createdAt', { date: createdLabel })}</div>
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                {t('details.coverage')}
+              </span>
+              {targets.length > 0 ? (
+                <ul className="flex flex-col gap-1">
+                  {targets.map((target) => (
+                    <li key={target} className="truncate text-xs text-muted-foreground" title={target}>{target}</li>
+                  ))}
+                </ul>
+              ) : (
+                <span className="text-xs text-muted-foreground">{t('details.storeWide')}</span>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                {t('details.statusAndDates')}
+              </span>
+              <SaleEventStatusChip displayStatus={actions.displayStatus} />
+              <span className="text-xs text-muted-foreground" suppressHydrationWarning>
+                {startLabel} → {endLabel}
+              </span>
+            </div>
           </div>
         </BaseCardExpandable>
       </IndustrialTableRow>

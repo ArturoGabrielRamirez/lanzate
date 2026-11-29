@@ -4,8 +4,7 @@
  * Covers:
  * - the footer shows the page-level total ("de 12 elementos")
  * - a filter change writes the URL with `page` back at 1 and `shallow: false`
- * - row actions: order (view, close shift, withdraw, contribute, assign supplier payment, rename),
- *   "Archivar" (destructive) inside the menu
+ * - row actions: all actions are visible on desktop, including archive
  * - the last-opening line under the name (never opened, opened on a date, in use)
  * - money as `$ 1.234,56` and the status tones
  */
@@ -153,7 +152,26 @@ describe('filters write the URL', () => {
 });
 
 describe('row actions', () => {
-  const MENU = 'Más opciones de Caja principal';
+  it('expands register information, shift activity and supplier payments', async () => {
+    await renderRow(register({
+      pendingSupplierPayments: [{
+        id: 'payment-1',
+        supplierName: 'Proveedor Uno',
+        assignedAmount: 250,
+        note: null,
+        createdAt: new Date('2026-11-28T12:00:00Z'),
+      }],
+    }));
+
+    const toggle = screen.getByRole('button', { name: 'Ver detalles' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+
+    expect(screen.getByRole('button', { name: 'Ocultar detalles' })).not.toBeNull();
+    expect(screen.getByText('Actividad del turno')).not.toBeNull();
+    expect(screen.getByText('Pagos pendientes a proveedor')).not.toBeNull();
+    expect(screen.getByText('Proveedor Uno')).not.toBeNull();
+  });
 
   it('a free register: the same buttons as any other, the ones that do not apply disabled', async () => {
     const { container } = await renderRow(register());
@@ -165,7 +183,8 @@ describe('row actions', () => {
       'Retirar efectivo de Caja principal',
       'Aportar efectivo a Caja principal',
       'Asignar pago a proveedor en Caja principal',
-      MENU,
+      'Archivar Caja principal',
+      'Ver detalles',
     ]);
     expect(isDisabled('Ver el turno abierto en Caja principal')).toBe(true);
     expect(isDisabled('Cerrar el turno abierto en Caja principal')).toBe(true);
@@ -185,7 +204,8 @@ describe('row actions', () => {
       'Retirar efectivo de Caja principal',
       'Aportar efectivo a Caja principal',
       'Asignar pago a proveedor en Caja principal',
-      MENU,
+      'Archivar Caja principal',
+      'Ver detalles',
     ]);
     expect(isDisabled('Cerrar el turno abierto en Caja principal')).toBe(false);
     expect(isDisabled('Retirar efectivo de Caja principal')).toBe(true);
@@ -236,12 +256,11 @@ describe('row actions', () => {
     expect(onMoveCash).not.toHaveBeenCalled();
   });
 
-  it('keeps "Archivar" inside the menu, not as a button', async () => {
+  it('shows "Archivar" as a separate desktop button', async () => {
     const { container } = await renderRow(register());
 
-    expect(ariaNames(container)).not.toContain('Archivar Caja principal');
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Más opciones de Caja principal' }), { key: 'ArrowDown' });
-    expect(await screen.findByText('Archivar Caja principal')).not.toBeNull();
+    expect(ariaNames(container)).toContain('Archivar Caja principal');
+    expect(screen.queryByRole('button', { name: 'Más opciones de Caja principal' })).toBeNull();
   });
 
   it('every row button is outline icon-xs (no ghost)', async () => {
@@ -257,25 +276,25 @@ describe('row actions', () => {
 
   it('someone who neither configures nor supervises gets no actions', async () => {
     const { container } = await renderRow(register(), { canSupervise: false, canConfigure: false });
-    expect(ariaNames(container)).toEqual([]);
+    expect(ariaNames(container)).toEqual(['Ver detalles']);
   });
 });
 
 describe('the last-opening line under the name', () => {
   it('a free register that never had a shift says so', async () => {
     const view = await renderRow(register({ lastShiftOpenedAt: null }));
-    expect(view.getByText('Sin turnos todavía')).not.toBeNull();
+    expect(view.getAllByText('Sin turnos todavía').length).toBeGreaterThan(0);
   });
 
   it('a plan-blocked register that never had a shift says so too', async () => {
     const view = await renderRow(register({ status: 'PLAN_BLOCKED', lastShiftOpenedAt: null }));
-    expect(view.getByText('Sin turnos todavía')).not.toBeNull();
+    expect(view.getAllByText('Sin turnos todavía').length).toBeGreaterThan(0);
   });
 
   it('with a date shows it as dd/MM/yyyy HH:mm in the store time zone', async () => {
     // 28/11/2026 22:30 in Buenos Aires (UTC-3)
     const view = await renderRow(register({ lastShiftOpenedAt: new Date('2026-11-29T01:30:00Z') }));
-    expect(view.getByText('Última apertura: 28/11/2026 22:30')).not.toBeNull();
+    expect(view.getAllByText('Última apertura: 28/11/2026 22:30').length).toBeGreaterThan(0);
     expect(view.queryByText('Sin turnos todavía')).toBeNull();
   });
 

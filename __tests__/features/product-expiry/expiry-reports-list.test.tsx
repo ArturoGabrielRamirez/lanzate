@@ -25,8 +25,10 @@ import messages from '@/messages/es.json';
 let mobile = false;
 mock.module('@/features/global/hooks/use-mobile', () => ({ useIsMobile: () => mobile }));
 const dialog = () => null;
+const viewDialog = ({ open, readOnly }: { open: boolean; readOnly?: boolean }) =>
+  open ? <div data-testid="view-adjustment-dialog" data-read-only={readOnly ? 'true' : 'false'} /> : null;
 mock.module('@/features/product-expiry/components/report-batch-dialog', () => ({ ReportBatchDialog: dialog }));
-mock.module('@/features/product-expiry/components/view-adjustment-dialog', () => ({ ViewAdjustmentDialog: dialog }));
+mock.module('@/features/product-expiry/components/view-adjustment-dialog', () => ({ ViewAdjustmentDialog: viewDialog }));
 mock.module('@/features/product-expiry/components/renewal-approval-dialog', () => ({ RenewalApprovalDialog: dialog }));
 mock.module('@/features/product-expiry/components/correction-approval-dialog', () => ({ CorrectionApprovalDialog: dialog }));
 
@@ -282,6 +284,27 @@ describe('the loading state', () => {
 });
 
 describe('the report row', () => {
+  it('opens the same pending-report dialog from the title and the eye action', () => {
+    renderContainer();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Leche entera' }));
+    expect(screen.getByTestId('view-adjustment-dialog').getAttribute('data-read-only')).toBe('false');
+    expect(screen.getByRole('button', { name: reportsPage.expandAria }).getAttribute('aria-expanded')).toBe('false');
+
+    cleanup();
+    renderContainer();
+
+    fireEvent.click(screen.getByRole('button', { name: actions.viewReport }));
+    expect(screen.getByTestId('view-adjustment-dialog').getAttribute('data-read-only')).toBe('false');
+  });
+
+  it('opens the read-only dialog from a closed report title', () => {
+    renderContainer({ adjustments: [approvedAdjustment()], canApprove: false });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Leche entera' }));
+    expect(screen.getByTestId('view-adjustment-dialog').getAttribute('data-read-only')).toBe('true');
+  });
+
   it('links the toggle to the expandable area it opens (aria-controls and id)', () => {
     const { container } = renderContainer();
 
@@ -393,6 +416,8 @@ describe('the row actions', () => {
 
     expect(screen.queryByRole('button', { name: actions.editReport })).toBeNull();
     expect(screen.queryByRole('button', { name: actions.viewReport })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Leche entera' })).toBeNull();
+    expect(screen.getByText('Leche entera')).toBeTruthy();
   });
 
   it('draws edit disabled once the report is closed, and lets anyone see the closed report', () => {

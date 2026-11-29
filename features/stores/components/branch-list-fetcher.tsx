@@ -29,6 +29,7 @@ export async function BranchListFetcher({
     return (
         <BranchListContainer
             branches={payload.data}
+            summaries={payload.summaries}
             total={payload.total}
             page={page}
             pageSize={pageSize}

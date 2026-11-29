@@ -14,7 +14,7 @@ import { InvitationCardRow } from '@/features/employees/components/invitation-ca
 import type { EmployeesTableProps } from '@/features/employees/types';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
 
-export function EmployeesTable({ rows, subdomain, isOwner, currentUserId }: EmployeesTableProps) {
+export function EmployeesTable({ rows, subdomain, isOwner, currentUserId, summaries = {} }: EmployeesTableProps) {
   return (
     <IndustrialTableShell>
       <EmployeeListColumnHeader />
@@ -25,6 +25,7 @@ export function EmployeesTable({ rows, subdomain, isOwner, currentUserId }: Empl
             <div key={row.employee.id}>
               <EmployeeCardRow
                 employee={row.employee}
+                summary={summaries[row.employee.userId] ?? { lastLoginAt: null, recentShifts: [] }}
                 subdomain={subdomain}
                 isOwner={isOwner}
                 isSelf={row.employee.userId === currentUserId}

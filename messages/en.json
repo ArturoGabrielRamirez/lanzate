@@ -1194,7 +1194,9 @@
       "untrackedStockDeclared": "Batch created with the units that had none.",
       "batchAdjustmentRejected": "Report rejected. The batch can be sold again.",
       "batchReportWithdrawn": "Report withdrawn. The batch can be sold again.",
-      "stockReconciled": "Stock now matches the batches."
+      "stockReconciled": "Stock now matches the batches.",
+      "expiryTrackingEnabled": "Expiry tracking enabled.",
+      "expiryTrackingDisabled": "Expiry tracking disabled."
     },
     "employees": {
       "invitationAccepted": "Invitation accepted. You are now part of the team.",
@@ -1788,6 +1790,12 @@
       "noContact": "No contact info",
       "mainTitle": "Main branch",
       "mainBadge": "Main",
+      "secondaryBadge": "Secondary",
+      "createdAt": "Created {date}",
+      "activitySummary": "Activity summary",
+      "cashRegisters": "Registers",
+      "activeEmployees": "Active employees",
+      "openShifts": "Open shifts",
       "editAria": "Edit branch",
       "deleteAria": "Delete branch",
       "setMainAria": "Set as main",
@@ -2068,7 +2076,17 @@
         "contributeBlockedReason": "Register blocked by the plan",
         "assignBlockedReason": "Register blocked by the plan",
         "modeDisabledReason": "The store is in No registers mode",
-        "moreOptionsAria": "More options for {name}"
+        "moreOptionsAria": "More options for {name}",
+        "details": {
+          "expand": "Show details",
+          "collapse": "Hide details",
+          "registerInfo": "Register information",
+          "shiftActivity": "Shift activity",
+          "openSince": "Open since {date}",
+          "supplierPayments": "Pending supplier payments",
+          "noSupplierPayments": "No pending supplier payments",
+          "noOpenShift": "No open shift"
+        }
       },
       "actions": {
         "create": "New register",
@@ -3937,6 +3955,16 @@
         "moreActions": "More actions",
         "viewDetail": "View details"
       },
+      "details": {
+        "expandAria": "Show details",
+        "collapseAria": "Hide details",
+        "mobileSummary": "Summary",
+        "configuration": "Configuration",
+        "coverage": "Covered products",
+        "statusAndDates": "Status and dates",
+        "createdAt": "Created {date}",
+        "storeWide": "All store products"
+      },
       "actions": {
         "edit": "Edit",
         "pause": "Pause",
@@ -4410,6 +4438,7 @@
         "disable": "Disable",
         "disableAria": "Disable tracking",
         "disableTooltip": "Close all active batches before disabling",
+        "disablingTracking": "Disabling tracking…",
         "moreActionsAria": "More actions",
         "expandAria": "View batches",
         "collapseAria": "Hide batches",
@@ -4622,6 +4651,20 @@
         "can_operate_cash_register": "Operate cash register",
         "can_record_cash_movements": "Cash movements",
         "can_supervise_cash_registers": "Supervise cash registers"
+      },
+      "employeeDetails": {
+        "expand": "Show details",
+        "collapse": "Hide details",
+        "permissionsAssigned": "Assigned permissions",
+        "noPermissions": "No permissions assigned",
+        "lastLogin": "Last login",
+        "neverLoggedIn": "Never logged in",
+        "recentShifts": "Recent cash shifts",
+        "hiredOn": "Hired",
+        "noRecentShifts": "No cash shifts taken yet",
+        "shiftOpen": "Open",
+        "shiftClosed": "Closed",
+        "shiftConflict": "Conflict"
       }
     },
     "appearance": {
@@ -5139,6 +5182,13 @@
       "printReceipt": "Print receipt",
       "expandAria": "Expand order details",
       "collapseAria": "Collapse order details",
+      "summary": "Summary",
+      "purchased": "Purchase",
+      "units": "units",
+      "paymentSummary": "Payments",
+      "remaining": "Outstanding balance:",
+      "customer": "Customer",
+      "branchLabel": "{branch}",
       "orderIconAlt": "Order"
     },
     "lifecycleStatus": {
@@ -8350,7 +8400,8 @@
       "type": "Type",
       "entity": "Entity",
       "details": "Details",
-      "date": "Date"
+      "date": "Date",
+      "actions": "Actions"
     },
     "viewDetailTooltip": "View detail",
     "deletedUser": "Deleted user",

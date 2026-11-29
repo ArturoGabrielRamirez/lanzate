@@ -43,6 +43,7 @@ const itemVariants: Variants = {
 
 export function BranchListContainer({
     branches,
+    summaries = {},
     total,
     page,
     pageSize,
@@ -139,7 +140,13 @@ export function BranchListContainer({
                                         exit="exit"
                                         className={cn(selectedIndex === index ? 'relative z-10 ring-2 ring-inset ring-primary' : undefined)}
                                     >
-                                        <BranchCardRow branch={branch} storeId={storeId} subdomain={subdomain} canManageStock={canManageStock} />
+                                        <BranchCardRow
+                                            branch={branch}
+                                            summary={summaries[branch.id] ?? { cashRegisterCount: 0, openShiftCount: 0, activeEmployeeCount: 0 }}
+                                            storeId={storeId}
+                                            subdomain={subdomain}
+                                            canManageStock={canManageStock}
+                                        />
                                     </motion.div>
                                 ))}
                             </AnimatePresence>

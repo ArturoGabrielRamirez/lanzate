@@ -158,10 +158,8 @@ describe('cash-registers screen permissions and row states', () => {
     expect(view.queryByText(/Lo puede cambiar el dueño/)).toBeNull();
     expect(view.getByRole('button', { name: 'Nueva caja' })).toBeTruthy();
     expect(view.getByRole('button', { name: 'Renombrar Caja principal' })).toBeTruthy();
-    // Archive is destructive, so it lives in the row's menu
-    expect(view.queryByRole('button', { name: 'Archivar Caja principal' })).toBeNull();
-    fireEvent.keyDown(view.getByRole('button', { name: 'Más opciones de Caja principal' }), { key: 'ArrowDown' });
-    expect(await view.findByText('Archivar Caja principal')).toBeTruthy();
+    expect(view.getByRole('button', { name: 'Archivar Caja principal' })).toBeTruthy();
+    expect(view.queryByRole('button', { name: 'Más opciones de Caja principal' })).toBeNull();
     expect(view.queryByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeNull();
     expect(view.queryByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeNull();
   });

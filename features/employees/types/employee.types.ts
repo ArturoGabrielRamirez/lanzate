@@ -24,6 +24,20 @@ export type StoreInvitationWithInviter = Prisma.StoreInvitationGetPayload<{
   };
 }>;
 
+export interface EmployeeRecentShiftSummary {
+  id: string;
+  registerName: string;
+  branchName: string;
+  openedAt: Date;
+  closedAt: Date | null;
+  status: 'OPEN' | 'CLOSED' | 'CONFLICT';
+}
+
+export interface EmployeeActivitySummary {
+  lastLoginAt: Date | null;
+  recentShifts: EmployeeRecentShiftSummary[];
+}
+
 export type StoreEmployeePermissions = Pick<
   StoreEmployee,
   | 'can_create_orders'
@@ -148,6 +162,7 @@ export interface EmployeesTableProps {
   subdomain: string;
   isOwner: boolean;
   currentUserId: string;
+  summaries?: Record<string, EmployeeActivitySummary>;
 }
 
 export interface InviteEmployeeDialogProps {
@@ -189,6 +204,7 @@ export interface EmployeesPageContentProps {
   currentUserId: string;
   /** Rendered above the toolbar (built by the page, e.g. invitations about to expire). */
   banner?: React.ReactNode;
+  summaries?: Record<string, EmployeeActivitySummary>;
 }
 
 export interface EmployeeRowActionsProps {
@@ -200,6 +216,7 @@ export interface EmployeeRowActionsProps {
 
 export interface EmployeeCardRowProps {
   employee: StoreEmployeeWithUser;
+  summary?: EmployeeActivitySummary;
   subdomain: string;
   isOwner: boolean;
   isSelf: boolean;
