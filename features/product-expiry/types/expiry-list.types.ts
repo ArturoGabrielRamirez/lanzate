@@ -115,6 +115,14 @@ export interface ExpiryListBodySkeletonProps {
   withHeader?: boolean;
 }
 
+/** One labelled value of a lot on a phone (BatchItemRow). */
+export interface BatchItemDetail {
+  key: string;
+  label: string;
+  value: string;
+  className?: string;
+}
+
 /** "Desfase": the product's stock and lots don't match somewhere. */
 export interface StockGapBadgeProps {
   product: TrackedProductRow;

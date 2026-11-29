@@ -22,7 +22,7 @@ export async function getBatchAdjustmentsByStoreAction(
       throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNAUTHORIZED);
     }
 
-    // Same gate as /products/expiry/page.tsx — anyone who can see the expiry
+    // Same gate as /products/expiry/(list)/page.tsx — anyone who can see the expiry
     // page at all (manage stock or approve adjustments) can view reports;
     // the approve action itself (approve-batch-adjustment.action.ts) is the
     // one that further restricts to can_approve_batch_adjustments.

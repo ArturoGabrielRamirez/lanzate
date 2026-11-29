@@ -10,6 +10,7 @@ import { BatchRowActions } from '@/features/product-expiry/components/batch-row-
 import { ExpiryStatusBadge } from '@/features/product-expiry/components/expiry-status-badge';
 import { EXPIRY_DATE_TIME_ZONE } from '@/features/product-expiry/constants/defaults';
 import type { BatchSubRowProps } from '@/features/product-expiry/types';
+import type { BatchItemDetail } from '@/features/product-expiry/types/expiry-list.types';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
@@ -23,7 +24,7 @@ import { Link } from '@/i18n/navigation';
 export function BatchItemRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowProps) {
   const t = useTranslations('store.productExpiry.trackedSection.subColumns');
 
-  const details: { key: string; label: string; value: string; className?: string }[] = [
+  const details: BatchItemDetail[] = [
     { key: 'qty', label: t('qty'), value: `${batch.quantity} u.` },
     { key: 'expiry', label: t('expiry'), value: formatDisplayDate(batch.expiryDate, EXPIRY_DATE_TIME_ZONE) },
     { key: 'branch', label: t('branch'), value: batch.branchName, className: 'col-span-2' },

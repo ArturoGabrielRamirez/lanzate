@@ -154,3 +154,24 @@ describe('RowActions', () => {
     expect(rowClicks).toBe(0)
   })
 })
+
+describe('RowActions menu items: the reason of a disabled action', () => {
+  it('shows the reason as a visible line of a disabled menu item', async () => {
+    const { getByRole, findByRole } = renderActions([
+      { key: 'd', label: 'Desactivar', icon, destructive: true, disabled: true, disabledReason: 'Cerrá los lotes antes', onSelect: () => {} },
+    ])
+    openMenu(getByRole)
+    const item = await findByRole('menuitem', { name: /Desactivar/ })
+    expect(item.textContent).toContain('Cerrá los lotes antes')
+    expect(item.getAttribute('title')).toBe('Cerrá los lotes antes')
+  })
+
+  it('shows no second line on an enabled menu item', async () => {
+    const { getByRole, findByRole } = renderActions([
+      { key: 'd', label: 'Eliminar', icon, destructive: true, disabledReason: 'No debería verse', onSelect: () => {} },
+    ])
+    openMenu(getByRole)
+    const item = await findByRole('menuitem', { name: 'Eliminar' })
+    expect(item.textContent).toBe('Eliminar')
+  })
+})

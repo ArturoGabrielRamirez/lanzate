@@ -49,6 +49,7 @@ const { ExpiryListSwitcher } = await import('@/features/product-expiry/component
 const { ExpiryTrackedSection } = await import('@/features/product-expiry/components/expiry-tracked-section');
 const { ExpiryUntrackedList } = await import('@/features/product-expiry/components/expiry-untracked-list');
 const { ExpiryStatusBadge } = await import('@/features/product-expiry/components/expiry-status-badge');
+const { ExpiryWarningChip } = await import('@/features/product-expiry/components/expiry-warning-chip');
 const { StatusBadge } = await import('@/features/global/components/status-badge/status-badge');
 const { EXPIRY_STATUS_TONE } = await import('@/features/product-expiry/constants/expiry-status-tone.constants');
 
@@ -208,6 +209,30 @@ describe('the toolbar writes the URL', () => {
     expect(screen.getByRole('button', { name: /Todas las sucursales/ })).toBeTruthy();
   });
 
+  it('has no branch filter with a single branch', () => {
+    render(
+      <ExpiryListSwitcher
+        trackedProducts={PRODUCTS}
+        trackedTotal={10}
+        trackedPage={1}
+        pageSize={10}
+        trackedCount={10}
+        branches={[BRANCHES[0]]}
+        storeId="store-1"
+        subdomain="tienda"
+        isOwnerOrAdmin
+        canManageStock
+        pendingCount={0}
+        untrackedCount={0}
+        untrackedList={null}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir filtros' }));
+
+    expect(screen.getByRole('button', { name: /Todos los estados/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Todas las sucursales/ })).toBeNull();
+  });
+
   it('switching to the untracked list goes to page 1, keeps the search and drops the tracked filters', async () => {
     const updates: UrlUpdate[] = [];
     renderSwitcher(
@@ -286,9 +311,11 @@ describe('the tracked row', () => {
 
     fireEvent.pointerDown(screen.getByRole('button', { name: tracked.moreActionsAria }), { button: 0, ctrlKey: false });
 
-    const item = await screen.findByRole('menuitem', { name: tracked.disableAria });
+    const item = await screen.findByRole('menuitem', { name: new RegExp(tracked.disableAria) });
     expect(item.getAttribute('aria-disabled') ?? item.getAttribute('data-disabled')).not.toBeNull();
     expect(item.getAttribute('title')).toBe(tracked.disableTooltip);
+    // The reason is a visible line of the item (a disabled item gets no hover, so no tooltip)
+    expect(item.textContent).toContain(tracked.disableTooltip);
   });
 
   it('lets a product without active lots disable its tracking', async () => {
@@ -345,6 +372,21 @@ describe('the tracked row', () => {
     );
 
     expect(screen.getByTestId('expiry-tracked-empty').textContent).toContain(tracked.searchNoResults);
+  });
+});
+
+describe('POS expiry warning chip', () => {
+  it('shows the whole warning sentence, wrapping (not a nowrap badge)', () => {
+    render(<ExpiryWarningChip expiryStatus="EXPIRED" />);
+
+    const alert = screen.getByRole('alert');
+    const sentence = screen.getByText(messages.store.pos.expiryWarning.expired);
+    expect(alert.textContent).toContain(messages.store.pos.expiryWarning.expired);
+    // Neither the chip nor the sentence is a nowrap / uppercase badge
+    for (const element of [alert, sentence]) {
+      expect(element.className).not.toContain('whitespace-nowrap');
+      expect(element.className).not.toContain('uppercase');
+    }
   });
 });
 

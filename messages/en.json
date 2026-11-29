@@ -4426,9 +4426,6 @@
       "untrackedRow": {
         "activating": "Activating…",
         "activate": "Enable tracking"
-      },
-      "operationsPage": {
-        "loading": "Loading…"
       }
     },
     "pos": {

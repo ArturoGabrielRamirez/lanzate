@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * Full history of BatchAdjustment reports for the store — the destination of
  * "Ver todos los reportes" (recent-reports-dialog.tsx) and "Ver historial de
  * este lote" (batch-row-actions.tsx, via the `batchId` filter). Same access
- * gate as /products/expiry/page.tsx.
+ * gate as /products/expiry/(list)/page.tsx.
  */
 export default async function ExpiryReportsPage({
   params,
