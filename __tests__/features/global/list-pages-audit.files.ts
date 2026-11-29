@@ -50,4 +50,16 @@ export const LIST_PAGE_AUDIT_FILES: string[] = [
   'features/cash-registers/actions/export-cash-shifts-csv.action.ts',
   'features/cash-registers/utils/build-cash-shifts-csv.ts',
   'features/cash-registers/constants/cash-shift-history-status.constants.ts',
+  // products
+  'app/[locale]/(private)/stores/[subdomain]/products/(list)/page.tsx',
+  'app/[locale]/(private)/stores/[subdomain]/products/(list)/loading.tsx',
+  'features/products/components/product-filters.tsx',
+  'features/products/components/product-list-container.tsx',
+  'features/products/components/product-list-fetcher.tsx',
+  'features/products/components/product-card-row.tsx',
+  'features/products/components/product-list-column-header.tsx',
+  'features/products/components/product-list-skeleton.tsx',
+  'features/products/utils/build-products-banner.ts',
+  'features/products/data/count-out-of-stock-products.data.ts',
+  'features/products/constants/product-status-tone.constants.ts',
 ];

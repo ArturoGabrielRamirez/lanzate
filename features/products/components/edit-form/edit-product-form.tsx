@@ -59,24 +59,49 @@ export function EditProductForm({
   initialStep,
   section,
   openAddVariant,
+  open,
+  onOpenChange,
+  onCloseAutoFocus,
 }: EditProductFormProps) {
   const t = useTranslations();
-  const [state, setState] = useState<EditFormState>({
+  const [internalState, setState] = useState<EditFormState>({
     isOpen: false,
     isLoading: false,
     initialValues: undefined,
   });
+  // Controlled mode: `open` decides if the dialog shows; the fetch state stays internal
+  const isControlled = open !== undefined;
+  const state: EditFormState = isControlled
+    ? { ...internalState, isOpen: open, isLoading: open && !internalState.initialValues }
+    : internalState;
+
+  // Controlled: when the parent closes the dialog, drop the loaded values so it reopens fresh
+  useEffect(() => {
+    if (isControlled && !open) {
+      setState({ isOpen: false, isLoading: false, initialValues: undefined });
+    }
+  }, [isControlled, open]);
+
+  // Opening in controlled mode starts the download of the form like the trigger does
+  useEffect(() => {
+    if (isControlled && open) preloadEditProductDialog();
+  }, [isControlled, open]);
 
   // Synchronous — DialogTrigger handles the event, fetch runs in useEffect
   const handleOpen = useCallback(() => {
+    if (isControlled) {
+      onOpenChange?.(true);
+      return;
+    }
     if (state.isOpen || state.isLoading) return;
     preloadEditProductDialog();
     setState({ isOpen: true, isLoading: true, initialValues: undefined });
-  }, [state.isOpen, state.isLoading]);
+  }, [state.isOpen, state.isLoading, isControlled, onOpenChange]);
 
   const handleClose = useCallback(() => {
+    onOpenChange?.(false);
     setState({ isOpen: false, isLoading: false, initialValues: undefined });
-  }, []);
+  }, [onOpenChange]);
 
   // Fetch product data once the dialog is open
   useEffect(() => {
@@ -89,6 +114,7 @@ export function EditProductForm({
         if (cancelled) return;
         if (result.hasError || !result.payload) {
           toast.error(t(PRODUCT_ERROR_MESSAGES.NOT_FOUND));
+          onOpenChange?.(false);
           setState({ isOpen: false, isLoading: false, initialValues: undefined });
           return;
         }
@@ -106,6 +132,7 @@ export function EditProductForm({
       .catch(() => {
         if (cancelled) return;
         toast.error(t(PRODUCT_ERROR_MESSAGES.UPDATE_FAILED));
+        onOpenChange?.(false);
         setState({ isOpen: false, isLoading: false, initialValues: undefined });
       });
 
@@ -139,7 +166,7 @@ export function EditProductForm({
         * again (it looked like the dialog closed and opened). Only what is inside changes now.
         */}
       {(state.isLoading || state.initialValues) && (
-        <DialogContent size="xl" scroll="own" className="[--dialog-gutter:2.25rem] max-lg:[--dialog-gutter:0.75rem]">
+        <DialogContent size="xl" scroll="own" className="[--dialog-gutter:2.25rem] max-lg:[--dialog-gutter:0.75rem]" onCloseAutoFocus={onCloseAutoFocus}>
           {state.isLoading ? (
             <EditProductLoadingSkeleton section={section} />
           ) : state.initialValues ? (

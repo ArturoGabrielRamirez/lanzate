@@ -40,15 +40,18 @@ export function RowActionButton({ action, isSelected }: RowActionButtonProps) {
       />
     );
   } else if (kind === "copy" && copyValue && !disabled) {
+    // CopyButton does not take an onClick, so the span (no box of its own) keeps the click from reaching a clickable row
     button = (
-      <CopyButton
-        value={copyValue}
-        variant={ROW_ACTION_BUTTON_VARIANT}
-        size={ROW_ACTION_BUTTON_SIZE}
-        aria-label={label}
-        tooltip={label}
-        {...keyboardProps}
-      />
+      <span className="contents" onClick={(e) => e.stopPropagation()}>
+        <CopyButton
+          value={copyValue}
+          variant={ROW_ACTION_BUTTON_VARIANT}
+          size={ROW_ACTION_BUTTON_SIZE}
+          aria-label={label}
+          tooltip={label}
+          {...keyboardProps}
+        />
+      </span>
     );
   } else {
     button = (

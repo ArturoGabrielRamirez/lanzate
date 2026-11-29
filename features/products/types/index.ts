@@ -96,7 +96,6 @@ export type {
   TransferStockDialogProps,
   ProductCardRowProps,
   ProductFiltersProps,
-  ProductPaginationProps,
   ProductImageGalleryProps,
   ProductDetailContentProps,
   ProductActionsProps,

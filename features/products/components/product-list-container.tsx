@@ -10,13 +10,13 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { Button } from "@/features/global/components/button/button";
 import { EmptyState } from "@/features/global/components/empty-state/empty-state";
 import { IndustrialTableShell } from "@/features/global/components/industrial-table";
+import { ListFooter } from "@/features/global/components/list-footer/list-footer";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
 import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
 import { ProductCardRow } from "@/features/products/components/product-card-row";
 import { ProductListColumnHeader } from "@/features/products/components/product-list-column-header";
-import { ProductPagination } from "@/features/products/components/product-pagination";
 import { PRODUCT_DEFAULT_PAGE_SIZE, PRODUCT_DEFAULT_SORT, PRODUCT_UI_MESSAGES } from "@/features/products/constants";
 import type { ProductListContainerProps } from "@/features/products/types";
 import { cn } from "@/features/shadcn/utils/cn";
@@ -217,7 +217,7 @@ export function ProductListContainer({
           </IndustrialTableShell>
         )}
       </div>
-      <ProductPagination
+      <ListFooter
         currentPage={searchParams.page}
         pageSize={searchParams.pageSize}
         totalItems={_total}

@@ -8,6 +8,7 @@
  * - a hidden action is not in the DOM
  * - every button has an aria-label
  * - every button, the menu one included, has the outline + icon-xs classes (never ghost)
+ * - a click on the copy button does not bubble to the row
  */
 
 import { afterEach, describe, expect, it } from 'bun:test'
@@ -137,5 +138,19 @@ describe('RowActions', () => {
       />,
     )
     expect(getByText('⌫')).toBeTruthy()
+  })
+
+  it('does not let a click on the copy button reach a clickable row', () => {
+    let rowClicks = 0
+    const { getByRole } = render(
+      <div onClick={() => { rowClicks += 1 }}>
+        <RowActions
+          menuTitle="Mas acciones"
+          actions={[{ key: 'c', label: 'Copiar', icon, kind: 'copy', copyValue: 'abc' }]}
+        />
+      </div>,
+    )
+    fireEvent.click(getByRole('button', { name: 'Copiar' }))
+    expect(rowClicks).toBe(0)
   })
 })
