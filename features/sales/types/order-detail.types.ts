@@ -276,7 +276,6 @@ export interface OrderItemCardRowProps {
   item: Order['items'][number];
   currency: string;
   subdomain: string;
-  gridCols: string;
   /** Campaign that gave this line its discount, or null. */
   campaignName: string | null;
 }

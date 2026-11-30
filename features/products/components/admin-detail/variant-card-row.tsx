@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, MoreHorizontal, Package, Pencil, Trash2 } from 'lucide-react';
+import { Copy, Eye, Package, Pencil, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
@@ -8,14 +8,13 @@ import { toast } from 'sonner';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import {
-  BaseCard,
   BaseCardContent,
   BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
-import { Button } from '@/features/global/components/button/button';
-import { CopyButton } from '@/features/global/components/button/copy-button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
+import { IndustrialTableRow } from '@/features/global/components/industrial-table';
+import { RowActions } from '@/features/global/components/row-actions/row-actions';
 import { Text } from '@/features/global/components/typography/text/text';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { deleteProductBySubdomainAction } from '@/features/products/actions/delete-product-by-subdomain.action';
@@ -30,24 +29,17 @@ import {
   PRODUCT_LIST_MESSAGES,
   PRODUCT_SUCCESS_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
+  VARIANT_ROW_GRID_CLASSNAME,
 } from '@/features/products/constants';
 import { useDeleteSaleEventNotice, withSaleEventNotice } from '@/features/products/hooks/use-delete-sale-event-notice';
 import type { VariantCardRowProps } from '@/features/products/types/components';
 import { isSimpleProductVariant } from '@/features/products/utils';
-import {
-  DropDrawer,
-  DropDrawerContent,
-  DropDrawerGroup,
-  DropDrawerItem,
-  DropDrawerSeparator,
-  DropDrawerTrigger,
-} from '@/features/shadcn/components/ui/dropdrawer';
 import { Link } from '@/i18n/navigation';
 
 /**
  * VariantCardRow
  *
- * Single variant displayed as a BaseCard row, mirroring the ProductCardRow pattern.
+ * Single variant displayed as an IndustrialTableRow, like the rows of the products list.
  * Columns: Variant name | SKU | Price | Stock | Actions
  *
  * Delete behavior (mirrors variant-detail-actions-card.tsx via isSimpleProductVariant):
@@ -141,28 +133,49 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
     ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_BUTTON)
     : t(VARIANT_DETAIL_MESSAGES.DELETE_BUTTON);
 
+  const [isEditOpen, setIsEditOpen] = useState(false);
+
+  const priceEdit = (
+    <VariantPriceInlineEdit
+      variantId={variant.id}
+      storeId={storeId}
+      price={Number(variant.price)}
+      canEdit={canEdit}
+      explainLocked
+    />
+  );
+
   return (
     <>
-      <BaseCard
-        grainy
-        rounded="md"
-        hover="primary"
-        layout={isMobile ? 'column' : 'row'}
-        size={isMobile ? 'md' : 'sm'}
-        divided={!isMobile}
-        padding="none"
-        columnGap={isMobile ? 'sm' : 'none'}
-        className={!isMobile ? 'grid! grid-cols-[2fr_1fr_1fr_1fr_120px]' : undefined}
-      >
-        {/* Column 1: Variant label */}
+      <IndustrialTableRow gridClassName={VARIANT_ROW_GRID_CLASSNAME}>
+        {/* Column 1: Variant label. On a phone the SKU, the price and the stock (each with its label) go under the name */}
         <BaseCardHeader
-          className="max-md:pb-0"
           title={
             <Link href={href} className="hover:underline">
               {variantLabel}
             </Link>
           }
-          description={variantDescription}
+          description={
+            isMobile ? (
+              <span className="flex flex-col gap-1">
+                {variantDescription && <span>{variantDescription}</span>}
+                <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <span className="flex items-center gap-2">
+                    <Text as="span" size="caption">{t(PRODUCT_LIST_MESSAGES.COLUMN_PRICE)}</Text>
+                    {priceEdit}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <Text as="span" size="caption">{t(PRODUCT_LIST_MESSAGES.COLUMN_STOCK)}</Text>
+                    <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock} canEdit={canEdit} explainLocked>
+                      <VariantStockDisplay variant={variant} />
+                    </VariantStockAdjust>
+                  </span>
+                </span>
+              </span>
+            ) : (
+              variantDescription
+            )
+          }
           icon={
             <Avatar
               shape="square"
@@ -175,38 +188,21 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
           }
         />
 
-        {/* Column 2: SKU (desktop only) */}
+        {/* Column 2: SKU (desktop only). Copying it is the "copy" action of the row */}
         {!isMobile && (
-          <BaseCardContent className="flex grow items-center justify-center">
-            {/* The copy button hangs off the right of the SKU instead of sharing its row: invisible, it still took space and pushed the SKU off the center */}
-            <div className="group relative flex items-center">
-              <Text as="span" size="caption" mono>{variant.sku}</Text>
-              <CopyButton
-                value={variant.sku}
-                size="icon-xs"
-                variant="outline"
-                className="absolute left-full ml-1 opacity-0 transition-opacity group-hover:opacity-100"
-              />
-            </div>
+          <BaseCardContent className="flex items-center justify-center">
+            <Text as="span" size="caption" mono>{variant.sku}</Text>
           </BaseCardContent>
         )}
 
         {/* Column 3: Price (desktop only) */}
         {!isMobile && (
-          <BaseCardContent className="flex grow items-center justify-center">
-            <VariantPriceInlineEdit
-              variantId={variant.id}
-              storeId={storeId}
-              price={Number(variant.price)}
-              canEdit={canEdit}
-              explainLocked
-            />
-          </BaseCardContent>
+          <BaseCardContent className="flex items-center justify-center">{priceEdit}</BaseCardContent>
         )}
 
-        {/* Column 4: Stock (desktop). On a phone it goes in the footer row, next to the actions */}
+        {/* Column 4: Stock (desktop only) */}
         {!isMobile && (
-          <BaseCardContent className="flex grow items-center justify-center">
+          <BaseCardContent className="flex items-center justify-center">
             <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock} canEdit={canEdit} explainLocked pencilAlign="end">
               <VariantStockDisplay variant={variant} />
             </VariantStockAdjust>
@@ -214,114 +210,54 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
         )}
 
         {/* Column 5: Actions */}
-        <BaseCardFooter
-          align={isMobile ? 'end' : 'center'}
-          className={isMobile ? 'w-full gap-2 border-t border-border pt-2' : 'w-auto flex-none gap-2'}
-        >
-          {/* Phone: the name and the SKU are above, a line, and here in one row the price and the stock (each with its label) and the actions */}
-          {isMobile && (
-            <div className="mr-auto flex flex-wrap items-center gap-x-4 gap-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">{t(PRODUCT_LIST_MESSAGES.COLUMN_PRICE)}</span>
-                <VariantPriceInlineEdit variantId={variant.id} storeId={storeId} price={Number(variant.price)} canEdit={canEdit} explainLocked />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">{t(PRODUCT_LIST_MESSAGES.COLUMN_STOCK)}</span>
-                <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock} canEdit={canEdit} explainLocked>
-                  <VariantStockDisplay variant={variant} />
-                </VariantStockAdjust>
-              </div>
-            </div>
-          )}
-          {/* DropDrawer — hidden on xl, shown on smaller screens */}
-          <DropDrawer>
-            <DropDrawerTrigger asChild>
-              <Button
-                size="icon-xs"
-                variant="outline"
-                aria-label={t(PRODUCT_CARD_ROW_MESSAGES.MORE_ACTIONS_ARIA)}
-                className="xl:hidden"
-              >
-                <MoreHorizontal className="h-3.5 w-3.5" />
-              </Button>
-            </DropDrawerTrigger>
-            <DropDrawerContent title={variant.sku} description={t('products.cardRow.variantMenuDescription')}>
-              <DropDrawerGroup>
-                <DropDrawerItem asChild>
-                  <Link href={href} className="flex items-center gap-2">
-                    <Eye className="h-3.5 w-3.5" />
-                    {t(PRODUCT_CARD_ROW_MESSAGES.VIEW_VARIANT)}
-                  </Link>
-                </DropDrawerItem>
-                <EditVariantDialog
-                  variantId={variant.id}
-                  storeId={storeId}
-                  productId={productId}
-                  onSuccess={() => router.refresh()}
-                  trigger={
-                    <DropDrawerItem>
-                      <Pencil className="h-3.5 w-3.5" />
-                      {t(PRODUCT_CARD_ROW_MESSAGES.EDIT_ARIA)}
-                    </DropDrawerItem>
-                  }
-                />
-              </DropDrawerGroup>
-              {canDelete && (
-                <>
-                  <DropDrawerSeparator />
-                  <DropDrawerGroup>
-                    <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
-                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                      {deleteLabel}
-                    </DropDrawerItem>
-                  </DropDrawerGroup>
-                </>
-              )}
-            </DropDrawerContent>
-          </DropDrawer>
-
-          {/* Individual icon buttons — desktop xl only */}
-          <Button
-            asChild
-            size="icon-xs"
-            variant="outline"
-            aria-label={t(PRODUCT_CARD_ROW_MESSAGES.VIEW_VARIANT)}
-            className="hidden xl:flex"
-          >
-            <Link href={href}>
-              <Eye className="h-3.5 w-3.5" />
-            </Link>
-          </Button>
-          <EditVariantDialog
-            variantId={variant.id}
-            storeId={storeId}
-            productId={productId}
-            onSuccess={() => router.refresh()}
-            trigger={
-              <Button
-                size="icon-xs"
-                variant="outline"
-                aria-label={t(PRODUCT_CARD_ROW_MESSAGES.EDIT_ARIA)}
-                className="hidden xl:flex"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
-            }
+        <BaseCardFooter align="center" className="gap-1.5">
+          <RowActions
+            menuTitle={t(PRODUCT_CARD_ROW_MESSAGES.MORE_ACTIONS_ARIA)}
+            menuDescription={variant.sku}
+            actions={[
+              {
+                key: 'view',
+                kind: 'view',
+                label: t(PRODUCT_CARD_ROW_MESSAGES.VIEW_VARIANT),
+                icon: <Eye />,
+                href,
+              },
+              {
+                key: 'edit',
+                kind: 'edit',
+                label: t(PRODUCT_CARD_ROW_MESSAGES.EDIT_ARIA),
+                icon: <Pencil />,
+                onSelect: () => setIsEditOpen(true),
+              },
+              {
+                key: 'copy-sku',
+                kind: 'copy',
+                label: t(PRODUCT_CARD_ROW_MESSAGES.COPY_SKU_ARIA),
+                icon: <Copy />,
+                copyValue: variant.sku,
+              },
+              {
+                key: 'delete',
+                label: deleteLabel,
+                icon: <Trash2 />,
+                destructive: true,
+                hidden: !canDelete,
+                disabled: isOptimisticallyDeleting,
+                onSelect: () => setIsDeleteOpen(true),
+              },
+            ]}
           />
-          {canDelete && (
-            <Button
-              size="icon-xs"
-              variant="outline"
-              aria-label={deleteLabel}
-              onClick={() => setIsDeleteOpen(true)}
-              disabled={isOptimisticallyDeleting}
-              className="hidden xl:flex"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </Button>
-          )}
         </BaseCardFooter>
-      </BaseCard>
+      </IndustrialTableRow>
+
+      <EditVariantDialog
+        variantId={variant.id}
+        storeId={storeId}
+        productId={productId}
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
+        onSuccess={() => router.refresh()}
+      />
 
       <ConfirmDialog
         open={isDeleteOpen}

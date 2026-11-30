@@ -11,3 +11,6 @@ export const POS_SEARCH_SKELETON_TILES = 8;
 
 /** Grid template shared by the orders table header and rows. */
 export const ORDER_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1fr_1fr_1fr_1fr_114px]';
+
+/** Grid template shared by the items table header and rows of the order detail page. */
+export const ORDER_ITEM_ROW_GRID_CLASSNAME = 'md:grid-cols-[3fr_1fr_1fr_1fr]';
