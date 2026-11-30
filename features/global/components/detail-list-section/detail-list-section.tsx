@@ -1,3 +1,5 @@
+import { Children } from "react"
+
 import { Badge } from "@/features/global/components/badge/badge"
 import { IndustrialTableShell } from "@/features/global/components/industrial-table"
 import { Title } from "@/features/global/components/typography/title/title"
@@ -37,7 +39,12 @@ function DetailListSection({
       ) : (
         <IndustrialTableShell>
           {header}
-          <div className="flex flex-col divide-y divide-border">{children}</div>
+          {/* Each row in its own wrapper: IndustrialTableRow has `border-0`, which would cancel the divider if the row were the direct child */}
+          <div className="flex flex-col divide-y divide-border">
+            {Children.toArray(children).map((child, index) => (
+              <div key={index}>{child}</div>
+            ))}
+          </div>
         </IndustrialTableShell>
       )}
     </div>

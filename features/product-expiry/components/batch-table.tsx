@@ -32,7 +32,9 @@ export function BatchTable({
       <BatchTableColumnHeader />
       <div className="flex flex-col divide-y divide-border">
         {rows.map((batch) => (
-          <BatchTableRow key={batch.id} batch={batch} storeId={storeId} subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} />
+          <div key={batch.id}>
+            <BatchTableRow batch={batch} storeId={storeId} subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} />
+          </div>
         ))}
       </div>
     </IndustrialTableShell>
