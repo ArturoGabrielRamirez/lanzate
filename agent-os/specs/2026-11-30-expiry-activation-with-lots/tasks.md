@@ -181,16 +181,16 @@ Estimación: 1,6 días.
 
 ## Etapa 5a: hook común y toggle del detalle
 
-Estado: pendiente
+Estado: hecha (2026-12-01, b4df69def) — prueba manual en localhost OK. Antes: lista para QA manual (tests vuelta 2: 4 casos nuevos de los catch al apagar y al guardar días de alerta, 39 en el archivo del toggle, tsc y eslint limpios, sin dbtests; ver reviews/stage-5a-tests-2.md). Antes: lista para QA manual (revisión de código 2: listo; tests vuelta 1: 145 tests de unidad pasan, tsc y eslint limpios, sin dbtests; ver reviews/stage-5a-tests-1.md). Cuidado: la prueba manual activa vencimientos DE VERDAD en la base de desarrollo, que es la de producción
 Depende de: etapa 4
 Objetivo: desde el toggle del detalle del producto se puede activar un producto con stock cargando sus lotes (primer punto de entrada, parte del mínimo para la beta).
 
 Tareas:
-- [ ] `features/product-expiry/hooks/use-expiry-activation.ts` (nuevo, spec 6.2; recibe `directPermission`) y `hooks/index.ts`. **Mirar `tooManyGaps` ANTES del caso «sin `gaps` ni `blockingGaps` → activar directo»** (con `tooManyGaps` ambas listas vienen vacías; si no, se activaría directo y fallaría). Test: `tooManyGaps` → modo aviso, nunca activación directa.
-- [ ] **El éxito de la activación con lotes lo hace el asistente** (toast, cerrar, `router.refresh()`, luego `onActivated?.()`): el hook **no** repite toast ni refresh en ese camino; su `onActivated` solo enciende el switch. Pide una vista previa nueva en cada `start()` y monta el asistente con un `key` que cambia en cada apertura (el asistente guarda el estado de la vez anterior hasta que se abre de nuevo). Si el asistente cierra sin `onActivated` (cancelar, descartar, el stock cambió y ya no hay desfases), el switch vuelve a apagado. Spec 6.2.
-- [ ] `features/products/components/admin-detail/product-expiry-toggle.tsx`: usa el hook con `directPermission = 'can_update_products'`; recibe `subdomain`; el switch se queda apagado hasta que se confirma.
-- [ ] `features/products/components/admin-detail/product-admin-detail-content.tsx:86`, `product-details-card.tsx:208` y `features/products/types/components.ts:291,298,618`: pasan `subdomain`.
-- [ ] `messages/es.json` y `messages/en.json`: `store.productExpiry.activation.noPermission` (**la única clave** de «falta permiso de stock»).
+- [x] `features/product-expiry/hooks/use-expiry-activation.ts` (nuevo, spec 6.2; recibe `directPermission`) y `hooks/index.ts`. **Mirar `tooManyGaps` ANTES del caso «sin `gaps` ni `blockingGaps` → activar directo»** (con `tooManyGaps` ambas listas vienen vacías; si no, se activaría directo y fallaría). Test: `tooManyGaps` → modo aviso, nunca activación directa.
+- [x] **El éxito de la activación con lotes lo hace el asistente** (toast, cerrar, `router.refresh()`, luego `onActivated?.()`): el hook **no** repite toast ni refresh en ese camino; su `onActivated` solo enciende el switch. Pide una vista previa nueva en cada `start()` y monta el asistente con un `key` que cambia en cada apertura (el asistente guarda el estado de la vez anterior hasta que se abre de nuevo). Si el asistente cierra sin `onActivated` (cancelar, descartar, el stock cambió y ya no hay desfases), el switch vuelve a apagado. Spec 6.2.
+- [x] `features/products/components/admin-detail/product-expiry-toggle.tsx`: usa el hook con `directPermission = 'can_update_products'`; recibe `subdomain`; el switch se queda apagado hasta que se confirma.
+- [x] (`product-admin-detail-content.tsx` no hizo falta: ya pasaba `subdomain` a la tarjeta) `features/products/components/admin-detail/product-admin-detail-content.tsx:86`, `product-details-card.tsx:208` y `features/products/types/components.ts:291,298,618`: pasan `subdomain`.
+- [x] `messages/es.json` y `messages/en.json`: `store.productExpiry.activation.noPermission` (**la única clave** de «falta permiso de stock»).
 
 Criterio de terminado: el toggle usa el hook; activar un producto sin desfase funciona como hoy; con desfase abre el asistente; con `blockingGaps` abre el modo aviso; sin los dos permisos, mensaje de permiso; sin errores nuevos de `bunx tsc --noEmit`.
 
