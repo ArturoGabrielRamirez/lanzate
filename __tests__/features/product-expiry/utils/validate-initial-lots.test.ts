@@ -344,3 +344,38 @@ describe('validateInitialLots', () => {
     });
   });
 });
+
+describe('validateInitialLots: TOO_MANY_LOTS (max per variant x branch)', () => {
+  const where = { variantId: 'v1', branchId: 'b1' };
+  const manyLots = (count: number) => Array.from({ length: count }, () => lot({ quantity: 1 }));
+
+  it('exactly 50 lots for one combination is ok', () => {
+    expect(validateInitialLots([gap({ stock: 50 })], manyLots(50), TODAY)).toEqual({ ok: true });
+  });
+
+  it('51 lots is TOO_MANY_LOTS with max 50, even when they add up', () => {
+    expect(validateInitialLots([gap({ stock: 51 })], manyLots(51), TODAY)).toEqual({
+      ok: false,
+      error: { code: 'TOO_MANY_LOTS', ...where, max: 50 },
+    });
+  });
+
+  it('is checked before the sum (51 lots that do not add up report TOO_MANY_LOTS, not SUM_MISMATCH)', () => {
+    const result = validateInitialLots([gap({ stock: 10 })], manyLots(51), TODAY);
+    expect(result).toEqual({ ok: false, error: { code: 'TOO_MANY_LOTS', ...where, max: 50 } });
+  });
+
+  it('is checked after the per-lot rules (a past date in one of 51 lots reports DATE_IN_PAST)', () => {
+    const lots = [...manyLots(50), lot({ quantity: 1, expiryDate: YESTERDAY })];
+    expect(validateInitialLots([gap({ stock: 51 })], lots, TODAY)).toEqual({
+      ok: false,
+      error: { code: 'DATE_IN_PAST', ...where },
+    });
+  });
+
+  it('the limit is per combination: 50 lots in each of two combinations is ok', () => {
+    const gaps = [gap({ stock: 50 }), gap({ variantId: 'v2', stock: 50 })];
+    const lots = [...manyLots(50), ...Array.from({ length: 50 }, () => lot({ variantId: 'v2', quantity: 1 }))];
+    expect(validateInitialLots(gaps, lots, TODAY)).toEqual({ ok: true });
+  });
+});

@@ -86,6 +86,7 @@ describe('new activation messages exist in es and en', () => {
         'MISSING_LOTS',
         'NO_GAPS',
         'SUM_MISMATCH',
+        'TOO_MANY_LOTS',
         'UNEXPECTED_LOT',
       ].sort(),
     );

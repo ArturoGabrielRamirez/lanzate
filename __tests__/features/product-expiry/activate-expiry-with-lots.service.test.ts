@@ -489,11 +489,13 @@ describe('activateExpiryWithLotsService: validation of the lots', () => {
     expect(calls).not.toContain('create-lots');
   });
 
-  it('rejects more than 50 lots for one variant x branch before creating anything (message not pinned: today a generic ACTION_FAILED)', async () => {
+  it('rejects more than 50 lots for one variant x branch with INITIAL_LOTS_TOO_MANY_PER_GAP and {max: 50}, before creating anything', async () => {
     state.gapReads = [[gap(VARIANT_A, BRANCH_1, 51)], []];
     const lots = Array.from({ length: 51 }, () => lot(VARIANT_A, BRANCH_1, 1));
     const error = await errorOf(run({ expectedGaps: [expected(VARIANT_A, BRANCH_1, 51)], lots }));
-    expect(error).not.toBeNull();
+    expect(error).toBeInstanceOf(BatchStockError);
+    expect(error?.message).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.INITIAL_LOTS_TOO_MANY_PER_GAP);
+    expect((error as BatchStockError).messageValues).toEqual({ max: 50 });
     expect(calls).not.toContain('create-lots');
     expect(calls).not.toContain('set-tracks-expiry');
   });
