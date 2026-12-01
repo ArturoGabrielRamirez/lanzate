@@ -112,13 +112,13 @@ Estimación: 0,75 días.
 
 ## Etapa 2b: vista previa y resumen de pedidos
 
-Estado: pendiente
+Estado: hecha (2026-12-01, b2585dddf) — sin interfaz: no hay QA manual; 33 tests de unidad pasan; dbtest escrito, no ejecutado (la base de desarrollo es la de producción)
 Depende de: etapa 2a
 Objetivo: la vista previa de solo lectura devuelve desfases declarables, desfases bloqueantes, resumen de pedidos y permisos de uso.
 
 Tareas:
-- [ ] `features/product-expiry/data/get-open-orders-summary.data.ts` (`getOpenOrdersSummaryData`; **este nombre en todo el plan**): **dos consultas** (pedidos y reservas), sin `tx`. Pedidos `OPEN` con ítems de las variantes del producto: `COUNT(DISTINCT)` y hasta 5 con `sale_number` y `payment_status`, sin datos de cliente ni importes. Reservas: `SUM(quantity)` con `LIVE_RESERVATION_SQL`. **`COUNT`/`SUM` pasados por `Number()`** (`bigint`). Sin índice nuevo (spec 4.1). Export en `data/index.ts`.
-- [ ] `services/get-expiry-activation-preview.service.ts` (nuevo): producto de la tienda, no borrado, `alreadyTracking`; desfases con etiqueta (`buildStockLotGapRows`) separados en `gaps` y `blockingGaps` con su causa (`computeBlockingCause`; lee `deleted_at`/`track_inventory` de variantes y estado de sucursales); `tooManyGaps` si se pasa de `EXPIRY_ACTIVATION_MAX_GAPS`; resumen de pedidos solo si `includeOrders` (= `canDeclareLots`) y hay `gaps`; `today`. Va en `services/index.ts`.
+- [x] `features/product-expiry/data/get-open-orders-summary.data.ts` (`getOpenOrdersSummaryData`; **este nombre en todo el plan**): **dos consultas** (pedidos y reservas), sin `tx`. Pedidos `OPEN` con ítems de las variantes del producto: `COUNT(DISTINCT)` y hasta 5 con `sale_number` y `payment_status`, sin datos de cliente ni importes. Reservas: `SUM(quantity)` con `LIVE_RESERVATION_SQL`. **`COUNT`/`SUM` pasados por `Number()`** (`bigint`). Sin índice nuevo (spec 4.1). Export en `data/index.ts`.
+- [x] `services/get-expiry-activation-preview.service.ts` (nuevo): producto de la tienda, no borrado, `alreadyTracking`; desfases con etiqueta (`buildStockLotGapRows`) separados en `gaps` y `blockingGaps` con su causa (`computeBlockingCause`; lee `deleted_at`/`track_inventory` de variantes y estado de sucursales); `tooManyGaps` si se pasa de `EXPIRY_ACTIVATION_MAX_GAPS`; resumen de pedidos solo si `includeOrders` (= `canDeclareLots`) y hay `gaps`; `today`. Va en `services/index.ts`.
 
 Criterio de terminado: la vista previa separa `gaps` de `blockingGaps` con sus causas; el resumen no trae datos de cliente ni `bigint`; tipos y eslint limpios; ningún archivo fuera de `*.data.ts` importa `prisma` ni usa `$queryRaw`.
 
@@ -186,7 +186,7 @@ Depende de: etapa 4
 Objetivo: desde el toggle del detalle del producto se puede activar un producto con stock cargando sus lotes (primer punto de entrada, parte del mínimo para la beta).
 
 Tareas:
-- [ ] `features/product-expiry/hooks/use-expiry-activation.ts` (nuevo, spec 6.2; recibe `directPermission`) y `hooks/index.ts`.
+- [ ] `features/product-expiry/hooks/use-expiry-activation.ts` (nuevo, spec 6.2; recibe `directPermission`) y `hooks/index.ts`. **Mirar `tooManyGaps` ANTES del caso «sin `gaps` ni `blockingGaps` → activar directo»** (con `tooManyGaps` ambas listas vienen vacías; si no, se activaría directo y fallaría). Test: `tooManyGaps` → modo aviso, nunca activación directa.
 - [ ] `features/products/components/admin-detail/product-expiry-toggle.tsx`: usa el hook con `directPermission = 'can_update_products'`; recibe `subdomain`; el switch se queda apagado hasta que se confirma.
 - [ ] `features/products/components/admin-detail/product-admin-detail-content.tsx:86`, `product-details-card.tsx:208` y `features/products/types/components.ts:291,298,618`: pasan `subdomain`.
 - [ ] `messages/es.json` y `messages/en.json`: `store.productExpiry.activation.noPermission` (**la única clave** de «falta permiso de stock»).
