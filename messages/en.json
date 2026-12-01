@@ -1083,6 +1083,7 @@
       "batchNotFound": "Batch not found",
       "adjustmentNotFound": "No pending report found for this batch. Use 'Report for review' first to request the adjustment.",
       "batchAlreadyApproved": "This adjustment has already been approved",
+      "batchAlreadyReported": "This batch already has a report pending review",
       "batchBranchArchived": "Can't approve this adjustment: the batch's branch has been archived",
       "batchBranchClosed": "This branch was closed: batches can't be added to it.",
       "batchTargetDeleted": "This product or variant was deleted: batches can't be added to it.",

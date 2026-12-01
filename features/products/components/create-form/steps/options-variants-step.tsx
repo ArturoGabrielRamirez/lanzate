@@ -200,6 +200,8 @@ export function OptionsVariantsStep({
   // never changes during the session): the switch here saves nothing, so there is no lot to load in this form.
   // The product is activated from its detail page, where the lots are loaded (see the notice below)
   const expiryPendingActivation = isEditing && !values.basicInfo?.tracksExpiry;
+  // The switch locks the stock only when the product really tracks expiry; while the activation is pending nothing changes
+  const expiryLocksStock = tracksExpiry && !expiryPendingActivation;
   // Edit mode, simple product that already has stock rows: the stock is shown
   // read-only and changes only through "Ajustar stock" (or lotes) — sending it
   // back on save is what used to collapse every branch into the main one
@@ -544,7 +546,7 @@ export function OptionsVariantsStep({
   // adjusted from here. Those fields are read-only: the stock moves by adjustment, never by typing it.
   const [stockOverrides, setStockOverrides] = useState<Record<string, StockBranchRow[]>>({});
   const stockRowsOf = (variantId: string | undefined): StockBranchRow[] => {
-    if (!stockAdjust || !variantId || tracksExpiry) return [];
+    if (!stockAdjust || !variantId || expiryLocksStock) return [];
     return stockOverrides[variantId] ?? stockAdjust.variants.find((entry) => entry.variantId === variantId)?.inventory ?? [];
   };
   const totalOf = (rows: StockBranchRow[]) => rows.reduce((sum, row) => sum + row.quantity, 0);
@@ -962,7 +964,7 @@ export function OptionsVariantsStep({
           aria-label={t("unlimitedStockLabel")}
           aria-pressed={!trackInventory}
           data-active={!trackInventory}
-          disabled={tracksExpiry}
+          disabled={expiryLocksStock}
           className="data-[active=true]:bg-primary/15! data-[active=true]:text-primary!"
           onClick={() => handleTrackInventoryToggle(!trackInventory)}
         >
@@ -1458,8 +1460,8 @@ export function OptionsVariantsStep({
                       value={String(simpleCurrentStock ?? 0)}
                       readOnly
                       startIcon={<Boxes />}
-                      tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : t("stockAdjustTooltip")}
-                      description={!tracksExpiry && !canManageStock ? t("stockAdjustNoPermission") : undefined}
+                      tooltip={expiryLocksStock ? t("stockExpiryManagedTooltip") : t("stockAdjustTooltip")}
+                      description={!expiryLocksStock && !canManageStock ? t("stockAdjustNoPermission") : undefined}
                       endIcon={renderSimpleUnlimitedToggle()}
                     />
                   ) : (
@@ -1470,12 +1472,12 @@ export function OptionsVariantsStep({
                       startIcon={<Boxes />}
                       inputMode="numeric"
                       numericFilter="integer"
-                      disabled={tracksExpiry || !trackInventory}
-                      tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
+                      disabled={expiryLocksStock || !trackInventory}
+                      tooltip={expiryLocksStock ? t("stockExpiryManagedTooltip") : undefined}
                       endIcon={renderSimpleUnlimitedToggle()}
                     />
                   )}
-                  {simpleHasStock && !tracksExpiry && canManageStock && simpleVariant.id && stockAdjust && (
+                  {simpleHasStock && !expiryLocksStock && canManageStock && simpleVariant.id && stockAdjust && (
                     <div>
                       <FormStockAdjustButton
                         variantId={simpleVariant.id}
@@ -1996,7 +1998,7 @@ export function OptionsVariantsStep({
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
-                        {isEditing && tracksExpiry ? (
+                        {isEditing && expiryLocksStock ? (
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-sm text-muted-foreground">
                               {formatCurrency(variant.price)} · {variant.trackInventory ? variant.totalStock ?? 0 : "∞"}
@@ -2031,7 +2033,7 @@ export function OptionsVariantsStep({
                             <td className="p-3 font-medium">
                               {variant.attributeCombination}
                             </td>
-                            {isEditing && tracksExpiry ? (
+                            {isEditing && expiryLocksStock ? (
                               <>
                                 <td className="p-3 text-muted-foreground">
                                   {formatCurrency(variant.price)}

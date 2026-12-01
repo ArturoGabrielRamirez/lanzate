@@ -1105,6 +1105,7 @@
       "batchNotFound": "Lote no encontrado",
       "adjustmentNotFound": "No hay un reporte pendiente para este lote. Primero usá 'Reportar para revisión' para solicitar el ajuste.",
       "batchAlreadyApproved": "Este ajuste ya fue aprobado",
+      "batchAlreadyReported": "Este lote ya tiene un reporte pendiente de revisión",
       "batchBranchArchived": "No se puede aprobar este ajuste: la sucursal del lote fue archivada",
       "batchBranchClosed": "Esta sucursal se cerró: no se le pueden cargar lotes.",
       "batchTargetDeleted": "Este producto o variante fue eliminado: no se le pueden cargar lotes.",

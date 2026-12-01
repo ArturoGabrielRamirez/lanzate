@@ -84,6 +84,8 @@ export function ProductExpiryToggle({
         });
       } catch {
         // No connection: an error thrown inside a transition action reaches the error boundary
+        // Back to the saved value: the field must not show one that was never stored
+        setAlertDays(initialExpiryAlertDaysOverride ?? null);
         toast.error(tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED));
         router.refresh();
       }
