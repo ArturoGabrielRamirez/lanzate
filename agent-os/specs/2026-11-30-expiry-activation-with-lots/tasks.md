@@ -22,7 +22,7 @@ Depende de: nada
 Objetivo: avisar a Arturo, confirmar los datos que el plan supone y dejar el arreglo del mensaje de error del toggle probado y listo para commitear.
 
 Tareas:
-- [ ] **Coordinador: avisar a Arturo ANTES de la etapa 1** (la etapa 1 ya edita `messages/es.json`, `messages/en.json`, `update-full-product.data.ts` y `enable-expiry-tracking.service.ts`; la 2a crea archivos en `features/product-expiry/`). Lista de archivos en la sección 11 del spec. Antes de la 5b se repite solo el recordatorio por `options-variants-step.tsx`.
+- [x] **Coordinador: avisar a Arturo ANTES de la etapa 1** (avisado por Horacio el 2026-11-30) (la etapa 1 ya edita `messages/es.json`, `messages/en.json`, `update-full-product.data.ts` y `enable-expiry-tracking.service.ts`; la 2a crea archivos en `features/product-expiry/`). Lista de archivos en la sección 11 del spec. Antes de la 5b se repite solo el recordatorio por `options-variants-step.tsx`.
 - [x] Confirmar con Horacio la rama de trabajo (hoy `refactor/some-fixes`).
 - [x] Revisar el cambio sin commitear de `features/products/components/admin-detail/product-expiry-toggle.tsx` y `product-admin-detail-tabs.tsx` (usa `translateMessageKey` con `result.messageValues`): queda como parte de esta etapa.
 - [x] Verificación de código ya hecha por el planificador, confirmar: el formulario de edición no envía `tracksExpiry` ni `initialBatch` (`features/products/utils/map-form-state-to-update-input.ts:96-132`); `ProductBatch.batchCode` sin unicidad (`prisma/schema.prisma:1966-2007`); las fechas pasadas hoy se permiten (`product-expiry.schema.ts:14,42`).
@@ -56,19 +56,19 @@ Estimación: 0,25 días.
 
 ## Etapa 1: regla pura, esquemas y mensajes de error
 
-Estado: pendiente
+Estado: hecha (2026-11-30, 6192c4d76) — QA manual pendiente (mínima, ver reviews/stage-1-tests-1.md)
 Depende de: etapa 0
 Objetivo: la validación de lotes iniciales, los esquemas y los mensajes existen y están probados, sin tocar la base ni la interfaz.
 
 Tareas:
-- [ ] `features/product-expiry/utils/validate-initial-lots.ts` (nuevo) y su export en `utils/index.ts`: `validateInitialLots`, `computeDeclarableAmount`, `computeBlockingCause` (spec 4.0).
-- [ ] `features/product-expiry/constants/expiry-activation.constants.ts` (nuevo): `EXPIRY_ACTIVATION_MAX_GAPS = 1000` (los desfases son variante × sucursal: 250 variantes × 4 sucursales), `EXPIRY_ACTIVATION_MAX_LOTS = 1000`, 50 lotes por combinación, con comentario que lo dice y cita `IMPORT_MAX_VARIANTS_PER_PRODUCT` (`features/product-import/constants/product-import.constants.ts:30`).
-- [ ] `features/product-expiry/schemas/product-expiry.schema.ts` y `schemas/index.ts`: `activateExpiryWithLotsSchema`, `getExpiryActivationPreviewSchema`, tipos inferidos (spec 4.1, 4.2). La fecha es un texto con `matches(/^\d{4}-\d{2}-\d{2}$/)`; el día de calendario válido y el «no anterior a hoy» los verifica la función pura con `formatDateInTimeZone` (`features/global/utils/time-zone.ts`). Topes desde las constantes.
-- [ ] `features/product-expiry/types/product-expiry.types.ts` y `types/index.ts`: `InitialLotInput`, `ExpectedGap`, `BlockingGapCause`, `ExpiryActivationPreview` (con `gaps`, `blockingGaps`, `tooManyGaps`, `canActivateDirect`, `canDeclareLots`), `OpenOrdersSummary`, `ActivateExpiryWithLotsServiceInput`.
-- [ ] `features/product-expiry/constants/messages.ts`: claves nuevas de error y de éxito (spec 4.2.3) y un mapa `INITIAL_LOT_ERROR_CODE_TO_MESSAGE`.
-- [ ] `features/product-expiry/utils/build-stock-lot-gap-rows.ts` (nuevo): se extrae de `data/get-products-with-expiry-tracking.data.ts:117-134`, y esa función lo llama (sin cambio de comportamiento).
-- [ ] `messages/es.json` y `messages/en.json`: `errors.productExpiry.*` nuevas junto a `stockLotGapChanged` (incluida `initialLotsGapNotDeclarable`, que manda a «Ajustar stock»); `success.productExpiry.expiryActivatedWithLots`; **reescribir** `productHasUntrackedStock` (spec 6.4).
-- [ ] Corregir los comentarios viejos: `features/product-expiry/services/enable-expiry-tracking.service.ts:1-18` y `features/products/data/update-full-product.data.ts:87-91` (sin cambio de lógica).
+- [x] `features/product-expiry/utils/validate-initial-lots.ts` (nuevo) y su export en `utils/index.ts`: `validateInitialLots`, `computeDeclarableAmount`, `computeBlockingCause` (spec 4.0).
+- [x] `features/product-expiry/constants/expiry-activation.constants.ts` (nuevo): `EXPIRY_ACTIVATION_MAX_GAPS = 1000` (los desfases son variante × sucursal: 250 variantes × 4 sucursales), `EXPIRY_ACTIVATION_MAX_LOTS = 1000`, 50 lotes por combinación, con comentario que lo dice y cita `IMPORT_MAX_VARIANTS_PER_PRODUCT` (`features/product-import/constants/product-import.constants.ts:30`).
+- [x] `features/product-expiry/schemas/product-expiry.schema.ts` y `schemas/index.ts`: `activateExpiryWithLotsSchema`, `getExpiryActivationPreviewSchema`, tipos inferidos (spec 4.1, 4.2). La fecha es un texto con `matches(/^\d{4}-\d{2}-\d{2}$/)`; el día de calendario válido y el «no anterior a hoy» los verifica la función pura con `formatDateInTimeZone` (`features/global/utils/time-zone.ts`). Topes desde las constantes.
+- [x] `features/product-expiry/types/product-expiry.types.ts` y `types/index.ts`: `InitialLotInput`, `ExpectedGap`, `BlockingGapCause`, `ExpiryActivationPreview` (con `gaps`, `blockingGaps`, `tooManyGaps`, `canActivateDirect`, `canDeclareLots`), `OpenOrdersSummary`, `ActivateExpiryWithLotsServiceInput`.
+- [x] `features/product-expiry/constants/messages.ts`: claves nuevas de error y de éxito (spec 4.2.3) y un mapa `INITIAL_LOT_ERROR_CODE_TO_MESSAGE`.
+- [x] `features/product-expiry/utils/build-stock-lot-gap-rows.ts` (nuevo): se extrae de `data/get-products-with-expiry-tracking.data.ts:117-134`, y esa función lo llama (sin cambio de comportamiento).
+- [x] `messages/es.json` y `messages/en.json`: `errors.productExpiry.*` nuevas junto a `stockLotGapChanged` (incluida `initialLotsGapNotDeclarable`, que manda a «Ajustar stock»); `success.productExpiry.expiryActivatedWithLots`; **reescribir** `productHasUntrackedStock` (spec 6.4).
+- [x] Corregir los comentarios viejos: `features/product-expiry/services/enable-expiry-tracking.service.ts:1-18` y `features/products/data/update-full-product.data.ts:87-91` (sin cambio de lógica).
 
 Criterio de terminado: la función pura y los esquemas pasan sus tests; `get-products-with-expiry-tracking` devuelve lo mismo que antes; los tests existentes `__tests__/features/products/update-full-product-lock-order.test.ts` y `edit-product-form-controlled.test.tsx` siguen pasando; el test nuevo de `enableExpiryTrackingService` pasa.
 
@@ -76,7 +76,7 @@ Tests de la etapa:
 - `__tests__/features/product-expiry/utils/validate-initial-lots.test.ts`: suma exacta (ok); suma menor y mayor; un desfase sin lotes; lote en combinación sin desfase; división en varios lotes; hoy mismo vale, ayer no; fecha inválida (`2026-02-30`); cantidad 0 y decimal; combinación con lotes existentes (pide la diferencia); `lots > stock` y stock negativo (`GAP_NOT_DECLARABLE`); sin desfases; `computeBlockingCause` con las cinco causas (stock ≤ 0, lotes > stock, sucursal cerrada, variante archivada, variante con `trackInventory = false`).
 - `__tests__/features/product-expiry/schemas/activate-expiry-with-lots.schema.test.ts`: límites, campos obligatorios, fecha con formato inválido rechazada por el esquema, y `EXPIRY_ACTIVATION_MAX_GAPS >= IMPORT_MAX_VARIANTS_PER_PRODUCT * 4`.
 - Test del util `build-stock-lot-gap-rows` (producto con una variante: etiqueta nula; con varias: etiqueta por atributos).
-- **Nuevo:** `__tests__/features/product-expiry/enable-expiry-tracking.service.test.ts` (unidad, `hasUndeclaredStockData` mockeado con `mockBarrelExports`): rechaza con desfase (`PRODUCT_HAS_UNTRACKED_STOCK`), activa sin desfase, rechaza producto de otra tienda. Es la red del guard que el plan promete mantener.
+- **Nuevo (ojo: ese nombre ya lo usa un test contra la base real en `features/product-expiry/__tests__/`; el de unidad va con otro nombre, p. ej. `enable-expiry-tracking.guard.test.ts`, o se renombra el viejo a `.dbtest.ts`):** `__tests__/features/product-expiry/enable-expiry-tracking.service.test.ts` (unidad, `hasUndeclaredStockData` mockeado con `mockBarrelExports`): rechaza con desfase (`PRODUCT_HAS_UNTRACKED_STOCK`), activa sin desfase, rechaza producto de otra tienda. Es la red del guard que el plan promete mantener.
 
 Prueba manual: ninguna (sin interfaz). Se mira que el mensaje nuevo de `productHasUntrackedStock` aparece en el toast de la etapa 0.
 

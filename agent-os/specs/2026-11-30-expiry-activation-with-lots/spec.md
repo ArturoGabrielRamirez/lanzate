@@ -32,7 +32,7 @@ Fecha: 2026-11-30. Requisitos: `planning/requirements.md` (decisiones de Horacio
 | Botón «Activar» de la pestaña Lotes | `product-admin-detail-tabs.tsx:19` (`BatchTabEnableState`, `:106`) | Idem; hoy no recibe `subdomain` |
 | Fila «Activar» de Vencimientos | `features/product-expiry/components/expiry-untracked-row.tsx:25` (`handleEnableExpiryTrackingAction`) | Cambia: usa el hook común. Ya tiene `subdomain`. Muestra el error con `tGlobal(result.message)` sin `messageValues` |
 | Formulario de edición | `features/products/utils/map-form-state-to-update-input.ts:96-132` | **No envía `tracksExpiry` ni `initialBatch`** (solo `initialStockBranchId`, `:115`): el switch no guarda nada, haya o no stock sin lote. Ver D1 |
-| Tests que existen y cubren los caminos que no cambian | `__tests__/features/product-expiry/stock-lock-order.test.ts`, `create-batch-locks.test.ts`, `expiry-list.test.tsx`; `__tests__/features/products/update-full-product-lock-order.test.ts`, `edit-product-form-controlled.test.tsx` | Verificado con `find`. **No existen** `enable-expiry-tracking.service.test.ts` ni `product-expiry-tab.test.ts`: el guard del servicio suelto no tiene test hoy; se agrega en la etapa 1 |
+| Tests que existen y cubren los caminos que no cambian | `__tests__/features/product-expiry/stock-lock-order.test.ts`, `create-batch-locks.test.ts`, `expiry-list.test.tsx`; `__tests__/features/products/update-full-product-lock-order.test.ts`, `edit-product-form-controlled.test.tsx` | Verificado con `find`. **Corregido en la revisión de código de la etapa 1:** `features/product-expiry/__tests__/enable-expiry-tracking.service.test.ts` **sí existe**, pero es un test contra la base real (usa `prisma`), no de unidad; `product-expiry-tab.test.ts` también existe en esa carpeta. El test de unidad del guard (con `hasUndeclaredStockData` mockeado) se agrega con otro nombre o se renombra el viejo a `.dbtest.ts` (ver hallazgo 1 de `reviews/stage-1-code-review-1.md`) |
 | `tracksExpiry` se escribe en | `updateFullProductData` (`:139`), `enableExpiryTrackingService` (`:44`), `disableExpiryTrackingService` (`:42`), `createFullProductData` (`:83`) | Se suma el servicio nuevo (los otros no cambian) |
 | `ProductBatch.batchCode` | `prisma/schema.prisma:1966-2007` | **Sin restricción de unicidad** (solo índices por tienda, producto, variante, sucursal y fecha). Dos lotes pueden tener el mismo código |
 | Cambiar la fecha de un lote ya creado | `approve-batch-adjustment.service.ts:188` | No se edita en el lugar: solo `RENOVADO` cierra el lote y crea uno de reemplazo con `newExpiryDate` (sin validar fecha pasada). Los lotes iniciales no se pueden corregir de otra forma |
@@ -358,7 +358,7 @@ Unitarios con `bun run test`; de base con `*.dbtest.ts` (**se escriben pero no s
 | 5b | `BatchTabEnableState`, `ExpiryUntrackedRow` (con y sin desfase, con `directPermission`); aviso del formulario de edición (se ve con `isEditing` + no controla hoy + switch encendido; no se ve si ya controla; «Lote inicial» oculto) | — |
 | 6 | Revisión de documentación y suite completa | — |
 
-**Tienen que seguir pasando (existen, verificados):** `__tests__/features/product-expiry/stock-lock-order.test.ts` (incluye `declare-untracked`), `create-batch-locks.test.ts`, `expiry-list.test.tsx` (se ajusta la parte de la fila), `__tests__/features/products/update-full-product-lock-order.test.ts` y `edit-product-form-controlled.test.tsx`. **No existen** `enable-expiry-tracking.service.test.ts` ni `product-expiry-tab.test.ts`: el primero se crea en la etapa 1; el segundo no se cita. Los `*.integration.test.ts` existentes (por ejemplo `stock-lot-gaps.integration.test.ts`, `batch-stock-delta.integration.test.ts`) **no se corren**.
+**Tienen que seguir pasando (existen, verificados):** `__tests__/features/product-expiry/stock-lock-order.test.ts` (incluye `declare-untracked`), `create-batch-locks.test.ts`, `expiry-list.test.tsx` (se ajusta la parte de la fila), `__tests__/features/products/update-full-product-lock-order.test.ts` y `edit-product-form-controlled.test.tsx`. El archivo `features/product-expiry/__tests__/enable-expiry-tracking.service.test.ts` **ya existe** y escribe en la base real (ver revisión de la etapa 1); el test de unidad del guard se agrega aparte en la etapa 1. `product-expiry-tab.test.ts` también existe y no se cita. Los `*.integration.test.ts` existentes (por ejemplo `stock-lot-gaps.integration.test.ts`, `batch-stock-delta.integration.test.ts`) **no se corren**.
 
 ## 10. Decisiones técnicas
 
@@ -467,3 +467,11 @@ Decisiones: Horacio respondió P1 a P4 el 2026-11-30 (todas con la opción recom
 | 4 | 4.1 «Topes», D-10 y fila de 8: se aclara que son variante × sucursal; 1000 = 250 × 4 y el test pasa a `MAX_GAPS >= IMPORT_MAX_VARIANTS_PER_PRODUCT * 4` (también en `tasks.md`, etapa 1) |
 | 5 | 5 (fila de `options-variants-step.tsx`) y 6.3: `basicInfo` se lee con el mismo `useFormContext`, sin prop nueva; «~9 archivos» y «unos 6» unificados en «unos 7 archivos» (spec y tasks) |
 | 6 | 6.4 y `tasks.md` etapa 4: `store.productExpiry.activation.noPermission` se crea solo en la etapa 5a |
+
+## Lo que cambió al implementar
+
+### Etapa 1
+
+- `GapRowVariant` (tipo de `buildStockLotGapRows`) quedó exportado desde `utils/build-stock-lot-gap-rows.ts` y no desde `types/`: menor, anotado en la revisión.
+- `INITIAL_LOT_ERROR_CODE_TO_MESSAGE` (en `constants/messages.ts`) usa `satisfies Record<InitialLotsError['code'], string>`, así que un código nuevo sin mensaje no compila.
+- Se agregaron `EXPIRY_ACTIVATION_MAX_LOTS_PER_GAP = 50` y `EXPIRY_ACTIVATION_BATCH_CODE_MAX_LENGTH = 100` como constantes exportadas (D-10).
