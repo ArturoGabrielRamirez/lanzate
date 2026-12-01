@@ -243,7 +243,7 @@ Estimación: 0,7 días.
 
 ## Etapa 6: documentación y cierre
 
-Estado: pendiente
+Estado: hecha (2026-12-01, commit docs de la etapa 6) (solo documentación; sin cambios de lógica ni tests corridos). Hecho: notas en A10 y M9, `docs/inventory-batches-expiry.md`, `docs/product-edit-variants.md`, `navi-guide.md:137`. Sin fila en `refactor-log.md`: el asistente se arma con globales existentes, no agrega pieza reusable. Comentarios de código: los de `enable-expiry-tracking.service.ts`, `has-undeclared-stock.data.ts` y `update-full-product.data.ts` ya estaban al día; el `Grep` por `absolute`/`resync`/`zerear` solo encuentra dos comentarios de tests viejos de `features/product-expiry/__tests__/` que cuentan su propia historia
 Depende de: etapa 5b
 Objetivo: la documentación dice lo que hace el código y la suite completa pasa.
 

@@ -572,6 +572,9 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 >
 > **Notas:**
 > - 🧪 **Falta probar:** manual, sección A10.
+> - 📝 **Nota (2026-12-01):** el control de "stock no declarado" sigue siendo la guarda, pero ya no es el único camino: un producto con stock sin lotes se activa cargando los lotes iniciales (`activateExpiryWithLotsService`), que crea los lotes sin mover el stock y activa `tracksExpiry` en la misma transacción. Ver `agent-os/specs/2026-11-30-expiry-activation-with-lots/spec.md`.
+> - 📌 **Límite conocido:** una venta que ya leyó `tracksExpiry = false` antes de la activación no queda cubierta por el bloqueo de la fila de stock; el chequeo de desfase (`STOCK_LOT_GAP_CHANGED`) solo detecta lo que ya cambió el stock (spec 4.2).
+> - 📌 **Ítem aparte:** el reembolso de pedidos ya cobrados que el asistente advierte (quinto punto del aviso) no está resuelto por esta función.
 
 
 - **Técnico:** `has-undeclared-stock.data.ts:130-141` considera declarada una combinación variante + sucursal si tiene **cualquier** lote, aunque esté en 0. Además, cada vez que se crea un lote, se aprueba un ajuste, se resuelve un reclamo o se transfiere, el stock se reemplaza por la suma de lotes en vez de ajustarse por la diferencia.
@@ -705,6 +708,7 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 > - 📌 **Límite:** si los lotes tienen más que el stock, no se sabe qué unidades faltan; la venta sigue suponiendo que faltan buenas y pide confirmar vencidas.
 > - ℹ️ *Confirmado con una prueba el 2026-10-30, antes del arreglo:* tampoco le preguntaba al cajero; la nota de la orden decía "vencidas vendidas, sin confirmar". El stock sin lote que lo disparaba venía sobre todo de A9.
 > - 🧪 **Falta probar:** manual, sección M9.
+> - 📝 **Nota (2026-12-01):** el desfase ya no solo se corrige con "Cargar como lote" o "Igualar a los lotes": al activar vencimientos en un producto con stock, el asistente de lotes iniciales declara ese stock en lotes con sus fechas (sin mover el stock), así el producto nunca empieza a controlar con unidades sin lote. Los desfases que no se pueden declarar (stock ≤ 0, lotes > stock, sucursal cerrada, variante archivada) se corrigen con "Ajustar stock".
 
 - *Técnico:* `plan-batch-movements.ts:65-72`.
 - *En simple:* el sistema anota que vendiste mercadería vencida cuando no fue así, y el conteo de vencidos queda mal.
