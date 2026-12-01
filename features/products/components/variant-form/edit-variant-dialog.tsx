@@ -35,6 +35,8 @@ export function EditVariantDialog({
   storeId,
   trigger,
   onSuccess,
+  open,
+  onOpenChange,
 }: EditVariantDialogProps) {
   const t = useTranslations();
   const [state, setState] = useState<EditVariantDialogState>({
@@ -49,7 +51,13 @@ export function EditVariantDialog({
 
   const handleClose = useCallback(() => {
     setState({ isOpen: false, isLoading: false, variant: undefined });
-  }, []);
+    onOpenChange?.(false);
+  }, [onOpenChange]);
+
+  // Controlled mode (a row action opens it): follow `open` instead of waiting for a trigger click
+  useEffect(() => {
+    if (open) setState((current) => (current.isOpen || current.isLoading ? current : { isOpen: true, isLoading: true }));
+  }, [open]);
 
   const handleSuccess = useCallback(() => {
     handleClose();

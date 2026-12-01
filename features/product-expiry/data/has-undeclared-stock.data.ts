@@ -14,6 +14,10 @@
  * updateFullProductData's defense-in-depth guard (wizard, admin detail toggle,
  * empty-state "Activar" CTA — all of which write tracksExpiry through the
  * same generic update path without going through that service).
+ *
+ * It is the guard, not the way out: a product with gaps is activated by loading
+ * its initial lots (activateExpiryWithLotsService), which reads the gaps itself
+ * under lock (getStockLotGapsData).
  */
 
 import type { PrismaTransactionClient } from '@/features/global/types';

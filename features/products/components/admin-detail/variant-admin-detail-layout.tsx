@@ -1,3 +1,4 @@
+import { CalendarClock } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -5,7 +6,7 @@ import { DetailPageLayout } from "@/features/global/components/detail-page-layou
 import { DetailSummaryCardSkeleton } from "@/features/global/components/detail-summary-card";
 import { DetailSideCardSkeleton } from "@/features/global/components/details-card/detail-side-card-skeleton";
 import { DetailsCardSkeleton } from "@/features/global/components/details-card/details-card-skeleton";
-import { Typography } from "@/features/global/components/typography/typography/typography";
+import { Title } from "@/features/global/components/typography/title/title";
 import { BatchListSkeleton } from "@/features/product-expiry/components/batch-list-skeleton";
 import { BatchProductListFetcher } from "@/features/product-expiry/components/batch-product-list-fetcher";
 import { getVariantAdminDetailAction } from "@/features/products/actions/get-variant-admin-detail.action";
@@ -76,10 +77,11 @@ export async function VariantAdminDetailLayout({
             />
           </Suspense>
           {tracksExpiry && storeId && (
-            <div className="flex flex-col gap-3">
-              <Typography as="h3" variant="eyebrow" weight="medium">
-                {t(VARIANT_DETAIL_MESSAGES.BATCHES_TITLE)}
-              </Typography>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <CalendarClock aria-hidden="true" className="size-4 text-muted-foreground" />
+                <Title as="h3" size="sm">{t(VARIANT_DETAIL_MESSAGES.BATCHES_TITLE)}</Title>
+              </div>
               <Suspense fallback={<BatchListSkeleton />}>
                 <BatchProductListFetcher
                   productId={productId}

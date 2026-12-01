@@ -6,7 +6,12 @@
 
 import * as yup from 'yup';
 
-import { VALID_ADJUSTMENT_TYPES } from '@/features/product-expiry/constants';
+import {
+  EXPIRY_ACTIVATION_BATCH_CODE_MAX_LENGTH,
+  EXPIRY_ACTIVATION_MAX_GAPS,
+  EXPIRY_ACTIVATION_MAX_LOTS,
+  VALID_ADJUSTMENT_TYPES,
+} from '@/features/product-expiry/constants';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 
 // ─── Create Batch Schema ──────────────────────────────────────────────────────
@@ -59,6 +64,50 @@ export const reconcileStockToLotsSchema = yup.object({
   branchId: yup.string().required('La sucursal es obligatoria'),
   expectedStock: yup.number().required().integer(),
   expectedLots: yup.number().required().integer().min(0),
+});
+
+// ─── Activate expiry tracking with initial lots ──────────────────────────────
+
+export const getExpiryActivationPreviewSchema = yup.object({
+  productId: yup.string().required('El producto es obligatorio'),
+});
+
+export const activateExpiryWithLotsSchema = yup.object({
+  productId: yup.string().required('El producto es obligatorio'),
+  // What the person saw: the server compares it with what it reads under lock
+  expectedGaps: yup
+    .array(
+      yup.object({
+        variantId: yup.string().required(),
+        branchId: yup.string().required(),
+        stock: yup.number().integer().required(),
+        lots: yup.number().integer().min(0).required(),
+      }),
+    )
+    .required()
+    .max(EXPIRY_ACTIVATION_MAX_GAPS),
+  lots: yup
+    .array(
+      yup.object({
+        variantId: yup.string().required(),
+        branchId: yup.string().required(),
+        quantity: yup
+          .number()
+          .required('La cantidad es obligatoria')
+          .integer('La cantidad debe ser un número entero')
+          .min(1, 'La cantidad debe ser mayor a 0'),
+        // A calendar day as text, so it can't change day with the time zone. That it is a real
+        // day and not before today (Argentina) is checked by validateInitialLots.
+        expiryDate: yup
+          .string()
+          .required('La fecha de vencimiento es obligatoria')
+          .matches(/^\d{4}-\d{2}-\d{2}$/, 'Ingresá una fecha válida'),
+        batchCode: yup.string().trim().max(EXPIRY_ACTIVATION_BATCH_CODE_MAX_LENGTH).optional().nullable(),
+      }),
+    )
+    .required()
+    .min(1)
+    .max(EXPIRY_ACTIVATION_MAX_LOTS),
 });
 
 // ─── Report Batch Schema ──────────────────────────────────────────────────────
@@ -155,6 +204,8 @@ export type UpdateBatchAdjustmentReportInput = yup.InferType<typeof updateBatchA
 export type ApproveBatchAdjustmentInput = yup.InferType<typeof approveBatchAdjustmentSchema>;
 export type ResolveBatchHoldInput = yup.InferType<typeof resolveBatchHoldSchema>;
 
+export type GetExpiryActivationPreviewInput = yup.InferType<typeof getExpiryActivationPreviewSchema>;
+export type ActivateExpiryWithLotsInput = yup.InferType<typeof activateExpiryWithLotsSchema>;
 export type DeclareUntrackedStockInput = yup.InferType<typeof declareUntrackedStockSchema>;
 export type ReconcileStockToLotsInput = yup.InferType<typeof reconcileStockToLotsSchema>;
 export type RejectBatchAdjustmentInput = yup.InferType<typeof rejectBatchAdjustmentSchema>;

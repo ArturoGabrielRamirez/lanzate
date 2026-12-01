@@ -134,7 +134,7 @@ No existe spec formal para esta rama. Los requisitos implícitos acordados en co
 | El flujo tiene sentido para el caso de uso real | ✅ | PERDIDA_TOTAL / RENOVADO / RECLAMO / CARGA_ERRONEA cubren los casos de una kiosquera/almacén |
 | Las reglas de negocio están en el service | ✅ | Actions validan input → delegan al service; service tiene toda la lógica |
 | Coherencia con prácticas de industria | ✅ | FOR UPDATE + aggregate en tx es el patrón estándar para inventory concurrente |
-| Mensajes de error orientan a una acción correctiva | ✅ | `PRODUCT_HAS_UNTRACKED_STOCK` es accionable (zerear stock antes de activar) |
+| Mensajes de error orientan a una acción correctiva | ✅ | `PRODUCT_HAS_UNTRACKED_STOCK` es accionable (manda a activar desde el detalle del producto cargando los lotes con sus fechas; ya no pide «zerear» el stock) |
 | Guide content tiene sentido para el usuario | ✅ | 6 secciones, incluye Navi coverage donde aplica, texto mejorado en Vencimiento |
 
 **Inconsistencias detectadas:** ninguna de negocio.

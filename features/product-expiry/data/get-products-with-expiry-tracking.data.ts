@@ -3,7 +3,7 @@ import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constan
 import { getStockLotGapsData } from '@/features/product-expiry/data/get-stock-lot-gaps.data';
 import type { ExpiryStatus, TrackedBatchSubRow, TrackedProductRow } from '@/features/product-expiry/types';
 import { deriveExpiryStatus, worstOf } from '@/features/product-expiry/utils';
-import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
+import { buildStockLotGapRows } from '@/features/product-expiry/utils/build-stock-lot-gap-rows';
 
 export async function getProductsWithExpiryTrackingData(
   storeId: string,
@@ -116,22 +116,10 @@ export async function getProductsWithExpiryTrackingData(
       worstStatus,
       batches,
       expiryAlertDaysOverride: product.expiryAlertDaysOverride,
-      stockGaps: gaps
-        .filter((gap) => gap.productId === product.id)
-        .map((gap) => {
-          const variant = product.variants.find((v) => v.id === gap.variantId);
-          const variantLabel =
-            product.variants.length > 1 && variant
-              ? getVariantDisplayLabel({
-                  sku: variant.sku,
-                  attributeValues: variant.attributeValues.map((av) => ({
-                    value: av.attributeValue.value,
-                    attribute: { name: av.attributeValue.attribute.name },
-                  })),
-                })
-              : null;
-          return { ...gap, variantLabel };
-        }),
+      stockGaps: buildStockLotGapRows(
+        gaps.filter((gap) => gap.productId === product.id),
+        product.variants,
+      ),
     };
   });
 }

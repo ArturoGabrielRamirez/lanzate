@@ -11,12 +11,25 @@ import { describe, it, expect, mock, beforeEach } from 'bun:test';
 
 const mockFindMany = mock(async () => [] as unknown[]);
 const mockCount = mock(async () => 0);
+// getProductsWithExpiryTrackingData also asks for the stock ↔ lots gaps (getStockLotGapsData):
+// stock rows and the lots grouped by variant × branch. No rows = no gaps.
+const mockStockRows = mock(async () => [] as unknown[]);
+const mockLotGroups = mock(async () => [] as unknown[]);
 
 mock.module('@/lib/prisma', () => ({
   prisma: {
     product: {
       findMany: mockFindMany,
       count: mockCount,
+    },
+    variantInventory: {
+      findMany: mockStockRows,
+    },
+    productBatch: {
+      groupBy: mockLotGroups,
+    },
+    branch: {
+      findMany: mock(async () => []),
     },
     storeAlertSettings: {
       findUnique: mock(async () => null),

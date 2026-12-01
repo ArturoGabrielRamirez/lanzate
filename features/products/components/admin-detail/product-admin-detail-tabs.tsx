@@ -1,51 +1,46 @@
 'use client';
 
 import { CalendarClock, Package } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
-import { useRef, useTransition } from 'react';
-import { toast } from 'sonner';
+import { useRef } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/global/components/tabs/tabs';
 import { useScrollIntoViewOnArrival } from '@/features/global/hooks/use-scroll-into-view-on-arrival';
+import { useExpiryActivation } from '@/features/product-expiry/hooks/use-expiry-activation';
 import { updateProductAction } from '@/features/products/actions/update-product.action';
 import { PRODUCT_DETAIL_MESSAGES, PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from '@/features/products/constants';
 import type { BatchTabEnableStateProps, ProductAdminDetailTabsProps } from '@/features/products/types/components';
 
-function BatchTabEnableState({ productId }: BatchTabEnableStateProps) {
+function BatchTabEnableState({ productId, subdomain }: BatchTabEnableStateProps) {
   const t = useTranslations('store.productExpiry');
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
 
-  function handleEnable() {
-    startTransition(async () => {
-      const result = await updateProductAction(productId, {
-        basicInfo: { tracksExpiry: true },
-      });
-      if (result.hasError) {
-        toast.error(t('loadError'));
-        return;
-      }
-      router.refresh();
-    });
-  }
+  // The hook decides between activating directly and opening the lots wizard; on success it refreshes the route
+  const activation = useExpiryActivation({
+    subdomain,
+    productId,
+    directPermission: 'can_update_products',
+    activateDirect: () => updateProductAction(productId, { basicInfo: { tracksExpiry: true } }),
+  });
 
   return (
-    <EmptyState
-      rounded="control"
-      icon={<CalendarClock className="size-7" />}
-      iconVariant="orange"
-      title={t('enableState.title')}
-      description={t('enableState.description')}
-      action={
-        <Button variant="default" size="sm" onClick={handleEnable} isLoading={isPending}>
-          {t('enableState.cta')}
-        </Button>
-      }
-    />
+    <>
+      <EmptyState
+        rounded="control"
+        icon={<CalendarClock className="size-7" />}
+        iconVariant="orange"
+        title={t('enableState.title')}
+        description={t('enableState.description')}
+        action={
+          <Button variant="default" size="sm" onClick={activation.start} isLoading={activation.isPending}>
+            {t('enableState.cta')}
+          </Button>
+        }
+      />
+      {activation.wizard}
+    </>
   );
 }
 
@@ -61,6 +56,7 @@ function BatchTabEnableState({ productId }: BatchTabEnableStateProps) {
  */
 export function ProductAdminDetailTabs({
   productId,
+  subdomain,
   variantsContent,
   batchesContent,
   tracksExpiry,
@@ -101,7 +97,7 @@ export function ProductAdminDetailTabs({
         <TabsContent value={PRODUCT_DETAIL_TABS.BATCHES} className="mt-6">
           {tracksExpiry && batchesContent
             ? batchesContent
-            : <BatchTabEnableState productId={productId} />
+            : <BatchTabEnableState productId={productId} subdomain={subdomain} />
           }
         </TabsContent>
       </Tabs>

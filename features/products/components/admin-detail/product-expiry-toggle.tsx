@@ -8,16 +8,21 @@ import { toast } from 'sonner';
 import { DetailsItem } from '@/features/global/components/details-card/details-item';
 import { SwitchField } from '@/features/global/components/form';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
+import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { useExpiryActivation } from '@/features/product-expiry/hooks/use-expiry-activation';
 import { updateProductAction } from '@/features/products/actions/update-product.action';
 import type { ProductExpiryToggleProps } from '@/features/products/types/components';
 
 export function ProductExpiryToggle({
   productId,
+  subdomain,
   initialTracksExpiry,
   initialExpiryAlertDaysOverride,
 }: ProductExpiryToggleProps) {
   const t = useTranslations('store.productExpiry');
+  const tGlobal = useTranslations();
   const router = useRouter();
 
   const [tracksExpiry, setTracksExpiry] = useState(initialTracksExpiry);
@@ -26,26 +31,64 @@ export function ProductExpiryToggle({
   );
   const [isPending, startTransition] = useTransition();
 
+  // The route was refreshed with another value (e.g. the wizard found the product already tracking)
+  const [syncedInitial, setSyncedInitial] = useState(initialTracksExpiry);
+  if (syncedInitial !== initialTracksExpiry) {
+    setSyncedInitial(initialTracksExpiry);
+    setTracksExpiry(initialTracksExpiry);
+  }
+
+  // Turning tracking on: the hook decides between activating directly and opening the lots wizard.
+  // The switch only turns on once the activation went through (onActivated), never by hand.
+  const activation = useExpiryActivation({
+    subdomain,
+    productId,
+    directPermission: 'can_update_products',
+    activateDirect: () => updateProductAction(productId, { basicInfo: { tracksExpiry: true } }),
+    onActivated: () => setTracksExpiry(true),
+  });
+
   function handleToggle(checked: boolean) {
-    setTracksExpiry(checked);
+    if (checked) {
+      activation.start();
+      return;
+    }
+    setTracksExpiry(false);
     startTransition(async () => {
-      const result = await updateProductAction(productId, {
-        basicInfo: { tracksExpiry: checked },
-      });
-      if (result.hasError) {
-        setTracksExpiry(!checked);
-        toast.error(t('loadError'));
-        return;
+      try {
+        const result = await updateProductAction(productId, {
+          basicInfo: { tracksExpiry: false },
+        });
+        if (result.hasError) {
+          setTracksExpiry(true);
+          // The server says why it refused: show that, not a generic error
+          toast.error(translateMessageKey(result.message, tGlobal, t('loadError'), result.messageValues));
+          return;
+        }
+        router.refresh();
+      } catch {
+        // No connection: an error thrown inside a transition action reaches the error boundary
+        setTracksExpiry(true);
+        toast.error(tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED));
+        // The change may have been applied on the server before the response got lost
+        router.refresh();
       }
-      router.refresh();
     });
   }
 
   function handleAlertDaysBlur() {
     startTransition(async () => {
-      await updateProductAction(productId, {
-        basicInfo: { expiryAlertDaysOverride: alertDays },
-      });
+      try {
+        await updateProductAction(productId, {
+          basicInfo: { expiryAlertDaysOverride: alertDays },
+        });
+      } catch {
+        // No connection: an error thrown inside a transition action reaches the error boundary
+        // Back to the saved value: the field must not show one that was never stored
+        setAlertDays(initialExpiryAlertDaysOverride ?? null);
+        toast.error(tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED));
+        router.refresh();
+      }
     });
   }
 
@@ -61,11 +104,13 @@ export function ProductExpiryToggle({
             label={t('tracksExpiry.label')}
             checked={tracksExpiry}
             onCheckedChange={handleToggle}
-            disabled={isPending}
+            disabled={isPending || activation.isPending}
           />
         }
         hideEditButton
       />
+
+      {activation.wizard}
 
       {tracksExpiry && (
         <DetailsItem

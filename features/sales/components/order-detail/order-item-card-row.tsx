@@ -5,19 +5,18 @@ import { useTranslations } from 'next-intl';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from '@/features/global/components/base-card';
+import { BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
+import { IndustrialTableRow } from '@/features/global/components/industrial-table';
+import { Money } from '@/features/global/components/money/money';
 import { Text } from '@/features/global/components/typography/text/text';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
-import { formatCurrency } from '@/features/global/utils/format-currency';
+import { formatMoney } from '@/features/global/utils/format-money';
 import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
+import { ORDER_ITEM_ROW_GRID_CLASSNAME } from '@/features/sales/constants';
 import type { OrderItemCardRowProps } from '@/features/sales/types/order-detail.types';
 import { Link } from '@/i18n/navigation';
 
-export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaignName }: OrderItemCardRowProps) {
+export function OrderItemCardRow({ item, currency, subdomain, campaignName }: OrderItemCardRowProps) {
   const isMobile = useIsMobile();
   const t = useTranslations('orders.detail.refundItems');
   // Units given back by refunds (audit A1)
@@ -52,16 +51,7 @@ export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaign
   );
 
   return (
-    <BaseCard
-      grainy
-      rounded="md"
-      hover="primary"
-      padding="none"
-      size="sm"
-      layout={isMobile ? 'column' : 'row'}
-      divided={!isMobile}
-      className={!isMobile ? `grid! ${gridCols} items-center` : undefined}
-    >
+    <IndustrialTableRow gridClassName={ORDER_ITEM_ROW_GRID_CLASSNAME}>
       {/* Col 1: Product — image + name; SKU + total shown on mobile */}
       <BaseCardHeader
         icon={productIcon}
@@ -85,12 +75,12 @@ export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaign
         action={
           isMobile ? (
             <div className="flex flex-col items-end shrink-0 gap-0.5">
-              <Text size="xs" weight="bold" mono tone="primary" tabular>
-                {formatCurrency(lineTotal, 'es-AR', currency)}
+              <Text as="div" size="xs" weight="bold" tone="primary">
+                <Money amount={lineTotal} currency={currency} tone="inherit" />
               </Text>
               {lineDiscount > 0 && (
                 <Text size="2xs" tone="destructive" mono tabular>
-                  -{formatCurrency(lineDiscount, 'es-AR', currency)}{campaignName ? ` · ${campaignName}` : ''}
+                  -{formatMoney(lineDiscount, currency)}{campaignName ? ` · ${campaignName}` : ''}
                 </Text>
               )}
             </div>
@@ -124,16 +114,16 @@ export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaign
       {/* Col 4: Total — desktop only */}
       {!isMobile && (
         <BaseCardContent className="flex flex-col items-center justify-center gap-0.5">
-          <Text size="xs" weight="bold" mono tone="primary" tabular>
-            {formatCurrency(lineTotal, 'es-AR', currency)}
+          <Text as="div" size="xs" weight="bold" tone="primary">
+            <Money amount={lineTotal} currency={currency} tone="inherit" />
           </Text>
           {lineDiscount > 0 && (
             <Text size="2xs" tone="destructive" mono tabular>
-              -{formatCurrency(lineDiscount, 'es-AR', currency)}{campaignName ? ` · ${campaignName}` : ''}
+              -{formatMoney(lineDiscount, currency)}{campaignName ? ` · ${campaignName}` : ''}
             </Text>
           )}
         </BaseCardContent>
       )}
-    </BaseCard>
+    </IndustrialTableRow>
   );
 }

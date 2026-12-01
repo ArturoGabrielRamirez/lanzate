@@ -290,6 +290,8 @@ export interface ProductAdminDetailContentProps {
 /** Props for the call to action of the batches tab of a product that does not track expiry yet. */
 export interface BatchTabEnableStateProps {
   productId: string;
+  /** Store subdomain: the activation preview and the lots wizard are asked for through it. */
+  subdomain: string;
 }
 
 /**
@@ -300,6 +302,7 @@ export interface ProductAdminDetailTabsProps {
   batchesContent?: ReactNode;
   tracksExpiry?: boolean;
   productId: string;
+  subdomain: string;
 }
 
 /**
@@ -617,6 +620,8 @@ export interface ProductActionsProps {
 
 export interface ProductExpiryToggleProps {
   productId: string;
+  /** Store subdomain: the activation preview and the lots wizard are asked for through it. */
+  subdomain: string;
   initialTracksExpiry: boolean;
   initialExpiryAlertDaysOverride: number | null;
 }

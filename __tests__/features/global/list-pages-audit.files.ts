@@ -163,4 +163,18 @@ export const LIST_PAGE_AUDIT_FILES: string[] = [
   'features/activity-log/components/activity-log-skeleton.tsx',
   'features/activity-log/components/activity-log-card-row.tsx',
   'features/activity-log/utils/load-activity-log-page.ts',
+  // lists under the detail pages (branch, product, variant, order)
+  'features/global/components/detail-list-section/detail-list-section.tsx',
+  'features/global/components/details-card/detail-rows-skeleton.tsx',
+  'features/stores/components/branch-activity-log-fetcher.tsx',
+  'features/products/components/admin-detail/product-admin-variants-list.tsx',
+  'features/products/components/admin-detail/variant-card-row.tsx',
+  'features/products/components/admin-detail/variant-list-column-header.tsx',
+  'features/sales/components/order-detail/order-detail-items-list.tsx',
+  'features/sales/components/order-detail/order-item-card-row.tsx',
+  'features/sales/components/order-detail/order-detail-items-column-header.tsx',
+  'features/product-expiry/components/batch-table.tsx',
+  'features/product-expiry/components/batch-table-row.tsx',
+  'features/product-expiry/components/batch-table-column-header.tsx',
+  'features/product-expiry/components/batch-list-skeleton.tsx',
 ];

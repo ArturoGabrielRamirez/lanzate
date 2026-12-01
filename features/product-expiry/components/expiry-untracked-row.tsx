@@ -1,10 +1,7 @@
 'use client';
 
 import { Package } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
-import { toast } from 'sonner';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
@@ -13,29 +10,21 @@ import { IndustrialTableRow } from '@/features/global/components/industrial-tabl
 import { handleEnableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-enable-expiry-tracking.action';
 import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
 import { EXPIRY_UNTRACKED_ROW_GRID_CLASSNAME } from '@/features/product-expiry/constants';
-import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { useExpiryActivation } from '@/features/product-expiry/hooks/use-expiry-activation';
 import type { ExpiryUntrackedRowProps } from '@/features/product-expiry/types';
 
 export function ExpiryUntrackedRow({ product, subdomain }: ExpiryUntrackedRowProps) {
   const t = useTranslations('store.productExpiry.untrackedRow');
-  const tGlobal = useTranslations();
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
 
-  function handleActivate() {
-    startTransition(async () => {
-      const toastId = toast.loading(t('activating'));
-      const result = await handleEnableExpiryTrackingAction(subdomain, product.id);
-
-      if (result.hasError) {
-        toast.error(tGlobal(result.message ?? PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED), { id: toastId });
-        return;
-      }
-
-      toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.TRACKING_ENABLED), { id: toastId });
-      router.refresh();
-    });
-  }
+  // This row activates with only `can_manage_stock` (as it always did): the hook decides between activating
+  // directly and opening the lots wizard, shows the real error (with its values) and refreshes the route
+  const activation = useExpiryActivation({
+    subdomain,
+    productId: product.id,
+    directPermission: 'can_manage_stock',
+    activateDirect: () => handleEnableExpiryTrackingAction(subdomain, product.id),
+  });
+  const isPending = activation.isPending;
 
   return (
     <IndustrialTableRow gridClassName={EXPIRY_UNTRACKED_ROW_GRID_CLASSNAME}>
@@ -49,9 +38,10 @@ export function ExpiryUntrackedRow({ product, subdomain }: ExpiryUntrackedRowPro
         }
       />
       <BaseCardFooter align="center">
-        <Button variant="outline" size="sm" onClick={handleActivate} disabled={isPending} aria-busy={isPending} className="whitespace-nowrap">
+        <Button variant="outline" size="sm" onClick={activation.start} disabled={isPending} aria-busy={isPending} className="whitespace-nowrap">
           {isPending ? t('activating') : t('activate')}
         </Button>
+        {activation.wizard}
       </BaseCardFooter>
     </IndustrialTableRow>
   );

@@ -38,6 +38,7 @@ import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 
 import { Badge } from "@/features/global/components/badge/badge";
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { ActionButton } from "@/features/global/components/button/action-button";
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
@@ -68,6 +69,7 @@ import { FormStockAdjustButton } from "@/features/products/components/create-for
 import { InitialStockBranchField } from "@/features/products/components/create-form/initial-stock-branch-field";
 import { AttributeNameCombobox } from "@/features/products/components/create-form/steps/attribute-name-combobox";
 import { DIMENSION_UNIT_OPTIONS, WEIGHT_UNIT_OPTIONS } from "@/features/products/constants/physical-units.constants";
+import { PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from "@/features/products/constants/product-detail-tabs.constants";
 import { useCreateProductContext } from "@/features/products/hooks";
 // Direct import, not the schemas barrel: the barrel also re-exports the zod scan-product schema,
 // which would pull zod (~28 KB) into every store page that mounts this form.
@@ -194,6 +196,12 @@ export function OptionsVariantsStep({
   const removedCombinations = variants.removedCombinations ?? [];
   const [addVariantOpen, setAddVariantOpen] = useState(openAddVariant);
   const { trackInventory, tracksExpiry, initialBatch, isDigital, physical, digital } = values.configurations;
+  // Edit mode, the product does not track expiry in the database (basicInfo.tracksExpiry is seeded from it and
+  // never changes during the session): the switch here saves nothing, so there is no lot to load in this form.
+  // The product is activated from its detail page, where the lots are loaded (see the notice below)
+  const expiryPendingActivation = isEditing && !values.basicInfo?.tracksExpiry;
+  // The switch locks the stock only when the product really tracks expiry; while the activation is pending nothing changes
+  const expiryLocksStock = tracksExpiry && !expiryPendingActivation;
   // Edit mode, simple product that already has stock rows: the stock is shown
   // read-only and changes only through "Ajustar stock" (or lotes) — sending it
   // back on save is what used to collapse every branch into the main one
@@ -538,7 +546,7 @@ export function OptionsVariantsStep({
   // adjusted from here. Those fields are read-only: the stock moves by adjustment, never by typing it.
   const [stockOverrides, setStockOverrides] = useState<Record<string, StockBranchRow[]>>({});
   const stockRowsOf = (variantId: string | undefined): StockBranchRow[] => {
-    if (!stockAdjust || !variantId || tracksExpiry) return [];
+    if (!stockAdjust || !variantId || expiryLocksStock) return [];
     return stockOverrides[variantId] ?? stockAdjust.variants.find((entry) => entry.variantId === variantId)?.inventory ?? [];
   };
   const totalOf = (rows: StockBranchRow[]) => rows.reduce((sum, row) => sum + row.quantity, 0);
@@ -568,7 +576,7 @@ export function OptionsVariantsStep({
   // when real lotes already exist (editing): the "Lote inicial" form is
   // hidden then (nothing new to declare here, see the locked notice below),
   // so there's nothing to validate against.
-  const simpleBatchValid = !tracksExpiry || activeBatchQuantitySum > 0 || !!(initialBatch?.branchId && initialBatch?.expiryDate && initialBatch?.quantity);
+  const simpleBatchValid = !tracksExpiry || expiryPendingActivation || activeBatchQuantitySum > 0 || !!(initialBatch?.branchId && initialBatch?.expiryDate && initialBatch?.quantity);
 
   // Sync simple variant values and validation → context (only when !hasVariants).
   // We cross-check price > 0 directly so Siguiente stays disabled on mount
@@ -592,12 +600,12 @@ export function OptionsVariantsStep({
   useEffect(() => {
     if (hasVariants) {
       const allPriced = variantsList.length > 0 && variantsList.every((v) => v.price > 0);
-      const allBatched = !tracksExpiry || variantsList
+      const allBatched = !tracksExpiry || expiryPendingActivation || variantsList
         .filter((v) => v.trackInventory && (v.stock ?? 0) > 0)
         .every((v) => v.initialBatch?.branchId && v.initialBatch?.expiryDate);
       setStepValid(3, allPriced && allBatched);
     }
-  }, [hasVariants, variantsList, tracksExpiry, setStepValid]);
+  }, [hasVariants, variantsList, tracksExpiry, expiryPendingActivation, setStepValid]);
 
   // Re-check !hasVariants validity when vencimiento/lote change — these live
   // outside the RHF instance useFormStepSync watches above, so they need
@@ -895,7 +903,7 @@ export function OptionsVariantsStep({
    * Flags itself when the lote is still missing branch/expiry.
    */
   const renderVariantBatchButton = (variant: CreateProductVariantForm) => {
-    if (!tracksExpiry || !variant.trackInventory || (variant.stock ?? 0) <= 0) return null;
+    if (!tracksExpiry || expiryPendingActivation || !variant.trackInventory || (variant.stock ?? 0) <= 0) return null;
     const complete = !!(variant.initialBatch?.branchId && variant.initialBatch?.expiryDate);
     return (
       <Button
@@ -956,7 +964,7 @@ export function OptionsVariantsStep({
           aria-label={t("unlimitedStockLabel")}
           aria-pressed={!trackInventory}
           data-active={!trackInventory}
-          disabled={tracksExpiry}
+          disabled={expiryLocksStock}
           className="data-[active=true]:bg-primary/15! data-[active=true]:text-primary!"
           onClick={() => handleTrackInventoryToggle(!trackInventory)}
         >
@@ -1452,8 +1460,8 @@ export function OptionsVariantsStep({
                       value={String(simpleCurrentStock ?? 0)}
                       readOnly
                       startIcon={<Boxes />}
-                      tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : t("stockAdjustTooltip")}
-                      description={!tracksExpiry && !canManageStock ? t("stockAdjustNoPermission") : undefined}
+                      tooltip={expiryLocksStock ? t("stockExpiryManagedTooltip") : t("stockAdjustTooltip")}
+                      description={!expiryLocksStock && !canManageStock ? t("stockAdjustNoPermission") : undefined}
                       endIcon={renderSimpleUnlimitedToggle()}
                     />
                   ) : (
@@ -1464,12 +1472,12 @@ export function OptionsVariantsStep({
                       startIcon={<Boxes />}
                       inputMode="numeric"
                       numericFilter="integer"
-                      disabled={tracksExpiry || !trackInventory}
-                      tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
+                      disabled={expiryLocksStock || !trackInventory}
+                      tooltip={expiryLocksStock ? t("stockExpiryManagedTooltip") : undefined}
                       endIcon={renderSimpleUnlimitedToggle()}
                     />
                   )}
-                  {simpleHasStock && !tracksExpiry && canManageStock && simpleVariant.id && stockAdjust && (
+                  {simpleHasStock && !expiryLocksStock && canManageStock && simpleVariant.id && stockAdjust && (
                     <div>
                       <FormStockAdjustButton
                         variantId={simpleVariant.id}
@@ -1990,7 +1998,7 @@ export function OptionsVariantsStep({
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
-                        {isEditing && tracksExpiry ? (
+                        {isEditing && expiryLocksStock ? (
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-sm text-muted-foreground">
                               {formatCurrency(variant.price)} · {variant.trackInventory ? variant.totalStock ?? 0 : "∞"}
@@ -2025,7 +2033,7 @@ export function OptionsVariantsStep({
                             <td className="p-3 font-medium">
                               {variant.attributeCombination}
                             </td>
-                            {isEditing && tracksExpiry ? (
+                            {isEditing && expiryLocksStock ? (
                               <>
                                 <td className="p-3 text-muted-foreground">
                                   {formatCurrency(variant.price)}
@@ -2135,7 +2143,29 @@ export function OptionsVariantsStep({
           {/* Variant products manage their lotes per-variant from Vencimientos,
               not from this step — point there instead of repeating the simple
               product's "Lote inicial" form. */}
-          {hasVariants && tracksExpiry && (
+          {/* Editing a product that does not track expiry yet: this switch saves nothing. Point to the detail page,
+              where tracking is turned on and the existing stock is loaded as lots. */}
+          {expiryPendingActivation && tracksExpiry && (
+            <BaseSurface variant="warning" padding="sm" role="status">
+              <div className="flex flex-col gap-1 min-w-0">
+                <Text size="caption" tone="warning">
+                  {t("expiryActivateFromDetail")}
+                </Text>
+                {productId && (
+                  <Link
+                    href={`/${locale}/stores/${subdomain}/products/${productId}?${PRODUCT_DETAIL_TAB_PARAM}=${PRODUCT_DETAIL_TABS.BATCHES}`}
+                    target="_blank"
+                    className="inline-flex items-center gap-1 text-xs text-primary hover:underline w-fit"
+                  >
+                    <ExternalLink className="size-3" />
+                    {t("expiryActivateFromDetailLink")}
+                  </Link>
+                )}
+              </div>
+            </BaseSurface>
+          )}
+
+          {hasVariants && tracksExpiry && !expiryPendingActivation && (
             <div className="flex items-start gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2.5">
               <Info className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
               <div className="flex flex-col gap-1 min-w-0">
@@ -2176,7 +2206,7 @@ export function OptionsVariantsStep({
             </div>
           )}
 
-          {!hasVariants && tracksExpiry && !tracksExpiryLocked && (
+          {!hasVariants && tracksExpiry && !tracksExpiryLocked && !expiryPendingActivation && (
             <div className="flex flex-col gap-1.5">
               <Link
                 href={`/${locale}/stores/${subdomain}/products/expiry`}
@@ -2201,7 +2231,7 @@ export function OptionsVariantsStep({
               Hidden once real lotes already exist (editing, locked) — this
               form is only for declaring the very first one. */}
           <AnimatePresence>
-            {!hasVariants && tracksExpiry && !tracksExpiryLocked && (
+            {!hasVariants && tracksExpiry && !tracksExpiryLocked && !expiryPendingActivation && (
               <motion.div
                 key="initial-batch"
                 initial={{ opacity: 0, height: 0 }}
