@@ -132,14 +132,14 @@ Estimación: 0,6 días.
 
 ## Etapa 3: acciones de servidor
 
-Estado: pendiente
+Estado: hecha (2026-12-01, 3238d3dd3) — sin interfaz: no hay QA manual; 24 tests de unidad pasan
 Depende de: etapa 2b
 Objetivo: las dos acciones están publicadas con permisos, efectos y mensajes, listas para que la interfaz las llame.
 
 Tareas:
-- [ ] `features/product-expiry/actions/get-expiry-activation-preview.action.ts`: `actionWrapper`, `requireAuth`; **una** llamada a `requireStoreAccessForActionBySubdomain(subdomain, userId)` sin permiso, que devuelve `isOwner` y `permissions`; calcula `canActivateDirect = isOwner || permissions.can_update_products` y `canDeclareLots = isOwner || permissions.can_manage_stock`; si ninguna, lanza `STORE_ERROR_MESSAGES.NO_PERMISSION` (sin `try/catch`); llama al servicio (spec 4.1).
-- [ ] `features/product-expiry/actions/activate-expiry-with-lots.action.ts`: `actionWrapper`, dos llamadas de permiso (`can_update_products` **y** `can_manage_stock`), `isStoreOwnerPendingDeletionData`, validación Yup con `stripUnknown`, servicio, `fireLog` (`PRODUCT_UPDATED`, `toFieldsChangedDetail(['tracksExpiry'])`), `revalidatePath('/[locale]/(private)/stores/[subdomain]/products', 'layout')`, `revalidateStorefront({ storeId })`, `formatSuccess` (spec 4.2.2). Molde: `declare-untracked-stock.action.ts` y `update-product.action.ts`.
-- [ ] `actions/index.ts`: exports.
+- [x] `features/product-expiry/actions/get-expiry-activation-preview.action.ts`: `actionWrapper`, `requireAuth`; **una** llamada a `requireStoreAccessForActionBySubdomain(subdomain, userId)` sin permiso, que devuelve `isOwner` y `permissions`; calcula `canActivateDirect = isOwner || permissions.can_update_products` y `canDeclareLots = isOwner || permissions.can_manage_stock`; si ninguna, lanza `STORE_ERROR_MESSAGES.NO_PERMISSION` (sin `try/catch`); llama al servicio (spec 4.1).
+- [x] `features/product-expiry/actions/activate-expiry-with-lots.action.ts`: `actionWrapper`, dos llamadas de permiso (`can_update_products` **y** `can_manage_stock`), `isStoreOwnerPendingDeletionData`, validación Yup con `stripUnknown`, servicio, `fireLog` (`PRODUCT_UPDATED`, `toFieldsChangedDetail(['tracksExpiry'])`), `revalidatePath('/[locale]/(private)/stores/[subdomain]/products', 'layout')`, `revalidateStorefront({ storeId })`, `formatSuccess` (spec 4.2.2). Molde: `declare-untracked-stock.action.ts` y `update-product.action.ts`.
+- [x] `actions/index.ts`: exports.
 
 Criterio de terminado: la activación rechaza cuando falta cualquiera de los dos permisos; la vista previa responde con uno solo; un `BatchStockError` llega con `messageValues`; tipos y eslint limpios.
 
