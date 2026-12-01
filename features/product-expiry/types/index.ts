@@ -58,6 +58,7 @@ export type {
   ProductNotSellableBadgeProps,
   RejectBatchAdjustmentServiceInput,
   StockLotGapRow,
+  GapRowVariant,
   StockLotGapsPanelProps,
   StockLotGapDialogProps,
   DeclareUntrackedStockServiceInput,

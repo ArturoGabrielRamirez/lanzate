@@ -4,4 +4,3 @@ export { compareBatchesForConsumption, computeSellableStock, isBatchExpired, pla
 export { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
 export { validateInitialLots, computeDeclarableAmount, computeBlockingCause } from '@/features/product-expiry/utils/validate-initial-lots';
 export { buildStockLotGapRows } from '@/features/product-expiry/utils/build-stock-lot-gap-rows';
-export type { GapRowVariant } from '@/features/product-expiry/utils/build-stock-lot-gap-rows';

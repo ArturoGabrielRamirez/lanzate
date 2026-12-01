@@ -12,4 +12,5 @@ export { updateBatchAdjustmentReportService } from '@/features/product-expiry/se
 export { approveBatchAdjustmentService } from '@/features/product-expiry/services/approve-batch-adjustment.service';
 export { enableExpiryTrackingService } from '@/features/product-expiry/services/enable-expiry-tracking.service';
 export { classifyStoreBatchAlertsService } from '@/features/product-expiry/services/classify-store-batch-alerts.service';
+export { activateExpiryWithLotsService } from '@/features/product-expiry/services/activate-expiry-with-lots.service';
 export { updateExpiryAlertDaysService } from '@/features/product-expiry/services/update-expiry-alert-days.service';

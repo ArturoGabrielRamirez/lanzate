@@ -17,3 +17,9 @@ export { countPendingBatchAdjustmentsData } from '@/features/product-expiry/data
 export { getUnresolvedBatchItemsByStoreData } from '@/features/product-expiry/data/get-unresolved-batch-items-by-store.data';
 export type { UnresolvedBatchItems } from '@/features/product-expiry/data/get-unresolved-batch-items-by-store.data';
 export { updateProductExpiryAlertDaysData } from '@/features/product-expiry/data/update-product-expiry-alert-days.data';
+export { runExpiryActivationTransactionData } from '@/features/product-expiry/data/run-expiry-activation-transaction.data';
+export { lockProductForExpiryActivationData } from '@/features/product-expiry/data/lock-product-for-expiry-activation.data';
+export { lockProductVariantsData } from '@/features/product-expiry/data/lock-product-variants.data';
+export { listProductStockPairsData } from '@/features/product-expiry/data/list-product-stock-pairs.data';
+export { createBatchesData } from '@/features/product-expiry/data/create-batches.data';
+export { setProductTracksExpiryData } from '@/features/product-expiry/data/set-product-tracks-expiry.data';

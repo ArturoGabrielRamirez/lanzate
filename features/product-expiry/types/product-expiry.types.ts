@@ -840,6 +840,13 @@ export interface StockLotGapRow extends StockLotGap {
   variantLabel: string | null;
 }
 
+/** The variants of a product, as the label of a gap row needs them (buildStockLotGapRows). */
+export interface GapRowVariant {
+  id: string;
+  sku: string;
+  attributeValues: { attributeValue: { value: string; attribute: { name: string } } }[];
+}
+
 export interface StockLotGapsPanelProps {
   gaps: StockLotGapRow[];
   subdomain: string;
