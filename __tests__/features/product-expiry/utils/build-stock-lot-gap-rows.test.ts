@@ -7,9 +7,8 @@
 
 import { describe, expect, it } from 'bun:test';
 
-import type { StockLotGap } from '@/features/product-expiry/types';
+import type { GapRowVariant, StockLotGap } from '@/features/product-expiry/types';
 import { buildStockLotGapRows } from '@/features/product-expiry/utils/build-stock-lot-gap-rows';
-import type { GapRowVariant } from '@/features/product-expiry/utils/build-stock-lot-gap-rows';
 
 function gap(variantId: string, overrides: Partial<StockLotGap> = {}): StockLotGap {
   return { productId: 'p1', variantId, branchId: 'b1', branchName: 'Principal', stock: 5, lots: 0, ...overrides };
