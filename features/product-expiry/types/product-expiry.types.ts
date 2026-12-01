@@ -683,6 +683,23 @@ export interface ExpiryActivationPreview {
   today: string;
 }
 
+/** The product of a store with its variants, as the activation preview reads it (getProductForExpiryPreviewData). */
+export interface ProductForExpiryPreview {
+  deletedAt: Date | null;
+  tracksExpiry: boolean;
+  /** Every variant, archived ones included: a gap can sit on an archived variant. */
+  variants: (GapRowVariant & { deletedAt: Date | null; trackInventory: boolean })[];
+}
+
+export interface GetExpiryActivationPreviewServiceInput {
+  storeId: string;
+  productId: string;
+  canActivateDirect: boolean;
+  canDeclareLots: boolean;
+  /** Read the open-orders summary (the action sends `canDeclareLots`). */
+  includeOrders: boolean;
+}
+
 export interface ActivateExpiryWithLotsServiceInput {
   storeId: string;
   productId: string;

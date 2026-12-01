@@ -98,6 +98,8 @@ export type {
   BlockingGapRow,
   OpenOrdersSummary,
   ExpiryActivationPreview,
+  ProductForExpiryPreview,
+  GetExpiryActivationPreviewServiceInput,
   ActivateExpiryWithLotsServiceInput,
 } from '@/features/product-expiry/types/product-expiry.types';
 
