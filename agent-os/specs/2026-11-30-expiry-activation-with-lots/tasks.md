@@ -211,18 +211,18 @@ Estimación: 0,6 días.
 
 ## Etapa 5b: pestaña Lotes, fila de Vencimientos y aviso del formulario
 
-Estado: pendiente
+Estado: hecha (2026-12-01, 70d2d774c) — prueba manual OK. Antes: lista para QA manual (revisión de código 1: listo; tests vuelta 1: 55 tests de las 4 suites pasan, tsc limpio, sin dbtests; ver reviews/stage-5b-code-review-1.md y stage-5b-tests-1.md)
 Depende de: etapa 5a
 Objetivo: los otros dos puntos de entrada usan el hook y el formulario de edición avisa que el switch no activa nada.
 
 Antes de empezar: recordar a Arturo (toca `options-variants-step.tsx`, ver sección 11 del spec).
 
 Tareas:
-- [ ] `features/products/components/admin-detail/product-admin-detail-tabs.tsx` (`BatchTabEnableState`): usa el hook con `directPermission = 'can_update_products'`; `ProductAdminDetailTabs` recibe y pasa `subdomain`.
-- [ ] `features/product-expiry/components/expiry-untracked-row.tsx`: usa el hook con `directPermission = 'can_manage_stock'` (**la fila no pierde el acceso de quien solo tiene `can_manage_stock`**); el error con `translateMessageKey` y `messageValues`.
-- [ ] `features/products/components/create-form/steps/options-variants-step.tsx` (cerca de `:2179-2204`): **decidido por Horacio, 2026-11-30 (D1 opción b, P3)**: aviso con enlace al detalle (spec 6.3) cuando `isEditing`, el producto no controla hoy y el switch está encendido; ocultar «Lote inicial» y, si hace falta, «Agregar lote» (`features/products/components/edit-form/edit-product-form-content.tsx:107`) en modo edición mientras el producto no controla. `basicInfo` se lee con el mismo `useFormContext` que el paso ya usa para `configurations`: **sin prop nueva, sin `hasStockWithoutLots` ni cableado.**
-- [ ] `messages/es.json` y `messages/en.json`: `products.create.steps.optionsVariants.expiryActivateFromDetail`.
-- [ ] Actualizar `__tests__/features/product-expiry/expiry-list.test.tsx:432-470` para el nuevo flujo de la fila.
+- [x] `features/products/components/admin-detail/product-admin-detail-tabs.tsx` (`BatchTabEnableState`): usa el hook con `directPermission = 'can_update_products'`; `ProductAdminDetailTabs` recibe y pasa `subdomain`.
+- [x] `features/product-expiry/components/expiry-untracked-row.tsx`: usa el hook con `directPermission = 'can_manage_stock'` (**la fila no pierde el acceso de quien solo tiene `can_manage_stock`**); el error con `translateMessageKey` y `messageValues`.
+- [x] `features/products/components/create-form/steps/options-variants-step.tsx` (cerca de `:2179-2204`): **decidido por Horacio, 2026-11-30 (D1 opción b, P3)**: aviso con enlace al detalle (spec 6.3) cuando `isEditing`, el producto no controla hoy y el switch está encendido; ocultar «Lote inicial» y, si hace falta, «Agregar lote» (`features/products/components/edit-form/edit-product-form-content.tsx:107`) en modo edición mientras el producto no controla. `basicInfo` se lee con el mismo `useFormContext` que el paso ya usa para `configurations`: **sin prop nueva, sin `hasStockWithoutLots` ni cableado.**
+- [x] `messages/es.json` y `messages/en.json`: `products.create.steps.optionsVariants.expiryActivateFromDetail` (más `expiryActivateFromDetailLink` para el texto del enlace).
+- [ ] (lo hace el tester; el implementador no escribe tests) Actualizar `__tests__/features/product-expiry/expiry-list.test.tsx:432-470` para el nuevo flujo de la fila.
 
 *Variante A pura de D1: descartada por Horacio el 2026-11-30 (habría sumado `hasStockWithoutLots` y cableado por unos 7 archivos).*
 

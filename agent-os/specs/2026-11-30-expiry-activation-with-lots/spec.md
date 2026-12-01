@@ -512,3 +512,11 @@ Decisiones: Horacio respondió P1 a P4 el 2026-11-30 (todas con la opción recom
 - **Sin conexión:** `start()` del hook y `confirm()` del asistente envuelven su cuerpo en `try/catch` (una excepción dentro de una transición llega al error boundary). El hook muestra `ACTION_FAILED` y hace `router.refresh()` (la activación directa pudo aplicarse); el asistente muestra `ACTION_FAILED` y queda abierto con los datos, sin refrescar. `start()` ignora la llamada si hay una transición en curso o el asistente está abierto.
 - **Apagar y guardar días de alerta sin conexión:** `handleToggle(false)` y `handleAlertDaysBlur` del toggle envuelven su cuerpo en `try/catch`. El `catch` muestra `ACTION_FAILED` y hace `router.refresh()` (el cambio pudo aplicarse antes de perderse la respuesta); al apagar además vuelve el switch a encendido, y `syncedInitial` lo corrige si el servidor sí apagó. Al guardar días de alerta, el campo no se revierte (menor, ver `reviews/stage-5a-code-review-3.md`).
 - `product-admin-detail-content.tsx` no se tocó: ya pasaba `subdomain` a `ProductDetailsCard`; solo faltaba pasarlo de ahí al toggle.
+
+### Etapa 5b
+
+- **Clave de texto extra:** además de `expiryActivateFromDetail` se creó `expiryActivateFromDetailLink` («Ir al detalle del producto») para el texto del enlace; 6.4 solo nombraba la primera.
+- **La condición del aviso es `expiryPendingActivation = isEditing && !basicInfo.tracksExpiry`** y también alimenta `simpleBatchValid`, `allBatched` y el botón de lote por variante: con el producto sin controlar, el paso no exige lote inicial (nada se guardaría). El aviso reemplaza al de `hasVariants && tracksExpiry` y esconde el enlace/«Lote inicial».
+- **«Agregar lote» (`edit-product-form-content.tsx`)** se oculta con `basicInfo.tracksExpiry` falso (`showBatchSection`).
+- **Menor, no corregido:** con el switch encendido en edición y el producto sin controlar, el campo de stock sigue bloqueado con `stockExpiryManagedTooltip` (usa `tracksExpiry`, no `expiryPendingActivation`).
+
