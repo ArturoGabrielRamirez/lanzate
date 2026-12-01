@@ -6285,6 +6285,8 @@
           "stockAdjustNoPermission": "Changing it requires the stock management permission.",
           "expiryManageLink": "Go to Expiry",
           "expiryStockWarning": "Loaded stock ({stock} u.) doesn't match the sum of active batches ({batches} u.). Check the batches in Expiry.",
+          "expiryActivateFromDetail": "This product does not track expiry yet, and this switch does not turn it on when you save. Turn tracking on from the product detail: that is where the batches are loaded with their dates.",
+          "expiryActivateFromDetailLink": "Go to the product detail",
           "expiryVariantsNotice": "Expiry tracking applies to all variants. Load batches per variant from Expiry once the product is created.",
           "skuLabel": "SKU",
           "skuPlaceholder": "e.g. PROD-001",

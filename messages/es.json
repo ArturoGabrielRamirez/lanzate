@@ -6289,6 +6289,8 @@
           "stockAdjustNoPermission": "Para cambiarlo hace falta el permiso de gestión de stock.",
           "expiryManageLink": "Ir a Vencimientos",
           "expiryStockWarning": "El stock cargado ({stock} u.) no coincide con la suma de lotes activos ({batches} u.). Revisá los lotes en Vencimientos.",
+          "expiryActivateFromDetail": "Este producto todavía no controla vencimientos y este interruptor no lo activa al guardar. Activá el control desde el detalle del producto: ahí se cargan los lotes con sus fechas.",
+          "expiryActivateFromDetailLink": "Ir al detalle del producto",
           "expiryVariantsNotice": "El control de vencimientos se aplica a todas las variantes. Cargá los lotes por variante desde Vencimientos una vez creado el producto.",
           "skuLabel": "SKU",
           "skuPlaceholder": "Ej: PROD-001",

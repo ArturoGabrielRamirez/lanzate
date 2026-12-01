@@ -85,6 +85,7 @@ export function ProductAdminDetailContent({
         bottomSection={
           <ProductAdminDetailTabs
             productId={productId}
+            subdomain={subdomain}
             variantsContent={variantsContent}
             batchesContent={batchesContent}
             tracksExpiry={tracksExpiry}

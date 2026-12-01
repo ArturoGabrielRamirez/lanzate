@@ -104,7 +104,10 @@ export function EditProductFormContent({
   // step 3 per-variant drawer) — this section always creates a product-level
   // batch with variantId: null, which doesn't fit that model.
   const hasVariants = values.variants?.hasVariants ?? false;
-  const showBatchSection = tracksExpiry && !hasVariants && canManageStock && !!subdomain;
+  // basicInfo.tracksExpiry is the state saved in the database: while the product does not track expiry yet the
+  // switch saves nothing, so no batch can be added here (the product is activated from its detail page)
+  const productTracksExpiryNow = values.basicInfo?.tracksExpiry ?? false;
+  const showBatchSection = tracksExpiry && productTracksExpiryNow && !hasVariants && canManageStock && !!subdomain;
 
   // Fetch branches when the batch section opens
   useEffect(() => {
