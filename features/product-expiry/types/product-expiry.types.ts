@@ -642,6 +642,7 @@ export type InitialLotsError =
   | { code: 'MISSING_LOTS'; variantId: string; branchId: string }
   | { code: 'UNEXPECTED_LOT'; variantId: string; branchId: string }
   | { code: 'SUM_MISMATCH'; variantId: string; branchId: string; expected: number; received: number }
+  | { code: 'TOO_MANY_LOTS'; variantId: string; branchId: string; max: number }
   | { code: 'INVALID_QUANTITY' | 'INVALID_DATE' | 'DATE_IN_PAST'; variantId: string; branchId: string };
 
 export type ValidateInitialLotsResult = { ok: true } | { ok: false; error: InitialLotsError };
@@ -706,6 +707,105 @@ export interface ActivateExpiryWithLotsServiceInput {
   expectedGaps: ExpectedGap[];
   lots: InitialLotInput[];
   createdByUserId: string;
+}
+
+// ─── Expiry activation wizard (UI) ───────────────────────────────────────────
+
+/** One lot row of a gap card while the person is filling it in. `id` only keys the React list. */
+export interface ExpiryActivationLotDraft {
+  id: string;
+  /** null while the field is empty. */
+  quantity: number | null;
+  /** YYYY-MM-DD, '' until picked. */
+  expiryDate: string;
+  batchCode: string;
+  /** True while the code is the automatic LOT-YYYY-MM-DD (it follows the date until the person edits it). */
+  codeIsAuto: boolean;
+}
+
+/** The lot drafts of every gap, by `variantBranchKey(variantId, branchId)`. */
+export type ExpiryActivationDrafts = Record<string, ExpiryActivationLotDraft[]>;
+
+export type ExpiryActivationStep = 'orders' | 'lots';
+
+export interface ExpiryActivationWizardProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  subdomain: string;
+  productId: string;
+  preview: ExpiryActivationPreview;
+  /** Runs after the activation went through (the wizard already toasted, closed and refreshed the route). */
+  onActivated?: () => void;
+}
+
+export type UseExpiryActivationFormParams = ExpiryActivationWizardProps;
+
+export interface UseExpiryActivationFormResult {
+  /** The preview the cards are built from (reloaded when the stock changed under the person). */
+  preview: ExpiryActivationPreview;
+  /** Only the notices: blocking gaps or too many gaps, no orders step and no cards. */
+  isNoticeMode: boolean;
+  step: ExpiryActivationStep;
+  hasOrdersStep: boolean;
+  gapStates: ExpiryActivationGapState[];
+  /** Total lots across the cards. */
+  lotCount: number;
+  canSplit: (gapKey: string) => boolean;
+  gapChanged: boolean;
+  sameDate: string;
+  setSameDate: (value: string) => void;
+  /** Copies `sameDate` to the lots that have no date yet. */
+  applySameDate: () => void;
+  canApplySameDate: boolean;
+  changeQuantity: (gapKey: string, lotId: string, quantity: number | null) => void;
+  changeDate: (gapKey: string, lotId: string, expiryDate: string) => void;
+  changeCode: (gapKey: string, lotId: string, batchCode: string) => void;
+  splitLot: (gapKey: string) => void;
+  removeLot: (gapKey: string, lotId: string) => void;
+  goToLots: () => void;
+  goToOrders: () => void;
+  /** True when the person typed something that closing would lose. */
+  hasData: boolean;
+  canConfirm: boolean;
+  isPending: boolean;
+  confirm: () => void;
+  discardOpen: boolean;
+  /** The dialog's own onOpenChange: asks before closing with data. */
+  requestOpenChange: (open: boolean) => void;
+  setDiscardOpen: (open: boolean) => void;
+  discard: () => void;
+}
+
+/** State of one gap card, derived from its drafts. */
+export interface ExpiryActivationGapState {
+  gap: StockLotGapRow;
+  /** Units the lots of this card have to add up to (computeDeclarableAmount). */
+  expected: number;
+  assigned: number;
+  lots: ExpiryActivationLotDraft[];
+  /** The lots of this card are valid on their own (validateInitialLots on this gap alone). */
+  isComplete: boolean;
+}
+
+export interface ExpiryActivationBlockedStepProps {
+  blockingGaps: BlockingGapRow[];
+  tooManyGaps: boolean;
+}
+
+export interface ExpiryActivationOrdersStepProps {
+  openOrders: OpenOrdersSummary;
+}
+
+export interface ExpiryActivationGapCardProps {
+  state: ExpiryActivationGapState;
+  today: string;
+  disabled: boolean;
+  canSplit: boolean;
+  onChangeQuantity: (lotId: string, quantity: number | null) => void;
+  onChangeDate: (lotId: string, expiryDate: string) => void;
+  onChangeCode: (lotId: string, batchCode: string) => void;
+  onSplit: () => void;
+  onRemove: (lotId: string) => void;
 }
 
 export interface DisableExpiryTrackingServiceInput {

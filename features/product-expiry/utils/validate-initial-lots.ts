@@ -1,3 +1,4 @@
+import { EXPIRY_ACTIVATION_MAX_LOTS_PER_GAP } from '@/features/product-expiry/constants/expiry-activation.constants';
 import type {
   BlockingGapCause,
   GapBranchState,
@@ -50,7 +51,7 @@ export function computeBlockingCause(
  * Checks the initial lots against the gaps: every gap gets at least one lot, they add up exactly
  * to what the gap asks for (stock − existing lots), no lot lands where there is no gap, quantities
  * are whole numbers ≥ 1 and dates are real days not before `today` (YYYY-MM-DD; same text
- * comparison as isBatchExpired). Pure: it doesn't know variant or branch state (see computeBlockingCause).
+ * comparison as isBatchExpired), and no gap is split into more than EXPIRY_ACTIVATION_MAX_LOTS_PER_GAP lots. Pure: it doesn't know variant or branch state (see computeBlockingCause).
  */
 export function validateInitialLots(
   gaps: StockLotGap[],
@@ -86,6 +87,17 @@ export function validateInitialLots(
     const own = lots.filter((lot) => lot.variantId === gap.variantId && lot.branchId === gap.branchId);
     if (own.length === 0) {
       return { ok: false, error: { code: 'MISSING_LOTS', variantId: gap.variantId, branchId: gap.branchId } };
+    }
+    if (own.length > EXPIRY_ACTIVATION_MAX_LOTS_PER_GAP) {
+      return {
+        ok: false,
+        error: {
+          code: 'TOO_MANY_LOTS',
+          variantId: gap.variantId,
+          branchId: gap.branchId,
+          max: EXPIRY_ACTIVATION_MAX_LOTS_PER_GAP,
+        },
+      };
     }
     const expected = computeDeclarableAmount(gap);
     const received = own.reduce((sum, lot) => sum + lot.quantity, 0);

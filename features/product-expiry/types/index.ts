@@ -101,6 +101,16 @@ export type {
   ProductForExpiryPreview,
   GetExpiryActivationPreviewServiceInput,
   ActivateExpiryWithLotsServiceInput,
+  ExpiryActivationLotDraft,
+  ExpiryActivationDrafts,
+  ExpiryActivationStep,
+  ExpiryActivationWizardProps,
+  UseExpiryActivationFormParams,
+  UseExpiryActivationFormResult,
+  ExpiryActivationGapState,
+  ExpiryActivationBlockedStepProps,
+  ExpiryActivationOrdersStepProps,
+  ExpiryActivationGapCardProps,
 } from '@/features/product-expiry/types/product-expiry.types';
 
 export { BatchAdjustmentType, BatchAdjustmentStatus, BatchHoldStatus } from '@/features/product-expiry/types/product-expiry.types';

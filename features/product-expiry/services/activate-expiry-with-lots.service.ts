@@ -21,7 +21,6 @@
  */
 
 import { formatDateInTimeZone } from '@/features/global/utils/time-zone';
-import { EXPIRY_ACTIVATION_MAX_LOTS_PER_GAP } from '@/features/product-expiry/constants/expiry-activation.constants';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, INITIAL_LOT_ERROR_CODE_TO_MESSAGE } from '@/features/product-expiry/constants/messages';
 import { createBatchesData } from '@/features/product-expiry/data/create-batches.data';
 import { getStockLotGapsData } from '@/features/product-expiry/data/get-stock-lot-gaps.data';
@@ -96,21 +95,15 @@ export async function activateExpiryWithLotsService(
       if (cause) throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.INITIAL_LOTS_GAP_NOT_DECLARABLE);
     }
 
-    const lotsPerGap = new Map<string, number>();
-    for (const lot of lots) {
-      const key = variantBranchKey(lot.variantId, lot.branchId);
-      lotsPerGap.set(key, (lotsPerGap.get(key) ?? 0) + 1);
-    }
-    if ([...lotsPerGap.values()].some((count) => count > EXPIRY_ACTIVATION_MAX_LOTS_PER_GAP)) {
-      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED);
-    }
-
     const validation = validateInitialLots(gaps, lots, formatDateInTimeZone(new Date()));
     if (!validation.ok) {
       const { error } = validation;
       const messageKey = INITIAL_LOT_ERROR_CODE_TO_MESSAGE[error.code];
       if (error.code === 'SUM_MISMATCH') {
         throw new BatchStockError(messageKey, { expected: error.expected, received: error.received });
+      }
+      if (error.code === 'TOO_MANY_LOTS') {
+        throw new BatchStockError(messageKey, { max: error.max });
       }
       throw new Error(messageKey);
     }
