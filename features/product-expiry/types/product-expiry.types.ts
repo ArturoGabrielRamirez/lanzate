@@ -14,6 +14,7 @@ import type {
   BatchAdjustmentType,
   BatchAdjustmentStatus,
   BatchHoldStatus,
+  OrderPaymentStatus,
   ProductStatus,
 } from '@prisma/client';
 import type { ReactNode } from 'react';
@@ -606,6 +607,88 @@ export interface ResolveBatchHoldServiceInput {
 export interface EnableExpiryTrackingServiceInput {
   productId: string;
   storeId: string;
+}
+
+// ─── Expiry activation with initial lots ─────────────────────────────────────
+
+/** One initial lot the person loaded for a variant × branch gap. `expiryDate` is a calendar day, YYYY-MM-DD. */
+export interface InitialLotInput {
+  variantId: string;
+  branchId: string;
+  quantity: number;
+  expiryDate: string;
+  batchCode?: string | null;
+}
+
+/** What the person saw for one variant × branch: the server compares it with what it reads under lock. */
+export interface ExpectedGap {
+  variantId: string;
+  branchId: string;
+  stock: number;
+  lots: number;
+}
+
+/** Why a gap can't be declared as initial lots (the way out is "Ajustar stock" on the variant). */
+export type BlockingGapCause =
+  | 'STOCK_NOT_POSITIVE'
+  | 'LOTS_EXCEED_STOCK'
+  | 'BRANCH_CLOSED'
+  | 'VARIANT_ARCHIVED'
+  | 'INVENTORY_NOT_TRACKED';
+
+export type InitialLotsError =
+  | { code: 'NO_GAPS' }
+  | { code: 'GAP_NOT_DECLARABLE'; variantId: string; branchId: string }
+  | { code: 'MISSING_LOTS'; variantId: string; branchId: string }
+  | { code: 'UNEXPECTED_LOT'; variantId: string; branchId: string }
+  | { code: 'SUM_MISMATCH'; variantId: string; branchId: string; expected: number; received: number }
+  | { code: 'INVALID_QUANTITY' | 'INVALID_DATE' | 'DATE_IN_PAST'; variantId: string; branchId: string };
+
+export type ValidateInitialLotsResult = { ok: true } | { ok: false; error: InitialLotsError };
+
+/** State of the variant of a gap, as `computeBlockingCause` needs it. */
+export interface GapVariantState {
+  deletedAt: Date | null;
+  trackInventory: boolean;
+}
+
+/** State of the branch of a gap, as `computeBlockingCause` needs it. */
+export interface GapBranchState {
+  isOpen: boolean;
+}
+
+export interface BlockingGapRow extends StockLotGapRow {
+  cause: BlockingGapCause;
+}
+
+/** Open orders that hold units of the product, with no client data or amounts. */
+export interface OpenOrdersSummary {
+  count: number;
+  reservedUnits: number;
+  /** Up to 5, newest first. */
+  orders: { saleNumber: number; paymentStatus: OrderPaymentStatus }[];
+}
+
+export interface ExpiryActivationPreview {
+  alreadyTracking: boolean;
+  /** Declarable gaps only. */
+  gaps: StockLotGapRow[];
+  blockingGaps: BlockingGapRow[];
+  tooManyGaps: boolean;
+  /** null when there are no declarable gaps or the person can't declare lots. */
+  openOrders: OpenOrdersSummary | null;
+  canActivateDirect: boolean;
+  canDeclareLots: boolean;
+  /** Today in Argentina, YYYY-MM-DD: the `min` of the date field. */
+  today: string;
+}
+
+export interface ActivateExpiryWithLotsServiceInput {
+  storeId: string;
+  productId: string;
+  expectedGaps: ExpectedGap[];
+  lots: InitialLotInput[];
+  createdByUserId: string;
 }
 
 export interface DisableExpiryTrackingServiceInput {

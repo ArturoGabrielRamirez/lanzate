@@ -5,6 +5,8 @@
  * Values are next-intl keys — clients call t(key) to display the translated string.
  */
 
+import type { InitialLotsError } from '@/features/product-expiry/types';
+
 export const PRODUCT_EXPIRY_SUCCESS_MESSAGES = {
   BATCH_CREATED: 'success.productExpiry.batchCreated',
   BATCH_REPORTED: 'success.productExpiry.batchReported',
@@ -23,6 +25,7 @@ export const PRODUCT_EXPIRY_SUCCESS_MESSAGES = {
   TRACKING_DISABLED: 'success.productExpiry.expiryTrackingDisabled',
   BATCH_ADJUSTMENT_REJECTED: 'success.productExpiry.batchAdjustmentRejected',
   BATCH_REPORT_WITHDRAWN: 'success.productExpiry.batchReportWithdrawn',
+  EXPIRY_ACTIVATED_WITH_LOTS: 'success.productExpiry.expiryActivatedWithLots',
 } as const;
 
 export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
@@ -46,6 +49,14 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   ACTION_FAILED: 'errors.productExpiry.actionFailed',
   OWNER_PENDING_DELETION: 'errors.productExpiry.ownerPendingDeletion',
   STOCK_LOT_GAP_CHANGED: 'errors.productExpiry.stockLotGapChanged',
+  PRODUCT_ALREADY_TRACKING_EXPIRY: 'errors.productExpiry.productAlreadyTrackingExpiry',
+  INITIAL_LOTS_MISSING: 'errors.productExpiry.initialLotsMissing',
+  INITIAL_LOTS_SUM_MISMATCH: 'errors.productExpiry.initialLotsSumMismatch',
+  INITIAL_LOTS_UNEXPECTED: 'errors.productExpiry.initialLotsUnexpected',
+  INITIAL_LOT_DATE_INVALID: 'errors.productExpiry.initialLotDateInvalid',
+  INITIAL_LOT_DATE_IN_PAST: 'errors.productExpiry.initialLotDateInPast',
+  INITIAL_LOTS_GAP_NOT_DECLARABLE: 'errors.productExpiry.initialLotsGapNotDeclarable',
+  INITIAL_LOTS_INVALID_QUANTITY: 'errors.productExpiry.initialLotsInvalidQuantity',
   RESERVED_UNITS_IN_USE: 'errors.productExpiry.reservedUnitsInUse',
   REPORT_ALREADY_REJECTED: 'errors.productExpiry.reportAlreadyRejected',
   REJECTION_REASON_REQUIRED: 'errors.productExpiry.rejectionReasonRequired',
@@ -53,3 +64,18 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   UNTRACKED_QUANTITY_EXCEEDED: 'errors.productExpiry.untrackedQuantityExceeded',
   RECONCILE_BELOW_RESERVED: 'errors.productExpiry.reconcileBelowReserved',
 } as const;
+
+/**
+ * Error message key of each code validateInitialLots can return. NO_GAPS is the same case as a
+ * gap that changed meanwhile: the person reloads the preview and activates directly.
+ */
+export const INITIAL_LOT_ERROR_CODE_TO_MESSAGE = {
+  NO_GAPS: PRODUCT_EXPIRY_ERROR_MESSAGES.STOCK_LOT_GAP_CHANGED,
+  GAP_NOT_DECLARABLE: PRODUCT_EXPIRY_ERROR_MESSAGES.INITIAL_LOTS_GAP_NOT_DECLARABLE,
+  MISSING_LOTS: PRODUCT_EXPIRY_ERROR_MESSAGES.INITIAL_LOTS_MISSING,
+  UNEXPECTED_LOT: PRODUCT_EXPIRY_ERROR_MESSAGES.INITIAL_LOTS_UNEXPECTED,
+  SUM_MISMATCH: PRODUCT_EXPIRY_ERROR_MESSAGES.INITIAL_LOTS_SUM_MISMATCH,
+  INVALID_QUANTITY: PRODUCT_EXPIRY_ERROR_MESSAGES.INITIAL_LOTS_INVALID_QUANTITY,
+  INVALID_DATE: PRODUCT_EXPIRY_ERROR_MESSAGES.INITIAL_LOT_DATE_INVALID,
+  DATE_IN_PAST: PRODUCT_EXPIRY_ERROR_MESSAGES.INITIAL_LOT_DATE_IN_PAST,
+} as const satisfies Record<InitialLotsError['code'], string>;

@@ -89,6 +89,9 @@ export async function updateFullProductData(
             // empty-state "Activar" CTA in the Lotes tab) besides the two
             // dedicated standalone actions (enable/disable-expiry-tracking),
             // none of which validate on their own. See docs/product-edit-variants.md.
+            // A product with stock and lots out of step is rejected here: it is
+            // activated with its initial lots through activateExpiryWithLotsService,
+            // which flips tracksExpiry in its own transaction, not through this path.
             if (input.basicInfo.tracksExpiry !== undefined) {
                 const current = await tx.product.findUnique({
                     where: { id: productId },

@@ -87,6 +87,17 @@ export type {
   SellableStock,
   SellableStockInput,
   ProductExpiryVariantOption,
+  InitialLotInput,
+  ExpectedGap,
+  BlockingGapCause,
+  InitialLotsError,
+  ValidateInitialLotsResult,
+  GapVariantState,
+  GapBranchState,
+  BlockingGapRow,
+  OpenOrdersSummary,
+  ExpiryActivationPreview,
+  ActivateExpiryWithLotsServiceInput,
 } from '@/features/product-expiry/types/product-expiry.types';
 
 export { BatchAdjustmentType, BatchAdjustmentStatus, BatchHoldStatus } from '@/features/product-expiry/types/product-expiry.types';
