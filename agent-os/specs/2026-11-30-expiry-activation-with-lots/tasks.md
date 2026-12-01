@@ -153,19 +153,19 @@ Estimación: 0,5 días.
 
 ## Etapa 4: asistente de lotes iniciales
 
-Estado: pendiente
+Estado: hecha (2026-12-01, aaab412aa) — sin entrada en ninguna pantalla: la prueba manual llega con la 5a; 203 tests de unidad pasan
 Depende de: etapa 3
 Objetivo: el asistente se puede abrir con una vista previa y confirmar la activación, probado como componente (todavía sin enchufar a las pantallas).
 
 Tareas:
-- [ ] `features/product-expiry/components/expiry-activation-wizard.tsx` (nuevo): `Dialog responsive="drawer-mobile"`, dos pasos, `DialogBody`, pie con `ActionButton`/`StepNavigation`, `ConfirmDialog` para descartar con datos (spec 6.1). **Modo aviso:** si hay `blockingGaps` o `tooManyGaps`, no abre ni el paso de pedidos ni las tarjetas; solo el aviso y «Cerrar».
-- [ ] `features/product-expiry/components/expiry-activation-blocked-step.tsx` (nuevo): un `BaseSurface variant="warning"` por cada `blockingGap` (variante, sucursal, causa) con el mensaje de «Ajustar stock» (nunca «Igualar a los lotes»); aviso de `tooManyGaps`.
-- [ ] `features/product-expiry/components/expiry-activation-orders-step.tsx` (nuevo): `BaseSurface variant="warning"`, `Text`, filas con `StatusBadge` + `ORDER_PAYMENT_STATUS_TONE` (importado de `features/sales/constants/order-status-tone.constants.ts`, sin modificarlo), **los cinco puntos** (el quinto sobre pedidos ya cobrados), botones «Cancelar» / «Entendido, continuar».
-- [ ] `features/product-expiry/components/expiry-activation-gap-card.tsx` (nuevo): `BaseCard`, contador «asignadas X de Y», filas de lote con `NumberField showStepper`, `InputField type="date"` con `min={today}` y código automático, «Dividir» y «Quitar».
-- [ ] `features/product-expiry/hooks/use-expiry-activation-form.ts` (nuevo): estado de las tarjetas, `useForm`, «misma fecha para todas», recarga conservando fechas ante `STOCK_LOT_GAP_CHANGED`, validación con `validateInitialLots` (la misma que el servidor).
-- [ ] `features/product-expiry/utils/auto-batch-code.ts` (nuevo): `LOT-AAAA-MM-DD`, extraído de `declare-untracked-stock-dialog.tsx:32-65` y usado también por ese diálogo (sin cambio de comportamiento).
-- [ ] `components/index.ts`, `hooks/index.ts`.
-- [ ] `messages/es.json` y `messages/en.json`: `store.productExpiry.activation.*` **todas menos `noPermission`** (esa se crea solo en la etapa 5a; no crearla acá) (spec 6.4, incluidos `ordersPoint5`, `blockedTitle`, `blockedCause.*`, `tooManyGaps`, `close`). Reusar las claves existentes de estado de pago de `sales` si las hay; si no, agregar las del aviso.
+- [x] `features/product-expiry/components/expiry-activation-wizard.tsx` (nuevo): `Dialog responsive="drawer-mobile"`, dos pasos, `DialogBody`, pie con `ActionButton`/`StepNavigation`, `ConfirmDialog` para descartar con datos (spec 6.1). **Modo aviso:** si hay `blockingGaps` o `tooManyGaps`, no abre ni el paso de pedidos ni las tarjetas; solo el aviso y «Cerrar».
+- [x] `features/product-expiry/components/expiry-activation-blocked-step.tsx` (nuevo): un `BaseSurface variant="warning"` por cada `blockingGap` (variante, sucursal, causa) con el mensaje de «Ajustar stock» (nunca «Igualar a los lotes»); aviso de `tooManyGaps`.
+- [x] `features/product-expiry/components/expiry-activation-orders-step.tsx` (nuevo): `BaseSurface variant="warning"`, `Text`, filas con `StatusBadge` + `ORDER_PAYMENT_STATUS_TONE` (importado de `features/sales/constants/order-status-tone.constants.ts`, sin modificarlo), **los cinco puntos** (el quinto sobre pedidos ya cobrados), botones «Cancelar» / «Entendido, continuar».
+- [x] `features/product-expiry/components/expiry-activation-gap-card.tsx` (nuevo): `BaseCard`, contador «asignadas X de Y», filas de lote con `NumberField showStepper`, `InputField type="date"` con `min={today}` y código automático, «Dividir» y «Quitar».
+- [x] `features/product-expiry/hooks/use-expiry-activation-form.ts` (nuevo): estado de las tarjetas (estado controlado, **sin `useForm`**: ver spec «Lo que cambió al implementar», etapa 4), «misma fecha para todas», recarga conservando fechas ante `STOCK_LOT_GAP_CHANGED`, validación con `validateInitialLots` (la misma que el servidor).
+- [x] `features/product-expiry/utils/auto-batch-code.ts` (nuevo): `LOT-AAAA-MM-DD`, extraído de `declare-untracked-stock-dialog.tsx:32-65` y usado también por ese diálogo (sin cambio de comportamiento).
+- [x] `components/index.ts`, `hooks/index.ts`.
+- [x] `messages/es.json` y `messages/en.json`: `store.productExpiry.activation.*` **todas menos `noPermission`** (esa se crea solo en la etapa 5a; no crearla acá) (spec 6.4, incluidos `ordersPoint5`, `blockedTitle`, `blockedCause.*`, `tooManyGaps`, `close`). Reusar las claves existentes de estado de pago de `sales` si las hay; si no, agregar las del aviso.
 
 Criterio de terminado: el asistente confirma solo con todas las tarjetas sumando exacto y fechas ≥ hoy; el paso de aviso aparece solo con pedidos abiertos; con desfases bloqueantes solo muestra los avisos; cerrar con datos pide confirmación; los errores muestran el mensaje real; no hay `<button>`, `<input>` ni `<p>` nativos ni colores a mano.
 
@@ -187,6 +187,7 @@ Objetivo: desde el toggle del detalle del producto se puede activar un producto 
 
 Tareas:
 - [ ] `features/product-expiry/hooks/use-expiry-activation.ts` (nuevo, spec 6.2; recibe `directPermission`) y `hooks/index.ts`. **Mirar `tooManyGaps` ANTES del caso «sin `gaps` ni `blockingGaps` → activar directo»** (con `tooManyGaps` ambas listas vienen vacías; si no, se activaría directo y fallaría). Test: `tooManyGaps` → modo aviso, nunca activación directa.
+- [ ] **El éxito de la activación con lotes lo hace el asistente** (toast, cerrar, `router.refresh()`, luego `onActivated?.()`): el hook **no** repite toast ni refresh en ese camino; su `onActivated` solo enciende el switch. Pide una vista previa nueva en cada `start()` y monta el asistente con un `key` que cambia en cada apertura (el asistente guarda el estado de la vez anterior hasta que se abre de nuevo). Si el asistente cierra sin `onActivated` (cancelar, descartar, el stock cambió y ya no hay desfases), el switch vuelve a apagado. Spec 6.2.
 - [ ] `features/products/components/admin-detail/product-expiry-toggle.tsx`: usa el hook con `directPermission = 'can_update_products'`; recibe `subdomain`; el switch se queda apagado hasta que se confirma.
 - [ ] `features/products/components/admin-detail/product-admin-detail-content.tsx:86`, `product-details-card.tsx:208` y `features/products/types/components.ts:291,298,618`: pasan `subdomain`.
 - [ ] `messages/es.json` y `messages/en.json`: `store.productExpiry.activation.noPermission` (**la única clave** de «falta permiso de stock»).
