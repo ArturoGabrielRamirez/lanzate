@@ -622,6 +622,19 @@ describe('ProductExpiryToggle: turning off and saving alert days without connect
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
+  it('saving the alert days with the action rejected: the field goes back to the saved value (empty here)', async () => {
+    renderToggle(true);
+    const input = document.querySelector('input:not([role="switch"])') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '12' } });
+    expect(input.value).toBe('12');
+    rejectOnce();
+
+    fireEvent.focusOut(input);
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(input.value).toBe(''));
+  });
+
   it('the server turned it off but the response was lost: after the refresh the prop is false and the switch ends off', async () => {
     rejectOnce();
     const view = renderToggle(true);

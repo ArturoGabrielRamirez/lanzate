@@ -98,6 +98,22 @@ describe('editing a product that does not track expiry yet', () => {
     expect(manageLink()).toBeNull();
   });
 
+  it('does not lock the stock while it does not track (the unlimited-stock button stays usable)', async () => {
+    renderEditStep({ savedTracksExpiry: false });
+    fireEvent.click(switchRow());
+    await screen.findByText(texts.expiryActivateFromDetail);
+
+    const unlimited = screen.getByRole('button', { name: texts.unlimitedStockLabel }) as HTMLButtonElement;
+    expect(unlimited.disabled).toBe(false);
+  });
+
+  it('locks the stock when the product already tracks expiry in the database', () => {
+    renderEditStep({ savedTracksExpiry: true });
+
+    const unlimited = screen.getByRole('button', { name: texts.unlimitedStockLabel }) as HTMLButtonElement;
+    expect(unlimited.disabled).toBe(true);
+  });
+
   it('shows the notice already when the form opens with the switch on (no change needed)', () => {
     renderEditStep({ savedTracksExpiry: false, formTracksExpiry: true });
 
