@@ -11,12 +11,14 @@ import { Button } from '@/features/global/components/button/button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/global/components/tabs/tabs';
 import { useScrollIntoViewOnArrival } from '@/features/global/hooks/use-scroll-into-view-on-arrival';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { updateProductAction } from '@/features/products/actions/update-product.action';
 import { PRODUCT_DETAIL_MESSAGES, PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from '@/features/products/constants';
 import type { BatchTabEnableStateProps, ProductAdminDetailTabsProps } from '@/features/products/types/components';
 
 function BatchTabEnableState({ productId }: BatchTabEnableStateProps) {
   const t = useTranslations('store.productExpiry');
+  const tGlobal = useTranslations();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -26,7 +28,7 @@ function BatchTabEnableState({ productId }: BatchTabEnableStateProps) {
         basicInfo: { tracksExpiry: true },
       });
       if (result.hasError) {
-        toast.error(t('loadError'));
+        toast.error(translateMessageKey(result.message, tGlobal, t('loadError'), result.messageValues));
         return;
       }
       router.refresh();

@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { DetailsItem } from '@/features/global/components/details-card/details-item';
 import { SwitchField } from '@/features/global/components/form';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
 import { updateProductAction } from '@/features/products/actions/update-product.action';
 import type { ProductExpiryToggleProps } from '@/features/products/types/components';
@@ -18,6 +19,7 @@ export function ProductExpiryToggle({
   initialExpiryAlertDaysOverride,
 }: ProductExpiryToggleProps) {
   const t = useTranslations('store.productExpiry');
+  const tGlobal = useTranslations();
   const router = useRouter();
 
   const [tracksExpiry, setTracksExpiry] = useState(initialTracksExpiry);
@@ -34,7 +36,8 @@ export function ProductExpiryToggle({
       });
       if (result.hasError) {
         setTracksExpiry(!checked);
-        toast.error(t('loadError'));
+        // The server says why it refused (e.g. stock without lots): show that, not a generic error
+        toast.error(translateMessageKey(result.message, tGlobal, t('loadError'), result.messageValues));
         return;
       }
       router.refresh();
