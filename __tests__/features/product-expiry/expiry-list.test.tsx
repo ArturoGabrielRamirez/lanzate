@@ -11,12 +11,16 @@
  *   while the product has active lots) and the expand toggle with the outline / icon-xs look whose
  *   state lives on aria-expanded / data-expanded (BaseCardExpandable keeps its children in the DOM)
  * - the expiry statuses take their tone from the feature map (StatusBadge)
+ * - the untracked row (stage 5b) goes through `useExpiryActivation` with `directPermission = 'can_manage_stock'`:
+ *   direct activation without stock gaps (also with only can_manage_stock), the wizard with gaps, the real error
+ *   as a toast; the preview action is mocked (nothing reaches the server)
  *
  * Rendered with the real Spanish messages and nuqs' testing adapter (render-with-intl).
  */
 
-import { afterEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 
+import { mockBarrelExports } from '@/__tests__/helpers/mock-barrel-exports';
 import { cleanup, fireEvent, render, screen, waitFor } from '@/__tests__/helpers/render-with-intl';
 import type { TrackedProductRow, UntrackedProductRow } from '@/features/product-expiry/types';
 import messages from '@/messages/es.json';
@@ -40,8 +44,16 @@ mock.module('sonner', () => ({
       toastEvents.push({ kind: 'error', message, id: options?.id ?? '' });
     },
     dismiss: () => undefined,
+    info: () => undefined,
+    warning: () => undefined,
   },
 }));
+
+const previewAction = mock(async (_subdomain: string, _productId: string): Promise<unknown> => ({}));
+mock.module('@/features/global/hooks/use-mobile', () => ({ useIsMobile: () => false }));
+mock.module('@/features/product-expiry/actions', () =>
+  mockBarrelExports('features/product-expiry/actions/index.ts', { getExpiryActivationPreviewAction: previewAction }),
+);
 
 mock.module('@/features/product-expiry/actions/handle-update-expiry-alert-days.action', () => ({
   handleUpdateExpiryAlertDaysAction: async () => ({ hasError: false }),
@@ -434,35 +446,117 @@ describe('the tracked row', () => {
 describe('the untracked row', () => {
   const product: UntrackedProductRow = { id: 'untracked-1', name: 'Arroz', status: 'ACTIVE' };
 
-  it('shows loading and success toasts when enabling tracking', async () => {
-    render(<ExpiryUntrackedRow product={product} subdomain="tienda" />);
+  const activationTexts = messages.store.productExpiry.activation;
+  const GAP = { productId: 'untracked-1', variantId: 'v1', branchId: 'b1', branchName: 'Principal', variantLabel: 'Chica', stock: 5, lots: 0 };
 
-    fireEvent.click(screen.getByRole('button', { name: untrackedRowMessages.activate }));
+  function previewOf(overrides: Record<string, unknown> = {}) {
+    return {
+      hasError: false,
+      message: '',
+      payload: {
+        alreadyTracking: false,
+        tooManyGaps: false,
+        gaps: [],
+        blockingGaps: [],
+        openOrders: null,
+        canActivateDirect: true,
+        canDeclareLots: true,
+        today: '2026-12-01',
+        ...overrides,
+      },
+    };
+  }
 
-    const loadingToast = toastEvents.find((event) => event.kind === 'loading');
-    expect(loadingToast?.message).toBe(untrackedRowMessages.activating);
+  const clickActivate = () => fireEvent.click(screen.getByRole('button', { name: untrackedRowMessages.activate }));
+  const hasToast = (kind: 'success' | 'error', message?: string) =>
+    toastEvents.some((event) => event.kind === kind && (message === undefined || event.message === message));
 
-    await waitFor(() => {
-      expect(toastEvents.some((event) =>
-        event.kind === 'success' &&
-        event.message === messages.success.productExpiry.expiryTrackingEnabled &&
-        event.id === loadingToast?.id,
-      )).toBe(true);
-    });
+  beforeEach(() => {
+    previewAction.mockClear();
+    previewAction.mockImplementation(async () => previewOf());
   });
 
-  it('shows an error toast when enabling tracking fails', async () => {
+  it('activates directly and shows the success toast when there is no stock without lots', async () => {
+    render(<ExpiryUntrackedRow product={product} subdomain="tienda" />);
+
+    clickActivate();
+
+    await waitFor(() => expect(hasToast('success', messages.success.productExpiry.expiryTrackingEnabled)).toBe(true));
+    expect(previewAction).toHaveBeenCalledWith('tienda', 'untracked-1');
+  });
+
+  it('shows the busy label, disabled, while the activation runs', async () => {
+    let release: () => void = () => {};
+    previewAction.mockImplementation(() => new Promise((resolve) => { release = () => resolve(previewOf()); }));
+    render(<ExpiryUntrackedRow product={product} subdomain="tienda" />);
+
+    clickActivate();
+
+    const busy = (await screen.findByRole('button', { name: untrackedRowMessages.activating })) as HTMLButtonElement;
+    expect(busy.disabled).toBe(true);
+    release();
+    await waitFor(() => expect(hasToast('success')).toBe(true));
+  });
+
+  it('shows the real error as a toast when the activation fails', async () => {
     enableTrackingResult = { hasError: true, message: 'errors.productExpiry.actionFailed' };
     render(<ExpiryUntrackedRow product={product} subdomain="tienda" />);
 
-    fireEvent.click(screen.getByRole('button', { name: untrackedRowMessages.activate }));
+    clickActivate();
 
-    await waitFor(() => {
-      expect(toastEvents.some((event) =>
-        event.kind === 'error' &&
-        event.message === messages.errors.productExpiry.actionFailed,
-      )).toBe(true);
-    });
+    await waitFor(() => expect(hasToast('error', messages.errors.productExpiry.actionFailed)).toBe(true));
+    expect(hasToast('success')).toBe(false);
+  });
+
+  it('opens the lots wizard instead of activating when there is stock without lots', async () => {
+    previewAction.mockImplementation(async () => previewOf({ gaps: [GAP] }));
+    render(<ExpiryUntrackedRow product={product} subdomain="tienda" />);
+
+    clickActivate();
+
+    expect(await screen.findAllByTestId('expiry-activation-gap-card')).toHaveLength(1);
+    expect(hasToast('success')).toBe(false);
+  });
+
+  it('opens the notice (no cards) when a gap blocks the activation', async () => {
+    const blocking = { ...GAP, stock: -1, cause: 'STOCK_NOT_POSITIVE' };
+    previewAction.mockImplementation(async () => previewOf({ blockingGaps: [blocking] }));
+    render(<ExpiryUntrackedRow product={product} subdomain="tienda" />);
+
+    clickActivate();
+
+    expect(await screen.findByRole('heading', { name: activationTexts.blockedTitle })).toBeTruthy();
+    expect(screen.queryAllByTestId('expiry-activation-gap-card')).toHaveLength(0);
+  });
+
+  it('keeps the access of a user with only can_manage_stock: activates directly', async () => {
+    // The preview as the server answers for that user: no can_update_products, but can_manage_stock
+    previewAction.mockImplementation(async () => previewOf({ canActivateDirect: false, canDeclareLots: true }));
+    render(<ExpiryUntrackedRow product={product} subdomain="tienda" />);
+
+    clickActivate();
+
+    await waitFor(() => expect(hasToast('success', messages.success.productExpiry.expiryTrackingEnabled)).toBe(true));
+    expect(hasToast('error')).toBe(false);
+  });
+
+  it('refuses with the no-permission toast when the user lacks can_manage_stock', async () => {
+    previewAction.mockImplementation(async () => previewOf({ canActivateDirect: true, canDeclareLots: false }));
+    render(<ExpiryUntrackedRow product={product} subdomain="tienda" />);
+
+    clickActivate();
+
+    await waitFor(() => expect(hasToast('error', activationTexts.noPermission)).toBe(true));
+    expect(hasToast('success')).toBe(false);
+  });
+
+  it('shows the error of the preview when it fails', async () => {
+    previewAction.mockImplementation(async () => ({ hasError: true, message: 'errors.productExpiry.actionFailed', payload: null }));
+    render(<ExpiryUntrackedRow product={product} subdomain="tienda" />);
+
+    clickActivate();
+
+    await waitFor(() => expect(hasToast('error', messages.errors.productExpiry.actionFailed)).toBe(true));
   });
 });
 

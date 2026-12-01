@@ -157,29 +157,92 @@ describe('BatchTabEnableState (through ProductAdminDetailTabs)', () => {
 
   function renderBatchesTab() {
     return render(
-      <ProductAdminDetailTabs productId="p1" tracksExpiry={false} variantsContent={<div>variants</div>} />,
+      <ProductAdminDetailTabs productId="p1" subdomain="shop" tracksExpiry={false} variantsContent={<div>variants</div>} />,
       { nuqs: { searchParams: { tab: 'batches' } } },
     );
   }
+
+  const clickEnable = () => fireEvent.click(screen.getByRole('button', { name: messages.store.productExpiry.enableState.cta }));
+  const activationTexts = messages.store.productExpiry.activation;
+  const GAP = { productId: 'p1', variantId: 'v1', branchId: 'b1', branchName: 'Principal', variantLabel: 'Chica', stock: 5, lots: 0 };
 
   it('shows the translated reason when the server refuses to enable tracking', async () => {
     updateProductAction.mockResolvedValue({ hasError: true, message: REFUSAL_KEY, payload: null });
     renderBatchesTab();
 
-    fireEvent.click(screen.getByRole('button', { name: messages.store.productExpiry.enableState.cta }));
+    clickEnable();
 
     await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
     expect(toastError.mock.calls[0]?.[0]).toBe(REFUSAL_TEXT);
     expect(updateProductAction).toHaveBeenCalledWith('p1', { basicInfo: { tracksExpiry: true } });
+    // Stage 5b: the button goes through the hook, so the preview is asked with the subdomain it now receives
+    expect(previewAction).toHaveBeenCalledWith('shop', 'p1');
   });
 
-  it('falls back to loadError when the refusal carries an empty message', async () => {
+  it('falls back to the generic action-failed text when the refusal carries an empty message', async () => {
     updateProductAction.mockResolvedValue({ hasError: true, message: '', payload: null });
     renderBatchesTab();
 
-    fireEvent.click(screen.getByRole('button', { name: messages.store.productExpiry.enableState.cta }));
+    clickEnable();
 
     await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
-    expect(toastError.mock.calls[0]?.[0]).toBe(LOAD_ERROR_TEXT);
+    // Stage 5b: the fallback of the hook is ACTION_FAILED (loadError stays for turning tracking off)
+    expect(toastError.mock.calls[0]?.[0]).toBe(ACTION_FAILED_TEXT);
+    expect(toastError.mock.calls[0]?.[0]).not.toBe(LOAD_ERROR_TEXT);
+  });
+
+  it('activates directly (updateProductAction) when no stock is without lots', async () => {
+    updateProductAction.mockResolvedValue({ hasError: false, message: 'ok', payload: null });
+    renderBatchesTab();
+
+    clickEnable();
+
+    await waitFor(() => expect(updateProductAction).toHaveBeenCalledTimes(1));
+    expect(updateProductAction).toHaveBeenCalledWith('p1', { basicInfo: { tracksExpiry: true } });
+    expect(toastError).not.toHaveBeenCalled();
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it('opens the lots wizard and does not call updateProductAction when there is stock without lots (with desfase)', async () => {
+    previewAction.mockImplementation(async () => ({
+      ...NO_GAPS_PREVIEW,
+      payload: { ...NO_GAPS_PREVIEW.payload, gaps: [GAP] },
+    }));
+    renderBatchesTab();
+
+    clickEnable();
+
+    expect(await screen.findAllByTestId('expiry-activation-gap-card')).toHaveLength(1);
+    expect(updateProductAction).not.toHaveBeenCalled();
+  });
+
+  it('uses can_update_products for the direct activation: without it, noPermission and nothing is saved', async () => {
+    previewAction.mockImplementation(async () => ({
+      ...NO_GAPS_PREVIEW,
+      payload: { ...NO_GAPS_PREVIEW.payload, canActivateDirect: false, canDeclareLots: true },
+    }));
+    renderBatchesTab();
+
+    clickEnable();
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
+    expect(toastError.mock.calls[0]?.[0]).toBe(activationTexts.noPermission);
+    expect(updateProductAction).not.toHaveBeenCalled();
+  });
+
+  it('shows the enabled content instead of the button when the product already tracks expiry', () => {
+    render(
+      <ProductAdminDetailTabs
+        productId="p1"
+        subdomain="shop"
+        tracksExpiry
+        variantsContent={<div>variants</div>}
+        batchesContent={<div data-testid="batches-content" />}
+      />,
+      { nuqs: { searchParams: { tab: 'batches' } } },
+    );
+
+    expect(screen.getByTestId('batches-content')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: messages.store.productExpiry.enableState.cta })).toBeNull();
   });
 });
