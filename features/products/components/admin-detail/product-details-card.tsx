@@ -207,6 +207,7 @@ export async function ProductDetailsCard({
       <DetailsSection title={t('products.detail.expiryTitle')}>
         <ProductExpiryToggle
           productId={product.id}
+          subdomain={subdomain}
           initialTracksExpiry={product.tracksExpiry ?? false}
           initialExpiryAlertDaysOverride={product.expiryAlertDaysOverride ?? null}
         />

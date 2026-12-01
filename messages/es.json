@@ -4209,7 +4209,8 @@
         "discardConfirm": "Descartar",
         "discardKeep": "Seguir cargando",
         "gapChangedNotice": "El stock cambió mientras cargabas los lotes. Revisá los números.",
-        "gapsClearedNotice": "El stock cambió y ya no quedan unidades sin lote para cargar. Volvé a activar el control."
+        "gapsClearedNotice": "El stock cambió y ya no quedan unidades sin lote para cargar. Volvé a activar el control.",
+        "noPermission": "No tenés permiso para activar el control de vencimientos de este producto. Si tiene stock sin lote, hacen falta los permisos de editar productos y de gestionar stock."
       },
       "pageTitle": "Control de Vencimientos",
       "pageDescription": "Monitoreá lotes de inventario con fecha de vencimiento en todos los productos.",

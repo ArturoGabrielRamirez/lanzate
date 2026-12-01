@@ -4200,7 +4200,8 @@
         "discardConfirm": "Discard",
         "discardKeep": "Keep editing",
         "gapChangedNotice": "The stock changed while you were adding the batches. Check the numbers.",
-        "gapsClearedNotice": "The stock changed and there are no units without a batch left to add. Turn on tracking again."
+        "gapsClearedNotice": "The stock changed and there are no units without a batch left to add. Turn on tracking again.",
+        "noPermission": "You don't have permission to turn on expiry tracking for this product. If it has stock without a batch, you need both the edit products and the manage stock permissions."
       },
       "pageTitle": "Expiry Tracking",
       "pageDescription": "Monitor inventory batches with expiry dates across all products.",

@@ -179,36 +179,42 @@ export function useExpiryActivationForm({
   function confirm() {
     if (!canConfirm) return;
     startTransition(async () => {
-      const result = await activateExpiryWithLotsAction(subdomain, {
-        productId,
-        expectedGaps: preview.gaps.map(({ variantId, branchId, stock, lots: gapLots }) => ({
-          variantId,
-          branchId,
-          stock,
-          lots: gapLots,
-        })),
-        lots,
-      });
+      try {
+        const result = await activateExpiryWithLotsAction(subdomain, {
+          productId,
+          expectedGaps: preview.gaps.map(({ variantId, branchId, stock, lots: gapLots }) => ({
+            variantId,
+            branchId,
+            stock,
+            lots: gapLots,
+          })),
+          lots,
+        });
 
-      if (result.hasError) {
-        if (result.message === PRODUCT_EXPIRY_ERROR_MESSAGES.STOCK_LOT_GAP_CHANGED) {
-          await reloadPreview();
+        if (result.hasError) {
+          if (result.message === PRODUCT_EXPIRY_ERROR_MESSAGES.STOCK_LOT_GAP_CHANGED) {
+            await reloadPreview();
+            return;
+          }
+          toast.error(
+            translateMessageKey(result.message, tGlobal, tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED), result.messageValues),
+          );
+          if (result.message === PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_ALREADY_TRACKING_EXPIRY) closeAndRefresh();
           return;
         }
-        toast.error(
-          translateMessageKey(result.message, tGlobal, tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED), result.messageValues),
-        );
-        if (result.message === PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_ALREADY_TRACKING_EXPIRY) closeAndRefresh();
-        return;
-      }
 
-      toast.success(
-        tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.EXPIRY_ACTIVATED_WITH_LOTS, {
-          lotsCreated: result.payload?.lotsCreated ?? lotCount,
-        }),
-      );
-      onActivated?.();
-      closeAndRefresh();
+        toast.success(
+          tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.EXPIRY_ACTIVATED_WITH_LOTS, {
+            lotsCreated: result.payload?.lotsCreated ?? lotCount,
+          }),
+        );
+        onActivated?.();
+        closeAndRefresh();
+      } catch {
+        // No connection: an error thrown inside a transition action reaches the error boundary. The wizard
+        // stays open with what was typed so the user can try again (nothing to refresh: nothing was closed)
+        toast.error(tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED));
+      }
     });
   }
 

@@ -5,7 +5,7 @@
  * Derived from Prisma types — no manually duplicated interfaces.
  */
 
-import type { PrismaTransactionClient } from '@/features/global/types';
+import type { MessageValues, PrismaTransactionClient } from '@/features/global/types';
 
 import type {
   Prisma,
@@ -806,6 +806,27 @@ export interface ExpiryActivationGapCardProps {
   onChangeCode: (lotId: string, batchCode: string) => void;
   onSplit: () => void;
   onRemove: (lotId: string) => void;
+}
+
+/** The permission the direct activation of an entry point needs (the toggle asks for products, the Vencimientos row for stock). */
+export type ExpiryActivationDirectPermission = 'can_update_products' | 'can_manage_stock';
+
+export interface UseExpiryActivationParams {
+  subdomain: string;
+  productId: string;
+  /** Turns tracking on when there is no stock without lots (each entry point has its own action). */
+  activateDirect: () => Promise<{ hasError: boolean; message: string; messageValues?: MessageValues }>;
+  directPermission: ExpiryActivationDirectPermission;
+  /** Runs once tracking is on (the direct activation or the wizard went through). */
+  onActivated?: () => void;
+}
+
+export interface UseExpiryActivationResult {
+  /** Asks for a fresh preview and then activates directly, opens the wizard or explains why not. */
+  start: () => void;
+  isPending: boolean;
+  /** The wizard element to render next to the entry point (null until there is a preview to show). */
+  wizard: ReactNode;
 }
 
 export interface DisableExpiryTrackingServiceInput {

@@ -30,8 +30,8 @@ import { activationGapKey } from '@/features/product-expiry/utils/expiry-activat
  * Wizard to turn expiry tracking on for a product that has stock: an optional notice about the open
  * orders, then one card per variant × branch to load the initial lots (they have to add up to the stock
  * without a lot, with dates from today on). With stock that can't be declared here (or too many gaps) it
- * only shows the notices. It is not connected to any screen yet: the hook that decides when to open it
- * comes with the entry points.
+ * only shows the notices. It is opened by useExpiryActivation, which decides when to show it (today from
+ * the expiry toggle on the product detail).
  */
 export function ExpiryActivationWizard(props: ExpiryActivationWizardProps) {
   const { open } = props;

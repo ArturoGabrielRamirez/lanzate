@@ -617,6 +617,8 @@ export interface ProductActionsProps {
 
 export interface ProductExpiryToggleProps {
   productId: string;
+  /** Store subdomain: the activation preview and the lots wizard are asked for through it. */
+  subdomain: string;
   initialTracksExpiry: boolean;
   initialExpiryAlertDaysOverride: number | null;
 }
