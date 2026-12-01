@@ -17,16 +17,16 @@ Diseño: `spec.md`. Requisitos: `planning/requirements.md`. Reglas de los agente
 
 ## Etapa 0: avisos, verificaciones y cierre del arreglo de mensajes
 
-Estado: pendiente
+Estado: hecha (2026-11-30, cb30d680c)
 Depende de: nada
 Objetivo: avisar a Arturo, confirmar los datos que el plan supone y dejar el arreglo del mensaje de error del toggle probado y listo para commitear.
 
 Tareas:
 - [ ] **Coordinador: avisar a Arturo ANTES de la etapa 1** (la etapa 1 ya edita `messages/es.json`, `messages/en.json`, `update-full-product.data.ts` y `enable-expiry-tracking.service.ts`; la 2a crea archivos en `features/product-expiry/`). Lista de archivos en la sección 11 del spec. Antes de la 5b se repite solo el recordatorio por `options-variants-step.tsx`.
-- [ ] Confirmar con Horacio la rama de trabajo (hoy `refactor/some-fixes`).
-- [ ] Revisar el cambio sin commitear de `features/products/components/admin-detail/product-expiry-toggle.tsx` y `product-admin-detail-tabs.tsx` (usa `translateMessageKey` con `result.messageValues`): queda como parte de esta etapa.
-- [ ] Verificación de código ya hecha por el planificador, confirmar: el formulario de edición no envía `tracksExpiry` ni `initialBatch` (`features/products/utils/map-form-state-to-update-input.ts:96-132`); `ProductBatch.batchCode` sin unicidad (`prisma/schema.prisma:1966-2007`); las fechas pasadas hoy se permiten (`product-expiry.schema.ts:14,42`).
-- [ ] **Consultas de solo lectura** (la base de desarrollo es la de producción: **solo `SELECT`**). Se corren **con la herramienta SQL de solo lectura del coordinador (Supabase) o se las pide el implementador al coordinador; nunca con un script `bun run <archivo>.ts`** (estándar, sección 4). Anotar los resultados en este archivo («Lo que cambió al implementar»):
+- [x] Confirmar con Horacio la rama de trabajo (hoy `refactor/some-fixes`).
+- [x] Revisar el cambio sin commitear de `features/products/components/admin-detail/product-expiry-toggle.tsx` y `product-admin-detail-tabs.tsx` (usa `translateMessageKey` con `result.messageValues`): queda como parte de esta etapa.
+- [x] Verificación de código ya hecha por el planificador, confirmar: el formulario de edición no envía `tracksExpiry` ni `initialBatch` (`features/products/utils/map-form-state-to-update-input.ts:96-132`); `ProductBatch.batchCode` sin unicidad (`prisma/schema.prisma:1966-2007`); las fechas pasadas hoy se permiten (`product-expiry.schema.ts:14,42`).
+- [x] **Consultas de solo lectura** (la base de desarrollo es la de producción: **solo `SELECT`**). Se corren **con la herramienta SQL de solo lectura del coordinador (Supabase) o se las pide el implementador al coordinador; nunca con un script `bun run <archivo>.ts`** (estándar, sección 4). Anotar los resultados en este archivo («Lo que cambió al implementar»):
   1. Variantes con «stock ilimitado» y filas de `variant_inventory` con cantidad ≠ 0: `SELECT COUNT(*) FROM product_variants v JOIN variant_inventory i ON i.variant_id = v.id WHERE v.track_inventory = false AND i.quantity <> 0;`
   2. Combinaciones con lotes > stock o stock negativo en productos con `tracks_expiry = false`: stock por (variante, sucursal) contra la suma de `product_batches.quantity > 0` de la misma combinación, solo productos con `tracks_expiry = false`; y `SELECT COUNT(*) FROM variant_inventory WHERE quantity < 0;`
   3. Lotes con `quantity > 0` en productos con `tracks_expiry = false`: `SELECT COUNT(*) FROM product_batches b JOIN products p ON p.id = b.product_id WHERE p.tracks_expiry = false AND b.quantity > 0;` (confirma que `stock − lotes` casi nunca difiere del stock).
@@ -45,6 +45,14 @@ Prueba manual:
 2. Ver que el aviso dice por qué se rechaza (stock sin lotes) y no «No se pudieron cargar los lotes».
 
 Estimación: 0,25 días.
+
+### Lo que cambió al implementar (etapa 0)
+
+- Rama de trabajo: `refactor/some-fixes` (decidida por Horacio).
+- Arreglo del mensaje (sin commitear, revisado): `product-expiry-toggle.tsx:39-40` y `product-admin-detail-tabs.tsx:31` usan `translateMessageKey(result.message, tGlobal, t('loadError'), result.messageValues)`. El switch vuelve a apagado (`setTracksExpiry(!checked)`, línea 38) antes del toast; con `message` vacío `translateMessageKey` devuelve `loadError`. En `features/products` no queda otro lugar que active vencimientos y muestre siempre `loadError` (la fila de Vencimientos, `expiry-untracked-row.tsx`, está en `features/product-expiry` y es de la etapa 5b). Falta el test de la etapa (lo escribe el tester).
+- Verificaciones de código: (a) `map-form-state-to-update-input.ts:96-132` no envía `tracksExpiry` ni `initialBatch` (solo lee `configurations.tracksExpiry` en la línea 115 para decidir `initialStockBranchId`); (b) `prisma/schema.prisma:1974` `batchCode String?` sin `@unique` ni `@@unique` (índices en 2001-2005); (c) `product-expiry.schema.ts:29-32` (`createBatchSchema.expiryDate`) y `:50-53` (`declareUntrackedStockSchema.expiryDate`) son `yup.date()` sin `min`: las fechas pasadas se permiten.
+- Consultas de solo lectura (las corrió el coordinador): variantes con stock ilimitado y filas de `variant_inventory` con cantidad ≠ 0: 0; filas con cantidad negativa: 0; combinaciones (variante, sucursal) con lotes > stock en productos con `tracks_expiry = false`: 0; lotes con `quantity > 0` en productos con `tracks_expiry = false`: 0; máximo de filas de `variant_inventory` por producto: 4 (los cinco mayores tienen 4, 3, 3, 3 y 3), así que el tope de 1000 desfases queda muy holgado.
+- Pendiente del coordinador: avisar a Arturo (casilla sin marcar).
 
 ## Etapa 1: regla pura, esquemas y mensajes de error
 
