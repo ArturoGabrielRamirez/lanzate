@@ -13,6 +13,8 @@ Diseño: `spec.md`. Requisitos: `planning/requirements.md`. Reglas de los agente
 
 **Etapas que se pueden mergear por separado:** 0, 1, 2a, 2b, 3, 4, 5a, 5b, 6. Cada una deja la app funcionando (las etapas 1 a 4 no cambian lo que ve el usuario; la 5a es la primera que se nota).
 
+**Condición de publicación (Horacio, 2026-11-30): NO mergear a `dev` ni a `main` antes de la etapa 5a.** Desde la etapa 1, `productHasUntrackedStock` dice «Activá el control desde el detalle del producto: ahí se cargan los lotes con sus fechas», y eso solo es cierto cuando existe el asistente (etapas 4 y 5a). Las commits van en `refactor/some-fixes`, que comparte otra sesión: antes de mergear esa rama, revisar que este trabajo esté completo hasta la 5a, o sacarlo de la rama.
+
 **Mínimo para la beta:** etapas 0, 1, 2a, 2b, 3, 4 y 5a. **Para el lanzamiento público:** 5b y 6.
 
 ## Etapa 0: avisos, verificaciones y cierre del arreglo de mensajes
@@ -56,7 +58,7 @@ Estimación: 0,25 días.
 
 ## Etapa 1: regla pura, esquemas y mensajes de error
 
-Estado: hecha (2026-11-30, 6192c4d76) — QA manual pendiente (mínima, ver reviews/stage-1-tests-1.md)
+Estado: hecha (2026-11-30, 6192c4d76) — QA manual: «b» (remera) aprobada por Horacio con el texto exacto del aviso; «a» no se puede probar a mano (no hay en producción un producto con vencimientos y desfase), queda cubierta por los tests de unidad
 Depende de: etapa 0
 Objetivo: la validación de lotes iniciales, los esquemas y los mensajes existen y están probados, sin tocar la base ni la interfaz.
 
@@ -84,19 +86,19 @@ Estimación: 0,6 días.
 
 ## Etapa 2a: activación atómica (data y servicio)
 
-Estado: pendiente
+Estado: hecha (2026-11-30, e61bca558) — sin interfaz: no hay QA manual
 Depende de: etapa 1
 Objetivo: el servicio de activación atómica funciona con el orden de locks del proyecto, sin acciones, vista previa ni interfaz todavía.
 
 Tareas:
-- [ ] `features/product-expiry/data/run-expiry-activation-transaction.data.ts` (nuevo; modelo `features/employees/data/run-employee-lifecycle-transaction.data.ts`): `prisma.$transaction`, `SET LOCAL lock_timeout = '10s'`, `STOCK_TRANSACTION_OPTIONS`, entrega `PrismaTransactionClient`.
-- [ ] `data/lock-product-for-expiry-activation.data.ts`: `SELECT deleted_at, tracks_expiry FROM products WHERE id AND store_id FOR NO KEY UPDATE`.
-- [ ] `data/lock-product-variants.data.ts`: variantes del producto `ORDER BY id FOR KEY SHARE`, devuelve `id`, `deleted_at` y `track_inventory`.
-- [ ] `data/list-product-stock-pairs.data.ts`: pares (variante, sucursal) de `variant_inventory` del producto.
-- [ ] `data/create-batches.data.ts`: `productBatch.createMany` (sin `variantInventory` ni movimientos), al lado de `create-batch.data.ts`.
-- [ ] `data/set-product-tracks-expiry.data.ts`: `product.update({ where: { id, storeId }, data: { tracksExpiry: true } })` con `tx`.
-- [ ] `data/index.ts`: exports.
-- [ ] `services/activate-expiry-with-lots.service.ts` (nuevo): los diez pasos del spec 4.2, sin importar `prisma`; usa `computeBlockingCause` en el paso 7. Reusa `lockOpenStoreBranchesForStockData`, `lockVariantInventoriesData`, `getStockLotGapsData`, `validateInitialLots`, `BatchStockError`. Va en `services/index.ts`.
+- [x] `features/product-expiry/data/run-expiry-activation-transaction.data.ts` (nuevo; modelo `features/employees/data/run-employee-lifecycle-transaction.data.ts`): `prisma.$transaction`, `SET LOCAL lock_timeout = '10s'`, `STOCK_TRANSACTION_OPTIONS`, entrega `PrismaTransactionClient`.
+- [x] `data/lock-product-for-expiry-activation.data.ts`: `SELECT deleted_at, tracks_expiry FROM products WHERE id AND store_id FOR NO KEY UPDATE`.
+- [x] `data/lock-product-variants.data.ts`: variantes del producto `ORDER BY id FOR KEY SHARE`, devuelve `id`, `deleted_at` y `track_inventory`.
+- [x] `data/list-product-stock-pairs.data.ts`: pares (variante, sucursal) de `variant_inventory` del producto.
+- [x] `data/create-batches.data.ts`: `productBatch.createMany` (sin `variantInventory` ni movimientos), al lado de `create-batch.data.ts`.
+- [x] `data/set-product-tracks-expiry.data.ts`: `product.update({ where: { id, storeId }, data: { tracksExpiry: true } })` con `tx`.
+- [x] `data/index.ts`: exports.
+- [x] `services/activate-expiry-with-lots.service.ts` (nuevo): los diez pasos del spec 4.2, sin importar `prisma`; usa `computeBlockingCause` en el paso 7. Reusa `lockOpenStoreBranchesForStockData`, `lockVariantInventoriesData`, `getStockLotGapsData`, `validateInitialLots`, `BatchStockError`. Va en `services/index.ts`.
 
 Criterio de terminado: con una tx falsa, el servicio toma los locks en el orden del spec y nunca escribe stock; `bunx tsc --noEmit` y eslint limpios; ningún archivo fuera de `*.data.ts` importa `prisma` ni usa `$queryRaw`.
 

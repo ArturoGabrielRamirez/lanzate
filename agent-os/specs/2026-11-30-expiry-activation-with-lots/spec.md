@@ -475,3 +475,9 @@ Decisiones: Horacio respondió P1 a P4 el 2026-11-30 (todas con la opción recom
 - `GapRowVariant` (tipo de `buildStockLotGapRows`) quedó exportado desde `utils/build-stock-lot-gap-rows.ts` y no desde `types/`: menor, anotado en la revisión.
 - `INITIAL_LOT_ERROR_CODE_TO_MESSAGE` (en `constants/messages.ts`) usa `satisfies Record<InitialLotsError['code'], string>`, así que un código nuevo sin mensaje no compila.
 - Se agregaron `EXPIRY_ACTIVATION_MAX_LOTS_PER_GAP = 50` y `EXPIRY_ACTIVATION_BATCH_CODE_MAX_LENGTH = 100` como constantes exportadas (D-10).
+
+### Etapa 2a
+
+- `GapRowVariant` pasó de `utils/build-stock-lot-gap-rows.ts` a `types/product-expiry.types.ts` (exportado por `types/index.ts`), como pide la regla de tipos en `types/`; sin cambio de comportamiento, los únicos usos (el util y su test) se actualizaron.
+- El tope de 50 lotes por combinación (`EXPIRY_ACTIVATION_MAX_LOTS_PER_GAP`) se rechaza en el servicio con `ACTION_FAILED` genérico: el spec no define clave propia (hallazgo menor de la revisión de código 1 de la etapa 2a).
+- `lockVariantInventoriesData` solo bloquea las filas de stock que existen al listarlas (`listProductStockPairsData`, sin lock); una fila creada después la cubre la autoverificación del paso 10 (como dice 4.2).
