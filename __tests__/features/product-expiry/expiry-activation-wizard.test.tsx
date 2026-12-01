@@ -1019,3 +1019,77 @@ describe('ExpiryActivationWizard: notice mode (blocking gaps)', () => {
     expect(activateAction).not.toHaveBeenCalled();
   });
 });
+
+describe('ExpiryActivationWizard: no connection (stage 5a)', () => {
+  const failedToFetch = async () => {
+    throw new Error('Failed to fetch');
+  };
+
+  it('a rejected activation shows the generic toast and keeps the wizard open with what was typed', async () => {
+    activateAction.mockImplementation(failedToFetch);
+    const onActivated = mock(() => {});
+    const { onOpenChange } = renderWizard(makePreview(), { onActivated });
+    fillBothDates();
+
+    fireEvent.click(confirmButton(2));
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
+    expect(toastError.mock.calls[0][0]).toBe(messages.errors.productExpiry.actionFailed);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onActivated).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(toastSuccess).not.toHaveBeenCalled();
+    expect(cards()).toHaveLength(2);
+    expect(dateInputs().map((input) => input.value)).toEqual(['2026-12-10', '2026-12-20']);
+  });
+
+  it('after the failure isPending is false again: fields and buttons are enabled', async () => {
+    activateAction.mockImplementation(failedToFetch);
+    renderWizard(makePreview());
+    fillBothDates();
+
+    fireEvent.click(confirmButton(2));
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect((confirmButton(2) as HTMLButtonElement).disabled).toBe(false));
+    expect(dateInputs()[0].disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'Cancelar' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('it can be tried again and the second attempt goes through (toast, close, refresh, onActivated)', async () => {
+    activateAction.mockImplementationOnce(failedToFetch);
+    const onActivated = mock(() => {});
+    const { onOpenChange } = renderWizard(makePreview(), { onActivated });
+    fillBothDates();
+    fireEvent.click(confirmButton(2));
+    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect((confirmButton(2) as HTMLButtonElement).disabled).toBe(false));
+
+    fireEvent.click(confirmButton(2));
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    expect(activateAction).toHaveBeenCalledTimes(2);
+    expect(toastSuccess).toHaveBeenCalledTimes(1);
+    expect(onActivated).toHaveBeenCalledTimes(1);
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('a rejected reload of the preview (after STOCK_LOT_GAP_CHANGED) also ends in the generic toast, wizard open', async () => {
+    activateAction.mockImplementation(async () => ({
+      hasError: true,
+      message: 'errors.productExpiry.stockLotGapChanged',
+      payload: null,
+    }));
+    previewAction.mockImplementation(failedToFetch);
+    const { onOpenChange } = renderWizard(makePreview());
+    fillBothDates();
+
+    fireEvent.click(confirmButton(2));
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
+    expect(toastError.mock.calls[0][0]).toBe(messages.errors.productExpiry.actionFailed);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(dateInputs().map((input) => input.value)).toEqual(['2026-12-10', '2026-12-20']);
+    await waitFor(() => expect((confirmButton(2) as HTMLButtonElement).disabled).toBe(false));
+  });
+});

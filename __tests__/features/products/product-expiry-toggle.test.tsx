@@ -7,13 +7,17 @@
  * - `ProductExpiryToggle` (the switch in the details card)
  * - `BatchTabEnableState` (the "Habilitar seguimiento" button of the batches tab; not exported, so it
  *   is rendered through `ProductAdminDetailTabs` with `?tab=batches` and `tracksExpiry = false`)
+ *
+ * Stage 5a: the toggle no longer calls `updateProductAction` first. It goes through `useExpiryActivation`,
+ * which asks `getExpiryActivationPreviewAction` and decides (direct activation, wizard, notice, refresh).
+ * That is why the preview action is mocked here (the whole actions barrel) and the toggle gets `subdomain`.
+ * The full decision matrix lives in `__tests__/features/product-expiry/use-expiry-activation-toggle.test.tsx`.
  */
 
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 
+import { mockBarrelExports } from '@/__tests__/helpers/mock-barrel-exports';
 import { cleanup, fireEvent, render, screen, waitFor } from '@/__tests__/helpers/render-with-intl';
-import { ProductAdminDetailTabs } from '@/features/products/components/admin-detail/product-admin-detail-tabs';
-import { ProductExpiryToggle } from '@/features/products/components/admin-detail/product-expiry-toggle';
 import messages from '@/messages/es.json';
 
 // Radix Tabs asks for requestAnimationFrame, which happy-dom doesn't provide as a global here
@@ -22,18 +26,60 @@ globalThis.cancelAnimationFrame ??= ((id: number) => clearTimeout(id)) as typeof
 
 const updateProductAction = mock();
 const toastError = mock();
+const refresh = mock(() => {});
+const previewAction = mock(async (_subdomain: string, _productId: string): Promise<unknown> => ({}));
+const activateAction = mock(async (_subdomain: string, _input: unknown): Promise<unknown> => ({}));
 
+/** A preview of a product with no stock without lots: the toggle activates it directly. */
+const NO_GAPS_PREVIEW = {
+  hasError: false,
+  message: '',
+  payload: {
+    alreadyTracking: false,
+    tooManyGaps: false,
+    gaps: [],
+    blockingGaps: [],
+    openOrders: null,
+    canActivateDirect: true,
+    canDeclareLots: true,
+    today: '2026-12-01',
+  },
+};
+
+mock.module('@/features/global/hooks/use-mobile', () => ({ useIsMobile: () => false }));
+// Everything else from next/navigation stays real; only the router is replaced
+const actualNavigation = await import('next/navigation');
+mock.module('next/navigation', () => ({
+  ...actualNavigation,
+  useRouter: () => ({ refresh, push: () => {}, replace: () => {}, back: () => {}, forward: () => {}, prefetch: () => {} }),
+}));
 mock.module('@/features/products/actions/update-product.action', () => ({
   updateProductAction: (...args: unknown[]) => updateProductAction(...args),
 }));
+mock.module('@/features/product-expiry/actions', () =>
+  mockBarrelExports('features/product-expiry/actions/index.ts', {
+    getExpiryActivationPreviewAction: previewAction,
+    activateExpiryWithLotsAction: activateAction,
+  }),
+);
 
 mock.module('sonner', () => ({
   toast: { error: (...args: unknown[]) => toastError(...args), success: mock(), info: mock() },
 }));
 
+const { ProductAdminDetailTabs } = await import('@/features/products/components/admin-detail/product-admin-detail-tabs');
+const { ProductExpiryToggle } = await import('@/features/products/components/admin-detail/product-expiry-toggle');
+
+beforeEach(() => {
+  refresh.mockClear();
+  previewAction.mockClear();
+  previewAction.mockImplementation(async () => NO_GAPS_PREVIEW);
+});
+
 const REFUSAL_KEY = 'errors.productExpiry.productHasUntrackedStock';
 const REFUSAL_TEXT = messages.errors.productExpiry.productHasUntrackedStock;
 const LOAD_ERROR_TEXT = messages.store.productExpiry.loadError;
+const ACTION_FAILED_TEXT = messages.errors.productExpiry.actionFailed;
 
 describe('ProductExpiryToggle', () => {
   beforeEach(() => {
@@ -46,7 +92,12 @@ describe('ProductExpiryToggle', () => {
 
   function renderToggle() {
     return render(
-      <ProductExpiryToggle productId="p1" initialTracksExpiry={false} initialExpiryAlertDaysOverride={null} />,
+      <ProductExpiryToggle
+        productId="p1"
+        subdomain="shop"
+        initialTracksExpiry={false}
+        initialExpiryAlertDaysOverride={null}
+      />,
     );
   }
 
@@ -62,17 +113,23 @@ describe('ProductExpiryToggle', () => {
     expect(toastError.mock.calls[0]?.[0]).toBe(REFUSAL_TEXT);
     expect(toastError.mock.calls[0]?.[0]).not.toBe(LOAD_ERROR_TEXT);
     expect(updateProductAction).toHaveBeenCalledWith('p1', { basicInfo: { tracksExpiry: true } });
+    // Stage 5a: this refusal means "stock appeared meanwhile", so the hook looks once more (two previews, two
+    // activation attempts) and then shows the reason a single time
+    expect(previewAction).toHaveBeenCalledTimes(2);
+    expect(updateProductAction).toHaveBeenCalledTimes(2);
     await waitFor(() => expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('false'));
   });
 
-  it('falls back to loadError when the refusal carries an empty message', async () => {
+  it('falls back to the generic action-failed text when the refusal carries an empty message', async () => {
     updateProductAction.mockResolvedValue({ hasError: true, message: '', payload: null });
     renderToggle();
 
     fireEvent.click(screen.getByRole('switch'));
 
     await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
-    expect(toastError.mock.calls[0]?.[0]).toBe(LOAD_ERROR_TEXT);
+    // Stage 5a: the fallback of the hook is ACTION_FAILED (loadError stays for turning tracking off)
+    expect(toastError.mock.calls[0]?.[0]).toBe(ACTION_FAILED_TEXT);
+    expect(previewAction).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('false'));
   });
 
@@ -84,7 +141,8 @@ describe('ProductExpiryToggle', () => {
 
     await waitFor(() => expect(updateProductAction).toHaveBeenCalledTimes(1));
     expect(toastError).not.toHaveBeenCalled();
-    expect(screen.getAllByRole('switch')[0]?.getAttribute('aria-checked')).toBe('true');
+    // The switch turns on after the await (onActivated), not by hand
+    await waitFor(() => expect(screen.getAllByRole('switch')[0]?.getAttribute('aria-checked')).toBe('true'));
   });
 });
 
