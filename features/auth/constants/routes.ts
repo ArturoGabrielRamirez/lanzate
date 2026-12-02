@@ -48,5 +48,8 @@ export const AUTH_RESET_PASSWORD_UPDATE_ROUTE = '/reset-password/update';
 export const AUTH_CONFIRM_ROUTE = '/auth/confirm';
 export const AUTH_RESET_PASSWORD_CONFIRMATION_ROUTE = '/reset-password/confirmation';
 
+/** Longest path (with its query) the proxy puts in the login `redirect` param. */
+export const LOGIN_REDIRECT_MAX_LENGTH = 1024;
+
 /** Origin of the app when NEXT_PUBLIC_APP_URL is not set */
 export const DEFAULT_APP_URL = 'https://lanzate.app';

@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import createIntlMiddleware from 'next-intl/middleware';
 
+import { buildLoginRedirectValue } from '@/features/auth/utils/build-login-redirect';
 import { isAllowedDuringPendingDeletion } from '@/features/auth/utils/deletionGate';
 import {
   isProtectedRoute,
@@ -25,7 +26,8 @@ import { updateSession } from '@/lib/supabase/proxy';
  * 3. Refreshes the Supabase authentication session
  * 4. Protects routes based on authentication status
  * 5. Redirects authenticated users away from login/signup
- * 6. Redirects unauthenticated users away from protected routes
+ * 6. Redirects unauthenticated users away from protected routes, to
+ *    /login?redirect=<path without locale, with the page's own query>
  *
  * The proxy chains multiple middleware functions:
  * 1. Subdomain detection and rewriting
@@ -101,9 +103,14 @@ export async function proxy(request: NextRequest) {
   // Redirect unauthenticated users away from protected routes
   if (!isAuthenticated && isProtectedRoute(pathnameWithoutLocale)) {
     const url = request.nextUrl.clone();
+    // Nothing of the original address travels as a login param (message, error...)
+    url.search = '';
     url.pathname = `/${locale}/login`;
-    // Optionally add callbackUrl for post-login redirect
-    url.searchParams.set('callbackUrl', pathname);
+    // `redirect` is the param the login page, Google/Facebook and the callback read.
+    // It carries the path without locale (the login form's router adds it back) and
+    // the requested page's own query, so the visitor lands exactly where they were.
+    const redirect = buildLoginRedirectValue(pathnameWithoutLocale, request.nextUrl.search);
+    if (redirect) url.searchParams.set('redirect', redirect);
     return NextResponse.redirect(url);
   }
 
