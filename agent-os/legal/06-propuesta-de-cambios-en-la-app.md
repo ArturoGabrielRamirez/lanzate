@@ -146,3 +146,25 @@ Especificación y tareas en `agent-os/specs/withdrawal-button.md` y `withdrawal-
 
 **Etapas siguientes:** 2) avisos a la tienda, pestaña "Arrepentimientos", responder por mail con registro, estados y mail al comprador; 3) botón por tarjeta en "Mis pedidos", enlace desde el seguimiento y datos precargados con sesión. No publicar la etapa 1 sola en producción: la tienda no se enteraría de las solicitudes.
 
+
+## 14. Cambios de autenticación y sesión que los textos aún no recogen (02/12/2026)
+
+Surgen de las ramas mergeadas en `dev` entre el 25/11 y el 29/11/2026 (traspaso de sesión a las tiendas, pantalla «Continuar como», marca de cierre de sesión, cierre de otras sesiones al cambiar la contraseña, mail de confirmación de pedido). Detalle técnico en `agent-os/specs/2026-11-26-store-session-handoff/` y `agent-os/specs/2026-11-28-password-change-sessions/`. **Los documentos 01 a 05 no se tocan hasta que conteste la abogada** (ya tiene los PDF): estos puntos van en la lista de diferencias que se le pasa de una vez.
+
+**1. Cookies (documento 03, sección 2.1, punto 1 «Sesión e inicio de sesión»).** Hoy dice solo que son cookies de Supabase que mantienen la sesión. Ahora:
+- Cada tienda, en su propio subdominio, tiene **su propia sesión** (cookies que valen solo para ese subdominio; antes eran una sola sesión compartida por todos los subdominios). Entrar a una tienda se hace pasando por la raíz y volviendo con un código sellado (cifrado AES-256-GCM) que vence a los 60 segundos y viaja en la dirección de redireccionamiento.
+- Dos cookies técnicas nuevas, propias y necesarias, sin datos personales: un estado temporal del inicio de sesión en la tienda (vence a los 30 minutos) y una **marca de cierre de sesión en la tienda** (`lz-store-logout`, vence a los 7 días) que sirve para preguntar con qué cuenta se quiere volver a entrar en vez de entrar solo. Propuesta de texto: sumarlas a la lista de necesarias, con su duración.
+- Pregunta para la abogada: confirmar que son «necesarias» y no requieren consentimiento previo.
+- Esto refuerza el punto 4 de «Puntos a validar» del documento 03: el aviso de cookies no se muestra en las tiendas públicas y ahí viven la sesión de la tienda, la marca de cierre y el carrito.
+
+**2. Pantalla «Continuar como» (Política de Privacidad).** Al volver a una tienda tras cerrar sesión en ella, la raíz muestra a la propia persona su usuario, correo y avatar para que elija la cuenta. No se comparten datos con la tienda más allá de lo que ya ocurre al comprar. Sin cambio de texto necesario; informarlo a la abogada.
+
+**3. Seguridad de la cuenta (Privacidad, sección de seguridad, y Términos).** Cambiar la contraseña o recuperarla con «olvidé mi contraseña» **cierra todas las otras sesiones de la cuenta**, también las de las tiendas, y el aviso lo dice. Propuesta: una frase en la sección de medidas de seguridad de la Política de Privacidad («al cambiar la contraseña cerramos las demás sesiones abiertas de su cuenta») y, si la abogada lo cree útil, mencionar en los Términos el deber de proteger la contraseña y cambiarla ante sospecha de acceso ajeno.
+
+**4. Mail de confirmación de pedido (Privacidad).** Desde el 26/11 se envía un mail al comprador, también invitado, con número de pedido, productos, total, forma de pago, retiro o entrega, contacto de la sucursal y enlace al botón de arrepentimiento (`agent-os/specs/order-confirmation-email.md`). Resend ya figura como proveedor. Revisar que la sección de finalidades de la Política mencione los mails transaccionales del pedido (confirmación, descarga digital y reserva vencida) y que la base legal sea la ejecución de la compra.
+
+**5. Arrepentimiento (documentos 05 y 06 sección 13).** Se mergearon el formulario y el panel de solicitudes (#568 y #570); verificar qué etapas quedaron funcionando. Revisar que el documento 05 y la sección 13 reflejen lo que quedó funcionando; las preguntas 4 y 5 para la abogada siguen abiertas.
+
+**6. Inicio de sesión con Facebook.** Está deshabilitado hasta que se verifique la empresa en Meta. Los textos lo nombran (Privacidad: datos que entrega Facebook y proveedor Meta; Cookies, sección 3). Decidir si se mantienen hasta habilitarlo o se ajustan, y qué decir en los textos provisorios de la beta (`agent-os/legal/provisional/`).
+
+**7. Publicación.** Los textos publicados en `/es/legal` se cargan a mano y cada publicación obliga a reaceptar los Términos; juntar estos cambios en una sola versión.
