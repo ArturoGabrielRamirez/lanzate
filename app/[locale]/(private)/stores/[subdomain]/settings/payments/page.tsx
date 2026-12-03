@@ -5,13 +5,9 @@ import { Suspense } from "react";
 import { requireAuth } from "@/features/auth/utils";
 import { MercadoPagoConnectSkeleton } from "@/features/marketplace/components/mercadopago-connect-skeleton";
 import { PaymentsMercadoPagoConnectSection } from "@/features/marketplace/components/payments-mercadopago-connect-section";
-import { PaymentsMinimumsTaxesSection } from "@/features/stores/components/settings/payments/payments-minimums-taxes-section";
-import { PaymentsMinimumsTaxesSkeleton } from "@/features/stores/components/settings/payments/payments-minimums-taxes-skeleton";
 import { PaymentsPaymentSettingsSection } from "@/features/stores/components/settings/payments/payments-payment-settings-section";
 import { PaymentsPaymentSettingsSkeleton } from "@/features/stores/components/settings/payments/payments-payment-settings-skeleton";
 import { PaymentsReservationDeadlinesSection } from "@/features/stores/components/settings/payments/payments-reservation-deadlines-section";
-import { PaymentsShippingSettingsSection } from "@/features/stores/components/settings/payments/payments-shipping-settings-section";
-import { PaymentsShippingSettingsSkeleton } from "@/features/stores/components/settings/payments/payments-shipping-settings-skeleton";
 import { StoreAccessDenied } from "@/features/stores/components/store-access-denied";
 import { getStoreAccessContextData } from "@/features/stores/data/get-store-access-context.data";
 import { PaymentsAccordionProvider } from "@/features/stores/providers/payments-accordion-provider";
@@ -54,12 +50,6 @@ export default async function StorePaymentsPage({ params }: StorefrontPageProps)
             storeId={storeId}
             subdomain={subdomain}
           />
-        </Suspense>
-        <Suspense fallback={<PaymentsShippingSettingsSkeleton />}>
-          <PaymentsShippingSettingsSection storeId={storeId} />
-        </Suspense>
-        <Suspense fallback={<PaymentsMinimumsTaxesSkeleton />}>
-          <PaymentsMinimumsTaxesSection storeId={storeId} />
         </Suspense>
         <Suspense fallback={null}>
           <PaymentsReservationDeadlinesSection storeId={storeId} />

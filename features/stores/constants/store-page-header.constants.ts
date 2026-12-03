@@ -33,9 +33,11 @@ export function getSettingsSubsectionConfig(
   return {
     general:    { title: t("settingsGeneral"),    label: t("settingsGeneral") },
     payments:   { title: t("settingsPayments"),   label: t("settingsPayments") },
+    shipping:   { title: t("settingsShipping"),   label: t("settingsShipping") },
     pos:        { title: t("settingsPos"),        label: t("settingsPos") },
     alerts:     { title: t("settingsAlerts"),     label: t("settingsAlerts") },
     appearance: { title: t("settingsAppearance"), label: t("settingsAppearance") },
+    legal:      { title: t("settingsLegal"),      label: t("settingsLegal") },
     danger:     { title: t("settingsDanger"),     label: t("settingsDanger") },
   };
 }
