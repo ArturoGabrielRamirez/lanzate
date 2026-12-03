@@ -2864,14 +2864,14 @@
         "title": "Cobros",
         "description": "Conectá Mercado Pago y configurá los medios de pago y los plazos de reserva de tu tienda",
         "globalSettings": {
-          "tag": "PAGOS — 01",
+          "tag": "PAGOS — 02",
           "unsaved": "Sin guardar",
           "title": "Configuración de pagos",
           "description": "Configurá las opciones de pago disponibles para tus clientes al finalizar la compra",
           "save": "Guardar",
           "saveComingSoon": "Próximamente",
           "shipping": {
-            "tag": "ENVÍO — 03",
+            "tag": "ENVÍO — 01",
             "title": "Configuración de envío",
             "description": "Configurá tarifas fijas y umbrales de envío gratis para entregas"
           },
@@ -2981,7 +2981,7 @@
           "commissionTooltip": "Solo aplica al QR generado en caja. Efectivo, transferencia y alias no tienen comisión. Con plan PRO o ENTERPRISE esta comisión no aplica."
         },
         "reservationDeadlines": {
-          "tag": "PLAZOS — 04",
+          "tag": "PLAZOS — 03",
           "unsaved": "Sin guardar",
           "title": "Plazo de reserva",
           "description": "Cuánto tiempo un pedido online sin pagar aparta el stock. Al vencer, se cancela solo y los productos se liberan. Vale para los pedidos nuevos.",
