@@ -510,3 +510,7 @@ Etapa 6b (revisión de código 1, 2026-12-03):
 
 - `store.settings.payments.description` se reescribió ("Conectá Mercado Pago y configurá los medios de pago y los plazos de reserva de tu tienda" / en equivalente): el texto viejo prometía "checkout" y la pantalla ya no trae envío ni mínimos.
 - `store.storePageHeader.settingsGeneral` ("Configuración general") no se tocó: el menú dice "General" y la miga de pan "Configuración general". Se deja así (el plan no pedía cambiarlo); es la única sección cuya miga no repite el texto del menú.
+
+Etapa 7 (revisión de código 1, 2026-12-03):
+
+- Sin diferencias con el plan. Detalle: la guardia devuelve la tienda leída en la misma petición (`cache()` de React vive solo dentro de una petición, así que en la acción es un dato fresco); el "sin cambios" compara contra eso. Los placeholders de la tarjeta reusan los de `store.create.form` ("Mi Tienda Increible", "Describe tu tienda..."): están sin tilde y en tuteo, anotado como observación menor.
