@@ -14,7 +14,6 @@ import { PosPermissionsSection } from "@/features/stores/components/settings/pos
 import { PosPermissionsSkeleton } from "@/features/stores/components/settings/pos/pos-permissions-skeleton";
 import { StoreAccessDenied } from "@/features/stores/components/store-access-denied";
 import { getStoreAccessContextData } from "@/features/stores/data/get-store-access-context.data";
-import { PosAccordionProvider } from "@/features/stores/providers/pos-accordion-provider";
 import type { StorefrontPageProps } from "@/features/stores/types";
 
 import type { Metadata } from "next";
@@ -43,23 +42,21 @@ export default async function StorePosSettingsPage({ params }: StorefrontPagePro
     isCashRegistersAvailable(storeId) && (accessContext.isOwner || accessContext.permissions.can_manage_branches === true);
 
   return (
-    <PosAccordionProvider>
-      <div className="flex flex-col gap-6">
-        <Suspense fallback={<PosCheckoutSkeleton />}>
-          <PosCheckoutSection storeId={storeId} />
+    <div className="flex flex-col gap-6">
+      <Suspense fallback={<PosCheckoutSkeleton />}>
+        <PosCheckoutSection storeId={storeId} />
+      </Suspense>
+      <Suspense fallback={<PosPermissionsSkeleton />}>
+        <PosPermissionsSection storeId={storeId} />
+      </Suspense>
+      <Suspense fallback={<PosDisplaySkeleton />}>
+        <PosDisplaySection storeId={storeId} />
+      </Suspense>
+      {canConfigureCash && (
+        <Suspense fallback={<PosCashSkeleton />}>
+          <PosCashSection storeId={storeId} />
         </Suspense>
-        <Suspense fallback={<PosPermissionsSkeleton />}>
-          <PosPermissionsSection storeId={storeId} />
-        </Suspense>
-        <Suspense fallback={<PosDisplaySkeleton />}>
-          <PosDisplaySection storeId={storeId} />
-        </Suspense>
-        {canConfigureCash && (
-          <Suspense fallback={<PosCashSkeleton />}>
-            <PosCashSection storeId={storeId} />
-          </Suspense>
-        )}
-      </div>
-    </PosAccordionProvider>
+      )}
+    </div>
   );
 }

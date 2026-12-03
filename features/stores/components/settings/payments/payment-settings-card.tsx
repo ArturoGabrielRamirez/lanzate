@@ -21,7 +21,6 @@ import { Title } from "@/features/global/components/typography/title/title";
 import { ACCOUNT_PAYMENT_AVAILABLE } from "@/features/sales/constants/payment-methods";
 import { updateStorePaymentCheckoutSettingsAction } from "@/features/stores/actions/update-store-payment-checkout-settings.action";
 import { BranchPaymentCard } from "@/features/stores/components/settings/payments/branch-payment-card";
-import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
 import type { PaymentSettingsCardProps } from "@/features/stores/types/components";
 
 export function PaymentSettingsCard({
@@ -33,7 +32,6 @@ export function PaymentSettingsCard({
   const t = useTranslations("store.settings.payments.globalSettings");
   const tBranch = useTranslations("store.settings.payments.branchMethods");
   const [isPending, startTransition] = useTransition();
-  const { isExpanded, toggle } = usePaymentsAccordionSection("payment");
 
   const [multiplePayments, setMultiplePayments] = useState(
     checkoutSettings.multiplePaymentsEnabled,
@@ -76,7 +74,6 @@ export function PaymentSettingsCard({
       title={t("title")}
       description={t("description")}
       status={isDirty ? <Badge variant="warning">{t("unsaved")}</Badge> : undefined}
-      collapsible={{ expanded: isExpanded, onToggle: toggle }}
       footer={
         isDirty ? (
           <div className="flex justify-end p-3">
@@ -90,7 +87,7 @@ export function PaymentSettingsCard({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             icon={<Layers />}
             iconVariant="primary"
@@ -107,7 +104,7 @@ export function PaymentSettingsCard({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             icon={<Clock />}
             iconVariant="primary"
@@ -124,7 +121,7 @@ export function PaymentSettingsCard({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             icon={<BookmarkCheck />}
             iconVariant="primary"
@@ -143,7 +140,7 @@ export function PaymentSettingsCard({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             icon={<UserCheck />}
             iconVariant="primary"
@@ -163,7 +160,7 @@ export function PaymentSettingsCard({
             <Item
               variant="ghost"
               rounded="none"
-              padding="md"
+              padding="none"
               size="sm"
               icon={<Handshake />}
               iconVariant="primary"
@@ -181,7 +178,7 @@ export function PaymentSettingsCard({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             icon={<Building2 />}
             iconVariant="primary"
@@ -196,7 +193,7 @@ export function PaymentSettingsCard({
             }
           />
         {perBranchMethods && branches.length > 0 && (
-          <div className="flex flex-col gap-3 border-t border-border pt-4">
+          <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Title size="xs">{tBranch("title")}</Title>
               <Badge variant="muted">{branches.length}</Badge>

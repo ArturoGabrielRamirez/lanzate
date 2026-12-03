@@ -13,14 +13,12 @@ import { OptionSelect } from "@/features/global/components/option-select/option-
 import { SettingsSection } from "@/features/global/components/settings-section";
 import { updateStorePosCheckoutSettingsAction } from "@/features/stores/actions/update-store-pos-checkout-settings.action";
 import { POS_CHECKOUT_MODES, POS_FULFILLMENT_TYPES } from "@/features/stores/constants/pos-settings.constants";
-import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
 import type { PosCheckoutCardProps } from "@/features/stores/types/components";
 import type { PosCheckoutFormState } from "@/features/stores/types/pos-settings.types";
 
 export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
   const t = useTranslations("store.settings.pos");
   const [isPending, startTransition] = useTransition();
-  const { isExpanded, toggle } = usePosAccordionSection("checkout");
 
   const [form, setForm] = useState<PosCheckoutFormState>({
     defaultCheckoutMode: settings.defaultCheckoutMode,
@@ -51,7 +49,6 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
       title={t("checkout.title")}
       description={t("checkout.description")}
       status={isDirty ? <Badge variant="warning">{t("unsaved")}</Badge> : undefined}
-      collapsible={{ expanded: isExpanded, onToggle: toggle }}
       footer={
         isDirty ? (
           <div className="flex justify-end p-3">
@@ -63,7 +60,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
       }
     >
           <Item
-            variant="ghost" rounded="none" padding="md" size="sm"
+            variant="ghost" rounded="none" padding="none" size="sm"
             icon={<ShoppingCart />} iconVariant="primary"
             label={t("checkout.defaultMode.label")}
             description={t("checkout.defaultMode.description")}
@@ -79,7 +76,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
             }
           />
           <Item
-            variant="ghost" rounded="none" padding="md" size="sm"
+            variant="ghost" rounded="none" padding="none" size="sm"
             icon={<Truck />} iconVariant="primary"
             label={t("checkout.defaultFulfillment.label")}
             description={t("checkout.defaultFulfillment.description")}
@@ -95,7 +92,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
             }
           />
           <Item
-            variant="ghost" rounded="none" padding="md" size="sm"
+            variant="ghost" rounded="none" padding="none" size="sm"
             icon={<Percent />} iconVariant="primary"
             label={t("checkout.depositPercent.label")}
             description={t("checkout.depositPercent.description")}

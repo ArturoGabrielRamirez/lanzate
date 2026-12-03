@@ -1,4 +1,5 @@
-import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button"
+import { Children } from "react"
+
 import { IndustrialCard } from "@/features/global/components/industrial-card"
 import { Text } from "@/features/global/components/typography/text/text"
 import { Title } from "@/features/global/components/typography/title/title"
@@ -6,28 +7,21 @@ import type { SettingsSectionProps } from "@/features/global/types/settings-sect
 
 /**
  * Common frame of every settings screen card: IndustrialCard strip with the tag, then title,
- * description and the rows. The save button always goes in `footer`, so it sits in the same place
- * on every screen. With `collapsible` the strip carries the expand toggle and the body hides.
+ * description and the rows. The rows are always visible, one under another with a hairline between
+ * them (like the rows of a detail card), and tight: they carry no padding of their own, the frame
+ * gives each one a small vertical space. The save button always goes in `footer`, so it sits in the
+ * same place on every screen.
  */
-export function SettingsSection({ tag, title, description, status, footer, action, collapsible, destructive, children }: SettingsSectionProps) {
-  const isOpen = !collapsible || collapsible.expanded
+export function SettingsSection({ tag, title, description, status, footer, action, destructive, children }: SettingsSectionProps) {
+  const rows = Children.toArray(children)
 
   return (
     <IndustrialCard
       className={destructive ? "border-destructive/40 [&>div:first-of-type]:text-destructive" : undefined}
       tag={tag}
       rev={status}
-      action={
-        action || collapsible ? (
-          <>
-            {action}
-            {collapsible && (
-              <ExpandToggleButton isExpanded={collapsible.expanded} onToggle={collapsible.onToggle} className="text-muted-foreground" />
-            )}
-          </>
-        ) : undefined
-      }
-      footer={isOpen ? footer : undefined}
+      action={action}
+      footer={footer}
     >
       <div className="flex flex-col gap-1 px-4 py-4">
         <Title size="sm">{title}</Title>
@@ -37,7 +31,17 @@ export function SettingsSection({ tag, title, description, status, footer, actio
           </Text>
         )}
       </div>
-      {isOpen && children && <div className="flex flex-col gap-3 border-t border-border p-4">{children}</div>}
+      {rows.length > 0 && (
+        <div className="flex flex-col border-t border-border px-4">
+          {rows.map((row, index) => (
+            // Each row draws its own line: the rows are Items with a (transparent) border of their
+            // own, which would win over a `divide-y` of the parent.
+            <div key={index} className="border-b border-border py-2 last:border-b-0">
+              {row}
+            </div>
+          ))}
+        </div>
+      )}
     </IndustrialCard>
   )
 }

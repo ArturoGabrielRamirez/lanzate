@@ -24,7 +24,7 @@ export function PaymentsPaymentSettingsSkeleton() {
         {items.map(({ key, Icon }) => (
           <Item
             key={key}
-            variant="ghost" rounded="none" padding="md" size="sm"
+            variant="ghost" rounded="none" padding="none" size="sm"
             icon={<Icon />} iconVariant="primary"
             label={t(`${key}.label`)}
             description={<Skeleton className="h-3 w-48 mt-0.5" />}

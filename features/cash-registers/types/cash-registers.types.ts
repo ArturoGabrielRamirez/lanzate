@@ -949,9 +949,6 @@ export interface CashSettingsPanelProps {
   settings: StoreCashSettingsRow;
   /** After a successful save (the action already revalidates the pages that show the settings). */
   onSaved?: () => void;
-  /** The card is open: `settings/pos` opens one card at a time. */
-  isExpanded: boolean;
-  onToggle: () => void;
 }
 
 export interface CashSettingsFormValues {

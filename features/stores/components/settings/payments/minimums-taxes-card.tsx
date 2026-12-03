@@ -14,14 +14,12 @@ import { formatCurrency } from "@/features/global/utils/format-currency";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateStoreOrderLimitsCheckoutSettingsAction } from "@/features/stores/actions/update-store-order-limits-checkout-settings.action";
 import { updateStoreTaxRateAction } from "@/features/stores/actions/update-store-tax-rate.action";
-import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
 import type { MinimumsTaxesCardProps } from "@/features/stores/types/components";
 
 export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }: MinimumsTaxesCardProps) {
   const tMin = useTranslations("store.settings.payments.globalSettings");
   const tTax = useTranslations("store.settings.payments.taxRate");
   const tGlobal = useTranslations();
-  const { isExpanded, toggle } = usePaymentsAccordionSection("minimums");
 
   // ── Minimum order state ──────────────────────────────────────────────────
   const [minSavedValue, setMinSavedValue] = useState<number | null>(checkoutSettings.minimumOrderAmount);
@@ -123,12 +121,11 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
       tag={tMin("orderLimits.tag")}
       title={tMin("orderLimits.title")}
       description={tMin("orderLimits.description")}
-      collapsible={{ expanded: isExpanded, onToggle: toggle }}
     >
 
           {/* Minimum order amount */}
           <Item
-            variant="ghost" rounded="none" padding="md" size="sm"            icon={<HandCoins />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"            icon={<HandCoins />} iconVariant="primary"
             label={tMin("minimumOrder.label")}
             description={minSavedValue !== null && !minEditing ? formatCurrency(minSavedValue) : tMin("minimumOrder.description")}
             suffix={
@@ -172,7 +169,7 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
 
           {/* Maximum order amount — online store only */}
           <Item
-            variant="ghost" rounded="none" padding="md" size="sm"            icon={<ShieldAlert />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"            icon={<ShieldAlert />} iconVariant="primary"
             label={tMin("maximumOrder.label")}
             description={maxSavedValue !== null && !maxEditing ? formatCurrency(maxSavedValue) : tMin("maximumOrder.description")}
             suffix={
@@ -216,7 +213,7 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
 
           {/* Tax rate */}
           <Item
-            variant="ghost" rounded="none" padding="md" size="sm"            icon={<Percent />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"            icon={<Percent />} iconVariant="primary"
             label={tTax("field.label")}
             description={taxSavedValue !== null && !taxEditing ? `${taxSavedValue}%` : tTax("field.description")}
             suffix={

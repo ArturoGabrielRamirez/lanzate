@@ -14,12 +14,12 @@ export function AlertSettingsSkeleton() {
     return (
         <SettingsSection tag={t("tag")} title={t("title")} description={t("description")}>
                 <Item
-                    variant="warning" rounded="none" padding="md" size="sm"
+                    variant="warning" rounded="none" padding="none" size="sm"
                     icon={<Bell />} iconVariant="warning"
                     label={t("comingSoon")}
                 />
                 <Item
-                    variant="ghost" rounded="none" padding="md" size="sm"
+                    variant="ghost" rounded="none" padding="none" size="sm"
                     icon={<Bell />} iconVariant="primary"
                     label={t("master.label")}
                     description={<Skeleton className="h-3 w-48 mt-0.5" />}
@@ -28,7 +28,7 @@ export function AlertSettingsSkeleton() {
                 {ALERT_SKELETON_ITEMS.map(({ key, icon: Icon, showsEmailField }) => (
                     <div key={key} className="flex flex-col gap-2">
                         <Item
-                            variant="ghost" rounded="none" padding="md" size="sm" className="opacity-50"
+                            variant="ghost" rounded="none" padding="none" size="sm" className="opacity-50"
                             icon={<Icon />} iconVariant="primary"
                             label={t(`${key}.title`)}
                             description={<Skeleton className="h-3 w-48 mt-0.5" />}
@@ -43,7 +43,7 @@ export function AlertSettingsSkeleton() {
                     </div>
                 ))}
                 <Item
-                    variant="ghost" rounded="none" padding="md" size="sm"
+                    variant="ghost" rounded="none" padding="none" size="sm"
                     icon={<CalendarClock />} iconVariant="primary"
                     label={t("expiryThreshold.label")}
                     description={t("expiryThreshold.description")}

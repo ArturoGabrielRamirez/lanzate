@@ -12,7 +12,6 @@ import { Item } from "@/features/global/components/item/item";
 import { SettingsSection } from "@/features/global/components/settings-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { updateStoreShippingCheckoutSettingsAction } from "@/features/stores/actions/update-store-shipping-checkout-settings.action";
-import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
 import type { ShippingSettingsCardProps } from "@/features/stores/types/components";
 
 export function ShippingSettingsCard({
@@ -20,7 +19,6 @@ export function ShippingSettingsCard({
   checkoutSettings,
 }: ShippingSettingsCardProps) {
   const t = useTranslations("store.settings.payments.globalSettings");
-  const { isExpanded, toggle } = usePaymentsAccordionSection("shipping");
 
   // ── Flat rate state ──────────────────────────────────────────────────────
   const [flatSavedValue, setFlatSavedValue] = useState<number | null>(
@@ -115,14 +113,13 @@ export function ShippingSettingsCard({
       tag={t("shipping.tag")}
       title={t("shipping.title")}
       description={t("shipping.description")}
-      collapsible={{ expanded: isExpanded, onToggle: toggle }}
     >
 
           {/* Flat shipping rate */}
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             icon={<Truck />}
             iconVariant="primary"
@@ -177,7 +174,7 @@ export function ShippingSettingsCard({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             icon={<Package />}
             iconVariant="primary"

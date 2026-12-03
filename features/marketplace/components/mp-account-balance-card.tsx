@@ -22,7 +22,7 @@ export function MpAccountBalanceCard({ balance, lastUpdated }: MpAccountBalanceC
           <span className="text-sm text-muted-foreground">{t('pending')}</span>
           <span className="text-sm font-medium">{formatCurrency(balance.unavailable_balance, balance.currency_id)}</span>
         </div>
-        <div className="flex justify-between gap-2 border-t border-border pt-3">
+        <div className="flex justify-between gap-2">
           <span className="text-sm text-muted-foreground">{t('total')}</span>
           <span className="text-sm font-medium">{formatCurrency(balance.total_amount, balance.currency_id)}</span>
         </div>

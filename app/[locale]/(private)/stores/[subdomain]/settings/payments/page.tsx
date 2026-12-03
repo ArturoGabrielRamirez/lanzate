@@ -10,7 +10,6 @@ import { PaymentsPaymentSettingsSkeleton } from "@/features/stores/components/se
 import { PaymentsReservationDeadlinesSection } from "@/features/stores/components/settings/payments/payments-reservation-deadlines-section";
 import { StoreAccessDenied } from "@/features/stores/components/store-access-denied";
 import { getStoreAccessContextData } from "@/features/stores/data/get-store-access-context.data";
-import { PaymentsAccordionProvider } from "@/features/stores/providers/payments-accordion-provider";
 import type { StorefrontPageProps } from "@/features/stores/types";
 
 import type { Metadata } from "next";
@@ -35,26 +34,24 @@ export default async function StorePaymentsPage({ params }: StorefrontPageProps)
   const storeId = accessContext.store.id;
 
   return (
-    <PaymentsAccordionProvider>
-      <div className="flex flex-col gap-6">
-        <Suspense fallback={<MercadoPagoConnectSkeleton />}>
-          <PaymentsMercadoPagoConnectSection
-            storeId={storeId}
-            subdomain={subdomain}
-            locale={locale}
-            isOwner={accessContext.isOwner}
-          />
-        </Suspense>
-        <Suspense fallback={<PaymentsPaymentSettingsSkeleton />}>
-          <PaymentsPaymentSettingsSection
-            storeId={storeId}
-            subdomain={subdomain}
-          />
-        </Suspense>
-        <Suspense fallback={null}>
-          <PaymentsReservationDeadlinesSection storeId={storeId} />
-        </Suspense>
-      </div>
-    </PaymentsAccordionProvider>
+    <div className="flex flex-col gap-6">
+      <Suspense fallback={<MercadoPagoConnectSkeleton />}>
+        <PaymentsMercadoPagoConnectSection
+          storeId={storeId}
+          subdomain={subdomain}
+          locale={locale}
+          isOwner={accessContext.isOwner}
+        />
+      </Suspense>
+      <Suspense fallback={<PaymentsPaymentSettingsSkeleton />}>
+        <PaymentsPaymentSettingsSection
+          storeId={storeId}
+          subdomain={subdomain}
+        />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PaymentsReservationDeadlinesSection storeId={storeId} />
+      </Suspense>
+    </div>
   );
 }

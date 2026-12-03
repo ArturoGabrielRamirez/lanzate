@@ -82,7 +82,7 @@ export function AlertSettingsContent({
         <Item
           variant="warning"
           rounded="none"
-          padding="md"
+          padding="none"
           size="sm"
           icon={<Bell />}
           iconVariant="warning"
@@ -91,7 +91,7 @@ export function AlertSettingsContent({
         <Item
           variant="ghost"
           rounded="none"
-          padding="md"
+          padding="none"
           size="sm"
           className="opacity-50"
           icon={form.alertsEnabled ? <Bell /> : <BellOff />}
@@ -110,7 +110,7 @@ export function AlertSettingsContent({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             className="opacity-50"
             icon={<ShoppingCart />}
@@ -141,7 +141,7 @@ export function AlertSettingsContent({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             className="opacity-50"
             icon={<X />}
@@ -172,7 +172,7 @@ export function AlertSettingsContent({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             className="opacity-50"
             icon={<TrendingDown />}
@@ -225,7 +225,7 @@ export function AlertSettingsContent({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             className="opacity-50"
             icon={<Package />}
@@ -278,7 +278,7 @@ export function AlertSettingsContent({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             className="opacity-50"
             icon={<Bell />}
@@ -331,7 +331,7 @@ export function AlertSettingsContent({
         <Item
           variant="ghost"
           rounded="none"
-          padding="md"
+          padding="none"
           size="sm"
           icon={<CalendarClock />}
           iconVariant="primary"

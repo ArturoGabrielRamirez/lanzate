@@ -5,22 +5,19 @@
  * - no access / deleted store -> notFound();
  * - an employee without `can_manage_store` gets `StoreAccessDenied` (nothing is mounted);
  * - the owner and an employee with `can_manage_store` get the page: shipping and minimums/tax sections,
- *   inside the real `PaymentsAccordionProvider` with `initialSection="shipping"`;
  * - `generateMetadata` uses `store.settings.shipping`.
  *
  * `next-intl/server` is replaced by `createTranslator` over the real messages (same as payments-page.test.tsx).
- * The async sections are replaced by markers that read the accordion context.
+ * The async sections are replaced by markers.
  */
 
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { createTranslator } from 'next-intl';
-import { useContext } from 'react';
 
 import { mockBarrelExports } from '@/__tests__/helpers/mock-barrel-exports';
 import { render } from '@/__tests__/helpers/render-with-intl';
 import type { StoreAccessContext, StoreEmployeePermissions } from '@/features/employees/types/employee.types';
-import { PaymentsAccordionContext } from '@/features/stores/contexts/payments-accordion-context';
 import messages from '@/messages/es.json';
 
 mock.module('next-intl/server', () => ({
@@ -39,8 +36,7 @@ mock.module('@/features/stores/data/get-store-access-context.data', () => ({
 
 function section(testId: string) {
   function Section(props: { storeId?: string }) {
-    const ctx = useContext(PaymentsAccordionContext);
-    return <div data-testid={testId} data-store-id={props.storeId} data-expanded={String(ctx?.expanded)} />;
+    return <div data-testid={testId} data-store-id={props.storeId} />;
   }
   return Section;
 }
@@ -135,13 +131,6 @@ describe('shipping page: contenido', () => {
     expect(view.queryByTestId('access-denied')).toBeNull();
     expect(view.getByTestId('shipping')).toBeTruthy();
     expect(view.getByTestId('minimums')).toBeTruthy();
-  });
-
-  it('el proveedor del acordeón arranca con "shipping" abierto', async () => {
-    const { element } = await runPage();
-    const view = render(element as React.ReactElement);
-    expect(view.getByTestId('shipping').getAttribute('data-expanded')).toBe('shipping');
-    expect(view.getByTestId('minimums').getAttribute('data-expanded')).toBe('shipping');
   });
 
   it('envío va antes que mínimos e impuesto', async () => {

@@ -13,14 +13,12 @@ import { OptionSelect } from "@/features/global/components/option-select/option-
 import { SettingsSection } from "@/features/global/components/settings-section";
 import { updateStorePosDisplaySettingsAction } from "@/features/stores/actions/update-store-pos-display-settings.action";
 import { POS_NOTES_REQUIREMENTS } from "@/features/stores/constants/pos-settings.constants";
-import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
 import type { PosDisplayCardProps } from "@/features/stores/types/components";
 import type { PosDisplayFormState } from "@/features/stores/types/pos-settings.types";
 
 export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
   const t = useTranslations("store.settings.pos");
   const [isPending, startTransition] = useTransition();
-  const { isExpanded, toggle } = usePosAccordionSection("display");
 
   const [form, setForm] = useState<PosDisplayFormState>({
     showProductCost: settings.showProductCost,
@@ -49,7 +47,6 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
       title={t("display.title")}
       description={t("display.description")}
       status={isDirty ? <Badge variant="warning">{t("unsaved")}</Badge> : undefined}
-      collapsible={{ expanded: isExpanded, onToggle: toggle }}
       footer={
         isDirty ? (
           <div className="flex justify-end p-3">
@@ -61,7 +58,7 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
       }
     >
           <Item
-            variant="ghost" rounded="none" padding="md" size="sm"
+            variant="ghost" rounded="none" padding="none" size="sm"
             icon={<DollarSign />} iconVariant="primary"
             label={t("display.showCost.label")}
             description={t("display.showCost.description")}
@@ -74,7 +71,7 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
             }
           />
           <Item
-            variant="ghost" rounded="none" padding="md" size="sm"
+            variant="ghost" rounded="none" padding="none" size="sm"
             icon={<FileText />} iconVariant="primary"
             label={t("display.orderNotes.label")}
             description={t("display.orderNotes.description")}

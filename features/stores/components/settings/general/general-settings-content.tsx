@@ -49,7 +49,7 @@ export function GeneralSettingsContent({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             icon={<Store />}
             iconVariant="primary"
@@ -66,7 +66,7 @@ export function GeneralSettingsContent({
           <Item
             variant="ghost"
             rounded="none"
-            padding="md"
+            padding="none"
             size="sm"
             icon={<Globe />}
             iconVariant="primary"
