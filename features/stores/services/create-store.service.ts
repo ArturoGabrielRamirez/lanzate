@@ -67,7 +67,7 @@ export async function createStoreService(
     logoUrl: logoUrl ?? undefined,
     coverImage: coverImage ?? undefined,
     storefrontEnabled: storefrontEnabled ?? true,
-    // Wizard sends null when the owner leaves tax disabled — same convention as TaxRateCard.
+    // Wizard sends null when the owner leaves tax disabled — same convention as MinimumsTaxesCard.
     taxRate: taxRate ?? 0,
   };
 

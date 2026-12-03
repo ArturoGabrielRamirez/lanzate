@@ -392,33 +392,15 @@ export interface PosDisplayCardProps {
     settings: PosDisplaySettingsRow;
 }
 
-export interface TaxRateCardProps {
-    storeId: string;
-    initialTaxRate: number;
-}
-
 export interface MinimumsTaxesCardProps {
     storeId: string;
     checkoutSettings: CheckoutSettingsRow;
-    initialTaxRate: TaxRateCardProps['initialTaxRate'];
+    initialTaxRate: number;
 }
 
 export interface AlertSettingsContentProps {
     storeId: string;
     settings: import('@/features/stores/types/alert-settings.types').AlertSettingsRow;
-}
-
-export interface AlertCardProps {
-    icon: React.ReactNode;
-    title: string;
-    enabled: boolean;
-    isPending: boolean;
-    toggleLabel: string;
-    toggleDesc: string;
-    toggleChecked: boolean;
-    onToggle: (v: boolean) => void;
-    masterDisabled: boolean;
-    children?: React.ReactNode;
 }
 
 export interface EmailFieldProps {
@@ -427,19 +409,6 @@ export interface EmailFieldProps {
     value: string;
     onChange: (v: string) => void;
     disabled: boolean;
-}
-
-export interface LimitToggleRowProps {
-    label: string;
-    description: string;
-    enabled: boolean;
-    value: number | null;
-    onEnabledChange: (v: boolean) => void;
-    onValueChange: (v: number | null) => void;
-    isPending: boolean;
-    tooltip?: string;
-    min?: number;
-    step?: number;
 }
 
 export interface PaymentsPaymentSettingsSectionProps {
@@ -453,11 +422,6 @@ export interface PaymentsShippingSettingsSectionProps {
 
 export interface PaymentsMinimumsTaxesSectionProps {
     storeId: string;
-}
-
-export interface PaymentsBranchesSectionProps {
-    storeId: string;
-    subdomain: string;
 }
 
 export interface PosSectionProps {
