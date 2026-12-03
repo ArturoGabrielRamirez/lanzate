@@ -9,11 +9,12 @@ import type { SettingsSectionProps } from "@/features/global/types/settings-sect
  * description and the rows. The save button always goes in `footer`, so it sits in the same place
  * on every screen. With `collapsible` the strip carries the expand toggle and the body hides.
  */
-export function SettingsSection({ tag, title, description, status, footer, collapsible, children }: SettingsSectionProps) {
+export function SettingsSection({ tag, title, description, status, footer, collapsible, destructive, children }: SettingsSectionProps) {
   const isOpen = !collapsible || collapsible.expanded
 
   return (
     <IndustrialCard
+      className={destructive ? "border-destructive/40 [&>div:first-of-type]:text-destructive" : undefined}
       tag={tag}
       rev={status}
       action={

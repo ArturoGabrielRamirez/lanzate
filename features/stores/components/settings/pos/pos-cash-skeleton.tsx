@@ -7,5 +7,5 @@ import { CollapsedSettingsCardSkeleton } from "@/features/stores/components/sett
 export function PosCashSkeleton() {
   const t = useTranslations("store.cashRegisters.settings");
 
-  return <CollapsedSettingsCardSkeleton title={t("title")} description={t("description")} />;
+  return <CollapsedSettingsCardSkeleton tag={t("tag")} title={t("title")} description={t("description")} />;
 }

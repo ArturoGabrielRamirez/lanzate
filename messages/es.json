@@ -2180,6 +2180,8 @@
         }
       },
       "settings": {
+        "tag": "EFECTIVO — 04",
+        "unsaved": "Sin guardar",
         "title": "Configuración",
         "description": "Cómo usa las cajas esta tienda. Los cambios valen para todas las sucursales.",
         "modeLabel": "Modo de cajas",
@@ -3001,8 +3003,10 @@
         "description": "Configurá el comportamiento del checkout, permisos y opciones de visualización para tu punto de venta",
         "save": "Guardar cambios",
         "saveError": "Error al guardar la configuración de caja",
+        "unsaved": "Sin guardar",
         "saveSuccess": "Configuración de caja actualizada",
         "checkout": {
+          "tag": "COBRO — 01",
           "title": "Comportamiento de cobro",
           "description": "Configurá los modos y el comportamiento predeterminado al abrir una nueva venta",
           "defaultMode": {
@@ -3029,6 +3033,7 @@
           }
         },
         "permissions": {
+          "tag": "PERMISOS — 02",
           "title": "Permisos del cajero",
           "description": "Controlá qué acciones pueden realizar los cajeros durante una venta",
           "comingSoon": "Próximamente",
@@ -3059,6 +3064,7 @@
           }
         },
         "display": {
+          "tag": "CAJA — 03",
           "title": "Visualización en caja",
           "description": "Personalizá qué información se muestra en la pantalla de caja",
           "showCost": {
@@ -3145,6 +3151,7 @@
         }
       },
       "danger": {
+        "tag": "ZONA DE PELIGRO",
         "title": "Zona de peligro",
         "description": "Estas acciones son irreversibles. Por favor, procede con precaución.",
         "deleteStore": {

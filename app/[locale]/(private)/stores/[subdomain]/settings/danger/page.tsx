@@ -1,14 +1,10 @@
-import { ShieldAlert, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { requireAuth } from "@/features/auth/utils";
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
 import { Item } from "@/features/global/components/item/item";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { notFoundOrThrow } from "@/features/global/utils/not-found-or-throw";
 import { getStoreBySubdomainAction } from "@/features/stores/actions/get-store-by-subdomain.action";
 import { DeleteStoreButton } from "@/features/stores/components/delete-store-button";
@@ -47,26 +43,18 @@ export default async function StoreDangerPage({ params }: StorefrontPageProps) {
   const store = result.payload;
 
   return (
-    <BaseCard variant="destructive" rounded="md" grainy divided>
-      <BaseCardHeader
-        title={t("title")}
-        description={t("description")}
-        icon={<ShieldAlert />}
-      />
-      <BaseCardContent className="flex flex-col gap-3">
+    <SettingsSection destructive tag={t("tag")} title={t("title")} description={t("description")}>
         <Item
           variant="destructive"
-          rounded="md"
+          rounded="none"
           padding="md"
           size="sm"
-          grainy
           icon={<Trash2 />}
           iconVariant="destructive"
           label={t("deleteStore.title")}
           description={t("deleteStore.description")}
           suffix={<DeleteStoreButton store={store} />}
         />
-      </BaseCardContent>
-    </BaseCard>
+    </SettingsSection>
   );
 }

@@ -2176,6 +2176,8 @@
         }
       },
       "settings": {
+        "tag": "CASH — 04",
+        "unsaved": "Unsaved",
         "title": "Settings",
         "description": "How this store uses cash registers. Changes apply to every branch.",
         "modeLabel": "Cash register mode",
@@ -2992,8 +2994,10 @@
         "description": "Configure checkout behavior, permissions and display options for your point of sale",
         "save": "Save changes",
         "saveError": "Failed to save POS settings",
+        "unsaved": "Unsaved",
         "saveSuccess": "POS settings updated",
         "checkout": {
+          "tag": "CHECKOUT — 01",
           "title": "Checkout behavior",
           "description": "Set default modes and behavior when opening a new sale",
           "defaultMode": {
@@ -3020,6 +3024,7 @@
           }
         },
         "permissions": {
+          "tag": "PERMISSIONS — 02",
           "title": "Cashier permissions",
           "description": "Control what actions cashiers can perform during a sale",
           "comingSoon": "Coming soon",
@@ -3050,6 +3055,7 @@
           }
         },
         "display": {
+          "tag": "DISPLAY — 03",
           "title": "Register display",
           "description": "Customize what information is shown on the register screen",
           "showCost": {
@@ -3136,6 +3142,7 @@
         }
       },
       "danger": {
+        "tag": "DANGER ZONE",
         "title": "Danger zone",
         "description": "These actions are irreversible. Please proceed with caution.",
         "deleteStore": {

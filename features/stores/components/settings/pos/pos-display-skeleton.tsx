@@ -7,5 +7,5 @@ import { CollapsedSettingsCardSkeleton } from "@/features/stores/components/sett
 export function PosDisplaySkeleton() {
   const t = useTranslations("store.settings.pos");
 
-  return <CollapsedSettingsCardSkeleton title={t("display.title")} description={t("display.description")} />;
+  return <CollapsedSettingsCardSkeleton tag={t("display.tag")} title={t("display.title")} description={t("display.description")} />;
 }

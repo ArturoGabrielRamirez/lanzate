@@ -18,5 +18,7 @@ export interface SettingsSectionProps {
   footer?: ReactNode
   /** Makes the section an accordion: a toggle in the strip, and the body (and footer) hide when collapsed. */
   collapsible?: SettingsSectionCollapsible
+  /** Destructive screens (danger zone): the strip and the border take the destructive color. */
+  destructive?: boolean
   children?: ReactNode
 }

@@ -7,5 +7,5 @@ import { CollapsedSettingsCardSkeleton } from "@/features/stores/components/sett
 export function PosPermissionsSkeleton() {
   const t = useTranslations("store.settings.pos");
 
-  return <CollapsedSettingsCardSkeleton title={t("permissions.title")} description={t("permissions.description")} />;
+  return <CollapsedSettingsCardSkeleton tag={t("permissions.tag")} title={t("permissions.title")} description={t("permissions.description")} />;
 }

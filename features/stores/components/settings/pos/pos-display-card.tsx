@@ -1,21 +1,16 @@
 "use client";
 
-import { DollarSign, FileText, MonitorSmartphone } from "lucide-react";
+import { DollarSign, FileText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardExpandable,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
+import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
-import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { SwitchField } from '@/features/global/components/form';
 import { Item } from "@/features/global/components/item/item";
 import { OptionSelect } from "@/features/global/components/option-select/option-select";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { updateStorePosDisplaySettingsAction } from "@/features/stores/actions/update-store-pos-display-settings.action";
 import { POS_NOTES_REQUIREMENTS } from "@/features/stores/constants/pos-settings.constants";
 import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
@@ -49,26 +44,24 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
   }
 
   return (
-    <BaseCard variant="default" rounded="md" grainy expandable expanded={isExpanded}>
-      <BaseCardHeader
-        title={t("display.title")}
-        description={t("display.description")}
-        icon={<MonitorSmartphone />}
-        action={
-          <div className="flex items-center gap-2">
-            {isDirty && (
-              <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
-                {t("save")}
-              </Button>
-            )}
-            <ExpandToggleButton isExpanded={isExpanded} onToggle={toggle} className="text-muted-foreground" />
+    <SettingsSection
+      tag={t("display.tag")}
+      title={t("display.title")}
+      description={t("display.description")}
+      status={isDirty ? <Badge variant="warning">{t("unsaved")}</Badge> : undefined}
+      collapsible={{ expanded: isExpanded, onToggle: toggle }}
+      footer={
+        isDirty ? (
+          <div className="flex justify-end p-3">
+            <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
+              {t("save")}
+            </Button>
           </div>
-        }
-      />
-      <BaseCardExpandable className="border-t border-border">
-        <BaseCardContent className="flex flex-col gap-3">
+        ) : undefined
+      }
+    >
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            variant="ghost" rounded="none" padding="md" size="sm"
             icon={<DollarSign />} iconVariant="primary"
             label={t("display.showCost.label")}
             description={t("display.showCost.description")}
@@ -81,7 +74,7 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
             }
           />
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            variant="ghost" rounded="none" padding="md" size="sm"
             icon={<FileText />} iconVariant="primary"
             label={t("display.orderNotes.label")}
             description={t("display.orderNotes.description")}
@@ -96,8 +89,6 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
               />
             }
           />
-        </BaseCardContent>
-      </BaseCardExpandable>
-    </BaseCard>
+    </SettingsSection>
   );
 }

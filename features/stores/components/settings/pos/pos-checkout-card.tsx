@@ -5,17 +5,12 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardExpandable,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
+import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
-import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
 import { OptionSelect } from "@/features/global/components/option-select/option-select";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { updateStorePosCheckoutSettingsAction } from "@/features/stores/actions/update-store-pos-checkout-settings.action";
 import { POS_CHECKOUT_MODES, POS_FULFILLMENT_TYPES } from "@/features/stores/constants/pos-settings.constants";
 import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
@@ -51,26 +46,24 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
   }
 
   return (
-    <BaseCard variant="default" rounded="md" grainy expandable expanded={isExpanded}>
-      <BaseCardHeader
-        title={t("checkout.title")}
-        description={t("checkout.description")}
-        icon={<ShoppingCart />}
-        action={
-          <div className="flex items-center gap-2">
-            {isDirty && (
-              <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
-                {t("save")}
-              </Button>
-            )}
-            <ExpandToggleButton isExpanded={isExpanded} onToggle={toggle} className="text-muted-foreground" />
+    <SettingsSection
+      tag={t("checkout.tag")}
+      title={t("checkout.title")}
+      description={t("checkout.description")}
+      status={isDirty ? <Badge variant="warning">{t("unsaved")}</Badge> : undefined}
+      collapsible={{ expanded: isExpanded, onToggle: toggle }}
+      footer={
+        isDirty ? (
+          <div className="flex justify-end p-3">
+            <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
+              {t("save")}
+            </Button>
           </div>
-        }
-      />
-      <BaseCardExpandable className="border-t border-border">
-        <BaseCardContent className="flex flex-col gap-3">
+        ) : undefined
+      }
+    >
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            variant="ghost" rounded="none" padding="md" size="sm"
             icon={<ShoppingCart />} iconVariant="primary"
             label={t("checkout.defaultMode.label")}
             description={t("checkout.defaultMode.description")}
@@ -86,7 +79,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
             }
           />
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            variant="ghost" rounded="none" padding="md" size="sm"
             icon={<Truck />} iconVariant="primary"
             label={t("checkout.defaultFulfillment.label")}
             description={t("checkout.defaultFulfillment.description")}
@@ -102,7 +95,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
             }
           />
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            variant="ghost" rounded="none" padding="md" size="sm"
             icon={<Percent />} iconVariant="primary"
             label={t("checkout.depositPercent.label")}
             description={t("checkout.depositPercent.description")}
@@ -119,8 +112,6 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
               </div>
             }
           />
-        </BaseCardContent>
-      </BaseCardExpandable>
-    </BaseCard>
+    </SettingsSection>
   );
 }
