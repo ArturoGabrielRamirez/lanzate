@@ -41,6 +41,7 @@ import {
 } from '@/features/sales/constants/checkout-form'
 import { CHECKOUT_MODE_ICONS } from '@/features/sales/constants/checkout-mode-icons.constants'
 import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
+import { useDepositPrefill } from '@/features/sales/hooks/use-deposit-prefill'
 import { useSurchargedPaymentRows } from '@/features/sales/hooks/use-surcharged-payment-rows'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
@@ -100,6 +101,9 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
     singlePaymentRow,
     updatePaymentRow,
   } = useSurchargedPaymentRows({ orderTotal, branchPaymentMethods, modeRequiresPayment })
+
+  // Default deposit: choosing "Reservar" proposes total x % / 100 in the row (editable)
+  useDepositPrefill({ percent: selectedStore?.depositDefaultPercent, orderTotal, buildRow: singlePaymentRow })
 
   const isBalanced = Math.abs(allocatedTotal - collectTotal) < 0.01
   const isOver = allocatedTotal > collectTotal + 0.01

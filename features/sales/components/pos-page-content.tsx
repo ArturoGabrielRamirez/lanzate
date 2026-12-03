@@ -59,10 +59,10 @@ import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosStore, PosVariantResult } from '@/features/sales/types'
 import type { PosCheckoutFormState } from '@/features/sales/types/checkout-form.types'
+import { depositAmount, resyncOpeningPaymentRow } from '@/features/sales/utils/calculate-deposit-prefill'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
 import { rememberPosBranchId } from '@/features/sales/utils/pos-branch-memory'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
-import { resyncSinglePaymentRow } from '@/features/sales/utils/resolve-pos-order-error'
 import { useIsMobile } from '@/features/shadcn/hooks/use-mobile'
 import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
@@ -273,9 +273,13 @@ function PosPageContentInner() {
     const total = pricing.totals.total
     // Preserve the payment method the user already selected; only default to CASH on first open
     const existingMethod = checkoutValues.payments[0]?.method ?? 'CASH'
-    const payments = [{ id: nanoid(), method: existingMethod, amount: total.toFixed(2) }]
+    // Opening in "Reservar" with a default deposit: the row is born with the deposit, not the full total
+    const initialMode = (selectedStore?.defaultCheckoutMode as PosCheckoutFormState['checkoutMode']) || 'PAID'
+    const depositPercent = selectedStore?.depositDefaultPercent
+    const openingDeposit = initialMode === 'RESERVED' ? depositAmount(total, depositPercent) : null
+    const payments = [{ id: nanoid(), method: existingMethod, amount: (openingDeposit ?? total).toFixed(2) }]
     setValues({
-      checkoutMode: (selectedStore?.defaultCheckoutMode as PosCheckoutFormState['checkoutMode']) || 'PAID',
+      checkoutMode: initialMode,
       pickupBranchId: effectiveFulfillmentType === 'PICKUP' ? branchId : '',
       fulfillmentType: effectiveFulfillmentType,
       payments,
@@ -283,7 +287,11 @@ function PosPageContentInner() {
     openDialog()
     // Always re-price on open; move the prefilled amount if the fresh total differs
     void pricing.refresh().then((fresh) => {
-      if (fresh) setValues({ payments: resyncSinglePaymentRow(payments, total, fresh.totals.total) })
+      if (fresh) {
+        setValues({
+          payments: resyncOpeningPaymentRow(payments, total, fresh.totals.total, { mode: initialMode, percent: depositPercent }),
+        })
+      }
     })
   }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, pricing, setValues, openDialog, checkoutValues.payments, isSaleBlocked, isSaleGatePending, requestOpenCashShiftDialog])
 

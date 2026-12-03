@@ -2970,7 +2970,7 @@
           },
           "depositPercent": {
             "label": "Default deposit",
-            "description": "Percentage of the total collected as a deposit on reserved orders"
+            "description": "Percentage of the total proposed as a deposit when reserving. It can be changed on each sale."
           }
         },
         "permissions": {

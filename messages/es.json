@@ -2979,7 +2979,7 @@
           },
           "depositPercent": {
             "label": "Seña por defecto",
-            "description": "Porcentaje del total que se cobra como seña en órdenes reservadas"
+            "description": "Porcentaje del total que se propone como seña al reservar. Se puede cambiar en cada venta."
           }
         },
         "permissions": {

@@ -39,6 +39,7 @@ import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
 import type { ExpiredCartLine } from '@/features/sales/types/order-stock.types'
+import { resyncRowsAfterRefresh } from '@/features/sales/utils/calculate-deposit-prefill'
 import { decideCheckoutFailure } from '@/features/sales/utils/decide-checkout-failure'
 import { getExpiredCartLines } from '@/features/sales/utils/expired-cart-lines'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
@@ -48,7 +49,7 @@ import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 import { allocatePaymentSurcharges, buildSurchargeConfigs, surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { paymentRowMethod, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
-import { resolvePosOrderErrorAction, resyncSinglePaymentRow } from '@/features/sales/utils/resolve-pos-order-error'
+import { resolvePosOrderErrorAction } from '@/features/sales/utils/resolve-pos-order-error'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
 import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
@@ -101,6 +102,12 @@ export function PosCheckoutFormContent({
   const isMpQrPaid = usePosUiStore((s) => s.isMpQrPaid)
   const setIsMpQrPaid = usePosUiStore((s) => s.setIsMpQrPaid)
   const mpPaymentMode = usePosUiStore((s) => s.mpPaymentMode)
+
+  // The payment rows in force, readable after an await (updated in an effect, not in render)
+  const paymentsRef = useRef(values.payments)
+  useEffect(() => {
+    paymentsRef.current = values.payments
+  }, [values.payments])
 
   // Reset QR paid flag when no MERCADOPAGO row is present (method switched away or row removed)
   useEffect(() => {
@@ -408,13 +415,17 @@ export function PosCheckoutFormContent({
             // move a single payment row that still holds the old total.
             const fresh = await pricing.refresh()
             if (fresh) {
-              // The single row held the old total plus its method's surcharge
-              const row = values.payments[0]
-              const surcharge = row
-                ? surchargeForBase(fresh.totals.total, buildSurchargeConfigs(branchPaymentMethods ?? [])[paymentMethodKey(row)])
-                : 0
+              // The single row held the old total plus its method's surcharge. Use the rows
+              // in force now (not the ones captured at confirm): the default-deposit prefill
+              // may have re-proposed the deposit meanwhile and must not be overwritten.
+              const surcharges = buildSurchargeConfigs(branchPaymentMethods ?? [])
               setValues({
-                payments: resyncSinglePaymentRow(values.payments, orderTotal + surchargeTotal, fresh.totals.total + surcharge),
+                payments: resyncRowsAfterRefresh(
+                  paymentsRef.current,
+                  orderTotal + surchargeTotal,
+                  fresh.totals.total,
+                  (row, base) => surchargeForBase(base, surcharges[paymentMethodKey(row)]),
+                ),
               })
             }
           }
