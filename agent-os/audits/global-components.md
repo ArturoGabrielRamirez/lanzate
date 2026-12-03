@@ -129,7 +129,7 @@ El primer pase solo miraba `button/input/select/textarea`. Este escaneo cubre su
 | `Card` (ui) fuera de global | 13 archivos | Revisar contra `BaseCard`/`IndustrialCard`. |
 | Tablas `<table>` a mano | 4 | `mp-recent-payments-table`, `expiry-tracked-section`, `options-variants-step`, `product-data-table`; global tiene `industrial-table` y `data-table`. |
 | `animate-pulse` a mano | 19 archivos | Skeletons ad-hoc; hay `ui/skeleton`. |
-| Badges armados con `<span>` | ≥8 archivos | `product-data-table`, `checkout-payment-step`, `pos-last-orders`, `order-tracking-client`, `card-brand-selector`, `branch-payment-card`, `payment-settings-card`, `payments-branches-section`. Global tiene `badge`. |
+| Badges armados con `<span>` | ≥8 archivos | `product-data-table`, `checkout-payment-step`, `pos-last-orders`, `order-tracking-client`, `card-brand-selector`, `branch-payment-card`, `payment-settings-card`. (`payments-branches-section` se borró el 2026-12-03 por ser código muerto; ver `agent-os/specs/2026-12-01-settings-reorganization/spec.md`.) Global tiene `badge`. |
 
 **Estado de §6b al 2026-11-25** (el cuadro de arriba es el escaneo original; lo de las filas ya se resolvió salvo lo que dice "tienda pública"):
 
