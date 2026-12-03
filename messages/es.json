@@ -1178,7 +1178,8 @@
       "found": "Tienda encontrada",
       "dataLoaded": "Datos de la tienda cargados exitosamente",
       "publicDataFetched": "Datos de la tienda obtenidos exitosamente",
-      "mediaUpdated": "Imágenes de la tienda actualizadas."
+      "mediaUpdated": "Imágenes de la tienda actualizadas.",
+      "basicInfoUpdated": "Datos de la tienda actualizados"
     },
     "guestOrder": {
       "created": "Pedido creado exitosamente."
@@ -2805,6 +2806,15 @@
         "pauseTeam": {
           "label": "Pausar operaciones del equipo",
           "description": "Frena de inmediato lo que hacen tus empleados en esta tienda (ventas, stock, caja y el resto). Vos seguís operando con normalidad y la tienda online no se ve afectada."
+        },
+        "basicInfo": {
+          "title": "Datos de la tienda",
+          "description": "El nombre y la descripción que ven tus clientes. La dirección (subdominio) no se puede cambiar.",
+          "nameLabel": "Nombre de la tienda",
+          "descriptionLabel": "Descripción",
+          "save": "Guardar",
+          "saveSuccess": "Datos de la tienda guardados",
+          "saveError": "No se pudieron guardar los datos de la tienda"
         },
         "access": {
           "title": "Acceso a la tienda",

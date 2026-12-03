@@ -1174,7 +1174,8 @@
       "found": "Store found",
       "dataLoaded": "Store data loaded successfully",
       "publicDataFetched": "Store data fetched successfully",
-      "mediaUpdated": "Store images updated."
+      "mediaUpdated": "Store images updated.",
+      "basicInfoUpdated": "Store details updated"
     },
     "guestOrder": {
       "created": "Order created successfully."
@@ -2796,6 +2797,15 @@
         "pauseTeam": {
           "label": "Pause team operations",
           "description": "Immediately stops what your employees can do in this store (sales, stock, cash register and the rest). You keep working as usual and the online store is not affected."
+        },
+        "basicInfo": {
+          "title": "Store details",
+          "description": "The name and description your customers see. The address (subdomain) cannot be changed.",
+          "nameLabel": "Store name",
+          "descriptionLabel": "Description",
+          "save": "Save",
+          "saveSuccess": "Store details saved",
+          "saveError": "Could not save the store details"
         },
         "access": {
           "title": "Store access",
