@@ -17,10 +17,7 @@ import { deleteStoreThemeAction } from "@/features/stores/actions/delete-store-t
 import { StoreThemeCard } from "@/features/stores/components/settings/appearance/store-theme-card";
 import { StoreThemeEditorDialog } from "@/features/stores/components/settings/appearance/store-theme-editor-dialog";
 import { StoreThemeEmptyState } from "@/features/stores/components/settings/appearance/store-theme-empty-state";
-import type {
-  StoreThemesManagerHandle,
-  StoreThemesManagerProps,
-} from "@/features/stores/types/store-theme.types";
+import type { StoreThemesManagerProps } from "@/features/stores/types/store-theme.types";
 
 import type { Prisma, StoreTheme } from "@prisma/client";
 

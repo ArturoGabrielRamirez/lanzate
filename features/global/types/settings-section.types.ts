@@ -14,6 +14,8 @@ export interface SettingsSectionProps {
   description?: string
   /** Right side of the strip: a status badge such as "Sin guardar". */
   status?: ReactNode
+  /** Button next to the status in the strip (e.g. "Nuevo tema"). */
+  action?: ReactNode
   /** Bottom area with the save button, shown only when there is something to do. */
   footer?: ReactNode
   /** Makes the section an accordion: a toggle in the strip, and the body (and footer) hide when collapsed. */

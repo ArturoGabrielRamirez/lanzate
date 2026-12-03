@@ -2797,6 +2797,8 @@
     },
     "settings": {
       "appearance": {
+        "tag": "APARIENCIA — 01",
+        "viewportLabel": "Tamaño de la vista previa",
         "title": "Apariencia",
         "description": "Personalizá el tema visual de tu storefront",
         "metaTitle": "Apariencia",

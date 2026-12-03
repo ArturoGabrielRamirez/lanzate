@@ -6,6 +6,7 @@ import { useTransition } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/features/global/components/dialog/dialog";
 import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { InputField } from "@/features/global/components/form/input-field";
@@ -122,11 +123,11 @@ export function StoreThemeEditorDialog({
 
                             <div className="space-y-3">
                                 <Text size="xs" tone="inherit" weight="medium">{t('colorsSection')}</Text>
-                                <div className="space-y-2 rounded-lg border border-border p-3">
+                                <BaseSurface variant="muted" rounded="control" padding="sm" className="space-y-2">
                                     <StoreThemeColorField name="primaryColor" label={t('primaryColorLabel')} />
                                     <StoreThemeColorField name="backgroundColor" label={t('bgColorLabel')} />
                                     <StoreThemeColorField name="textColor" label={t('textColorLabel')} />
-                                </div>
+                                </BaseSurface>
                             </div>
 
                             <SelectField
@@ -147,7 +148,7 @@ export function StoreThemeEditorDialog({
                                 options={THEME_HEADER_LAYOUT_OPTIONS}
                             />
 
-                            <div className="space-y-3 rounded-lg border border-border p-3">
+                            <BaseSurface variant="muted" rounded="control" padding="sm" className="space-y-3">
                                 <SwitchField
                                     name="showHeaderLogo"
                                     label={t('showHeaderLogo')}
@@ -156,7 +157,7 @@ export function StoreThemeEditorDialog({
                                     name="showFooter"
                                     label={t('showFooter')}
                                 />
-                            </div>
+                            </BaseSurface>
                         </form>
                     </FormProvider>
                 </div>

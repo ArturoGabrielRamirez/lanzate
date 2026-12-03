@@ -2788,6 +2788,8 @@
     },
     "settings": {
       "appearance": {
+        "tag": "APPEARANCE — 01",
+        "viewportLabel": "Preview size",
         "title": "Appearance",
         "description": "Customize the visual theme of your storefront",
         "metaTitle": "Appearance",
