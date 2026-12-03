@@ -207,31 +207,31 @@ Orden recomendado: 1 → 2 → 3 → 4 → 5 → 6a → 6b → 7 → 8 → 9. La
 
 ## Etapa 6b: Mapa nuevo del sidebar, nombres, atajos y recorte de Cobros
 
-**Estado:** pendiente
+**Estado:** hecha (2026-12-03, 4bc38485f)
 **Depende de:** 4, 5 y 6a. **Aviso previo a Arturo** (atajos R-32, menú R-33).
 **Objetivo:** el sidebar de Configuración con los tres grupos, los nombres y atajos nuevos en **todas** las copias, y "Envíos y límites" fuera de Cobros.
 
 Las copias del menú y las derivadas cambian en esta etapa (si no, atajos y nombres quedan desfasados): unos 13 archivos de código más `messages`. El corte permitido, si hiciera falta, es sacar 6b.8 y 6b.9 (títulos y guía), nunca el menú.
 
 **Tareas**
-- [ ] 6b.1 `features/stores/types/sidebar.types.ts:38-45`: `SubNavLabels` sin `mpAccount`, con `shipping`, `groupStore`, `groupSales`, `groupNotices`.
-- [ ] 6b.2 `features/stores/constants/store-admin-sidebar.constants.tsx:272-282`: reescribir el caso `settings` con el mapa de la sección 6.1 del spec (orden, `group`, íconos, atajos a mano); Cobros `active` con `subsegment === PAYMENTS` (también en `mp-account`); sacar la entrada de Cuenta MP y el import de `SiMercadopago` si queda sin uso.
-- [ ] 6b.3 `features/stores/components/store-side-nav.tsx:28-53`, `store-floating-nav-registrar.tsx:39-64` y `store-admin-sidebar.tsx:147-166`: actualizar los objetos de etiquetas (sale `mpAccount`; entran `shipping` y los tres rótulos). `store-admin-sidebar.tsx` está sin uso (comentado en `layout.tsx`): solo que compile.
-- [ ] 6b.4 `features/stores/utils/store-section-nav.ts:119-122` y `features/stores/constants/floating-nav-store.config.tsx:127-134`: **no cambian**; confirmar con tests que el filtro de "Zona de peligro" sigue funcionando y que la barra móvil no copia `group`.
-- [ ] 6b.5 `features/stores/components/store-keyboard-shortcuts-provider.tsx:72-122`: quitar el `useHotkeys('k')`; agregar `useHotkeys('e')` para Configuración (`activeTab === 1`, a `settings/shipping`), con la misma forma que las otras letras (a mano); actualizar los comentarios del encabezado (`:26`) y de `:72`.
-- [ ] 6b.6 `features/global/constants/keyboard-shortcuts.ts:141-148` (barra de abajo: `['G','V','L','C','E','O','Q','Z']`, mismo orden que el sidebar) y `:637-685` (lista de ayuda: sale `K`, entra `E` con `descriptionKey: 'shortcuts.store.settingsShipping'`, **y se reordena también a `G, V, L, C, E, O, Q, Z`**: hoy el orden es `G, C, K, O, Q, V, L, Z` y el test de coincidencia compara el orden), **a mano, sin importar nada de `features/stores`**. La entrada de `K` usa `descriptionKey: 'shortcuts.store.settingsMpAccount'` (`:652`): al sacarla, **se borra también la clave `shortcuts.store.settingsMpAccount`** de `messages` (es `:8078`, en `:8074`; ver 6b.10) y el texto de `E` lo da `shortcuts.store.settingsShipping`.
-- [ ] 6b.7 `.../settings/payments/page.tsx`: sacar envío y mínimos/impuesto (quedan MP, medios de pago y plazos de reserva). El acordeón de esa página sigue abriendo `"payment"`.
-- [ ] 6b.8 `features/stores/constants/store-page-header.constants.ts:30-41`: agregar `shipping` y `legal` (hoy faltan); títulos con los nombres nuevos (`store.storePageHeader.*`); revisar `features/stores/hooks/use-store-page-header-data.ts:91-103` por si necesita las dos secciones nuevas.
-- [ ] 6b.9 `features/guide/constants/guide-content.ts:192-193`: "Andá a Configuración → Cobros → MercadoPago…" y la etiqueta del enlace ("Ir a Cobros").
-- [ ] 6b.10 `messages` es/en (junto a la clave hermana de cada una, spec 6.2):
+- [x] 6b.1 `features/stores/types/sidebar.types.ts:38-45`: `SubNavLabels` sin `mpAccount`, con `shipping`, `groupStore`, `groupSales`, `groupNotices`.
+- [x] 6b.2 `features/stores/constants/store-admin-sidebar.constants.tsx:272-282`: reescribir el caso `settings` con el mapa de la sección 6.1 del spec (orden, `group`, íconos, atajos a mano); Cobros `active` con `subsegment === PAYMENTS` (también en `mp-account`); sacar la entrada de Cuenta MP y el import de `SiMercadopago` si queda sin uso.
+- [x] 6b.3 `features/stores/components/store-side-nav.tsx:28-53`, `store-floating-nav-registrar.tsx:39-64` y `store-admin-sidebar.tsx:147-166`: actualizar los objetos de etiquetas (sale `mpAccount`; entran `shipping` y los tres rótulos). `store-admin-sidebar.tsx` está sin uso (comentado en `layout.tsx`): solo que compile.
+- [x] 6b.4 `features/stores/utils/store-section-nav.ts:119-122` y `features/stores/constants/floating-nav-store.config.tsx:127-134`: **no cambian**; confirmar con tests que el filtro de "Zona de peligro" sigue funcionando y que la barra móvil no copia `group`.
+- [x] 6b.5 `features/stores/components/store-keyboard-shortcuts-provider.tsx:72-122`: quitar el `useHotkeys('k')`; agregar `useHotkeys('e')` para Configuración (`activeTab === 1`, a `settings/shipping`), con la misma forma que las otras letras (a mano); actualizar los comentarios del encabezado (`:26`) y de `:72`.
+- [x] 6b.6 `features/global/constants/keyboard-shortcuts.ts:141-148` (barra de abajo: `['G','V','L','C','E','O','Q','Z']`, mismo orden que el sidebar) y `:637-685` (lista de ayuda: sale `K`, entra `E` con `descriptionKey: 'shortcuts.store.settingsShipping'`, **y se reordena también a `G, V, L, C, E, O, Q, Z`**: hoy el orden es `G, C, K, O, Q, V, L, Z` y el test de coincidencia compara el orden), **a mano, sin importar nada de `features/stores`**. La entrada de `K` usa `descriptionKey: 'shortcuts.store.settingsMpAccount'` (`:652`): al sacarla, **se borra también la clave `shortcuts.store.settingsMpAccount`** de `messages` (es `:8078`, en `:8074`; ver 6b.10) y el texto de `E` lo da `shortcuts.store.settingsShipping`.
+- [x] 6b.7 `.../settings/payments/page.tsx`: sacar envío y mínimos/impuesto (quedan MP, medios de pago y plazos de reserva). El acordeón de esa página sigue abriendo `"payment"`.
+- [x] 6b.8 `features/stores/constants/store-page-header.constants.ts:30-41`: agregar `shipping` y `legal` (hoy faltan); títulos con los nombres nuevos (`store.storePageHeader.*`); revisar `features/stores/hooks/use-store-page-header-data.ts:91-103` por si necesita las dos secciones nuevas.
+- [x] 6b.9 `features/guide/constants/guide-content.ts:192-193`: "Andá a Configuración → Cobros → MercadoPago…" y la etiqueta del enlace ("Ir a Cobros").
+- [x] 6b.10 `messages` es/en (junto a la clave hermana de cada una, spec 6.2):
   - `store.sidebar`: `payments` → "Cobros"/"Payments", `pos` → "Punto de venta"/"Point of sale", `legal` → "Legales"/"Legal", `danger` → "Zona de peligro"/"Danger zone"; nuevas `shipping`, `groupStore`, `groupSales`, `groupNotices`; sale `mpAccount`;
   - `store.storePageHeader.settingsPayments|settingsPos|settingsShipping|settingsLegal`;
   - `shortcuts.store.settings*` (`es.json:8076-8084`, `en.json:8072-8080`);
   - `store.settings.payments.title|description` ("Cobros");
   - **limpieza de "Caja / POS"** (`es.json` / `en.json`): `store.settings.pos.title` (`:2953` / `:2944`) y `store.cashRegisters.list.mode.configuredIn` (`:2629` / `:2625`: "…Configuración › Punto de venta…" / "…Settings › Point of sale…"), además de `store.sidebar.pos` y `store.storePageHeader.settingsPos`. **No** tocar `store.analytics.channels.POS` (es el canal de venta en analíticas).
   Después, `Grep` de las claves viejas por ruta completa y borrar las que queden sin uso: `store.sidebar.mpAccount`, `store.storePageHeader.settingsMpAccount` (`es.json:2773`, `en.json:2764`) y **`shortcuts.store.settingsMpAccount`** (`es.json:8078`, `en.json:8074`; solo la usa `keyboard-shortcuts.ts:652`, que 6b.6 reescribe).
-- [ ] 6b.11 Revisar los enlaces de entrada a Configuración, que apuntan a `settings/general` y no cambian: `store-top-nav.tsx:65`, `store-side-nav.tsx:102`, `employee-store-home.tsx:91`, `store-card.tsx:122,324`, `store-header-toolbar.tsx:242,296` (todos pasan por `getStoreSettingsPath` o por `GENERAL`). Solo verificar.
-- [ ] 6b.12 `bunx tsc --noEmit`, `bun lint`.
+- [x] 6b.11 Revisar los enlaces de entrada a Configuración, que apuntan a `settings/general` y no cambian: `store-top-nav.tsx:65`, `store-side-nav.tsx:102`, `employee-store-home.tsx:91`, `store-card.tsx:122,324`, `store-header-toolbar.tsx:242,296` (todos pasan por `getStoreSettingsPath` o por `GENERAL`). Solo verificar.
+- [x] 6b.12 `bunx tsc --noEmit`, `bun lint`.
 
 **Criterio de terminado:** el sidebar de Configuración muestra Tienda (General, Apariencia, Legales), Ventas (Cobros, Envíos y límites, Punto de venta), Avisos (Alertas) y, separada, Zona de peligro (solo dueño); los atajos G, V, L, C, E, O, Q, Z funcionan solo dentro de Configuración; `K` ya no hace nada; la barra móvil lista lo mismo sin encabezados; Cobros ya no tiene envío ni mínimos; las migas de pan y la ayuda de atajos dicen lo mismo que el menú; no queda "Caja / POS" en pantalla.
 

@@ -505,3 +505,8 @@ Etapa 3 (revisión de código 1, 2026-12-03):
 Etapa 5 (revisión de código 1, 2026-12-03):
 
 - Sin diferencias con el plan. Detalle: `mp-account` muestra el aviso "no conectado" para cualquier estado distinto de `CONNECTED` (también `NEEDS_REAUTH`), y el enlace lleva a Cobros, donde está la tarjeta que permite reconectar.
+
+Etapa 6b (revisión de código 1, 2026-12-03):
+
+- `store.settings.payments.description` se reescribió ("Conectá Mercado Pago y configurá los medios de pago y los plazos de reserva de tu tienda" / en equivalente): el texto viejo prometía "checkout" y la pantalla ya no trae envío ni mínimos.
+- `store.storePageHeader.settingsGeneral` ("Configuración general") no se tocó: el menú dice "General" y la miga de pan "Configuración general". Se deja así (el plan no pedía cambiarlo); es la única sección cuya miga no repite el texto del menú.
