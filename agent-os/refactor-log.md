@@ -467,6 +467,11 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | Colores de estado que difieren de la tabla del diseño: orden cancelada `danger` (se mantuvo), campaña vencida `muted`, retiros (recibido `warning`, en proceso `info`, rechazado `danger`) | Pendiente de confirmar con producto |
 | Imprimir el recibo de la orden como enlace real (hoy es un `window.open`, sin clic derecho ni nueva pestaña): hace falta `target` / externo en `RowActionItem` | Pendiente |
 | `mp-account-balance-fetcher` y `mp-recent-payments-fetcher` tienen un `catch {}` vacío que también traga `NEXT_REDIRECT` (usar `unstable_rethrow`) | Pendiente (bajo) |
+| Restos de la reorganización de Configuración ([spec](specs/2026-12-01-settings-reorganization/spec.md), "Pendiente anotado"): la columna `store_checkout_settings.default_fulfillment_type` sin uso (ningún `.ts` la lee; borrarla con una migración cuando exista R-02) | Pendiente |
+| Mismos restos: nombres de código desfasados con la interfaz (`Store.isEnabled`, `STORE_ERROR_MESSAGES.DISABLED`, `errors.store.disabled` hoy significan "equipo en pausa"); renombrar en un trabajo aparte, con `Grep` de todos los usos y los tests que usan la constante | Pendiente |
+| Mismos restos: desfasaje de permisos de ajustes (spec D13): las pantallas de Configuración se muestran a quien tiene `can_manage_store`, pero 11 acciones de guardado son solo-dueño (la de nombre y descripción es la excepción). Resolver con Arturo: pasarlas a `can_manage_store` u ocultar el formulario a no dueños | Pendiente |
+| Mismos restos: `store.disabledScreen` (texto "Esta tienda está deshabilitada") y `features/stores/components/store-disabled-screen.tsx` son código muerto (sin importadores, verificado con `Grep` el 2026-12-03); borrarlos junto con `StoreAdminSidebar` | Pendiente |
+| Mismos restos: el nombre `"${theme.name} (copia)"` al duplicar un tema (`store-themes-manager.tsx:85`) se guarda en español sea cual sea el idioma; localizarlo cambiaría lo que se escribe en la base. Y el import sin uso `StoreThemesManagerHandle` en ese mismo archivo (línea 21) | Pendiente (decidir con producto lo del nombre) |
 
 ### Decisiones tomadas (2026-10-22)
 1. Se borra el código sin uso del checkout de varios pasos y `storefront-home`.
