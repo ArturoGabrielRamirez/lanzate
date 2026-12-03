@@ -6,11 +6,15 @@
  * - an employee without `can_manage_store` gets `StoreAccessDenied` (nothing is mounted);
  * - the owner and an employee with `can_manage_store` get the page, with the Mercado Pago connection
  *   section FIRST (before the payment-methods section) and `isOwner` true / false respectively;
- * - the other sections are still there (stage 6b removes shipping and minimums, not this stage).
+ * - shipping and minimums/tax are NOT mounted any more (stage 6b moved them to settings/shipping); what stays is
+ *   Mercado Pago, the payment methods and the reservation deadlines.
  *
  * `next-intl/server` is replaced by `createTranslator` over the real Spanish messages (same as
  * balance-page-guard.test.tsx). The async sections are replaced by markers.
  */
+
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
@@ -152,11 +156,43 @@ describe('payments page: tarjeta de Mercado Pago', () => {
     expect(mp.compareDocumentPosition(payment) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('el resto de las secciones siguen en la página (envío y mínimos salen en la etapa 6b)', async () => {
+  it('quedan MP, medios de pago y plazos de reserva, en ese orden', async () => {
     const { element } = await runPage();
     const view = render(element as React.ReactElement);
-    for (const id of ['payment-settings', 'shipping', 'minimums', 'deadlines']) {
-      expect(view.getByTestId(id)).toBeTruthy();
+    const ids = ['mp-connect-section', 'payment-settings', 'deadlines'];
+    for (const id of ids) expect(view.getByTestId(id)).toBeTruthy();
+    for (let i = 0; i < ids.length - 1; i += 1) {
+      const a = view.getByTestId(ids[i]);
+      const b = view.getByTestId(ids[i + 1]);
+      expect(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
+  });
+
+  it('ya no monta envío ni mínimos/impuesto (ni sus esqueletos): viven en settings/shipping', async () => {
+    const { element } = await runPage();
+    const view = render(element as React.ReactElement);
+    for (const id of ['shipping', 'sk-shipping', 'minimums', 'sk-minimums']) {
+      expect(view.queryByTestId(id)).toBeNull();
+    }
+  });
+
+  it('tampoco para el empleado con can_manage_store', async () => {
+    access = employeeAccess(true);
+    const { element } = await runPage();
+    const view = render(element as React.ReactElement);
+    expect(view.queryByTestId('shipping')).toBeNull();
+    expect(view.queryByTestId('minimums')).toBeNull();
+    expect(view.getByTestId('payment-settings')).toBeTruthy();
+  });
+});
+
+describe('payments page: código', () => {
+  it('el archivo de la página ya no importa las secciones de envío ni de mínimos', () => {
+    const source = readFileSync(
+      path.join(process.cwd(), 'app/[locale]/(private)/stores/[subdomain]/settings/payments/page.tsx'),
+      'utf8',
+    );
+    expect(source).not.toMatch(/shipping/i);
+    expect(source).not.toMatch(/minimums/i);
   });
 });
