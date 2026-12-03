@@ -2924,12 +2924,6 @@
           "mainBranch": "Principal"
         },
         "taxRate": {
-          "title": "Impuestos",
-          "description": "Tasa impositiva aplicada al total de cada orden",
-          "save": "Guardar",
-          "saveError": "Error al guardar la tasa impositiva",
-          "saveSuccess": "Tasa impositiva actualizada",
-          "invalidValue": "El valor debe estar entre 0 y 100",
           "field": {
             "label": "IVA / alícuota impositiva",
             "description": "Porcentaje de impuesto aplicado sobre el subtotal de la orden"

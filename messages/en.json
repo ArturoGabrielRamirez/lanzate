@@ -2915,12 +2915,6 @@
           "mainBranch": "Main"
         },
         "taxRate": {
-          "title": "Taxes",
-          "description": "Tax rate applied to the total of each order",
-          "save": "Save",
-          "saveError": "Error saving tax rate",
-          "saveSuccess": "Tax rate updated",
-          "invalidValue": "Value must be between 0 and 100",
           "field": {
             "label": "VAT / tax rate",
             "description": "Tax percentage applied to the order subtotal"
