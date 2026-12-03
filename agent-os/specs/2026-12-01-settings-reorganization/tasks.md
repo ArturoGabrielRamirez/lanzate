@@ -180,17 +180,17 @@ Orden recomendado: 1 → 2 → 3 → 4 → 5 → 6a → 6b → 7 → 8 → 9. La
 
 ## Etapa 6a: Ruta `shipping` y redirección de `/settings`
 
-**Estado:** pendiente
+**Estado:** hecha (2026-12-03, e2e6beadd)
 **Depende de:** nada (se puede hacer antes que 5). **Aviso a Arturo.**
 **Objetivo:** que existan la pantalla "Envíos y límites" (por URL) y la redirección de `/settings`, sin sacar nada de Cobros todavía. La app anda: durante esta etapa envío y mínimos/impuesto viven en las dos pantallas y guardan los mismos datos.
 
 **Tareas**
-- [ ] 6a.1 `features/stores/constants/routes.ts:4-12`: `SHIPPING: 'shipping'` en `STORE_SETTINGS_SECTIONS`. **No** se crea `STORE_SETTINGS_SHORTCUTS` ni otro objeto (spec D7).
-- [ ] 6a.2 `features/stores/providers/payments-accordion-provider.tsx:8-13`: prop `initialSection?: PaymentsAccordionSection` (por defecto `"payment"`).
-- [ ] 6a.3 Nuevo `app/[locale]/(private)/stores/[subdomain]/settings/page.tsx`: `redirect(\`/${locale}/stores/${subdomain}/settings/general\`)` (patrón de `stores/[subdomain]/page.tsx:24-28`).
-- [ ] 6a.4 Nuevo `.../settings/shipping/page.tsx`: mismo chequeo que `payments/page.tsx:25-35` (`requireAuth`, `getStoreAccessContextData`, `notFound`, `StoreAccessDenied` sin `can_manage_store`), `generateMetadata` con `store.settings.shipping`, y dentro de `PaymentsAccordionProvider initialSection="shipping"`: `PaymentsShippingSettingsSection` y `PaymentsMinimumsTaxesSection` con sus skeletons. `payments/page.tsx` **no se toca** en esta etapa.
-- [ ] 6a.5 `messages` es/en: `store.settings.shipping.title` ("Envíos y límites" / "Shipping and limits") y `description`.
-- [ ] 6a.6 `bunx tsc --noEmit`, `bun lint`.
+- [x] 6a.1 `features/stores/constants/routes.ts:4-12`: `SHIPPING: 'shipping'` en `STORE_SETTINGS_SECTIONS`. **No** se crea `STORE_SETTINGS_SHORTCUTS` ni otro objeto (spec D7).
+- [x] 6a.2 `features/stores/providers/payments-accordion-provider.tsx:8-13`: prop `initialSection?: PaymentsAccordionSection` (por defecto `"payment"`).
+- [x] 6a.3 Nuevo `app/[locale]/(private)/stores/[subdomain]/settings/page.tsx`: `redirect(\`/${locale}/stores/${subdomain}/settings/general\`)` (patrón de `stores/[subdomain]/page.tsx:24-28`).
+- [x] 6a.4 Nuevo `.../settings/shipping/page.tsx`: mismo chequeo que `payments/page.tsx:25-35` (`requireAuth`, `getStoreAccessContextData`, `notFound`, `StoreAccessDenied` sin `can_manage_store`), `generateMetadata` con `store.settings.shipping`, y dentro de `PaymentsAccordionProvider initialSection="shipping"`: `PaymentsShippingSettingsSection` y `PaymentsMinimumsTaxesSection` con sus skeletons. `payments/page.tsx` **no se toca** en esta etapa.
+- [x] 6a.5 `messages` es/en: `store.settings.shipping.title` ("Envíos y límites" / "Shipping and limits") y `description`.
+- [x] 6a.6 `bunx tsc --noEmit`, `bun lint`.
 
 **Criterio de terminado:** `/settings` va a General; `/settings/shipping` muestra las dos tarjetas y guardan; Cobros sigue igual que antes.
 
