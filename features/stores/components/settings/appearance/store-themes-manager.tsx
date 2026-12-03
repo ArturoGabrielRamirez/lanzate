@@ -32,6 +32,7 @@ export function StoreThemesManager({
   onActivateTheme,
 }: StoreThemesManagerProps) {
   const t = useTranslations("store.appearance.themeCard");
+  const tPage = useTranslations("store.settings.appearance");
   const [themes, setThemes] = useState<StoreTheme[]>(initialThemes);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingTheme, setEditingTheme] = useState<StoreTheme | null>(null);
@@ -67,14 +68,14 @@ export function StoreThemesManager({
       const result = await activateStoreThemeAction(subdomain, theme.id);
       setActivatingId(null);
       if (result.hasError) {
-        toast.error("Error al activar el tema");
+        toast.error(tPage("toasts.activateError"));
         return;
       }
       setThemes((prev) =>
         prev.map((t) => ({ ...t, isActive: t.id === theme.id })),
       );
       onActivateTheme?.(theme);
-      toast.success("Tema activado en el storefront");
+      toast.success(tPage("toasts.activateSuccess"));
     });
   };
 
@@ -93,11 +94,11 @@ export function StoreThemesManager({
         homeSections: theme.homeSections as Prisma.InputJsonValue | null,
       });
       if (result.hasError || !result.payload) {
-        toast.error("Error al duplicar el tema");
+        toast.error(tPage("toasts.duplicateError"));
         return;
       }
       setThemes((prev) => [...prev, result.payload as StoreTheme]);
-      toast.success("Tema duplicado");
+      toast.success(tPage("toasts.duplicateSuccess"));
     });
   };
 
@@ -108,7 +109,7 @@ export function StoreThemesManager({
       setDeletingId(null);
       setThemeToDelete(null);
       if (result.hasError) {
-        toast.error("Error al eliminar el tema");
+        toast.error(tPage("toasts.deleteError"));
         return;
       }
       setThemes((prev) => {
@@ -118,7 +119,7 @@ export function StoreThemesManager({
         }
         return remaining;
       });
-      toast.success("Tema eliminado");
+      toast.success(tPage("toasts.deleteSuccess"));
     });
   };
 
@@ -129,7 +130,7 @@ export function StoreThemesManager({
       ) : (
         <div className="flex flex-col gap-2">
           <Title size="xs" className="mb-2">
-            Temas guardados
+            {tPage("savedThemes")}
           </Title>
           <div className="grid grid-cols-1 gap-2">
             {themes.map((theme) => (

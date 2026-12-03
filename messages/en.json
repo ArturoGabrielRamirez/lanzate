@@ -2787,7 +2787,21 @@
     "settings": {
       "appearance": {
         "title": "Appearance",
-        "description": "Customize the visual theme of your storefront"
+        "description": "Customize the visual theme of your storefront",
+        "metaTitle": "Appearance",
+        "metaDescription": "Customize the look and feel of your storefront",
+        "newTheme": "New theme",
+        "viewportDesktop": "Desktop",
+        "viewportMobile": "Mobile",
+        "savedThemes": "Saved themes",
+        "toasts": {
+          "activateError": "Could not activate the theme",
+          "activateSuccess": "Theme activated on the storefront",
+          "duplicateError": "Could not duplicate the theme",
+          "duplicateSuccess": "Theme duplicated",
+          "deleteError": "Could not delete the theme",
+          "deleteSuccess": "Theme deleted"
+        }
       },
       "general": {
         "title": "General settings",
@@ -2810,6 +2824,16 @@
         "access": {
           "title": "Store access",
           "description": "Pause your team in an emergency or hide the storefront from your customers."
+        },
+        "whatsapp": {
+          "title": "Navi on WhatsApp",
+          "description": "Share this QR code or link so your customers can reach you on WhatsApp. Every message uses your monthly Navi quota.",
+          "qrAriaLabel": "QR code to contact the {subdomain} store on WhatsApp",
+          "directLink": "Direct link",
+          "copyLink": "Copy link",
+          "copyLinkAriaLabel": "Copy WhatsApp link",
+          "copied": "Copied!",
+          "remaining": "{count, plural, one {# message left this month} other {# messages left this month}}"
         },
         "storefrontEnabled": {
           "label": "Storefront enabled",

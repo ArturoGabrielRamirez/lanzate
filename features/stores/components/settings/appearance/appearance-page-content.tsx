@@ -55,7 +55,7 @@ export function AppearancePageContent({
                         startIcon={<Plus className="size-3.5" />}
                         onClick={() => themesManagerRef.current?.openNew()}
                     >
-                        Nuevo tema
+                        {t('newTheme')}
                     </Button>
                 }
             />
@@ -71,7 +71,7 @@ export function AppearancePageContent({
                                     onClick={() => setMode('desktop')}
                                     startIcon={<Monitor className="size-3" />}
                                 >
-                                    Escritorio
+                                    {t('viewportDesktop')}
                                 </Button>
                                 <Button
                                     size="xs"
@@ -80,7 +80,7 @@ export function AppearancePageContent({
                                     onClick={() => setMode('mobile')}
                                     startIcon={<Smartphone className="size-3" />}
                                 >
-                                    Móvil
+                                    {t('viewportMobile')}
                                 </Button>
                             </div>
                             <Button

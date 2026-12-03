@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, Info, MessageCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
 
@@ -28,6 +29,7 @@ function WhatsappConnectCardInner({
   storeSubdomain,
   quotaStatus,
 }: WhatsappConnectCardProps) {
+  const t = useTranslations("store.settings.general.whatsapp");
   const deepLink = buildDeepLink(storeSubdomain);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [copied, setCopied] = useState(false);
@@ -56,7 +58,7 @@ function WhatsappConnectCardInner({
 
   const remainingText =
     quotaStatus !== null
-      ? `${quotaStatus.remaining} mensaje${quotaStatus.remaining !== 1 ? "s" : ""} restante${quotaStatus.remaining !== 1 ? "s" : ""} este mes`
+      ? t("remaining", { count: quotaStatus.remaining })
       : null;
 
   return (
@@ -65,11 +67,10 @@ function WhatsappConnectCardInner({
       <div className="space-y-1">
         <h3 className="text-base font-semibold leading-none tracking-tight flex items-center gap-2">
           <MessageCircle className="h-5 w-5 text-primary" />
-          Navi en WhatsApp
+          {t("title")}
         </h3>
         <Text size="xs">
-          Compartí este QR o link para que tus clientes puedan consultarte por
-          WhatsApp. Cada mensaje usa tu cuota mensual de Navi.
+          {t("description")}
         </Text>
       </div>
 
@@ -79,30 +80,30 @@ function WhatsappConnectCardInner({
           <canvas
             ref={canvasRef}
             className="rounded-lg border"
-            aria-label={`Código QR para consultar la tienda ${storeSubdomain} por WhatsApp`}
+            aria-label={t("qrAriaLabel", { subdomain: storeSubdomain })}
           />
         </div>
 
         <div className="w-full min-w-0 flex-1 space-y-3">
           <Text size="xs" weight="medium">
-            Link directo
+            {t("directLink")}
           </Text>
           <div className="flex min-w-0 items-center gap-2 rounded-md border bg-muted/40 px-3 py-2">
             <Text as="span" size="caption" mono tone="inherit" truncate className="min-w-0 flex-1">{deepLink}</Text>
           </div>
           <Button
             onClick={handleCopyLink}
-            aria-label="Copiar link de WhatsApp"
+            aria-label={t("copyLinkAriaLabel")}
           >
             {copied ? (
               <>
                 <Check className="h-4 w-4" />
-                ¡Copiado!
+                {t("copied")}
               </>
             ) : (
               <>
                 <Copy className="h-4 w-4" />
-                Copiar link
+                {t("copyLink")}
               </>
             )}
           </Button>
