@@ -13,15 +13,12 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
+import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import { NumberField, SwitchField } from '@/features/global/components/form';
 import { SelectField } from "@/features/global/components/form/select-field";
 import { Item } from "@/features/global/components/item/item";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { Text } from "@/features/global/components/typography/text/text";
 import { updateStoreAlertSettingsAction } from "@/features/stores/actions/update-store-alert-settings.action";
 import { EmailField } from "@/features/stores/components/settings/alerts/email-field";
@@ -67,36 +64,35 @@ export function AlertSettingsContent({
   }
 
   return (
-    <BaseCard variant="default" rounded="md" grainy divided>
-      <BaseCardHeader
-        title={t("title")}
-        description={t("description")}
-        icon={<Bell />}
-        action={
-          isDirty ? (
+    <SettingsSection
+      tag={t("tag")}
+      title={t("title")}
+      description={t("description")}
+      status={isDirty ? <Badge variant="warning">{t("unsaved")}</Badge> : undefined}
+      footer={
+        isDirty ? (
+          <div className="flex justify-end p-3">
             <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
               {t("save")}
             </Button>
-          ) : undefined
-        }
-      />
-      <BaseCardContent className="flex flex-col gap-3 ">
+          </div>
+        ) : undefined
+      }
+    >
         <Item
           variant="warning"
-          rounded="md"
+          rounded="none"
           padding="md"
           size="sm"
-          grainy
           icon={<Bell />}
           iconVariant="warning"
           label={t("comingSoon")}
         />
         <Item
           variant="ghost"
-          rounded="md"
+          rounded="none"
           padding="md"
           size="sm"
-          grainy
           className="opacity-50"
           icon={form.alertsEnabled ? <Bell /> : <BellOff />}
           iconVariant="primary"
@@ -113,10 +109,9 @@ export function AlertSettingsContent({
         <div className="flex flex-col gap-2">
           <Item
             variant="ghost"
-            rounded="md"
+            rounded="none"
             padding="md"
             size="sm"
-            grainy
             className="opacity-50"
             icon={<ShoppingCart />}
             iconVariant="primary"
@@ -145,10 +140,9 @@ export function AlertSettingsContent({
         <div className="flex flex-col gap-2">
           <Item
             variant="ghost"
-            rounded="md"
+            rounded="none"
             padding="md"
             size="sm"
-            grainy
             className="opacity-50"
             icon={<X />}
             iconVariant="primary"
@@ -177,10 +171,9 @@ export function AlertSettingsContent({
         <div className="flex flex-col gap-2">
           <Item
             variant="ghost"
-            rounded="md"
+            rounded="none"
             padding="md"
             size="sm"
-            grainy
             className="opacity-50"
             icon={<TrendingDown />}
             iconVariant="primary"
@@ -231,10 +224,9 @@ export function AlertSettingsContent({
         <div className="flex flex-col gap-2">
           <Item
             variant="ghost"
-            rounded="md"
+            rounded="none"
             padding="md"
             size="sm"
-            grainy
             className="opacity-50"
             icon={<Package />}
             iconVariant="primary"
@@ -285,10 +277,9 @@ export function AlertSettingsContent({
         <div className="flex flex-col gap-2">
           <Item
             variant="ghost"
-            rounded="md"
+            rounded="none"
             padding="md"
             size="sm"
-            grainy
             className="opacity-50"
             icon={<Bell />}
             iconVariant="primary"
@@ -339,10 +330,9 @@ export function AlertSettingsContent({
         {/* ── Expiry alert threshold ── */}
         <Item
           variant="ghost"
-          rounded="md"
+          rounded="none"
           padding="md"
           size="sm"
-          grainy
           icon={<CalendarClock />}
           iconVariant="primary"
           label={t("expiryThreshold.label")}
@@ -363,7 +353,6 @@ export function AlertSettingsContent({
             />
           }
         />
-      </BaseCardContent>
-    </BaseCard>
+    </SettingsSection>
   );
 }

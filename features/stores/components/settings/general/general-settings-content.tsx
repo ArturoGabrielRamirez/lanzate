@@ -5,13 +5,9 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
 import { SwitchField } from '@/features/global/components/form';
 import { Item } from "@/features/global/components/item/item";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { updateStoreGeneralSettingsAction } from "@/features/stores/actions/update-store-general-settings.action";
 import type {
   GeneralSettingsContentProps,
@@ -49,19 +45,12 @@ export function GeneralSettingsContent({
 
   return (
     <div className="flex flex-col gap-4">
-      <BaseCard divided rounded="md" grainy>
-        <BaseCardHeader
-          title={t("access.title")}
-          description={t("access.description")}
-          icon={<Store />}
-        />
-        <BaseCardContent className="gap-3 flex flex-col">
+      <SettingsSection tag={t("access.tag")} title={t("access.title")} description={t("access.description")}>
           <Item
             variant="ghost"
-            rounded="md"
+            rounded="none"
             padding="md"
             size="sm"
-            grainy
             icon={<Store />}
             iconVariant="primary"
             label={t("pauseTeam.label")}
@@ -76,10 +65,9 @@ export function GeneralSettingsContent({
           />
           <Item
             variant="ghost"
-            rounded="md"
+            rounded="none"
             padding="md"
             size="sm"
-            grainy
             icon={<Globe />}
             iconVariant="primary"
             label={t("storefrontEnabled.label")}
@@ -92,8 +80,7 @@ export function GeneralSettingsContent({
               />
             }
           />
-        </BaseCardContent>
-      </BaseCard>
+      </SettingsSection>
     </div>
   );
 }

@@ -2814,6 +2814,8 @@
         },
         "basicInfo": {
           "title": "Store details",
+          "tag": "DETAILS — 01",
+          "unsaved": "Unsaved",
           "description": "The name and description your customers see. The address (subdomain) cannot be changed.",
           "nameLabel": "Store name",
           "descriptionLabel": "Description",
@@ -2823,6 +2825,7 @@
         },
         "access": {
           "title": "Store access",
+          "tag": "ACCESS — 02",
           "description": "Pause your team in an emergency or hide the storefront from your customers."
         },
         "whatsapp": {
@@ -3058,6 +3061,8 @@
         }
       },
       "alerts": {
+        "tag": "ALERTS — 01",
+        "unsaved": "Unsaved",
         "title": "Alerts",
         "description": "Configure email notifications for orders, stock and summaries",
         "save": "Save changes",

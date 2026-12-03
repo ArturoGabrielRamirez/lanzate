@@ -2823,6 +2823,8 @@
         },
         "basicInfo": {
           "title": "Datos de la tienda",
+          "tag": "DATOS — 01",
+          "unsaved": "Sin guardar",
           "description": "El nombre y la descripción que ven tus clientes. La dirección (subdominio) no se puede cambiar.",
           "nameLabel": "Nombre de la tienda",
           "descriptionLabel": "Descripción",
@@ -2832,6 +2834,7 @@
         },
         "access": {
           "title": "Acceso a la tienda",
+          "tag": "ACCESO — 02",
           "description": "Pausá al equipo en una emergencia o ocultá el storefront a tus clientes."
         },
         "whatsapp": {
@@ -3067,6 +3070,8 @@
         }
       },
       "alerts": {
+        "tag": "ALERTAS — 01",
+        "unsaved": "Sin guardar",
         "title": "Alertas",
         "description": "Configurá las notificaciones por email para órdenes, stock y resúmenes",
         "save": "Guardar cambios",

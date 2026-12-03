@@ -7,13 +7,10 @@ import { useState, useTransition } from "react";
 import { FormProvider, useForm, useWatch, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
+import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import { InputField } from "@/features/global/components/form";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateStoreBasicInfoAction } from "@/features/stores/actions/update-store-basic-info.action";
 import { storeBasicInfoSchema } from "@/features/stores/schemas/store.schema";
@@ -62,20 +59,21 @@ export function StoreBasicInfoCard({ storeId, initialValues }: StoreBasicInfoCar
   });
 
   return (
-    <BaseCard divided rounded="md" grainy>
-      <BaseCardHeader
-        title={t("basicInfo.title")}
-        description={t("basicInfo.description")}
-        icon={<StoreIcon />}
-        action={
-          isDirty ? (
+    <SettingsSection
+      tag={t("basicInfo.tag")}
+      title={t("basicInfo.title")}
+      description={t("basicInfo.description")}
+      status={isDirty ? <Badge variant="warning">{t("basicInfo.unsaved")}</Badge> : undefined}
+      footer={
+        isDirty ? (
+          <div className="flex justify-end p-3">
             <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
               {t("basicInfo.save")}
             </Button>
-          ) : undefined
-        }
-      />
-      <BaseCardContent className="flex flex-col gap-4">
+          </div>
+        ) : undefined
+      }
+    >
         <FormProvider {...methods}>
           <InputField
             name="name"
@@ -97,7 +95,6 @@ export function StoreBasicInfoCard({ storeId, initialValues }: StoreBasicInfoCar
             disabled={isPending}
           />
         </FormProvider>
-      </BaseCardContent>
-    </BaseCard>
+    </SettingsSection>
   );
 }
