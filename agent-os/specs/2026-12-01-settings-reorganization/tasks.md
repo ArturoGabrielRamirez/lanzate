@@ -40,24 +40,24 @@ Orden recomendado: 1 → 2 → 3 → 4 → 5 → 6a → 6b → 7 → 8 → 9. La
 
 ## Etapa 2: Renombrar "Tienda habilitada" como "Pausar operaciones del equipo"
 
-**Estado:** pendiente
+**Estado:** hecha (2026-12-03, 6dbb39bea)
 **Depende de:** nada. **Aviso previo a Arturo** (cambia lo que ven sus empleados: el mensaje de error y la insignia).
 **Objetivo:** que el interruptor que hoy se llama "Tienda habilitada" (`Store.isEnabled`, el freno de emergencia del equipo) se llame y se lea como lo que hace, sin tocar la columna ni el servidor.
 
 **Tareas**
-- [ ] 2.1 `features/stores/components/settings/general/general-settings-content.tsx:59-76`: el ítem pasa a `t("pauseTeam.label")` / `t("pauseTeam.description")`; **polaridad invertida (spec D1):** `checked={!settings.isEnabled}` y `onCheckedChange={(paused) => handleToggle("isEnabled", !paused)}`. El estado del formulario sigue siendo `isEnabled`; no se cambia `handleToggle`, ni la acción, ni los tipos. Si el guardado falla, el interruptor vuelve a su estado anterior (ya lo hace `setSettings(settings)`).
-- [ ] 2.2 `.../general/general-settings-skeleton.tsx:32`: `t("isEnabled.label")` → `t("pauseTeam.label")`.
-- [ ] 2.3 `features/stores/components/store-card.tsx`: en el **código vivo** únicamente, `:195-199` (compacta: tooltip `t("pausedTooltip")`, letra visible `t("pausedBadge").charAt(0).toUpperCase()`) y `:287-291` (completa: `t("pausedBadge")`). La condición `!store.isEnabled` no cambia. **No tocar el bloque comentado `:205-234`** (código muerto fuera del pedido; seguirá nombrando `disabledBadge`).
-- [ ] 2.4 `features/stores/components/store-header-visual.tsx:154-160`: `t("disabledTooltip")` → `t("pausedTooltip")` y `t("disabledBadge")` → `t("pausedBadge")`. Condición sin cambios (`isOwner && !store.isEnabled`).
-- [ ] 2.5 `messages/es.json` y `messages/en.json`, **por ruta completa** (spec 2.2 y 6.2; hay otras claves "disabled" que no son de esta obra y no se tocan: `storefront.checkout.branch.disabledTooltip`, `errors.cashRegisters.disabled`, `shortcuts.hintModes.disabled`):
+- [x] 2.1 `features/stores/components/settings/general/general-settings-content.tsx:59-76`: el ítem pasa a `t("pauseTeam.label")` / `t("pauseTeam.description")`; **polaridad invertida (spec D1):** `checked={!settings.isEnabled}` y `onCheckedChange={(paused) => handleToggle("isEnabled", !paused)}`. El estado del formulario sigue siendo `isEnabled`; no se cambia `handleToggle`, ni la acción, ni los tipos. Si el guardado falla, el interruptor vuelve a su estado anterior (ya lo hace `setSettings(settings)`).
+- [x] 2.2 `.../general/general-settings-skeleton.tsx:32`: `t("isEnabled.label")` → `t("pauseTeam.label")`.
+- [x] 2.3 `features/stores/components/store-card.tsx`: en el **código vivo** únicamente, `:195-199` (compacta: tooltip `t("pausedTooltip")`, letra visible `t("pausedBadge").charAt(0).toUpperCase()`) y `:287-291` (completa: `t("pausedBadge")`). La condición `!store.isEnabled` no cambia. **No tocar el bloque comentado `:205-234`** (código muerto fuera del pedido; seguirá nombrando `disabledBadge`).
+- [x] 2.4 `features/stores/components/store-header-visual.tsx:154-160`: `t("disabledTooltip")` → `t("pausedTooltip")` y `t("disabledBadge")` → `t("pausedBadge")`. Condición sin cambios (`isOwner && !store.isEnabled`).
+- [x] 2.5 `messages/es.json` y `messages/en.json`, **por ruta completa** (spec 2.2 y 6.2; hay otras claves "disabled" que no son de esta obra y no se tocan: `storefront.checkout.branch.disabledTooltip`, `errors.cashRegisters.disabled`, `shortcuts.hintModes.disabled`):
   - renombrar `store.settings.general.isEnabled.{label,description}` → `store.settings.general.pauseTeam.{label,description}` con los textos de la tabla de spec 6.2;
   - reescribir `store.settings.general.description` y `store.settings.general.access.description` (tabla de spec 6.2);
   - renombrar `store.header.disabledTooltip|disabledBadge` → `store.header.pausedTooltip|pausedBadge`;
   - renombrar `store.storeCard.disabledBadge` → `store.storeCard.pausedBadge` y agregar `store.storeCard.pausedTooltip`;
   - cambiar **solo el texto** de `errors.store.disabled` (`es.json:898`, `en.json:894`): la clave no se renombra.
   Antes de borrar las claves viejas, `Grep` por la ruta completa y por `t("disabledBadge")` / `t("disabledTooltip")` / `t("isEnabled.` en `features/`; solo deben quedar los del bloque comentado de `store-card.tsx`.
-- [ ] 2.6 **No se modifican** (verificar en el diff): `require-store-access.service.ts`, `constants/messages.ts`, `delete-store.data.ts`, `delete-store.service.ts`, `get-store-layout-data.action.ts`, `types/store.ts`, `types/general-settings.types.ts`, `get-store-general-settings.data.ts`, `update-store-general-settings.action.ts`, `docs/`, `prisma/`.
-- [ ] 2.7 `bunx tsc --noEmit`, `bun lint`.
+- [x] 2.6 **No se modifican** (verificar en el diff): `require-store-access.service.ts`, `constants/messages.ts`, `delete-store.data.ts`, `delete-store.service.ts`, `get-store-layout-data.action.ts`, `types/store.ts`, `types/general-settings.types.ts`, `get-store-general-settings.data.ts`, `update-store-general-settings.action.ts`, `docs/`, `prisma/`.
+- [x] 2.7 `bunx tsc --noEmit`, `bun lint`.
 
 **Criterio de terminado:** en Configuración → General el interruptor dice "Pausar operaciones del equipo", está **apagado** en una tienda normal y **encendido** en una pausada; no hay ningún texto "Tienda habilitada" ni "Deshabilitada" en pantalla; `prisma/` y el servidor sin cambios; los tests existentes de `check-store-access` siguen igual.
 
