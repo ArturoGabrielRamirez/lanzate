@@ -124,17 +124,17 @@ Orden recomendado: 1 → 2 → 3 → 4 → 5 → 6a → 6b → 7 → 8 → 9. La
 
 ## Etapa 4: `NavBtn.group` y encabezados de grupo en el sidebar
 
-**Estado:** pendiente
+**Estado:** hecha (2026-12-03, ef874374b)
 **Depende de:** nada. (Sin consumidores todavía: nadie pasa `group`; la app queda igual.)
 **Objetivo:** que `SectionSideNav` sepa dibujar encabezados de grupo y separadores, sin desplegables.
 
 **Tareas**
-- [ ] 4.1 Leer `agent-os/refactor-log.md` (catálogo de `SectionSideNav`) y `features/global/constants/section-layout.constants.ts` (constantes de fila, fade y ancho mínimo que el encabezado debe reutilizar).
-- [ ] 4.2 `features/global/types/sidebar-nav.types.ts`: agregar `group?: string` a `NavBtn` con el comentario de la regla (se dibuja al cambiar; `''` = solo separador; `undefined` = sin grupos).
-- [ ] 4.3 Nuevo `features/global/components/section-side-nav/section-side-nav-group-heading.tsx` (componente chico): expandido, rótulo en `Text` global (tamaño `caption`/`xs`, tono apagado); con cadena vacía, solo una línea fina; colapsado, solo una línea fina. Sin CSS propio más allá de las constantes del layout; sin `<button>` ni elementos de estilo a mano.
-- [ ] 4.4 `features/global/components/section-side-nav/section-side-nav.tsx:66-72`: al recorrer `sectionItems`, comparar `item.group` con el de la fila anterior y renderizar el encabezado antes de la fila cuando cambia y no es `undefined`. El primer grupo no lleva línea arriba. La `key` de las filas no cambia.
-- [ ] 4.5 `features/global/types/section-side-nav.types.ts`: tipo de props del encabezado.
-- [ ] 4.6 `bunx tsc --noEmit`, `bun lint`.
+- [x] 4.1 Leer `agent-os/refactor-log.md` (catálogo de `SectionSideNav`) y `features/global/constants/section-layout.constants.ts` (constantes de fila, fade y ancho mínimo que el encabezado debe reutilizar).
+- [x] 4.2 `features/global/types/sidebar-nav.types.ts`: agregar `group?: string` a `NavBtn` con el comentario de la regla (se dibuja al cambiar; `''` = solo separador; `undefined` = sin grupos).
+- [x] 4.3 Nuevo `features/global/components/section-side-nav/section-side-nav-group-heading.tsx` (componente chico): expandido, rótulo en `Text` global (tamaño `caption`/`xs`, tono apagado); con cadena vacía, solo una línea fina; colapsado, solo una línea fina. Sin CSS propio más allá de las constantes del layout; sin `<button>` ni elementos de estilo a mano.
+- [x] 4.4 `features/global/components/section-side-nav/section-side-nav.tsx:66-72`: al recorrer `sectionItems`, comparar `item.group` con el de la fila anterior y renderizar el encabezado antes de la fila cuando cambia y no es `undefined`. El primer grupo no lleva línea arriba. La `key` de las filas no cambia.
+- [x] 4.5 `features/global/types/section-side-nav.types.ts`: tipo de props del encabezado.
+- [x] 4.6 `bunx tsc --noEmit`, `bun lint`.
 
 **Criterio de terminado:** `ProfileSideNav` y `StoreSideNav` se ven idénticos a hoy (no pasan `group`); un `SectionSideNav` de prueba con grupos muestra encabezados, y en el riel muestra líneas.
 
