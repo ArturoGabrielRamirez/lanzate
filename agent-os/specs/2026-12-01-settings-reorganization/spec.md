@@ -514,3 +514,8 @@ Etapa 6b (revisión de código 1, 2026-12-03):
 Etapa 7 (revisión de código 1, 2026-12-03):
 
 - Sin diferencias con el plan. Detalle: la guardia devuelve la tienda leída en la misma petición (`cache()` de React vive solo dentro de una petición, así que en la acción es un dato fresco); el "sin cambios" compara contra eso. Los placeholders de la tarjeta reusan los de `store.create.form` ("Mi Tienda Increible", "Describe tu tienda..."): están sin tilde y en tuteo, anotado como observación menor.
+
+Etapa 8 (revisión de código 1, 2026-12-03):
+
+- Sin diferencias con el plan. Detalle: el texto en español es idéntico al de antes (los 14 literales de Apariencia y los 8 de la tarjeta de WhatsApp). El plural ICU es `one`/`other` en los dos idiomas, que es lo que usa `Intl.PluralRules` para es y en: el 0 da `other`, igual que antes. Una excepción de forma: en es, desde 1.000.000 (múltiplos) ICU usa la categoría `many` y, al no estar declarada, cae a `other`, igual que antes.
+- El nombre que se guarda al duplicar un tema (`${theme.name} (copia)`, `store-themes-manager.tsx:85`) **queda a mano y fuera de esta etapa**: es un dato que se escribe en la base, no un texto de pantalla; localizarlo cambiaría lo que se guarda según el idioma de quien duplica. Pendiente a decidir con producto.

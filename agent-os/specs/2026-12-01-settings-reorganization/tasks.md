@@ -294,18 +294,18 @@ Las copias del menú y las derivadas cambian en esta etapa (si no, atajos y nomb
 
 ## Etapa 8: Textos a mano a `messages`
 
-**Estado:** pendiente
+**Estado:** hecha (2026-12-03, 15e7c6689)
 **Depende de:** nada. **Aviso a Arturo** (zona Navi/WhatsApp).
 **Objetivo:** que Apariencia y la tarjeta de WhatsApp muestren textos de `messages` (es y en). Legales ya los usa y quedó fuera de esta etapa por decisión del usuario.
 
 **Tareas**
-- [ ] 8.1 `features/stores/components/settings/appearance/appearance-page-content.tsx:58,74,83`: "Nuevo tema", "Escritorio", "Móvil" → `t(...)` (namespace `store.settings.appearance`, que ya existe).
-- [ ] 8.2 `features/stores/components/settings/appearance/store-themes-manager.tsx:70,77,96,100,111,121,132`: los toasts y "Temas guardados" → `useTranslations` (ya lo importa). Revisar a ojo `store-theme-card.tsx`, `store-theme-editor-dialog.tsx` y `store-theme-empty-state.tsx` (usan `useTranslations`; confirmar que no queda ningún literal en JSX, `aria-label`, `placeholder` ni toast).
-- [ ] 8.3 `app/.../settings/appearance/page.tsx:14-17`: `metadata` fijo → `generateMetadata` con `getTranslations` (como `legal/page.tsx:16-19`).
-- [ ] 8.4 `features/whatsapp-bot/components/whatsapp-connect-card.tsx:57-110`: título, bajada, "Link directo", "Copiar link", "¡Copiado!", el `aria-label` del botón y del QR (con `{subdomain}`) y el contador (`{count}` con plural ICU: "1 mensaje restante este mes" / "{n} mensajes restantes este mes") → `useTranslations`. Namespace nuevo `store.settings.general.whatsapp`.
-- [ ] 8.5 `messages` es/en, junto a la clave hermana más cercana, con el mismo contenido en español y su traducción al inglés.
-- [ ] 8.6 `Grep` en `features/stores/components/settings/` de literales en español restantes (patrón en el spec 2.5) y anotar en el informe lo que se encuentre sin arreglarlo si no es de esta lista.
-- [ ] 8.7 `bunx tsc --noEmit`, `bun lint`.
+- [x] 8.1 `features/stores/components/settings/appearance/appearance-page-content.tsx:58,74,83`: "Nuevo tema", "Escritorio", "Móvil" → `t(...)` (namespace `store.settings.appearance`, que ya existe).
+- [x] 8.2 `features/stores/components/settings/appearance/store-themes-manager.tsx:70,77,96,100,111,121,132`: los toasts y "Temas guardados" → `useTranslations` (ya lo importa). Revisar a ojo `store-theme-card.tsx`, `store-theme-editor-dialog.tsx` y `store-theme-empty-state.tsx` (usan `useTranslations`; confirmar que no queda ningún literal en JSX, `aria-label`, `placeholder` ni toast).
+- [x] 8.3 `app/.../settings/appearance/page.tsx:14-17`: `metadata` fijo → `generateMetadata` con `getTranslations` (como `legal/page.tsx:16-19`).
+- [x] 8.4 `features/whatsapp-bot/components/whatsapp-connect-card.tsx:57-110`: título, bajada, "Link directo", "Copiar link", "¡Copiado!", el `aria-label` del botón y del QR (con `{subdomain}`) y el contador (`{count}` con plural ICU: "1 mensaje restante este mes" / "{n} mensajes restantes este mes") → `useTranslations`. Namespace nuevo `store.settings.general.whatsapp`.
+- [x] 8.5 `messages` es/en, junto a la clave hermana más cercana, con el mismo contenido en español y su traducción al inglés.
+- [x] 8.6 `Grep` en `features/stores/components/settings/` de literales en español restantes (patrón en el spec 2.5) y anotar en el informe lo que se encuentre sin arreglarlo si no es de esta lista.
+- [x] 8.7 `bunx tsc --noEmit`, `bun lint`.
 
 **Criterio de terminado:** cambiar el idioma a inglés muestra Apariencia y la tarjeta de WhatsApp en inglés; en español se ven exactamente los textos de antes.
 
