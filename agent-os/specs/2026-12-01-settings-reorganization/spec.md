@@ -491,3 +491,13 @@ Una línea por hallazgo de `reviews/plan-review-3.md`:
 3. **Hallazgo 3 (6b.7 pegada a 6b.6):** `tasks.md`: separadas en dos líneas.
 4. **Hallazgo 4 (efecto de recarga de métodos):** 4.4 (c) y tarea 3.4c; sección 11 fija el orden de merge: primero el plan de carga rápida del POS, la etapa 3 se rebasa sobre él.
 5. **Hallazgo 5 (test de atajos y `Ctrl+S`):** sección 9 (6b) y tarea de test de 6b: se comparan solo las entradas de una letra.
+
+## Lo que cambió al implementar
+
+Etapa 3 (revisión de código 1, 2026-12-03):
+
+- `calculateDepositPrefill` recibe además `previousTotal` (el total de la corrida anterior, `null` en la primera); es lo que le permite saber que "el total cambió" sin mirar el estado del formulario.
+- `lastProposal` guarda la **base sin recargo** de la última seña propuesta o adoptada; se compara contra la fila con y sin recargo (`isRowAt`), así que no hace falta guardar el monto con recargo.
+- Reglas extra, no escritas en el plan pero coherentes con el caso A: al entrar a "Reservar" (y con `pendingEntry`), si la fila única ya vale la seña, se adopta sin escribir; si el total cambia y la fila ya no es la última propuesta (editada o varias filas), el hook deja de proponer (`lastProposal` pasa a `null`).
+- `resyncRowsAfterRefresh(currentRows, previousTotalWithSurcharge, newTotal, surchargeOf)` recibe el total nuevo **sin** recargo y una función `surchargeOf(row, base)`; calcula el recargo adentro. El resultado es el mismo que el de las tres líneas originales de `pos-checkout-form-content.tsx`.
+- `depositAmount` redondea con `Math.round(total * %) / 100` (un solo redondeo, sin pasar por `total * % / 100`).
