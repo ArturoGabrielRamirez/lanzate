@@ -4574,6 +4574,9 @@
     "marketplace": {
       "accountDashboard": {
         "title": "Dashboard de cuenta MP",
+        "backToPayments": "Volver a Cobros",
+        "notConnected": "Mercado Pago no está conectado. Conectalo desde Cobros para ver el saldo y los últimos cobros.",
+        "goToPayments": "Ir a Cobros",
         "balanceCard": {
           "title": "Balance de cuenta",
           "available": "Disponible",

@@ -4565,6 +4565,9 @@
     "marketplace": {
       "accountDashboard": {
         "title": "MP Account Dashboard",
+        "backToPayments": "Back to Payments",
+        "notConnected": "Mercado Pago is not connected. Connect it from Payments to see the balance and recent payments.",
+        "goToPayments": "Go to Payments",
         "balanceCard": {
           "title": "Account Balance",
           "available": "Available",
