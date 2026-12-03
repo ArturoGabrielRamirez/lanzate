@@ -1,8 +1,10 @@
 "use client";
 
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Fragment } from "react";
 
 import { Button } from "@/features/global/components/button/button";
+import { SectionSideNavGroupHeading } from "@/features/global/components/section-side-nav/section-side-nav-group-heading";
 import { SectionSideNavRow } from "@/features/global/components/section-side-nav/section-side-nav-row";
 import {
   SECTION_SIDEBAR_HOTKEY_LABEL,
@@ -65,9 +67,24 @@ export function SectionSideNav({ sectionLabel, backItem, sectionItems, footerIte
           </div>
           {sectionItems.length > 0 && (
             <nav className="flex flex-col">
-              {sectionItems.map((item) => (
-                <SectionSideNavRow key={item.href ?? item.label} item={item} collapsed={collapsed} />
-              ))}
+              {sectionItems.map((item, index) => {
+                const key = item.href ?? item.label;
+                // Heading where the group changes (not on "first item of a group"),
+                // so a filtered-out first entry still leaves the heading on the next one.
+                const startsGroup = item.group !== undefined && item.group !== sectionItems[index - 1]?.group;
+                return (
+                  <Fragment key={key}>
+                    {startsGroup && (
+                      <SectionSideNavGroupHeading
+                        label={item.group ?? ""}
+                        collapsed={collapsed}
+                        showSeparator={index > 0}
+                      />
+                    )}
+                    <SectionSideNavRow item={item} collapsed={collapsed} />
+                  </Fragment>
+                );
+              })}
             </nav>
           )}
           <div
