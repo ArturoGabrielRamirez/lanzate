@@ -38,8 +38,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
             textareaId="store-legal-content"
             textareaTestId="legal-content-textarea"
             placeholder={t('textareaPlaceholder')}
-            className="flex-1 min-h-0"
-            editorClassName="flex-1"
+            editorClassName="min-h-96"
             labels={{
                 sections: t('sections'),
                 previewButton: t('preview'),

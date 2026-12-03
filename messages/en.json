@@ -3153,6 +3153,7 @@
         }
       },
       "legal": {
+        "tag": "LEGAL — 01",
         "title": "Sales Terms",
         "description": "Publish your store's terms and conditions. Buyers will see them before confirming their order.",
         "publish": "Publish",

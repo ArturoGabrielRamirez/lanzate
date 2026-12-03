@@ -3,8 +3,7 @@ import { getTranslations } from 'next-intl/server';
 
 
 import { requireAuth } from '@/features/auth/utils';
-import { Text } from '@/features/global/components/typography/text/text';
-import { Title } from '@/features/global/components/typography/title/title';
+import { SettingsSection } from '@/features/global/components/settings-section';
 import { StoreLegalEditForm } from '@/features/stores/components/settings/legal/store-legal-edit-form';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { getStoreLegalContentData } from '@/features/stores/data/get-store-legal-content.data';
@@ -34,12 +33,8 @@ export default async function StoreLegalPage({ params }: StorefrontPageProps) {
     const t = await getTranslations('store.settings.legal');
 
     return (
-        <div className="flex flex-col gap-6 flex-1 min-h-0">
-            <div className="shrink-0">
-                <Title as="h1" size="sm">{t('title')}</Title>
-                <Text size="xs" className="mt-1">{t('description')}</Text>
-            </div>
+        <SettingsSection tag={t('tag')} title={t('title')} description={t('description')}>
             <StoreLegalEditForm storeId={accessContext.store.id} initialContent={initialContent} />
-        </div>
+        </SettingsSection>
     );
 }

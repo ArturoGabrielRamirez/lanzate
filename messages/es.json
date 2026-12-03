@@ -3162,6 +3162,7 @@
         }
       },
       "legal": {
+        "tag": "LEGALES — 01",
         "title": "Términos de venta",
         "description": "Publicá los términos y condiciones de venta de tu tienda. Los compradores los verán antes de confirmar su pedido.",
         "publish": "Publicar",
