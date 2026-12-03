@@ -64,12 +64,12 @@ export function GeneralSettingsContent({
             grainy
             icon={<Store />}
             iconVariant="primary"
-            label={t("isEnabled.label")}
-            description={t("isEnabled.description")}
+            label={t("pauseTeam.label")}
+            description={t("pauseTeam.description")}
             suffix={
-              <SwitchField hideLabel label={t("isEnabled.label")}
-                checked={settings.isEnabled}
-                onCheckedChange={(v) => handleToggle("isEnabled", v)}
+              <SwitchField hideLabel label={t("pauseTeam.label")}
+                checked={!settings.isEnabled}
+                onCheckedChange={(paused) => handleToggle("isEnabled", !paused)}
                 disabled={isPending}
               />
             }

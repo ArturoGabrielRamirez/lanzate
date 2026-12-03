@@ -895,7 +895,7 @@
       "noPermission": "No tenés permiso para hacer esto en esta tienda. Pedíselo al dueño.",
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
-      "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
+      "disabled": "Las operaciones del equipo están en pausa en esta tienda. Contactá al dueño para más información.",
       "closed": "Esta tienda fue cerrada y ya no puede modificarse.",
       "alreadyClosed": "Esta tienda ya está cerrada.",
       "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
@@ -1753,8 +1753,8 @@
       "ownerTooltip": "Sos el dueño de la tienda",
       "ownerBadge": "propietario",
       "noDescription": "Sin descripción",
-      "disabledTooltip": "Esta tienda está deshabilitada. Solo vos podés verla y reactivarla",
-      "disabledBadge": "deshabilitada"
+      "pausedTooltip": "Las operaciones del equipo están en pausa. Vos seguís operando; reactivalas en Configuración › General.",
+      "pausedBadge": "pausada"
     },
     "disabledScreen": {
       "title": "Esta tienda está deshabilitada",
@@ -2726,7 +2726,8 @@
       "goToSupplierOrders": "Órdenes de suppliers",
       "goToSettings": "Configuración",
       "goToHistory": "Historial",
-      "disabledBadge": "Deshabilitada",
+      "pausedBadge": "Pausada",
+      "pausedTooltip": "Operaciones del equipo en pausa",
       "employeeBadge": "Empleado",
       "noDescription": "Sin descripción",
       "tag": "TIENDA"
@@ -2794,16 +2795,16 @@
       },
       "general": {
         "title": "Configuración general",
-        "description": "Administrá la disponibilidad de tu tienda y el acceso al storefront",
+        "description": "Controlá qué puede hacer tu equipo y si tu storefront está visible",
         "saveSuccess": "Configuración guardada",
         "saveError": "Error al guardar la configuración",
-        "isEnabled": {
-          "label": "Tienda habilitada",
-          "description": "Si está deshabilitada, la tienda estará inactiva e inaccesible"
+        "pauseTeam": {
+          "label": "Pausar operaciones del equipo",
+          "description": "Frena de inmediato lo que hacen tus empleados en esta tienda (ventas, stock, caja y el resto). Vos seguís operando con normalidad y la tienda online no se ve afectada."
         },
         "access": {
           "title": "Acceso a la tienda",
-          "description": "Acá administrás el acceso a tu tienda y a tu storefront."
+          "description": "Pausá al equipo en una emergencia o ocultá el storefront a tus clientes."
         },
         "storefrontEnabled": {
           "label": "Storefront habilitado",

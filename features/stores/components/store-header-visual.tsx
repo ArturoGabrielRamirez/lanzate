@@ -153,8 +153,8 @@ export function StoreHeaderVisual({
           }
           persistentBadges={
             isOwner && !store.isEnabled ? (
-              <Badge variant="destructive" size="sm" tooltip={t("disabledTooltip")}>
-                {t("disabledBadge")}
+              <Badge variant="destructive" size="sm" tooltip={t("pausedTooltip")}>
+                {t("pausedBadge")}
               </Badge>
             ) : undefined
           }

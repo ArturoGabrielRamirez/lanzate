@@ -29,7 +29,7 @@ export function GeneralSettingsSkeleton() {
             <Item
               variant="ghost" rounded="md" padding="md" size="sm" grainy
               icon={<Store />} iconVariant="primary"
-              label={t("isEnabled.label")}
+              label={t("pauseTeam.label")}
               description={<Skeleton className="h-3 w-48 mt-0.5" />}
               suffix={<Skeleton className="h-6 w-11 rounded-full" />}
             />

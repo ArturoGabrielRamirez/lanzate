@@ -891,7 +891,7 @@
       "noPermission": "You don't have permission to do this in this store. Ask the owner.",
       "subdomainRequired": "Subdomain is required",
       "storeIdRequired": "Store ID is required",
-      "disabled": "This store is disabled. Contact the owner for more information.",
+      "disabled": "Team operations are paused in this store. Contact the owner for more information.",
       "closed": "This store has been closed and can no longer be modified.",
       "alreadyClosed": "This store is already closed.",
       "hasOpenOrders": "This store has orders in progress. Wait for them to complete or cancel before closing it.",
@@ -1749,8 +1749,8 @@
       "ownerTooltip": "You are the store owner",
       "ownerBadge": "owner",
       "noDescription": "No description",
-      "disabledTooltip": "This store is disabled. Only you can see it and re-enable it",
-      "disabledBadge": "disabled"
+      "pausedTooltip": "Team operations are paused. You can keep working; resume them in Settings › General.",
+      "pausedBadge": "paused"
     },
     "disabledScreen": {
       "title": "This store is disabled",
@@ -2717,7 +2717,8 @@
       "goToSupplierOrders": "Supplier orders",
       "goToSettings": "Settings",
       "goToHistory": "History",
-      "disabledBadge": "Disabled",
+      "pausedBadge": "Paused",
+      "pausedTooltip": "Team operations paused",
       "employeeBadge": "Employee",
       "noDescription": "No description",
       "tag": "STORE"
@@ -2785,16 +2786,16 @@
       },
       "general": {
         "title": "General settings",
-        "description": "Manage your store availability and storefront access",
+        "description": "Control what your team can do and whether your storefront is visible",
         "saveSuccess": "Settings saved",
         "saveError": "Failed to save settings",
-        "isEnabled": {
-          "label": "Store enabled",
-          "description": "When disabled, the store is inactive and inaccessible"
+        "pauseTeam": {
+          "label": "Pause team operations",
+          "description": "Immediately stops what your employees can do in this store (sales, stock, cash register and the rest). You keep working as usual and the online store is not affected."
         },
         "access": {
           "title": "Store access",
-          "description": "Manage access to your store and storefront here."
+          "description": "Pause your team in an emergency or hide the storefront from your customers."
         },
         "storefrontEnabled": {
           "label": "Storefront enabled",
