@@ -2860,11 +2860,14 @@
         "title": "Cobros",
         "description": "Conectá Mercado Pago y configurá los medios de pago y los plazos de reserva de tu tienda",
         "globalSettings": {
+          "tag": "PAGOS — 01",
+          "unsaved": "Sin guardar",
           "title": "Configuración de pagos",
           "description": "Configurá las opciones de pago disponibles para tus clientes al finalizar la compra",
           "save": "Guardar",
           "saveComingSoon": "Próximamente",
           "shipping": {
+            "tag": "ENVÍO — 03",
             "title": "Configuración de envío",
             "description": "Configurá tarifas fijas y umbrales de envío gratis para entregas"
           },
@@ -2907,6 +2910,7 @@
           "cancel": "Cancelar",
           "edit": "Editar",
           "orderLimits": {
+            "tag": "LÍMITES — 02",
             "title": "Límites y envíos",
             "description": "Configurá montos mínimos y máximos de pedido y tasas de impuesto aplicadas al pago"
           },
@@ -2933,6 +2937,7 @@
           }
         },
         "mercadopagoConnect": {
+          "tag": "MERCADO PAGO — 01",
           "title": "MercadoPago",
           "description": "Conectá tu cuenta para cobrar pedidos online directo en tu cuenta de MercadoPago",
           "status": {
@@ -2972,6 +2977,8 @@
           "commissionTooltip": "Solo aplica al QR generado en caja. Efectivo, transferencia y alias no tienen comisión. Con plan PRO o ENTERPRISE esta comisión no aplica."
         },
         "reservationDeadlines": {
+          "tag": "PLAZOS — 04",
+          "unsaved": "Sin guardar",
           "title": "Plazo de reserva",
           "description": "Cuánto tiempo un pedido online sin pagar aparta el stock. Al vencer, se cancela solo y los productos se liberan. Vale para los pedidos nuevos.",
           "mercadoPago": {
@@ -4619,6 +4626,7 @@
         "notConnected": "Mercado Pago no está conectado. Conectalo desde Cobros para ver el saldo y los últimos cobros.",
         "goToPayments": "Ir a Cobros",
         "balanceCard": {
+          "tag": "SALDO — 01",
           "title": "Balance de cuenta",
           "available": "Disponible",
           "pending": "En proceso",

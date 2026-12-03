@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
-import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
+import { SettingsSection } from '@/features/global/components/settings-section';
 import { Text } from '@/features/global/components/typography/text/text';
 import type { MpAccountBalanceCardProps } from '@/features/marketplace/types/components';
 
@@ -13,12 +13,7 @@ export function MpAccountBalanceCard({ balance, lastUpdated }: MpAccountBalanceC
   const t = useTranslations('store.marketplace.accountDashboard.balanceCard');
 
   return (
-    <BaseCard variant="default" rounded="md">
-      <BaseCardHeader
-        title={t('title')}
-        action={<Badge variant="outline">{balance.currency_id}</Badge>}
-      />
-      <BaseCardContent className="flex flex-col gap-3">
+    <SettingsSection tag={t('tag')} title={t('title')} status={<Badge variant="outline">{balance.currency_id}</Badge>}>
         <div className="flex justify-between gap-2 items-baseline">
           <span className="text-sm text-muted-foreground">{t('available')}</span>
           <span className="text-base font-semibold">{formatCurrency(balance.available_balance, balance.currency_id)}</span>
@@ -34,7 +29,6 @@ export function MpAccountBalanceCard({ balance, lastUpdated }: MpAccountBalanceC
         <Text size="caption">
           {t('lastUpdated', { time: lastUpdated.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) })}
         </Text>
-      </BaseCardContent>
-    </BaseCard>
+    </SettingsSection>
   );
 }

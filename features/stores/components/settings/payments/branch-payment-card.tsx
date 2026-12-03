@@ -4,6 +4,7 @@ import { Store } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Avatar } from "@/features/global/components/avatar/avatar";
+import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import { EditBranchPaymentMethodsDialog } from "@/features/stores/components/edit-branch-payment-methods-dialog";
@@ -23,10 +24,9 @@ export function BranchPaymentCard({
   return (
     <Item
       variant="ghost"
-      rounded="md"
+      rounded="none"
       padding="md"
       size="sm"
-      grainy
       icon={
         <Avatar shape="square" size="sm">
           <Store className="size-4 text-primary" />
@@ -41,9 +41,7 @@ export function BranchPaymentCard({
             {branch.name}
           </Link>
           {branch.isMain && (
-            <span className="text-xs font-normal text-primary bg-primary/10 rounded-full px-2 py-0.5">
-              {t("mainBranch")}
-            </span>
+            <Badge variant="primary">{t("mainBranch")}</Badge>
           )}
         </span>
       }

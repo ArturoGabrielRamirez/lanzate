@@ -5,13 +5,12 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { SiMercadopago } from 'react-icons/si'
 import { toast } from 'sonner'
 
 import { Badge } from '@/features/global/components/badge/badge'
-import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card'
 import { Button } from '@/features/global/components/button/button'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
+import { SettingsSection } from '@/features/global/components/settings-section'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/global/components/tooltip/tooltip'
 import { Text } from '@/features/global/components/typography/text/text'
 import { disconnectMercadoPagoAction } from '@/features/marketplace/actions/disconnect-mercadopago.action'
@@ -91,28 +90,23 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
   const isBusy = isConnecting || isDisconnecting || isRefreshing
 
   return (
-    <BaseCard variant="default" rounded="md" grainy>
-      <BaseCardHeader
-        title={t('title')}
-        description={t('description')}
-        icon={
-  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#009EE3]">
-    <SiMercadopago className="size-7 text-white" />
-  </div>
-}
-        action={
-          status.status === 'CONNECTED' ? (
-            <Badge className="bg-[#009EE3] text-white hover:bg-[#0085c3] border-transparent">
-              {t(`status.${status.status}`)}
-            </Badge>
-          ) : (
-            <Badge variant={MP_CONNECTION_BADGE_VARIANTS[status.status]}>
-              {t(`status.${status.status}`)}
-            </Badge>
-          )
-        }
-      />
-      <BaseCardContent className="flex flex-col gap-3">
+    <>
+    <SettingsSection
+      tag={t('tag')}
+      title={t('title')}
+      description={t('description')}
+      status={
+        status.status === 'CONNECTED' ? (
+          <Badge className="bg-[#009EE3] text-white hover:bg-[#0085c3] border-transparent">
+            {t(`status.${status.status}`)}
+          </Badge>
+        ) : (
+          <Badge variant={MP_CONNECTION_BADGE_VARIANTS[status.status]}>
+            {t(`status.${status.status}`)}
+          </Badge>
+        )
+      }
+    >
         <Text size="xs">
           {t(`statusDescription.${status.status}`)}
         </Text>
@@ -203,7 +197,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
             </Button>
           )}
         </div>
-      </BaseCardContent>
+    </SettingsSection>
 
       <ConfirmDialog
         open={isDisconnectOpen}
@@ -215,6 +209,6 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
         isPending={isDisconnecting}
         onConfirm={handleDisconnect}
       />
-    </BaseCard>
+    </>
   )
 }

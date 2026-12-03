@@ -1,13 +1,14 @@
 'use client';
 
-import { Clock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
+import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { NumberStepper } from '@/features/global/components/number-stepper/number-stepper';
+import { SettingsSection } from '@/features/global/components/settings-section';
+import { Text } from '@/features/global/components/typography/text/text';
 import { updateStoreReservationDeadlinesAction } from '@/features/stores/actions/update-store-reservation-deadlines.action';
 import {
     RESERVATION_HOURS_OTHER_RANGE,
@@ -59,21 +60,25 @@ export function ReservationDeadlinesCard({ storeId, checkoutSettings }: Reservat
     }
 
     return (
-        <BaseCard variant="default" rounded="md" grainy>
-            <BaseCardHeader
-                title={t('title')}
-                description={t('description')}
-                icon={
-                    <span className="rounded-full p-1.5 md:p-2 block bg-primary/30">
-                        <Clock className="size-4 md:size-5 text-primary" />
-                    </span>
-                }
-            />
-            <BaseCardContent className="pt-0 flex flex-col gap-4">
+        <SettingsSection
+            tag={t('tag')}
+            title={t('title')}
+            description={t('description')}
+            status={isDirty ? <Badge variant="warning">{t('unsaved')}</Badge> : undefined}
+            footer={
+                isDirty ? (
+                    <div className="flex justify-end p-3">
+                        <Button size="sm" onClick={handleSave} isLoading={isPending} disabled={!valid} data-settings-save>
+                            {t('save')}
+                        </Button>
+                    </div>
+                ) : undefined
+            }
+        >
                 <div className="flex items-center justify-between gap-4">
                     <div className="flex flex-col gap-0.5 min-w-0">
-                        <span className="text-sm font-medium">{t('mercadoPago.label')}</span>
-                        <span className="text-xs text-muted-foreground">{t('mercadoPago.description')}</span>
+                        <Text size="sm" tone="inherit" weight="medium">{t('mercadoPago.label')}</Text>
+                        <Text size="caption">{t('mercadoPago.description')}</Text>
                     </div>
                     <NumberStepper
                         value={minutes}
@@ -87,8 +92,8 @@ export function ReservationDeadlinesCard({ storeId, checkoutSettings }: Reservat
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <div className="flex flex-col gap-0.5 min-w-0">
-                        <span className="text-sm font-medium">{t('other.label')}</span>
-                        <span className="text-xs text-muted-foreground">{t('other.description')}</span>
+                        <Text size="sm" tone="inherit" weight="medium">{t('other.label')}</Text>
+                        <Text size="caption">{t('other.description')}</Text>
                     </div>
                     <NumberStepper
                         value={hours}
@@ -100,15 +105,6 @@ export function ReservationDeadlinesCard({ storeId, checkoutSettings }: Reservat
                         incrementLabel={t('increase')}
                     />
                 </div>
-
-                {isDirty && (
-                    <div className="flex justify-end pt-4 border-t">
-                        <Button size="sm" onClick={handleSave} isLoading={isPending} disabled={!valid} data-settings-save>
-                            {t('save')}
-                        </Button>
-                    </div>
-                )}
-            </BaseCardContent>
-        </BaseCard>
+        </SettingsSection>
     );
 }

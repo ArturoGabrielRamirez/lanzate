@@ -6,23 +6,18 @@ import {
   Clock,
   Handshake,
   Layers,
-  Settings2,
   UserCheck,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardExpandable,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
+import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
-import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { SwitchField } from '@/features/global/components/form';
 import { Item } from "@/features/global/components/item/item";
+import { SettingsSection } from "@/features/global/components/settings-section";
+import { Title } from "@/features/global/components/typography/title/title";
 import { ACCOUNT_PAYMENT_AVAILABLE } from "@/features/sales/constants/payment-methods";
 import { updateStorePaymentCheckoutSettingsAction } from "@/features/stores/actions/update-store-payment-checkout-settings.action";
 import { BranchPaymentCard } from "@/features/stores/components/settings/payments/branch-payment-card";
@@ -76,36 +71,27 @@ export function PaymentSettingsCard({
   }
 
   return (
-    <BaseCard
-      variant="default"
-      rounded="md"
-      grainy
-      expandable
-      expanded={isExpanded}
-    >
-      <BaseCardHeader
-        title={t("title")}
-        description={t("description")}
-        icon={<Settings2 />}
-        action={
-          <div className="flex items-center gap-2">
-            {isDirty && (
-              <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
-                {t("save")}
-              </Button>
-            )}
-            <ExpandToggleButton isExpanded={isExpanded} onToggle={toggle} className="text-muted-foreground" />
+    <SettingsSection
+      tag={t("tag")}
+      title={t("title")}
+      description={t("description")}
+      status={isDirty ? <Badge variant="warning">{t("unsaved")}</Badge> : undefined}
+      collapsible={{ expanded: isExpanded, onToggle: toggle }}
+      footer={
+        isDirty ? (
+          <div className="flex justify-end p-3">
+            <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
+              {t("save")}
+            </Button>
           </div>
-        }
-      />
-      <BaseCardExpandable className="border-t border-border">
-        <BaseCardContent className="flex flex-col gap-3">
+        ) : undefined
+      }
+    >
           <Item
             variant="ghost"
-            rounded="md"
+            rounded="none"
             padding="md"
             size="sm"
-            grainy
             icon={<Layers />}
             iconVariant="primary"
             label={t("multiplePayments.label")}
@@ -120,10 +106,9 @@ export function PaymentSettingsCard({
           />
           <Item
             variant="ghost"
-            rounded="md"
+            rounded="none"
             padding="md"
             size="sm"
-            grainy
             icon={<Clock />}
             iconVariant="primary"
             label={t("payLater.label")}
@@ -138,10 +123,9 @@ export function PaymentSettingsCard({
           />
           <Item
             variant="ghost"
-            rounded="md"
+            rounded="none"
             padding="md"
             size="sm"
-            grainy
             icon={<BookmarkCheck />}
             iconVariant="primary"
             label={t("reservations.label")}
@@ -158,10 +142,9 @@ export function PaymentSettingsCard({
               the buyer to sign in or sign up (and the server rejects guest orders) */}
           <Item
             variant="ghost"
-            rounded="md"
+            rounded="none"
             padding="md"
             size="sm"
-            grainy
             icon={<UserCheck />}
             iconVariant="primary"
             label={t("guestCheckout.label")}
@@ -179,10 +162,9 @@ export function PaymentSettingsCard({
           {ACCOUNT_PAYMENT_AVAILABLE && (
             <Item
               variant="ghost"
-              rounded="md"
+              rounded="none"
               padding="md"
               size="sm"
-              grainy
               icon={<Handshake />}
               iconVariant="primary"
               label={t("fiado.label")}
@@ -198,10 +180,9 @@ export function PaymentSettingsCard({
           )}
           <Item
             variant="ghost"
-            rounded="md"
+            rounded="none"
             padding="md"
             size="sm"
-            grainy
             icon={<Building2 />}
             iconVariant="primary"
             label={t("perBranchMethods.label")}
@@ -214,15 +195,11 @@ export function PaymentSettingsCard({
               />
             }
           />
-        </BaseCardContent>
-
         {perBranchMethods && branches.length > 0 && (
-          <div className="flex flex-col gap-3 border-t border-border px-5 pb-5 pt-4">
+          <div className="flex flex-col gap-3 border-t border-border pt-4">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold">{tBranch("title")}</span>
-              <span className="text-xs text-muted-foreground bg-muted rounded-full px-2 py-0.5">
-                {branches.length}
-              </span>
+              <Title size="xs">{tBranch("title")}</Title>
+              <Badge variant="muted">{branches.length}</Badge>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {branches.map((branch) => (
@@ -236,7 +213,6 @@ export function PaymentSettingsCard({
             </div>
           </div>
         )}
-      </BaseCardExpandable>
-    </BaseCard>
+    </SettingsSection>
   );
 }

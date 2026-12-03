@@ -2851,11 +2851,14 @@
         "title": "Payments",
         "description": "Connect Mercado Pago and configure the payment methods and reservation deadlines of your store",
         "globalSettings": {
+          "tag": "PAYMENTS — 01",
+          "unsaved": "Unsaved",
           "title": "Payment settings",
           "description": "Configure payment options available to customers at checkout",
           "save": "Save",
           "saveComingSoon": "Coming soon",
           "shipping": {
+            "tag": "SHIPPING — 03",
             "title": "Shipping settings",
             "description": "Set flat rates and free shipping thresholds for delivery orders"
           },
@@ -2898,6 +2901,7 @@
           "cancel": "Cancel",
           "edit": "Edit",
           "orderLimits": {
+            "tag": "LIMITS — 02",
             "title": "Limits & shipping",
             "description": "Set minimum and maximum order amounts and tax rates applied at checkout"
           },
@@ -2924,6 +2928,7 @@
           }
         },
         "mercadopagoConnect": {
+          "tag": "MERCADO PAGO — 01",
           "title": "MercadoPago",
           "description": "Connect your account to collect online orders directly into your MercadoPago account",
           "status": {
@@ -2963,6 +2968,8 @@
           "commissionTooltip": "Only applies to QR generated at checkout. Cash, transfers, and alias have no fee. PRO and ENTERPRISE plans are exempt from this commission."
         },
         "reservationDeadlines": {
+          "tag": "DEADLINES — 04",
+          "unsaved": "Unsaved",
           "title": "Reservation time",
           "description": "How long an unpaid online order holds its stock. When it runs out, the order is cancelled and the products released. Applies to new orders.",
           "mercadoPago": {
@@ -4610,6 +4617,7 @@
         "notConnected": "Mercado Pago is not connected. Connect it from Payments to see the balance and recent payments.",
         "goToPayments": "Go to Payments",
         "balanceCard": {
+          "tag": "BALANCE — 01",
           "title": "Account Balance",
           "available": "Available",
           "pending": "Pending",
