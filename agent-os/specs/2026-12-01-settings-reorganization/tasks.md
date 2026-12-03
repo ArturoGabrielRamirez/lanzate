@@ -150,17 +150,17 @@ Orden recomendado: 1 → 2 → 3 → 4 → 5 → 6a → 6b → 7 → 8 → 9. La
 
 ## Etapa 5: Tarjeta de Mercado Pago en Cobros
 
-**Estado:** pendiente
+**Estado:** hecha (2026-12-03, 5918385c9)
 **Depende de:** nada. (Va antes de la 6b.)
 **Objetivo:** que la conexión con Mercado Pago viva en "Pagos/Cobros" y `mp-account` quede solo con saldo y pagos recientes.
 
 **Tareas**
-- [ ] 5.1 `app/[locale]/(private)/stores/[subdomain]/settings/payments/page.tsx:39-58`: poner arriba, antes de `PaymentsPaymentSettingsSection`, `<Suspense fallback={<MercadoPagoConnectSkeleton />}><PaymentsMercadoPagoConnectSection storeId subdomain locale isOwner={accessContext.isOwner} /></Suspense>`. (Hoy esa página no tiene `isOwner` armado: usar `accessContext.isOwner`.) Para quien no es dueño, la sección ya devuelve el aviso "solo dueño".
-- [ ] 5.2 `.../settings/payments/mp-account/page.tsx:25-70`: sacar la tarjeta de conexión (`:46-53`) y el `getStoreMpConnectionData` que ya se calcula se sigue usando para `isConnected`. Agregar arriba un `Button asChild variant="link"` con `Link` "Volver a Cobros" (`/${locale}/stores/${subdomain}/settings/payments`). Si no está conectado: `BaseSurface variant="warning"` con el texto y un enlace a Cobros (en lugar del saldo y los pagos).
-- [ ] 5.3 `features/stores/components/create-branch-form/payment-method-config-dialog.tsx:161`: el enlace "Conectar" va a `.../settings/payments`.
-- [ ] 5.4 Verificar sin cambiar (solo leer): `mercadopago-connect-card.tsx:173` ("Ver cuenta" → `mp-account`, sigue válido), `mp-reauth-alert-banner.tsx:37`, `notify-mp-needs-reauth.service.ts:11`, `app/api/marketplace/mercadopago/callback/route.ts:27` y `operations/(home)/page.tsx:56-59`: todos ya apuntan a `payments` (donde ahora está la tarjeta) o a `mp-account` solo cuando hay conexión.
-- [ ] 5.5 `messages` es/en: `store.marketplace.accountDashboard.backToPayments`, `notConnected`, `goToPayments`.
-- [ ] 5.6 `bunx tsc --noEmit`, `bun lint`.
+- [x] 5.1 `app/[locale]/(private)/stores/[subdomain]/settings/payments/page.tsx:39-58`: poner arriba, antes de `PaymentsPaymentSettingsSection`, `<Suspense fallback={<MercadoPagoConnectSkeleton />}><PaymentsMercadoPagoConnectSection storeId subdomain locale isOwner={accessContext.isOwner} /></Suspense>`. (Hoy esa página no tiene `isOwner` armado: usar `accessContext.isOwner`.) Para quien no es dueño, la sección ya devuelve el aviso "solo dueño".
+- [x] 5.2 `.../settings/payments/mp-account/page.tsx:25-70`: sacar la tarjeta de conexión (`:46-53`) y el `getStoreMpConnectionData` que ya se calcula se sigue usando para `isConnected`. Agregar arriba un `Button asChild variant="link"` con `Link` "Volver a Cobros" (`/${locale}/stores/${subdomain}/settings/payments`). Si no está conectado: `BaseSurface variant="warning"` con el texto y un enlace a Cobros (en lugar del saldo y los pagos).
+- [x] 5.3 `features/stores/components/create-branch-form/payment-method-config-dialog.tsx:161`: el enlace "Conectar" va a `.../settings/payments`.
+- [x] 5.4 Verificar sin cambiar (solo leer): `mercadopago-connect-card.tsx:173` ("Ver cuenta" → `mp-account`, sigue válido), `mp-reauth-alert-banner.tsx:37`, `notify-mp-needs-reauth.service.ts:11`, `app/api/marketplace/mercadopago/callback/route.ts:27` y `operations/(home)/page.tsx:56-59`: todos ya apuntan a `payments` (donde ahora está la tarjeta) o a `mp-account` solo cuando hay conexión.
+- [x] 5.5 `messages` es/en: `store.marketplace.accountDashboard.backToPayments`, `notConnected`, `goToPayments`.
+- [x] 5.6 `bunx tsc --noEmit`, `bun lint`.
 
 **Criterio de terminado:** Pagos muestra la tarjeta de MP arriba; `mp-account` no repite la tarjeta; el aviso del OAuth (`?mp_connected=1`) aparece en Pagos; el enlace del diálogo de medios de pago llega a la tarjeta.
 

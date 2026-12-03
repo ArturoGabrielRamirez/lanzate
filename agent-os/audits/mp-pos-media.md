@@ -111,6 +111,7 @@ Rama de deuda MEDIA/BAJA desde `mp-pos-improvements`. Implementa 7 ítems: badge
 | Fee rate correcto: FREE=2%, PRO/ENTERPRISE=0% | ✅ | `MARKETPLACE_COMMISSION_BY_PLAN` constante |
 | mpFeeRate solo aplica al tab QR (no a alias) | ✅ | Badge solo en bloque QR, no en tab Alias |
 | Connect card única fuente de verdad para estado MP | ✅ | Removida de /payments, solo en /mp-account |
+| Nota 2026-12-03 (etapa 5 de settings) | ↔ | La tarjeta de conexión volvió a Cobros (`settings/payments`); `mp-account` quedó solo con saldo y pagos recientes. Ver `agent-os/specs/2026-12-01-settings-reorganization/spec.md` 2.3 |
 | Acceso MP desde operations usa href dinámico (no hardcoded) | ✅ | Server-side fetch de status en page.tsx |
 | Drawer POS: re-fetch al reabrir el drawer (no stale data) | ✅ | `useEffect([storeId, open, fetch])` |
 

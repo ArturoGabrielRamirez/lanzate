@@ -501,3 +501,7 @@ Etapa 3 (revisión de código 1, 2026-12-03):
 - Reglas extra, no escritas en el plan pero coherentes con el caso A: al entrar a "Reservar" (y con `pendingEntry`), si la fila única ya vale la seña, se adopta sin escribir; si el total cambia y la fila ya no es la última propuesta (editada o varias filas), el hook deja de proponer (`lastProposal` pasa a `null`).
 - `resyncRowsAfterRefresh(currentRows, previousTotalWithSurcharge, newTotal, surchargeOf)` recibe el total nuevo **sin** recargo y una función `surchargeOf(row, base)`; calcula el recargo adentro. El resultado es el mismo que el de las tres líneas originales de `pos-checkout-form-content.tsx`.
 - `depositAmount` redondea con `Math.round(total * %) / 100` (un solo redondeo, sin pasar por `total * % / 100`).
+
+Etapa 5 (revisión de código 1, 2026-12-03):
+
+- Sin diferencias con el plan. Detalle: `mp-account` muestra el aviso "no conectado" para cualquier estado distinto de `CONNECTED` (también `NEEDS_REAUTH`), y el enlace lleva a Cobros, donde está la tarjeta que permite reconectar.
