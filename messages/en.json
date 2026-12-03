@@ -2802,6 +2802,10 @@
           "description": "When disabled, the public storefront is hidden from customers"
         }
       },
+      "shipping": {
+        "title": "Shipping and limits",
+        "description": "Set up shipping, the minimum and maximum order amounts and taxes for your store"
+      },
       "payments": {
         "title": "Payments",
         "description": "Configure payment methods and checkout settings for your store",

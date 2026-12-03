@@ -2811,6 +2811,10 @@
           "description": "Si está deshabilitado, el storefront público estará oculto para los clientes"
         }
       },
+      "shipping": {
+        "title": "Envíos y límites",
+        "description": "Configurá el envío, el mínimo de compra, el máximo y los impuestos de tu tienda"
+      },
       "payments": {
         "title": "Pagos",
         "description": "Configurá los medios de pago y el checkout de tu tienda",

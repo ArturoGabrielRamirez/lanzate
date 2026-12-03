@@ -7,10 +7,12 @@ import type { PaymentsAccordionSection } from "@/features/stores/types/payments-
 
 export function PaymentsAccordionProvider({
   children,
+  initialSection = "payment",
 }: {
   children: React.ReactNode;
+  initialSection?: PaymentsAccordionSection;
 }) {
-  const [expanded, setExpanded] = useState<PaymentsAccordionSection | null>("payment");
+  const [expanded, setExpanded] = useState<PaymentsAccordionSection | null>(initialSection);
 
   function toggle(section: PaymentsAccordionSection) {
     setExpanded((prev) => (prev === section ? null : section));
