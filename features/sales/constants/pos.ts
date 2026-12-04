@@ -4,6 +4,11 @@ export const POS_TOP_PRODUCTS_GRID_SIZE = 4
 export const POS_LAST_ORDERS_COUNT = 3
 /** "Top productos" reloads after a sale at most this often (a `groupBy` over every line of the store). A store change always reloads. */
 export const POS_TOP_PRODUCTS_MIN_RELOAD_MS = 5 * 60 * 1000
+/** POS product search: one page of this size, always page 1, always ACTIVE products. */
+export const POS_SEARCH_PAGE_SIZE = 20
+export const POS_SEARCH_STATUS = 'ACTIVE' as const
+/** The service truncates longer queries (never rejects them). */
+export const POS_SEARCH_MAX_QUERY_LENGTH = 100
 /**
  * Window event fired after the POS finishes a sale (charged online, queued
  * offline, or uploaded from the offline queue): the "últimas ventas" widget

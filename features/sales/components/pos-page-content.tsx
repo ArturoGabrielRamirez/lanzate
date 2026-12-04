@@ -60,7 +60,7 @@ import { usePosSaleNumber } from '@/features/sales/hooks/use-pos-sale-number'
 import { usePosZustandSync } from '@/features/sales/hooks/use-pos-zustand-sync'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
-import type { PosStore, PosVariantResult } from '@/features/sales/types'
+import type { PosStore } from '@/features/sales/types'
 import type { PosCheckoutFormState } from '@/features/sales/types/checkout-form.types'
 import { depositAmount, resyncOpeningPaymentRow } from '@/features/sales/utils/calculate-deposit-prefill'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
@@ -132,7 +132,7 @@ function PosPageContentInner() {
   const effectiveFulfillmentType = fulfillmentOptions.resolvedFulfillmentType
 
   const { nextSaleNumber, refresh: fetchNextSaleNumber } = usePosSaleNumber(storeId)
-  const { query, setQuery, results, prices: searchPrices, stock: searchStock, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
+  const { query, setQuery, results: variantResults, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
   const { cartItems, setCartItems, handleIncrease, handleDecrease, handleRemove, handleAddToCart } = usePosCart()
   // While the checkout is open its modality/mode drive the price (shipping, minimum);
   // otherwise the footer toggle and the store's default mode do.
@@ -219,37 +219,6 @@ function PosPageContentInner() {
       document.querySelector<HTMLInputElement>('[data-pos-search-container] input')?.blur()
     }
   }, [selectedSearchIndex])
-
-  const variantResults: PosVariantResult[] = results.flatMap((product) =>
-    product.variants.map((variant) => ({
-      variantId: variant.id,
-      productId: product.id,
-      productName: product.name,
-      sku: variant.sku,
-      price: variant.price,
-      cost: 0,
-      // Campaign price (display) — the cart preview confirms what is charged
-      ...(searchPrices[variant.id]?.eventName
-        ? {
-            eventPrice: searchPrices[variant.id].effectivePrice,
-            activeEventName: searchPrices[variant.id].eventName ?? undefined,
-          }
-        : {}),
-      // What the POS can sell (point 11): reservations and held lots apart,
-      // expired units counted but flagged; raw branch stock if the lookup failed
-      totalStock: searchStock[variant.id]
-        ? searchStock[variant.id].available + searchStock[variant.id].expired
-        : variant.totalStock,
-      expiredStock: searchStock[variant.id]?.expired ?? 0,
-      trackInventory: searchStock[variant.id]?.tracked ?? (product.trackInventory && variant.trackInventory),
-      imageUrl: product.images[0]?.url ?? null,
-      isDigital: product.isDigital,
-      variantLabel:
-        variant.attributeValues && variant.attributeValues.length > 0
-          ? variant.attributeValues.map((av) => av.value).join(' / ')
-          : null,
-    }))
-  )
 
   usePosZustandSync({
     hasCartItems: cartItems.length > 0,
