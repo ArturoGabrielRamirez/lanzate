@@ -226,22 +226,22 @@ Estado: pendiente
 
 ## Etapa 6. Búsqueda unificada
 
-Estado: pendiente
+Estado: implementada (2026-12-04), falta la prueba manual del usuario (incluye M4 «después de la etapa 6») y el dbtest sin correr
 
 **Depende de:** etapas 1 y 2 mergeadas (comparte `pos-page-content.tsx`; en código es independiente). **Avisar a:** nadie (no se edita ningún archivo de productos). (Q6 ✅: lista vacía si falla el acceso.)
 
 **Objetivo:** una sola acción de búsqueda con precio de campaña y stock vendible, con las mismas reglas que hoy, y un hook que la usa.
 
 **Tareas**
-- [ ] `features/sales/types/pos-search.types.ts`: `PosSearchProduct`, `PosSearchVariant` (3.1).
-- [ ] `features/sales/schemas/pos-search.schema.ts` (**sin `max` en `query`**) y las constantes `POS_SEARCH_PAGE_SIZE = 20`, `POS_SEARCH_STATUS = 'ACTIVE'` y `POS_SEARCH_MAX_QUERY_LENGTH = 100` (el servicio trunca, no rechaza, con `query.slice(0, POS_SEARCH_MAX_QUERY_LENGTH).trimEnd()` después del `trim()` de Yup) en `features/sales/constants/pos.ts`.
-- [ ] `features/sales/data/search-pos-products.data.ts`: un `findMany` con `buildBaseProductWhere`, `select` mínimo, `take: 20`, `orderBy createdAt desc` (4.3). Sin `count`. `rawBranchStock` replica `branch: { deletedAt: null }` más `...(branchId ? { branchId } : {})` de `get-products.data.ts:92-95`.
-- [ ] `features/sales/services/search-pos-products.service.ts`: acceso, la consulta, y en paralelo `resolveEffectivePricesBatch` y `findActiveStoreBranchData` + `getStockAvailabilityBatchData` con `Promise.allSettled`; arma `PosSearchProduct[]` con los respaldos (`campaign: null`, `stock: null`, `rawBranchStock`).
-- [ ] `features/sales/actions/search-pos-products.action.ts`: `actionWrapper`, `requireAuth`, `requireStoreAccessForAction(..., 'can_create_orders')`, Yup.
-- [ ] `features/sales/utils/map-pos-search-results.ts`: `PosSearchProduct[]` → `PosVariantResult[]`, equivalente al `variantResults` de `pos-page-content.tsx:216-245` (precio de campaña solo si hay `campaign`; `totalStock` = `available + expired` o `rawBranchStock`; `trackInventory` del stock o `producto && variante`).
-- [ ] `features/sales/hooks/use-pos-product-search.ts`: una llamada tras los 300 ms; número de pedido para descartar respuestas viejas; `try/catch` (sin red → lista vacía, sin excepción); devuelve `{ query, setQuery, results: PosVariantResult[], isPending }`.
-- [ ] `features/sales/components/pos-page-content.tsx`: usar `results` ya mapeados (se borra la construcción de `variantResults` y los `prices`/`stock`).
-- [ ] No tocar `getProductsAction`, `getPosVariantPricesAction`, `getPosStockAvailabilityAction` ni sus tests.
+- [x] `features/sales/types/pos-search.types.ts`: `PosSearchProduct`, `PosSearchVariant` (3.1).
+- [x] `features/sales/schemas/pos-search.schema.ts` (**sin `max` en `query`**) y las constantes `POS_SEARCH_PAGE_SIZE = 20`, `POS_SEARCH_STATUS = 'ACTIVE'` y `POS_SEARCH_MAX_QUERY_LENGTH = 100` (el servicio trunca, no rechaza, con `query.slice(0, POS_SEARCH_MAX_QUERY_LENGTH).trimEnd()` después del `trim()` de Yup) en `features/sales/constants/pos.ts`.
+- [x] `features/sales/data/search-pos-products.data.ts`: un `findMany` con `buildBaseProductWhere`, `select` mínimo, `take: 20`, `orderBy createdAt desc` (4.3). Sin `count`. `rawBranchStock` replica `branch: { deletedAt: null }` más `...(branchId ? { branchId } : {})` de `get-products.data.ts:92-95`.
+- [x] `features/sales/services/search-pos-products.service.ts`: acceso, la consulta, y en paralelo `resolveEffectivePricesBatch` y `findActiveStoreBranchData` + `getStockAvailabilityBatchData` con `Promise.allSettled`; arma `PosSearchProduct[]` con los respaldos (`campaign: null`, `stock: null`, `rawBranchStock`).
+- [x] `features/sales/actions/search-pos-products.action.ts`: `actionWrapper`, `requireAuth`, `requireStoreAccessForAction(..., 'can_create_orders')`, Yup.
+- [x] `features/sales/utils/map-pos-search-results.ts`: `PosSearchProduct[]` → `PosVariantResult[]`, equivalente al `variantResults` de `pos-page-content.tsx:216-245` (precio de campaña solo si hay `campaign`; `totalStock` = `available + expired` o `rawBranchStock`; `trackInventory` del stock o `producto && variante`).
+- [x] `features/sales/hooks/use-pos-product-search.ts`: una llamada tras los 300 ms; número de pedido para descartar respuestas viejas; `try/catch` (sin red → lista vacía, sin excepción); devuelve `{ query, setQuery, results: PosVariantResult[], isPending }`.
+- [x] `features/sales/components/pos-page-content.tsx`: usar `results` ya mapeados (se borra la construcción de `variantResults` y los `prices`/`stock`).
+- [x] No tocar `getProductsAction`, `getPosVariantPricesAction`, `getPosStockAvailabilityAction` ni sus tests.
 
 **Criterio de terminado:** tsc y lint sin errores nuevos; una búsqueda es **1** pedido; el resultado es idéntico al de antes en precio, campaña, stock, vencido y sin control de stock.
 

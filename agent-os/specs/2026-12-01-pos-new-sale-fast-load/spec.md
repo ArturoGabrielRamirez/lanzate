@@ -733,3 +733,10 @@ Etapa 8b (revisión de código 1, 2026-12-04):
 - `PaymentItemProps.isLoadingMethods` (booleano) se reemplazó por `methodsStatus`; `payment-item.tsx` deriva `isLoadingMethods = methodsStatus === 'loading'`. Mismo comportamiento, y `error` puede cambiar la descripción de la fila.
 - `PosMethodsStatus` vive en `features/sales/types/checkout-form.types.ts` (lo importan `components.ts` y `resolve-pos-methods-load.ts`).
 - En `error` el `SelectField` deshabilitado de `checkout-single-step.tsx` usa `checkout.methodsError` como placeholder (en vez de «Sin medios de pago configurados»), para ser coherente con el aviso.
+
+Etapa 6 (revisión de código 1, 2026-12-04):
+- El control de acceso (`requireAuth` + `can_create_orders`) está en la acción y no en el servicio, igual que `getPosVariantPricesAction`; el servicio queda sin acceso y solo lee.
+- El `data` tiene un segundo export, `getPosSearchStockData`, que junta `findActiveStoreBranchData` + `getStockAvailabilityBatchData` (lanza `NOT_FOUND` si la sucursal no está activa), para que el servicio no use `prisma`.
+- El servicio exporta dos funciones puras para testear: `truncatePosSearchQuery` y `buildPosSearchProducts`.
+- El hook ya no usa `useTransition`: maneja `isPending` con estado propio y un número de pedido (`requestRef`) para descartar respuestas viejas.
+- Sin variantes en los resultados no se llama a precios ni stock.
