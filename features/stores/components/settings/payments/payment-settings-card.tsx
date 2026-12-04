@@ -198,7 +198,7 @@ export function PaymentSettingsCard({
               <Title size="xs">{tBranch("title")}</Title>
               <Badge variant="muted">{branches.length}</Badge>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               {branches.map((branch) => (
                 <BranchPaymentCard
                   key={branch.id}

@@ -33,7 +33,7 @@ export function BranchPaymentCard({
         </Avatar>
       }
       label={
-        <span className="flex items-center gap-2">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Link
             href={`/stores/${subdomain}/operations/branches/${branch.id}`}
             className="hover:underline"
@@ -41,7 +41,7 @@ export function BranchPaymentCard({
             {branch.name}
           </Link>
           {branch.isMain && (
-            <Badge variant="primary">{t("mainBranch")}</Badge>
+            <Badge variant="primary" className="shrink-0">{t("mainBranch")}</Badge>
           )}
         </span>
       }
