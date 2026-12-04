@@ -729,6 +729,13 @@ Revisión hecha el 2026-12-04 contra el código actual (sin informe aparte). Ori
 
 ## Lo que cambió al implementar
 
+Etapa 1 (revisión de código 1, 2026-12-04):
+- `loadPosStoreSections` recibe también `userId` (`accessContext, userId, sections, localShiftReference`): `getMyCashShiftService` lo necesita y el contexto de acceso no lo trae como dato propio.
+- Las dos acciones responden con `SALE_SUCCESS_MESSAGES.STORES_LOADED` (no se agregó clave de éxito nueva).
+- `getPosStartupAction` y `getPosStoreDataAction` no se exportan de `actions/index.ts`: el resto de las acciones del POS tampoco se exporta ahí.
+- `POS_STORE_SECTION_KEYS` y el tipo `GetPosStartupServiceInput` se agregaron (schema y types) para no repetir la lista de partes.
+- Pendiente de decidir (hallazgo 1 de la revisión): un `localShiftReference` que no es uuid hace fallar todo el arranque con `errors.cashRegisters.invalidReference`, mientras que `getMyCashShiftAction` lo ignora. Se propone resolverlo en el esquema (4.1).
+
 Etapa 8b (revisión de código 1, 2026-12-04):
 - `PaymentItemProps.isLoadingMethods` (booleano) se reemplazó por `methodsStatus`; `payment-item.tsx` deriva `isLoadingMethods = methodsStatus === 'loading'`. Mismo comportamiento, y `error` puede cambiar la descripción de la fila.
 - `PosMethodsStatus` vive en `features/sales/types/checkout-form.types.ts` (lo importan `components.ts` y `resolve-pos-methods-load.ts`).
