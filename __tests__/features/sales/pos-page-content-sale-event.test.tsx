@@ -163,9 +163,19 @@ mock.module('@/features/sales/hooks/use-selected-store', () => ({
 }))
 mock.module('@/features/sales/utils/get-queue-owner-id', () => ({ getQueueOwnerId: async () => 'user-1' }))
 mock.module('@/features/shadcn/hooks/use-mobile', () => ({ useIsMobile: () => false }))
-mock.module('@/features/sales/actions/get-pos-checkout-settings.action', () => ({
-  getPosCheckoutSettingsAction: async () => ({ hasError: true, message: '', payload: null }),
+// The startup (stores, branches, settings, sale number) comes from the provider; the page only reads it
+mock.module('@/features/sales/hooks/use-pos-startup', () => ({
+  usePosStartup: () => ({
+    startup: 'ready',
+    stores: [],
+    ownerId: 'user-1',
+    storeData: null,
+    reloadBranches: () => {},
+    refreshSaleNumber: async () => {},
+  }),
 }))
+// Which branch the POS sells from is decided by this hook; it has its own test (use-pos-selection-sync.test.tsx)
+mock.module('@/features/sales/hooks/use-pos-selection-sync', () => ({ usePosSelectionSync: () => {} }))
 
 let events = 0
 const onEvent = () => { events += 1 }
