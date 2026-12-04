@@ -24,6 +24,7 @@ import { randomUuid } from '@/features/global/utils/random-uuid'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { createPosOrderAction, getLastSaleNumberAction } from '@/features/sales/actions'
 import { getPosCheckoutSettingsAction } from '@/features/sales/actions/get-pos-checkout-settings.action'
+import { getPosPaymentMethodsAction } from '@/features/sales/actions/get-pos-payment-methods.action'
 import { CheckoutConfirmView } from '@/features/sales/components/checkout-form/checkout-confirm-view'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CheckoutSingleStep } from '@/features/sales/components/checkout-form/steps/checkout-single-step'
@@ -38,7 +39,7 @@ import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
-import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
+import type { PosCheckoutFormContentProps, PosMethodsStatus } from '@/features/sales/types/checkout-form.types'
 import type { ExpiredCartLine } from '@/features/sales/types/order-stock.types'
 import { resyncRowsAfterRefresh } from '@/features/sales/utils/calculate-deposit-prefill'
 import { decideCheckoutFailure } from '@/features/sales/utils/decide-checkout-failure'
@@ -50,9 +51,8 @@ import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 import { allocatePaymentSurcharges, buildSurchargeConfigs, surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { paymentRowMethod, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
+import { resolvePosMethodsLoad } from '@/features/sales/utils/resolve-pos-methods-load'
 import { resolvePosOrderErrorAction } from '@/features/sales/utils/resolve-pos-order-error'
-import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
-import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 
@@ -89,6 +89,10 @@ export function PosCheckoutFormContent({
   const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
   const [showConfirm, setShowConfirm] = useState(false)
   const [methodsReloadKey, setMethodsReloadKey] = useState(0)
+  // State of the payment-methods request (spec 4.6): `error` offers none, `offline` offers all six
+  const [methodsStatus, setMethodsStatus] = useState<PosMethodsStatus>('loading')
+  // Id of the latest methods request: an older answer arriving late is discarded
+  const methodsRequestRef = useRef(0)
   // Expired-lot units the cashier is asked about / already agreed to sell (point 11)
   const [expiredPrompt, setExpiredPrompt] = useState<ExpiredCartLine[] | null>(null)
   const [confirmedExpiredIds, setConfirmedExpiredIds] = useState<string[]>([])
@@ -147,43 +151,43 @@ export function PosCheckoutFormContent({
     })
   }, [storeId])
 
-  // Fetch checkout settings + branch payment methods in parallel.
-  // If perBranchPaymentMethods is disabled, use the main branch's methods instead.
-  // After resolving methods, fix any payment rows that use a now-disabled method.
+  // Fetch checkout settings + the branch payment methods in parallel (the server
+  // decides branch or main branch, like the charge does). One failing request must
+  // not lose the other, hence allSettled. After resolving methods, fix any payment
+  // rows that use a now-disabled method.
   useEffect(() => {
     if (!branchId || !storeId) return
 
-    Promise.all([
-      getBranchPaymentMethodsAction(branchId, storeId),
+    const requestId = ++methodsRequestRef.current
+    setMethodsStatus('loading')
+
+    Promise.allSettled([
+      getPosPaymentMethodsAction({ storeId, branchId }),
       getPosCheckoutSettingsAction(storeId),
-    ]).then(async ([branchMethodsResult, settingsResult]) => {
-      const settings = !settingsResult.hasError && settingsResult.payload
-        ? settingsResult.payload
+    ]).then(([methodsOutcome, settingsOutcome]) => {
+      if (requestId !== methodsRequestRef.current) return
+
+      const settings = settingsOutcome.status === 'fulfilled' && !settingsOutcome.value.hasError && settingsOutcome.value.payload
+        ? settingsOutcome.value.payload
         : null
       setCheckoutSettings(settings)
 
-      let methods: BranchPaymentMethodRow[] | null = null
-
-      if (settings && !settings.perBranchPaymentMethods) {
-        const mainResult = await getMainBranchPaymentMethodsAction(storeId)
-        if (!mainResult.hasError && mainResult.payload) {
-          methods = mainResult.payload
-        }
-      } else if (!branchMethodsResult.hasError && branchMethodsResult.payload) {
-        methods = branchMethodsResult.payload
-      }
+      const { status, methods } = resolvePosMethodsLoad(methodsOutcome)
+      setBranchPaymentMethods(methods)
+      setMethodsStatus(status)
 
       if (methods !== null) {
-        setBranchPaymentMethods(methods)
-
         // A row whose method is no longer offered (disabled, deleted custom
         // method) moves to the first one that is. The list only brings the
         // enabled methods, so "not in the list" is what tells it — before it
-        // looked for disabled rows that never came (sales-bajo-custom-method-surcharge.md, O2)
+        // looked for disabled rows that never came (sales-bajo-custom-method-surcharge.md, O2).
+        // Rows come from paymentsRef: the default-deposit prefill may have
+        // re-proposed them while the answer was on its way.
+        const rows = paymentsRef.current
         const offered = resolvePaymentMethods(methods, settings?.fiadoEnabled)
-        if (offered.length > 0 && values.payments.some((row) => !offered.includes(paymentMethodKey(row)))) {
+        if (offered.length > 0 && rows.some((row) => !offered.includes(paymentMethodKey(row)))) {
           setValues?.({
-            payments: values.payments.map((row) =>
+            payments: rows.map((row) =>
               offered.includes(paymentMethodKey(row)) ? row : { ...row, ...paymentRowMethod(offered[0], methods) }
             ),
           })
@@ -191,7 +195,7 @@ export function PosCheckoutFormContent({
       }
     })
   // values.payments intentionally omitted — we only want to run this when branchId/storeId change
-  // (or when the server rejected a payment method and they must be reloaded)
+  // (or when the server rejected a payment method and they must be reloaded, or "Reintentar")
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [branchId, storeId, methodsReloadKey])
 
@@ -272,6 +276,9 @@ export function PosCheckoutFormContent({
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
     && !isPricingPending
     && !(modeRequiresPayment && hasNoPaymentMethods)
+    // The server answered the methods request with an error: nothing to charge with.
+    // `loading` does not block (the server validates when charging; blocking would stall queued sales).
+    && !(modeRequiresPayment && methodsStatus === 'error')
     && !stockBlocksSubmit
     && !hasNoFulfillmentSupport
     && !belowMinimum
@@ -565,6 +572,8 @@ export function PosCheckoutFormContent({
             allDigital={allDigital}
             branchPaymentMethods={branchPaymentMethods}
             checkoutSettings={checkoutSettings}
+            methodsStatus={methodsStatus}
+            onRetryMethods={() => setMethodsReloadKey((k) => k + 1)}
             selectedStore={selectedStore ?? undefined}
             mpFeeRate={selectedStore?.mpFeeRate}
             onClearCart={onClearCart}

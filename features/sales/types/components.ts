@@ -5,7 +5,7 @@
  */
 
 
-import type { PaymentMethodKey } from '@/features/sales/types/checkout-form.types'
+import type { PaymentMethodKey, PosMethodsStatus } from '@/features/sales/types/checkout-form.types'
 import type { OrderListItem } from '@/features/sales/types/order-listing.types'
 import type { PosPaymentMethod } from '@/features/sales/types/order-management.types'
 import type { CartItem, PosBranch, PosVariantResult } from '@/features/sales/types/pos.types'
@@ -145,7 +145,8 @@ export interface PaymentItemProps {
   activeMethods: PaymentMethodKey[]
   methodLabels: Record<string, string>
   multiplePaymentsEnabled: boolean
-  isLoadingMethods: boolean
+  /** Drives the loading row and, on `error`, the description of the payment row. */
+  methodsStatus: PosMethodsStatus
 }
 
 export interface BranchItemProps {
