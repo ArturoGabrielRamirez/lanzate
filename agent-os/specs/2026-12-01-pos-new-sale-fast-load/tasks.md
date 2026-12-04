@@ -77,28 +77,28 @@ Estado: implementada (2026-12-04), falta la prueba manual del usuario, avisar a 
 
 ## Etapa 2. Cliente del arranque: proveedor, selectores y turno de caja
 
-Estado: pendiente
+Estado: implementada (2026-12-04), falta la prueba manual del usuario (11 pasos de «Prueba manual» más los extras de `reviews/stage-2-tests-1.md`; obligatoria en una tienda «Obligatorio» antes de mergear, Q5). **Va en el mismo PR que la etapa 1.** **Aviso pendiente a Horacio (zona de cajas) antes de mergear:** se tocan `features/cash-registers/hooks/use-my-cash-shift.ts` (opción `seed` y `readLocalShift` exportada; sin `seed` el comportamiento es el de siempre), `context/pos-cash-shift-context.tsx` y `types/cash-registers.types.ts`. Abiertos: hallazgo menor `reloadBranches` con la tienda en error (stage-2-code-review-1) y 4 fallos sin confirmar en `supplier-payment-surfaces.test.tsx` (stage-2-tests-1).
 
 **Depende de:** etapa 1 (van en el mismo PR) y etapa 8. **Avisar a:** quien trabaje en cajas (toca `use-my-cash-shift.ts` y el proveedor del turno). **Calendario (Q5 ✅):** no mergear sin la prueba manual en una tienda "Obligatorio".
 
 **Objetivo:** que el POS pida una sola vez lo necesario para vender, que remontar los selectores no repita pedidos y que el turno recordado como "Obligatorio" no espere un pedido propio.
 
 **Tareas**
-- [ ] `features/sales/context/pos-startup-context.tsx` y `features/sales/hooks/use-pos-startup.ts`: `PosStartupProvider` (6.1): lectura de `ownerId`, tienda recordada y `localShiftReference`; pedido dentro de `try/catch`; un lote de estados con `stores`, `storeData` y `setSelectedStore`; `requestRef`; cambio de tienda con `getPosStoreDataAction`; `reloadBranches` y `refreshSaleNumber` con `sections`; `rememberPosStoreId`; `setIsLoadingStore(false)`; **`rememberPosStoreId` solo cuando la persona elige tienda, no cuando el arranque la asigna ni salta de tienda** (6.1 paso 5; el efecto de `pos-store-selector.tsx:73-75` no se conserva tal cual); arranque con `dataError` y cambio de tienda fallido → `storeData.status = 'error'`, que se traduce a `result: null` en la semilla.
-- [ ] `features/cash-registers/hooks/use-my-cash-shift.ts`: exportar `readLocalShift` (`:23`) para que el proveedor lea la referencia local.
-- [ ] `features/cash-registers/hooks/use-my-cash-shift.ts`: opción `seed` (`'pending'` o `{ storeId, result, askedReference }`) según la **tabla de estados de 6.1**: `seedKey` en las dependencias del efecto (`:155-163`), `appliedSeedStoreRef` (una vez por tienda), descarte de una semilla con otro `storeId`, `refresh` y `setLocalShift` (`:165-168`) sin semilla. Sin `seed` el comportamiento es el de hoy.
-- [ ] `features/cash-registers/context/pos-cash-shift-context.tsx` y `features/cash-registers/types/cash-registers.types.ts`: `PosCashShiftProviderProps.seed?`, pasado al hook.
-- [ ] `features/sales/hooks/use-pos-selection-sync.ts`: elegir sucursal con `pickPosBranch`, fijar la del turno, `setSelectedBranch(null)` sin tienda, `setIsLoadingBranch` (6.1).
-- [ ] `features/sales/components/pos-page.tsx`: agregar `PosStartupProvider`.
-- [ ] `features/sales/components/pos-store-selector.tsx`: leer del contexto; borrar el `useEffect` de pedido, `ownerId` y `getPosStoresAction`; mantener el atajo `Q`, el evento `pos:requestStoreChange` y `useOptimistic`.
-- [ ] `features/sales/components/pos-branch-selector.tsx`: leer del contexto; borrar pedido y elección; mantener bloqueo por turno, atajo `W` y `rememberPosBranchId` al elegir.
-- [ ] `features/sales/components/pos-sale-number.tsx`: leer `nextSaleNumber` del contexto.
-- [ ] `features/sales/hooks/use-pos-branches.ts`: `usePosBranchesState` y `usePosBranches` leen del contexto sin cambiar su firma ni sus estados.
-- [ ] `features/sales/hooks/use-pos-sale-number.ts`: leer del contexto; `refresh` = `refreshSaleNumber`.
-- [ ] `features/sales/components/pos-page-content.tsx`: quitar el `useEffect` de ajustes (`:154-159`) y leerlos del contexto; llamar a `usePosSelectionSync`; pasar la semilla a `PosCashShiftProvider` en `PosPageContentBody`; **no cambiar** `onSuccess` ni el evento `pos:requestStoreChange`.
-- [ ] Confirmar con `Grep` que ya nadie llama a `getPosStoresAction`, `getStoreBranchesAction` (desde el POS), `getLastSaleNumberAction` (desde el POS; el checkout sí la usa) ni `getStoreCheckoutSettingsAction` (desde la página; el checkout sí la usa).
-- [ ] Q1 ✅ (a): la etapa está escrita para la acción desde el cliente; si en el camino aparece una razón para (b), parar y volver al plan.
-- [ ] Confirmar que la etapa 8 está mergeada (el efecto de ajustes de `pos-page-content.tsx` ya llama a `getPosCheckoutSettingsAction`; se borra en la tarea de `pos-page-content.tsx` de arriba).
+- [x] `features/sales/context/pos-startup-context.tsx` y `features/sales/hooks/use-pos-startup.ts`: `PosStartupProvider` (6.1): lectura de `ownerId`, tienda recordada y `localShiftReference`; pedido dentro de `try/catch`; un lote de estados con `stores`, `storeData` y `setSelectedStore`; `requestRef`; cambio de tienda con `getPosStoreDataAction`; `reloadBranches` y `refreshSaleNumber` con `sections`; `rememberPosStoreId`; `setIsLoadingStore(false)`; **`rememberPosStoreId` solo cuando la persona elige tienda, no cuando el arranque la asigna ni salta de tienda** (6.1 paso 5; el efecto de `pos-store-selector.tsx:73-75` no se conserva tal cual); arranque con `dataError` y cambio de tienda fallido → `storeData.status = 'error'`, que se traduce a `result: null` en la semilla.
+- [x] `features/cash-registers/hooks/use-my-cash-shift.ts`: exportar `readLocalShift` (`:23`) para que el proveedor lea la referencia local.
+- [x] `features/cash-registers/hooks/use-my-cash-shift.ts`: opción `seed` (`'pending'` o `{ storeId, result, askedReference }`) según la **tabla de estados de 6.1**: `seedKey` en las dependencias del efecto (`:155-163`), `appliedSeedStoreRef` (una vez por tienda), descarte de una semilla con otro `storeId`, `refresh` y `setLocalShift` (`:165-168`) sin semilla. Sin `seed` el comportamiento es el de hoy.
+- [x] `features/cash-registers/context/pos-cash-shift-context.tsx` y `features/cash-registers/types/cash-registers.types.ts`: `PosCashShiftProviderProps.seed?`, pasado al hook.
+- [x] `features/sales/hooks/use-pos-selection-sync.ts`: elegir sucursal con `pickPosBranch`, fijar la del turno, `setSelectedBranch(null)` sin tienda, `setIsLoadingBranch` (6.1).
+- [x] `features/sales/components/pos-page.tsx`: agregar `PosStartupProvider`.
+- [x] `features/sales/components/pos-store-selector.tsx`: leer del contexto; borrar el `useEffect` de pedido, `ownerId` y `getPosStoresAction`; mantener el atajo `Q`, el evento `pos:requestStoreChange` y `useOptimistic`.
+- [x] `features/sales/components/pos-branch-selector.tsx`: leer del contexto; borrar pedido y elección; mantener bloqueo por turno, atajo `W` y `rememberPosBranchId` al elegir.
+- [x] `features/sales/components/pos-sale-number.tsx`: leer `nextSaleNumber` del contexto.
+- [x] `features/sales/hooks/use-pos-branches.ts`: `usePosBranchesState` y `usePosBranches` leen del contexto sin cambiar su firma ni sus estados.
+- [x] `features/sales/hooks/use-pos-sale-number.ts`: leer del contexto; `refresh` = `refreshSaleNumber`.
+- [x] `features/sales/components/pos-page-content.tsx`: quitar el `useEffect` de ajustes (`:154-159`) y leerlos del contexto; llamar a `usePosSelectionSync`; pasar la semilla a `PosCashShiftProvider` en `PosPageContentBody`; **no cambiar** `onSuccess` ni el evento `pos:requestStoreChange`.
+- [x] Confirmar con `Grep` que ya nadie llama a `getPosStoresAction`, `getStoreBranchesAction` (desde el POS), `getLastSaleNumberAction` (desde el POS; el checkout sí la usa) ni `getStoreCheckoutSettingsAction` (desde la página; el checkout sí la usa).
+- [x] Q1 ✅ (a): la etapa está escrita para la acción desde el cliente; si en el camino aparece una razón para (b), parar y volver al plan.
+- [x] Confirmar que la etapa 8 está mergeada (el efecto de ajustes de `pos-page-content.tsx` ya llama a `getPosCheckoutSettingsAction`; se borra en la tarea de `pos-page-content.tsx` de arriba).
 
 **Criterio de terminado:** `bunx tsc --noEmit` y `bun lint` sin errores nuevos; la suite de `__tests__/features/sales/` y `__tests__/features/cash-registers/` pasa (con los tests reescritos de la lista); al abrir `/new-sale` el filtro `Next-Action` muestra **1 pedido de arranque** más los de los widgets (todavía no diferidos); remontar los selectores (pantalla completa, teléfono) no agrega pedidos.
 

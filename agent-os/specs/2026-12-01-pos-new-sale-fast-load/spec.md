@@ -747,3 +747,10 @@ Etapa 6 (revisión de código 1, 2026-12-04):
 - El servicio exporta dos funciones puras para testear: `truncatePosSearchQuery` y `buildPosSearchProducts`.
 - El hook ya no usa `useTransition`: maneja `isPending` con estado propio y un número de pedido (`requestRef`) para descartar respuestas viejas.
 - Sin variantes en los resultados no se llama a precios ni stock.
+
+Etapa 2 (revisión de código 1, 2026-12-04):
+- Recordar la tienda (6.1 paso 5): en vez de comparar con el id que asignó el arranque, el proveedor guarda en `knownStoreIdRef` la última tienda que sabe que tiene la pantalla (la fija el arranque) y recuerda cuando `selectedStore.id` es distinta de ella, actualizándola cada vez. Resultado igual en el arranque que salta de tienda y en la elección manual, y además recuerda el regreso a la tienda del arranque (A, B, A) que con el ref fijo no se guardaría.
+- La semilla del turno la calcula `resolvePosCashShiftSeed` (`features/sales/utils/resolve-pos-cash-shift-seed.ts`), una función pura que sigue la tabla de 6.1 fila por fila.
+- Con una semilla concreta el hook pasa un instante por `loading` mientras espera `getQueueOwnerId` y `listQueuedCashShiftCloseKeys` (lecturas locales); no hay pedido de red. Es lo que 8 llama "se funde en el mismo ciclo".
+- Tras un fallo del arranque o del cambio de tienda `usePosSelectionSync` deja `selectedBranch = null` (antes quedaba la sucursal de la tienda anterior): coincide con 8 ("sin sucursal elegida").
+- Pendiente menor: con `storeData.status = 'error'`, `reloadBranches` no lo promueve a `ready` aunque las sucursales lleguen bien (ver informe de la revisión).
