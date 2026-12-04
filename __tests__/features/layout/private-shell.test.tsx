@@ -1,0 +1,236 @@
+/**
+ * PrivateShell Tests
+ *
+ * The shell starts everything that does not depend on the user (terms, headers, onboarding
+ * translations) together with the auth check, and runs the subscription and first-store reads
+ * together after the gates. These tests pin that the gates still decide in the same order with
+ * the same redirects, that the independent reads really start before `requireAuth` finishes, and
+ * that a redirect never leaves an unhandled rejection behind.
+ *
+ * The module's imports are replaced one by one (the shell is never rendered, only called), so no
+ * barrel of `@/features/...` loads for real.
+ */
+
+import { beforeEach, describe, expect, it, mock } from 'bun:test';
+
+type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void; reject: (error: unknown) => void };
+
+function defer<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  let reject!: (error: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+interface FakeUser {
+  id: string;
+  email: string;
+  isAnonymized: boolean;
+  pendingDeletion: boolean;
+  termsOutdated: boolean;
+}
+
+const baseUser: FakeUser = {
+  id: 'user-1',
+  email: 'a@b.c',
+  isAnonymized: false,
+  pendingDeletion: false,
+  termsOutdated: false,
+};
+
+const state = {
+  pathname: '/es/new-sale',
+  requireAuth: mock(async (): Promise<{ dbUser: FakeUser }> => ({ dbUser: baseUser })),
+  getLegalContent: mock(async (): Promise<{ version: string } | null> => ({ version: '1' })),
+  headers: mock(async () => ({ get: (name: string) => (name === 'x-pathname' ? state.pathname : null) })),
+  getTranslations: mock(async () => (key: string) => key),
+  getSubscription: mock(async (): Promise<{ accountType: string } | null> => ({ accountType: 'FREE' })),
+  getFirstStoreId: mock(async (): Promise<string | null> => 'store-1'),
+};
+
+mock.module('next/headers', () => ({ headers: (...args: unknown[]) => (state.headers as (...a: unknown[]) => unknown)(...args) }));
+mock.module('next/navigation', () => ({
+  redirect: (url: string) => {
+    throw new Error(`REDIRECT:${url}`);
+  },
+}));
+mock.module('next-intl/server', () => ({ getTranslations: (...args: unknown[]) => (state.getTranslations as (...a: unknown[]) => unknown)(...args) }));
+mock.module('@/features/access/components', () => ({ AccessManagerProvider: () => null }));
+mock.module('@/features/access/constants', () => ({ ROLE_PERMISSION_MAP: {} }));
+mock.module('@/features/ai-assistant/components/ai-assistant-panel/ai-assistant-panel', () => ({ AiAssistantPanel: () => null }));
+mock.module('@/features/ai-assistant/data', () => ({ getFirstStoreIdData: (...args: unknown[]) => (state.getFirstStoreId as (...a: unknown[]) => unknown)(...args) }));
+mock.module('@/features/auth/utils', () => ({
+  getPathnameWithoutLocale: (path: string) => path.replace(/^\/(es|en)(?=\/|$)/, ''),
+  isAllowedDuringPendingDeletion: (path: string) => path.startsWith('/profile/danger'),
+  requireAuth: (...args: unknown[]) => (state.requireAuth as (...a: unknown[]) => unknown)(...args),
+}));
+mock.module('@/features/global/components/floating-nav/floating-nav-bar', () => ({ FloatingNavBar: () => null }));
+mock.module('@/features/global/components/keyboard-shortcuts', () => ({ KeyboardShortcutsProvider: () => null }));
+mock.module('@/features/global/components/layout/main-content', () => ({ MainContent: () => null }));
+mock.module('@/features/global/components/tooltip/tooltip', () => ({ TooltipProvider: () => null }));
+mock.module('@/features/global/providers/bottom-nav-provider', () => ({ BottomNavProvider: () => null }));
+mock.module('@/features/layout/components', () => ({ DefaultFloatingNavRegistrar: () => null, PrivateHeader: () => null }));
+mock.module('@/features/layout/providers/private-header-provider', () => ({ PrivateHeaderProvider: () => null }));
+mock.module('@/features/legal/services/get-legal-content.service', () => ({ getLegalContentService: (...args: unknown[]) => (state.getLegalContent as (...a: unknown[]) => unknown)(...args) }));
+mock.module('@/features/legal/utils/needs-terms-acceptance', () => ({ needsTermsAcceptance: (user: FakeUser) => user.termsOutdated }));
+mock.module('@/features/onboarding/components/onboarding-auto-start', () => ({ OnboardingAutoStart: () => null }));
+mock.module('@/features/onboarding/components/onboarding-provider', () => ({ OnboardingProvider: () => null }));
+mock.module('@/features/onboarding/constants/build-onboarding-steps', () => ({ buildOnboardingSteps: () => [] }));
+mock.module('@/features/onboarding/constants/build-operations-onboarding-steps', () => ({ buildOperationsOnboardingSteps: () => [] }));
+mock.module('@/features/profile/utils/deletion-calculator', () => ({ isPendingDeletion: (user: FakeUser) => user.pendingDeletion }));
+mock.module('@/features/subscriptions/config', () => ({ DEFAULT_ACCOUNT_TYPE: 'FREE' }));
+mock.module('@/features/subscriptions/data', () => ({ getUserSubscriptionData: (...args: unknown[]) => (state.getSubscription as (...a: unknown[]) => unknown)(...args) }));
+
+const { PrivateShell } = await import('@/features/layout/components/private-shell');
+
+async function run() {
+  return PrivateShell({ locale: 'es', children: null });
+}
+
+async function redirectOf(promise: Promise<unknown>): Promise<string> {
+  try {
+    await promise;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (message.startsWith('REDIRECT:')) return message.slice('REDIRECT:'.length);
+    throw error;
+  }
+  return 'none';
+}
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+beforeEach(() => {
+  state.pathname = '/es/new-sale';
+  state.requireAuth.mockReset().mockImplementation(async () => ({ dbUser: { ...baseUser } }));
+  state.getLegalContent.mockReset().mockImplementation(async () => ({ version: '1' }));
+  state.headers.mockClear();
+  state.getTranslations.mockClear();
+  state.getSubscription.mockReset().mockImplementation(async () => ({ accountType: 'FREE' }));
+  state.getFirstStoreId.mockReset().mockImplementation(async () => 'store-1');
+});
+
+describe('PrivateShell gates', () => {
+  it('redirects to login when there is no session', async () => {
+    state.requireAuth.mockImplementation(async () => {
+      throw new Error('no session');
+    });
+
+    expect(await redirectOf(run())).toBe('/es/login');
+    expect(state.getSubscription).not.toHaveBeenCalled();
+    expect(state.getFirstStoreId).not.toHaveBeenCalled();
+  });
+
+  it('redirects an anonymized account to /account-removed without reading its subscription or store', async () => {
+    state.requireAuth.mockImplementation(async () => ({ dbUser: { ...baseUser, isAnonymized: true } }));
+
+    expect(await redirectOf(run())).toBe('/es/account-removed');
+    expect(state.getSubscription).not.toHaveBeenCalled();
+    expect(state.getFirstStoreId).not.toHaveBeenCalled();
+  });
+
+  it('sends a pending deletion outside the allowed routes to /profile/danger', async () => {
+    state.requireAuth.mockImplementation(async () => ({ dbUser: { ...baseUser, pendingDeletion: true } }));
+
+    expect(await redirectOf(run())).toBe('/es/profile/danger');
+    expect(state.getSubscription).not.toHaveBeenCalled();
+  });
+
+  it('lets a pending deletion through on an allowed route', async () => {
+    state.pathname = '/es/profile/danger';
+    state.requireAuth.mockImplementation(async () => ({ dbUser: { ...baseUser, pendingDeletion: true } }));
+
+    expect(await redirectOf(run())).toBe('none');
+  });
+
+  it('redirects to /accept-terms carrying the page they were headed to', async () => {
+    state.requireAuth.mockImplementation(async () => ({ dbUser: { ...baseUser, termsOutdated: true } }));
+
+    expect(await redirectOf(run())).toBe('/es/accept-terms?redirect=%2Fnew-sale');
+    expect(state.getSubscription).not.toHaveBeenCalled();
+  });
+
+  it('keeps the order of decision: anonymized, then pending deletion, then terms', async () => {
+    state.requireAuth.mockImplementation(async () => ({
+      dbUser: { ...baseUser, isAnonymized: true, pendingDeletion: true, termsOutdated: true },
+    }));
+    expect(await redirectOf(run())).toBe('/es/account-removed');
+
+    state.requireAuth.mockImplementation(async () => ({
+      dbUser: { ...baseUser, pendingDeletion: true, termsOutdated: true },
+    }));
+    expect(await redirectOf(run())).toBe('/es/profile/danger');
+  });
+});
+
+describe('PrivateShell parallel reads', () => {
+  it('starts terms, headers and translations before requireAuth finishes', async () => {
+    const auth = defer<{ dbUser: FakeUser }>();
+    state.requireAuth.mockImplementation(() => auth.promise);
+
+    const rendering = run();
+    await tick();
+
+    expect(state.getLegalContent).toHaveBeenCalledTimes(1);
+    expect(state.headers).toHaveBeenCalledTimes(1);
+    expect(state.getTranslations).toHaveBeenCalledTimes(1);
+    expect(state.getSubscription).not.toHaveBeenCalled();
+
+    auth.resolve({ dbUser: { ...baseUser } });
+    await rendering;
+  });
+
+  it('runs the subscription and the first store together, after the gates', async () => {
+    const subscription = defer<{ accountType: string } | null>();
+    const firstStore = defer<string | null>();
+    state.getSubscription.mockImplementation(() => subscription.promise);
+    state.getFirstStoreId.mockImplementation(() => firstStore.promise);
+
+    const rendering = run();
+    await tick();
+
+    expect(state.getSubscription).toHaveBeenCalledWith('user-1');
+    expect(state.getFirstStoreId).toHaveBeenCalledWith('user-1');
+
+    subscription.resolve({ accountType: 'PRO' });
+    firstStore.resolve('store-9');
+    const tree = (await rendering) as { props: { user: { roles: string[] } } };
+    expect(tree.props.user.roles).toEqual(['PRO']);
+  });
+
+  it('leaves no unhandled rejection when a gate redirects before an independent read fails', async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    process.on('unhandledRejection', onUnhandled);
+
+    try {
+      state.requireAuth.mockImplementation(async () => {
+        throw new Error('no session');
+      });
+      state.getLegalContent.mockImplementation(async () => {
+        throw new Error('terms read failed');
+      });
+      state.getTranslations.mockImplementation(async () => {
+        throw new Error('translations failed');
+      });
+
+      expect(await redirectOf(run())).toBe('/es/login');
+      await tick();
+      await tick();
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off('unhandledRejection', onUnhandled);
+    }
+  });
+
+  it('still fails when an independent read it needs rejects', async () => {
+    state.getLegalContent.mockImplementation(async () => {
+      throw new Error('terms read failed');
+    });
+
+    await expect(run()).rejects.toThrow('terms read failed');
+  });
+});
