@@ -4,7 +4,8 @@
  * about typing in a cash dialog firing a POS shortcut)
  *
  * The REAL `useKeyboardShortcuts` (react-hotkeys-hook) and the REAL pay dialog:
- * every other child of the page is a stub. "Q" opens the store selector and "W"
+ * every other child of the page is a stub (the lazy dialogs come through a synchronous stub of
+ * `pos-lazy-dialogs`, so no `next/dynamic` loading state runs during the test). "Q" opens the store selector and "W"
  * the branch selector, and both `preventDefault` (the letter is never typed)
  * when the shortcuts are on. So:
  * - control: with no dialog open, "q" and "w" ARE prevented;
@@ -86,16 +87,26 @@ mock.module('sonner', () => ({
     },
   },
 }))
-mock.module('@/features/sales/components/checkout-form/pos-checkout-form-dialog', () => ({ PosCheckoutFormDialog: Null }))
 mock.module('@/features/sales/components/pos-last-orders', () => ({ PosLastOrders: Null }))
-mock.module('@/features/sales/components/pos-last-orders-drawer', () => ({ PosLastOrdersDrawer: Null }))
+// The lazy dialogs of the page (`next/dynamic` chunks in the app) as synchronous components: only the
+// pay dialog is the real one. Imported after the mocks it depends on (its action and the toasts).
+const { PaySupplierPaymentDialog } = await import(
+  '@/features/cash-registers/components/supplier-payments/pay-supplier-payment-dialog'
+)
+mock.module('@/features/sales/components/pos-lazy-dialogs', () => ({
+  PosCheckoutFormDialog: Null,
+  PosLastOrdersDrawer: Null,
+  PosOfflineQueueDrawer: Null,
+  PosCashShiftPanel: Null,
+  OpenCashShiftDialog: Null,
+  CloseCashShiftDialog: Null,
+  CashMovementDialog: Null,
+  PaySupplierPaymentDialog,
+  preloadPosLazyDialogs: () => {},
+}))
 
 // --- Stubs for everything else on the page (as in pos-page-content-sale-event.test.tsx) ---
-mock.module('@/features/cash-registers/components/pos/cash-movement-dialog', () => ({ CashMovementDialog: Null }))
-mock.module('@/features/cash-registers/components/pos/close-cash-shift-dialog', () => ({ CloseCashShiftDialog: Null }))
-mock.module('@/features/cash-registers/components/pos/open-cash-shift-dialog', () => ({ OpenCashShiftDialog: Null }))
 mock.module('@/features/cash-registers/components/pos/pos-cash-shift-bar', () => ({ PosCashShiftBar: Null }))
-mock.module('@/features/cash-registers/components/pos/pos-cash-shift-panel', () => ({ PosCashShiftPanel: Null }))
 mock.module('@/features/cash-registers/components/pos/pos-cash-shift-required-state', () => ({ PosCashShiftRequiredState: Null }))
 mock.module('@/features/global/components/container', () =>
   mockBarrelExports('features/global/components/container/index.ts', { Container: Pass, ContainerOuter: Pass, ContainerInner: Pass }),
@@ -127,7 +138,6 @@ for (const [path, name] of [
   ['pos-header-indicators', 'PosHeaderIndicators'],
   ['pos-hide-bottom-nav', 'PosHideBottomNav'],
   ['pos-offline-queue-banner', 'PosOfflineQueueBanner'],
-  ['pos-offline-queue-drawer', 'PosOfflineQueueDrawer'],
   ['pos-sale-number', 'PosSaleNumber'],
   ['pos-scan-fab', 'PosScanFab'],
   ['pos-search-results', 'PosSearchResults'],
