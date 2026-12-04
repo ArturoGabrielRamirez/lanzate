@@ -10,7 +10,7 @@ Máquina y fecha del «antes»: PC de Horacio, 2026-12-04. Medido por Claude con
 
 | Métrica | Qué se anota | Antes | Después etapa 2 | Después etapa 3 | Después etapa 4 | Después etapa 5 | Después etapa 6 | Final (etapa 7) |
 |---|---|---|---|---|---|---|---|---|
-| M1 escritorio | Pedidos `POST` con `Next-Action` desde que se pide `/new-sale` hasta que se ve la grilla (filtro Fetch/XHR, Name = `new-sale`) | **11** (3 pasadas: 11, 11, 11; sin turno) | | | | | | |
+| M1 escritorio | Pedidos `POST` con `Next-Action` desde que se pide `/new-sale` hasta que se ve la grilla (filtro Fetch/XHR, Name = `new-sale`) | **11** (3 pasadas: 11, 11, 11; sin turno) | | **11** en total con la rama hasta la etapa 6 + 1 (2 pasadas válidas: 11 y 11; ver notas) | | | | |
 | M1 teléfono | Igual, en modo móvil de DevTools | | | | | | | |
 | M2 | Tiempo hasta ver el nombre de la tienda y de la sucursal en la barra | | | | | | | |
 | M3 con turno | Tiempo hasta poder vender: grilla visible y el buscador acepta texto (modo «Obligatorio», turno abierto) | | | | | | | |
@@ -19,8 +19,8 @@ Máquina y fecha del «antes»: PC de Horacio, 2026-12-04. Medido por Claude con
 | M4 con campaña | Pedidos y tiempo de una búsqueda: de la última tecla al primer resultado | | | | | | | |
 | M4 stock vencido | Ídem | | | | | | | |
 | M4 sin resultados | Ídem | | | | | | | |
-| M5 `/es/new-sale` | `TTFB` del documento (Network → Timing). Orientativo: el criterio es que no empeore | **1445 ms** (693, 1901, 1445; mucha dispersión) | | | | | | |
-| M5 `/es/dashboard` | Ídem | **796 ms** (1212, 769, 796) | | | | | | |
+| M5 `/es/new-sale` | `TTFB` del documento (Network → Timing). Orientativo: el criterio es que no empeore | **1445 ms** (693, 1901, 1445; mucha dispersión) | | | **948 ms** (948, 1348, 883) | | | |
+| M5 `/es/dashboard` | Ídem | **796 ms** (1212, 769, 796) | | | **779 ms** (1159, 729, 779) | | | |
 | M6 JS transferido | JS transferido en la carga inicial de `/new-sale` (Network → JS, «transferred») | | | | | | | |
 | M6 build | Tamaños de ruta de la salida de `bun run build` | | | | | | | |
 
@@ -30,4 +30,8 @@ _Se completa en la etapa 7: `EXPLAIN (ANALYZE, BUFFERS)` de `search-pos-products
 
 ## Notas
 
+- «Después», 2026-12-04: medido sobre la rama `perf/pos-new-sale-fast-load` hasta `af34c73a9` (etapas 4, 3, 8, 8b, 6 y 1; la 1 no tiene efecto visible y la 2 no está hecha), mismas condiciones que el «antes» (sin límites de red ni CPU, misma cuenta, sin turno). Se cargó en las columnas de las etapas 3 y 4.
+- **M1 no baja con las etapas 3 y 4, y es lo esperado:** el total sigue en 11 porque la etapa 3 solo atrasa los dos pedidos de los widgets (siguen saliendo, pero después de la grilla) y la 4 no cambia pedidos del navegador. El total solo baja con las etapas 1 y 2 (arranque en un pedido). Lo que la etapa 3 mejora es **cuándo** se ve la grilla, y eso aún no está medido.
+- Línea de tiempo de una carga «después» (milisegundos desde el inicio de la navegación): FCP y LCP 1300 ms; 11 pedidos `POST` que corren **uno atrás del otro** (cada uno arranca cuando termina el anterior): el primero a 1338 ms y el último termina a 8358 ms. Falta medir la misma línea de tiempo en el código anterior para saber cuánto se atrasó cada pedido y cuándo queda lista la grilla (M3).
+- M5 mejora en los dos documentos, pero con tanta dispersión que no se puede afirmar una mejora: `/new-sale` 1445 → 948 ms y `/dashboard` 796 → 779 ms (medianas). El criterio del plan era que no empeore: cumple.
 - Etapa 4: `getLegalContentService('TERMS')`, `headers()` y `getTranslations('onboarding')` arrancan junto con `requireAuth`, y la suscripción y la primera tienda corren juntas después de las puertas. Ahorro esperado: de 1 a 2 idas a la base.
