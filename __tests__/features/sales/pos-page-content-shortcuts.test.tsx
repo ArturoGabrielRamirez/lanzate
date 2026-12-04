@@ -160,7 +160,7 @@ mock.module('@/features/sales/hooks/use-pos-cart-pricing', () => ({
   usePosCartPricing: () => ({ totals: { total: 0 }, isEstimated: false, refresh: async () => null }),
 }))
 mock.module('@/features/sales/hooks/use-pos-product-search', () => ({
-  usePosProductSearch: () => ({ query: '', setQuery: () => {}, results: [], prices: {}, stock: {}, isPending: false }),
+  usePosProductSearch: () => ({ query: '', setQuery: () => {}, results: [], isPending: false }),
 }))
 mock.module('@/features/sales/hooks/use-pos-sale-number', () => ({
   usePosSaleNumber: () => ({ nextSaleNumber: 1, refresh: () => {} }),
