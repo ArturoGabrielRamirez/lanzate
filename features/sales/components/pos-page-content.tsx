@@ -6,14 +6,9 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
-import { CashMovementDialog } from '@/features/cash-registers/components/pos/cash-movement-dialog'
-import { CloseCashShiftDialog } from '@/features/cash-registers/components/pos/close-cash-shift-dialog'
-import { OpenCashShiftDialog } from '@/features/cash-registers/components/pos/open-cash-shift-dialog'
 import { PosCashShiftBar } from '@/features/cash-registers/components/pos/pos-cash-shift-bar'
 import { PosCashShiftGatePending } from '@/features/cash-registers/components/pos/pos-cash-shift-gate-pending'
-import { PosCashShiftPanel } from '@/features/cash-registers/components/pos/pos-cash-shift-panel'
 import { PosCashShiftRequiredState } from '@/features/cash-registers/components/pos/pos-cash-shift-required-state'
-import { PaySupplierPaymentDialog } from '@/features/cash-registers/components/supplier-payments/pay-supplier-payment-dialog'
 import { PosCashShiftProvider } from '@/features/cash-registers/context/pos-cash-shift-context'
 import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift'
 import { usePosCashShiftDialogs } from '@/features/cash-registers/hooks/use-pos-cash-shift-dialogs'
@@ -28,7 +23,6 @@ import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-short
 import { useIsMobile as useIsBelowLg } from '@/features/global/hooks/use-mobile'
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame'
 import { getPosStockAvailabilityAction } from '@/features/sales/actions/get-pos-stock-availability.action'
-import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { PosBranchSelector } from '@/features/sales/components/pos-branch-selector'
 import { PosCartItems } from '@/features/sales/components/pos-cart-items'
@@ -38,9 +32,18 @@ import { PosHeader } from '@/features/sales/components/pos-header'
 import { PosHeaderIndicators } from '@/features/sales/components/pos-header-indicators'
 import { PosHideBottomNav } from '@/features/sales/components/pos-hide-bottom-nav'
 import { PosLastOrders } from '@/features/sales/components/pos-last-orders'
-import { PosLastOrdersDrawer } from '@/features/sales/components/pos-last-orders-drawer'
+import {
+  CashMovementDialog,
+  CloseCashShiftDialog,
+  OpenCashShiftDialog,
+  PaySupplierPaymentDialog,
+  PosCashShiftPanel,
+  PosCheckoutFormDialog,
+  PosLastOrdersDrawer,
+  PosOfflineQueueDrawer,
+  preloadPosLazyDialogs,
+} from '@/features/sales/components/pos-lazy-dialogs'
 import { PosOfflineQueueBanner } from '@/features/sales/components/pos-offline-queue-banner'
-import { PosOfflineQueueDrawer } from '@/features/sales/components/pos-offline-queue-drawer'
 import { PosSaleNumber } from '@/features/sales/components/pos-sale-number'
 import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
@@ -49,6 +52,7 @@ import { PosTopProducts } from '@/features/sales/components/pos-top-products'
 import { POS_SALE_COMPLETED_EVENT } from '@/features/sales/constants/pos'
 import { useDeferredReady } from '@/features/sales/hooks/use-deferred-ready'
 import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
+import { useHasOpened } from '@/features/sales/hooks/use-has-opened'
 import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
 import { usePosBarcodeHandler } from '@/features/sales/hooks/use-pos-barcode-handler'
 import { usePosBranchesState } from '@/features/sales/hooks/use-pos-branches'
@@ -83,7 +87,13 @@ function PosPageContentInner() {
   // browser is idle, so they do not queue behind the startup requests. 1024 px hook: the same
   // breakpoint as the `lg:` that hides them.
   const isBelowLg = useIsBelowLg()
-  const widgetsEnabled = useDeferredReady(!!selectedStore) && !isBelowLg
+  const isGridReady = useDeferredReady(!!selectedStore)
+  const widgetsEnabled = isGridReady && !isBelowLg
+  // Lazy dialogs download once the grid is ready and idle, on every screen size: selling offline
+  // needs checkout and the queue already in the browser
+  useEffect(() => {
+    if (isGridReady) preloadPosLazyDialogs()
+  }, [isGridReady])
   const { selectedBranch, setSelectedBranch } = useSelectedBranch()
   const {
     isSaleBlocked,
@@ -126,6 +136,11 @@ function PosPageContentInner() {
   const [scanOpen, setScanOpen] = useState(false)
   const [lastOrdersOpen, setLastOrdersOpen] = useState(false)
   const [offlineQueueOpen, setOfflineQueueOpen] = useState(false)
+  // Always-mounted pieces load on their first request and then stay mounted (they keep state)
+  const mountCheckout = useHasOpened(isCheckoutOpen)
+  const mountCashShiftPanel = useHasOpened(isCashShiftPanelOpen)
+  const mountLastOrders = useHasOpened(lastOrdersOpen)
+  const mountOfflineQueue = useHasOpened(offlineQueueOpen)
   const [fulfillmentType, setFulfillmentType] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
   const [selectedCartItemIndex, setSelectedCartItemIndex] = useState<number | null>(null)
   const [selectedSearchIndex, setSelectedSearchIndex] = useState<number | null>(null)
@@ -566,24 +581,26 @@ function PosPageContentInner() {
         </Container>
       )}
 
-      <PosCheckoutFormDialog
-        cartItems={cartItems}
-        storeId={storeId ?? ''}
-        branchId={branchId ?? ''}
-        pricing={pricing}
-        onSuccess={(result) => {
-          setCartItems([])
-          fetchNextSaleNumber()
-          router.refresh()
-          // The "últimas ventas" widget and drawer reload (R-11): `router.refresh()`
-          // re-renders server components only, never these client lists. Only for
-          // a sale the server created: a queued one (offline or no server answer)
-          // comes without `result`, and the offline sync fires the event once it
-          // uploads it
-          if (result) window.dispatchEvent(new Event(POS_SALE_COMPLETED_EVENT))
-        }}
-        onClearCart={() => setCartItems([])}
-      />
+      {mountCheckout && (
+        <PosCheckoutFormDialog
+          cartItems={cartItems}
+          storeId={storeId ?? ''}
+          branchId={branchId ?? ''}
+          pricing={pricing}
+          onSuccess={(result) => {
+            setCartItems([])
+            fetchNextSaleNumber()
+            router.refresh()
+            // The "últimas ventas" widget and drawer reload (R-11): `router.refresh()`
+            // re-renders server components only, never these client lists. Only for
+            // a sale the server created: a queued one (offline or no server answer)
+            // comes without `result`, and the offline sync fires the event once it
+            // uploads it
+            if (result) window.dispatchEvent(new Event(POS_SALE_COMPLETED_EVENT))
+          }}
+          onClearCart={() => setCartItems([])}
+        />
+      )}
 
       {isOpenCashShiftDialogOpen && storeId && (
         <OpenCashShiftDialog
@@ -598,7 +615,7 @@ function PosPageContentInner() {
       )}
 
       {/* Shift panel, close and movement dialogs (stage 10): once here, not in the bar that remounts */}
-      <PosCashShiftPanel />
+      {mountCashShiftPanel && <PosCashShiftPanel />}
 
       {isCloseCashShiftDialogOpen && storeId && (
         <CloseCashShiftDialog
@@ -626,20 +643,24 @@ function PosPageContentInner() {
         />
       )}
 
-      <PosOfflineQueueDrawer
-        queue={offlineQueue}
-        storeId={storeId ?? null}
-        open={offlineQueueOpen}
-        onClose={() => setOfflineQueueOpen(false)}
-      />
+      {mountOfflineQueue && (
+        <PosOfflineQueueDrawer
+          queue={offlineQueue}
+          storeId={storeId ?? null}
+          open={offlineQueueOpen}
+          onClose={() => setOfflineQueueOpen(false)}
+        />
+      )}
 
-      <PosLastOrdersDrawer
-        storeId={storeId ?? null}
-        subdomain={subdomain}
-        open={lastOrdersOpen}
-        onClose={() => setLastOrdersOpen(false)}
-        cashShiftId={cashShift?.shiftId ?? null}
-      />
+      {mountLastOrders && (
+        <PosLastOrdersDrawer
+          storeId={storeId ?? null}
+          subdomain={subdomain}
+          open={lastOrdersOpen}
+          onClose={() => setLastOrdersOpen(false)}
+          cashShiftId={cashShift?.shiftId ?? null}
+        />
+      )}
 
       <ConfirmDialog
         open={pendingStoreChange !== null}
