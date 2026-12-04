@@ -5,6 +5,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { SALE_ERROR_MESSAGES, SALE_SUCCESS_MESSAGES } from '@/features/sales/constants'
 import { getLastSaleNumberData } from '@/features/sales/data'
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 
 /**
  * Get Last Sale Number Action
@@ -21,7 +22,10 @@ export async function getLastSaleNumberAction(storeId: string) {
       throw new Error(SALE_ERROR_MESSAGES.STORE_REQUIRED)
     }
 
-    await requireAuth(SALE_ERROR_MESSAGES.NOT_AUTHENTICATED)
+    const { dbUser } = await requireAuth(SALE_ERROR_MESSAGES.NOT_AUTHENTICATED)
+
+    // Whoever reaches the sale number is selling: same control as the POS store list.
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_create_orders')
 
     const nextNumber = await getLastSaleNumberData(storeId)
 
