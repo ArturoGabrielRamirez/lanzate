@@ -141,7 +141,7 @@ export const storeOperationsShortcuts: ShortcutEntry[] = [
 export const storeSettingsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
   { keys: ['1-6'], label: 'statusBar.navigate' },
-  { keys: ['G', 'C', 'K', 'O', 'Q', 'V', 'L', 'Z'], label: 'statusBar.section', separator: '/' },
+  { keys: ['G', 'V', 'L', 'C', 'E', 'O', 'Q', 'Z'], label: 'statusBar.section', separator: '/' },
   { keys: ['Ctrl', 'S'], label: 'statusBar.save', separator: '+' },
   { keys: ['M'], label: 'statusBar.myStore' },
   H_HINT,
@@ -634,34 +634,10 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     descriptionKey: 'shortcuts.store.tabHelp',
     category: 'store',
   },
-  // Tab 1 — settings (letter keys navigate the six sections)
+  // Tab 1 — settings (letter keys navigate the eight sections, same order as the sidebar)
   {
     keyCombo: 'G',
     descriptionKey: 'shortcuts.store.settingsGeneral',
-    category: 'store',
-    conditionText: 'conditions.tabSettings',
-  },
-  {
-    keyCombo: 'C',
-    descriptionKey: 'shortcuts.store.settingsPayments',
-    category: 'store',
-    conditionText: 'conditions.tabSettings',
-  },
-  {
-    keyCombo: 'K',
-    descriptionKey: 'shortcuts.store.settingsMpAccount',
-    category: 'store',
-    conditionText: 'conditions.tabSettings',
-  },
-  {
-    keyCombo: 'O',
-    descriptionKey: 'shortcuts.store.settingsPos',
-    category: 'store',
-    conditionText: 'conditions.tabSettings',
-  },
-  {
-    keyCombo: 'Q',
-    descriptionKey: 'shortcuts.store.settingsAlerts',
     category: 'store',
     conditionText: 'conditions.tabSettings',
   },
@@ -674,6 +650,30 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   {
     keyCombo: 'L',
     descriptionKey: 'shortcuts.store.settingsLegal',
+    category: 'store',
+    conditionText: 'conditions.tabSettings',
+  },
+  {
+    keyCombo: 'C',
+    descriptionKey: 'shortcuts.store.settingsPayments',
+    category: 'store',
+    conditionText: 'conditions.tabSettings',
+  },
+  {
+    keyCombo: 'E',
+    descriptionKey: 'shortcuts.store.settingsShipping',
+    category: 'store',
+    conditionText: 'conditions.tabSettings',
+  },
+  {
+    keyCombo: 'O',
+    descriptionKey: 'shortcuts.store.settingsPos',
+    category: 'store',
+    conditionText: 'conditions.tabSettings',
+  },
+  {
+    keyCombo: 'Q',
+    descriptionKey: 'shortcuts.store.settingsAlerts',
     category: 'store',
     conditionText: 'conditions.tabSettings',
   },

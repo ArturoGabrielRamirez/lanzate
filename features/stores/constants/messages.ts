@@ -19,6 +19,7 @@ export const STORE_SUCCESS_MESSAGES = {
   PUBLIC_DATA_FETCHED: 'success.store.publicDataFetched',
   MEDIA_UPDATED: 'success.store.mediaUpdated',
   GENERAL_SETTINGS_UPDATED: 'success.store.generalSettingsUpdated',
+  BASIC_INFO_UPDATED: 'success.store.basicInfoUpdated',
 } as const;
 
 export const BRANCH_SUCCESS_MESSAGES = {

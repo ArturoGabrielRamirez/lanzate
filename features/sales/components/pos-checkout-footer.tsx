@@ -23,6 +23,7 @@ export function PosCheckoutFooter({
   minimumOrderAmount,
   onFulfillmentToggle,
   onCheckout,
+  onCheckoutIntent,
   onToolbarAction,
 }: PosCheckoutFooterProps) {
   const t = useTranslations('store.sales.pos')
@@ -142,6 +143,8 @@ export function PosCheckoutFooter({
         size="default"
         disabled={isEmpty || fulfillmentOptions.isBlocked || belowMinimum}
         onClick={onCheckout}
+        onPointerEnter={onCheckoutIntent}
+        onFocus={onCheckoutIntent}
         startIcon={<CreditCard />}
         shortcutKey={isEmpty || fulfillmentOptions.isBlocked || belowMinimum ? undefined : 'C'}
         className={cn(

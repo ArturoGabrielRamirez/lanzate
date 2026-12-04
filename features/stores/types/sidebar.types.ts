@@ -37,12 +37,16 @@ export interface SubNavLabels {
   promotions: string
   general: string
   payments: string
-  mpAccount: string
+  shipping: string
   pos: string
   alerts: string
   appearance: string
   legal: string
   danger: string
+  /** Group headings of the settings sidebar ("Tienda", "Ventas", "Avisos"). */
+  groupStore: string
+  groupSales: string
+  groupNotices: string
   /**
    * "Analíticas" and "Balance" (analytics), "Órdenes" and "Historial" (each one
    * the only entry of its section). Optional for the same reason as

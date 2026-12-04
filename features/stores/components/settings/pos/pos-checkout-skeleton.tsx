@@ -3,12 +3,8 @@
 import { Percent, ShoppingCart, Truck } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
 import { Item } from "@/features/global/components/item/item";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 
 const items = [
@@ -21,20 +17,17 @@ export function PosCheckoutSkeleton() {
   const t = useTranslations("store.settings.pos");
 
   return (
-    <BaseCard variant="default" rounded="md" grainy divided>
-      <BaseCardHeader title={t("checkout.title")} description={t("checkout.description")} icon={<ShoppingCart />} />
-      <BaseCardContent className="flex flex-col gap-3">
+    <SettingsSection tag={t("checkout.tag")} title={t("checkout.title")} description={t("checkout.description")}>
         {items.map(({ key, Icon }) => (
           <Item
             key={key}
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            variant="ghost" rounded="none" padding="none" size="sm"
             icon={<Icon />} iconVariant="primary"
             label={t(`checkout.${key}.label`)}
             description={<Skeleton className="h-3 w-48 mt-0.5" />}
-            suffix={<Skeleton className="h-8 w-28 rounded-lg" />}
+            suffix={<Skeleton className="h-9 w-44" />}
           />
         ))}
-      </BaseCardContent>
-    </BaseCard>
+    </SettingsSection>
   );
 }

@@ -31,7 +31,8 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 
 
-export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, methodLabels, multiplePaymentsEnabled, isLoadingMethods }: PaymentItemProps) {
+export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, methodLabels, multiplePaymentsEnabled, methodsStatus }: PaymentItemProps) {
+  const isLoadingMethods = methodsStatus === 'loading'
   const tPay = useTranslations('store.sales.pos')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
@@ -70,6 +71,8 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
 
   const suffixLabel = !modeRequiresPayment
     ? tPay('checkout.noCharge')
+    : methodsStatus === 'error'
+    ? tPay('checkout.methodsError')
     : activeMethods.length === 0
     ? tPay('checkout.noPaymentMethodsConfigured')
     : isMultiPago

@@ -107,6 +107,9 @@ export interface BalanceBarProps {
   t: ReturnType<typeof useTranslations>
 }
 
+/** State of the checkout's payment-methods request (spec 4.6): offline = no answer, error = the server answered with an error. */
+export type PosMethodsStatus = 'loading' | 'ready' | 'error' | 'offline'
+
 export interface CheckoutSingleStepProps {
   /** Order total (server preview): products after discounts + tax + shipping. */
   orderTotal: number
@@ -123,6 +126,10 @@ export interface CheckoutSingleStepProps {
   /** null = loading; [] = no methods configured (blocks checkout); [...] = configured methods. */
   branchPaymentMethods?: BranchPaymentMethodRow[] | null
   checkoutSettings?: CheckoutSettingsRow | null
+  /** State of the methods request; `error` and `offline` show a notice with a retry. */
+  methodsStatus: PosMethodsStatus
+  /** Asks for the methods again (the notice's "Reintentar"). */
+  onRetryMethods: () => void
   selectedStore?: PosStore
   mpFeeRate?: number
   onClearCart?: () => void

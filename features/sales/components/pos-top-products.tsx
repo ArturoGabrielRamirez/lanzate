@@ -15,9 +15,9 @@ import { usePosTopProducts } from '@/features/sales/hooks/use-pos-top-products'
 import type { PosTopProduct, PosTopProductsProps } from '@/features/sales/types/pos.types'
 import { Link } from '@/i18n/navigation'
 
-function PosTopProducts({ storeId, subdomain, onProductClick }: PosTopProductsProps) {
+function PosTopProducts({ storeId, subdomain, onProductClick, enabled = true }: PosTopProductsProps) {
   const t = useTranslations('store.sales.pos')
-  const { topProducts } = usePosTopProducts(storeId || null)
+  const { topProducts } = usePosTopProducts(storeId || null, enabled)
 
   const slots: (PosTopProduct | null)[] = [
     ...topProducts,

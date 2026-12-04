@@ -156,6 +156,9 @@ describe('cash-registers screen permissions and row states', () => {
     const settingsLink = await waitFor(() => view.getByRole('link', { name: 'Ir a la configuración' }));
     expect(settingsLink.getAttribute('href')).toContain('/stores/tienda/settings/pos');
     expect(view.queryByText(/Lo puede cambiar el dueño/)).toBeNull();
+    // Stage 6b: the screen is named "Punto de venta" (not "Caja / POS") in the hint above the link.
+    expect(view.getByText(/Configuración › Punto de venta/)).toBeTruthy();
+    expect(view.queryByText(/Caja \/ POS/)).toBeNull();
     expect(view.getByRole('button', { name: 'Nueva caja' })).toBeTruthy();
     expect(view.getByRole('button', { name: 'Renombrar Caja principal' })).toBeTruthy();
     expect(view.getByRole('button', { name: 'Archivar Caja principal' })).toBeTruthy();

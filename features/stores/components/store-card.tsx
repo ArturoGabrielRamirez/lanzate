@@ -193,8 +193,8 @@ export function StoreCard({
                       </Badge>
                     )}
                     {!store.isEnabled && (
-                      <Badge variant="destructive" shape="circle" size="sm" tooltip={t("disabledBadge")}>
-                        {t("disabledBadge").charAt(0).toUpperCase()}
+                      <Badge variant="destructive" shape="circle" size="sm" tooltip={t("pausedTooltip")}>
+                        {t("pausedBadge").charAt(0).toUpperCase()}
                       </Badge>
                     )}
                   </div>
@@ -286,7 +286,7 @@ export function StoreCard({
                   )}
                   {!store.isEnabled && (
                     <Badge variant="destructive" size="sm">
-                      {t("disabledBadge")}
+                      {t("pausedBadge")}
                     </Badge>
                   )}
                   {index < 5 && (

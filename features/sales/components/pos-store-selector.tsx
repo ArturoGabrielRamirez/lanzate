@@ -3,18 +3,16 @@
 import { Check, ChevronDown, Store } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react'
+import { useEffect, useOptimistic, useState } from 'react'
 
 import { Avatar } from '@/features/global/components/avatar/avatar'
 import { Button } from '@/features/global/components/button/button'
 import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
-import { getPosStoresAction } from '@/features/sales/actions'
+import { usePosStartup } from '@/features/sales/hooks/use-pos-startup'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosStore } from '@/features/sales/types'
-import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
-import { pickPosStore, readRememberedPosStoreId, rememberPosStoreId } from '@/features/sales/utils/pos-store-memory'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -28,51 +26,22 @@ import { cn } from '@/features/shadcn/utils/cn'
 /**
  * PosStoreSelector
  *
- * Self-contained store selector for the POS header.
- * Fetches the user's stores independently via server action —
- * no props required, no parent needed for data.
+ * A view of the POS startup: the stores come from `PosStartupProvider` (one request for the
+ * whole screen), so this selector asks for nothing and remounting it (blueprint bar <->
+ * `PosHeader`) costs no request. Choosing a store only asks the screen to change it
+ * (`pos:requestStoreChange`); the screen applies it (with the cart confirmation) and the
+ * provider remembers it.
  *
- * - useTransition: drives the initial async fetch
  * - useOptimistic: instant visual feedback when switching stores
  */
 export function PosStoreSelector() {
   const t = useTranslations('store.sales.pos')
   const isMobile = useIsMobile()
-  const { selectedStore, setSelectedStore, setIsLoadingStore } = useSelectedStore()
-  const [stores, setStores] = useState<PosStore[]>([])
-  const [isPending, startTransition] = useTransition()
+  const { selectedStore } = useSelectedStore()
+  const { stores, startup } = usePosStartup()
   const [optimisticSelected] = useOptimistic<PosStore | null>(selectedStore)
   const [open, setOpen] = useState(false)
-  const [ownerId, setOwnerId] = useState<string | null>(null)
-  // Read once on mount: the store this screen already had (fullscreen remount)
-  const selectedStoreIdRef = useRef(selectedStore?.id ?? null)
-
-  useEffect(() => {
-    startTransition(async () => {
-      const [result, userId] = await Promise.all([getPosStoresAction(), getQueueOwnerId()])
-      setOwnerId(userId)
-
-      if (!result.hasError && result.payload) {
-        setStores(result.payload)
-
-        const preferred = pickPosStore({
-          stores: result.payload,
-          currentStoreId: selectedStoreIdRef.current,
-          rememberedStoreId: readRememberedPosStoreId(userId),
-        })
-        if (preferred) setSelectedStore(preferred)
-      }
-
-      setIsLoadingStore(false)
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // Remember every store the POS ends up in (picked here, or confirmed after
-  // the "vaciar carrito" dialog), so the next visit opens on it
-  useEffect(() => {
-    if (selectedStore) rememberPosStoreId(ownerId, selectedStore.id)
-  }, [ownerId, selectedStore])
+  const isPending = startup === 'loading'
 
   useEffect(() => {
     const handler = () => setOpen(true)

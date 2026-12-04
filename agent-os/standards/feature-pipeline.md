@@ -71,6 +71,7 @@ Todo agente termina con este bloque, en este orden:
   - Después de cambiar el esquema, `npx prisma generate`.
 - **Tests.**
   - **Peligro:** todavía hay unos 38 archivos `*.integration.test.ts` que escriben en la base real, y `bun run test <filtro>` **los incluye** si el filtro coincide con su ruta (por ejemplo, `bun run test sales`). **Nunca corras un `*.integration.test.ts`**, ni de forma directa ni por un filtro.
+  - `bun run test` **sin filtro** también los incluye (`scripts/run-unit-tests.ts` usa el glob `**/*.test.{ts,tsx}`): la frase "no toca la base" de otros documentos es falsa. Nunca lo corras sin una lista de archivos revisada.
   - Antes de usar un filtro, listá qué archivos agarra: `bun -e "for (const f of new Bun.Glob('**/*.test.{ts,tsx}').scanSync('.')) if (f.includes('<filtro>') && !f.includes('node_modules')) console.log(f)"`. Si aparece alguno `.integration.`, corré los archivos uno por uno con `bun test <archivo>`.
   - Los tests nuevos que escriben en la base se llaman `*.dbtest.ts`. Nunca se crea un `*.integration.test.ts` nuevo.
   - **Base de pruebas local** (en la máquina de Horacio, desde el 2026-11-10): es Supabase en local, en Docker, y su configuración está en `E:\personal-dev\lanzate-testdb\`, fuera del repo. Se corre así:

@@ -895,7 +895,7 @@
       "noPermission": "No tenés permiso para hacer esto en esta tienda. Pedíselo al dueño.",
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
-      "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
+      "disabled": "Las operaciones del equipo están en pausa en esta tienda. Contactá al dueño para más información.",
       "closed": "Esta tienda fue cerrada y ya no puede modificarse.",
       "alreadyClosed": "Esta tienda ya está cerrada.",
       "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
@@ -1178,7 +1178,8 @@
       "found": "Tienda encontrada",
       "dataLoaded": "Datos de la tienda cargados exitosamente",
       "publicDataFetched": "Datos de la tienda obtenidos exitosamente",
-      "mediaUpdated": "Imágenes de la tienda actualizadas."
+      "mediaUpdated": "Imágenes de la tienda actualizadas.",
+      "basicInfoUpdated": "Datos de la tienda actualizados"
     },
     "guestOrder": {
       "created": "Pedido creado exitosamente."
@@ -1753,8 +1754,8 @@
       "ownerTooltip": "Sos el dueño de la tienda",
       "ownerBadge": "propietario",
       "noDescription": "Sin descripción",
-      "disabledTooltip": "Esta tienda está deshabilitada. Solo vos podés verla y reactivarla",
-      "disabledBadge": "deshabilitada"
+      "pausedTooltip": "Las operaciones del equipo están en pausa. Vos seguís operando; reactivalas en Configuración › General.",
+      "pausedBadge": "pausada"
     },
     "disabledScreen": {
       "title": "Esta tienda está deshabilitada",
@@ -2179,6 +2180,8 @@
         }
       },
       "settings": {
+        "tag": "EFECTIVO — 04",
+        "unsaved": "Sin guardar",
         "title": "Configuración",
         "description": "Cómo usa las cajas esta tienda. Los cambios valen para todas las sucursales.",
         "modeLabel": "Modo de cajas",
@@ -2626,7 +2629,7 @@
         "empty": "Esta tienda no tiene cajas activas.",
         "mode": {
           "triggerAria": "Modo de cajas: {mode}. Ver dónde se configura",
-          "configuredIn": "Se cambia en Configuración › Caja / POS y vale para todas las sucursales.",
+          "configuredIn": "Se cambia en Configuración › Punto de venta y vale para todas las sucursales.",
           "askManager": "Lo puede cambiar el dueño o quien administra sucursales.",
           "goToSettings": "Ir a la configuración"
         }
@@ -2640,12 +2643,15 @@
       "settings": "Configuración",
       "general": "General",
       "appearance": "Apariencia",
-      "payments": "Pagos",
-      "mpAccount": "Cuenta MP",
-      "pos": "Caja / POS",
+      "payments": "Cobros",
+      "shipping": "Envíos y límites",
+      "groupStore": "Tienda",
+      "groupSales": "Ventas",
+      "groupNotices": "Avisos",
+      "pos": "Punto de venta",
       "alerts": "Alertas",
       "legal": "Legales",
-      "danger": "Peligro",
+      "danger": "Zona de peligro",
       "help": "Ayuda & Recursos",
       "docs": "Docs",
       "support": "Soporte",
@@ -2726,7 +2732,8 @@
       "goToSupplierOrders": "Órdenes de suppliers",
       "goToSettings": "Configuración",
       "goToHistory": "Historial",
-      "disabledBadge": "Deshabilitada",
+      "pausedBadge": "Pausada",
+      "pausedTooltip": "Operaciones del equipo en pausa",
       "employeeBadge": "Empleado",
       "noDescription": "Sin descripción",
       "tag": "TIENDA"
@@ -2769,11 +2776,12 @@
       "branches": "Sucursales",
       "settings": "Configuración",
       "settingsGeneral": "Configuración general",
-      "settingsPayments": "Pagos",
-      "settingsMpAccount": "Cuenta MercadoPago",
-      "settingsPos": "Caja / POS",
+      "settingsPayments": "Cobros",
+      "settingsShipping": "Envíos y límites",
+      "settingsPos": "Punto de venta",
       "settingsAlerts": "Alertas",
       "settingsAppearance": "Apariencia",
+      "settingsLegal": "Legales",
       "settingsDanger": "Zona de peligro",
       "categories": "Categorías",
       "expiry": "Lotes",
@@ -2789,36 +2797,81 @@
     },
     "settings": {
       "appearance": {
+        "tag": "APARIENCIA — 01",
+        "viewportLabel": "Tamaño de la vista previa",
         "title": "Apariencia",
-        "description": "Personalizá el tema visual de tu storefront"
+        "description": "Personalizá el tema visual de tu storefront",
+        "metaTitle": "Apariencia",
+        "metaDescription": "Personalizá el aspecto visual de tu storefront",
+        "newTheme": "Nuevo tema",
+        "viewportDesktop": "Escritorio",
+        "viewportMobile": "Móvil",
+        "savedThemes": "Temas guardados",
+        "toasts": {
+          "activateError": "Error al activar el tema",
+          "activateSuccess": "Tema activado en el storefront",
+          "duplicateError": "Error al duplicar el tema",
+          "duplicateSuccess": "Tema duplicado",
+          "deleteError": "Error al eliminar el tema",
+          "deleteSuccess": "Tema eliminado"
+        }
       },
       "general": {
         "title": "Configuración general",
-        "description": "Administrá la disponibilidad de tu tienda y el acceso al storefront",
+        "description": "Controlá qué puede hacer tu equipo y si tu storefront está visible",
         "saveSuccess": "Configuración guardada",
         "saveError": "Error al guardar la configuración",
-        "isEnabled": {
-          "label": "Tienda habilitada",
-          "description": "Si está deshabilitada, la tienda estará inactiva e inaccesible"
+        "pauseTeam": {
+          "label": "Pausar operaciones del equipo",
+          "description": "Frena de inmediato lo que hacen tus empleados en esta tienda (ventas, stock, caja y el resto). Vos seguís operando con normalidad y la tienda online no se ve afectada."
+        },
+        "basicInfo": {
+          "title": "Datos de la tienda",
+          "tag": "DATOS — 01",
+          "unsaved": "Sin guardar",
+          "description": "El nombre y la descripción que ven tus clientes. La dirección (subdominio) no se puede cambiar.",
+          "nameLabel": "Nombre de la tienda",
+          "descriptionLabel": "Descripción",
+          "save": "Guardar",
+          "saveSuccess": "Datos de la tienda guardados",
+          "saveError": "No se pudieron guardar los datos de la tienda"
         },
         "access": {
           "title": "Acceso a la tienda",
-          "description": "Acá administrás el acceso a tu tienda y a tu storefront."
+          "tag": "ACCESO — 02",
+          "description": "Pausá al equipo en una emergencia o ocultá el storefront a tus clientes."
+        },
+        "whatsapp": {
+          "title": "Navi en WhatsApp",
+          "description": "Compartí este QR o link para que tus clientes puedan consultarte por WhatsApp. Cada mensaje usa tu cuota mensual de Navi.",
+          "qrAriaLabel": "Código QR para consultar la tienda {subdomain} por WhatsApp",
+          "directLink": "Link directo",
+          "copyLink": "Copiar link",
+          "copyLinkAriaLabel": "Copiar link de WhatsApp",
+          "copied": "¡Copiado!",
+          "remaining": "{count, plural, one {# mensaje restante este mes} other {# mensajes restantes este mes}}"
         },
         "storefrontEnabled": {
           "label": "Storefront habilitado",
           "description": "Si está deshabilitado, el storefront público estará oculto para los clientes"
         }
       },
+      "shipping": {
+        "title": "Envíos y límites",
+        "description": "Configurá el envío, el mínimo de compra, el máximo y los impuestos de tu tienda"
+      },
       "payments": {
-        "title": "Pagos",
-        "description": "Configurá los medios de pago y el checkout de tu tienda",
+        "title": "Cobros",
+        "description": "Conectá Mercado Pago y configurá los medios de pago y los plazos de reserva de tu tienda",
         "globalSettings": {
+          "tag": "PAGOS — 02",
+          "unsaved": "Sin guardar",
           "title": "Configuración de pagos",
           "description": "Configurá las opciones de pago disponibles para tus clientes al finalizar la compra",
           "save": "Guardar",
           "saveComingSoon": "Próximamente",
           "shipping": {
+            "tag": "ENVÍO — 01",
             "title": "Configuración de envío",
             "description": "Configurá tarifas fijas y umbrales de envío gratis para entregas"
           },
@@ -2861,6 +2914,7 @@
           "cancel": "Cancelar",
           "edit": "Editar",
           "orderLimits": {
+            "tag": "LÍMITES — 02",
             "title": "Límites y envíos",
             "description": "Configurá montos mínimos y máximos de pedido y tasas de impuesto aplicadas al pago"
           },
@@ -2881,18 +2935,13 @@
           "mainBranch": "Principal"
         },
         "taxRate": {
-          "title": "Impuestos",
-          "description": "Tasa impositiva aplicada al total de cada orden",
-          "save": "Guardar",
-          "saveError": "Error al guardar la tasa impositiva",
-          "saveSuccess": "Tasa impositiva actualizada",
-          "invalidValue": "El valor debe estar entre 0 y 100",
           "field": {
             "label": "IVA / alícuota impositiva",
             "description": "Porcentaje de impuesto aplicado sobre el subtotal de la orden"
           }
         },
         "mercadopagoConnect": {
+          "tag": "MERCADO PAGO — 01",
           "title": "MercadoPago",
           "description": "Conectá tu cuenta para cobrar pedidos online directo en tu cuenta de MercadoPago",
           "status": {
@@ -2932,6 +2981,8 @@
           "commissionTooltip": "Solo aplica al QR generado en caja. Efectivo, transferencia y alias no tienen comisión. Con plan PRO o ENTERPRISE esta comisión no aplica."
         },
         "reservationDeadlines": {
+          "tag": "PLAZOS — 03",
+          "unsaved": "Sin guardar",
           "title": "Plazo de reserva",
           "description": "Cuánto tiempo un pedido online sin pagar aparta el stock. Al vencer, se cancela solo y los productos se liberan. Vale para los pedidos nuevos.",
           "mercadoPago": {
@@ -2950,12 +3001,14 @@
         }
       },
       "pos": {
-        "title": "Caja / POS",
+        "title": "Punto de venta",
         "description": "Configurá el comportamiento del checkout, permisos y opciones de visualización para tu punto de venta",
         "save": "Guardar cambios",
         "saveError": "Error al guardar la configuración de caja",
+        "unsaved": "Sin guardar",
         "saveSuccess": "Configuración de caja actualizada",
         "checkout": {
+          "tag": "COBRO — 01",
           "title": "Comportamiento de cobro",
           "description": "Configurá los modos y el comportamiento predeterminado al abrir una nueva venta",
           "defaultMode": {
@@ -2978,10 +3031,11 @@
           },
           "depositPercent": {
             "label": "Seña por defecto",
-            "description": "Porcentaje del total que se cobra como seña en órdenes reservadas"
+            "description": "Porcentaje del total que se propone como seña al reservar. Se puede cambiar en cada venta."
           }
         },
         "permissions": {
+          "tag": "PERMISOS — 02",
           "title": "Permisos del cajero",
           "description": "Controlá qué acciones pueden realizar los cajeros durante una venta",
           "comingSoon": "Próximamente",
@@ -3012,6 +3066,7 @@
           }
         },
         "display": {
+          "tag": "CAJA — 03",
           "title": "Visualización en caja",
           "description": "Personalizá qué información se muestra en la pantalla de caja",
           "showCost": {
@@ -3030,6 +3085,8 @@
         }
       },
       "alerts": {
+        "tag": "ALERTAS — 01",
+        "unsaved": "Sin guardar",
         "title": "Alertas",
         "description": "Configurá las notificaciones por email para órdenes, stock y resúmenes",
         "save": "Guardar cambios",
@@ -3096,6 +3153,7 @@
         }
       },
       "danger": {
+        "tag": "ZONA DE PELIGRO",
         "title": "Zona de peligro",
         "description": "Estas acciones son irreversibles. Por favor, procede con precaución.",
         "deleteStore": {
@@ -3104,6 +3162,7 @@
         }
       },
       "legal": {
+        "tag": "LEGALES — 01",
         "title": "Términos de venta",
         "description": "Publicá los términos y condiciones de venta de tu tienda. Los compradores los verán antes de confirmar su pedido.",
         "publish": "Publicar",
@@ -3128,6 +3187,19 @@
         "guideTable": "tabla",
         "guideTableNote": "en la 2ª fila",
         "previewDialogDescription": "Así se verá el documento en tu tienda."
+      },
+      "next": {
+        "label": "Siguiente: {section}"
+      },
+      "index": {
+        "label": "Secciones de esta pantalla",
+        "mercadopago": "MercadoPago",
+        "payments": "Opciones de pago",
+        "deadlines": "Plazos",
+        "checkout": "Cobro",
+        "permissions": "Permisos",
+        "display": "Pantalla",
+        "cash": "Caja"
       }
     },
     "branchSetup": {
@@ -3283,6 +3355,9 @@
           "paymentSectionTitle": "Medio de pago",
           "paymentHelp": "Con qué se paga esta venta.",
           "noPaymentMethodsConfigured": "Sin medios de pago configurados",
+          "methodsError": "No se pudieron cargar los medios de pago de la sucursal",
+          "methodsOffline": "No se pudieron consultar los medios: se muestran todos y se validan al cobrar",
+          "methodsRetry": "Reintentar",
           "viewCollectionData": "ver datos",
           "removePayment": "Eliminar pago",
           "singleMethod": "Un solo método",
@@ -4573,7 +4648,11 @@
     "marketplace": {
       "accountDashboard": {
         "title": "Dashboard de cuenta MP",
+        "backToPayments": "Volver a Cobros",
+        "notConnected": "Mercado Pago no está conectado. Conectalo desde Cobros para ver el saldo y los últimos cobros.",
+        "goToPayments": "Ir a Cobros",
         "balanceCard": {
+          "tag": "SALDO — 01",
           "title": "Balance de cuenta",
           "available": "Disponible",
           "pending": "En proceso",
@@ -8074,12 +8153,12 @@
       "tabSettings": "Tab: Ajustes (J)",
       "tabHelp": "Tab: Recursos",
       "settingsGeneral": "Configuración general",
-      "settingsPayments": "Métodos de pago",
-      "settingsMpAccount": "Cuenta MercadoPago",
-      "settingsPos": "Configuración POS",
+      "settingsPayments": "Cobros",
+      "settingsShipping": "Envíos y límites",
+      "settingsPos": "Punto de venta",
       "settingsAlerts": "Alertas",
       "settingsAppearance": "Apariencia",
-      "settingsLegal": "Legal",
+      "settingsLegal": "Legales",
       "settingsDanger": "Zona de peligro",
       "settingsSave": "Guardar ajustes",
       "danger": "Zona de peligro",

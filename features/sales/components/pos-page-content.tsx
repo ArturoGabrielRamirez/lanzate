@@ -6,14 +6,9 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
-import { CashMovementDialog } from '@/features/cash-registers/components/pos/cash-movement-dialog'
-import { CloseCashShiftDialog } from '@/features/cash-registers/components/pos/close-cash-shift-dialog'
-import { OpenCashShiftDialog } from '@/features/cash-registers/components/pos/open-cash-shift-dialog'
 import { PosCashShiftBar } from '@/features/cash-registers/components/pos/pos-cash-shift-bar'
 import { PosCashShiftGatePending } from '@/features/cash-registers/components/pos/pos-cash-shift-gate-pending'
-import { PosCashShiftPanel } from '@/features/cash-registers/components/pos/pos-cash-shift-panel'
 import { PosCashShiftRequiredState } from '@/features/cash-registers/components/pos/pos-cash-shift-required-state'
-import { PaySupplierPaymentDialog } from '@/features/cash-registers/components/supplier-payments/pay-supplier-payment-dialog'
 import { PosCashShiftProvider } from '@/features/cash-registers/context/pos-cash-shift-context'
 import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift'
 import { usePosCashShiftDialogs } from '@/features/cash-registers/hooks/use-pos-cash-shift-dialogs'
@@ -25,9 +20,9 @@ import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialo
 import { IndustrialCard } from '@/features/global/components/industrial-card'
 import { Spinner } from '@/features/global/components/spinner/spinner';
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
+import { useIsMobile as useIsBelowLg } from '@/features/global/hooks/use-mobile'
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame'
 import { getPosStockAvailabilityAction } from '@/features/sales/actions/get-pos-stock-availability.action'
-import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { PosBranchSelector } from '@/features/sales/components/pos-branch-selector'
 import { PosCartItems } from '@/features/sales/components/pos-cart-items'
@@ -37,36 +32,49 @@ import { PosHeader } from '@/features/sales/components/pos-header'
 import { PosHeaderIndicators } from '@/features/sales/components/pos-header-indicators'
 import { PosHideBottomNav } from '@/features/sales/components/pos-hide-bottom-nav'
 import { PosLastOrders } from '@/features/sales/components/pos-last-orders'
-import { PosLastOrdersDrawer } from '@/features/sales/components/pos-last-orders-drawer'
+import {
+  CashMovementDialog,
+  CloseCashShiftDialog,
+  OpenCashShiftDialog,
+  PaySupplierPaymentDialog,
+  PosCashShiftPanel,
+  PosCheckoutFormDialog,
+  PosLastOrdersDrawer,
+  PosOfflineQueueDrawer,
+  preloadPosLazyDialogs,
+} from '@/features/sales/components/pos-lazy-dialogs'
 import { PosOfflineQueueBanner } from '@/features/sales/components/pos-offline-queue-banner'
-import { PosOfflineQueueDrawer } from '@/features/sales/components/pos-offline-queue-drawer'
 import { PosSaleNumber } from '@/features/sales/components/pos-sale-number'
 import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
 import { PosStoreSelector } from '@/features/sales/components/pos-store-selector'
 import { PosTopProducts } from '@/features/sales/components/pos-top-products'
 import { POS_SALE_COMPLETED_EVENT } from '@/features/sales/constants/pos'
+import { useDeferredReady } from '@/features/sales/hooks/use-deferred-ready'
 import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
+import { useHasOpened } from '@/features/sales/hooks/use-has-opened'
 import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
 import { usePosBarcodeHandler } from '@/features/sales/hooks/use-pos-barcode-handler'
 import { usePosBranchesState } from '@/features/sales/hooks/use-pos-branches'
 import { usePosCart } from '@/features/sales/hooks/use-pos-cart'
 import { usePosCartPricing } from '@/features/sales/hooks/use-pos-cart-pricing'
+import { usePosPaymentMethods } from '@/features/sales/hooks/use-pos-payment-methods'
 import { usePosProductSearch } from '@/features/sales/hooks/use-pos-product-search'
 import { usePosSaleNumber } from '@/features/sales/hooks/use-pos-sale-number'
+import { usePosSelectionSync } from '@/features/sales/hooks/use-pos-selection-sync'
+import { usePosStartup } from '@/features/sales/hooks/use-pos-startup'
 import { usePosZustandSync } from '@/features/sales/hooks/use-pos-zustand-sync'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
-import type { PosStore, PosVariantResult } from '@/features/sales/types'
+import type { PosStore } from '@/features/sales/types'
 import type { PosCheckoutFormState } from '@/features/sales/types/checkout-form.types'
+import { depositAmount, resyncOpeningPaymentRow } from '@/features/sales/utils/calculate-deposit-prefill'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
 import { rememberPosBranchId } from '@/features/sales/utils/pos-branch-memory'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
-import { resyncSinglePaymentRow } from '@/features/sales/utils/resolve-pos-order-error'
+import { resolvePosCashShiftSeed } from '@/features/sales/utils/resolve-pos-cash-shift-seed'
 import { useIsMobile } from '@/features/shadcn/hooks/use-mobile'
 import { cn } from '@/features/shadcn/utils/cn'
-import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
-import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 import { useRouter } from '@/i18n/navigation'
 
 function PosPageContentInner() {
@@ -76,6 +84,17 @@ function PosPageContentInner() {
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
   const isMobile = useIsMobile()
   const { selectedStore, setSelectedStore } = useSelectedStore()
+  // The two widgets under the search (lg+ only) ask for their data once the POS can sell and the
+  // browser is idle, so they do not queue behind the startup requests. 1024 px hook: the same
+  // breakpoint as the `lg:` that hides them.
+  const isBelowLg = useIsBelowLg()
+  const isGridReady = useDeferredReady(!!selectedStore)
+  const widgetsEnabled = isGridReady && !isBelowLg
+  // Lazy dialogs download once the grid is ready and idle, on every screen size: selling offline
+  // needs checkout and the queue already in the browser
+  useEffect(() => {
+    if (isGridReady) preloadPosLazyDialogs()
+  }, [isGridReady])
   const { selectedBranch, setSelectedBranch } = useSelectedBranch()
   const {
     isSaleBlocked,
@@ -97,6 +116,13 @@ function PosPageContentInner() {
   } = usePosCashShiftDialogs()
   const { isOpen: isCheckoutOpen, openDialog, setValues, values: checkoutValues } = usePosCheckoutContext()
   const storeId = selectedStore?.id
+  // Which branch the POS sells from (chosen once here, not in the selectors that remount)
+  usePosSelectionSync()
+  // Checkout settings come with the startup (minimum amount, etc.); never another store's
+  const { storeData } = usePosStartup()
+  const checkoutSettings = storeData && storeData.storeId === storeId ? storeData.checkoutSettings : null
+  // Asks for what the checkout needs (methods, settings, number) when it opens or is about to
+  const { ensureFresh } = usePosPaymentMethods()
   // Branches for the open-shift dialog; not loaded outside the cash registers flag
   const {
     branches: cashBranches,
@@ -113,7 +139,11 @@ function PosPageContentInner() {
   const [scanOpen, setScanOpen] = useState(false)
   const [lastOrdersOpen, setLastOrdersOpen] = useState(false)
   const [offlineQueueOpen, setOfflineQueueOpen] = useState(false)
-  const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
+  // Always-mounted pieces load on their first request and then stay mounted (they keep state)
+  const mountCheckout = useHasOpened(isCheckoutOpen)
+  const mountCashShiftPanel = useHasOpened(isCashShiftPanelOpen)
+  const mountLastOrders = useHasOpened(lastOrdersOpen)
+  const mountOfflineQueue = useHasOpened(offlineQueueOpen)
   const [fulfillmentType, setFulfillmentType] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
   const [selectedCartItemIndex, setSelectedCartItemIndex] = useState<number | null>(null)
   const [selectedSearchIndex, setSelectedSearchIndex] = useState<number | null>(null)
@@ -125,7 +155,7 @@ function PosPageContentInner() {
   const effectiveFulfillmentType = fulfillmentOptions.resolvedFulfillmentType
 
   const { nextSaleNumber, refresh: fetchNextSaleNumber } = usePosSaleNumber(storeId)
-  const { query, setQuery, results, prices: searchPrices, stock: searchStock, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
+  const { query, setQuery, results: variantResults, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
   const { cartItems, setCartItems, handleIncrease, handleDecrease, handleRemove, handleAddToCart } = usePosCart()
   // While the checkout is open its modality/mode drive the price (shipping, minimum);
   // otherwise the footer toggle and the store's default mode do.
@@ -150,13 +180,6 @@ function PosPageContentInner() {
     setCartItems,
     setQuery,
   })
-
-  useEffect(() => {
-    if (!storeId) return
-    getStoreCheckoutSettingsAction(storeId).then((result) => {
-      if (!result.hasError && result.payload) setCheckoutSettings(result.payload)
-    })
-  }, [storeId])
 
   // Intercept store changes dispatched by PosStoreSelector.
   // If cart is empty, apply immediately. If not, show confirmation dialog.
@@ -213,37 +236,6 @@ function PosPageContentInner() {
     }
   }, [selectedSearchIndex])
 
-  const variantResults: PosVariantResult[] = results.flatMap((product) =>
-    product.variants.map((variant) => ({
-      variantId: variant.id,
-      productId: product.id,
-      productName: product.name,
-      sku: variant.sku,
-      price: variant.price,
-      cost: 0,
-      // Campaign price (display) — the cart preview confirms what is charged
-      ...(searchPrices[variant.id]?.eventName
-        ? {
-            eventPrice: searchPrices[variant.id].effectivePrice,
-            activeEventName: searchPrices[variant.id].eventName ?? undefined,
-          }
-        : {}),
-      // What the POS can sell (point 11): reservations and held lots apart,
-      // expired units counted but flagged; raw branch stock if the lookup failed
-      totalStock: searchStock[variant.id]
-        ? searchStock[variant.id].available + searchStock[variant.id].expired
-        : variant.totalStock,
-      expiredStock: searchStock[variant.id]?.expired ?? 0,
-      trackInventory: searchStock[variant.id]?.tracked ?? (product.trackInventory && variant.trackInventory),
-      imageUrl: product.images[0]?.url ?? null,
-      isDigital: product.isDigital,
-      variantLabel:
-        variant.attributeValues && variant.attributeValues.length > 0
-          ? variant.attributeValues.map((av) => av.value).join(' / ')
-          : null,
-    }))
-  )
-
   usePosZustandSync({
     hasCartItems: cartItems.length > 0,
     hasSearchResults: variantResults.length > 0,
@@ -273,19 +265,28 @@ function PosPageContentInner() {
     const total = pricing.totals.total
     // Preserve the payment method the user already selected; only default to CASH on first open
     const existingMethod = checkoutValues.payments[0]?.method ?? 'CASH'
-    const payments = [{ id: nanoid(), method: existingMethod, amount: total.toFixed(2) }]
+    // Opening in "Reservar" with a default deposit: the row is born with the deposit, not the full total
+    const initialMode = (selectedStore?.defaultCheckoutMode as PosCheckoutFormState['checkoutMode']) || 'PAID'
+    const depositPercent = selectedStore?.depositDefaultPercent
+    const openingDeposit = initialMode === 'RESERVED' ? depositAmount(total, depositPercent) : null
+    const payments = [{ id: nanoid(), method: existingMethod, amount: (openingDeposit ?? total).toFixed(2) }]
     setValues({
-      checkoutMode: (selectedStore?.defaultCheckoutMode as PosCheckoutFormState['checkoutMode']) || 'PAID',
+      checkoutMode: initialMode,
       pickupBranchId: effectiveFulfillmentType === 'PICKUP' ? branchId : '',
       fulfillmentType: effectiveFulfillmentType,
       payments,
     })
     openDialog()
+    ensureFresh('open')
     // Always re-price on open; move the prefilled amount if the fresh total differs
     void pricing.refresh().then((fresh) => {
-      if (fresh) setValues({ payments: resyncSinglePaymentRow(payments, total, fresh.totals.total) })
+      if (fresh) {
+        setValues({
+          payments: resyncOpeningPaymentRow(payments, total, fresh.totals.total, { mode: initialMode, percent: depositPercent }),
+        })
+      }
     })
-  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, pricing, setValues, openDialog, checkoutValues.payments, isSaleBlocked, isSaleGatePending, requestOpenCashShiftDialog])
+  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, pricing, setValues, openDialog, checkoutValues.payments, isSaleBlocked, isSaleGatePending, requestOpenCashShiftDialog, ensureFresh])
 
   // A shift was just opened: sell from its branch (and remember it), then reload the shift
   const handleCashShiftOpened = useCallback((result: OpenCashShiftResult) => {
@@ -471,12 +472,13 @@ function PosPageContentInner() {
               />
             </div>
             <div className="grid grid-cols-2 shrink-0 border-t border-border">
-              <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} />
+              <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} enabled={widgetsEnabled} />
               <PosLastOrders
                 storeId={storeId ?? ''}
                 subdomain={subdomain}
                 onViewMore={() => setLastOrdersOpen(true)}
                 cashShiftId={cashShift?.shiftId ?? null}
+                enabled={widgetsEnabled}
               />
             </div>
           </div>
@@ -554,6 +556,7 @@ function PosPageContentInner() {
                   minimumOrderAmount={checkoutSettings?.minimumOrderAmount ?? null}
                   onFulfillmentToggle={() => setFulfillmentType((p) => p === 'PICKUP' ? 'DELIVERY' : 'PICKUP')}
                   onCheckout={handleCheckout}
+                  onCheckoutIntent={() => ensureFresh('intent')}
                   onToolbarAction={handleToolbarAction}
                 />
               </IndustrialCard>
@@ -583,24 +586,26 @@ function PosPageContentInner() {
         </Container>
       )}
 
-      <PosCheckoutFormDialog
-        cartItems={cartItems}
-        storeId={storeId ?? ''}
-        branchId={branchId ?? ''}
-        pricing={pricing}
-        onSuccess={(result) => {
-          setCartItems([])
-          fetchNextSaleNumber()
-          router.refresh()
-          // The "últimas ventas" widget and drawer reload (R-11): `router.refresh()`
-          // re-renders server components only, never these client lists. Only for
-          // a sale the server created: a queued one (offline or no server answer)
-          // comes without `result`, and the offline sync fires the event once it
-          // uploads it
-          if (result) window.dispatchEvent(new Event(POS_SALE_COMPLETED_EVENT))
-        }}
-        onClearCart={() => setCartItems([])}
-      />
+      {mountCheckout && (
+        <PosCheckoutFormDialog
+          cartItems={cartItems}
+          storeId={storeId ?? ''}
+          branchId={branchId ?? ''}
+          pricing={pricing}
+          onSuccess={(result) => {
+            setCartItems([])
+            fetchNextSaleNumber()
+            router.refresh()
+            // The "últimas ventas" widget and drawer reload (R-11): `router.refresh()`
+            // re-renders server components only, never these client lists. Only for
+            // a sale the server created: a queued one (offline or no server answer)
+            // comes without `result`, and the offline sync fires the event once it
+            // uploads it
+            if (result) window.dispatchEvent(new Event(POS_SALE_COMPLETED_EVENT))
+          }}
+          onClearCart={() => setCartItems([])}
+        />
+      )}
 
       {isOpenCashShiftDialogOpen && storeId && (
         <OpenCashShiftDialog
@@ -615,7 +620,7 @@ function PosPageContentInner() {
       )}
 
       {/* Shift panel, close and movement dialogs (stage 10): once here, not in the bar that remounts */}
-      <PosCashShiftPanel />
+      {mountCashShiftPanel && <PosCashShiftPanel />}
 
       {isCloseCashShiftDialogOpen && storeId && (
         <CloseCashShiftDialog
@@ -643,20 +648,24 @@ function PosPageContentInner() {
         />
       )}
 
-      <PosOfflineQueueDrawer
-        queue={offlineQueue}
-        storeId={storeId ?? null}
-        open={offlineQueueOpen}
-        onClose={() => setOfflineQueueOpen(false)}
-      />
+      {mountOfflineQueue && (
+        <PosOfflineQueueDrawer
+          queue={offlineQueue}
+          storeId={storeId ?? null}
+          open={offlineQueueOpen}
+          onClose={() => setOfflineQueueOpen(false)}
+        />
+      )}
 
-      <PosLastOrdersDrawer
-        storeId={storeId ?? null}
-        subdomain={subdomain}
-        open={lastOrdersOpen}
-        onClose={() => setLastOrdersOpen(false)}
-        cashShiftId={cashShift?.shiftId ?? null}
-      />
+      {mountLastOrders && (
+        <PosLastOrdersDrawer
+          storeId={storeId ?? null}
+          subdomain={subdomain}
+          open={lastOrdersOpen}
+          onClose={() => setLastOrdersOpen(false)}
+          cashShiftId={cashShift?.shiftId ?? null}
+        />
+      )}
 
       <ConfirmDialog
         open={pendingStoreChange !== null}
@@ -683,8 +692,11 @@ function PosPageContentInner() {
  */
 function PosPageContentBody() {
   const { selectedStore } = useSelectedStore()
+  const { storeData } = usePosStartup()
+  // What the startup already knows of the shift: the hook asks for nothing while it is on its way
+  const seed = resolvePosCashShiftSeed(selectedStore?.id, storeData)
   return (
-    <PosCashShiftProvider storeId={selectedStore?.id}>
+    <PosCashShiftProvider storeId={selectedStore?.id} seed={seed}>
       <PosPageContentInner />
     </PosCashShiftProvider>
   )

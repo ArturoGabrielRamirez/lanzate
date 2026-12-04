@@ -23,7 +23,7 @@ import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
  * Operations quick actions: B=nueva Sucursal, I=Invitar empleado
  *
  * M / J / R switch to the nav / settings / help tab respectively.
- * Settings sub-sections: G=General, C=Cobros, O=POS, Q=Alertas, V=Apariencia, L=Legal, Z=Peligro
+ * Settings sub-sections: G=General, V=Apariencia, L=Legales, C=Cobros, E=Envíos y límites, O=Punto de venta, Q=Alertas, Z=Peligro
  */
 export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: string }) {
   const intlRouter = useIntlRouter()
@@ -69,7 +69,8 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
   // ============================================================
   // Settings sub-nav — letter keys (Tab J only, activeTab === 1)
   // Letters avoid conflicts with the numeric main-nav hierarchy.
-  // G=General  C=Cobros(Pagos)  K=cuentaMP  O=POS  Q=Alertas  V=apariencia(Visual)  L=Legal  Z=Zona de peligro
+  // G=General  V=apariencia(Visual)  L=Legales  C=Cobros  E=Envíos y límites  O=punto de venta  Q=Alertas  Z=Zona de peligro
+  // E here is Envíos; the E of vencimientos (below) never answers inside Settings.
   // ============================================================
   const s = STORE_SETTINGS_SECTIONS
 
@@ -85,10 +86,10 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     router.push(`${storeBase}/settings/${s.PAYMENTS}`)
   }, { enableOnFormTags: false })
 
-  useHotkeys('k', (e) => {
+  useHotkeys('e', (e) => {
     if (activeTab !== 1) return
     e.preventDefault()
-    router.push(`${storeBase}/settings/${s.PAYMENTS}/mp-account`)
+    router.push(`${storeBase}/settings/${s.SHIPPING}`)
   }, { enableOnFormTags: false })
 
   useHotkeys('o', (e) => {

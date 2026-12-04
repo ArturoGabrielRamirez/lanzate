@@ -128,6 +128,25 @@ describe('buildStoreFloatingNavConfig', () => {
     expect(menuLabels(option(options, 'store-settings'))).not.toContain('danger');
   });
 
+  it('lists the Configuración panel in the sidebar order (G V L C E O Q Z) and never copies `group`', () => {
+    const { options } = build('/settings/general', owner);
+    const settings = option(options, 'store-settings');
+    if (settings.kind !== 'menu') throw new Error('expected a menu');
+
+    expect(menuLabels(settings)).toEqual([
+      'history', 'general', 'appearance', 'legal', 'payments', 'shipping', 'pos', 'alerts', 'danger',
+    ]);
+    for (const entry of settings.entries) expect(Object.keys(entry)).not.toContain('group');
+  });
+
+  it('gives an employee with can_manage_store the same panel without "danger"', () => {
+    const { options } = build('/settings/general', employee({ can_manage_store: true }));
+
+    expect(menuLabels(option(options, 'store-settings'))).toEqual([
+      'general', 'appearance', 'legal', 'payments', 'shipping', 'pos', 'alerts',
+    ]);
+  });
+
   it('marks only the current section and its current link as active', () => {
     const { options } = build('/products/expiry/reports', owner);
 

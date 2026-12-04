@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 import { requireAuth } from '@/features/auth/utils';
 import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw';
@@ -11,10 +12,10 @@ import type { StoreTheme, StorefrontPageProps } from '@/features/stores/types';
 
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-    title: 'Apariencia',
-    description: 'Personalizá el aspecto visual de tu storefront',
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('store.settings.appearance');
+    return { title: t('metaTitle'), description: t('metaDescription') };
+}
 
 export default async function StoreAppearancePage({ params }: StorefrontPageProps) {
     const { subdomain, locale } = await params;

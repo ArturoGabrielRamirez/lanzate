@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  AlertTriangle,
   ChevronDown,
   DollarSign,
   Plus,
@@ -41,6 +42,7 @@ import {
 } from '@/features/sales/constants/checkout-form'
 import { CHECKOUT_MODE_ICONS } from '@/features/sales/constants/checkout-mode-icons.constants'
 import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
+import { useDepositPrefill } from '@/features/sales/hooks/use-deposit-prefill'
 import { useSurchargedPaymentRows } from '@/features/sales/hooks/use-surcharged-payment-rows'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
@@ -59,7 +61,7 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 
 
-export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, showDeliveryError, hasDigital = false, allDigital = false, branchPaymentMethods, checkoutSettings, selectedStore, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, showDeliveryError, hasDigital = false, allDigital = false, branchPaymentMethods, checkoutSettings, methodsStatus, onRetryMethods, selectedStore, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const tMpQr = useTranslations('store.sales.pos.payment.mpQr')
@@ -100,6 +102,9 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
     singlePaymentRow,
     updatePaymentRow,
   } = useSurchargedPaymentRows({ orderTotal, branchPaymentMethods, modeRequiresPayment })
+
+  // Default deposit: choosing "Reservar" proposes total x % / 100 in the row (editable)
+  useDepositPrefill({ percent: selectedStore?.depositDefaultPercent, orderTotal, buildRow: singlePaymentRow })
 
   const isBalanced = Math.abs(allocatedTotal - collectTotal) < 0.01
   const isOver = allocatedTotal > collectTotal + 0.01
@@ -298,10 +303,11 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
     return () => document.removeEventListener('keydown', handler, { capture: true })
   }, [values.payments, modeRequiresPayment])
 
-  // Resolve active payment methods — falls back to all 6 if branch is unconfigured
+  // Resolve active payment methods — falls back to all 6 if the request got no answer (offline).
+  // When the server answered with an error nothing is offered (spec 4.6).
   const activeMethods = useMemo(
-    () => resolvePaymentMethods(branchPaymentMethods, checkoutSettings?.fiadoEnabled),
-    [branchPaymentMethods, checkoutSettings?.fiadoEnabled]
+    () => methodsStatus === 'error' ? [] : resolvePaymentMethods(branchPaymentMethods, checkoutSettings?.fiadoEnabled),
+    [methodsStatus, branchPaymentMethods, checkoutSettings?.fiadoEnabled]
   )
 
   // POS-safe rows (internalNote stripped) for collection data card
@@ -389,7 +395,30 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
             label={tCheckout('order.typeLabel')}
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
-          <PaymentItem orderTotal={orderTotal} branchPaymentMethods={branchPaymentMethods} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
+          <PaymentItem orderTotal={orderTotal} branchPaymentMethods={branchPaymentMethods} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} methodsStatus={methodsStatus} />
+          {/* Outside PaymentItem's suffix: with no methods it renders no menu, so a notice there would never show */}
+          {(methodsStatus === 'error' || methodsStatus === 'offline') && (
+            <Item
+              role="alert"
+              size="sm"
+              variant={methodsStatus === 'error' ? 'destructive' : 'info'}
+              hover="none"
+              padding="sm"
+              rounded="md"
+              className="px-1.5"
+              icon={methodsStatus === 'error' ? <AlertTriangle size={16} /> : <Info size={16} />}
+              iconVariant={methodsStatus === 'error' ? 'destructive' : 'info'}
+              layout="horizontal"
+              label={methodsStatus === 'error' ? tPay('checkout.methodsError') : tPay('checkout.methodsOffline')}
+              labelSize="sm"
+              descriptionClassName="whitespace-normal overflow-visible"
+              suffix={
+                <Button type="button" variant="outline" size="sm" onClick={onRetryMethods}>
+                  {tPay('checkout.methodsRetry')}
+                </Button>
+              }
+            />
+          )}
           {(() => {
             const method = values.payments[0]?.method
             if (method !== 'TRANSFER' && method !== 'MERCADOPAGO') return null
@@ -542,7 +571,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                 label={tPay('checkout.paymentSectionTitle')}
                 value=""
                 options={[]}
-                placeholder={tPay('checkout.noPaymentMethodsConfigured')}
+                placeholder={methodsStatus === 'error' ? tPay('checkout.methodsError') : tPay('checkout.noPaymentMethodsConfigured')}
                 disabled
               />
             ) : (

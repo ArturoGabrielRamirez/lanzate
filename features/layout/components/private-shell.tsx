@@ -47,6 +47,18 @@ import { getUserSubscriptionData } from '@/features/subscriptions/data';
  * - Re-acceptance gate: redirects to /accept-terms if the accepted Terms version is outdated
  */
 export async function PrivateShell({ locale, children }: PrivateShellProps) {
+  // Everything that does not depend on the user starts now, at the same time as the auth check,
+  // and is awaited further down exactly where it used to be, so every gate keeps its order.
+  // Each promise also gets its own no-op `.catch`: if a gate redirects before a promise is
+  // awaited and it later rejects, that rejection would otherwise be unhandled. Awaiting the
+  // original promise still throws as before.
+  const termsPromise = getLegalContentService('TERMS');
+  const headersPromise = headers();
+  const onboardingTPromise = getTranslations('onboarding');
+  termsPromise.catch(() => {});
+  headersPromise.catch(() => {});
+  onboardingTPromise.catch(() => {});
+
   const { dbUser } = await requireAuth().catch(() => {
     redirect(`/${locale}/login`);
   });
@@ -69,7 +81,7 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
   // isAllowedDuringPendingDeletion (same predicate proxy.ts uses — kept in
   // one place so the two checks can't drift). The x-pathname header is
   // injected by the proxy and still carries the locale prefix.
-  const headersList = await headers();
+  const headersList = await headersPromise;
   const currentPath = getPathnameWithoutLocale(headersList.get('x-pathname') ?? '');
   const hasPendingDeletion = isPendingDeletion(dbUser);
 
@@ -81,7 +93,7 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
   // is older than the currently published Terms version.
   // accept-terms lives in (legal) route group, outside (private), so this
   // redirect never triggers a loop.
-  const termsContent = await getLegalContentService('TERMS');
+  const termsContent = await termsPromise;
   // It also fires when the user has no birth date saved yet (18+ check), even with no published terms.
   if (needsTermsAcceptance(dbUser, termsContent?.version)) {
     // Carry the page they were headed to through as `?redirect=` (same
@@ -91,15 +103,18 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
     redirect(`/${locale}/accept-terms${redirectQuery}`);
   }
 
-  // Get user's subscription to determine account type
-  const subscription = await getUserSubscriptionData(dbUser.id);
-  const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
-
-  // Fetch the user's first owned store to provide a default store context
-  // for the Lanzatito AI assistant panel on all admin pages. Also doubles
-  // as the "does this account have a store yet" signal for the onboarding
+  // Both need the user and neither needs the other, so they run together, and only after the
+  // gates above (no point reading them for an anonymized or pending-deletion account).
+  //
+  // Subscription: determines the account type.
+  // First owned store: default store context for the Lanzatito AI assistant panel on all admin
+  // pages. Also doubles as the "does this account have a store yet" signal for the onboarding
   // tour (gates the auto-start and the "create your first store" step).
-  const defaultStoreId = await getFirstStoreIdData(dbUser.id);
+  const [subscription, defaultStoreId] = await Promise.all([
+    getUserSubscriptionData(dbUser.id),
+    getFirstStoreIdData(dbUser.id),
+  ]);
+  const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
   const hasAnyStore = !!defaultStoreId;
 
   // Build user session for AccessManagerProvider
@@ -110,7 +125,7 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
     permissions: [],
   };
 
-  const onboardingT = await getTranslations('onboarding');
+  const onboardingT = await onboardingTPromise;
   const dashboardOnboardingSteps = buildOnboardingSteps({
     copy: {
       intro: { title: onboardingT('intro.title'), content: onboardingT('intro.content') },

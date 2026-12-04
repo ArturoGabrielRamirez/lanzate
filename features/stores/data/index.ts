@@ -46,6 +46,7 @@ export type { UpdateStoreMediaInput } from '@/features/stores/data/update-store-
 export { getStoreGeneralSettingsData } from '@/features/stores/data/get-store-general-settings.data';
 export { updateStoreGeneralSettingsData } from '@/features/stores/data/update-store-general-settings.data';
 export type { UpdateGeneralSettingsData } from '@/features/stores/types/general-settings.types';
+export { updateStoreBasicInfoData } from '@/features/stores/data/update-store-basic-info.data';
 
 export { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data';
 export { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';

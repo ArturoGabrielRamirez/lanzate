@@ -32,7 +32,7 @@ export type CreateStoreContact = CreateStoreContactInput;
  */
 export interface CreateStoreSettings {
     isPublic: boolean;
-    /** Percentage (0-100). `null` means "no tax charged" — same convention as TaxRateCard. */
+    /** Percentage (0-100). `null` means "no tax charged" — same convention as MinimumsTaxesCard. */
     taxRate: number | null;
 }
 

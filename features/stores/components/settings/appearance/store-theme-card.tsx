@@ -1,12 +1,12 @@
 "use client";
 
-import { Check, Copy, Palette, Pencil, Trash2 } from "lucide-react";
+import { Copy, Palette, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { BaseCard, BaseCardContent, BaseCardHeader } from "@/features/global/components/base-card";
+import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
-import { Spinner } from "@/features/global/components/spinner/spinner";
-import { cn } from "@/features/shadcn/utils/cn";
+import { IndustrialCard } from "@/features/global/components/industrial-card";
+import { Title } from "@/features/global/components/typography/title/title";
 import type { ThemeCardProps } from "@/features/stores/types/store-theme.types";
 
 export function StoreThemeCard({
@@ -19,96 +19,62 @@ export function StoreThemeCard({
     onDelete,
 }: ThemeCardProps) {
     const t = useTranslations('store.appearance.themeCard');
+    const swatches = [
+        { color: theme.primaryColor, label: t('primaryColor') },
+        { color: theme.backgroundColor, label: t('bgColor') },
+        { color: theme.textColor, label: t('textColor') },
+    ];
+
     return (
-        <BaseCard
-            size="sm"
-            padding="none"
-            rounded="md"
-            className={cn(
-                theme.isActive && "border-primary/50 bg-primary/5"
-            )}
+        <IndustrialCard
+            hover
+            tag={theme.fontFamily + ' · ' + theme.borderRadius}
+            rev={theme.isActive ? <Badge variant="success">{t('active')}</Badge> : undefined}
         >
-            <BaseCardHeader
-                icon={
+            <div className="flex flex-col gap-3 p-3">
+                <div className="flex items-center gap-3">
                     <div className="flex items-center gap-1">
-                        <div
-                            className="size-4 rounded-full border border-border/50 shadow-sm"
-                            style={{ backgroundColor: theme.primaryColor }}
-                            title={t('primaryColor')}
-                        />
-                        <div
-                            className="size-4 rounded-full border border-border/50 shadow-sm"
-                            style={{ backgroundColor: theme.backgroundColor }}
-                            title={t('bgColor')}
-                        />
-                        <div
-                            className="size-4 rounded-full border border-border/50 shadow-sm"
-                            style={{ backgroundColor: theme.textColor }}
-                            title={t('textColor')}
-                        />
+                        {swatches.map(({ color, label }) => (
+                            <div
+                                key={label}
+                                className="size-4 border border-border"
+                                style={{ backgroundColor: color }}
+                                title={label}
+                            />
+                        ))}
                     </div>
-                }
-                title={theme.name}
-                description={`${theme.fontFamily} · ${theme.borderRadius}`}
-                action={
-                    theme.isActive ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                            <Check className="size-3" />
-                            {t('active')}
-                        </span>
-                    ) : undefined
-                }
-            />
-            <BaseCardContent className="flex flex-wrap items-center gap-1 px-3 pb-3">
-                {!theme.isActive && (
-                    <Button
-                        size="sm"
-                        variant="default"
-                        className="h-7 text-xs px-2 gap-1"
-                        disabled={isActivating}
-                        onClick={() => onActivate(theme)}
-                    >
-                        {isActivating ? (
-                            <Spinner size="xs" />
-                        ) : (
-                            <Palette className="size-3" />
-                        )}
-                        {t('activate')}
-                    </Button>
-                )}
-                <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 text-xs px-2 gap-1"
-                    onClick={() => onEdit(theme)}
-                >
-                    <Pencil className="size-3" />
-                    {t('edit')}
-                </Button>
-                <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 text-xs px-2 gap-1"
-                    onClick={() => onDuplicate(theme)}
-                >
-                    <Copy className="size-3" />
-                    {t('duplicate')}
-                </Button>
-                <Button
-                    size="sm"
-                    variant="destructive"
-                    className="h-7 text-xs px-2 gap-1"
-                    disabled={isDeleting}
-                    onClick={() => onDelete(theme)}
-                >
-                    {isDeleting ? (
-                        <Spinner size="xs" />
-                    ) : (
-                        <Trash2 className="size-3" />
+                    <Title size="xs">{theme.name}</Title>
+                </div>
+                <div className="flex flex-wrap items-center gap-1">
+                    {!theme.isActive && (
+                        <Button
+                            size="xs"
+                            isLoading={isActivating}
+                            startIcon={<Palette />}
+                            disabled={isActivating}
+                            onClick={() => onActivate(theme)}
+                        >
+                            {t('activate')}
+                        </Button>
                     )}
-                    {t('delete')}
-                </Button>
-            </BaseCardContent>
-        </BaseCard>
+                    <Button size="xs" variant="outline" startIcon={<Pencil />} onClick={() => onEdit(theme)}>
+                        {t('edit')}
+                    </Button>
+                    <Button size="xs" variant="outline" startIcon={<Copy />} onClick={() => onDuplicate(theme)}>
+                        {t('duplicate')}
+                    </Button>
+                    <Button
+                        size="xs"
+                        variant="destructive"
+                        startIcon={<Trash2 />}
+                        isLoading={isDeleting}
+                        disabled={isDeleting}
+                        onClick={() => onDelete(theme)}
+                    >
+                        {t('delete')}
+                    </Button>
+                </div>
+            </div>
+        </IndustrialCard>
     );
 }

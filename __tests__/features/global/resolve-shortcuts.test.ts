@@ -98,6 +98,20 @@ describe('resolveShortcuts routing', () => {
   )
 })
 
+describe('resolveShortcuts — settings letters', () => {
+  /** Stage 6b: the bottom bar lists G V L C E O Q Z (K is gone), the same on every settings page. */
+  it.each([
+    '/stores/mystore/settings/general',
+    '/stores/mystore/settings/shipping',
+    '/stores/mystore/settings/payments/mp-account',
+  ])('%s shows the eight section letters, with E and without K', (path) => {
+    const section = (resolveShortcuts(path, pos) ?? []).find((s) => s.label === 'statusBar.section')
+
+    expect(section?.keys).toEqual(['G', 'V', 'L', 'C', 'E', 'O', 'Q', 'Z'])
+    expect(section?.keys).not.toContain('K')
+  })
+})
+
 describe('resolveShortcuts — store sidebar hint', () => {
   /** Inserted before H on every store group, without mutating the shared constant. */
   it.each([

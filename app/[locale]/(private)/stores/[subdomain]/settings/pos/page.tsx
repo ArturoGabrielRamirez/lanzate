@@ -12,9 +12,10 @@ import { PosDisplaySection } from "@/features/stores/components/settings/pos/pos
 import { PosDisplaySkeleton } from "@/features/stores/components/settings/pos/pos-display-skeleton";
 import { PosPermissionsSection } from "@/features/stores/components/settings/pos/pos-permissions-section";
 import { PosPermissionsSkeleton } from "@/features/stores/components/settings/pos/pos-permissions-skeleton";
+import { SettingsIndex } from "@/features/stores/components/settings/settings-index";
 import { StoreAccessDenied } from "@/features/stores/components/store-access-denied";
+import { STORE_SETTINGS_ANCHORS } from "@/features/stores/constants/settings-navigation.constants";
 import { getStoreAccessContextData } from "@/features/stores/data/get-store-access-context.data";
-import { PosAccordionProvider } from "@/features/stores/providers/pos-accordion-provider";
 import type { StorefrontPageProps } from "@/features/stores/types";
 
 import type { Metadata } from "next";
@@ -26,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function StorePosSettingsPage({ params }: StorefrontPageProps) {
   const { subdomain, locale } = await params;
+  const tIndex = await getTranslations("store.settings.index");
   const { dbUser } = await requireAuth();
 
   const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
@@ -43,23 +45,30 @@ export default async function StorePosSettingsPage({ params }: StorefrontPagePro
     isCashRegistersAvailable(storeId) && (accessContext.isOwner || accessContext.permissions.can_manage_branches === true);
 
   return (
-    <PosAccordionProvider>
-      <div className="flex flex-col gap-6">
-        <Suspense fallback={<PosCheckoutSkeleton />}>
-          <PosCheckoutSection storeId={storeId} />
+    <div className="flex flex-col gap-6">
+      <SettingsIndex
+        label={tIndex("label")}
+        items={[
+          { id: STORE_SETTINGS_ANCHORS.POS_CHECKOUT, label: tIndex("checkout") },
+          { id: STORE_SETTINGS_ANCHORS.POS_PERMISSIONS, label: tIndex("permissions") },
+          { id: STORE_SETTINGS_ANCHORS.POS_DISPLAY, label: tIndex("display") },
+          ...(canConfigureCash ? [{ id: STORE_SETTINGS_ANCHORS.POS_CASH, label: tIndex("cash") }] : []),
+        ]}
+      />
+      <Suspense fallback={<PosCheckoutSkeleton />}>
+        <PosCheckoutSection storeId={storeId} />
+      </Suspense>
+      <Suspense fallback={<PosPermissionsSkeleton />}>
+        <PosPermissionsSection storeId={storeId} />
+      </Suspense>
+      <Suspense fallback={<PosDisplaySkeleton />}>
+        <PosDisplaySection storeId={storeId} />
+      </Suspense>
+      {canConfigureCash && (
+        <Suspense fallback={<PosCashSkeleton />}>
+          <PosCashSection storeId={storeId} />
         </Suspense>
-        <Suspense fallback={<PosPermissionsSkeleton />}>
-          <PosPermissionsSection storeId={storeId} />
-        </Suspense>
-        <Suspense fallback={<PosDisplaySkeleton />}>
-          <PosDisplaySection storeId={storeId} />
-        </Suspense>
-        {canConfigureCash && (
-          <Suspense fallback={<PosCashSkeleton />}>
-            <PosCashSection storeId={storeId} />
-          </Suspense>
-        )}
-      </div>
-    </PosAccordionProvider>
+      )}
+    </div>
   );
 }

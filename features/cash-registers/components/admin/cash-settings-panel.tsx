@@ -1,7 +1,6 @@
 'use client';
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Banknote } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useTransition } from 'react';
 import { FormProvider, useForm, useWatch, type Resolver } from 'react-hook-form';
@@ -11,23 +10,23 @@ import { updateStoreCashSettingsAction } from '@/features/cash-registers/actions
 import { CASH_REGISTER_MODE_ORDER } from '@/features/cash-registers/constants/cash-registers-table.constants';
 import { updateStoreCashSettingsSchema } from '@/features/cash-registers/schemas/store-cash-settings.schema';
 import type { CashSettingsFormValues, CashSettingsPanelProps } from '@/features/cash-registers/types/cash-registers.types';
-import { BaseCard, BaseCardContent, BaseCardExpandable, BaseCardHeader } from '@/features/global/components/base-card';
+import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
-import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SwitchField } from '@/features/global/components/form/switch-field';
+import { SettingsSection } from '@/features/global/components/settings-section';
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group';
 import { Text } from '@/features/global/components/typography/text/text';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { ORDER_MAX_TOTAL } from '@/features/sales/constants/pos-order';
+import { STORE_SETTINGS_ANCHORS } from '@/features/stores/constants/settings-navigation.constants';
 
 import type { CashRegisterMode } from '@prisma/client';
 
 /**
  * The store's cash settings (spec §4.1, §6.3): mode, close tolerance, blind
- * close and the large-expense threshold. A collapsible card of `settings/pos`
- * (it used to sit on top of the cash-registers screen): the page decides when
- * it is open (`isExpanded` / `onToggle`, its accordion). Only rendered for the
+ * close and the large-expense threshold. A card of `settings/pos`
+ * (it used to sit on top of the cash-registers screen). Only rendered for the
  * owner or `can_manage_branches`, inside the release flag; the action checks
  * it again.
  *
@@ -37,7 +36,7 @@ import type { CashRegisterMode } from '@prisma/client';
  * An empty threshold means the alert is off (it is sent as `null`). Moving to
  * "Sin cajas" with open shifts is rejected by the server, with its own message.
  */
-export function CashSettingsPanel({ storeId, settings, onSaved, isExpanded, onToggle }: CashSettingsPanelProps) {
+export function CashSettingsPanel({ storeId, settings, onSaved }: CashSettingsPanelProps) {
   const t = useTranslations();
   const tSettings = useTranslations('store.cashRegisters.settings');
   const tModes = useTranslations('store.cashRegisters.modes');
@@ -94,26 +93,23 @@ export function CashSettingsPanel({ storeId, settings, onSaved, isExpanded, onTo
   return (
     <FormProvider {...methods}>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <BaseCard variant="default" rounded="md" grainy expandable expanded={isExpanded}>
-          <BaseCardHeader
-            title={tSettings('title')}
-            description={tSettings('description')}
-            icon={<Banknote />}
-            action={
-              <div className="flex items-center gap-2">
-                {formState.isDirty && (
-                  <Button type="submit" size="sm" disabled={isPending} isLoading={isPending} data-settings-save>
-                    {tSettings('save')}
-                  </Button>
-                )}
-                <ExpandToggleButton isExpanded={isExpanded} onToggle={onToggle} className="text-muted-foreground" />
+        <SettingsSection id={STORE_SETTINGS_ANCHORS.POS_CASH}
+          tag={tSettings('tag')}
+          title={tSettings('title')}
+          description={tSettings('description')}
+          status={formState.isDirty ? <Badge variant="warning">{tSettings('unsaved')}</Badge> : undefined}
+          footer={
+            formState.isDirty ? (
+              <div className="flex justify-end p-3">
+                <Button type="submit" size="sm" disabled={isPending} isLoading={isPending} data-settings-save>
+                  {tSettings('save')}
+                </Button>
               </div>
-            }
-          />
-          <BaseCardExpandable className="border-t border-border">
-            <BaseCardContent className="flex flex-col gap-4">
+            ) : undefined
+          }
+        >
               <div className="flex flex-col gap-2">
-                <span className="text-sm font-medium">{tSettings('modeLabel')}</span>
+                <Text size="sm" tone="inherit" weight="medium">{tSettings('modeLabel')}</Text>
                 <ToggleGroup<CashRegisterMode>
                   aria-label={tSettings('modeLabel')}
                   size="sm"
@@ -153,9 +149,7 @@ export function CashSettingsPanel({ storeId, settings, onSaved, isExpanded, onTo
                 label={tSettings('blindCloseLabel')}
                 description={tSettings('blindCloseDescription')}
               />
-            </BaseCardContent>
-          </BaseCardExpandable>
-        </BaseCard>
+        </SettingsSection>
       </form>
     </FormProvider>
   );

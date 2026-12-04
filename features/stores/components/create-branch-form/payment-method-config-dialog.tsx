@@ -158,7 +158,7 @@ export function PaymentMethodConfigDialog({
                                 <span>{t("warnings.mpNotConnected")}</span>
                                 {subdomain && (
                                     <Button asChild variant="link" size="xs" className="h-auto self-start p-0">
-                                        <Link href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}>
+                                        <Link href={`/${locale}/stores/${subdomain}/settings/payments`}>
                                             {t("warnings.connectMp")}
                                         </Link>
                                     </Button>

@@ -5,29 +5,21 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardExpandable,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
-import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { SwitchField } from '@/features/global/components/form';
 import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateStoreOrderLimitsCheckoutSettingsAction } from "@/features/stores/actions/update-store-order-limits-checkout-settings.action";
 import { updateStoreTaxRateAction } from "@/features/stores/actions/update-store-tax-rate.action";
-import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
 import type { MinimumsTaxesCardProps } from "@/features/stores/types/components";
 
 export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }: MinimumsTaxesCardProps) {
   const tMin = useTranslations("store.settings.payments.globalSettings");
   const tTax = useTranslations("store.settings.payments.taxRate");
   const tGlobal = useTranslations();
-  const { isExpanded, toggle } = usePaymentsAccordionSection("minimums");
 
   // ── Minimum order state ──────────────────────────────────────────────────
   const [minSavedValue, setMinSavedValue] = useState<number | null>(checkoutSettings.minimumOrderAmount);
@@ -125,22 +117,15 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
   function handleTaxCancel() { setTaxEditing(false); }
 
   return (
-    <BaseCard variant="default" rounded="md" grainy expandable expanded={isExpanded}>
-      <BaseCardHeader
-        title={tMin("orderLimits.title")}
-        description={tMin("orderLimits.description")}
-        icon={<HandCoins />}
-        action={
-          <ExpandToggleButton isExpanded={isExpanded} onToggle={toggle} className="text-muted-foreground" />
-        }
-      />
-      <BaseCardExpandable className="border-t border-border">
-        <BaseCardContent className="flex flex-col gap-3">
+    <SettingsSection
+      tag={tMin("orderLimits.tag")}
+      title={tMin("orderLimits.title")}
+      description={tMin("orderLimits.description")}
+    >
 
           {/* Minimum order amount */}
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<HandCoins />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"            icon={<HandCoins />} iconVariant="primary"
             label={tMin("minimumOrder.label")}
             description={minSavedValue !== null && !minEditing ? formatCurrency(minSavedValue) : tMin("minimumOrder.description")}
             suffix={
@@ -184,8 +169,7 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
 
           {/* Maximum order amount — online store only */}
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<ShieldAlert />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"            icon={<ShieldAlert />} iconVariant="primary"
             label={tMin("maximumOrder.label")}
             description={maxSavedValue !== null && !maxEditing ? formatCurrency(maxSavedValue) : tMin("maximumOrder.description")}
             suffix={
@@ -229,8 +213,7 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
 
           {/* Tax rate */}
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<Percent />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"            icon={<Percent />} iconVariant="primary"
             label={tTax("field.label")}
             description={taxSavedValue !== null && !taxEditing ? `${taxSavedValue}%` : tTax("field.description")}
             suffix={
@@ -272,8 +255,6 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
             )}
           </Item>
 
-        </BaseCardContent>
-      </BaseCardExpandable>
-    </BaseCard>
+    </SettingsSection>
   );
 }

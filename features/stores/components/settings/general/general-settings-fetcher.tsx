@@ -4,6 +4,7 @@ import { getLocale } from "next-intl/server";
 import { checkQuotaService } from "@/features/ai-assistant/services/check-quota.service";
 import { getSubscriptionByUserIdData } from "@/features/billing/data/getSubscriptionByUserId.data";
 import { GeneralSettingsContent } from "@/features/stores/components/settings/general/general-settings-content";
+import { StoreBasicInfoCard } from "@/features/stores/components/settings/general/store-basic-info-card";
 import { getStoreGeneralSettingsData } from "@/features/stores/data";
 import { WhatsappConnectCard } from "@/features/whatsapp-bot/components";
 import { prisma } from "@/lib/prisma";
@@ -34,7 +35,17 @@ export async function GeneralSettingsFetcher({ storeId }: { storeId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <GeneralSettingsContent storeId={storeId} initialSettings={settings} />
+      <StoreBasicInfoCard
+        storeId={storeId}
+        initialValues={{ name: settings.name, description: settings.description }}
+      />
+      <GeneralSettingsContent
+        storeId={storeId}
+        initialSettings={{
+          isEnabled: settings.isEnabled,
+          storefrontEnabled: settings.storefrontEnabled,
+        }}
+      />
       {store && (
         <WhatsappConnectCard
           storeSubdomain={store.subdomain}

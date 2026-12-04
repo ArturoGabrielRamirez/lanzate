@@ -891,7 +891,7 @@
       "noPermission": "You don't have permission to do this in this store. Ask the owner.",
       "subdomainRequired": "Subdomain is required",
       "storeIdRequired": "Store ID is required",
-      "disabled": "This store is disabled. Contact the owner for more information.",
+      "disabled": "Team operations are paused in this store. Contact the owner for more information.",
       "closed": "This store has been closed and can no longer be modified.",
       "alreadyClosed": "This store is already closed.",
       "hasOpenOrders": "This store has orders in progress. Wait for them to complete or cancel before closing it.",
@@ -1174,7 +1174,8 @@
       "found": "Store found",
       "dataLoaded": "Store data loaded successfully",
       "publicDataFetched": "Store data fetched successfully",
-      "mediaUpdated": "Store images updated."
+      "mediaUpdated": "Store images updated.",
+      "basicInfoUpdated": "Store details updated"
     },
     "guestOrder": {
       "created": "Order created successfully."
@@ -1749,8 +1750,8 @@
       "ownerTooltip": "You are the store owner",
       "ownerBadge": "owner",
       "noDescription": "No description",
-      "disabledTooltip": "This store is disabled. Only you can see it and re-enable it",
-      "disabledBadge": "disabled"
+      "pausedTooltip": "Team operations are paused. You can keep working; resume them in Settings › General.",
+      "pausedBadge": "paused"
     },
     "disabledScreen": {
       "title": "This store is disabled",
@@ -2175,6 +2176,8 @@
         }
       },
       "settings": {
+        "tag": "CASH — 04",
+        "unsaved": "Unsaved",
         "title": "Settings",
         "description": "How this store uses cash registers. Changes apply to every branch.",
         "modeLabel": "Cash register mode",
@@ -2622,7 +2625,7 @@
         "empty": "This store has no active registers.",
         "mode": {
           "triggerAria": "Cash register mode: {mode}. See where to change it",
-          "configuredIn": "Change it in Settings › POS / Register. It applies to every branch.",
+          "configuredIn": "Change it in Settings › Point of sale. It applies to every branch.",
           "askManager": "The owner or whoever manages branches can change it.",
           "goToSettings": "Go to settings"
         }
@@ -2637,11 +2640,14 @@
       "general": "General",
       "appearance": "Appearance",
       "payments": "Payments",
-      "mpAccount": "MP Account",
-      "pos": "POS / Register",
+      "shipping": "Shipping and limits",
+      "groupStore": "Store",
+      "groupSales": "Sales",
+      "groupNotices": "Notices",
+      "pos": "Point of sale",
       "alerts": "Alerts",
       "legal": "Legal",
-      "danger": "Danger",
+      "danger": "Danger zone",
       "help": "Help & Resources",
       "docs": "Docs",
       "support": "Support",
@@ -2717,7 +2723,8 @@
       "goToSupplierOrders": "Supplier orders",
       "goToSettings": "Settings",
       "goToHistory": "History",
-      "disabledBadge": "Disabled",
+      "pausedBadge": "Paused",
+      "pausedTooltip": "Team operations paused",
       "employeeBadge": "Employee",
       "noDescription": "No description",
       "tag": "STORE"
@@ -2761,10 +2768,11 @@
       "settings": "Settings",
       "settingsGeneral": "General settings",
       "settingsPayments": "Payments",
-      "settingsMpAccount": "MercadoPago Account",
-      "settingsPos": "POS / Register",
+      "settingsShipping": "Shipping and limits",
+      "settingsPos": "Point of sale",
       "settingsAlerts": "Alerts",
       "settingsAppearance": "Appearance",
+      "settingsLegal": "Legal",
       "settingsDanger": "Danger zone",
       "categories": "Categories",
       "expiry": "Batches",
@@ -2780,36 +2788,81 @@
     },
     "settings": {
       "appearance": {
+        "tag": "APPEARANCE — 01",
+        "viewportLabel": "Preview size",
         "title": "Appearance",
-        "description": "Customize the visual theme of your storefront"
+        "description": "Customize the visual theme of your storefront",
+        "metaTitle": "Appearance",
+        "metaDescription": "Customize the look and feel of your storefront",
+        "newTheme": "New theme",
+        "viewportDesktop": "Desktop",
+        "viewportMobile": "Mobile",
+        "savedThemes": "Saved themes",
+        "toasts": {
+          "activateError": "Could not activate the theme",
+          "activateSuccess": "Theme activated on the storefront",
+          "duplicateError": "Could not duplicate the theme",
+          "duplicateSuccess": "Theme duplicated",
+          "deleteError": "Could not delete the theme",
+          "deleteSuccess": "Theme deleted"
+        }
       },
       "general": {
         "title": "General settings",
-        "description": "Manage your store availability and storefront access",
+        "description": "Control what your team can do and whether your storefront is visible",
         "saveSuccess": "Settings saved",
         "saveError": "Failed to save settings",
-        "isEnabled": {
-          "label": "Store enabled",
-          "description": "When disabled, the store is inactive and inaccessible"
+        "pauseTeam": {
+          "label": "Pause team operations",
+          "description": "Immediately stops what your employees can do in this store (sales, stock, cash register and the rest). You keep working as usual and the online store is not affected."
+        },
+        "basicInfo": {
+          "title": "Store details",
+          "tag": "DETAILS — 01",
+          "unsaved": "Unsaved",
+          "description": "The name and description your customers see. The address (subdomain) cannot be changed.",
+          "nameLabel": "Store name",
+          "descriptionLabel": "Description",
+          "save": "Save",
+          "saveSuccess": "Store details saved",
+          "saveError": "Could not save the store details"
         },
         "access": {
           "title": "Store access",
-          "description": "Manage access to your store and storefront here."
+          "tag": "ACCESS — 02",
+          "description": "Pause your team in an emergency or hide the storefront from your customers."
+        },
+        "whatsapp": {
+          "title": "Navi on WhatsApp",
+          "description": "Share this QR code or link so your customers can reach you on WhatsApp. Every message uses your monthly Navi quota.",
+          "qrAriaLabel": "QR code to contact the {subdomain} store on WhatsApp",
+          "directLink": "Direct link",
+          "copyLink": "Copy link",
+          "copyLinkAriaLabel": "Copy WhatsApp link",
+          "copied": "Copied!",
+          "remaining": "{count, plural, one {# message left this month} other {# messages left this month}}"
         },
         "storefrontEnabled": {
           "label": "Storefront enabled",
           "description": "When disabled, the public storefront is hidden from customers"
         }
       },
+      "shipping": {
+        "title": "Shipping and limits",
+        "description": "Set up shipping, the minimum and maximum order amounts and taxes for your store"
+      },
       "payments": {
         "title": "Payments",
-        "description": "Configure payment methods and checkout settings for your store",
+        "description": "Connect Mercado Pago and configure the payment methods and reservation deadlines of your store",
         "globalSettings": {
+          "tag": "PAYMENTS — 02",
+          "unsaved": "Unsaved",
           "title": "Payment settings",
           "description": "Configure payment options available to customers at checkout",
           "save": "Save",
           "saveComingSoon": "Coming soon",
           "shipping": {
+            "tag": "SHIPPING — 01",
             "title": "Shipping settings",
             "description": "Set flat rates and free shipping thresholds for delivery orders"
           },
@@ -2852,6 +2905,7 @@
           "cancel": "Cancel",
           "edit": "Edit",
           "orderLimits": {
+            "tag": "LIMITS — 02",
             "title": "Limits & shipping",
             "description": "Set minimum and maximum order amounts and tax rates applied at checkout"
           },
@@ -2872,18 +2926,13 @@
           "mainBranch": "Main"
         },
         "taxRate": {
-          "title": "Taxes",
-          "description": "Tax rate applied to the total of each order",
-          "save": "Save",
-          "saveError": "Error saving tax rate",
-          "saveSuccess": "Tax rate updated",
-          "invalidValue": "Value must be between 0 and 100",
           "field": {
             "label": "VAT / tax rate",
             "description": "Tax percentage applied to the order subtotal"
           }
         },
         "mercadopagoConnect": {
+          "tag": "MERCADO PAGO — 01",
           "title": "MercadoPago",
           "description": "Connect your account to collect online orders directly into your MercadoPago account",
           "status": {
@@ -2923,6 +2972,8 @@
           "commissionTooltip": "Only applies to QR generated at checkout. Cash, transfers, and alias have no fee. PRO and ENTERPRISE plans are exempt from this commission."
         },
         "reservationDeadlines": {
+          "tag": "DEADLINES — 03",
+          "unsaved": "Unsaved",
           "title": "Reservation time",
           "description": "How long an unpaid online order holds its stock. When it runs out, the order is cancelled and the products released. Applies to new orders.",
           "mercadoPago": {
@@ -2941,12 +2992,14 @@
         }
       },
       "pos": {
-        "title": "POS / Register",
+        "title": "Point of sale",
         "description": "Configure checkout behavior, permissions and display options for your point of sale",
         "save": "Save changes",
         "saveError": "Failed to save POS settings",
+        "unsaved": "Unsaved",
         "saveSuccess": "POS settings updated",
         "checkout": {
+          "tag": "CHECKOUT — 01",
           "title": "Checkout behavior",
           "description": "Set default modes and behavior when opening a new sale",
           "defaultMode": {
@@ -2969,10 +3022,11 @@
           },
           "depositPercent": {
             "label": "Default deposit",
-            "description": "Percentage of the total collected as a deposit on reserved orders"
+            "description": "Percentage of the total proposed as a deposit when reserving. It can be changed on each sale."
           }
         },
         "permissions": {
+          "tag": "PERMISSIONS — 02",
           "title": "Cashier permissions",
           "description": "Control what actions cashiers can perform during a sale",
           "comingSoon": "Coming soon",
@@ -3003,6 +3057,7 @@
           }
         },
         "display": {
+          "tag": "DISPLAY — 03",
           "title": "Register display",
           "description": "Customize what information is shown on the register screen",
           "showCost": {
@@ -3021,6 +3076,8 @@
         }
       },
       "alerts": {
+        "tag": "ALERTS — 01",
+        "unsaved": "Unsaved",
         "title": "Alerts",
         "description": "Configure email notifications for orders, stock and summaries",
         "save": "Save changes",
@@ -3087,6 +3144,7 @@
         }
       },
       "danger": {
+        "tag": "DANGER ZONE",
         "title": "Danger zone",
         "description": "These actions are irreversible. Please proceed with caution.",
         "deleteStore": {
@@ -3095,6 +3153,7 @@
         }
       },
       "legal": {
+        "tag": "LEGAL — 01",
         "title": "Sales Terms",
         "description": "Publish your store's terms and conditions. Buyers will see them before confirming their order.",
         "publish": "Publish",
@@ -3119,6 +3178,19 @@
         "guideTable": "table",
         "guideTableNote": "in the 2nd row",
         "previewDialogDescription": "This is how the document will look in your store."
+      },
+      "next": {
+        "label": "Next: {section}"
+      },
+      "index": {
+        "label": "Sections on this screen",
+        "mercadopago": "MercadoPago",
+        "payments": "Payment options",
+        "deadlines": "Deadlines",
+        "checkout": "Checkout",
+        "permissions": "Permissions",
+        "display": "Display",
+        "cash": "Cash register"
       }
     },
     "branchSetup": {
@@ -3274,6 +3346,9 @@
           "paymentSectionTitle": "Payment method",
           "paymentHelp": "How this sale is paid.",
           "noPaymentMethodsConfigured": "No payment methods configured",
+          "methodsError": "Could not load the branch payment methods",
+          "methodsOffline": "Could not check the methods: all are shown and validated when charging",
+          "methodsRetry": "Retry",
           "viewCollectionData": "view details",
           "removePayment": "Remove payment",
           "singleMethod": "Single method",
@@ -4564,7 +4639,11 @@
     "marketplace": {
       "accountDashboard": {
         "title": "MP Account Dashboard",
+        "backToPayments": "Back to Payments",
+        "notConnected": "Mercado Pago is not connected. Connect it from Payments to see the balance and recent payments.",
+        "goToPayments": "Go to Payments",
         "balanceCard": {
+          "tag": "BALANCE — 01",
           "title": "Account Balance",
           "available": "Available",
           "pending": "Pending",
@@ -8070,9 +8149,9 @@
       "tabSettings": "Tab: Settings (J)",
       "tabHelp": "Tab: Resources",
       "settingsGeneral": "General Settings",
-      "settingsPayments": "Payment Methods",
-      "settingsMpAccount": "MercadoPago Account",
-      "settingsPos": "POS Settings",
+      "settingsPayments": "Payments",
+      "settingsShipping": "Shipping and limits",
+      "settingsPos": "Point of sale",
       "settingsAlerts": "Alerts",
       "settingsAppearance": "Appearance",
       "settingsLegal": "Legal",

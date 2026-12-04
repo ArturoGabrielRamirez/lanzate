@@ -16,6 +16,15 @@ export interface SectionSideNavProps {
   }
 }
 
+export interface SectionSideNavGroupHeadingProps {
+  /** Group label. Empty string = separator only. */
+  label: string
+  /** The sidebar is an icon rail: no text, only the thin line. */
+  collapsed: boolean
+  /** Thin line above the heading (false for the first row of the list). */
+  showSeparator: boolean
+}
+
 export interface SectionSideNavRowProps {
   item: NavBtn
   /** The sidebar is an icon rail: labels fade out and show as a tooltip instead. */
