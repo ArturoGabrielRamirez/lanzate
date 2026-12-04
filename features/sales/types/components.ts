@@ -97,6 +97,8 @@ export interface PosCheckoutFooterProps {
   minimumOrderAmount?: number | null
   onFulfillmentToggle: () => void
   onCheckout: () => void
+  /** The pointer reached «Cobrar» or it got the focus: the person is about to open the checkout. */
+  onCheckoutIntent?: () => void
   onToolbarAction: (actionId: string) => void
 }
 

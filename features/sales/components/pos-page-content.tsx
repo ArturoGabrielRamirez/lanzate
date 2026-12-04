@@ -58,6 +58,7 @@ import { usePosBarcodeHandler } from '@/features/sales/hooks/use-pos-barcode-han
 import { usePosBranchesState } from '@/features/sales/hooks/use-pos-branches'
 import { usePosCart } from '@/features/sales/hooks/use-pos-cart'
 import { usePosCartPricing } from '@/features/sales/hooks/use-pos-cart-pricing'
+import { usePosPaymentMethods } from '@/features/sales/hooks/use-pos-payment-methods'
 import { usePosProductSearch } from '@/features/sales/hooks/use-pos-product-search'
 import { usePosSaleNumber } from '@/features/sales/hooks/use-pos-sale-number'
 import { usePosSelectionSync } from '@/features/sales/hooks/use-pos-selection-sync'
@@ -120,6 +121,8 @@ function PosPageContentInner() {
   // Checkout settings come with the startup (minimum amount, etc.); never another store's
   const { storeData } = usePosStartup()
   const checkoutSettings = storeData && storeData.storeId === storeId ? storeData.checkoutSettings : null
+  // Asks for what the checkout needs (methods, settings, number) when it opens or is about to
+  const { ensureFresh } = usePosPaymentMethods()
   // Branches for the open-shift dialog; not loaded outside the cash registers flag
   const {
     branches: cashBranches,
@@ -274,6 +277,7 @@ function PosPageContentInner() {
       payments,
     })
     openDialog()
+    ensureFresh('open')
     // Always re-price on open; move the prefilled amount if the fresh total differs
     void pricing.refresh().then((fresh) => {
       if (fresh) {
@@ -282,7 +286,7 @@ function PosPageContentInner() {
         })
       }
     })
-  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, pricing, setValues, openDialog, checkoutValues.payments, isSaleBlocked, isSaleGatePending, requestOpenCashShiftDialog])
+  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, pricing, setValues, openDialog, checkoutValues.payments, isSaleBlocked, isSaleGatePending, requestOpenCashShiftDialog, ensureFresh])
 
   // A shift was just opened: sell from its branch (and remember it), then reload the shift
   const handleCashShiftOpened = useCallback((result: OpenCashShiftResult) => {
@@ -552,6 +556,7 @@ function PosPageContentInner() {
                   minimumOrderAmount={checkoutSettings?.minimumOrderAmount ?? null}
                   onFulfillmentToggle={() => setFulfillmentType((p) => p === 'PICKUP' ? 'DELIVERY' : 'PICKUP')}
                   onCheckout={handleCheckout}
+                  onCheckoutIntent={() => ensureFresh('intent')}
                   onToolbarAction={handleToolbarAction}
                 />
               </IndustrialCard>

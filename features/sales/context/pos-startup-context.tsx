@@ -3,6 +3,7 @@
 import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { readLocalShift } from '@/features/cash-registers/hooks/use-my-cash-shift'
+import type { ServerResponse } from '@/features/global/types'
 import { getPosStartupAction } from '@/features/sales/actions/get-pos-startup.action'
 import { getPosStoreDataAction } from '@/features/sales/actions/get-pos-store-data.action'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
@@ -13,10 +14,12 @@ import type {
   PosStoreData,
   PosStoreDataState,
   PosStoreSectionKey,
+  RefreshCheckoutDataInput,
 } from '@/features/sales/types/pos-startup.types'
 import type { PosStore } from '@/features/sales/types/pos.types'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
 import { readRememberedPosStoreId, rememberPosStoreId } from '@/features/sales/utils/pos-store-memory'
+import { toPosMethodsOutcome } from '@/features/sales/utils/to-pos-methods-outcome'
 
 export const PosStartupContext = createContext<PosStartupContextValue | null>(null)
 
@@ -167,27 +170,44 @@ export function PosStartupProvider({ children }: { children: React.ReactNode }) 
     rememberPosStoreId(ownerIdRef.current, selectedStoreId)
   }, [selectedStoreId])
 
-  // Asks again for some parts of the chosen store, keeping the rest of its state
+  // Asks again for some parts of the chosen store, keeping the rest of its state. Returns what the
+  // action came back with (or the rejection) so a caller that asked for a part that is not state
+  // (the payment methods) can use it; the guards below only decide whether `apply` runs.
+  // `branchId` is sent only when defined (the server requires it with `paymentMethods`)
   const reloadSections = useCallback(
-    async (sections: PosStoreSectionKey[], apply: (prev: PosStoreDataState, data: PosStoreData | null) => PosStoreDataState) => {
+    async (
+      sections: PosStoreSectionKey[],
+      apply: (prev: PosStoreDataState, data: PosStoreData | null) => PosStoreDataState,
+      branchId?: string,
+    ): Promise<PromiseSettledResult<ServerResponse<PosStoreData>> | null> => {
       const current = storeDataRef.current
-      if (!current) return
+      if (!current) return null
       const targetStoreId = current.storeId
       const requestAtStart = requestRef.current
       const seqs = sectionSeqRef.current
-      const stamps = sections.map((key) => ({ key, seq: (seqs[key] = (seqs[key] ?? 0) + 1) }))
+      // `paymentMethods` is not part of the state: it is not stamped, so a methods-only request
+      // never makes a fuller one drop its settings and number
+      const stamps = sections
+        .filter((key) => key !== 'paymentMethods')
+        .map((key) => ({ key, seq: (seqs[key] = (seqs[key] ?? 0) + 1) }))
 
-      let data: PosStoreData | null = null
+      let settled: PromiseSettledResult<ServerResponse<PosStoreData>>
       try {
-        const result = await getPosStoreDataAction({ storeId: targetStoreId, sections })
-        if (!result.hasError && result.payload) data = result.payload
-      } catch {
+        settled = {
+          status: 'fulfilled',
+          value: await getPosStoreDataAction({ storeId: targetStoreId, sections, ...(branchId ? { branchId } : {}) }),
+        }
+      } catch (reason) {
         // Offline: the part keeps what it had
+        settled = { status: 'rejected', reason }
       }
+      const data = settled.status === 'fulfilled' && !settled.value.hasError ? (settled.value.payload ?? null) : null
       const latest = storeDataRef.current
-      if (!latest || latest.storeId !== targetStoreId || requestRef.current !== requestAtStart) return
-      if (stamps.some(({ key, seq }) => sectionSeqRef.current[key] !== seq)) return
-      commitStoreData(apply(latest, data))
+      if (!latest || latest.storeId !== targetStoreId || requestRef.current !== requestAtStart) return settled
+      if (stamps.some(({ key, seq }) => sectionSeqRef.current[key] !== seq)) return settled
+      const next = apply(latest, data)
+      if (next !== latest) commitStoreData(next)
+      return settled
     },
     [commitStoreData],
   )
@@ -205,18 +225,46 @@ export function PosStartupProvider({ children }: { children: React.ReactNode }) 
     })
   }, [commitStoreData, reloadSections])
 
-  const refreshSaleNumber = useCallback(
-    () =>
-      reloadSections(['nextSaleNumber'], (prev, data) => {
-        const part = data?.nextSaleNumber
-        return part?.ok ? { ...prev, nextSaleNumber: part.value } : prev
-      }),
+  const refreshSaleNumber = useCallback(async () => {
+    await reloadSections(['nextSaleNumber'], (prev, data) => {
+      const part = data?.nextSaleNumber
+      return part?.ok ? { ...prev, nextSaleNumber: part.value } : prev
+    })
+  }, [reloadSections])
+
+  // One request for the checkout: the methods of the till's branch (returned) and, on a refresh,
+  // the settings and the sale number (applied to the state; a part that fails keeps what it had).
+  // It never touches the branches or the shift seed, and a reply the guards drop is still returned
+  const refreshCheckoutData = useCallback(
+    async ({ storeId, branchId, withCheckoutData }: RefreshCheckoutDataInput) => {
+      // The store changed under us: nothing to ask
+      if (storeDataRef.current?.storeId !== storeId) return null
+      const sections: PosStoreSectionKey[] = withCheckoutData
+        ? ['paymentMethods', 'checkoutSettings', 'nextSaleNumber']
+        : ['paymentMethods']
+      const settled = await reloadSections(
+        sections,
+        (prev, data) => {
+          if (!withCheckoutData) return prev
+          const settings = data?.checkoutSettings
+          const number = data?.nextSaleNumber
+          if (!settings?.ok && !number?.ok) return prev
+          return {
+            ...prev,
+            checkoutSettings: settings?.ok ? settings.value : prev.checkoutSettings,
+            nextSaleNumber: number?.ok ? number.value : prev.nextSaleNumber,
+          }
+        },
+        branchId,
+      )
+      return settled && toPosMethodsOutcome(settled)
+    },
     [reloadSections],
   )
 
   const value = useMemo<PosStartupContextValue>(
-    () => ({ startup, stores, ownerId, storeData, reloadBranches, refreshSaleNumber }),
-    [startup, stores, ownerId, storeData, reloadBranches, refreshSaleNumber],
+    () => ({ startup, stores, ownerId, storeData, reloadBranches, refreshSaleNumber, refreshCheckoutData }),
+    [startup, stores, ownerId, storeData, reloadBranches, refreshSaleNumber, refreshCheckoutData],
   )
 
   return <PosStartupContext.Provider value={value}>{children}</PosStartupContext.Provider>

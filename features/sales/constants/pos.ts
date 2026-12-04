@@ -4,6 +4,10 @@ export const POS_TOP_PRODUCTS_GRID_SIZE = 4
 export const POS_LAST_ORDERS_COUNT = 3
 /** "Top productos" reloads after a sale at most this often (a `groupBy` over every line of the store). A store change always reloads. */
 export const POS_TOP_PRODUCTS_MIN_RELOAD_MS = 5 * 60 * 1000
+/** The checkout's payment methods, settings and sale number are asked again (in the background) when older than this. */
+export const POS_CHECKOUT_DATA_MAX_AGE_MS = 10 * 60 * 1000
+/** A pointer / focus on «Cobrar» does not launch another silent request if the last one started less than this ago (opening the checkout always can). */
+export const POS_CHECKOUT_DATA_INTENT_RETRY_MS = 60 * 1000
 /** POS product search: one page of this size, always page 1, always ACTIVE products. */
 export const POS_SEARCH_PAGE_SIZE = 20
 export const POS_SEARCH_STATUS = 'ACTIVE' as const

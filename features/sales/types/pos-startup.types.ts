@@ -1,5 +1,6 @@
 import type { GetMyCashShiftResult } from '@/features/cash-registers/types/cash-registers.types'
 import type { PosBranch, PosBranchesStatus, PosStore } from '@/features/sales/types/pos.types'
+import type { PosMethodsLoadOutcome } from '@/features/sales/utils/resolve-pos-methods-load'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 
@@ -53,6 +54,14 @@ export interface PosStoreDataState {
   shiftSeed: { result: GetMyCashShiftResult | null; askedReference: string | null }
 }
 
+export interface RefreshCheckoutDataInput {
+  storeId: string
+  /** The till's branch: the answer carries the payment methods of this branch. */
+  branchId: string
+  /** true: also ask for the settings and the sale number (a refresh); false: only the methods (the preload). */
+  withCheckoutData: boolean
+}
+
 export interface PosStartupContextValue {
   startup: PosStartupStatus
   stores: PosStore[]
@@ -64,4 +73,10 @@ export interface PosStartupContextValue {
   reloadBranches: () => void
   /** Asks for the next sale number again (after a sale). */
   refreshSaleNumber: () => Promise<void>
+  /**
+   * One `getPosStoreDataAction`: the payment methods (returned to the caller) and, with
+   * `withCheckoutData`, the settings and the sale number (applied to `storeData`).
+   * `null`: nothing was asked (no data for that store).
+   */
+  refreshCheckoutData: (input: RefreshCheckoutDataInput) => Promise<PosMethodsLoadOutcome | null>
 }
