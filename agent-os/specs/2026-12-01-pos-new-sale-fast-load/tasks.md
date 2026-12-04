@@ -7,14 +7,14 @@ Leer primero `spec.md` (diseño) y `planning/requirements.md` (decisiones). Cada
 **Referencias de línea (revisión 6, 2026-12-04):** el commit `2374d48fc` (3/12, seña por defecto en el cobro) corrió líneas en `pos-checkout-form-content.tsx`, `checkout-single-step.tsx` y `pos-page-content.tsx` (desde `:290`, unas 8 líneas). Los números de este archivo y de `spec.md` para el checkout están al día; los de `pos-page-content.tsx` posteriores a `:290` (por ejemplo `onSuccess` en `:601-608`, proveedor de caja en `:695`, atajos en `:308`, `showBlueprintBar` en `:426`, puerta de venta en `:463`) pueden estar 8 líneas abajo: **confirmar siempre con `Grep` antes de editar**.
 
 Reglas de este trabajo (además de `agent-os/standards/feature-pipeline.md`):
-- Una etapa por vez (comparten `pos-page-content.tsx` y `messages/*.json`). **Orden de merge: 4, 3, 8 y 8b (la 8 y la 8b según Q8; la 8b después de la 8), y después 1 y 2 juntas en un PR aparte y revertible** (un solo commit de merge o squash; se revierte con `git revert`, y con merge commit `git revert -m 1 <commit>`); después 5, 6 y 7. Las etapas se numeran por tema, no por orden de merge.
+- Una etapa por vez (comparten `pos-page-content.tsx` y `messages/*.json`). **Orden de merge: 4, 3, 8 y 8b (la 8 y la 8b según Q8; la 8b después de la 8), y después 1 y 2 juntas en un PR aparte y revertible** (un solo commit de merge o squash; se revierte con `git revert`, y con merge commit `git revert -m 1 <commit>`); después 5, 6 y 7; la **9 (precarga del cobro) va en su propio PR después de la 8b, la 2 y la 5**. Las etapas se numeran por tema, no por orden de merge.
 - Imports con `@/`, Prisma solo en `*.data.ts` (el servicio de turno de caja que se extrae sigue el patrón de cajas), acciones con `actionWrapper`, Yup, componentes globales de `agent-os/refactor-log.md`.
 - **Antes de proponer o usar una API de Next, leer la guía en `node_modules/next/dist/docs/`** (para este trabajo: `01-app/02-guides/lazy-loading.md`, `server-actions.md` y `01-app/03-api-reference/03-file-conventions/loading.md`).
 - No tocar `createPosOrderAction`, `previewPosCartAction`, `use-offline-order-sync.ts` ni nada que escriba órdenes, pagos o reembolsos.
 - No se edita ningún archivo de `features/products/`.
 - Nunca correr un `*.integration.test.ts`. Los `*.dbtest.ts` se escriben y **no se corren** salvo que Horacio lo pida.
 - Medir siempre con `bun run build` + `bun start` (no con `bun dev`: StrictMode duplica efectos y Turbopack compila a demanda).
-- Decisiones del punto de control (2026-12-01): **Q1 a Q7 están contestadas** (Q1 acción desde el cliente; Q2 control de acceso a `getTopProductsAction` y `getLastSaleNumberAction`; Q3 "Top productos" recarga tras la venta con mínimo de 5 minutos; Q4 empleados con `can_create_orders` reciben los ajustes de checkout; Q5 etapas 4 y 3 antes del 10/12 y las 1 y 2 solo con la prueba manual en "Obligatorio" antes del 8/12; Q6 búsqueda sin acceso = lista vacía; Q7 umbral del índice con los números de la etapa 7). Ya no hay condiciones de entrada ni valores por defecto. **Q10** (2026-12-01, Arturo): también se corrigen los medios de pago por sucursal para el empleado con `can_create_orders` (etapa 8b). **Q11** (2026-12-01, Arturo): opción (i), decidida (error del servidor: sin medios, aviso y «Reintentar», sin confirmar un cobro con pago; rechazo: seis medios, cobro a la cola y aviso). **Q8** (Arturo, 2026-12-01, opción i): las etapas 8 y 8b se mergean antes del 10/12 con las etapas 4 y 3; si la prueba manual con empleado no se puede hacer antes del 8/12, pasan a ir con las 1 y 2. **Q9** (opción i): el detalle de orden solo se anota. Ya no quedan preguntas abiertas.
+- Decisiones del punto de control (2026-12-01): **Q1 a Q7 están contestadas** (Q1 acción desde el cliente; Q2 control de acceso a `getTopProductsAction` y `getLastSaleNumberAction`; Q3 "Top productos" recarga tras la venta con mínimo de 5 minutos; Q4 empleados con `can_create_orders` reciben los ajustes de checkout; Q5 etapas 4 y 3 antes del 10/12 y las 1 y 2 solo con la prueba manual en "Obligatorio" antes del 8/12; Q6 búsqueda sin acceso = lista vacía; Q7 umbral del índice con los números de la etapa 7). Ya no hay condiciones de entrada ni valores por defecto. **Q10** (2026-12-01, Arturo): también se corrigen los medios de pago por sucursal para el empleado con `can_create_orders` (etapa 8b). **Q11** (2026-12-01, Arturo): opción (i), decidida (error del servidor: sin medios, aviso y «Reintentar», sin confirmar un cobro con pago; rechazo: seis medios, cobro a la cola y aviso). **Q8** (Arturo, 2026-12-01, opción i): las etapas 8 y 8b se mergean antes del 10/12 con las etapas 4 y 3; si la prueba manual con empleado no se puede hacer antes del 8/12, pasan a ir con las 1 y 2. **Q9** (opción i): el detalle de orden solo se anota. **Q12 y Q13** (Horacio, 2026-12-04, ✅): el cobro precarga los medios y se refresca a los 10 minutos; ajustes y número salen del arranque (etapa 9). Preguntas abiertas solo de la etapa 9 (no frenan las demás): **Q14** (¿el refresco cubre también ajustes y número?) y **Q15** (número tras un cobro a la cola); ver spec 10.
 
 ## Cómo se mide (lo hace el usuario; el resultado va en `planning/measurements.md`)
 
@@ -197,17 +197,17 @@ Estado: implementada (2026-12-04), falta que el usuario cargue el «antes» en `
 
 ## Etapa 5. Diálogos y cajones a demanda
 
-Estado: pendiente
+Estado: implementada (2026-12-04), falta la prueba manual del usuario (10 pasos de `reviews/stage-5-tests-1.md`, incluido el caso de la red en los dos órdenes) y la medición M6 (excluyendo lo precargado en inactividad). Incluye la precarga en inactividad decidida por el usuario. **Riesgo residual:** si la red se corta antes de que corra la precarga y se abre el cobro, la descarga del componente falla y el error llega al límite de error de la página; la red de seguridad sería un límite de error local con aviso y «Reintentar» (no incluido). **Aviso a quien tome R-15 (link de pago):** el checkout ahora se monta como `{mountCheckout && <PosCheckoutFormDialog/>}` en `pos-page-content.tsx`.
 
-**Depende de:** etapa 2. **Avisar a:** quien tome R-15 (link de pago): toca el montaje del diálogo de checkout.
+**Depende de:** etapa 2. **Avisar a:** quien tome R-15 (link de pago): toca el montaje del diálogo de checkout (ahora `{mountCheckout && <PosCheckoutFormDialog/>}` en `pos-page-content.tsx`, vía `pos-lazy-dialogs.tsx`).
 
 **Objetivo:** bajar el JavaScript de la carga inicial del POS sin romper el foco, los atajos ni la pantalla de éxito del cobro.
 
 **Tareas**
 - [ ] Medir M6 "antes" (el usuario; solo M6, una vez).
-- [ ] `features/sales/components/pos-lazy-dialogs.tsx`: `dynamic(() => import(...))` literales a nivel de módulo para `PosCheckoutFormDialog`, `OpenCashShiftDialog`, `CloseCashShiftDialog`, `CashMovementDialog`, `PaySupplierPaymentDialog`, `PosLastOrdersDrawer`, `PosOfflineQueueDrawer` y `PosCashShiftPanel` (6.4). Sin `ssr: false`.
-- [ ] `features/sales/components/pos-page-content.tsx`: usar esos componentes; los que hoy están siempre montados (checkout, cajones, panel) se montan en la primera petición y quedan montados (latch `hasOpened`); los condicionales siguen condicionales.
-- [ ] Verificar que `useKeyboardShortcuts` sigue recibiendo `disabled` por las mismas banderas (`pos-page-content.tsx:300-309`).
+- [x] `features/sales/components/pos-lazy-dialogs.tsx`: `dynamic(() => import(...))` literales a nivel de módulo para `PosCheckoutFormDialog`, `OpenCashShiftDialog`, `CloseCashShiftDialog`, `CashMovementDialog`, `PaySupplierPaymentDialog`, `PosLastOrdersDrawer`, `PosOfflineQueueDrawer` y `PosCashShiftPanel` (6.4). Sin `ssr: false`.
+- [x] `features/sales/components/pos-page-content.tsx`: usar esos componentes; los que hoy están siempre montados (checkout, cajones, panel) se montan en la primera petición y quedan montados (latch `hasOpened`); los condicionales siguen condicionales.
+- [x] Verificar que `useKeyboardShortcuts` sigue recibiendo `disabled` por las mismas banderas (`pos-page-content.tsx:300-309`).
 
 **Criterio de terminado:** tsc y lint sin errores nuevos; M6 baja; abrir el checkout, la caja, un movimiento, un pago a proveedor, el cajón de últimas ventas y el de la cola funciona igual; el overlay de éxito se ve después de cobrar.
 
@@ -386,6 +386,59 @@ Prueba manual parcial (Horacio, 2026-12-04, como empleado con `can_create_orders
 
 ---
 
+## Etapa 9. Precarga de los datos del cobro (Q12 y Q13)
+
+Estado: pendiente
+
+**Depende de:** etapas 8b (el efecto de medios que se reemplaza y los estados `loading`/`ready`/`error`/`offline`), 2 (`PosStartupProvider` y `storeData`) y 5 (la inactividad y el montaje a demanda del diálogo). Solo de cliente: sin servidor, sin esquema, sin textos. **Avisar a:** quien tome R-15 (toca `pos-checkout-form-content.tsx`, el mismo archivo del link de pago) y Arturo (el POS deja de pedir los medios y los ajustes cada vez que se abre el cobro, y los refresca cada 10 minutos; **no se edita nada de `features/stores/`**). Diseño: spec 4.7, 6.6 y 8.1. Requisito 14.
+
+**Objetivo:** que el diálogo de cobro abra **sin pedir nada**: los medios de pago se precargan una vez en inactividad y se reusan, y los ajustes y el número de venta salen del arranque.
+
+**Tareas**
+- [ ] Antes de escribir código: `Grep` de `getLastSaleNumberAction`, `getPosCheckoutSettingsAction` y `getPosPaymentMethodsAction` en `features/` y `app/` para confirmar que el diálogo (`pos-checkout-form-content.tsx`) es su único llamador de cliente, y confirmar que `setValues` de `usePosCheckoutContext` es estable (si no, leerlo de un ref).
+- [ ] `features/sales/constants/pos.ts`: `POS_CHECKOUT_DATA_MAX_AGE_MS = 10 * 60 * 1000`.
+- [ ] `features/sales/utils/is-pos-checkout-data-stale.ts`: `isPosCheckoutDataStale(loadedAt, now)`: `null` → `false`; si no, `now - loadedAt > POS_CHECKOUT_DATA_MAX_AGE_MS` (estricto).
+- [ ] `features/sales/utils/reconcile-payment-rows.ts`: `reconcilePaymentRows(rows, methods, fiadoEnabled)`: el cuerpo del bloque de `pos-checkout-form-content.tsx:179-195` (`resolvePaymentMethods`, `paymentMethodKey`, `paymentRowMethod`) sin cambiar la regla; devuelve las filas nuevas o `null`; no muta, no agrega ni quita filas, no toca montos.
+- [ ] `features/sales/types/pos-payment-methods.types.ts`: `PosPaymentMethodsState` y `PosPaymentMethodsContextValue` (spec 4.7).
+- [ ] `features/sales/context/pos-payment-methods-context.tsx`: `PosPaymentMethodsProvider`: clave `${storeId}:${branchId}` desde `useSelectedStore` y `useSelectedBranch`; `load('blocking' | 'quiet')` con `getPosPaymentMethodsAction` en `try/catch` y `resolvePosMethodsLoad`; `requestRef` y `inFlightRef` (respuestas viejas descartadas; sin duplicar un pedido en vuelo); una actualización silenciosa que falla **no degrada** una lista `ready`; precarga con `useDeferredReady(!!storeId && !!branchId)`; `ensureFresh` y `reload`; lectura derivada (otra clave = `loading`, sin clave = `loading`); limpieza al cambiar la clave a `null` y al desmontar.
+- [ ] `features/sales/hooks/use-pos-payment-methods.ts`: lee el contexto (lanza fuera del proveedor, como `usePosStartup`).
+- [ ] `features/sales/types/pos-startup.types.ts` y `features/sales/context/pos-startup-context.tsx`: `refreshCheckoutData: () => Promise<void>`, con `reloadSections(['checkoutSettings', 'nextSaleNumber'], …)`: un solo pedido, una parte que falla conserva la anterior, sin tocar `shiftSeed`.
+- [ ] `features/sales/hooks/use-pos-checkout-data.ts`: `usePosCheckoutData({ storeId, branchId })` → `{ checkoutSettings, orderNumber, branchPaymentMethods, methodsStatus, reloadMethods }`: ajustes y número de `usePosStartup().storeData` solo si es de esa tienda; `ensureFresh()` una vez por apertura; **un** `refreshCheckoutData` por apertura si falta una parte con la tienda ya respondida (respaldo) o si la lista tenía más de 10 minutos al abrir (`staleAtOpenRef`); espera con `status === 'loading'`; `reloadMethods` = `reload()` + `refreshCheckoutData()`.
+- [ ] `features/sales/components/pos-page.tsx`: `PosPaymentMethodsProvider` entre `PosStartupProvider` y `PosCheckoutProvider`.
+- [ ] `features/sales/components/checkout-form/pos-checkout-form-content.tsx`: borrar `orderNumber`, `branchPaymentMethods`, `checkoutSettings`, `methodsReloadKey`, `methodsStatus`, `methodsRequestRef`, el efecto del número (`:145-152`), el efecto de ajustes y medios (`:154-200`) y los imports que dejan de usarse; usar `usePosCheckoutData`; `:439` (rechazo de un medio) y `:576` («Reintentar») llaman `reloadMethods`; agregar el **efecto de reconciliación** con `reconcilePaymentRows(paymentsRef.current, …)`, **declarado después** del efecto de `paymentsRef` (`:112-114`) y con dependencias `[branchPaymentMethods, checkoutSettings?.fiadoEnabled, setValues]`, de modo que corre al montar con datos ya cargados y no pisa la seña por defecto (spec 4.7, punto 4). **No** tocar `canSubmit` (`loading` no bloquea; `error` sí), `handleComplete`, `queueSale` ni la vista de confirmación.
+- [ ] Cinco fixtures de tests que arman un `PosStartupContext.Provider` suman `refreshCheckoutData: async () => {}`: `__tests__/features/sales/pos-cash-shift-branch-and-scan.test.tsx`, `pos-page-content-lazy-mount.test.tsx`, `pos-page-content-sale-event.test.tsx`, `pos-page-content-shortcuts.test.tsx`, `use-pos-selection-sync.test.tsx` (solo el campo; ninguna lógica).
+- [ ] Verificar con `Grep` que `pos-checkout-form-content.tsx` ya no importa ninguna acción de medios, ajustes ni número, y que el número sigue subiendo tras cada cobro: `onSuccess` de `pos-page-content.tsx` (`fetchNextSaleNumber()`) queda como está.
+- [ ] Documentación: una línea en el catálogo de `agent-os/refactor-log.md` («medios, ajustes y número de venta del cobro: `usePosCheckoutData`»); si la etapa 7 todavía no escribió su fila, va en la misma.
+- [ ] **No tocar:** `pos-checkout-form-dialog.tsx`, `checkout-single-step.tsx`, `payment-item.tsx`, `use-deposit-prefill.ts`, `calculate-deposit-prefill.ts`, `resolve-pos-methods-load.ts`, `use-deferred-ready.ts`, `pos-lazy-dialogs.tsx`, `pos-page-content.tsx`, ninguna acción ni dato de servidor, `features/stores/`, `features/cash-registers/`, `prisma/`, `messages/*.json`. No borrar `getPosCheckoutSettingsAction` ni `getLastSaleNumberAction` (quedan sin llamadores de cliente; limpieza aparte).
+
+**Criterio de terminado:** `bunx tsc --noEmit` y `bun lint` sin errores nuevos; los tests de la etapa pasan y siguen pasando los de 8b (`checkout-methods-status.test.tsx`, `resolve-pos-methods-load.test.ts`); en `bun run build` + `bun start`, con la precarga ya hecha, abrir el cobro hace **0 pedidos** en Network y cerrarlo y reabrirlo también; cambiar de sucursal o de tienda pide los medios de nuevo; los estados `loading`, `error` y `offline` de 8b se ven y se comportan igual (`loading` no bloquea confirmar); la seña por defecto no se pisa; el número de venta sube tras cada cobro.
+
+**Tests de la etapa** (los escribe `feature-tester`; spec 9, etapa 9; sin `*.dbtest.ts` nuevos)
+- `__tests__/features/sales/pos-payment-methods-context.test.tsx`: no pide antes de `ready` ni sin sucursal; una vez con `ready`; `ensureFresh` con pedido en vuelo no duplica; `ensureFresh` antes de la inactividad lanza el pedido y la inactividad no lo repite; menos de 10 minutos no pide, más de 10 pide una vez **sin pasar por `loading`**, a los 10 justos no; el refresco que falla conserva la lista; `error` y `offline` se reintentan en silencio y se recuperan; cambio de sucursal y de tienda pide de inmediato, nunca expone la otra clave y descarta la respuesta vieja en los dos órdenes de llegada; `reload` conserva la lista y gana el último de dos; clave `null` o desmontaje con un pedido en vuelo no publica.
+- `__tests__/features/sales/use-pos-checkout-data.test.tsx`: ajustes y número del arranque sin ninguna llamada a acciones con todo fresco; `storeData` de otra tienda no se lee; parte en `null` con la tienda respondida → **un** `refreshCheckoutData`; `loading` espera; lista vieja al montar → un `refreshCheckoutData` y `ensureFresh`; `reloadMethods` llama a los dos.
+- `__tests__/features/sales/reconcile-payment-rows.test.ts` e `is-pos-checkout-data-stale.test.ts` (los casos de spec 9).
+- Ampliar `pos-startup-context.test.tsx`: `refreshCheckoutData` (un pedido con las dos partes, conserva el resto, una parte que falla conserva la anterior, se descarta si cambió la tienda, no pone el turno en `pending`).
+- Si el contenido del diálogo se puede montar: cero llamadas con datos precargados y reconciliación al montar sobre `paymentsRef` sin cambiar el monto; si no se puede, se anota y lo cubren las funciones puras y la prueba manual 8 y 9.
+- Siguen pasando: `checkout-methods-status.test.tsx`, `resolve-pos-methods-load.test.ts`, `get-pos-payment-methods.action.test.ts`, `get-pos-checkout-settings.action.test.ts`, `use-deferred-ready.test.ts`, `use-my-cash-shift-seed.test.tsx` y los de página de las etapas 2, 5 y 8.
+
+**Prueba manual (la hace el usuario; con `bun run build` + `bun start`, DevTools → Network, filtro «Fetch/XHR», «Disable cache»):**
+1. Entrar a `/new-sale`, esperar unos segundos (la precarga corre en inactividad) y ver en Network el pedido de medios de pago. Después abrir el cobro: **0 pedidos nuevos**, y los medios, los ajustes (monto mínimo, fiado, pagos múltiples) y el número de venta se ven al instante, sin «Cargando…».
+2. Cerrar el cobro (Esc) y reabrirlo dos veces: **0 pedidos** cada vez.
+3. Abrir el cobro **apenas** carga la pantalla (antes de los pedidos diferidos): se ve «Cargando…» un instante y hay **un solo** pedido de medios, no dos.
+4. Cambiar de sucursal (si el modo de caja lo permite, sin turno abierto): pide los medios de nuevo (un pedido). Abrir el cobro: ve los de la sucursal nueva. Cambiar de tienda (con el carrito vacío): pide ajustes y medios de la tienda nueva por el arranque y por la precarga, y el cobro no pide nada.
+5. **Frescura (Q12):** como dueño apagar un medio (por ejemplo tarjeta) en la sucursal. En el POS, **sin recargar**: abrir el cobro antes de los 10 minutos y ver que la tarjeta sigue (es lo esperado). Pasados 10 minutos desde la última carga, abrir el cobro: abre al instante con la tarjeta todavía, aparece un pedido de medios en segundo plano y, al llegar, la tarjeta desaparece del menú sin parpadeo ni «Cargando…». (Para no esperar, el implementador puede dejar la constante en 1 minuto **solo mientras prueba**; no se commitea.)
+6. **Rechazo:** con la tarjeta todavía en el menú (antes de los 10 minutos), cobrar con tarjeta: el servidor rechaza, el diálogo vuelve a pedir los medios (aparece «Cargando…» un instante) y la tarjeta desaparece; la fila de pago que la usaba pasa al primer medio ofrecido.
+7. **Sin red:** (a) con DevTools → Offline antes de entrar (recarga con el servidor apagado o bloqueando la acción): abrir el cobro muestra los seis medios con el aviso «No se pudieron consultar los medios…» y «Reintentar»; volver la red y abrir el cobro de nuevo: el aviso desaparece solo y quedan los medios reales. (b) Con la lista ya cargada, cortar la red y abrir el cobro: se ve la **última lista real**, sin aviso, y cobrar en efectivo entra a la cola.
+8. **Seña por defecto:** con una tienda con seña por defecto, abrir el cobro en «Reservar»: la seña propuesta no cambia al abrir (con la precarga hecha) ni después de apagar un medio y volver a abrir; si la fila usaba el medio apagado, cambia el medio y **no** el monto.
+9. **Fila con un medio apagado al reabrir:** dejar una fila con tarjeta, cerrar el cobro sin cobrar, apagar la tarjeta (dueño), esperar el refresco (o cobrar para forzar el rechazo) y reabrir: la fila pasa al primer medio ofrecido.
+10. **Número de venta:** cobrar una venta (efectivo): el número del header y el del cobro siguiente **suben** (sin recargar). Con la red cortada, cobrar a la cola: el número no sube (es lo esperado, spec Q15).
+11. **Empleado con `can_create_orders` sin `can_manage_branches`:** repetir 1 y 2 (medios y ajustes sin pedidos al abrir) y confirmar que ve solo los medios habilitados.
+12. Anotar en `planning/measurements.md` la cantidad de pedidos al abrir el cobro: antes 3, después 0.
+
+**Estimación:** 1,25 días (6 archivos nuevos de código, 2 de ellos utilidades, y 5 modificados: 11 en total, por debajo del tope de 15; más 5 fixtures de tests con una línea, 4 archivos de test nuevos y uno ampliado, y una prueba manual con red y con empleado).
+
+---
+
 ## Estimación total
 
 | Orden de merge | Etapa | Días | Se mergea |
@@ -399,7 +452,8 @@ Prueba manual parcial (Horacio, 2026-12-04, como empleado con `can_create_orders
 | 4 | 5. Diálogos a demanda | 1 | después del lanzamiento |
 | 5 | 6. Búsqueda unificada | 1,5 | después del lanzamiento, o antes si la búsqueda se siente lenta |
 | 6 | 7. Índices y documentación | 0,5 a 1 | al final |
-| | **Total** | **10,5 a 11** | |
+| 7 (PR aparte, después de la 8b, la 2 y la 5) | 9. Precarga de los datos del cobro (Q12 y Q13) | 1,25 | después del lanzamiento (depende de la 2 y la 5) |
+| | **Total** | **11,75 a 12,25** | |
 
 **Supuestos:**
 - Los días incluyen escribir, la revisión de código, los tests y los arreglos de revisión, pero no la espera de la prueba manual del usuario ni de las respuestas a Q1 a Q7.
@@ -409,5 +463,6 @@ Prueba manual parcial (Horacio, 2026-12-04, como empleado con `can_create_orders
 - La etapa 8b (Q10) suma 1 día: el servidor es chico (como la 8), pero el diálogo de cobro gana un estado de falla en cuatro archivos de cliente y tres textos, y la prueba manual necesita un empleado y apagar un medio en la sucursal. Si el diálogo no se puede montar en un test, el día no cambia (la cobertura pasa a la prueba manual).
 - La etapa 8 (Q4) suma 0,75 día; la etapa 1 queda en 1,25 porque la parte de ajustes ya no tiene rama de dueño pero suma un caso de test de empleado.
 - Las etapas 4 y 3 son independientes entre sí y de la 2: se pueden hacer primero para sacar una mejora temprana de bajo riesgo.
+- La etapa 9 (Q12 y Q13) suma 1,25 días: solo cliente (sin servidor ni esquema ni textos), pero un proveedor con una pequeña máquina de estados (pedido en vuelo, descarte de respuestas viejas, refresco silencioso), una sección más en el arranque, un efecto de reconciliación delicado en el cobro y una prueba manual con red cortada y con empleado. Si el contenido del diálogo no se puede montar en un test, el día no cambia (lo cubren las funciones puras y la prueba manual). Q14 y Q15 pueden achicar o agrandar medio día si se elige la opción (ii).
 
-**Etapas mínimas por hito** (ver spec 11): para el lanzamiento (14 al 18/12), las etapas 4 y 3 (y la 8 y la 8b si Q8 se resuelve por (i); la 8b depende de la 8); las 1 y 2 solo si la prueba manual se hace antes del 8/12 (sin la 2, la 1 sola no cambia nada visible). Las 5 a 7 después. Cómo se revierte el PR de 1 y 2: `git revert` del commit de merge (`git revert -m 1 <commit>`) o del squash.
+**Etapas mínimas por hito** (ver spec 11): para el lanzamiento (14 al 18/12), las etapas 4 y 3 (y la 8 y la 8b si Q8 se resuelve por (i); la 8b depende de la 8); las 1 y 2 solo si la prueba manual se hace antes del 8/12 (sin la 2, la 1 sola no cambia nada visible). Las 5 a 7 después, y la 9 después de la 8b, la 2 y la 5 (no es requisito de ningún hito). Cómo se revierte el PR de 1 y 2: `git revert` del commit de merge (`git revert -m 1 <commit>`) o del squash.

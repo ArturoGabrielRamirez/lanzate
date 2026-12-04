@@ -8,6 +8,7 @@ Plan escrito el 2026-12-01 contra el código de `perf/pos-new-sale-fast-load` (v
 - **Se construye también:** "Top productos" y "Últimas órdenes" diferidos; `loading.tsx` con skeleton del POS; `PrivateShell` con lo independiente en paralelo; diálogos y cajones cargados a demanda; y una sola acción de búsqueda (`searchPosProductsAction`) que devuelve productos con precio de campaña y stock vendible.
 - **Se construye por decisión Q4:** que los empleados con `can_create_orders` reciban los ajustes de checkout (monto mínimo, fiado, pagos múltiples) en el POS y en el diálogo de cobro, con una lectura sin escritura y una acción propia (etapa 8, 4.5).
 - **Se construye por decisión Q10:** que esos mismos empleados reciban los **medios de pago habilitados de la sucursal** (o de la principal, según el ajuste) en el diálogo de cobro y vean solo esos, con una acción propia en `features/sales/` (`getPosPaymentMethodsAction`) que decide en el servidor igual que el cobro, y un estado de falla definido en el diálogo (etapa 8b, 4.6 y 6.5).
+- **Se construye por Q12 y Q13 (revisión 7, etapa 9):** que el diálogo de cobro abra **sin pedir nada**. Un proveedor nuevo (`PosPaymentMethodsProvider`) pide los medios de pago de la sucursal una vez en inactividad y los reusa; los ajustes de checkout y el número de venta se leen del arranque (etapa 2). Los medios se refrescan solos en segundo plano si tienen más de 10 minutos (4.7).
 - **No se construye:** réplica local del catálogo (IndexedDB, MiniSearch), cambios de reglas de precio, stock o lotes, cambios en lo que se cobra, ni pantallas nuevas. No hay cambios de esquema salvo un índice aditivo si la medición de la etapa 7 lo justifica.
 - **Qué mejora:** de 9 pedidos en cola (hasta unos 12 en móvil, por lectura de código) a 1 pedido de arranque más 2 de widgets diferidos; de 3 pedidos por búsqueda a 1; el shell del layout ahorra entre 1 y 2 idas a la base (decenas a pocos cientos de ms según la latencia; no hay meta numérica, el criterio es "no empeora").
 - **Qué no puede empeorar:** el POS sin conexión (cola de ventas, turno guardado en el dispositivo) y las puertas del shell (autenticación, cuenta anonimizada, borrado pendiente, términos).
@@ -38,6 +39,19 @@ Todo verificado leyendo el archivo y siguiendo a sus llamadores (`Grep` por nomb
 | Búsqueda | `hooks/use-pos-product-search.ts:21` | 300 ms de espera; `getProductsAction` y, después, `getPosVariantPricesAction` y `getPosStockAvailabilityAction` en paralelo entre sí. Sin guarda contra respuestas viejas; un rechazo (sin red) cae dentro de `startTransition` | Una acción. Con guarda de respuesta vieja y captura de errores |
 | Consulta de búsqueda | `products/data/get-products.data.ts:30` con `buildBaseProductWhere` (`products/utils/build-product-where.ts:26`) | Por búsqueda corre 4 consultas: `count`, `count` de todo, `findMany` con `include` de imágenes, inventario por sucursal, valores de atributos y conteos de campañas, y un `count` de campañas de toda la tienda. Busca `ILIKE '%x%'` en nombre, descripción, slug, SKU y código de barras | Consulta propia y liviana del POS (sin los dos `count` ni el conteo de campañas) con **el mismo `where`** |
 | Diálogos | `pos-page-content.tsx:9-16, 30` | Importados de forma estática: checkout, abrir caja, cerrar caja, movimiento, pago a proveedor, cajones de órdenes y de cola, panel de turno | `next/dynamic` con carga a demanda (etapa 5) |
+
+**Estado de partida de la etapa 9 (revisión 7, 2026-12-04; leído con el código de las etapas 2, 5, 8 y 8b ya implementado en la rama):**
+
+| Qué | Dónde | Hoy | Qué cambia |
+|---|---|---|---|
+| Montaje del diálogo | `checkout-form/pos-checkout-form-dialog.tsx:47` (`{isOpen && <PosCheckoutFormContent/>}`); lo monta `pos-page-content.tsx:584-603` tras `useHasOpened` (`:140`) | El contenido se monta y desmonta en **cada** apertura; su estado local se pierde al cerrar | Sin cambios de montaje. El estado de los medios pasa a un proveedor que **no** se desmonta con el diálogo |
+| Número de venta del diálogo | `pos-checkout-form-content.tsx:86, 145-152` → `getLastSaleNumberAction(storeId)` | Un pedido por apertura. Es el mismo dato (`getLastSaleNumberData`) que la parte `nextSaleNumber` del arranque | Se lee de `usePosStartup().storeData.nextSaleNumber` (la misma fuente del header, `pos-sale-number.tsx` y `use-pos-sale-number.ts:11-16`) |
+| Ajustes del diálogo | `:89, 154-173` → `getPosCheckoutSettingsAction(storeId)` (etapa 8) | Un pedido por apertura | Se leen de `storeData.checkoutSettings` (la misma fuente de `pos-page-content.tsx:122`) |
+| Medios del diálogo | `:88, 91-95, 158-200` → `getPosPaymentMethodsAction({ storeId, branchId })` (etapa 8b), con `methodsRequestRef`, `methodsReloadKey`, `resolvePosMethodsLoad` y la reconciliación de filas sobre `paymentsRef` (`:110-114, 179-195`) | Un pedido por apertura; «Reintentar» (`:576`) y el rechazo de un medio (`:439`) suben `methodsReloadKey` y re-corren el efecto (ajustes y medios juntos) | El efecto desaparece del diálogo. El pedido lo hace el proveedor; la reconciliación pasa a una función pura y a un efecto propio que corre **también al montar con datos ya cargados** |
+| Arranque | `context/pos-startup-context.tsx:171-215` (`reloadSections`, `reloadBranches`, `refreshSaleNumber`), tipo en `types/pos-startup.types.ts:53-64` | `refreshSaleNumber` se llama desde `onSuccess` (`pos-page-content.tsx:592`) y por eso el número **sube tras cada cobro** (header y diálogo comparten la fuente) | Se suma `refreshCheckoutData` (ajustes y número en un solo pedido, para el respaldo, el refresco y el rechazo) |
+| Inactividad | `hooks/use-deferred-ready.ts:17` (candado: queda `true`), usado en `pos-page-content.tsx:90` y `preloadPosLazyDialogs` en `pos-lazy-dialogs.tsx:54` | Precarga de los chunks de diálogos en inactividad (etapa 5) | Una segunda instancia del hook (`useDeferredReady(!!storeId && !!branchId)`) dentro del proveedor nuevo. No se toca el hook |
+| Árbol de proveedores | `pos-page.tsx:11-19` | `SelectedStore > SelectedBranch > PosStartup > PosCheckout > PosPageContentBody` | El proveedor nuevo entra entre `PosStartupProvider` y `PosCheckoutProvider` |
+| Seña por defecto | `steps/checkout-single-step.tsx:107` (`useDepositPrefill`), `hooks/use-deposit-prefill.ts:43-63`, `utils/calculate-deposit-prefill.ts:47-114` | En la primera corrida tras montar **nunca escribe** (solo adopta una fila ya en la seña, `:67-73`); después solo actúa ante cambio de modo, de total o `pendingEntry` | Sin cambios. La reconciliación solo cambia el **medio** de una fila existente (nunca agrega ni quita filas, no toca el monto): no puede disparar `pendingEntry` ni un cambio de modo o de total |
 
 **Contradicciones con los requisitos (resueltas por el usuario en el punto de control):**
 1. Requisito 4 dice que "Top productos" "sigue recargándose tras cada venta". Hoy no lo hace: `usePosTopProducts` solo depende de `storeId` (`use-pos-top-products.ts:23`). Resuelto: Q3 ✅ (iii), recarga tras la venta con mínimo de 5 minutos.
@@ -123,7 +137,7 @@ Sin cambios.
 
 ### 3.4 Migración
 
-Ninguna, salvo un índice que la etapa 7 decida con números (3.2). Si se hace: `prisma migrate status` antes, `--create-only`, revisar el SQL, `migrate deploy`, `prisma generate`, commit del archivo el mismo día, y aplicar también a la base de pruebas con la dirección `127.0.0.1:54322` (estándar §4).
+Ninguna, salvo un índice que la etapa 7 decida con números (3.2). La etapa 9 (precarga del cobro) **no toca el esquema**: solo estado de cliente y una sección más del contexto de arranque. Si se hace el índice: `prisma migrate status` antes, `--create-only`, revisar el SQL, `migrate deploy`, `prisma generate`, commit del archivo el mismo día, y aplicar también a la base de pruebas con la dirección `127.0.0.1:54322` (estándar §4).
 
 ## 4. Reglas del servidor
 
@@ -254,6 +268,141 @@ Requisito 13. **`getBranchPaymentMethodsAction` y `getMainBranchPaymentMethodsAc
 
 La decisión entre los estados es una función pura nueva: `features/sales/utils/resolve-pos-methods-load.ts` (`resolvePosMethodsLoad(outcome)` → `{ status, methods }`), probada sin montar el diálogo. Devuelve `methods: null` en `error` **y** en `offline` (en `offline`, `resolvePaymentMethods` convierte `null` en los seis; en `error` el diálogo no ofrece medios por el `status`, no por la lista). **Guarda de respuesta vieja:** el efecto de `pos-checkout-form-content.tsx` (`:153-196`) no tiene hoy bandera de cancelación; «Reintentar» y `reloadPaymentMethods` (`:432`) lo re-corren, y dos reintentos seguidos podrían resolverse en desorden. El efecto aplica el resultado solo si es el del último pedido (contador en un `useRef` o bandera `cancelled` en la limpieza del efecto); los resultados de pedidos anteriores se descartan. **Reconciliación de filas y seña por defecto (revisión 6):** la reconciliación de filas del efecto (`:176-191`) lee `paymentsRef.current` (agregado por el commit `2374d48fc`) y no `values.payments` capturado: `useDepositPrefill` puede re-proponer la seña mientras llega la respuesta, y con las filas capturadas se pisaría. Además el empleado ahora recibe recargos, así que `singlePaymentRow` (dependencia de `useDepositPrefill`) cambia al cargar los medios; el hook solo actúa ante cambios de modo, total o `pendingEntry`, y se verifica con una prueba manual.
 
+### 4.7 Precarga de los datos del cobro (etapa 9; requisito 14, Q12 y Q13 ✅)
+
+**Servidor:** sin acciones nuevas. Se reusan `getPosPaymentMethodsAction` (4.6) y `getPosStoreDataAction` (4.2, con `sections: ['checkoutSettings', 'nextSaleNumber']`). Mismos permisos (`can_create_orders`), misma entrada y mismos errores; lecturas puras, sin transacción, sin bloqueos, sin efectos. La única novedad de servidor es que ahora se llaman **fuera del diálogo** y, en el refresco, una vez cada 10 minutos de uso del cobro. Sigue valiendo que el servidor es la autoridad al cobrar (`getPosOrderContextData`, `check-payment-methods-allowed.ts`): una lista vieja solo puede hacer que el cajero vea un medio que el servidor rechaza (y entonces se recarga, igual que hoy).
+
+**Cliente. Piezas nuevas** (todas en `features/sales/`):
+
+| Pieza | Qué es |
+|---|---|
+| `types/pos-payment-methods.types.ts` | `PosPaymentMethodsState`, `PosPaymentMethodsContextValue` |
+| `context/pos-payment-methods-context.tsx` | `PosPaymentMethodsProvider` y `PosPaymentMethodsContext` (la máquina de estados de los medios) |
+| `hooks/use-pos-payment-methods.ts` | Lee el contexto (lanza si no hay proveedor, como `usePosStartup`) |
+| `hooks/use-pos-checkout-data.ts` | Lo único que lee el diálogo: medios + ajustes + número de venta, el arranque del diálogo (refresco, respaldo) y `reloadMethods` |
+| `utils/reconcile-payment-rows.ts` | Función pura: filas con un medio que ya no se ofrece → primer medio ofrecido |
+| `utils/is-pos-checkout-data-stale.ts` | Función pura: `(loadedAt, now) → boolean` con el umbral |
+| `constants/pos.ts` | `POS_CHECKOUT_DATA_MAX_AGE_MS = 10 * 60 * 1000` |
+
+```ts
+// features/sales/types/pos-payment-methods.types.ts
+import type { PosMethodsStatus } from '@/features/sales/types/checkout-form.types'
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
+
+export interface PosPaymentMethodsState {
+  /** `${storeId}:${branchId}` the answer is for; null before the first request. */
+  key: string | null
+  /** 'loading' | 'ready' | 'error' | 'offline' (the 8b states, same meaning). */
+  status: PosMethodsStatus
+  /** Null in error / offline / while there is no answer for this key. */
+  methods: BranchPaymentMethodRow[] | null
+  /** Date.now() of the last answer with status 'ready' (the age of the data); null otherwise. */
+  loadedAt: number | null
+}
+
+/** What the context exposes: `status` / `methods` / `loadedAt` are ALWAYS those of the current key
+ *  (another key's data is never read: it comes back as `loading`). */
+export interface PosPaymentMethodsContextValue extends PosPaymentMethodsState {
+  /** The checkout opened: ask now if nothing is on its way (retry if not 'ready', quiet refresh if stale). */
+  ensureFresh: () => void
+  /** Ask again showing `loading` (keeps the previous list meanwhile): «Reintentar» and a rejected method. */
+  reload: () => void
+}
+```
+
+**Proveedor (`PosPaymentMethodsProvider`).** Vive en `pos-page.tsx` entre `PosStartupProvider` y `PosCheckoutProvider` (`:13-14`), así que no se desmonta al cerrar el cobro ni al cambiar de barra a `PosHeader`. Lee `selectedStore?.id` y `selectedBranch?.id` de los contextos que ya están arriba (`useSelectedStore`, `useSelectedBranch`); `branchId` es **la sucursal de la caja**, la misma que recibe el diálogo (4.6; no la de retiro).
+
+- **Clave:** `key = storeId && branchId ? `${storeId}:${branchId}` : null`.
+- **Estado y refs** (patrón de `pos-startup-context.tsx:63-84`): `state`, `stateRef` (lo que leen los callbacks tras un `await`), `requestRef` (contador), `inFlightRef` (`{ key, requestId } | null`).
+- **`load(mode)`**, único camino que pide (`'blocking'` o `'quiet'`):
+  1. `requestId = ++requestRef.current`; `inFlightRef = { key, requestId }`.
+  2. `blocking`: publica `{ key, status: 'loading', methods: <los de esa clave si había, si no null>, loadedAt: <ídem> }`. Conserva la lista previa mientras carga (lo que hoy pasa en «Reintentar»: `methodsStatus` pasa a `loading` pero `branchPaymentMethods` sigue). `quiet`: **no publica nada** hasta la respuesta.
+  3. `try { outcome = { status: 'fulfilled', value: await getPosPaymentMethodsAction({ storeId, branchId }) } } catch (reason) { outcome = { status: 'rejected', reason } }` y `resolvePosMethodsLoad(outcome)` (8b, sin cambios) → `{ status, methods }`.
+  4. Si `requestId !== requestRef.current` se **descarta** (otra clave, otro pedido más nuevo, desmontaje). Una respuesta de A que llega después de pasar a B nunca se publica.
+  5. **Una actualización silenciosa que falla no degrada una lista `ready`:** si `mode === 'quiet'`, la respuesta no es `ready` y el estado actual es `ready` para esa clave, no se publica nada (se conserva la última lista buena y su `loadedAt`; el próximo refresco lo reintenta). En cualquier otro caso se publica `{ key, status, methods, loadedAt: status === 'ready' ? Date.now() : null }`.
+- **Precarga en inactividad:** `const ready = useDeferredReady(!!storeId && !!branchId)` (una segunda instancia del hook de la etapa 3; el mismo criterio que `preloadPosLazyDialogs`, `pos-page-content.tsx:90-96`, pero con la sucursal, porque sin ella no hay pedido) y un efecto `[ready, key]`: si `!ready || !key` no hace nada; si ya hay estado para esa clave (`stateRef.current.key === key`) o un pedido en vuelo para ella, tampoco; si no, `load('blocking')`. Como el candado de `useDeferredReady` queda en `true`, **un cambio de tienda o de sucursal después de la primera vez pide de inmediato** (no espera otra inactividad).
+- **`ensureFresh()`** (lo llama el diálogo al abrirse):
+  - sin clave → nada;
+  - pedido en vuelo para la clave → nada (el diálogo espera en `loading` el **mismo** pedido: no se duplica);
+  - sin estado para la clave (la precarga todavía no empezó: se abrió el cobro antes de la inactividad) → `load('blocking')`; el efecto de precarga, cuando llegue su turno, ve el estado y no repite;
+  - `ready` y `isPosCheckoutDataStale(loadedAt, Date.now())` → `load('quiet')` (**refresco en segundo plano: el estado sigue `ready`, el cobro abre al instante con lo que hay**);
+  - `ready` y fresco → nada (cero pedidos);
+  - `error` u `offline` → `load('quiet')` (reintento solo, para recuperarse cuando vuelva la red; el aviso de 8b sigue visible hasta que llegue una respuesta buena y no parpadea a `loading`).
+- **`reload()`**: sin clave → nada; si no, `load('blocking')`.
+- **Limpieza:** un efecto `[key]` que, si `key` pasa a `null`, hace `requestRef.current++` e `inFlightRef = null`; y al desmontar, `requestRef.current++` (nada se publica en un proveedor desmontado).
+- **Lectura:** el valor del contexto es `state` si `state.key === key`, y `{ key, status: 'loading', methods: null, loadedAt: null }` si no. Con `key === null` (sin sucursal) queda en `loading`, igual que hoy (el efecto de `:159` salía sin tocar `methodsStatus`, que arrancaba en `loading`).
+- **`isPosCheckoutDataStale(loadedAt, now)`**: `loadedAt === null` → `false` (no hay edad que medir; los estados sin `ready` los cubre el reintento); si no, `now - loadedAt > POS_CHECKOUT_DATA_MAX_AGE_MS` (estricto: a los 10 minutos justos todavía es fresco).
+
+**Arranque (`PosStartupProvider`): una sección más.** `refreshCheckoutData: () => Promise<void>` en `PosStartupContextValue` (`types/pos-startup.types.ts:53-64`), implementado con el `reloadSections` que ya existe (`pos-startup-context.tsx:171-193`):
+
+```ts
+const refreshCheckoutData = useCallback(
+  () =>
+    reloadSections(['checkoutSettings', 'nextSaleNumber'], (prev, data) => ({
+      ...prev,
+      // A part that fails keeps what it had (no downgrade to null)
+      checkoutSettings: data?.checkoutSettings?.ok ? data.checkoutSettings.value : prev.checkoutSettings,
+      nextSaleNumber: data?.nextSaleNumber?.ok ? data.nextSaleNumber.value : prev.nextSaleNumber,
+    })),
+  [reloadSections],
+)
+```
+Es **un** pedido para las dos partes. Hereda las guardas de `reloadSections`: se descarta si cambió la tienda, el contador de pedidos o la marca de esas partes (`:187-189`), y no vuelve a poner el turno en `pending` (no toca `shiftSeed`). `refreshSaleNumber` queda como está (lo usa `onSuccess`, `pos-page-content.tsx:592`).
+
+**`usePosCheckoutData({ storeId, branchId })`** (lo único que lee `PosCheckoutFormContent`):
+
+```ts
+const methods = usePosPaymentMethods()
+const { storeData, refreshCheckoutData } = usePosStartup()
+const startupData = storeData && storeData.storeId === storeId ? storeData : null   // never another store's
+const checkoutSettings = startupData?.checkoutSettings ?? null
+const orderNumber = startupData?.nextSaleNumber ?? null
+
+// Frozen at open: was the list older than the limit when the checkout opened?
+const staleAtOpenRef = useRef(isPosCheckoutDataStale(methods.loadedAt, Date.now()))
+const askedStartupRef = useRef(false)
+
+useEffect(() => { methods.ensureFresh() }, [])                       // once per open (StrictMode: ensureFresh dedupes)
+
+useEffect(() => {
+  if (askedStartupRef.current) return
+  // The store's data is still on its way: it brings both parts, wait
+  if (!startupData || startupData.status === 'loading') return
+  const missing = startupData.checkoutSettings === null || startupData.nextSaleNumber === null
+  if (missing || staleAtOpenRef.current) {
+    askedStartupRef.current = true
+    void refreshCheckoutData()                                       // backup (part failed) or quiet refresh (stale)
+  }
+}, [startupData, refreshCheckoutData])
+
+const reloadMethods = useCallback(() => { methods.reload(); void refreshCheckoutData() }, [methods.reload, refreshCheckoutData])
+return { checkoutSettings, orderNumber, branchPaymentMethods: methods.methods, methodsStatus: methods.status, reloadMethods }
+```
+- **Respaldo (Q13):** la parte `checkoutSettings` o `nextSaleNumber` del arranque en `null` con la tienda ya respondida (falló la parte, o `status: 'error'`) → **un** `refreshCheckoutData()` por apertura. Desviación respecto del diseño esperado: el respaldo **no** llama a `getPosCheckoutSettingsAction` ni a `getLastSaleNumberAction`; pide las dos partes con `getPosStoreDataAction` por el estado del arranque, así lo que se cargue lo ven también la página (monto mínimo, `pos-page-content.tsx:122`) y el header, y es un pedido en vez de dos. Mismo control de acceso (`can_create_orders`). Esas dos acciones se quedan sin llamadores de cliente y no se borran (fuera de alcance).
+- **Refresco por edad (Q12):** `staleAtOpenRef` se calcula una vez al montar; si los medios tienen más de 10 minutos, `ensureFresh()` lanza el refresco silencioso de los medios y este hook pide también ajustes y número (ver Q14). El diálogo no muestra ningún estado de carga por esto.
+- **El número que muestra el diálogo mientras está abierto:** sale del estado del arranque, así que cambia solo si llega una respuesta (el respaldo, el refresco o el `refreshSaleNumber` de `onSuccess`). Tras un cobro con resultado, `onSuccess` pide `refreshSaleNumber` (`pos-page-content.tsx:592`, sin cambios): el pedido se hace después de que `createPosOrderAction` volvió, con la orden ya confirmada, así que trae el número siguiente; el diálogo se cierra a la vez (`closeDialog` + `reset`), y la próxima apertura ya lo muestra. Verificado: el header ya funcionaba así desde la etapa 2.
+
+**El diálogo (`pos-checkout-form-content.tsx`)**, lo que cambia:
+1. Se borran `orderNumber` (`:86`), `branchPaymentMethods` (`:88`), `checkoutSettings` (`:89`), `methodsReloadKey` (`:91`), `methodsStatus` (`:93`), `methodsRequestRef` (`:95`), el efecto del número (`:145-152`) y el efecto de ajustes y medios (`:154-200`); y los imports `getLastSaleNumberAction`, `getPosCheckoutSettingsAction`, `getPosPaymentMethodsAction`, `resolvePosMethodsLoad` y los dos tipos que dejan de usarse.
+2. Entra `const { checkoutSettings, orderNumber, branchPaymentMethods, methodsStatus, reloadMethods } = usePosCheckoutData({ storeId, branchId })`.
+3. «Reintentar» (`:576`) y el rechazo de un medio (`:439`) llaman `reloadMethods`.
+4. **Reconciliación de filas (revisión 7, la parte delicada).** Un efecto propio, declarado **después** del que mantiene `paymentsRef` (`:112-114`):
+   ```ts
+   useEffect(() => {
+     if (!branchPaymentMethods) return
+     const next = reconcilePaymentRows(paymentsRef.current, branchPaymentMethods, checkoutSettings?.fiadoEnabled)
+     if (next) setValues({ payments: next })
+   }, [branchPaymentMethods, checkoutSettings?.fiadoEnabled, setValues])
+   ```
+   `reconcilePaymentRows(rows, methods, fiadoEnabled)` es el cuerpo del bloque de `:179-195` sin cambios de regla: `offered = resolvePaymentMethods(methods, fiadoEnabled)`; si `offered.length > 0` y alguna fila no está en `offered` (por `paymentMethodKey`), devuelve las filas con esas movidas a `paymentRowMethod(offered[0], methods)`; si no, `null`. Reglas: no muta, no agrega ni quita filas, no toca montos.
+   - **Corre al montar con datos ya cargados** (antes solo corría al llegar la respuesta): con la precarga, `branchPaymentMethods` ya es no nulo en el primer render, y un efecto con esa dependencia corre en el montaje. Si el dueño apagó un medio mientras tanto, una fila que quedó en ese medio (el formulario conserva sus valores al cerrar, `pos-checkout-form-dialog.tsx:29-30`) pasa al primero ofrecido.
+   - **Lee `paymentsRef.current`**, no `values.payments` capturado: a esa altura `useDepositPrefill` puede haber re-propuesto la fila (revisión 6).
+   - **No pisa la seña por defecto.** Orden de efectos en el montaje: los del hijo (`CheckoutSingleStep`, `useDepositPrefill`) corren antes que los del padre; su primera corrida **nunca escribe** (`calculate-deposit-prefill.ts:67-73`). Después el efecto de reconciliación escribe, como mucho, el **medio** de una fila. Cuando `payments` cambia, `useDepositPrefill` corre de nuevo, pero con el mismo modo y el mismo total y sin `pendingEntry` no hay rama que escriba (`:99-113` devuelve `null`); con `pendingEntry` activo (modo «Reservar» abierto sin filas) no hay filas que reconciliar. El monto de la seña queda como estaba. Prueba manual 8 de la etapa 9 y tests de la función pura.
+   - **Corre también** cuando llega una lista nueva (refresco, recarga tras un rechazo) o cambia `fiadoEnabled`, y es idempotente: con las filas ya ofrecidas devuelve `null`. `setValues` tiene que ser estable (se usa así en los demás efectos del archivo, `:240-244`); el implementador lo confirma y, si no lo fuera, lo lee de un ref como `paymentsRef`.
+5. `handleComplete` y `surchargeTotal` siguen leyendo `branchPaymentMethods` (ahora del hook); `canSubmit` sigue con `methodsStatus === 'error'` y **`loading` no bloquea** (`:276-288`, sin cambios).
+
+**Estados de 8b y Q11: sin cambios.** `error`, `offline` y `loading` significan lo mismo y se ven igual (`checkout-single-step.tsx:398-412`, `payment-item.tsx`); lo único nuevo es de dónde salen y que un estado `ready` puede venir de una precarga o de un refresco silencioso.
+
 ## 5. Cambios en código existente
 
 No se toca ningún camino que escriba órdenes, pagos o reembolsos: `createPosOrderAction`, `previewPosCartAction`, `use-offline-order-sync.ts`, los servicios de ventas y los de caja que escriben **no se modifican** (`Grep` de cada uno confirma que solo `pos-page-content.tsx` y el checkout los llaman, y esos llamados no cambian). Lo único del flujo de cobro que se toca es `onSuccess` del diálogo de checkout, y solo cambia a qué función apunta `fetchNextSaleNumber` (ver abajo): `setCartItems([])`, `router.refresh()` y el evento `POS_SALE_COMPLETED_EVENT` se quedan como están (`pos-page-content.tsx:591-601`).
@@ -315,11 +464,28 @@ No se modifica `getBranchPaymentMethodsAction`, `getMainBranchPaymentMethodsActi
 
 **Etapa 4:** `features/layout/components/private-shell.tsx` (ver 6.3). Zona ajena. Es independiente de las demás: se mergea primero.
 
-**Etapa 5:** `pos-page-content.tsx` y un archivo `features/sales/components/pos-lazy-dialogs.tsx` (nuevo) con los `dynamic(...)`. Sin precarga del chunk (ver 6.4).
+**Etapa 5:** `pos-page-content.tsx` y un archivo `features/sales/components/pos-lazy-dialogs.tsx` (nuevo) con los `dynamic(...)` y `preloadPosLazyDialogs()`. **Con precarga en inactividad** (decisión del usuario, 2026-12-04, ver «Lo que cambió al implementar»): sin ella, con el chunk sin bajar y sin red, el POS se caía al abrir el checkout o la cola (ver 6.4).
 
 **Etapa 6:** `hooks/use-pos-product-search.ts`, `pos-page-content.tsx` (`variantResults`, `:216-245`), `features/sales/utils/map-pos-search-results.ts` (nuevo), tipos, esquema, datos, servicio y acción (4.3). `getProductsAction`, `getPosVariantPricesAction` y `getPosStockAvailabilityAction` **no se tocan** (el segundo queda sin llamador en la app pero tiene su test en `features/sales/__tests__/pos-pricing-actions-auth.test.ts`; el tercero lo sigue usando el carrito en `pos-page-content.tsx:186` y el stock de retiro en `use-pickup-branch-stock.ts:28`).
 
 **Etapa 7:** solo medición, documentación y, si hace falta, una migración (3.2).
+
+**Etapa 9 (precarga de los datos del cobro, Q12 y Q13; depende de las etapas 8b, 2 y 5, ver `tasks.md`):** no se toca ningún camino que escriba órdenes, pagos o reembolsos (`createPosOrderAction`, `previewPosCartAction`, `use-offline-order-sync.ts`, `handleComplete` y `queueSale` quedan como están; `onSuccess` de `pos-page-content.tsx` no cambia). Lo único del cobro que se modifica es **de dónde lee** el diálogo.
+
+| Archivo | Cambio | Por qué |
+|---|---|---|
+| `features/sales/types/pos-payment-methods.types.ts` (nuevo) | `PosPaymentMethodsState`, `PosPaymentMethodsContextValue` (4.7) | Contrato del proveedor |
+| `features/sales/context/pos-payment-methods-context.tsx` (nuevo) | `PosPaymentMethodsProvider`: clave, `load`, precarga en inactividad, `ensureFresh`, `reload`, descarte de respuestas viejas (4.7) | Requisito 14 |
+| `features/sales/hooks/use-pos-payment-methods.ts` (nuevo) | Lee el contexto | |
+| `features/sales/hooks/use-pos-checkout-data.ts` (nuevo) | Medios + ajustes + número, refresco por edad, respaldo y `reloadMethods` (4.7) | El diálogo queda sin pedidos propios |
+| `features/sales/utils/reconcile-payment-rows.ts`, `utils/is-pos-checkout-data-stale.ts` (nuevos) | Funciones puras (4.7) | Testeables sin montar el diálogo |
+| `features/sales/constants/pos.ts` | `POS_CHECKOUT_DATA_MAX_AGE_MS` | Q12 |
+| `features/sales/components/pos-page.tsx` (`:13-14`) | Suma `PosPaymentMethodsProvider` entre `PosStartupProvider` y `PosCheckoutProvider` | Que el estado sobreviva al cierre del diálogo |
+| `features/sales/context/pos-startup-context.tsx` (`:195-221`) y `types/pos-startup.types.ts` (`:53-64`) | `refreshCheckoutData` (ajustes y número en un pedido) | Respaldo, refresco y recarga tras un rechazo (Q13) |
+| `features/sales/components/checkout-form/pos-checkout-form-content.tsx` | Borra los tres pedidos y sus estados (`:86-95, 145-200`); usa `usePosCheckoutData`; `:439` y `:576` llaman `reloadMethods`; efecto de reconciliación nuevo sobre `paymentsRef` (4.7). `canSubmit`, `handleComplete` y la vista de confirmación no cambian | Requisito 14 |
+| Cinco fixtures de tests que arman un `PosStartupContext.Provider` (`pos-cash-shift-branch-and-scan.test.tsx:301`, `pos-page-content-lazy-mount.test.tsx:198`, `pos-page-content-sale-event.test.tsx:185`, `pos-page-content-shortcuts.test.tsx:195`, `use-pos-selection-sync.test.tsx:80`) | Suman `refreshCheckoutData: async () => {}` al valor | El tipo del contexto gana un campo; solo tipos, ninguna lógica |
+
+No se modifica: `pos-checkout-form-dialog.tsx` (sigue montando el contenido con `isOpen`), `steps/checkout-single-step.tsx`, `payment-item.tsx`, `use-deposit-prefill.ts`, `calculate-deposit-prefill.ts`, `resolve-pos-methods-load.ts`, `use-deferred-ready.ts`, `pos-lazy-dialogs.tsx`, `pos-page-content.tsx` (el `fetchNextSaleNumber` de `onSuccess` ya hace lo que hace falta), ninguna acción ni dato de servidor, ningún archivo de `features/stores/` ni de `features/cash-registers/`, ni `messages/*.json` (sin textos nuevos). Las acciones `getPosCheckoutSettingsAction` y `getLastSaleNumberAction` quedan sin llamadores de cliente y **no se borran**.
 
 ## 6. Interfaz
 
@@ -399,7 +565,7 @@ Las dos consultas que dependen del usuario se lanzan **después** de las puertas
 `features/sales/components/pos-lazy-dialogs.tsx` define con `next/dynamic` (el `import()` va literal dentro de `dynamic()` y a nivel de módulo, como exige la guía de lazy loading) los componentes `PosCheckoutFormDialog`, `OpenCashShiftDialog`, `CloseCashShiftDialog`, `CashMovementDialog`, `PaySupplierPaymentDialog`, `PosLastOrdersDrawer`, `PosOfflineQueueDrawer` y `PosCashShiftPanel`. Reglas:
 - Los que hoy se montan condicionalmente (`isOpenCashShiftDialogOpen && …`) siguen así: el chunk baja la primera vez que se abren.
 - Los que hoy están siempre montados (checkout, los dos cajones, el panel) se montan recién la **primera vez** que se piden y de ahí en adelante quedan montados (un latch `hasOpened`), porque guardan estado: `PosCheckoutFormDialog` tiene `successData` y su overlay (`pos-checkout-form-dialog.tsx:17`), y desmontarlo tras cobrar cortaría la pantalla de éxito.
-- **Sin precarga del chunk del checkout** (revisión 1, hallazgo 11): ningún requisito la pide. Se agrega solo si el "después" de la etapa 5 muestra demora en el primer cobro (y ahí se pregunta).
+- ~~Sin precarga del chunk del checkout~~ (revisión 1, hallazgo 11). **Reemplazado el 2026-12-04:** la revisión de código de la etapa 5 mostró que, sin red y con el chunk sin bajar, el POS se caía al abrir el checkout o la cola sin conexión; el usuario decidió precargar los ocho componentes en inactividad (`preloadPosLazyDialogs()`, después de que la grilla esté lista, en todos los tamaños de pantalla).
 - `ssr: false` no se usa: no ayuda y la guía avisa que solo vale en componentes cliente.
 
 ### 6.5 Diálogo de cobro: medios de pago de la sucursal (etapa 8b)
@@ -414,10 +580,22 @@ Las dos consultas que dependen del usuario se lanzan **después** de las puertas
 - **Atajos de teclado:** sin cambios (el diálogo conserva Enter para confirmar; con `canSubmit` falso no confirma).
 - **Textos nuevos** (`messages/es.json` y `en.json`, en el espacio de nombres de pagos del checkout que ya usa `payment-item.tsx` con `tPay`; el implementador confirma la ruta): `checkout.methodsError`, `checkout.methodsOffline`, `checkout.methodsRetry`.
 
+### 6.6 Diálogo de cobro: datos precargados (etapa 9)
+
+- **Sin cambios visibles de diseño.** No hay componentes, pantallas ni textos nuevos (`messages/*.json` no se toca). Los componentes son los de 6.5.
+- **Primera apertura con la precarga hecha:** el cobro abre con los medios, los ajustes y el número ya cargados: sin «Cargando…» y sin un solo pedido (Network).
+- **Primera apertura con la precarga todavía en curso o sin empezar:** la fila de medios muestra «Cargando…» como hoy en `loading` (menú de un medio) y el número muestra «—» si el arranque aún no lo tiene; **`loading` no bloquea el confirmar** (4.6). Es **el mismo** pedido de la precarga (o el que lanza `ensureFresh` si la inactividad no llegó): nunca dos.
+- **Refresco de más de 10 minutos:** invisible. No hay spinner ni parpadeo; si la lista cambió, el menú se actualiza solo y la reconciliación mueve las filas con un medio apagado.
+- **`error` y `offline`:** el aviso con «Reintentar» de 6.5, igual que antes, visible sin abrir el menú. Al abrir el cobro se reintenta solo, en silencio: el aviso desaparece cuando llega una respuesta buena y no pasa por `loading` mientras tanto.
+- **Atajos de teclado:** sin cambios (Enter, 1, 2, 3 del diálogo; ver 6.5). Los de la pantalla no se tocan.
+- **Estados vacío / cargando / error de la pantalla:** los de 6.2 y 6.5.
+
 ## 7. Permisos
 
 | Acción / pantalla | Permiso |
 |---|---|
+| Precarga y refresco de los medios (etapa 9) | `getPosPaymentMethodsAction`, sin cambios (4.6): `can_create_orders` + sucursal de esa tienda. Se pide sin que nadie abra el cobro, pero solo quien ya está en el POS (la lista de tiendas del POS exige el mismo permiso) |
+| Ajustes y número del diálogo (etapa 9) | Parte del arranque (`getPosStoreDataAction`, `can_create_orders`), sin cambios |
 | `/new-sale` (pantalla) | Sesión (`requireAuth` en `PrivateShell`). Sin cambios |
 | `getPosStartupAction` | Sesión; la tienda solo si está en la lista de `getUserPosStoresService` (dueño, o empleado activo con `can_create_orders`) |
 | `getPosStoreDataAction` | `requireStoreAccessForAction(storeId, userId, 'can_create_orders')` |
@@ -474,6 +652,31 @@ Cuando dice "hoy" es lo que hace el código actual. "Sin conexión" aquí es per
 | Venta cobrada: refrescos | `fetchNextSaleNumber` pide la parte `nextSaleNumber`; el header ahora también se actualiza; "Últimas órdenes" recarga con `POS_SALE_COMPLETED_EVENT` (R-11), y el cajón también | Contexto; hooks sin cambios de disparadores |
 | Venta en cola (sin conexión) | Sin `result`: no se emite el evento (igual que hoy, `pos-page-content.tsx:600`); lo emite la sincronización al subir | Sin cambios |
 
+### 8.1 Casos de la etapa 9 (precarga de los datos del cobro)
+
+| Caso | Qué pasa | Dónde se maneja |
+|---|---|---|
+| Abrir el cobro con la precarga hecha (menos de 10 minutos) | Cero pedidos: medios del proveedor, ajustes y número del arranque | `ensureFresh` (no pide), `usePosCheckoutData` |
+| Cerrar y reabrir el cobro | Cero pedidos: el estado vive en el proveedor, que no se desmonta con el diálogo | Posición en `pos-page.tsx` |
+| Abrir el cobro con la lista de más de 10 minutos | Abre al instante con lo que hay; pide en segundo plano medios (y ajustes y número, Q14) sin pasar por `loading`; al llegar, el menú se actualiza y la reconciliación corre. Si la respuesta falla, la lista buena se conserva | `load('quiet')`, `staleAtOpenRef`, regla 5 de `load` |
+| Primera apertura antes de que termine la precarga | La fila de medios en `loading` (no bloquea el confirmar); el pedido en vuelo es el mismo, sin duplicado; al llegar reconcilia | `inFlightRef` en `ensureFresh` |
+| Primera apertura antes de la inactividad (no hay pedido aún) | `ensureFresh` lo lanza en ese momento; cuando llega la inactividad, el efecto de precarga ve el estado y no repite | `stateRef.key === key` en el efecto de precarga |
+| La precarga falló (sin red, 5xx) | Estado `offline` o `error` como en 8b. Al abrir el cobro se reintenta en silencio; si la red volvió, pasa a `ready` y las filas se reconcilian; si no, queda el aviso | `ensureFresh` con `error`/`offline` |
+| Se corta la red con una lista `ready` ya cargada | El cobro abre con la **última lista buena** (antes mostraba los seis medios); el refresco silencioso falla y no la degrada; la venta va a la cola y el servidor valida al sincronizar (si rechaza el medio, `reloadMethods`) | Regla 5 de `load`; `resolve-pos-order-error.ts` sin cambios |
+| Cambio de sucursal o de tienda con el cobro cerrado | La clave cambia: pide de nuevo de inmediato (el candado de `useDeferredReady` ya está en `true`); lo de la otra clave nunca se lee (queda `loading`); la respuesta vieja se descarta por `requestRef` | Clave `${storeId}:${branchId}`, lectura derivada |
+| Cambio de tienda o sucursal con el cobro abierto (borde: el modal tapa los selectores y los atajos de la pantalla están deshabilitados; solo llega por `pos:requestStoreChange`) | Los medios pasan a `loading` y se piden de nuevo; nunca se ofrecen los de la sucursal anterior; al llegar, la reconciliación corre | Idem |
+| Sin sucursal elegida (`branchId` vacío) | Sin clave: no pide, queda `loading` como hoy (`:159`) | `key === null` |
+| El servidor rechaza un medio, o `PAY_LATER`, `SURCHARGE_CHANGED` y similares (`resolve-pos-order-error.ts`) | `reloadMethods`: medios con `blocking` (mantiene la lista y muestra `loading`) y `refreshCheckoutData` (ajustes y número). Las filas se corrigen cuando llega la lista | `usePosCheckoutData.reloadMethods` |
+| Dos «Reintentar» seguidos, o un rechazo con un pedido en curso | Gana el último; los anteriores se descartan | `requestRef` |
+| El arranque no trajo ajustes o número (la parte falló o la tienda quedó en `error`) | Un solo `refreshCheckoutData` por apertura. Si la tienda sigue en `loading` espera (el arranque trae las dos partes). Sin red, las partes quedan en `null` y el diálogo funciona como hoy sin red (ajustes `null`, número «—») | `askedStartupRef` |
+| Número de venta tras cobrar | Con resultado: `onSuccess` pide `refreshSaleNumber` y el siguiente cobro muestra el número nuevo (header y diálogo comparten la fuente) | `pos-page-content.tsx:592` (sin cambios) |
+| Cobro a la cola (sin red) | Sin `result`: `refreshSaleNumber` falla y el número **no sube**; el próximo cobro muestra el mismo (antes mostraba «—» sin red). Es solo para mostrar: la orden toma su número real al subir (Q15) | `refreshSaleNumber` ya conserva el número previo si falla (`pos-startup-context.tsx:208-215`) |
+| Otra terminal u otra venta hacen subir el número | El diálogo muestra uno atrasado hasta el próximo cobro propio o el refresco de 10 minutos. El header ya funcionaba así desde la etapa 2; solo se muestra | Q14 |
+| Un empleado pierde el permiso con el POS abierto | El siguiente pedido de medios (reintento al abrir, refresco, cambio de clave) devuelve error: estado `error` de 8b | 4.6 |
+| Reloj del dispositivo | La edad usa `Date.now()`; si el reloj se corre hacia atrás no refresca hasta que lo alcance. Aceptado: el servidor valida al cobrar | `isPosCheckoutDataStale` |
+| `StrictMode` en desarrollo | Los efectos corren dos veces: `ensureFresh` y el efecto de precarga se protegen con `inFlightRef` y `stateRef`, y `askedStartupRef` evita el segundo `refreshCheckoutData`. Medir con `build` + `start` (D11) | Proveedor y hook |
+| Cola de server actions de Next (una por vez por cliente) | La precarga de medios entra a la cola junto con los dos widgets diferidos (misma inactividad). Si el cajero abre el cobro en esa ventana, espera en `loading` lo mismo que esperaba antes (el pedido de apertura hacía la misma cola) | Medir en la prueba manual |
+
 ## 9. Tests
 
 Unitarios con `bun run test <filtro>`; antes de usar un filtro, listar qué archivos agarra (estándar §4) y **no correr nunca un `*.integration.test.ts`**. Los de base son `*.dbtest.ts`: se escriben y **no se corren** salvo que Horacio lo pida (requisito 8).
@@ -522,6 +725,26 @@ Unitarios con `bun run test <filtro>`; antes de usar un filtro, listar qué arch
 
 Siguen valiendo en todas las etapas: los tests de `__tests__/features/sales/` que no se nombran arriba y los de `__tests__/features/cash-registers/`, además de `bunx tsc --noEmit` y `bun lint` sin errores nuevos.
 
+**Etapa 9 (precarga de los datos del cobro).** Sin `*.dbtest.ts` nuevos: no hay servidor nuevo. Todos unitarios.
+- `__tests__/features/sales/pos-payment-methods-context.test.tsx` (proveedor real con `SelectedStoreProvider` y `SelectedBranchProvider` reales; se mockea `get-pos-payment-methods.action` y, para controlar la inactividad, `use-deferred-ready`; reloj con `setSystemTime`):
+  - no pide antes de `ready` ni sin sucursal; pide **una** vez cuando `ready` y hay clave;
+  - `ensureFresh` con un pedido en vuelo **no** lanza otro (se prueba abriendo mientras la promesa está pendiente);
+  - `ensureFresh` antes de la inactividad lanza el pedido y la llegada de `ready` después **no** lo repite;
+  - `ensureFresh` con datos `ready` de menos de 10 minutos no pide; con más de 10 pide **una** vez en segundo plano y `status` **nunca** pasa por `loading` (se observa cada render); a los 10 minutos justos no pide;
+  - refresco silencioso que devuelve error o rechaza **conserva** la lista y el `loadedAt` (no degrada a `error` ni `offline`);
+  - `ensureFresh` con `error` y con `offline` reintenta en silencio y, si la respuesta es buena, pasa a `ready` con la lista; si vuelve a fallar queda como estaba;
+  - cambio de sucursal y de tienda: pide de nuevo de inmediato, la lectura es `loading` con `methods: null` hasta que llega, y la respuesta de la clave anterior que llega **después** se descarta (en los dos órdenes de llegada);
+  - `reload` muestra `loading` conservando la lista previa y aplica solo el último de dos `reload` resueltos en desorden;
+  - la clave pasa a `null` con un pedido en vuelo: la respuesta no se publica; desmontar con un pedido en vuelo no publica ni lanza;
+  - `outcome` rechazada → `offline`, con `hasError` → `error`, éxito con `[]` → `ready` con `[]` (usa `resolvePosMethodsLoad`, que no cambia).
+- `__tests__/features/sales/use-pos-checkout-data.test.tsx` (`PosStartupContext` de prueba y proveedor de medios con la acción mockeada): ajustes y número salen del arranque y **no** hay llamadas a `getPosCheckoutSettingsAction`, `getLastSaleNumberAction` ni a `getPosPaymentMethodsAction` cuando todo está fresco; `storeData` de **otra** tienda no se lee; parte `checkoutSettings` o `nextSaleNumber` en `null` con la tienda `ready` o `error` → **un** `refreshCheckoutData` (no uno por render ni uno por reabrir en el mismo montaje); con `storeData.status === 'loading'` no pide y, al pasar a `ready` con las partes, tampoco; lista de más de 10 minutos al montar → `ensureFresh` y **un** `refreshCheckoutData`; `reloadMethods` llama `reload` y `refreshCheckoutData`.
+- `__tests__/features/sales/reconcile-payment-rows.test.ts`: todas las filas ofrecidas → `null`; una fila con un medio que ya no se ofrece → pasa a `offered[0]` conservando el monto y sin tocar las otras; lista con todo apagado (`offered` vacío) → `null`; medio personalizado borrado (`customKey`) → se mueve; `fiadoEnabled` agrega o quita el medio fiado de lo ofrecido; no muta la entrada; el largo del arreglo no cambia (nunca agrega ni quita filas). Es la guarda de «no pisar la seña por defecto»: el monto de la fila no cambia.
+- `__tests__/features/sales/is-pos-checkout-data-stale.test.ts`: `null` → `false`; 9 min 59 s → `false`; 10 min justos → `false`; 10 min y 1 ms → `true`.
+- Ampliar `__tests__/features/sales/pos-startup-context.test.tsx`: `refreshCheckoutData` pide **un** `getPosStoreDataAction` con `sections: ['checkoutSettings', 'nextSaleNumber']`; mantiene el resto del estado (sucursales, `shiftSeed`); una parte que falla conserva la anterior; se descarta si la tienda cambió en el medio; no pone la semilla del turno en `pending` (misma verificación que la de `refreshSaleNumber`).
+- Los cinco tests con fixtures del contexto (lista en la sección 5) siguen pasando con el campo agregado.
+- Si el contenido del diálogo se puede montar con el proveedor de medios, el contexto de arranque y las acciones mockeadas: abrir con datos precargados hace **cero** llamadas a las acciones, y con una fila cuyo medio ya no se ofrece corrige la fila **al montar** leyendo `paymentsRef` sin cambiar su monto. Si no se puede montar (el árbol arrastra mucho: `checkout-methods-status.test.tsx` ya tuvo que limitarse a `CheckoutSingleStep`), se cubre con las funciones puras de arriba y la prueba manual 8 y 9, y se anota en el informe.
+- **Siguen pasando sin cambios:** `checkout-methods-status.test.tsx` (`CheckoutSingleStep` recibe los mismos props), `resolve-pos-methods-load.test.ts`, `get-pos-payment-methods.action.test.ts`, `get-pos-checkout-settings.action.test.ts`, `use-deferred-ready.test.ts`, `use-my-cash-shift-seed.test.tsx` (usa el proveedor real) y los de página de las etapas 2, 5 y 8.
+
 ## 10. Decisiones técnicas
 
 - ✅ **D1 = Q1: los datos de arranque se piden con una acción llamada desde el cliente** (opción (a), decidido por el usuario en el punto de control). Ver Q1 más abajo.
@@ -569,6 +792,18 @@ Siguen valiendo en todas las etapas: los tests de `__tests__/features/sales/` qu
 - ✅ **D16 (Q10): la sucursal se valida con `findActiveStoreBranchData` (ventas), no con `isStoreBranchData` (tiendas).** Las dos cierran el cruce entre tiendas; la de ventas además descarta sucursales archivadas, igual que el resto del POS, y evita otro import de `stores`.
 - ✅ **Q11 (decidido, Arturo, 2026-12-01, opción (i)): ¿qué debe hacer el diálogo de cobro cuando los medios de la sucursal no se pueden cargar?** Hoy ofrece los seis (varios pagos) o queda en «Cargando…» (un medio), y el servidor rechaza después los que estén apagados. Opciones: (i) **dos estados**: error del servidor → no ofrecer medios, «Reintentar» y no poder confirmar un cobro con pago; sin conexión → los seis, cobro a la cola y aviso con «Reintentar» (diseño de 4.6 y 6.5); (ii) siempre los seis con aviso (lo de hoy, solo que visible): no bloquea nunca, pero ofrece medios que el servidor puede rechazar; (iii) bloquear siempre, también sin conexión: nunca ofrece un medio apagado, pero un cajero sin red no puede cobrar en la cola. **Elegida: (i).** No empeora el POS sin conexión (lo que más importa) y evita ofrecer medios apagados cuando el servidor sí respondió.
 
+**Decisiones de la etapa 9 (revisión 7):**
+
+- ✅ **D17 (Q12 y Q13): un proveedor propio para los medios, no una sección más del arranque.** Los medios dependen de la sucursal (no solo de la tienda), tienen su propia acción, sus propios estados (`loading`/`ready`/`error`/`offline`) y su regla de edad. El arranque es de una sola vez por tienda y de la acción `getPosStoreDataAction`. Meterlos ahí ensancharía `PosStoreData` y mezclaría dos relojes. Costo: un proveedor más en el árbol.
+- ✅ **D18: clave `${storeId}:${branchId}`, con la lectura derivada.** Lo de otra clave se lee como `loading`: nunca se ofrecen los medios de otra sucursal (mismo criterio que `storeData.storeId === storeId` del arranque).
+- ✅ **D19: la precarga espera la misma inactividad que los diálogos y los widgets** (`useDeferredReady(!!storeId && !!branchId)`, segunda instancia del hook sin tocarlo). Razón: no compite con el arranque ni con la grilla, y el candado hace que los cambios de clave posteriores pidan de inmediato.
+- ✅ **D20: stale-while-revalidate sin degradar.** Una actualización silenciosa que falla conserva la última lista buena. Razón: el cobro es lo que hay que proteger sin red, y mostrar la última lista real es mejor que los seis medios de 8b; el servidor valida al cobrar. Un refresco **bloqueante** (rechazo de un medio, «Reintentar») sí pasa por `loading` y puede terminar en `error` u `offline`.
+- ✅ **D21 (Q13): el respaldo de ajustes y número es `refreshCheckoutData` (una sección más del arranque), no `getPosCheckoutSettingsAction` ni `getLastSaleNumberAction`.** Razón: una sola fuente que ven también la página (monto mínimo) y el header, un pedido en vez de dos y el mismo control de acceso. Consecuencia: las dos acciones quedan sin llamadores de cliente y se dejan (no se borran: limpieza aparte).
+- ✅ **D22: la reconciliación de filas es una función pura con un efecto propio** que corre al montar y cuando llega una lista o cambia `fiadoEnabled`, leyendo `paymentsRef`. Razón: el requisito 14 pide que corra con datos ya cargados, y así se prueba sin montar el diálogo.
+- ✅ **D23: sin cambios de servidor, de esquema ni de textos.** La etapa es solo de cliente más una sección del contexto de arranque.
+- ❓ **Q14: ¿el refresco de 10 minutos y la recarga tras un rechazo cubren también los ajustes de checkout y el número de venta, o solo los medios?** Q12 habla de los medios; Q13 sacó los otros dos pedidos del diálogo, que hoy se refrescan en cada apertura. Opciones: (i) los tres se refrescan juntos (medios por su acción; ajustes y número en un solo `getPosStoreDataAction`, así que son 2 pedidos en segundo plano cada 10 minutos de uso del cobro); (ii) solo los medios: los ajustes (monto mínimo, fiado, pagar después) y el número quedan como los dejó el arranque hasta recargar la página o hasta un rechazo del servidor. **Recomendación: (i).** Es lo que hacía el diálogo (los tres en cada apertura), el costo es un pedido más cada 10 minutos, y evita un monto mínimo o un «pagar después» desactualizados todo el turno (el servidor igual los valida).
+- ❓ **Q15: el número de venta que muestra el diálogo tras un cobro a la cola (sin red).** El número no sube (la orden toma el suyo al subir), así que dos cobros en cola seguidos muestran el mismo. Hoy sin red el diálogo muestra «—» (el pedido falla). Opciones: (i) mostrar el último conocido (simple, es solo para mostrar, igual que el header); (ii) mostrar «—» mientras haya ventas en cola sin subir (más fiel a hoy: habría que leer el contador de la cola). **Recomendación: (i).**
+
 ## 11. Coordinación con la hoja de ruta
 
 Leída `agent-os/audits/launch-roadmap-2026-11.md` (estado del 2026-11-08, con anotaciones posteriores).
@@ -581,7 +816,7 @@ Leída `agent-os/audits/launch-roadmap-2026-11.md` (estado del 2026-11-08, con a
 | R-12 (sucursal recordada) | **Toca.** Se mueve la elección de sucursal de `PosBranchSelector` a `usePosSelectionSync`, con la misma función `pickPosBranch` y el mismo orden de prioridad. Los tests de R-12 se reescriben, no se pierden |
 | R-16 (caja) | **Toca y es el mayor riesgo.** `use-my-cash-shift.ts`, `pos-cash-shift-context.tsx`, `get-my-cash-shift.action.ts` y la puerta `isSaleGatePending`. Los `refresh` y todo el camino sin conexión de la etapa 19 siguen intactos; los tests de `use-my-cash-shift*.test.tsx` no cambian. La bandera está en `true` (v0.108.0): afecta a todas las tiendas. Pide prueba manual con modo "Obligatorio" y con un turno abierto sin conexión |
 | R-18 (catálogo de ~5.000 productos, POS) | **Alimenta.** La etapa 6 y 7 dan la consulta liviana y la medición con 5.000 y 20.000 productos que R-18 necesita (depende de R-02, la base de pruebas, que ya existe en local) |
-| R-15 (link de pago en POS) | **Puede chocar** en `pos-page-content.tsx` y en el diálogo de checkout (etapa 5 lo envuelve en `dynamic`). Avisar a quien tome R-15 antes de mergear la 5 |
+| R-15 (link de pago en POS) | **Puede chocar** en `pos-page-content.tsx` y en el diálogo de checkout (etapa 5 lo envuelve en `dynamic`). Avisar a quien tome R-15 antes de mergear la 5. **La etapa 9 también toca el checkout** (`pos-checkout-form-content.tsx`: borra los pedidos de apertura y suma la reconciliación): avisar antes de mergearla |
 | R-03 (renombrar `*.integration.test.ts`) | No toca. No se corre ninguno |
 | R-10 (`isStockTracked`) | **No toca**: la búsqueda llama a `getStockAvailabilityBatchData`, que ya usa `isStockTracked`; no se edita |
 
@@ -600,31 +835,36 @@ Leída `agent-os/audits/launch-roadmap-2026-11.md` (estado del 2026-11-08, con a
 | `features/sales/components/checkout-form/steps/checkout-single-step.tsx`, `item-suffixes/payment-item.tsx`, `features/sales/types/components.ts`, `types/checkout-form.types.ts` | 8b | Ventas / POS; el link de pago (R-15) vive en el mismo menú | Cambios chicos (props de estado de medios y una rama de aviso); avisar con los anteriores |
 | `features/stores/**` (Q10, etapa 8b) | 8b | Tiendas (compartida) | **Ningún archivo de `stores` se modifica ni se crea.** Se **importan sin editar**: `stores/data/get-branch-payment-methods.data.ts`, `stores/data/get-main-branch-payment-methods.data.ts`, `stores/types/branch-payment-methods.types.ts` y, de la 8, `require-store-access.service.ts`, `constants/messages.ts`. `getBranchPaymentMethodsAction` y `getMainBranchPaymentMethodsAction` quedan igual (las pantallas de sucursales y el detalle de orden las siguen usando). **Avisar a Arturo:** si cambia la forma de `BranchPaymentMethodRow` o el `select` de esos dos datos, el POS lo sigue (el test de deriva de la 8b lo avisa); y el POS deja de usar esas dos acciones en el cobro |
 
+| `features/sales/components/checkout-form/pos-checkout-form-content.tsx`, `features/sales/components/pos-page.tsx`, `features/sales/context/pos-startup-context.tsx` | 9 | Ventas / POS (mismo trabajo); lo toca también quien tome R-15 (link de pago) | La 9 saca del diálogo los tres pedidos de apertura y le suma un efecto de reconciliación; cambia el árbol de proveedores y suma `refreshCheckoutData` al arranque. **Avisar a quien tome R-15** (R-15 edita el mismo archivo del cobro) **y a Arturo** (el POS deja de pedir los medios y los ajustes cada vez que se abre el cobro y los refresca cada 10 minutos: si cambia el `select` o la forma de `BranchPaymentMethodRow`, el POS lo sigue por los tipos) |
+| `features/stores/**`, `features/cash-registers/**`, `prisma/**`, `messages/*.json` (etapa 9) | 9 | Compartidas | **Ninguno se modifica ni se crea.** Solo se importa el tipo `BranchPaymentMethodRow` y `CheckoutSettingsRow` de `stores/types/`, ya importados por las etapas 8 y 8b. Confirmado leyendo el diseño de 4.7: todo el cambio está en `features/sales/` |
+| `agent-os/refactor-log.md` | 9 | Compartida | Una línea en el catálogo («si necesitás los medios, los ajustes o el número de venta del cobro, usá `usePosCheckoutData`»). Si la etapa 7 todavía no la escribió, va en su misma fila |
+
 **Archivos de zonas ajenas que se leen y se reutilizan sin modificar** (si cambian, el POS los sigue):
 - Productos: `features/products/utils/build-product-where.ts` (el `where` de la búsqueda), `features/products/types/product.types.ts`. **No se edita ningún archivo de productos**: ni `get-products.action.ts`, ni `get-products.data.ts`. `getProductsAction` sigue siendo de productos y de la tienda pública.
 - Tiendas: `stores/data/get-store-branches.data.ts`, `get-branch-payment-methods.data.ts` y `get-main-branch-payment-methods.data.ts` (la etapa 8b los importa), `get-checkout-settings.data.ts` (solo `CHECKOUT_SETTINGS_SELECT` y `formatCheckoutSettingsRow`, que la etapa 8 importa), `get-owned-store-by-id.data.ts` (ya no la usa el POS), `stores/services/get-user-pos-stores.service.ts`, `require-store-access.service.ts`.
 - Campañas y vencimientos: `sale-events/services/resolve-effective-prices-batch.service.ts`, `product-expiry/data/get-unsellable-batch-quantities.data.ts` (vía `getStockAvailabilityBatchData`).
 - Cajas (zona de Horacio, mismo trabajo): `get-my-cash-shift.action.ts`, `use-my-cash-shift.ts`, `pos-cash-shift-context.tsx` y `cash-registers.types.ts` se **modifican**; no son zona ajena si Horacio los tiene, pero son el área de más riesgo.
 
-**Estimación y fechas.** Hoy es 2026-12-01. La hoja de ruta fija el lanzamiento público para el 14 al 18/12 y pide cuidado con cambios de caminos de todas las tiendas entre el ~10/12 y el ~18/12. Total estimado: unos 10,5 a 11 días de trabajo (la etapa 8 de Q4 suma 0,75 y la 8b de Q10 suma 1) con revisión y tests (detalle en `tasks.md`), que a 4 días productivos por semana caen en ~3 semanas. **Orden de merge (revisión 1, hallazgo 7):**
+**Estimación y fechas.** Hoy es 2026-12-01. La hoja de ruta fija el lanzamiento público para el 14 al 18/12 y pide cuidado con cambios de caminos de todas las tiendas entre el ~10/12 y el ~18/12. Total estimado: unos 11,75 a 12,25 días de trabajo (la etapa 8 de Q4 suma 0,75, la 8b de Q10 suma 1 y la 9 de Q12 y Q13 suma 1,25) con revisión y tests (detalle en `tasks.md`), que a 4 días productivos por semana caen en ~3 semanas. **Orden de merge (revisión 1, hallazgo 7):**
 1. Etapa 4 (`PrivateShell`) y etapa 3 (widgets y `loading.tsx`): bajo riesgo e independientes entre sí y de la 2. **La etapa 8 (ajustes de checkout para empleados, Q4) también es independiente**: se mergea junto con estas dos si el usuario lo decide así (Q8; recomendado) o con las 1 y 2. **La etapa 8b (medios de pago por sucursal, Q10) depende de la 8** (usa `findPosCheckoutSettingsData`) y es un PR aparte, justo después de ella: así la 8 puede llegar sola si la 8b se atrasa. Es independiente de las 1 y 2 (el arranque no carga medios).
 2. Etapas 1 y 2 **juntas en un PR aparte**, que se mergea con un solo commit (merge o squash) para **revertirlo con un solo `git revert`** (con merge commit: `git revert -m 1 <commit>`). Las tareas de Q2 van en commits propios dentro del PR. La etapa 2 es el mayor riesgo y no tiene otra vía de marcha atrás.
 3. Etapas 5, 6 y 7 después del lanzamiento.
+4. **Etapa 9 (revisión 7): después de las 8b, 2 y 5**, en su propio PR (depende de las tres: lee el contexto de arranque de la 2, reusa la inactividad y el montaje a demanda de la 5 y cambia el efecto de medios de la 8b). Es solo de cliente y se revierte con un `git revert` simple: el diálogo vuelve a pedir en cada apertura.
 
 **Calendario (revisión 6, 2026-12-04, viernes):** quedan 5 días hábiles hasta el 10/12 (4, 7, 8, 9 y 10). Las etapas 4, 3, 8 y 8b suman 3,25 días y entran, ajustado: el "antes" de M1 a M5 se carga antes de mergear la 4 y la 8 y la 8b necesitan prueba con empleado. Las etapas 1 y 2 suman 4,25 días y su prueba manual "Obligatorio" debía estar hecha antes del 8/12: **no es realista, pasan a después del lanzamiento** (Q5 ya lo prevé), salvo decisión contraria de Arturo y Horacio.
 
 **Mínimo que tiene que llegar a cada hito:**
 - **Beta (~30/11, ya pasada):** nada de esto es requisito.
 - **Lanzamiento (14 al 18/12):** etapas 4 y 3, la 8 y la 8b si Q8 se resuelve por (i) (la 8b es la que evita que un empleado vea un menú de medios en «Cargando…» o con medios apagados; si no entra, la 8 sola ya es válida), y las etapas 1 y 2 solo si la prueba manual en una tienda "Obligatorio" (con y sin turno, con dos tiendas y sin conexión) se hace antes del 8/12 (Q5; revisión 6: no es realista, ver calendario arriba). Sin la 2, la 1 sola no cambia nada visible.
-- **Después:** 5, 6 y 7. Si la búsqueda se siente lenta con los clientes de la beta, la 6 sube de prioridad (es independiente de la 2 en código, aunque comparte `pos-page-content.tsx`).
+- **Después:** 5, 6, 7 y 9 (la 9 solo puede ir cuando estén la 2 y la 5, que ya van después del lanzamiento; no es requisito de ningún hito). Si la búsqueda se siente lenta con los clientes de la beta, la 6 sube de prioridad (es independiente de la 2 en código, aunque comparte `pos-page-content.tsx`).
 
 ## 12. Fuera de alcance
 
-- Precarga del chunk del checkout en inactividad: solo si el "después" de la etapa 5 muestra demora en el primer cobro.
+- Precarga del chunk del checkout en inactividad: ahora está incluida (decisión del usuario, 2026-12-04; ver "Lo que cambió al implementar", etapa 5). M6 mide la carga inicial excluyendo lo que se precarga en inactividad.
 - Réplica local del catálogo (IndexedDB, Dexie, MiniSearch): solo si la búsqueda sigue lenta o se pide vender sin conexión con el catálogo completo.
 - Un service worker o poder abrir el POS sin red.
 - Un estado de error con "Reintentar" en la lista de tiendas (hoy dice "Crear tienda" cuando falló la red): queda como hallazgo.
-- Los pedidos del checkout al abrirse (`getLastSaleNumberAction`, `getBranchPaymentMethodsAction`, `pos-checkout-form-content.tsx:143-197`): no son del arranque. Solo `usePosBranches` se beneficia sin cambios. **Excepciones:** por Q4 el pedido de ajustes de checkout de ese diálogo se cambia (a `getPosCheckoutSettingsAction`), y por Q10 el de medios de pago también (a `getPosPaymentMethodsAction`), para corregir la restricción de permisos; ninguno se mueve al arranque.
+- Los pedidos del checkout al abrirse (`getLastSaleNumberAction`, `getBranchPaymentMethodsAction`, `pos-checkout-form-content.tsx:143-197`): no son del arranque. Solo `usePosBranches` se beneficia sin cambios. **Revisión 7: reemplazado por la etapa 9** (requisito 14): los pedidos de apertura del diálogo (número, ajustes y medios) salen del diálogo; los medios se precargan y el resto se lee del arranque (4.7). **Excepciones:** por Q4 el pedido de ajustes de checkout de ese diálogo se cambia (a `getPosCheckoutSettingsAction`), y por Q10 el de medios de pago también (a `getPosPaymentMethodsAction`), para corregir la restricción de permisos; ninguno se mueve al arranque.
 - Guardar la última lista de medios en el dispositivo para usarla sin conexión (hoy, sin conexión, se ofrecen los seis y el servidor valida; Q11).
 - Los medios de pago del detalle de orden (`order-detail-payments-fetcher.tsx:32-33`, restricción `can_manage_branches`): Q9; la acción nueva se podría reutilizar, pero el permiso correcto allí es el de órdenes, otra decisión.
 - Cambiar `getCheckoutSettingsData` para que no escriba al leer (los demás llamadores siguen igual; solo el camino del POS usa la lectura sin escritura).
@@ -727,6 +967,16 @@ Revisión hecha el 2026-12-04 contra el código actual (sin informe aparte). Ori
 - **3 (inconsistencias):** 6.2 dice que la 8b suma tres textos; las dos filas "un empleado pierde el permiso" de la sección 8 se unieron en una; en `tasks.md` Q8 y Q9 figuran decididas, se quitó la tarea repetida de la etapa 2 y los encabezados de las etapas 8 y 8b ya no están condicionados.
 - **4 (calendario):** sección 11 anota que las etapas 1 y 2 pasan a después del lanzamiento por tiempo; 4, 3, 8 y 8b entran ajustadas.
 
+## Cambios por revisión 7 (etapa 9, 2026-12-04)
+
+Pedido de Horacio (requisito 14, Q12 y Q13 ✅). Revisión **acotada a agregar la etapa 9**: las etapas 1 a 8b y su estado no se tocaron. Leído contra el código de la rama (`pos-checkout-form-content.tsx`, `pos-checkout-form-dialog.tsx`, `pos-startup-context.tsx`, `use-deferred-ready.ts`, `pos-lazy-dialogs.tsx`, `resolve-pos-methods-load.ts`, `pos-page.tsx`, `pos-page-content.tsx`, `use-deposit-prefill.ts`, `calculate-deposit-prefill.ts`, `checkout-methods-status.test.tsx`).
+
+- **Agregado:** fila de estado de partida de la etapa 9 (sección 2), 4.7 (diseño), tabla de la etapa 9 (sección 5), 6.6, fila de permisos, 8.1 (casos), tests (sección 9), decisiones D17 a D23 y preguntas Q14 y Q15 (sección 10), coordinación (sección 11) y una nota en «Fuera de alcance» que reemplaza la frase que decía que los pedidos del checkout no se tocaban. También una línea en el resumen y en la sección 3.4.
+- **Diseño mejorado respecto del esperado:** (1) el respaldo de ajustes y número es `refreshCheckoutData` (un pedido al estado del arranque), no las dos acciones sueltas (D21); (2) un refresco silencioso que falla **no degrada** una lista `ready` (D20); (3) la reconciliación es una función pura con efecto propio (D22); (4) la precarga y la apertura del cobro comparten un único camino de pedido con deduplicación por pedido en vuelo, así un cobro abierto antes de la inactividad o durante la precarga nunca duplica el pedido.
+- **Confirmado leyendo el código:** el contenido del diálogo se monta y desmonta con `isOpen` (`pos-checkout-form-dialog.tsx:47`) y el formulario conserva sus valores al cerrar (`:29-30`), por eso la reconciliación tiene que correr al montar; la primera corrida de `useDepositPrefill` nunca escribe y la reconciliación solo cambia el medio de una fila existente, así que la seña por defecto no se pisa; el número ya sube tras cada cobro porque `onSuccess` llama `refreshSaleNumber` (`pos-page-content.tsx:592`) y el diálogo pasa a leer esa misma fuente; el candado de `useDeferredReady` hace que los cambios de clave pidan de inmediato.
+- **Zonas ajenas:** ninguna (`features/stores/`, `features/cash-registers/`, `prisma/` y `messages/` sin cambios). Avisar a quien tome R-15 (el mismo archivo del cobro) y a Arturo.
+- **Estimación:** etapa 9 = 1,25 días; total 11,75 a 12,25 (antes 10,5 a 11).
+
 ## Lo que cambió al implementar
 
 Etapa 1 (revisión de código 1, 2026-12-04):
@@ -754,3 +1004,6 @@ Etapa 2 (revisión de código 1, 2026-12-04):
 - Con una semilla concreta el hook pasa un instante por `loading` mientras espera `getQueueOwnerId` y `listQueuedCashShiftCloseKeys` (lecturas locales); no hay pedido de red. Es lo que 8 llama "se funde en el mismo ciclo".
 - Tras un fallo del arranque o del cambio de tienda `usePosSelectionSync` deja `selectedBranch = null` (antes quedaba la sucursal de la tienda anterior): coincide con 8 ("sin sucursal elegida").
 - Pendiente menor: con `storeData.status = 'error'`, `reloadBranches` no lo promueve a `ready` aunque las sucursales lleguen bien (ver informe de la revisión).
+
+Etapa 5 (revisión de código 1, 2026-12-04):
+- Se agregó precarga en inactividad (`preloadPosLazyDialogs` en `pos-lazy-dialogs.tsx`, disparada desde `pos-page-content.tsx` con `useDeferredReady` y la misma condición de listo que los widgets, sin filtro de pantalla chica), porque sin ella, con el chunk sin bajar y sin red, el POS se caía al abrir el checkout o la cola. Reusa los mismos `import()` que los `dynamic`, una sola vez por carga de página, y atrapa los rechazos. El montaje sigue a demanda con `useHasOpened`.
