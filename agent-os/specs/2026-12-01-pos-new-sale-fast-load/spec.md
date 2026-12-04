@@ -726,3 +726,10 @@ Revisión hecha el 2026-12-04 contra el código actual (sin informe aparte). Ori
 - **2 (seña por defecto):** la reconciliación de filas de la 8b usa `paymentsRef.current` (4.6), con prueba manual y caso de test nuevos.
 - **3 (inconsistencias):** 6.2 dice que la 8b suma tres textos; las dos filas "un empleado pierde el permiso" de la sección 8 se unieron en una; en `tasks.md` Q8 y Q9 figuran decididas, se quitó la tarea repetida de la etapa 2 y los encabezados de las etapas 8 y 8b ya no están condicionados.
 - **4 (calendario):** sección 11 anota que las etapas 1 y 2 pasan a después del lanzamiento por tiempo; 4, 3, 8 y 8b entran ajustadas.
+
+## Lo que cambió al implementar
+
+Etapa 8b (revisión de código 1, 2026-12-04):
+- `PaymentItemProps.isLoadingMethods` (booleano) se reemplazó por `methodsStatus`; `payment-item.tsx` deriva `isLoadingMethods = methodsStatus === 'loading'`. Mismo comportamiento, y `error` puede cambiar la descripción de la fila.
+- `PosMethodsStatus` vive en `features/sales/types/checkout-form.types.ts` (lo importan `components.ts` y `resolve-pos-methods-load.ts`).
+- En `error` el `SelectField` deshabilitado de `checkout-single-step.tsx` usa `checkout.methodsError` como placeholder (en vez de «Sin medios de pago configurados»), para ser coherente con el aviso.
