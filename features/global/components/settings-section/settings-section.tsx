@@ -5,6 +5,10 @@ import { Text } from "@/features/global/components/typography/text/text"
 import { Title } from "@/features/global/components/typography/title/title"
 import type { SettingsSectionProps } from "@/features/global/types/settings-section.types"
 
+// Row frame: hairline below, small vertical space, and no tint: the ghost Item paints a primary wash in
+// light mode that would hide the line.
+const ROW_CLASS = "border-b border-border py-2 last:border-b-0 [&_[class*='bg-primary/5']]:bg-transparent"
+
 /**
  * Common frame of every settings screen card: IndustrialCard strip with the tag, then title,
  * description and the rows. The rows are always visible, one under another with a hairline between
@@ -37,7 +41,7 @@ export function SettingsSection({ id, tag, title, description, status, footer, a
           {rows.map((row, index) => (
             // Each row draws its own line: the rows are Items with a (transparent) border of their
             // own, which would win over a `divide-y` of the parent.
-            <div key={index} className="border-b border-border py-2 last:border-b-0">
+            <div key={index} className={ROW_CLASS}>
               {row}
             </div>
           ))}

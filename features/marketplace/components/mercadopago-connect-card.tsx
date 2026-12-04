@@ -161,7 +161,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {status.status === 'CONNECTED' ? (
             <>
               <Button asChild variant="outline" size="sm">
