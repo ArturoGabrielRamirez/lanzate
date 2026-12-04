@@ -24,6 +24,23 @@ Máquina y fecha del «antes»: PC de Horacio, 2026-12-04. Medido por Claude con
 | M6 JS transferido | JS transferido en la carga inicial de `/new-sale` (Network → JS, «transferred») | | | | | | | |
 | M6 build | Tamaños de ruta de la salida de `bun run build` | | | | | | | |
 
+## Mediciones con límites de DevTools (2026-12-04)
+
+Chrome con DevTools abierto en la pestaña, red **Fast 4G**, **Disable cache** y CPU **4x slowdown** (los configuró Horacio a mano); medido por Claude con la API de rendimiento del navegador. Misma cuenta («Lo de Mauri», sucursal principal, sin turno), escritorio, 3 pasadas por lado, `bun run build` + `bun start`. «Antes» = `e2f759cdf` (último commit antes de la etapa 4); «después» = rama hasta `e5aa33cc9` (etapas 4, 3, 8, 8b, 6 y 1; la 2 no está hecha). Tiempos en milisegundos desde el inicio de la navegación.
+
+| Métrica | Antes (pasadas 1, 2, 3) | Antes, mediana | Después (pasadas 1, 2, 3) | Después, mediana |
+|---|---|---|---|---|
+| Pedidos `POST` de acciones | 11, 11, 11 | 11 | 11, 11, 11 | 11 |
+| Arranca el primer pedido | 19065, 24732, 15790 | **19065** | 10410, 9309, 10509 | **10410** |
+| Termina el último pedido | 41841, 39289, 31414 | **39289** | 19313, 17751, 18540 | **18540** |
+| FCP (primer contenido visible) | 2780, 2116, 1992 | **2116** | 3708, 1948, 1876 | **1948** |
+| TTFB de `/es/new-sale` | 1902, 1076, 885 | **1076** | 2568, 904, 796 | **904** |
+
+- **Lectura:** con límites, el último pedido termina a la mitad de tiempo (≈ 39,3 s → ≈ 18,5 s) y el primero arranca casi 9 s antes. Los rangos no se solapan (el peor «después», 19,3 s, es mejor que el mejor «antes», 31,4 s), así que la diferencia no es dispersión. FCP y TTFB no cambian de forma afirmable (la primera pasada «después» es más lenta, 3708 y 2568 ms, y las otras dos igualan o mejoran al «antes»).
+- **Qué la explica (hipótesis, no medido por separado):** las etapas 3 y 4 son las únicas que tocan la carga del POS; las 8, 8b y 6 afectan el cobro y la búsqueda, y la 1 todavía no la usa ningún componente. Con CPU 4x, atrasar los widgets hasta que la grilla esté lista y mostrar el skeleton de `loading.tsx` liberan el hilo principal. Los 11 pedidos siguen yendo uno atrás del otro: el total solo se acorta de verdad con las etapas 1 y 2.
+- Sin medir: M2 y M3 (cuándo se ve la grilla y se puede vender), M4 (búsqueda), M1 en teléfono y con turno abierto.
+- **La medición de la sección «Notas» sin límites (más arriba) sigue siendo válida** para M1 y M5, pero **no mostraba esta diferencia**: sin límites de CPU los 11 pedidos terminan igual. Para ver el efecto de las etapas hay que medir con límites.
+
 ## Etapa 7: consulta de búsqueda e índices
 
 _Se completa en la etapa 7: `EXPLAIN (ANALYZE, BUFFERS)` de `search-pos-products.data.ts` con 5.000 y 20.000 productos (texto común, raro y sin resultados), y `getTopProductsByStoreData` con 20.000 órdenes y 60.000 líneas._
