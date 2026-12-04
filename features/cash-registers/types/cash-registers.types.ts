@@ -1142,7 +1142,24 @@ export interface UseMyCashShiftOptions {
    * the device-local shift already closed on the server and dropped it.
    */
   onLocalShiftClosed?: () => void;
+  /**
+   * The answer the POS startup already fetched (fast-load spec 6.1): `'pending'` while it has not
+   * arrived (the hook waits, no request of its own), or the answer for one store. Without it the
+   * hook asks `getMyCashShiftAction` itself, as always.
+   */
+  seed?: PosCashShiftSeed;
 }
+
+/** What `useMyCashShift` can start from instead of its own request. */
+export type PosCashShiftSeed =
+  | 'pending'
+  | {
+      storeId: string;
+      /** The startup's answer; null when that part failed (the hook takes its failure path). */
+      result: GetMyCashShiftResult | null;
+      /** The device-local shift reference the startup sent with the request. */
+      askedReference: string | null;
+    };
 
 /** What the POS reads about its cash shift (`PosCashShiftProvider`, mounted once by the POS page). */
 export interface PosCashShiftContextValue extends UseMyCashShiftResult {
@@ -1185,6 +1202,8 @@ export interface PosCashShiftContextValue extends UseMyCashShiftResult {
 
 export interface PosCashShiftProviderProps {
   storeId: string | undefined;
+  /** Startup answer for the shift (see `UseMyCashShiftOptions.seed`). */
+  seed?: PosCashShiftSeed;
   children: React.ReactNode;
 }
 

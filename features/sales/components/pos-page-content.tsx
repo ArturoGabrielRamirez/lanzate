@@ -27,7 +27,6 @@ import { Spinner } from '@/features/global/components/spinner/spinner';
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useIsMobile as useIsBelowLg } from '@/features/global/hooks/use-mobile'
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame'
-import { getPosCheckoutSettingsAction } from '@/features/sales/actions/get-pos-checkout-settings.action'
 import { getPosStockAvailabilityAction } from '@/features/sales/actions/get-pos-stock-availability.action'
 import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
@@ -57,6 +56,8 @@ import { usePosCart } from '@/features/sales/hooks/use-pos-cart'
 import { usePosCartPricing } from '@/features/sales/hooks/use-pos-cart-pricing'
 import { usePosProductSearch } from '@/features/sales/hooks/use-pos-product-search'
 import { usePosSaleNumber } from '@/features/sales/hooks/use-pos-sale-number'
+import { usePosSelectionSync } from '@/features/sales/hooks/use-pos-selection-sync'
+import { usePosStartup } from '@/features/sales/hooks/use-pos-startup'
 import { usePosZustandSync } from '@/features/sales/hooks/use-pos-zustand-sync'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
@@ -66,9 +67,9 @@ import { depositAmount, resyncOpeningPaymentRow } from '@/features/sales/utils/c
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
 import { rememberPosBranchId } from '@/features/sales/utils/pos-branch-memory'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
+import { resolvePosCashShiftSeed } from '@/features/sales/utils/resolve-pos-cash-shift-seed'
 import { useIsMobile } from '@/features/shadcn/hooks/use-mobile'
 import { cn } from '@/features/shadcn/utils/cn'
-import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 import { useRouter } from '@/i18n/navigation'
 
 function PosPageContentInner() {
@@ -104,6 +105,11 @@ function PosPageContentInner() {
   } = usePosCashShiftDialogs()
   const { isOpen: isCheckoutOpen, openDialog, setValues, values: checkoutValues } = usePosCheckoutContext()
   const storeId = selectedStore?.id
+  // Which branch the POS sells from (chosen once here, not in the selectors that remount)
+  usePosSelectionSync()
+  // Checkout settings come with the startup (minimum amount, etc.); never another store's
+  const { storeData } = usePosStartup()
+  const checkoutSettings = storeData && storeData.storeId === storeId ? storeData.checkoutSettings : null
   // Branches for the open-shift dialog; not loaded outside the cash registers flag
   const {
     branches: cashBranches,
@@ -120,7 +126,6 @@ function PosPageContentInner() {
   const [scanOpen, setScanOpen] = useState(false)
   const [lastOrdersOpen, setLastOrdersOpen] = useState(false)
   const [offlineQueueOpen, setOfflineQueueOpen] = useState(false)
-  const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
   const [fulfillmentType, setFulfillmentType] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
   const [selectedCartItemIndex, setSelectedCartItemIndex] = useState<number | null>(null)
   const [selectedSearchIndex, setSelectedSearchIndex] = useState<number | null>(null)
@@ -157,13 +162,6 @@ function PosPageContentInner() {
     setCartItems,
     setQuery,
   })
-
-  useEffect(() => {
-    if (!storeId) return
-    getPosCheckoutSettingsAction(storeId).then((result) => {
-      if (!result.hasError && result.payload) setCheckoutSettings(result.payload)
-    })
-  }, [storeId])
 
   // Intercept store changes dispatched by PosStoreSelector.
   // If cart is empty, apply immediately. If not, show confirmation dialog.
@@ -668,8 +666,11 @@ function PosPageContentInner() {
  */
 function PosPageContentBody() {
   const { selectedStore } = useSelectedStore()
+  const { storeData } = usePosStartup()
+  // What the startup already knows of the shift: the hook asks for nothing while it is on its way
+  const seed = resolvePosCashShiftSeed(selectedStore?.id, storeData)
   return (
-    <PosCashShiftProvider storeId={selectedStore?.id}>
+    <PosCashShiftProvider storeId={selectedStore?.id} seed={seed}>
       <PosPageContentInner />
     </PosCashShiftProvider>
   )

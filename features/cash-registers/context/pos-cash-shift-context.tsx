@@ -30,7 +30,7 @@ export const PosCashShiftContext = createContext<PosCashShiftContextValue | null
  * `PosHeader` (fullscreen, phone); the shift must survive that without a
  * second request.
  */
-export function PosCashShiftProvider({ storeId, children }: PosCashShiftProviderProps) {
+export function PosCashShiftProvider({ storeId, seed, children }: PosCashShiftProviderProps) {
   const t = useTranslations('store.cashRegisters.requiredState');
   const tOffline = useTranslations('store.cashRegisters.offline');
   // Review 2, finding 1: the device-local shift was closed on the server
@@ -39,7 +39,7 @@ export function PosCashShiftProvider({ storeId, children }: PosCashShiftProvider
   const onLocalShiftClosed = useCallback(() => {
     toast.warning(tOffline('localShiftClosed'));
   }, [tOffline]);
-  const { status, data, refresh, setLocalShift } = useMyCashShift(storeId, { onLocalShiftClosed });
+  const { status, data, refresh, setLocalShift } = useMyCashShift(storeId, { onLocalShiftClosed, seed });
   const [isOpenDialogOpen, setOpenDialogOpen] = useState(false);
 
   // The last mode seen for this store (stage 20 manual test): read when the

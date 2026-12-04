@@ -1,47 +1,22 @@
 'use client'
 
-import { useEffect, useOptimistic, useState, useTransition } from 'react'
-
-import { getLastSaleNumberAction } from '@/features/sales/actions'
+import { usePosSaleNumber } from '@/features/sales/hooks/use-pos-sale-number'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 
 /**
  * PosSaleNumber
  *
- * Self-contained sale number display for the POS header.
- * Subscribes to the selected store via context and fetches
- * the next sale number from the DB independently.
- *
- * Re-fetches whenever the user switches stores.
- *
- * - useState: persists the confirmed sale number
- * - useTransition: drives the async fetch per store change
- * - useOptimistic(saleNumber): shows null (skeleton) optimistically
- *   while fetching; reverts to saleNumber once transition commits
+ * The next sale number for the POS header. It reads the number the POS startup loaded
+ * (`PosStartupProvider`), so it asks for nothing on its own, remounting costs no request, and
+ * it updates after a sale like the number on the cart card. While the chosen store's number has
+ * not arrived (startup, store change) it shows a skeleton, never the previous store's number.
  */
 export function PosSaleNumber() {
   const { selectedStore } = useSelectedStore()
-  const [saleNumber, setSaleNumber] = useState<number | null>(null)
-  const [, startTransition] = useTransition()
+  const { nextSaleNumber } = usePosSaleNumber(selectedStore?.id)
 
-  const [optimisticNumber, setOptimisticNumber] = useOptimistic<number | null>(saleNumber)
-
-  useEffect(() => {
-    if (!selectedStore?.id) return
-
-    startTransition(async () => {
-      setOptimisticNumber(null)
-      const result = await getLastSaleNumberAction(selectedStore.id)
-
-      if (!result.hasError && result.payload != null) {
-        setSaleNumber(result.payload)
-      }
-    })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedStore?.id])
-
-  if (optimisticNumber === null) {
+  if (nextSaleNumber === null) {
     return (
       <Skeleton className="hidden sm:block h-3 w-12 rounded bg-zinc-800" />
     )
@@ -49,7 +24,7 @@ export function PosSaleNumber() {
 
   return (
     <span className="block text-xs font-mono text-zinc-600 tabular-nums">
-      #{String(optimisticNumber).padStart(4, '0')}
+      #{String(nextSaleNumber).padStart(4, '0')}
     </span>
   )
 }
