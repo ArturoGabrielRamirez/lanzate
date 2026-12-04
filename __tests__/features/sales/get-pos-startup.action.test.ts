@@ -40,6 +40,7 @@ const findPosCheckoutSettingsData = mock(async (storeId: string) => ({ id: 's', 
 const getLastSaleNumberData = mock(async () => 42)
 const getMyCashShiftService = mock(async (storeId: string, ..._rest: unknown[]) => ({ shift: null, storeId }))
 const getCheckoutSettingsData = mock(async () => ({}))
+const getPosPaymentMethodsSectionData = mock(async () => [{ method: 'CASH' }])
 const upsert = mock(async () => ({}))
 
 mock.module('@/features/auth/utils', () => ({ requireAuth }))
@@ -50,6 +51,7 @@ mock.module('@/features/sales/data/find-pos-checkout-settings.data', () => ({ fi
 mock.module('@/features/sales/data/get-last-sale-number.data', () => ({ getLastSaleNumberData }))
 mock.module('@/features/cash-registers/services/get-my-cash-shift.service', () => ({ getMyCashShiftService }))
 mock.module('@/features/stores/data/get-checkout-settings.data', () => ({ getCheckoutSettingsData }))
+mock.module('@/features/sales/data/get-pos-payment-methods-section.data', () => ({ getPosPaymentMethodsSectionData }))
 mock.module('@/lib/prisma', () => ({ prisma: { storeCheckoutSettings: { upsert } } }))
 
 const { getPosStartupAction } = await import('@/features/sales/actions/get-pos-startup.action')
@@ -70,6 +72,7 @@ beforeEach(() => {
     getLastSaleNumberData,
     getMyCashShiftService,
     getCheckoutSettingsData,
+    getPosPaymentMethodsSectionData,
     upsert,
   ]) {
     fn.mockClear()
@@ -77,6 +80,13 @@ beforeEach(() => {
 })
 
 describe('getPosStartupAction: happy path', () => {
+  it('the startup never asks for paymentMethods: no part, no read of the methods', async () => {
+    const result = await getPosStartupAction()
+
+    expect(result.payload?.data).not.toHaveProperty('paymentMethods')
+    expect(getPosPaymentMethodsSectionData).not.toHaveBeenCalled()
+  })
+
   it('no remembered store: the first one, with its four parts and the stores list', async () => {
     const result = await getPosStartupAction()
 

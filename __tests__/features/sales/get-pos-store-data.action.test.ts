@@ -34,6 +34,7 @@ const findPosCheckoutSettingsData = mock(async (storeId: string) => ({ id: 's', 
 const getLastSaleNumberData = mock(async () => 7)
 const getMyCashShiftService = mock(async (storeId: string, ..._rest: unknown[]) => ({ shift: null, storeId }))
 const getCheckoutSettingsData = mock(async () => ({}))
+const getPosPaymentMethodsSectionData = mock(async () => [{ method: 'CASH' }])
 const upsert = mock(async () => ({}))
 
 mock.module('@/features/auth/utils', () => ({ requireAuth }))
@@ -43,6 +44,7 @@ mock.module('@/features/sales/data/find-pos-checkout-settings.data', () => ({ fi
 mock.module('@/features/sales/data/get-last-sale-number.data', () => ({ getLastSaleNumberData }))
 mock.module('@/features/cash-registers/services/get-my-cash-shift.service', () => ({ getMyCashShiftService }))
 mock.module('@/features/stores/data/get-checkout-settings.data', () => ({ getCheckoutSettingsData }))
+mock.module('@/features/sales/data/get-pos-payment-methods-section.data', () => ({ getPosPaymentMethodsSectionData }))
 mock.module('@/lib/prisma', () => ({ prisma: { storeCheckoutSettings: { upsert } } }))
 
 const { getPosStoreDataAction } = await import('@/features/sales/actions/get-pos-store-data.action')
@@ -58,6 +60,7 @@ beforeEach(() => {
     getLastSaleNumberData,
     getMyCashShiftService,
     getCheckoutSettingsData,
+    getPosPaymentMethodsSectionData,
     upsert,
   ]) {
     fn.mockClear()
