@@ -25,6 +25,7 @@ import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialo
 import { IndustrialCard } from '@/features/global/components/industrial-card'
 import { Spinner } from '@/features/global/components/spinner/spinner';
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
+import { useIsMobile as useIsBelowLg } from '@/features/global/hooks/use-mobile'
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame'
 import { getPosStockAvailabilityAction } from '@/features/sales/actions/get-pos-stock-availability.action'
 import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
@@ -46,6 +47,7 @@ import { PosSearchResults } from '@/features/sales/components/pos-search-results
 import { PosStoreSelector } from '@/features/sales/components/pos-store-selector'
 import { PosTopProducts } from '@/features/sales/components/pos-top-products'
 import { POS_SALE_COMPLETED_EVENT } from '@/features/sales/constants/pos'
+import { useDeferredReady } from '@/features/sales/hooks/use-deferred-ready'
 import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
 import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
 import { usePosBarcodeHandler } from '@/features/sales/hooks/use-pos-barcode-handler'
@@ -76,6 +78,11 @@ function PosPageContentInner() {
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
   const isMobile = useIsMobile()
   const { selectedStore, setSelectedStore } = useSelectedStore()
+  // The two widgets under the search (lg+ only) ask for their data once the POS can sell and the
+  // browser is idle, so they do not queue behind the startup requests. 1024 px hook: the same
+  // breakpoint as the `lg:` that hides them.
+  const isBelowLg = useIsBelowLg()
+  const widgetsEnabled = useDeferredReady(!!selectedStore) && !isBelowLg
   const { selectedBranch, setSelectedBranch } = useSelectedBranch()
   const {
     isSaleBlocked,
@@ -479,12 +486,13 @@ function PosPageContentInner() {
               />
             </div>
             <div className="grid grid-cols-2 shrink-0 border-t border-border">
-              <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} />
+              <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} enabled={widgetsEnabled} />
               <PosLastOrders
                 storeId={storeId ?? ''}
                 subdomain={subdomain}
                 onViewMore={() => setLastOrdersOpen(true)}
                 cashShiftId={cashShift?.shiftId ?? null}
+                enabled={widgetsEnabled}
               />
             </div>
           </div>

@@ -137,6 +137,8 @@ export interface PosTopProductsProps {
   storeId: string
   subdomain: string
   onProductClick?: (productName: string) => void
+  /** False until the POS is ready to sell (`useDeferredReady`): no request yet. Defaults to true. */
+  enabled?: boolean
 }
 
 export interface PosLastOrder {
@@ -158,6 +160,8 @@ export interface PosLastOrdersProps {
   onViewMore: () => void
   /** The POS's open shift, only to reload when it changes (the server decides the scope). */
   cashShiftId?: string | null
+  /** False until the POS is ready to sell (`useDeferredReady`): no request yet, the skeleton shows. Defaults to true. */
+  enabled?: boolean
 }
 
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'

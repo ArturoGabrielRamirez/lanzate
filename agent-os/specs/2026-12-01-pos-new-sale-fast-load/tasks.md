@@ -127,21 +127,21 @@ Estado: pendiente
 
 ## Etapa 3. Widgets diferidos y `loading.tsx`
 
-Estado: pendiente
+Estado: implementada (2026-12-04), falta la prueba manual del usuario y la medición «después de la etapa 3»
 
 **Depende de:** nada (se mergea antes que las etapas 1 y 2; la bandera de listo usa datos que `pos-page-content.tsx` ya tiene hoy). **Avisar a:** nadie.
 
 **Objetivo:** que "Top productos" y "Últimas órdenes" no compitan con el arranque, que no se pidan donde no se ven, y que `/new-sale` muestre un skeleton del POS al navegar.
 
 **Tareas**
-- [ ] `features/sales/hooks/use-deferred-ready.ts`: `useDeferredReady(ready: boolean)` que pasa a `true` después de que `ready` es `true`, en un callback de inactividad (`requestIdleCallback` con respaldo a `setTimeout`).
-- [ ] `features/sales/hooks/use-pos-top-products.ts`: parámetro `enabled`; disparadores (**Q3 ✅ (iii)**): el cambio de tienda siempre recarga; `POS_SALE_COMPLETED_EVENT` recarga **solo si pasaron al menos 5 minutos desde la última carga** (marca de tiempo en un ref; constante `POS_TOP_PRODUCTS_MIN_RELOAD_MS = 5 * 60 * 1000` en `features/sales/constants/pos.ts`); `.catch(() => null)` en `getTopProductsAction` igual que `use-pos-last-orders.ts:33` (hoy el rechazo dentro de `startTransition` llega al límite de error, `:20-27`).
-- [ ] `features/sales/hooks/use-pos-last-orders.ts`: parámetro `enabled`; los disparadores (tienda, `cashShiftId`, `POS_SALE_COMPLETED_EVENT`) se conservan (R-11).
-- [ ] `features/sales/components/pos-top-products.tsx` y `pos-last-orders.tsx`: prop `enabled`; mientras no estén habilitados muestran su skeleton actual (el de `PosLastOrders`; el de `PosTopProducts` ya muestra los huecos).
-- [ ] `features/sales/components/pos-page-content.tsx`: `enabled = useDeferredReady(!!selectedStore) && !isLargeScreenHidden` (sin `!isSaleGatePending`: los dos widgets ya se renderizan solo en la rama donde la puerta no está pendiente, `:455-475`), donde se importa **un segundo** `useIsMobile`, el de 1024 px (`@/features/global/hooks/use-mobile`) con alias (por ejemplo `useIsBelowLg`), porque el archivo ya importa el de 768 px (`:66`, `:77`). Ambos arrancan en `undefined`/`false` y corrigen en un efecto: en un teléfono el callback de inactividad corre después de esa corrección, así que no hay pedido de más. Con la etapa 2 mergeada después no hace falta tocar la bandera.
-- [ ] `features/sales/components/pos-page-skeleton.tsx`: `PosPageSkeleton` armado con `BlueprintFrame`, `Container`, `IndustrialCard`, `Skeleton` y `PosSearchResultSkeleton` (6.3).
-- [ ] `app/[locale]/(private)/new-sale/loading.tsx`: devuelve `PosPageSkeleton`.
-- [ ] Verificar contra el refactor-log que no hay un skeleton genérico nuevo.
+- [x] `features/sales/hooks/use-deferred-ready.ts`: `useDeferredReady(ready: boolean)` que pasa a `true` después de que `ready` es `true`, en un callback de inactividad (`requestIdleCallback` con respaldo a `setTimeout`).
+- [x] `features/sales/hooks/use-pos-top-products.ts`: parámetro `enabled`; disparadores (**Q3 ✅ (iii)**): el cambio de tienda siempre recarga; `POS_SALE_COMPLETED_EVENT` recarga **solo si pasaron al menos 5 minutos desde la última carga** (marca de tiempo en un ref; constante `POS_TOP_PRODUCTS_MIN_RELOAD_MS = 5 * 60 * 1000` en `features/sales/constants/pos.ts`); `.catch(() => null)` en `getTopProductsAction` igual que `use-pos-last-orders.ts:33` (hoy el rechazo dentro de `startTransition` llega al límite de error, `:20-27`).
+- [x] `features/sales/hooks/use-pos-last-orders.ts`: parámetro `enabled`; los disparadores (tienda, `cashShiftId`, `POS_SALE_COMPLETED_EVENT`) se conservan (R-11).
+- [x] `features/sales/components/pos-top-products.tsx` y `pos-last-orders.tsx`: prop `enabled`; mientras no estén habilitados muestran su skeleton actual (el de `PosLastOrders`; el de `PosTopProducts` ya muestra los huecos).
+- [x] `features/sales/components/pos-page-content.tsx`: `enabled = useDeferredReady(!!selectedStore) && !isLargeScreenHidden` (sin `!isSaleGatePending`: los dos widgets ya se renderizan solo en la rama donde la puerta no está pendiente, `:455-475`), donde se importa **un segundo** `useIsMobile`, el de 1024 px (`@/features/global/hooks/use-mobile`) con alias (por ejemplo `useIsBelowLg`), porque el archivo ya importa el de 768 px (`:66`, `:77`). Ambos arrancan en `undefined`/`false` y corrigen en un efecto: en un teléfono el callback de inactividad corre después de esa corrección, así que no hay pedido de más. Con la etapa 2 mergeada después no hace falta tocar la bandera.
+- [x] `features/sales/components/pos-page-skeleton.tsx`: `PosPageSkeleton` armado con `BlueprintFrame`, `Container`, `IndustrialCard`, `Skeleton` y `PosSearchResultSkeleton` (6.3).
+- [x] `app/[locale]/(private)/new-sale/loading.tsx`: devuelve `PosPageSkeleton`.
+- [x] Verificar contra el refactor-log que no hay un skeleton genérico nuevo.
 
 **Criterio de terminado:** tsc y lint sin errores nuevos; los dos widgets piden recién cuando la grilla ya está lista; en un teléfono no piden; "Últimas órdenes" sigue recargando tras una venta, al cambiar de turno y al cambiar de tienda; "Top productos" recarga tras una venta con un mínimo de 5 minutos y un rechazo de red no llega al límite de error.
 
