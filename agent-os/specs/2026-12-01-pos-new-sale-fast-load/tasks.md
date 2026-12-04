@@ -293,22 +293,22 @@ Estado: pendiente
 
 ## Etapa 8. Ajustes de checkout para empleados (Q4)
 
-Estado: pendiente
+Estado: implementada (2026-12-04), falta la prueba manual del usuario (pasos 1 a 7 de «Prueba manual»; incluye la tienda sin ajustes y el empleado con permiso) y avisar a Arturo antes de mergear
 
 **Depende de:** nada. Es independiente de las demás y **las etapas 1 y 2 dependen de ella** (usan `findPosCheckoutSettingsData`). Q8 ✅ opción (i): se mergea con las etapas 4 y 3 antes del 10/12; si la prueba manual con empleado no se puede hacer antes del 8/12, pasa a ir con las 1 y 2. **Avisar a:** Arturo (se deja de usar `getStoreCheckoutSettingsAction` en el POS y los valores por defecto quedan copiados; no se modifica ningún archivo de `features/stores/`) y a quien tome R-15 (toca `pos-checkout-form-content.tsx`). Diseño: spec 4.5.
 
 **Objetivo:** que el empleado con `can_create_orders` reciba los ajustes de checkout de la tienda (monto mínimo, fiado, pagos múltiples, reservas) en el POS y en el diálogo de cobro, sin escribir en la base al leer.
 
 **Tareas**
-- [ ] `features/sales/data/find-pos-checkout-settings.data.ts` (nuevo): `findPosCheckoutSettingsData(storeId)` con `findUnique` + `CHECKOUT_SETTINGS_SELECT` y `formatCheckoutSettingsRow` (importados de `features/stores/data/get-checkout-settings.data.ts`, sin editarlo); sin fila, la fila por defecto con los valores de `schema.prisma:672-691` (`id: ''`). Sin `upsert` ni `create`.
-- [ ] `Grep` de `checkoutSettings.id` / `settings.id` en `features/sales/`: confirmar que ningún consumidor del POS usa el `id` (la fila por defecto lo trae vacío). Si alguno lo usa, volver al plan.
+- [x] `features/sales/data/find-pos-checkout-settings.data.ts` (nuevo): `findPosCheckoutSettingsData(storeId)` con `findUnique` + `CHECKOUT_SETTINGS_SELECT` y `formatCheckoutSettingsRow` (importados de `features/stores/data/get-checkout-settings.data.ts`, sin editarlo); sin fila, la fila por defecto con los valores de `schema.prisma:672-691` (`id: ''`). Sin `upsert` ni `create`.
+- [x] `Grep` de `checkoutSettings.id` / `settings.id` en `features/sales/`: confirmar que ningún consumidor del POS usa el `id` (la fila por defecto lo trae vacío). Si alguno lo usa, volver al plan.
   - Verificado en la revisión 4: sin usos. Esta tarea es solo la confirmación final.
-- [ ] La fila por defecto de `findPosCheckoutSettingsData` es un `CheckoutSettingsRow` ya formateado (números, no `Decimal`), con `storeId` igual al recibido y `id: ''`; el test del dato comprueba `storeId`.
-- [ ] `features/sales/actions/get-pos-checkout-settings.action.ts` (nuevo): `getPosCheckoutSettingsAction(storeId)` con `actionWrapper`, `requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED)`, `requireStoreAccessForAction(storeId, dbUser.id, 'can_create_orders')` y la lectura. Molde: `features/stores/actions/get-store-checkout-settings.action.ts`. Exportarla de `features/sales/actions/index.ts` solo si el resto se exporta ahí.
-- [ ] `features/sales/components/checkout-form/pos-checkout-form-content.tsx`: `:55` (import) y `:158` (llamada) pasan a `getPosCheckoutSettingsAction`. Nada más cambia en el efecto.
-- [ ] `features/sales/components/pos-page-content.tsx`: `:68` (import) y `:156` (llamada) pasan a `getPosCheckoutSettingsAction`.
-- [ ] `__tests__/features/sales/pos-page-content-sale-event.test.tsx` y `pos-page-content-shortcuts.test.tsx`: el módulo mockeado pasa de `get-store-checkout-settings.action` a `get-pos-checkout-settings.action`.
-- [ ] **No tocar** `features/stores/actions/get-store-checkout-settings.action.ts`, `getCheckoutSettingsData`, `order-detail-payments-fetcher.tsx` (Q9) ni las pantallas de ajustes.
+- [x] La fila por defecto de `findPosCheckoutSettingsData` es un `CheckoutSettingsRow` ya formateado (números, no `Decimal`), con `storeId` igual al recibido y `id: ''`; el test del dato comprueba `storeId`.
+- [x] `features/sales/actions/get-pos-checkout-settings.action.ts` (nuevo): `getPosCheckoutSettingsAction(storeId)` con `actionWrapper`, `requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED)`, `requireStoreAccessForAction(storeId, dbUser.id, 'can_create_orders')` y la lectura. Molde: `features/stores/actions/get-store-checkout-settings.action.ts`. Exportarla de `features/sales/actions/index.ts` solo si el resto se exporta ahí.
+- [x] `features/sales/components/checkout-form/pos-checkout-form-content.tsx`: `:55` (import) y `:158` (llamada) pasan a `getPosCheckoutSettingsAction`. Nada más cambia en el efecto.
+- [x] `features/sales/components/pos-page-content.tsx`: `:68` (import) y `:156` (llamada) pasan a `getPosCheckoutSettingsAction`.
+- [x] `__tests__/features/sales/pos-page-content-sale-event.test.tsx` y `pos-page-content-shortcuts.test.tsx`: el módulo mockeado pasa de `get-store-checkout-settings.action` a `get-pos-checkout-settings.action`.
+- [x] **No tocar** `features/stores/actions/get-store-checkout-settings.action.ts`, `getCheckoutSettingsData`, `order-detail-payments-fetcher.tsx` (Q9) ni las pantallas de ajustes.
 - [ ] Anotar en la etapa 7 (`HALLAZGOS.md`): el detalle de orden tiene la misma restricción de dueño (Q9) para los ajustes **y para los medios de pago** (`order-detail-payments-fetcher.tsx:32-33`, `can_manage_branches`), y `getCheckoutSettingsData` sigue escribiendo al leer para los demás llamadores.
 
 **Criterio de terminado:** `bunx tsc --noEmit` y `bun lint` sin errores nuevos; los tests de la etapa pasan; el dueño ve exactamente lo de siempre; un empleado con `can_create_orders` ve el aviso de monto mínimo, el fiado y los pagos múltiples si la tienda los tiene habilitados; no se crea ninguna fila al abrir el POS.
