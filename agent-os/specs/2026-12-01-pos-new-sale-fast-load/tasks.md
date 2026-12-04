@@ -38,6 +38,7 @@ Chrome DevTools, pestaña Network, "Disable cache", red "Fast 4G" y CPU "4x slow
 ## Etapa 1. Servidor del arranque
 
 Estado: implementada (2026-12-04), falta la prueba manual del usuario, avisar a Horacio (zona de cajas) y va en el mismo PR que la etapa 2
+Prueba manual parcial (Horacio, 2026-12-04, como empleado con `can_create_orders`): «Top productos» y el número de venta cargan. Falta: tienda «Obligatorio» con y sin turno, empleado sin permiso.
 
 **Depende de:** etapa 8 (el dato `findPosCheckoutSettingsData`). **Avisar a:** nadie (zona POS y cajas). Va en el PR de las etapas 1 y 2. La parte `checkoutSettings` usa la lectura de la **etapa 8** (que tiene que estar mergeada o ir en el mismo PR).
 
@@ -78,6 +79,7 @@ Estado: implementada (2026-12-04), falta la prueba manual del usuario, avisar a 
 ## Etapa 2. Cliente del arranque: proveedor, selectores y turno de caja
 
 Estado: implementada (2026-12-04), falta la prueba manual del usuario (11 pasos de «Prueba manual» más los extras de `reviews/stage-2-tests-1.md`; obligatoria en una tienda «Obligatorio» antes de mergear, Q5). **Va en el mismo PR que la etapa 1.** **Aviso pendiente a Horacio (zona de cajas) antes de mergear:** se tocan `features/cash-registers/hooks/use-my-cash-shift.ts` (opción `seed` y `readLocalShift` exportada; sin `seed` el comportamiento es el de siempre), `context/pos-cash-shift-context.tsx` y `types/cash-registers.types.ts`. Abiertos: hallazgo menor `reloadBranches` con la tienda en error (stage-2-code-review-1) y 4 fallos sin confirmar en `supplier-payment-surfaces.test.tsx` (stage-2-tests-1).
+Prueba manual parcial (Horacio, 2026-12-04): el POS funciona en escritorio como dueño y como empleado, y se siente más rápido (medido con límites de DevTools: ver `planning/measurements.md`). Falta: tienda «Obligatorio» con y sin turno, cambio de tienda con carrito, sin red, servidor caído y los extras de `reviews/stage-2-tests-1.md`.
 
 **Depende de:** etapa 1 (van en el mismo PR) y etapa 8. **Avisar a:** quien trabaje en cajas (toca `use-my-cash-shift.ts` y el proveedor del turno). **Calendario (Q5 ✅):** no mergear sin la prueba manual en una tienda "Obligatorio".
 
@@ -227,6 +229,7 @@ Estado: pendiente
 ## Etapa 6. Búsqueda unificada
 
 Estado: implementada (2026-12-04), falta la prueba manual del usuario (incluye M4 «después de la etapa 6») y el dbtest sin correr
+Prueba manual parcial (Horacio, 2026-12-04, como empleado con `can_create_orders`): la búsqueda anda bien. Falta: M4 (1 pedido por búsqueda), empleado sin permiso (lista vacía), sin red, texto de más de 100 caracteres.
 
 **Depende de:** etapas 1 y 2 mergeadas (comparte `pos-page-content.tsx`; en código es independiente). **Avisar a:** nadie (no se edita ningún archivo de productos). (Q6 ✅: lista vacía si falla el acceso.)
 
@@ -294,6 +297,7 @@ Estado: pendiente
 ## Etapa 8. Ajustes de checkout para empleados (Q4)
 
 Estado: implementada (2026-12-04), falta la prueba manual del usuario (pasos 1 a 7 de «Prueba manual»; incluye la tienda sin ajustes y el empleado con permiso) y avisar a Arturo antes de mergear
+Prueba manual parcial (Horacio, 2026-12-04, como empleado con `can_create_orders`): el aviso de monto mínimo con el botón de confirmar bloqueado funciona (el mínimo se configura en Ajustes de la tienda → Envíos, tarjeta «Límites y envíos») y el cobro anda. Falta: tienda sin ajustes guardados (sin fila nueva en `store_checkout_settings`), cobro sin red, empleado sin permiso, y fiado y pagos múltiples si no se probaron.
 
 **Depende de:** nada. Es independiente de las demás y **las etapas 1 y 2 dependen de ella** (usan `findPosCheckoutSettingsData`). Q8 ✅ opción (i): se mergea con las etapas 4 y 3 antes del 10/12; si la prueba manual con empleado no se puede hacer antes del 8/12, pasa a ir con las 1 y 2. **Avisar a:** Arturo (se deja de usar `getStoreCheckoutSettingsAction` en el POS y los valores por defecto quedan copiados; no se modifica ningún archivo de `features/stores/`) y a quien tome R-15 (toca `pos-checkout-form-content.tsx`). Diseño: spec 4.5.
 
@@ -336,6 +340,7 @@ Estado: implementada (2026-12-04), falta la prueba manual del usuario (pasos 1 a
 ## Etapa 8b. Medios de pago de la sucursal para empleados (Q10)
 
 Estado: implementada (2026-12-04), falta la prueba manual del usuario (con empleado, ver «Prueba manual») y avisar a Arturo antes de mergear
+Prueba manual parcial (Horacio, 2026-12-04, como empleado con `can_create_orders`): los medios de pago de la sucursal se ven bien. Falta: medio apagado por el dueño, error y sin red con «Reintentar», seña por defecto en «Reservar».
 
 **Depende de:** etapa 8 (usa `findPosCheckoutSettingsData`, y las dos tocan `pos-checkout-form-content.tsx`: se mergea después, en un PR aparte). Independiente de las 1 y 2. **Avisar a:** Arturo (el POS deja de usar `getBranchPaymentMethodsAction` y `getMainBranchPaymentMethodsAction` en el cobro; se importan dos datos de `features/stores/data/` y un tipo, sin editarlos; tres claves nuevas en `messages/*.json`) y a quien tome R-15 (toca el checkout y `payment-item.tsx`). Diseño: spec 4.6 y 6.5. Decisión de fallas: Q11 ✅ opción (i).
 
