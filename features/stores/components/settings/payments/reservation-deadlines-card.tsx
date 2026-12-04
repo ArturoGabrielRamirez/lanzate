@@ -14,6 +14,7 @@ import {
     RESERVATION_HOURS_OTHER_RANGE,
     RESERVATION_MINUTES_MP_RANGE,
 } from '@/features/stores/constants/reservation-deadlines.constants';
+import { STORE_SETTINGS_ANCHORS } from '@/features/stores/constants/settings-navigation.constants';
 import type { ReservationDeadlinesCardProps } from '@/features/stores/types/components';
 
 /**
@@ -60,7 +61,7 @@ export function ReservationDeadlinesCard({ storeId, checkoutSettings }: Reservat
     }
 
     return (
-        <SettingsSection
+        <SettingsSection id={STORE_SETTINGS_ANCHORS.RESERVATION_DEADLINES}
             tag={t('tag')}
             title={t('title')}
             description={t('description')}

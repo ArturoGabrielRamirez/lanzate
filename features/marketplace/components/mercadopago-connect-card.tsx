@@ -19,6 +19,7 @@ import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions
 import { MARKETPLACE_COMMISSION_BY_PLAN } from '@/features/marketplace/constants/commission.constants'
 import { MP_CONNECTION_BADGE_VARIANTS } from '@/features/marketplace/constants/mp-connection.constants'
 import type { MercadoPagoConnectCardProps } from '@/features/marketplace/types/components'
+import { STORE_SETTINGS_ANCHORS } from '@/features/stores/constants/settings-navigation.constants';
 
 
 
@@ -91,7 +92,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
 
   return (
     <>
-    <SettingsSection
+    <SettingsSection id={STORE_SETTINGS_ANCHORS.MERCADOPAGO}
       tag={t('tag')}
       title={t('title')}
       description={t('description')}

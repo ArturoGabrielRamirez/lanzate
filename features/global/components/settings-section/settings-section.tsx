@@ -12,12 +12,13 @@ import type { SettingsSectionProps } from "@/features/global/types/settings-sect
  * gives each one a small vertical space. The save button always goes in `footer`, so it sits in the
  * same place on every screen.
  */
-export function SettingsSection({ tag, title, description, status, footer, action, destructive, children }: SettingsSectionProps) {
+export function SettingsSection({ id, tag, title, description, status, footer, action, destructive, children }: SettingsSectionProps) {
   const rows = Children.toArray(children)
 
   return (
     <IndustrialCard
-      className={destructive ? "border-destructive/40 [&>div:first-of-type]:text-destructive" : undefined}
+      id={id}
+      className={destructive ? "scroll-mt-24 border-destructive/40 [&>div:first-of-type]:text-destructive" : "scroll-mt-24"}
       tag={tag}
       rev={status}
       action={action}

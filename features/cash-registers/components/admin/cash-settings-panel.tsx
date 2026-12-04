@@ -19,6 +19,7 @@ import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-gr
 import { Text } from '@/features/global/components/typography/text/text';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { ORDER_MAX_TOTAL } from '@/features/sales/constants/pos-order';
+import { STORE_SETTINGS_ANCHORS } from '@/features/stores/constants/settings-navigation.constants';
 
 import type { CashRegisterMode } from '@prisma/client';
 
@@ -92,7 +93,7 @@ export function CashSettingsPanel({ storeId, settings, onSaved }: CashSettingsPa
   return (
     <FormProvider {...methods}>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <SettingsSection
+        <SettingsSection id={STORE_SETTINGS_ANCHORS.POS_CASH}
           tag={tSettings('tag')}
           title={tSettings('title')}
           description={tSettings('description')}

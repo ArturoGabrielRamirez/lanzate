@@ -13,6 +13,7 @@ import { OptionSelect } from "@/features/global/components/option-select/option-
 import { SettingsSection } from "@/features/global/components/settings-section";
 import { updateStorePosDisplaySettingsAction } from "@/features/stores/actions/update-store-pos-display-settings.action";
 import { POS_NOTES_REQUIREMENTS } from "@/features/stores/constants/pos-settings.constants";
+import { STORE_SETTINGS_ANCHORS } from "@/features/stores/constants/settings-navigation.constants";
 import type { PosDisplayCardProps } from "@/features/stores/types/components";
 import type { PosDisplayFormState } from "@/features/stores/types/pos-settings.types";
 
@@ -42,7 +43,7 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
   }
 
   return (
-    <SettingsSection
+    <SettingsSection id={STORE_SETTINGS_ANCHORS.POS_DISPLAY}
       tag={t("display.tag")}
       title={t("display.title")}
       description={t("display.description")}

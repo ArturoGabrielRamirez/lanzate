@@ -13,6 +13,7 @@ import { OptionSelect } from "@/features/global/components/option-select/option-
 import { SettingsSection } from "@/features/global/components/settings-section";
 import { updateStorePosPermissionsSettingsAction } from "@/features/stores/actions/update-store-pos-permissions-settings.action";
 import { POS_CUSTOMER_REQUIREMENTS } from "@/features/stores/constants/pos-settings.constants";
+import { STORE_SETTINGS_ANCHORS } from "@/features/stores/constants/settings-navigation.constants";
 import type { PosPermissionsCardProps } from "@/features/stores/types/components";
 import type { PosPermissionsFormState } from "@/features/stores/types/pos-settings.types";
 
@@ -35,7 +36,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
   }
 
   return (
-    <SettingsSection
+    <SettingsSection id={STORE_SETTINGS_ANCHORS.POS_PERMISSIONS}
       tag={t("permissions.tag")}
       title={t("permissions.title")}
       description={t("permissions.description")}

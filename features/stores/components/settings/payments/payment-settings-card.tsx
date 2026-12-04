@@ -21,6 +21,7 @@ import { Title } from "@/features/global/components/typography/title/title";
 import { ACCOUNT_PAYMENT_AVAILABLE } from "@/features/sales/constants/payment-methods";
 import { updateStorePaymentCheckoutSettingsAction } from "@/features/stores/actions/update-store-payment-checkout-settings.action";
 import { BranchPaymentCard } from "@/features/stores/components/settings/payments/branch-payment-card";
+import { STORE_SETTINGS_ANCHORS } from "@/features/stores/constants/settings-navigation.constants";
 import type { PaymentSettingsCardProps } from "@/features/stores/types/components";
 
 export function PaymentSettingsCard({
@@ -69,7 +70,7 @@ export function PaymentSettingsCard({
   }
 
   return (
-    <SettingsSection
+    <SettingsSection id={STORE_SETTINGS_ANCHORS.PAYMENT_OPTIONS}
       tag={t("tag")}
       title={t("title")}
       description={t("description")}

@@ -3187,6 +3187,19 @@
         "guideTable": "tabla",
         "guideTableNote": "en la 2ª fila",
         "previewDialogDescription": "Así se verá el documento en tu tienda."
+      },
+      "next": {
+        "label": "Siguiente: {section}"
+      },
+      "index": {
+        "label": "Secciones de esta pantalla",
+        "mercadopago": "MercadoPago",
+        "payments": "Opciones de pago",
+        "deadlines": "Plazos",
+        "checkout": "Cobro",
+        "permissions": "Permisos",
+        "display": "Pantalla",
+        "cash": "Caja"
       }
     },
     "branchSetup": {

@@ -8,7 +8,9 @@ import { PaymentsMercadoPagoConnectSection } from "@/features/marketplace/compon
 import { PaymentsPaymentSettingsSection } from "@/features/stores/components/settings/payments/payments-payment-settings-section";
 import { PaymentsPaymentSettingsSkeleton } from "@/features/stores/components/settings/payments/payments-payment-settings-skeleton";
 import { PaymentsReservationDeadlinesSection } from "@/features/stores/components/settings/payments/payments-reservation-deadlines-section";
+import { SettingsIndex } from "@/features/stores/components/settings/settings-index";
 import { StoreAccessDenied } from "@/features/stores/components/store-access-denied";
+import { STORE_SETTINGS_ANCHORS } from "@/features/stores/constants/settings-navigation.constants";
 import { getStoreAccessContextData } from "@/features/stores/data/get-store-access-context.data";
 import type { StorefrontPageProps } from "@/features/stores/types";
 
@@ -21,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function StorePaymentsPage({ params }: StorefrontPageProps) {
   const { subdomain, locale } = await params;
+  const tIndex = await getTranslations("store.settings.index");
   const { dbUser } = await requireAuth();
 
   const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
@@ -35,6 +38,14 @@ export default async function StorePaymentsPage({ params }: StorefrontPageProps)
 
   return (
     <div className="flex flex-col gap-6">
+      <SettingsIndex
+        label={tIndex("label")}
+        items={[
+          { id: STORE_SETTINGS_ANCHORS.MERCADOPAGO, label: tIndex("mercadopago") },
+          { id: STORE_SETTINGS_ANCHORS.PAYMENT_OPTIONS, label: tIndex("payments") },
+          { id: STORE_SETTINGS_ANCHORS.RESERVATION_DEADLINES, label: tIndex("deadlines") },
+        ]}
+      />
       <Suspense fallback={<MercadoPagoConnectSkeleton />}>
         <PaymentsMercadoPagoConnectSection
           storeId={storeId}

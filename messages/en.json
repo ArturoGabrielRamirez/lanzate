@@ -3178,6 +3178,19 @@
         "guideTable": "table",
         "guideTableNote": "in the 2nd row",
         "previewDialogDescription": "This is how the document will look in your store."
+      },
+      "next": {
+        "label": "Next: {section}"
+      },
+      "index": {
+        "label": "Sections on this screen",
+        "mercadopago": "MercadoPago",
+        "payments": "Payment options",
+        "deadlines": "Deadlines",
+        "checkout": "Checkout",
+        "permissions": "Permissions",
+        "display": "Display",
+        "cash": "Cash register"
       }
     },
     "branchSetup": {

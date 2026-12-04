@@ -13,6 +13,7 @@ import { OptionSelect } from "@/features/global/components/option-select/option-
 import { SettingsSection } from "@/features/global/components/settings-section";
 import { updateStorePosCheckoutSettingsAction } from "@/features/stores/actions/update-store-pos-checkout-settings.action";
 import { POS_CHECKOUT_MODES, POS_FULFILLMENT_TYPES } from "@/features/stores/constants/pos-settings.constants";
+import { STORE_SETTINGS_ANCHORS } from "@/features/stores/constants/settings-navigation.constants";
 import type { PosCheckoutCardProps } from "@/features/stores/types/components";
 import type { PosCheckoutFormState } from "@/features/stores/types/pos-settings.types";
 
@@ -44,7 +45,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
   }
 
   return (
-    <SettingsSection
+    <SettingsSection id={STORE_SETTINGS_ANCHORS.POS_CHECKOUT}
       tag={t("checkout.tag")}
       title={t("checkout.title")}
       description={t("checkout.description")}
