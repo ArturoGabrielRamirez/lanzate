@@ -174,8 +174,8 @@ mock.module('@/features/sales/hooks/use-selected-store', () => ({
 }))
 mock.module('@/features/sales/utils/get-queue-owner-id', () => ({ getQueueOwnerId: async () => 'user-1' }))
 mock.module('@/features/shadcn/hooks/use-mobile', () => ({ useIsMobile: () => false }))
-mock.module('@/features/stores/actions/get-store-checkout-settings.action', () => ({
-  getStoreCheckoutSettingsAction: async () => ({ hasError: true, message: '', payload: null }),
+mock.module('@/features/sales/actions/get-pos-checkout-settings.action', () => ({
+  getPosCheckoutSettingsAction: async () => ({ hasError: true, message: '', payload: null }),
 }))
 
 const PAYMENT: CashShiftPendingSupplierPaymentRow = {

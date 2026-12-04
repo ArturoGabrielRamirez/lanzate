@@ -27,6 +27,7 @@ import { Spinner } from '@/features/global/components/spinner/spinner';
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useIsMobile as useIsBelowLg } from '@/features/global/hooks/use-mobile'
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame'
+import { getPosCheckoutSettingsAction } from '@/features/sales/actions/get-pos-checkout-settings.action'
 import { getPosStockAvailabilityAction } from '@/features/sales/actions/get-pos-stock-availability.action'
 import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
@@ -67,7 +68,6 @@ import { rememberPosBranchId } from '@/features/sales/utils/pos-branch-memory'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { useIsMobile } from '@/features/shadcn/hooks/use-mobile'
 import { cn } from '@/features/shadcn/utils/cn'
-import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 import { useRouter } from '@/i18n/navigation'
 
@@ -160,7 +160,7 @@ function PosPageContentInner() {
 
   useEffect(() => {
     if (!storeId) return
-    getStoreCheckoutSettingsAction(storeId).then((result) => {
+    getPosCheckoutSettingsAction(storeId).then((result) => {
       if (!result.hasError && result.payload) setCheckoutSettings(result.payload)
     })
   }, [storeId])

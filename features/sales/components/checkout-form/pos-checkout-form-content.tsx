@@ -23,6 +23,7 @@ import { formatCurrency } from '@/features/global/utils/format-currency'
 import { randomUuid } from '@/features/global/utils/random-uuid'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { createPosOrderAction, getLastSaleNumberAction } from '@/features/sales/actions'
+import { getPosCheckoutSettingsAction } from '@/features/sales/actions/get-pos-checkout-settings.action'
 import { CheckoutConfirmView } from '@/features/sales/components/checkout-form/checkout-confirm-view'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CheckoutSingleStep } from '@/features/sales/components/checkout-form/steps/checkout-single-step'
@@ -52,7 +53,6 @@ import { paymentRowMethod, resolvePaymentMethods } from '@/features/sales/utils/
 import { resolvePosOrderErrorAction } from '@/features/sales/utils/resolve-pos-order-error'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
 import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
-import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 
@@ -155,7 +155,7 @@ export function PosCheckoutFormContent({
 
     Promise.all([
       getBranchPaymentMethodsAction(branchId, storeId),
-      getStoreCheckoutSettingsAction(storeId),
+      getPosCheckoutSettingsAction(storeId),
     ]).then(async ([branchMethodsResult, settingsResult]) => {
       const settings = !settingsResult.hasError && settingsResult.payload
         ? settingsResult.payload
