@@ -11,7 +11,7 @@ import { requireStoreAccessForAction } from '@/features/stores/services/require-
  * Get Last Sale Number Action
  *
  * Returns the next sale number for a given store.
- * Called client-side by PosSaleNumber after a store is selected.
+ * Today the startup reads the number (`getPosStoreDataAction`); this action has no client callers.
  *
  * @param storeId - The ID of the selected store
  * @returns ServerResponse with the next sale number

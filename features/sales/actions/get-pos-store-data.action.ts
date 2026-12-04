@@ -14,7 +14,8 @@ import { requireStoreAccessForAction } from '@/features/stores/services/require-
  * Get POS Store Data Action
  *
  * The parts of a store the POS needs (branches, cash shift, checkout settings, next
- * sale number): for a store change, a branches retry, or refreshing the sale number.
+ * sale number, and, only when asked for with a `branchId`, the branch's payment methods): for a
+ * store change, a branches retry, refreshing the sale number, or preloading the checkout data.
  * Read-only. Access: owner or employee with `can_create_orders`; without it the whole
  * action fails (no parts), unlike the startup, which skips to the next store.
  */
@@ -28,7 +29,7 @@ export async function getPosStoreDataAction(
 
     const accessContext = await requireStoreAccessForAction(data.storeId, dbUser.id, 'can_create_orders')
 
-    const result = await loadPosStoreSections(accessContext, dbUser.id, data.sections, data.localShiftReference)
+    const result = await loadPosStoreSections(accessContext, dbUser.id, data.sections, data.localShiftReference, data.branchId)
 
     return formatSuccess(SALE_SUCCESS_MESSAGES.STORES_LOADED, result)
   })

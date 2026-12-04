@@ -3,6 +3,7 @@ import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cas
 import type { StoreAccessContext } from '@/features/employees/types/employee.types'
 import { findPosCheckoutSettingsData } from '@/features/sales/data/find-pos-checkout-settings.data'
 import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
+import { getPosPaymentMethodsSectionData } from '@/features/sales/data/get-pos-payment-methods-section.data'
 import { getPosStoreBranchesData } from '@/features/sales/data/get-pos-store-branches.data'
 import { POS_STORE_SECTION_KEYS } from '@/features/sales/schemas/pos-startup.schema'
 import type { PosSection, PosStoreData, PosStoreSectionKey } from '@/features/sales/types/pos-startup.types'
@@ -46,13 +47,15 @@ function toSection<T>(key: PosStoreSectionKey, result: PromiseSettledResult<T>):
  * The store's data the POS needs, one part per key, all in parallel. Read-only: no
  * transaction, no writes (the checkout settings are read without `upsert`). The caller
  * has already checked the access that `accessContext` proves, so no part repeats it.
- * A failed part does not fail the others.
+ * A failed part does not fail the others. `localShiftReference` only affects `cashShift`,
+ * and `branchId` only `paymentMethods`.
  */
 export async function loadPosStoreSections(
   accessContext: StoreAccessContext,
   userId: string,
   sections: readonly PosStoreSectionKey[] = POS_STORE_SECTION_KEYS,
   localShiftReference: string | null = null,
+  branchId: string | null = null,
 ): Promise<PosStoreData> {
   const storeId = accessContext.store.id
   const wants = (key: PosStoreSectionKey) => sections.includes(key)
@@ -89,6 +92,17 @@ export async function loadPosStoreSections(
     tasks.push(
       Promise.allSettled([getLastSaleNumberData(storeId)]).then(([r]) => {
         result.nextSaleNumber = toSection('nextSaleNumber', r)
+      }),
+    )
+  }
+
+  // Only when asked for (never by the startup). Without a branch (the schema already forbids it) the part is `{ ok: false }`.
+  if (wants('paymentMethods')) {
+    tasks.push(
+      Promise.allSettled([
+        branchId ? getPosPaymentMethodsSectionData(storeId, branchId) : Promise.reject(new Error('branchId is required for paymentMethods')),
+      ]).then(([r]) => {
+        result.paymentMethods = toSection('paymentMethods', r)
       }),
     )
   }

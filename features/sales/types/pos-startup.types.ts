@@ -1,11 +1,12 @@
 import type { GetMyCashShiftResult } from '@/features/cash-registers/types/cash-registers.types'
 import type { PosBranch, PosBranchesStatus, PosStore } from '@/features/sales/types/pos.types'
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 
 /** One part of the answer: a failure of one part does not take down the others. */
 export type PosSection<T> = { ok: true; value: T } | { ok: false }
 
-export type PosStoreSectionKey = 'branches' | 'cashShift' | 'checkoutSettings' | 'nextSaleNumber'
+export type PosStoreSectionKey = 'branches' | 'cashShift' | 'checkoutSettings' | 'nextSaleNumber' | 'paymentMethods'
 
 /** What depends on the store. Only the requested parts come back. */
 export interface PosStoreData {
@@ -16,6 +17,8 @@ export interface PosStoreData {
   /** A row for anyone who got this far (owner or employee with `can_create_orders`); defaults if the store never saved settings. */
   checkoutSettings?: PosSection<CheckoutSettingsRow>
   nextSaleNumber?: PosSection<number>
+  /** Only when asked for (never by the startup): the enabled methods of the `branchId` that was sent, `internalNote` stripped. */
+  paymentMethods?: PosSection<BranchPaymentMethodRow[]>
 }
 
 export interface PosStartup {
