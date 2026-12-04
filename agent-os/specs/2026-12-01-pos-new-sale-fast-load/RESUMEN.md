@@ -1,6 +1,6 @@
 # POS /new-sale: carga rápida y búsqueda unificada. Resumen de cierre
 
-Estado al 2026-12-04. Rama `perf/pos-new-sale-fast-load` (sin publicar: ninguna etapa se mergeó ni se subió). Diseño: `spec.md`. Etapas y estados: `tasks.md`. Decisiones de producto: `planning/requirements.md`. Mediciones: `planning/measurements.md`. Informes de cada etapa: `reviews/`.
+Estado al 2026-12-04. Rama `perf/pos-new-sale-fast-load`, **publicada el 2026-12-04 en el PR #588** (base `dev`), que era el PR de la reorganización de settings: ahora reúne los dos trabajos (decisión de Horacio). Nada está mergeado. Diseño: `spec.md`. Etapas y estados: `tasks.md`. Decisiones de producto: `planning/requirements.md`. Mediciones: `planning/measurements.md`. Informes de cada etapa: `reviews/`.
 
 ## 1. Qué se hizo y qué se ganó
 
@@ -35,15 +35,16 @@ Todas implementadas, revisadas (`feature-code-reviewer`), con tests (`feature-te
 
 Sin cambios de esquema, sin migraciones y sin tocar versiones de Prisma. Tests: unos 550 casos nuevos o reescritos en las etapas 8 a 9b (más los de las etapas 3 y 4), todos verdes al cerrar cada etapa; `bunx tsc --noEmit` sin errores en cada etapa.
 
-## 3. Cómo mergear (decisión pendiente)
+## 3. Cómo se mergea (decidido)
 
-El plan decía: orden de merge 4, 3, 8 y 8b; después **1 y 2 juntas en un PR aparte y revertible**; después 5, 6, 9a y 9b. **La rama no quedó en ese orden:** se trabajó en 4, 3, 8, 8b, **6**, 1, 2, 5, 9a, 9b, y la 2 está escrita **sobre** la 6 (`pos-page-content.tsx` usa los resultados que devuelve el hook de la 6) y la 5 sobre la 2. Por eso:
+**Decisión de Horacio (2026-12-04): un solo PR con todos los commits juntos, el #588 ya abierto.** La rama no quedó en el orden de merge del plan (se trabajó en 4, 3, 8, 8b, 6, 1, 2, 5, 9a, 9b, y la 2 está escrita sobre la 6), así que separar por etapas habría exigido `cherry-pick` y resolver conflictos; con un solo PR no hace falta.
 
-- **Un solo PR con toda la rama:** lo más simple y sin conflictos. Se pierde el PR revertible de las etapas 1 y 2; revertir sería un `git revert` por commits de esas etapas.
-- **PRs separados:** exige reordenar con `cherry-pick` y resolver conflictos de `pos-page-content.tsx`, `pos-startup-context.tsx` y los tests de página, sobre todo para sacar la 6 de entre la 8b y la 1. Más trabajo y más riesgo de error.
-- **PRs apilados** (cada uno parte del anterior): mantiene el orden de la rama y permite revisar por partes, pero la 6 queda antes de 1 y 2.
+Qué quedó publicado: 45 commits subidos con un push normal (`ee459d947..257a53d3f`, sin forzar); el PR pasó de 29 a 74 commits y a unos 300 archivos (`+23.401 -1.864`). Se actualizaron el título y la descripción (los dos trabajos, la tabla de etapas, las zonas compartidas y lo que falta). Una simulación de merge contra `dev` (5 commits por delante) no mostró conflictos.
 
-Mi recomendación: dos PRs apilados, **(a) etapas 4, 3, 8 y 8b** (lo que va al lanzamiento) y **(b) todo lo demás junto** (6, 1, 2, 5, 9a, 9b), que se revierte entero si algo falla. Se decide con Horacio.
+Consecuencias a tener presentes:
+- **Se pierde el PR revertible de las etapas 1 y 2.** Revertir por partes se hace con `git revert` de los commits de cada etapa (sección 8), no revirtiendo el PR entero.
+- **Revisión más pesada:** son dos temas sin relación en un mismo PR. La descripción los separa; si Arturo lo pide, la alternativa es un PR apilado (rama nueva con base en `perf/pos-new-sale-fast-load`).
+- **Vercel:** el check de Vercel falla en este PR con «Git author HoracioGutierrez must have access to the project on Vercel to create deployments». **Ya fallaba antes de este trabajo** (en `ee459d947`), así que no hay vista previa desplegada del PR; no es causado por estos cambios.
 
 ## 4. Avisos pendientes antes de mergear
 
