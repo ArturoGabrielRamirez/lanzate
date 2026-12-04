@@ -13,7 +13,11 @@
  * - store change: only `getPosStoreDataAction` (never the stores again), the data of the
  *   previous store is never shown, a rejected request leaves `status = 'error'`;
  * - race A -> B -> A: the last request wins, in either order of arrival;
- * - `reloadBranches` / `refreshSaleNumber`: only their part, the rest of the state is kept.
+ * - `reloadBranches` / `refreshSaleNumber`: only their part, the rest of the state is kept;
+ * - `refreshCheckoutData` (stage 9b): one request, the methods are returned (not state), settings and
+ *   number are applied only on a refresh, branches and the shift seed are never touched, the guards
+ *   drop only the application (the result is returned anyway), and nothing commits or re-renders
+ *   when there is nothing to apply.
  */
 
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
@@ -24,6 +28,7 @@ import {
   deferred,
   errorResponse,
   makeBranch,
+  makeCheckoutSettings,
   makeShiftResult,
   makeStartup,
   makeStore,
@@ -34,6 +39,7 @@ import {
 import type { ServerResponse } from '@/features/global/types/action-wrapper.types'
 import type { PosStartup, PosStoreData } from '@/features/sales/types/pos-startup.types'
 import type { PosStore } from '@/features/sales/types/pos.types'
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 
 import type { ReactNode } from 'react'
 
@@ -45,8 +51,9 @@ const STORE_KEY = `pos:lastStore:${USER_ID}`
 
 let startupImpl: (input: { rememberedStoreId: string | null; localShiftReference: string | null }) => Promise<ServerResponse<PosStartup>>
 const getPosStartupAction = mock((input: { rememberedStoreId: string | null; localShiftReference: string | null }) => startupImpl(input))
-let storeDataImpl: (input: { storeId: string; localShiftReference?: string | null; sections?: string[] }) => Promise<ServerResponse<PosStoreData>>
-const getPosStoreDataAction = mock((input: { storeId: string; localShiftReference?: string | null; sections?: string[] }) => storeDataImpl(input))
+type StoreDataInput = { storeId: string; localShiftReference?: string | null; sections?: string[]; branchId?: string }
+let storeDataImpl: (input: StoreDataInput) => Promise<ServerResponse<PosStoreData>>
+const getPosStoreDataAction = mock((input: StoreDataInput) => storeDataImpl(input))
 
 mock.module('@/features/sales/actions/get-pos-startup.action', () => ({ getPosStartupAction }))
 mock.module('@/features/sales/actions/get-pos-store-data.action', () => ({ getPosStoreDataAction }))
@@ -67,8 +74,12 @@ async function renderProvider() {
       <PosStartupProvider>{children}</PosStartupProvider>
     </SelectedStoreProvider>
   )
-  return renderHook(() => ({ startup: usePosStartup(), store: useSelectedStore() }), { wrapper })
+  return renderHook(() => {
+    renderCount++
+    return { startup: usePosStartup(), store: useSelectedStore() }
+  }, { wrapper })
 }
+let renderCount = 0
 
 /** The person picks a store (what `pos:requestStoreChange` ends up doing in the page). */
 function choose(view: Awaited<ReturnType<typeof renderProvider>>, store: PosStore) {
@@ -455,5 +466,316 @@ describe('PosStartupProvider: reloadBranches and refreshSaleNumber', () => {
 
     expect(view.result.current.startup.storeData?.storeId).toBe('store-b')
     expect(view.result.current.startup.storeData?.nextSaleNumber).toBe(20)
+  })
+})
+
+describe('PosStartupProvider: refreshCheckoutData (stage 9b)', () => {
+  const LIST = [{ id: 'm1', method: 'CASH', customKey: null, isEnabled: true }] as unknown as BranchPaymentMethodRow[]
+  const SETTINGS_PART = { ok: true as const, value: makeCheckoutSettings('store-a', { minimumOrderAmount: 999 }) }
+
+  async function readyView() {
+    renderCount = 0
+    const view = await renderProvider()
+    await waitFor(() => expect(view.result.current.startup.storeData?.status).toBe('ready'))
+    getPosStoreDataAction.mockClear()
+    return view
+  }
+  const refresh = (view: Awaited<ReturnType<typeof renderProvider>>, input: { storeId?: string; branchId?: string; withCheckoutData: boolean }) =>
+    act(async () => {
+      outcome = await view.result.current.startup.refreshCheckoutData({ storeId: STORE_A.id, branchId: 'north', ...input } as never)
+    })
+  let outcome: Awaited<ReturnType<Awaited<ReturnType<typeof renderProvider>>['result']['current']['startup']['refreshCheckoutData']>> | undefined
+
+  beforeEach(() => { outcome = undefined })
+
+  it('a refresh asks once with the three sections and the branch, applies the settings and the number, returns the methods', async () => {
+    const view = await readyView()
+    storeDataImpl = async ({ storeId }) =>
+      okResponse({ storeId, paymentMethods: { ok: true, value: LIST }, checkoutSettings: SETTINGS_PART, nextSaleNumber: { ok: true, value: 8 } })
+
+    await refresh(view, { withCheckoutData: true })
+
+    expect(getPosStoreDataAction).toHaveBeenCalledTimes(1)
+    expect(getPosStoreDataAction).toHaveBeenCalledWith({
+      storeId: STORE_A.id,
+      sections: ['paymentMethods', 'checkoutSettings', 'nextSaleNumber'],
+      branchId: 'north',
+    })
+    const data = view.result.current.startup.storeData
+    expect(data?.nextSaleNumber).toBe(8)
+    expect(data?.checkoutSettings?.minimumOrderAmount).toBe(999)
+    expect(outcome).toEqual({ status: 'fulfilled', value: { hasError: false, message: 'success', payload: LIST } })
+  })
+
+  it('a refresh keeps the branches and the shift seed (same references), the status, and does not touch the seed\'s reference', async () => {
+    const view = await readyView()
+    const before = view.result.current.startup.storeData
+    storeDataImpl = async ({ storeId }) =>
+      okResponse({ storeId, paymentMethods: { ok: true, value: LIST }, checkoutSettings: SETTINGS_PART, nextSaleNumber: { ok: true, value: 8 } })
+
+    await refresh(view, { withCheckoutData: true })
+
+    const after = view.result.current.startup.storeData
+    expect(after).not.toBe(before)
+    expect(after?.branches).toBe(before?.branches)
+    expect(after?.branchesStatus).toBe('ready')
+    expect(after?.shiftSeed).toBe(before?.shiftSeed)
+    expect(after?.shiftSeed.result).not.toBeNull()
+    expect(after?.status).toBe('ready')
+  })
+
+  it('without withCheckoutData only the methods are asked: one section, the state is the same object and nothing re-renders', async () => {
+    const view = await readyView()
+    const before = view.result.current.startup
+    const rendersBefore = renderCount
+    storeDataImpl = async ({ storeId }) => okResponse({ storeId, paymentMethods: { ok: true, value: LIST } })
+
+    await refresh(view, { withCheckoutData: false })
+
+    expect(getPosStoreDataAction).toHaveBeenCalledWith({ storeId: STORE_A.id, sections: ['paymentMethods'], branchId: 'north' })
+    expect(view.result.current.startup.storeData).toBe(before.storeData)
+    expect(view.result.current.startup).toBe(before)
+    expect(renderCount).toBe(rendersBefore)
+    expect(outcome).toEqual({ status: 'fulfilled', value: { hasError: false, message: 'success', payload: LIST } })
+  })
+
+  it('a refresh with neither the settings nor the number in the answer commits nothing (same state, no re-render)', async () => {
+    const view = await readyView()
+    const before = view.result.current.startup
+    const rendersBefore = renderCount
+    storeDataImpl = async ({ storeId }) =>
+      okResponse({ storeId, paymentMethods: { ok: true, value: LIST }, checkoutSettings: { ok: false }, nextSaleNumber: { ok: false } })
+
+    await refresh(view, { withCheckoutData: true })
+
+    expect(view.result.current.startup).toBe(before)
+    expect(renderCount).toBe(rendersBefore)
+    expect(outcome?.status).toBe('fulfilled')
+  })
+
+  it('a part that fails keeps the previous one: the settings fail, the number is applied (and the other way round)', async () => {
+    const view = await readyView()
+    const settingsBefore = view.result.current.startup.storeData?.checkoutSettings
+    storeDataImpl = async ({ storeId }) =>
+      okResponse({ storeId, paymentMethods: { ok: true, value: LIST }, checkoutSettings: { ok: false }, nextSaleNumber: { ok: true, value: 12 } })
+    await refresh(view, { withCheckoutData: true })
+    expect(view.result.current.startup.storeData?.nextSaleNumber).toBe(12)
+    expect(view.result.current.startup.storeData?.checkoutSettings).toBe(settingsBefore)
+
+    storeDataImpl = async ({ storeId }) =>
+      okResponse({ storeId, paymentMethods: { ok: true, value: LIST }, checkoutSettings: SETTINGS_PART })
+    await refresh(view, { withCheckoutData: true })
+    expect(view.result.current.startup.storeData?.checkoutSettings?.minimumOrderAmount).toBe(999)
+    expect(view.result.current.startup.storeData?.nextSaleNumber).toBe(12)
+  })
+
+  it('branchId travels only when it is defined', async () => {
+    const view = await readyView()
+    storeDataImpl = async ({ storeId }) => okResponse({ storeId, paymentMethods: { ok: true, value: LIST } })
+
+    await refresh(view, { withCheckoutData: false, branchId: undefined })
+
+    expect(getPosStoreDataAction).toHaveBeenCalledTimes(1)
+    const sent = getPosStoreDataAction.mock.calls[0][0]
+    expect('branchId' in sent).toBe(false)
+    expect(sent).toEqual({ storeId: STORE_A.id, sections: ['paymentMethods'] })
+  })
+
+  it('a store that is not the one in the state: null, and nothing is asked', async () => {
+    const view = await readyView()
+
+    await refresh(view, { storeId: 'store-zzz', withCheckoutData: true })
+
+    expect(outcome).toBeNull()
+    expect(getPosStoreDataAction).not.toHaveBeenCalled()
+  })
+
+  it('a rejection (no network): the outcome is the rejection (-> offline) and the state keeps what it had', async () => {
+    const view = await readyView()
+    const before = view.result.current.startup.storeData
+    storeDataImpl = async () => { throw new Error('Failed to fetch') }
+
+    await refresh(view, { withCheckoutData: true })
+
+    expect(outcome?.status).toBe('rejected')
+    expect(view.result.current.startup.storeData).toBe(before)
+  })
+
+  it('an answer with hasError, or without the methods part, or with it failed: a response with an error (-> error), the settings still apply', async () => {
+    const view = await readyView()
+    storeDataImpl = async () => errorResponse()
+    await refresh(view, { withCheckoutData: true })
+    expect(outcome).toMatchObject({ status: 'fulfilled', value: { hasError: true, payload: null } })
+
+    storeDataImpl = async ({ storeId }) => okResponse({ storeId, nextSaleNumber: { ok: true, value: 31 } })
+    await refresh(view, { withCheckoutData: true })
+    expect(outcome).toMatchObject({ status: 'fulfilled', value: { hasError: true, payload: null } })
+    expect(view.result.current.startup.storeData?.nextSaleNumber).toBe(31)
+
+    storeDataImpl = async ({ storeId }) => okResponse({ storeId, paymentMethods: { ok: false }, nextSaleNumber: { ok: true, value: 32 } })
+    await refresh(view, { withCheckoutData: true })
+    expect(outcome).toMatchObject({ status: 'fulfilled', value: { hasError: true, payload: null } })
+    expect(view.result.current.startup.storeData?.nextSaleNumber).toBe(32)
+  })
+
+  it('the store changed while it was in flight: the guard drops the application, the methods are returned anyway', async () => {
+    const view = await readyView()
+    const slow = deferred<ServerResponse<PosStoreData>>()
+    storeDataImpl = () => slow.promise
+    let pending: Promise<unknown> = Promise.resolve()
+    act(() => {
+      pending = view.result.current.startup
+        .refreshCheckoutData({ storeId: STORE_A.id, branchId: 'north', withCheckoutData: true })
+        .then((result) => { outcome = result })
+    })
+    storeDataImpl = async ({ storeId }) => okResponse(makeStoreData(storeId, { nextSaleNumber: 20 }))
+    choose(view, STORE_B)
+    await waitFor(() => expect(view.result.current.startup.storeData?.storeId).toBe('store-b'))
+    await waitFor(() => expect(view.result.current.startup.storeData?.status).toBe('ready'))
+
+    await act(async () => {
+      slow.resolve(okResponse({ storeId: 'store-a', paymentMethods: { ok: true, value: LIST }, checkoutSettings: SETTINGS_PART, nextSaleNumber: { ok: true, value: 555 } }))
+      await pending
+    })
+
+    expect(outcome).toEqual({ status: 'fulfilled', value: { hasError: false, message: 'success', payload: LIST } })
+    expect(view.result.current.startup.storeData?.storeId).toBe('store-b')
+    expect(view.result.current.startup.storeData?.nextSaleNumber).toBe(20)
+    expect(view.result.current.startup.storeData?.checkoutSettings?.minimumOrderAmount).not.toBe(999)
+  })
+
+  it('does not put the shift seed back to pending nor ask for the shift: the request never lists cashShift or branches', async () => {
+    const view = await readyView()
+    storeDataImpl = async ({ storeId }) =>
+      okResponse({ storeId, paymentMethods: { ok: true, value: LIST }, checkoutSettings: SETTINGS_PART, nextSaleNumber: { ok: true, value: 8 } })
+
+    await refresh(view, { withCheckoutData: true })
+
+    const sections = getPosStoreDataAction.mock.calls[0][0].sections ?? []
+    expect(sections).not.toContain('cashShift')
+    expect(sections).not.toContain('branches')
+    expect(getPosStartupAction).toHaveBeenCalledTimes(1)
+    expect(view.result.current.startup.storeData?.shiftSeed).toEqual({
+      result: expect.anything(),
+      askedReference: null,
+    })
+  })
+
+  describe('overlap with the other refreshes (only checkoutSettings and nextSaleNumber are marked)', () => {
+    /** A request per call, answered when the test says; each carries its own answer. */
+    function gatedStore() {
+      const gates: Array<{ resolve: (value: ServerResponse<PosStoreData>) => void }> = []
+      storeDataImpl = () => {
+        const gate = deferred<ServerResponse<PosStoreData>>()
+        gates.push(gate)
+        return gate.promise
+      }
+      return gates
+    }
+    const full = (number: number, minimum: number): ServerResponse<PosStoreData> =>
+      okResponse({
+        storeId: STORE_A.id,
+        paymentMethods: { ok: true, value: LIST },
+        checkoutSettings: { ok: true, value: makeCheckoutSettings(STORE_A.id, { minimumOrderAmount: minimum }) },
+        nextSaleNumber: { ok: true, value: number },
+      })
+
+    it('refreshSaleNumber launched after a refresh and answered first: the number is the later request\'s; the older refresh applies nothing, but still returns its methods', async () => {
+      const view = await readyView()
+      const gates = gatedStore()
+      let refreshOutcome: unknown
+      let pendingRefresh: Promise<unknown> = Promise.resolve()
+      let pendingNumber: Promise<unknown> = Promise.resolve()
+      act(() => {
+        pendingRefresh = view.result.current.startup
+          .refreshCheckoutData({ storeId: STORE_A.id, branchId: 'north', withCheckoutData: true })
+          .then((result) => { refreshOutcome = result })
+        pendingNumber = view.result.current.startup.refreshSaleNumber()
+      })
+      expect(gates).toHaveLength(2)
+
+      await act(async () => {
+        gates[1].resolve(okResponse({ storeId: STORE_A.id, nextSaleNumber: { ok: true, value: 9 } }))
+        await pendingNumber
+      })
+      expect(view.result.current.startup.storeData?.nextSaleNumber).toBe(9)
+
+      await act(async () => {
+        gates[0].resolve(full(8, 777))
+        await pendingRefresh
+      })
+
+      // The older refresh arrived late: its number (8) never replaces the newer 9, and its methods come back
+      expect(view.result.current.startup.storeData?.nextSaleNumber).toBe(9)
+      expect(refreshOutcome).toEqual({ status: 'fulfilled', value: { hasError: false, message: 'success', payload: LIST } })
+    })
+
+    it('refreshSaleNumber launched BEFORE the refresh: the refresh wins and the older number request is dropped', async () => {
+      const view = await readyView()
+      const gates = gatedStore()
+      let pendingRefresh: Promise<unknown> = Promise.resolve()
+      let pendingNumber: Promise<unknown> = Promise.resolve()
+      act(() => {
+        pendingNumber = view.result.current.startup.refreshSaleNumber()
+        pendingRefresh = view.result.current.startup.refreshCheckoutData({ storeId: STORE_A.id, branchId: 'north', withCheckoutData: true })
+      })
+
+      await act(async () => {
+        gates[1].resolve(full(8, 777))
+        await pendingRefresh
+      })
+      await act(async () => {
+        gates[0].resolve(okResponse({ storeId: STORE_A.id, nextSaleNumber: { ok: true, value: 5 } }))
+        await pendingNumber
+      })
+
+      expect(view.result.current.startup.storeData?.nextSaleNumber).toBe(8)
+      expect(view.result.current.startup.storeData?.checkoutSettings?.minimumOrderAmount).toBe(777)
+    })
+
+    it('a methods-only request in flight does not make a fuller refresh drop its settings and number (either order)', async () => {
+      const view = await readyView()
+      const gates = gatedStore()
+      let pendingFull: Promise<unknown> = Promise.resolve()
+      let pendingMethods: Promise<unknown> = Promise.resolve()
+      act(() => {
+        pendingFull = view.result.current.startup.refreshCheckoutData({ storeId: STORE_A.id, branchId: 'north', withCheckoutData: true })
+        pendingMethods = view.result.current.startup.refreshCheckoutData({ storeId: STORE_A.id, branchId: 'north', withCheckoutData: false })
+      })
+
+      await act(async () => {
+        gates[1].resolve(okResponse({ storeId: STORE_A.id, paymentMethods: { ok: true, value: LIST } }))
+        await pendingMethods
+      })
+      await act(async () => {
+        gates[0].resolve(full(8, 777))
+        await pendingFull
+      })
+
+      expect(view.result.current.startup.storeData?.nextSaleNumber).toBe(8)
+      expect(view.result.current.startup.storeData?.checkoutSettings?.minimumOrderAmount).toBe(777)
+    })
+
+    it('a branches reload in flight does not make a refresh drop its settings and number', async () => {
+      const view = await readyView()
+      const gates = gatedStore()
+      let pendingRefresh: Promise<unknown> = Promise.resolve()
+      act(() => {
+        view.result.current.startup.reloadBranches()
+        pendingRefresh = view.result.current.startup.refreshCheckoutData({ storeId: STORE_A.id, branchId: 'north', withCheckoutData: true })
+      })
+
+      await act(async () => {
+        gates[1].resolve(full(8, 777))
+        await pendingRefresh
+      })
+
+      expect(view.result.current.startup.storeData?.nextSaleNumber).toBe(8)
+      await act(async () => { gates[0].resolve(okResponse({ storeId: STORE_A.id, branches: { ok: true, value: [makeBranch('only', 'Unica', true)] } })) })
+      await waitFor(() => expect(view.result.current.startup.storeData?.branchesStatus).toBe('ready'))
+      expect(view.result.current.startup.storeData?.branches.map((b) => b.id)).toEqual(['only'])
+      // The settings and the number of the refresh were kept by the branches' answer
+      expect(view.result.current.startup.storeData?.nextSaleNumber).toBe(8)
+    })
   })
 })

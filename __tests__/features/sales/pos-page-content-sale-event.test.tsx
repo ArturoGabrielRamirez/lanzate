@@ -183,6 +183,18 @@ mock.module('@/features/sales/hooks/use-pos-startup', () => ({
     storeData: null,
     reloadBranches: () => {},
     refreshSaleNumber: async () => {},
+    refreshCheckoutData: async () => null,
+  }),
+}))
+// The checkout data (methods, settings, number) comes from its provider; the page only asks it to refresh
+mock.module('@/features/sales/hooks/use-pos-payment-methods', () => ({
+  usePosPaymentMethods: () => ({
+    key: null,
+    status: 'ready',
+    methods: null,
+    loadedAt: null,
+    ensureFresh: (_reason?: string) => {},
+    reload: () => {},
   }),
 }))
 // Which branch the POS sells from is decided by this hook; it has its own test (use-pos-selection-sync.test.tsx)

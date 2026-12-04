@@ -182,6 +182,17 @@ mock.module('@/features/sales/hooks/use-pos-product-search', () => ({
 }))
 mock.module('@/features/sales/hooks/use-pos-zustand-sync', () => ({ usePosZustandSync: () => {} }))
 mock.module('@/features/shadcn/hooks/use-mobile', () => ({ useIsMobile: () => false }))
+// The checkout data (methods, settings, number) comes from its provider; the page only asks it to refresh
+mock.module('@/features/sales/hooks/use-pos-payment-methods', () => ({
+  usePosPaymentMethods: () => ({
+    key: null,
+    status: 'ready',
+    methods: null,
+    loadedAt: null,
+    ensureFresh: (_reason?: string) => {},
+    reload: () => {},
+  }),
+}))
 
 async function renderPage() {
   const { PosPageContentBody } = await import('@/features/sales/components/pos-page-content')

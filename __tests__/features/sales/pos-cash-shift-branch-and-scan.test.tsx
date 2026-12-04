@@ -298,7 +298,7 @@ describe('usePosBranchesState', () => {
     const { result } = renderHook(() => usePosBranchesState(undefined), {
       wrapper: ({ children }: { children: ReactNode }) => (
         <PosStartupContext.Provider
-          value={{ startup: 'ready', stores: [], ownerId: null, storeData: null, reloadBranches: () => {}, refreshSaleNumber: async () => {} }}
+          value={{ startup: 'ready', stores: [], ownerId: null, storeData: null, reloadBranches: () => {}, refreshSaleNumber: async () => {}, refreshCheckoutData: async () => null }}
         >
           {children}
         </PosStartupContext.Provider>

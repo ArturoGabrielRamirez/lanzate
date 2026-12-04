@@ -78,6 +78,7 @@ function wrapper({ children }: { children: ReactNode }) {
     storeData: scenario.storeData,
     reloadBranches: () => {},
     refreshSaleNumber: async () => {},
+    refreshCheckoutData: async () => null,
   }
   return (
     <PosCashShiftContext.Provider value={shiftContext(scenario.shift)}>
