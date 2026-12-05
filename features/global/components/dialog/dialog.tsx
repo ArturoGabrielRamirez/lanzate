@@ -116,9 +116,9 @@ const DialogScrollContext = React.createContext<DialogScrollMode>("off")
 // the body scrolls under them. A dialog with another padding declares --dialog-bleed (and --dialog-gutter).
 // (Literal class names: Tailwind only generates what it can read in the source.)
 const PINNED_HEADER =
-    "sticky top-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mx-[calc(var(--dialog-bleed,1.5rem)*-1)] mt-[calc(var(--dialog-bleed,1.5rem)*-1)] -mb-4 bg-card px-[var(--dialog-gutter,1.5rem)] pt-[var(--dialog-bleed,1.5rem)] pb-4 industrial-corners-top"
+    "sticky top-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mx-[calc(var(--dialog-bleed,1.5rem)*-1)] mt-[calc(var(--dialog-bleed,1.5rem)*-1)] -mb-4 bg-card px-[var(--dialog-gutter,1.5rem)] pt-[var(--dialog-bleed,1.5rem)] pb-4 [[data-slot=dialog-content]>&]:industrial-corners-top"
 const PINNED_FOOTER =
-    "sticky bottom-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mb-[calc(var(--dialog-bleed,1.5rem)*-1)] bg-card pb-6 [[data-slot=dialog-content]>&]:pb-6 industrial-corners-bottom"
+    "sticky bottom-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mb-[calc(var(--dialog-bleed,1.5rem)*-1)] bg-card pb-6 [[data-slot=dialog-content]>&]:pb-6 [[data-slot=dialog-content]>&]:industrial-corners-bottom"
 
 const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
     ({ className, size, showClose = true, scroll = "content", children, ...props }, ref) => {
