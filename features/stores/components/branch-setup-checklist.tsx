@@ -146,6 +146,7 @@ function renderBranchSetupCards(
       }
       dismissKey={dismissKey}
       labels={{
+        tag: t("tag"),
         minimize: t("minimize"),
         expand: t("expand"),
         dismiss: t("dismiss"),
@@ -230,7 +231,8 @@ function renderBranchSetupCards(
       size="sm"
       padding="sm"
       variant="warning"
-      rounded="md"
+      rounded="none"
+      iconRounded="none"
       icon={<AlertTriangle />}
       iconVariant="warning"
       iconSize="xl"

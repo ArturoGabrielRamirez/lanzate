@@ -3203,6 +3203,7 @@
       }
     },
     "branchSetup": {
+      "tag": "CONFIGURACION",
       "title": "Completa la configuracion de tu sucursal",
       "description": "Tu sucursal principal tiene informacion pendiente. Completa estos pasos para tener tu tienda lista.",
       "titleNamed": "Completa la configuracion de \"{name}\"",
