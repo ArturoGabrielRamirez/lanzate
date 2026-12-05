@@ -51,7 +51,8 @@ export function StoreMediaPickerDialog({
                         iconRounded="none"
                         hoverCorners
                         layout="horizontal"
-                        size="md"
+                        size="sm"
+                        padding="sm"
                         icon={<FolderOpen className="size-5" />}
                         iconVariant="primary"
                         label={t("uploadLabel")}
@@ -66,7 +67,8 @@ export function StoreMediaPickerDialog({
                         iconRounded="none"
                         hoverCorners
                         layout="horizontal"
-                        size="md"
+                        size="sm"
+                        padding="sm"
                         icon={<Camera className="size-5" />}
                         iconVariant="primary"
                         label={t("cameraLabel")}
@@ -82,7 +84,8 @@ export function StoreMediaPickerDialog({
                             iconRounded="none"
                             hoverCorners
                             layout="horizontal"
-                            size="md"
+                            size="sm"
+                            padding="sm"
                             icon={<Pencil className="size-5" />}
                             iconVariant="primary"
                             label={t("editLabel")}
@@ -97,7 +100,8 @@ export function StoreMediaPickerDialog({
                         rounded="none"
                         iconRounded="none"
                         layout="horizontal"
-                        size="md"
+                        size="sm"
+                        padding="sm"
                         icon={<Sparkles className="size-5" />}
                         iconVariant="muted"
                         label={t("aiLabel")}
