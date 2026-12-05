@@ -53,7 +53,7 @@ export function FirstStoreCTA({
       <IndustrialCard tag={t('heading').toUpperCase()} hover grainy className="group h-full min-h-30">
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4">
           <Item
-            rounded="sm"
+            rounded="control"
             layout="vertical"
             variant="ghost"
             icon={<Store />}

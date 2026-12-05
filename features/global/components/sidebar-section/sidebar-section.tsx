@@ -83,7 +83,7 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
                       layout="vertical"
                       icon={btn.icon}
                       label={btn.label}
-                      rounded="sm"
+                      rounded="control"
                       size="sm"
                       iconVariant="ghost"
                       iconSize='md'
@@ -102,7 +102,7 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
                   icon={btn.icon}
                   label={btn.label}
                   interactive
-                  rounded="sm"
+                  rounded="control"
                   size="sm"
                   iconVariant={btn.active ? "primary" : 'ghost'}
                   iconSize='md'
