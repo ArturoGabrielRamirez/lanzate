@@ -116,9 +116,9 @@ const DialogScrollContext = React.createContext<DialogScrollMode>("off")
 // the body scrolls under them. A dialog with another padding declares --dialog-bleed (and --dialog-gutter).
 // (Literal class names: Tailwind only generates what it can read in the source.)
 const PINNED_HEADER =
-    "sticky top-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mx-[calc(var(--dialog-bleed,1.5rem)*-1)] mt-[calc(var(--dialog-bleed,1.5rem)*-1)] -mb-4 bg-card px-[var(--dialog-gutter,1.5rem)] pt-[var(--dialog-bleed,1.5rem)] pb-4"
+    "sticky top-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mx-[calc(var(--dialog-bleed,1.5rem)*-1)] mt-[calc(var(--dialog-bleed,1.5rem)*-1)] -mb-4 bg-card px-[var(--dialog-gutter,1.5rem)] pt-[var(--dialog-bleed,1.5rem)] pb-4 industrial-corners-top"
 const PINNED_FOOTER =
-    "sticky bottom-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mb-[calc(var(--dialog-bleed,1.5rem)*-1)] bg-card pb-6 [[data-slot=dialog-content]>&]:pb-6"
+    "sticky bottom-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mb-[calc(var(--dialog-bleed,1.5rem)*-1)] bg-card pb-6 [[data-slot=dialog-content]>&]:pb-6 industrial-corners-bottom"
 
 const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
     ({ className, size, showClose = true, scroll = "content", children, ...props }, ref) => {
@@ -132,7 +132,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                 <DrawerContent
                     ref={ref}
                     data-slot="dialog-content"
-                    className={cn("bg-card", mode === "own" && "flex flex-col overflow-hidden", className)}
+                    className={cn("bg-card", !inStorefront && "rounded-t-none industrial-corners", mode === "own" && "flex flex-col overflow-hidden", className)}
                     {...props}
                 >
                     <DialogScrollContext.Provider value={mode}>
@@ -152,6 +152,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                 className={cn(
                     dialogContentVariants({ size }),
                     "bg-card shadow-sm",
+                    !inStorefront && "rounded-none industrial-corners",
                     mode === "content" && "max-h-[90dvh] overflow-y-auto",
                     mode === "own" && "flex max-h-[90dvh] flex-col overflow-hidden",
                     className,
@@ -233,6 +234,7 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
     const { responsive, isMobile } = useDialogContext()
     const scroll = React.useContext(DialogScrollContext)
     const sheet = isMobile && responsive === "drawer-mobile"
+    const inStorefront = useIsInStorefront()
 
     const modeClasses = (() => {
         // --dialog-gutter: a dialog whose header and content use another side margin than the standard
@@ -248,6 +250,7 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
                 // Inside the body (often inside its <form>) the footer brings the space above its line itself
                 // sticky: when the sheet scrolls, the buttons stay in view (also nested in a <form> inside the body)
                 "sticky bottom-0 z-10 mt-auto flex-col items-stretch bg-card py-4 in-data-[slot=dialog-body]:mt-4",
+                !inStorefront && "industrial-corners-bottom",
                 separator && "border-t border-border",
                 // The sheet's header already has a bottom line: right after it (no body) a second line would double it
                 "[[data-slot=dialog-header]+&]:border-t-0",

@@ -428,3 +428,59 @@
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
+
+
+/* Industrial corner marks (global Dialog / bottom sheet): four primary ticks, 10px long, drawn as
+   background gradients so they stay put when the box scrolls (background-attachment: scroll is
+   relative to the box, not to its content). The pinned header and footer of a dialog are opaque
+   and cover the box's own marks, so they repeat their half: -top on the header, -bottom on the footer.
+   Same motif as IndustrialCard / BlueprintFrame, sitting just inside the border. */
+.industrial-corners,
+.industrial-corners-top,
+.industrial-corners-bottom {
+  --corner-color: color-mix(in oklch, var(--color-primary) 60%, transparent);
+  --corner-length: 10px;
+  background-repeat: no-repeat;
+}
+
+.industrial-corners-top {
+  background-image:
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color));
+  background-size: var(--corner-length) 1px, 1px var(--corner-length), var(--corner-length) 1px, 1px var(--corner-length);
+  background-position: top left, top left, top right, top right;
+}
+
+.industrial-corners-bottom {
+  background-image:
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color));
+  background-size: var(--corner-length) 1px, 1px var(--corner-length), var(--corner-length) 1px, 1px var(--corner-length);
+  background-position: bottom left, bottom left, bottom right, bottom right;
+}
+
+.industrial-corners {
+  background-image:
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color));
+  background-size:
+    var(--corner-length) 1px, 1px var(--corner-length),
+    var(--corner-length) 1px, 1px var(--corner-length),
+    var(--corner-length) 1px, 1px var(--corner-length),
+    var(--corner-length) 1px, 1px var(--corner-length);
+  background-position:
+    top left, top left,
+    top right, top right,
+    bottom left, bottom left,
+    bottom right, bottom right;
+}
