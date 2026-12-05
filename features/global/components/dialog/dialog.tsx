@@ -120,6 +120,10 @@ const PINNED_HEADER =
 const PINNED_FOOTER =
     "sticky bottom-[calc(var(--dialog-bleed,1.5rem)*-1)] z-10 mb-[calc(var(--dialog-bleed,1.5rem)*-1)] bg-card pb-6 [[data-slot=dialog-content]>&]:pb-6 [[data-slot=dialog-content]>&]:industrial-corners-bottom"
 
+// The bottom sheet always spans the whole width: a desktop `max-w-*` / `sm:max-w-*` the caller
+// passes for the centered dialog must not leave it narrow and stuck to the left on tablets.
+const SHEET_FULL_WIDTH = "max-w-none sm:max-w-none md:max-w-none lg:max-w-none"
+
 const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
     ({ className, size, showClose = true, scroll = "content", children, ...props }, ref) => {
         const { responsive, isMobile } = useDialogContext()
@@ -132,7 +136,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                 <DrawerContent
                     ref={ref}
                     data-slot="dialog-content"
-                    className={cn("bg-card", !inStorefront && "rounded-t-none industrial-corners", mode === "own" && "flex flex-col overflow-hidden", className)}
+                    className={cn("bg-card", !inStorefront && "rounded-t-none industrial-corners", mode === "own" && "flex flex-col overflow-hidden", className, SHEET_FULL_WIDTH)}
                     {...props}
                 >
                     <DialogScrollContext.Provider value={mode}>

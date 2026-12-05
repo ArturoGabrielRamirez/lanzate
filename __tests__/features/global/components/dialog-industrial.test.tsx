@@ -34,10 +34,10 @@ function InStorefront({ children }: { children: ReactNode }) {
   return <StorefrontContextProvider value={{ store: {} } as never}>{children}</StorefrontContextProvider>;
 }
 
-function TestDialog({ responsive }: { responsive?: 'drawer-mobile' }) {
+function TestDialog({ responsive, className }: { responsive?: 'drawer-mobile'; className?: string }) {
   return (
     <Dialog open responsive={responsive}>
-      <DialogContent>
+      <DialogContent className={className}>
         <DialogHeader>
           <DialogTitle>Título</DialogTitle>
           <DialogDescription>Descripción</DialogDescription>
@@ -81,6 +81,15 @@ describe('bottom sheet on a phone', () => {
     expect(content().className).toContain('rounded-t-none');
     expect(content().className).toContain('industrial-corners');
     expect(footer().className).toContain('industrial-corners-bottom');
+  });
+});
+
+describe('bottom sheet on a tablet', () => {
+  it('spans the whole width even if the caller caps the desktop dialog with sm:max-w-md', () => {
+    window.innerWidth = 800;
+    render(<TestDialog responsive="drawer-mobile" className="sm:max-w-md" />);
+    expect(content().className).toContain('sm:max-w-none');
+    expect(content().className).not.toContain('sm:max-w-md');
   });
 });
 
