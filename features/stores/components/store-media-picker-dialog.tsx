@@ -47,6 +47,9 @@ export function StoreMediaPickerDialog({
                 <DialogBody>
                 <div className="py-2 flex flex-col gap-3">
                     <Item
+                        rounded="none"
+                        iconRounded="none"
+                        hoverCorners
                         layout="horizontal"
                         size="md"
                         icon={<FolderOpen className="size-5" />}
@@ -59,6 +62,9 @@ export function StoreMediaPickerDialog({
                         onClick={() => setSelected("upload")}
                     />
                     <Item
+                        rounded="none"
+                        iconRounded="none"
+                        hoverCorners
                         layout="horizontal"
                         size="md"
                         icon={<Camera className="size-5" />}
@@ -72,6 +78,9 @@ export function StoreMediaPickerDialog({
                     />
                     {currentImageUrl && (
                         <Item
+                            rounded="none"
+                            iconRounded="none"
+                            hoverCorners
                             layout="horizontal"
                             size="md"
                             icon={<Pencil className="size-5" />}
@@ -85,6 +94,8 @@ export function StoreMediaPickerDialog({
                         />
                     )}
                     <Item
+                        rounded="none"
+                        iconRounded="none"
                         layout="horizontal"
                         size="md"
                         icon={<Sparkles className="size-5" />}

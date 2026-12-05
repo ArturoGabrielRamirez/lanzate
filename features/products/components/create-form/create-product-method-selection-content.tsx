@@ -75,10 +75,11 @@ export function CreateProductMethodSelectionContent({
           <RadioGroupItem value="barcode" asChild>
             <Item
               layout="horizontal"
-              size="md"
+              size="sm"
               rounded="none"
               iconRounded="none"
               hoverCorners
+              padding="sm"
               icon={<ScanLine className="size-5" />}
               iconVariant="primary"
               label={t("barcodeLabel")}
@@ -102,7 +103,8 @@ export function CreateProductMethodSelectionContent({
             >
               <Item
                 layout="horizontal"
-                size="md"
+                size="sm"
+                padding="sm"
                 rounded="none"
                 iconRounded="none"
                 hoverCorners
@@ -130,7 +132,8 @@ export function CreateProductMethodSelectionContent({
             >
               <Item
                 layout="horizontal"
-                size="md"
+                size="sm"
+                padding="sm"
                 rounded="none"
                 iconRounded="none"
                 hoverCorners
@@ -151,7 +154,8 @@ export function CreateProductMethodSelectionContent({
           <RadioGroupItem value="import" asChild>
             <Item
               layout="horizontal"
-              size="md"
+              size="sm"
+              padding="sm"
               rounded="none"
               iconRounded="none"
               hoverCorners
@@ -171,7 +175,8 @@ export function CreateProductMethodSelectionContent({
           <RadioGroupItem value="manual" asChild>
             <Item
               layout="horizontal"
-              size="md"
+              size="sm"
+              padding="sm"
               rounded="none"
               iconRounded="none"
               hoverCorners
