@@ -11,6 +11,7 @@ import {
 } from "@/features/global/components/base-surface/base-surface-variants";
 import {
   ICON_COLOR_HUES,
+  ITEM_ICON_SOFT_BG_OPACITY,
   itemDescriptionVariants,
   itemIconContainerVariants,
   itemLabelVariants,
@@ -53,6 +54,7 @@ function Item({
   suffix,
   iconVariant = "default",
   iconBgOpacity,
+  iconTint,
   iconRounded = "md",
   iconSize,
   labelSize,
@@ -73,9 +75,11 @@ function Item({
     !children && !icon && !label && !description && !meta && !suffix;
 
   const iconHue = ICON_COLOR_HUES[iconVariant as keyof typeof ICON_COLOR_HUES];
+  const resolvedIconBgOpacity =
+    iconBgOpacity ?? (iconTint === "soft" ? ITEM_ICON_SOFT_BG_OPACITY : undefined);
   const iconBgStyle =
-    iconHue && iconBgOpacity !== undefined
-      ? { backgroundColor: `color-mix(in oklch, var(--color-${iconHue}-500) ${iconBgOpacity}%, transparent)` }
+    iconHue && resolvedIconBgOpacity !== undefined
+      ? { backgroundColor: `color-mix(in oklch, var(--color-${iconHue}-500) ${resolvedIconBgOpacity}%, transparent)` }
       : undefined;
 
   const rootClassName = cn(

@@ -98,6 +98,14 @@ export const ICON_COLOR_HUES = {
   slate: "slate",
 } as const;
 
+/**
+ * Soft background opacity (%) for the palette `iconVariant`s (violet, pink,
+ * emerald, orange, indigo, amber, slate...). Their default wash is 50%; pass this
+ * as `iconBgOpacity`, or use `iconTint="soft"` on the Item, when the icon box should read as a light tint instead
+ * (e.g. the category cards on the Operations home).
+ */
+export const ITEM_ICON_SOFT_BG_OPACITY = 15;
+
 export const itemLabelVariants = cva(
   "block font-medium leading-none truncate w-[90%]",
   {
