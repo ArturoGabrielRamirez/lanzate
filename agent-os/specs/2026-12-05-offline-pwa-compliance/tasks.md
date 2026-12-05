@@ -18,22 +18,22 @@ Reglas de este trabajo (además de `agent-os/standards/feature-pipeline.md`):
 
 ## Etapa 1. Manifest e instalación
 
-Estado: pendiente
+Estado: hecha (2026-12-05, 1d5de5aa3) con un pendiente conocido: la prueba manual repetida NO confirmó la corrección de la captura temprana de `beforeinstallprompt` (tras desinstalar, el ítem "Instalar la app" no reaparece y `window.__lanzateInstallPrompt` da `undefined`). Horacio decidió seguir. Retomar: revisar en navegador si el `<script>` captor sale en el HTML de `/es/dashboard` y si el evento llega (ver `reviews/stage-1-manual-1.md`).
 
 **Depende de:** nada. **Avisar a:** Arturo (`proxy.ts`, `(private)/layout.tsx`, menú de usuario, mensajes).
 
 **Objetivo:** que la app se pueda instalar (celular y escritorio) con ícono, nombre y color, con botón de instalar y las instrucciones para iPhone, sin tocar la tienda pública.
 
 **Tareas**
-- [ ] `scripts/generate-pwa-icons.ts` (con `@resvg/resvg-js`, ya instalado): genera `public/pwa/icon-192.png`, `icon-512.png` y `icon-maskable-512.png` (logo al 80 % dentro de un fondo del color de marca) a partir de `public/brand/lanzate-icon-*.svg` (elegir la variante que se lea sobre fondo claro y oscuro). Correrlo una vez y **commitear los PNG**. Script `icons:pwa` en `package.json`.
-- [ ] `app/manifest.webmanifest/route.ts`: `GET` que devuelve el manifest (10.3) con `Content-Type: application/manifest+json`: `id: '/'`, `name: 'Lanzate'`, `short_name: 'Lanzate'`, `start_url: '/dashboard'`, `scope: '/'`, `display: 'standalone'`, `orientation: 'any'`, `theme_color` y `background_color` en hex (convertir `--brand` y `--background` de `app/globals.css:91,95` y dejar el cálculo en un comentario), íconos 192/512 `any` y 512 `maskable`. Sin texto de interfaz traducible. Verificar en el primer `bun run build` que esta ruta no choca por nombre con la convención de metadata de Next; si choca, usar `app/pwa/manifest/route.ts` con `metadata.manifest = '/pwa/manifest'` y ajustar la exclusión del `matcher` (spec 10.3).
-- [ ] `proxy.ts` (`matcher`, `:160-165`): agregar `sw\\.js` y `manifest\\.webmanifest` a la exclusión. No tocar nada más.
-- [ ] `app/[locale]/(private)/layout.tsx`: `metadata.manifest = '/manifest.webmanifest'`, `metadata.appleWebApp = { capable: true, title: 'Lanzate', statusBarStyle: 'default' }` y `export const viewport` con `themeColor` (solo este layout; **no** `app/layout.tsx`). Conservar `robots` actual.
-- [ ] `features/offline/utils/detect-install-platform.ts` (pura): `detectInstallPlatform({ userAgent, platform, maxTouchPoints, isStandalone })` → `'ios' | 'chromium' | 'other'` y `isInstalled`.
-- [ ] `features/offline/hooks/use-install-prompt.ts`: guarda `beforeinstallprompt`, expone `{ canPromptInstall, promptInstall, platform, isInstalled }`, escucha `appinstalled` (4.11).
-- [ ] `features/offline/components/install-app-button.tsx` y `ios-install-instructions-dialog.tsx` (6.1: `Dialog responsive="drawer-mobile"`, `Item` por paso, `ActionButton action="close"`). El botón no se muestra si está instalada, ni en Firefox de escritorio ni sin evento ni sin ser iOS.
-- [ ] `features/layout/components/user-avatar-menu.tsx`: ítem "Instalar la app" (`DropDrawerItem`) después de "Repetir el recorrido". No tocar `handleLogout` (es de la etapa 5).
-- [ ] `messages/es.json` y `messages/en.json`: `offline.install.*` (6.3).
+- [x] `scripts/generate-pwa-icons.ts` (con `@resvg/resvg-js`, ya instalado): genera `public/pwa/icon-192.png`, `icon-512.png` y `icon-maskable-512.png` (logo al 80 % dentro de un fondo del color de marca) a partir de `public/brand/lanzate-icon-*.svg` (elegir la variante que se lea sobre fondo claro y oscuro). Correrlo una vez y **commitear los PNG**. Script `icons:pwa` en `package.json`.
+- [x] `app/manifest.webmanifest/route.ts`: `GET` que devuelve el manifest (10.3) con `Content-Type: application/manifest+json`: `id: '/'`, `name: 'Lanzate'`, `short_name: 'Lanzate'`, `start_url: '/dashboard'`, `scope: '/'`, `display: 'standalone'`, `orientation: 'any'`, `theme_color` y `background_color` en hex (convertir `--brand` y `--background` de `app/globals.css:91,95` y dejar el cálculo en un comentario), íconos 192/512 `any` y 512 `maskable`. Sin texto de interfaz traducible. Verificar en el primer `bun run build` que esta ruta no choca por nombre con la convención de metadata de Next; si choca, usar `app/pwa/manifest/route.ts` con `metadata.manifest = '/pwa/manifest'` y ajustar la exclusión del `matcher` (spec 10.3).
+- [x] `proxy.ts` (`matcher`, `:160-165`): agregar `sw\\.js` y `manifest\\.webmanifest` a la exclusión. No tocar nada más.
+- [x] `app/[locale]/(private)/layout.tsx`: `metadata.manifest = '/manifest.webmanifest'`, `metadata.appleWebApp = { capable: true, title: 'Lanzate', statusBarStyle: 'default' }` y `export const viewport` con `themeColor` (solo este layout; **no** `app/layout.tsx`). Conservar `robots` actual.
+- [x] `features/offline/utils/detect-install-platform.ts` (pura): `detectInstallPlatform({ userAgent, platform, maxTouchPoints, isStandalone })` → `'ios' | 'chromium' | 'other'` y `isInstalled`.
+- [x] `features/offline/hooks/use-install-prompt.ts`: guarda `beforeinstallprompt`, expone `{ canPromptInstall, promptInstall, platform, isInstalled }`, escucha `appinstalled` (4.11).
+- [x] `features/offline/components/install-app-button.tsx` y `ios-install-instructions-dialog.tsx` (6.1: `Dialog responsive="drawer-mobile"`, `Item` por paso, `ActionButton action="close"`). El botón no se muestra si está instalada, ni en Firefox de escritorio ni sin evento ni sin ser iOS.
+- [x] `features/layout/components/user-avatar-menu.tsx`: ítem "Instalar la app" (`DropDrawerItem`) después de "Repetir el recorrido". No tocar `handleLogout` (es de la etapa 5).
+- [x] `messages/es.json` y `messages/en.json`: `offline.install.*` (6.3).
 
 **Criterio de terminado:** `bunx tsc --noEmit` y `bun lint` sin errores nuevos. La app anda igual. El código fuente de la tienda pública (`/es/s/<sub>`) **no** tiene `<link rel="manifest">`. Esta etapa **no promete uso sin conexión**: sin service worker, la app instalada abre sin red con la pantalla del navegador; lo resuelve la 2a (conviene mergearlas juntas).
 
