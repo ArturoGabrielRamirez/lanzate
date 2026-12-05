@@ -48,3 +48,13 @@ describe('IndustrialCard', () => {
     expect(screen.getByText('pie')).toBeTruthy();
   });
 });
+
+describe('IndustrialCard info tone', () => {
+  it('tints the surface and border blue, like BaseSurface variant="info"', () => {
+    render(<IndustrialCard tone="info" tag="TAG" data-testid="card">x</IndustrialCard>);
+    const card = screen.getByTestId('card');
+    expect(card.className).toContain('bg-blue-500/10');
+    expect(card.className).toContain('border-blue-500/20');
+    expect(card.className).not.toContain('bg-card');
+  });
+});

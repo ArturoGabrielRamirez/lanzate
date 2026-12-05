@@ -15,7 +15,7 @@ interface IndustrialCardProps extends Omit<ComponentPropsWithoutRef<"div">, "cla
   /** Right side of the mono data-plate strip — a short meta value (e.g. a date). */
   rev?: ReactNode
   /** `raised` lifts the card off the page background (detail pages) and tints the header strip. */
-  tone?: "default" | "raised"
+  tone?: "default" | "raised" | "info"
   /** Right side of the strip for buttons or a pencil. Shown next to `rev`. */
   action?: ReactNode
   /** Bottom area, separated by a border (e.g. a "see all" button). */

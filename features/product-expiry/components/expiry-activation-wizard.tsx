@@ -69,9 +69,10 @@ export function ExpiryActivationWizard(props: ExpiryActivationWizardProps) {
               <>
                 {form.gapChanged && (
                   <Item
-                    variant="info"
-                    rounded="md"
+                    rounded="none"
+                    iconRounded="none"
                     padding="sm"
+                    variant="info"
                     icon={<Info />}
                     iconVariant="info"
                     role="status"

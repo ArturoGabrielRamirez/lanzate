@@ -29,11 +29,13 @@ export function AdminCard({
       variant="default"
       hover={isNavigable ? 'default' : 'none'}
       interactive={isNavigable}
-      rounded="sm"
+      rounded="none"
       padding="sm"
       icon={<Icon className="size-5" />}
       iconVariant={iconVariant}
-      iconBgOpacity={15}
+      iconRounded="none"
+      iconTint="soft"
+      hoverCorners
       label={title}
       description={<Typography as={"span"} variant='small' className="truncate text-muted-foreground">{subtitle}</Typography>}
       //description={subtitle}

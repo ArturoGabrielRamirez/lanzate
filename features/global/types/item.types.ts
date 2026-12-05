@@ -37,6 +37,14 @@ export interface ItemProps
     iconVariant?: ItemIconVariant
     /** 0-100 background opacity override, recomputed via `color-mix()`. Only applies when `iconVariant` is one of `ItemIconColorVariant`. */
     iconBgOpacity?: number
+    /** `soft` renders palette `iconVariant`s (violet, pink, emerald...) as a light tint instead of their default 50% wash. `iconBgOpacity` wins if both are set. */
+    iconTint?: "soft"
+    /**
+     * Four primary corner marks that fade in when the item is hovered (or its wrapping link has
+     * keyboard focus) and out when the cursor leaves. Not rendered with `asChild`, since the
+     * content there is the single child.
+     */
+    hoverCorners?: boolean
     iconRounded?: ItemIconRounded
     iconSize?: ItemSize
     labelSize?: ItemSize

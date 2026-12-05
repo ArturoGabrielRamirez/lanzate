@@ -47,8 +47,12 @@ export function StoreMediaPickerDialog({
                 <DialogBody>
                 <div className="py-2 flex flex-col gap-3">
                     <Item
+                        rounded="none"
+                        iconRounded="none"
+                        hoverCorners
                         layout="horizontal"
-                        size="md"
+                        size="sm"
+                        padding="sm"
                         icon={<FolderOpen className="size-5" />}
                         iconVariant="primary"
                         label={t("uploadLabel")}
@@ -59,8 +63,12 @@ export function StoreMediaPickerDialog({
                         onClick={() => setSelected("upload")}
                     />
                     <Item
+                        rounded="none"
+                        iconRounded="none"
+                        hoverCorners
                         layout="horizontal"
-                        size="md"
+                        size="sm"
+                        padding="sm"
                         icon={<Camera className="size-5" />}
                         iconVariant="primary"
                         label={t("cameraLabel")}
@@ -72,8 +80,12 @@ export function StoreMediaPickerDialog({
                     />
                     {currentImageUrl && (
                         <Item
+                            rounded="none"
+                            iconRounded="none"
+                            hoverCorners
                             layout="horizontal"
-                            size="md"
+                            size="sm"
+                            padding="sm"
                             icon={<Pencil className="size-5" />}
                             iconVariant="primary"
                             label={t("editLabel")}
@@ -85,8 +97,11 @@ export function StoreMediaPickerDialog({
                         />
                     )}
                     <Item
+                        rounded="none"
+                        iconRounded="none"
                         layout="horizontal"
-                        size="md"
+                        size="sm"
+                        padding="sm"
                         icon={<Sparkles className="size-5" />}
                         iconVariant="muted"
                         label={t("aiLabel")}

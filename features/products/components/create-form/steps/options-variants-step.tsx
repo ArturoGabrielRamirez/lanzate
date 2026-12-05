@@ -1215,10 +1215,14 @@ export function OptionsVariantsStep({
               >
                 <RadioGroupItem value="simple" asChild>
                   <Item
+                    rounded="none"
+                    iconRounded="none"
+                    hoverCorners
+                    size="sm"
+                    padding="sm"
                     animate
                     layoutId={!hasVariants ? "choice-kind-card" : undefined}
                     layout="horizontal"
-                    size="md"
                     icon={<Package className="h-5 w-5" />}
                     iconVariant="primary"
                     label={t("simpleLabel")}
@@ -1236,10 +1240,14 @@ export function OptionsVariantsStep({
                 </RadioGroupItem>
                 <RadioGroupItem value="variants" asChild>
                   <Item
+                    rounded="none"
+                    iconRounded="none"
+                    hoverCorners
+                    size="sm"
+                    padding="sm"
                     animate
                     layoutId={hasVariants ? "choice-kind-card" : undefined}
                     layout="horizontal"
-                    size="md"
                     icon={<Layers className="h-5 w-5" />}
                     iconVariant="primary"
                     label={t("withVariantsLabel")}
@@ -1276,10 +1284,14 @@ export function OptionsVariantsStep({
               >
                 <RadioGroupItem value="physical" asChild>
                   <Item
+                    rounded="none"
+                    iconRounded="none"
+                    hoverCorners
+                    size="sm"
+                    padding="sm"
                     animate
                     layoutId={!isDigital ? "choice-type-card" : undefined}
                     layout="horizontal"
-                    size="md"
                     icon={<Package className="size-5" />}
                     iconVariant="primary"
                     label={tType("physicalLabel")}
@@ -1297,10 +1309,14 @@ export function OptionsVariantsStep({
 
                 <RadioGroupItem value="digital" asChild>
                   <Item
+                    rounded="none"
+                    iconRounded="none"
+                    hoverCorners
+                    size="sm"
+                    padding="sm"
                     animate
                     layoutId={isDigital ? "choice-type-card" : undefined}
                     layout="horizontal"
-                    size="md"
                     icon={<FileDown className="size-5" />}
                     iconVariant="primary"
                     label={tType("digitalLabel")}
@@ -1339,8 +1355,12 @@ export function OptionsVariantsStep({
             >
               <RadioGroupItem value="simple" asChild>
                 <Item
+                  rounded="none"
+                  iconRounded="none"
+                  hoverCorners
+                  size="sm"
+                  padding="sm"
                   layout="horizontal"
-                  size="md"
                   icon={<Package className="h-5 w-5" />}
                   iconVariant="primary"
                   label={t("simpleLabel")}
@@ -1356,8 +1376,12 @@ export function OptionsVariantsStep({
               </RadioGroupItem>
               <RadioGroupItem value="variants" asChild>
                 <Item
+                  rounded="none"
+                  iconRounded="none"
+                  hoverCorners
+                  size="sm"
+                  padding="sm"
                   layout="horizontal"
-                  size="md"
                   icon={<Layers className="h-5 w-5" />}
                   iconVariant="primary"
                   label={t("withVariantsLabel")}
@@ -1394,8 +1418,12 @@ export function OptionsVariantsStep({
             >
               <RadioGroupItem value="physical" asChild>
                 <Item
+                  rounded="none"
+                  iconRounded="none"
+                  hoverCorners
+                  size="sm"
+                  padding="sm"
                   layout="horizontal"
-                  size="md"
                   icon={<Package className="size-5" />}
                   iconVariant="primary"
                   label={tType("physicalLabel")}
@@ -1409,8 +1437,12 @@ export function OptionsVariantsStep({
               </RadioGroupItem>
               <RadioGroupItem value="digital" asChild>
                 <Item
+                  rounded="none"
+                  iconRounded="none"
+                  hoverCorners
+                  size="sm"
+                  padding="sm"
                   layout="horizontal"
-                  size="md"
                   icon={<FileDown className="size-5" />}
                   iconVariant="primary"
                   label={tType("digitalLabel")}
@@ -1719,9 +1751,13 @@ export function OptionsVariantsStep({
                   >
                     {options.map((option) => (
                       <Item
+                        rounded="none"
+                        iconRounded="none"
+                        hoverCorners
+                        size="sm"
+                        padding="sm"
                         key={option.id}
                         layout="horizontal"
-                        size="sm"
                         icon={<Tag className="h-4 w-4" />}
                         iconVariant="primary"
                         label={option.name || t("newOption")}
@@ -2115,8 +2151,10 @@ export function OptionsVariantsStep({
         return (
         <div className="space-y-3">
           <Item
-            layout="horizontal"
+            rounded="none"
+            iconRounded="none"
             size="sm"
+            layout="horizontal"
             icon={<CalendarClock className="h-5 w-5" />}
             iconVariant="primary"
             label={tConfig("tracksExpiryLabel")}

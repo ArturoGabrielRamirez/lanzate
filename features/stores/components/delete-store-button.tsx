@@ -108,7 +108,8 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
             layout="horizontal"
             size="sm"
             padding="sm"
-            rounded="md"
+            rounded="none"
+            iconRounded="none"
             variant="destructive"
             icon={<AlertTriangle className="h-4 w-4" />}
             iconVariant="destructive"

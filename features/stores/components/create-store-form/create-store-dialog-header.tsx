@@ -32,7 +32,8 @@ export function CreateStoreDialogHeader() {
                     layout="horizontal"
                     size="sm"
                     padding="sm"
-                    rounded="md"
+                    rounded="none"
+                    iconRounded="none"
                     variant="warning"
                     icon={<Info className="h-4 w-4" />}
                     iconVariant="warning"
@@ -46,7 +47,8 @@ export function CreateStoreDialogHeader() {
                             layout="horizontal"
                             size="sm"
                             padding="sm"
-                            rounded="md"
+                            rounded="none"
+                            iconRounded="none"
                             variant="info"
                             icon={<Info className="h-4 w-4" />}
                             iconVariant="info"

@@ -26,9 +26,10 @@ export function ExpiryActivationOrdersStep({ openOrders }: ExpiryActivationOrder
   return (
     <>
       <Item
-        variant="warning"
-        rounded="md"
+        rounded="none"
+        iconRounded="none"
         padding="sm"
+        variant="warning"
         icon={<TriangleAlert />}
         iconVariant="warning"
         role="status"

@@ -237,7 +237,8 @@ export function DeleteBranchDialog({
                                     <Item
                                         key={key}
                                         variant="warning"
-                                        rounded="md"
+                                        rounded="none"
+                                        iconRounded="none"
                                         padding="sm"
                                         icon={<AlertTriangle />}
                                         iconVariant="warning"
@@ -284,7 +285,8 @@ export function DeleteBranchDialog({
                             <div className="flex flex-col pb-2 space-y-3">
                                 <Item
                                     variant="warning"
-                                    rounded="md"
+                                    rounded="none"
+                                    iconRounded="none"
                                     padding="sm"
                                     icon={<AlertTriangle />}
                                     iconVariant="warning"
@@ -305,7 +307,8 @@ export function DeleteBranchDialog({
                                     <Item
                                         animate
                                         variant="destructive"
-                                        rounded="md"
+                                        rounded="none"
+                                        iconRounded="none"
                                         padding="sm"
                                         icon={<ShieldAlert />}
                                         iconVariant="destructive"
@@ -360,7 +363,9 @@ export function DeleteBranchDialog({
                                 <Item
                                     interactive
                                     selected={stockChoice === "transfer"}
-                                    rounded="md"
+                                    rounded="none"
+                                    iconRounded="none"
+                                    hoverCorners
                                     padding="sm"
                                     icon={<ArrowRightLeft />}
                                     iconVariant="default"
@@ -380,7 +385,9 @@ export function DeleteBranchDialog({
                                 <Item
                                     interactive
                                     selected={stockChoice === "discard"}
-                                    rounded="md"
+                                    rounded="none"
+                                    iconRounded="none"
+                                    hoverCorners
                                     padding="sm"
                                     icon={<Trash2 />}
                                     iconVariant="destructive"
@@ -392,7 +399,8 @@ export function DeleteBranchDialog({
                                     <Item
                                         animate
                                         variant="destructive"
-                                        rounded="md"
+                                        rounded="none"
+                                        iconRounded="none"
                                         padding="sm"
                                         icon={<ShieldAlert />}
                                         iconVariant="destructive"

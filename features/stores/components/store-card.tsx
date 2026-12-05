@@ -177,7 +177,8 @@ export function StoreCard({
                 </Button>
               </DropDrawerTrigger>
               <Item
-                rounded="sm"
+                rounded="none"
+                iconRounded="none"
                 layout="vertical"
                 variant="ghost"
                 icon={<Store />}

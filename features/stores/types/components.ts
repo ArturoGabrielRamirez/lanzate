@@ -309,6 +309,8 @@ export interface BranchSetupChecklistShellProps {
     title: string;
     description: string;
     labels: {
+        /** Mono label of the card's top strip (e.g. "SETUP"). */
+        tag: string;
         minimize: string;
         expand: string;
         dismiss: string;

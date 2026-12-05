@@ -75,7 +75,11 @@ export function CreateProductMethodSelectionContent({
           <RadioGroupItem value="barcode" asChild>
             <Item
               layout="horizontal"
-              size="md"
+              size="sm"
+              rounded="none"
+              iconRounded="none"
+              hoverCorners
+              padding="sm"
               icon={<ScanLine className="size-5" />}
               iconVariant="primary"
               label={t("barcodeLabel")}
@@ -99,7 +103,11 @@ export function CreateProductMethodSelectionContent({
             >
               <Item
                 layout="horizontal"
-                size="md"
+                size="sm"
+                padding="sm"
+                rounded="none"
+                iconRounded="none"
+                hoverCorners
                 icon={<Camera className="size-5" />}
                 iconVariant="primary"
                 label={t("scanLabel")}
@@ -124,7 +132,11 @@ export function CreateProductMethodSelectionContent({
             >
               <Item
                 layout="horizontal"
-                size="md"
+                size="sm"
+                padding="sm"
+                rounded="none"
+                iconRounded="none"
+                hoverCorners
                 icon={<Sparkles className="size-5" />}
                 iconVariant="primary"
                 label={t("aiLabel")}
@@ -142,7 +154,11 @@ export function CreateProductMethodSelectionContent({
           <RadioGroupItem value="import" asChild>
             <Item
               layout="horizontal"
-              size="md"
+              size="sm"
+              padding="sm"
+              rounded="none"
+              iconRounded="none"
+              hoverCorners
               icon={<FileSpreadsheet className="size-5" />}
               iconVariant="primary"
               label={t("importLabel")}
@@ -159,7 +175,11 @@ export function CreateProductMethodSelectionContent({
           <RadioGroupItem value="manual" asChild>
             <Item
               layout="horizontal"
-              size="md"
+              size="sm"
+              padding="sm"
+              rounded="none"
+              iconRounded="none"
+              hoverCorners
               icon={<ClipboardList className="size-5" />}
               iconVariant="primary"
               label={t("manualLabel")}

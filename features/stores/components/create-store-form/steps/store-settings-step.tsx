@@ -24,6 +24,8 @@ export function StoreSettingsStep() {
     return (
         <div className="space-y-3">
             <Item
+              rounded="none"
+              iconRounded="none"
                 layout="horizontal"
                 size="md"
                 icon={<Globe className="h-5 w-5" />}
@@ -39,6 +41,8 @@ export function StoreSettingsStep() {
             />
 
             <Item
+              rounded="none"
+              iconRounded="none"
                 layout="horizontal"
                 size="md"
                 icon={<Percent className="h-5 w-5" />}

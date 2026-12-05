@@ -34,6 +34,7 @@ export const itemIconContainerVariants = cva(
       rounded: {
         // Same 4px as the form fields (see baseSurfaceSizeVariants "control").
         control: "rounded-[4px]",
+        none: "rounded-none",
         md: "rounded-md",
         full: "rounded-full",
       },
@@ -97,6 +98,37 @@ export const ICON_COLOR_HUES = {
   amber: "amber",
   slate: "slate",
 } as const;
+
+/**
+ * Corner registration marks that appear when an Item is hovered (prop `hoverCorners`), the same
+ * motif as IndustrialCard / BlueprintFrame but revealed on hover. The Item root is the `group`.
+ * Only opacity and translate move (compositor). Enter is a touch slower and eases out, exit is
+ * quicker and eases in, matching the tooltips (120ms in / 100ms out). The spatial nudge is
+ * motion-safe only; with reduced motion it is a plain fade. Also shown when a wrapping link has
+ * keyboard focus (focus lives on the link, not inside the Item).
+ */
+export const ITEM_CORNER_BASE_CLASSNAME = [
+  "pointer-events-none absolute z-10 size-2 border-primary opacity-0",
+  "transition-[opacity,translate] duration-100 ease-in",
+  "group-hover:opacity-100 group-hover:duration-150 group-hover:ease-out",
+  "in-[a:focus-visible]:opacity-100 in-[a:focus-visible]:duration-150 in-[a:focus-visible]:ease-out",
+  "motion-safe:group-hover:translate-0 motion-safe:in-[a:focus-visible]:translate-0",
+].join(" ");
+
+export const ITEM_CORNER_POSITIONS = [
+  "top-0 left-0 border-t border-l motion-safe:-translate-x-0.5 motion-safe:-translate-y-0.5",
+  "top-0 right-0 border-t border-r motion-safe:translate-x-0.5 motion-safe:-translate-y-0.5",
+  "bottom-0 left-0 border-b border-l motion-safe:-translate-x-0.5 motion-safe:translate-y-0.5",
+  "bottom-0 right-0 border-b border-r motion-safe:translate-x-0.5 motion-safe:translate-y-0.5",
+] as const;
+
+/**
+ * Soft background opacity (%) for the palette `iconVariant`s (violet, pink,
+ * emerald, orange, indigo, amber, slate...). Their default wash is 50%; pass this
+ * as `iconBgOpacity`, or use `iconTint="soft"` on the Item, when the icon box should read as a light tint instead
+ * (e.g. the category cards on the Operations home).
+ */
+export const ITEM_ICON_SOFT_BG_OPACITY = 15;
 
 export const itemLabelVariants = cva(
   "block font-medium leading-none truncate w-[90%]",
