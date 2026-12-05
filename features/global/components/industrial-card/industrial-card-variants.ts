@@ -12,6 +12,8 @@ export const industrialCardVariants = cva("relative flex flex-col overflow-hidde
   variants: {
     tone: {
       default: "border-border bg-card",
+      // Same wash as BaseSurface variant="info": for notices that stay a card (e.g. the branch setup checklist).
+      info: "border-blue-500/20 bg-blue-500/10",
       raised: "border-foreground/25 bg-[color-mix(in_oklch,var(--card)_60%,var(--muted))] dark:border-border dark:bg-card",
     },
   },
@@ -27,6 +29,7 @@ export const industrialCardHeaderVariants = cva(
     variants: {
       tone: {
         default: "",
+        info: "",
         // Own background (data-plate look). The label's hover opacity lives in industrialCardTagVariants.
         raised: "group/header bg-muted/40",
       },
@@ -42,6 +45,7 @@ export const industrialCardTagVariants = cva("min-w-0 truncate", {
   variants: {
     tone: {
       default: "",
+      info: "",
       raised: "opacity-70 transition-opacity group-hover/header:opacity-100",
     },
   },
