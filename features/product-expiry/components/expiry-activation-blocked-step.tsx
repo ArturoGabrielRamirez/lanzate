@@ -19,9 +19,10 @@ export function ExpiryActivationBlockedStep({ blockingGaps, tooManyGaps }: Expir
     <>
       {tooManyGaps && (
         <Item
-          variant="warning"
-          rounded="md"
+          rounded="none"
+          iconRounded="none"
           padding="sm"
+          variant="warning"
           icon={<TriangleAlert />}
           iconVariant="warning"
           role="status"
@@ -31,10 +32,11 @@ export function ExpiryActivationBlockedStep({ blockingGaps, tooManyGaps }: Expir
       )}
       {blockingGaps.map((gap) => (
         <Item
+          rounded="none"
+          iconRounded="none"
+          padding="sm"
           key={`${gap.variantId}:${gap.branchId}`}
           variant="warning"
-          rounded="md"
-          padding="sm"
           icon={<TriangleAlert />}
           iconVariant="warning"
           role="status"
