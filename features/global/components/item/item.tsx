@@ -11,6 +11,8 @@ import {
 } from "@/features/global/components/base-surface/base-surface-variants";
 import {
   ICON_COLOR_HUES,
+  ITEM_CORNER_BASE_CLASSNAME,
+  ITEM_CORNER_POSITIONS,
   ITEM_ICON_SOFT_BG_OPACITY,
   itemDescriptionVariants,
   itemIconContainerVariants,
@@ -55,6 +57,7 @@ function Item({
   iconVariant = "default",
   iconBgOpacity,
   iconTint,
+  hoverCorners,
   iconRounded = "md",
   iconSize,
   labelSize,
@@ -104,6 +107,19 @@ function Item({
         backgroundSize: "200px 200px",
       }}
     />
+  );
+
+  const cornerMarks = hoverCorners && (
+    <>
+      {ITEM_CORNER_POSITIONS.map((position) => (
+        <span
+          key={position}
+          data-slot="item-corner"
+          aria-hidden="true"
+          className={cn(ITEM_CORNER_BASE_CLASSNAME, position)}
+        />
+      ))}
+    </>
   );
 
   const content = isEmpty ? (
@@ -234,6 +250,7 @@ function Item({
         >)}
       >
         {grainyOverlay}
+        {cornerMarks}
         {content}
         {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
       </motion.div>
@@ -250,6 +267,7 @@ function Item({
         {...props}
       >
         {grainyOverlay}
+        {cornerMarks}
         {content}
         {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
       </div>
