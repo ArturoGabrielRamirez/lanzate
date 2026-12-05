@@ -5308,6 +5308,21 @@
       "back": "Back"
     }
   },
+  "offline": {
+    "install": {
+      "menuItem": "Install the app",
+      "button": "Install the app",
+      "installed": "App installed",
+      "close": "Got it",
+      "iosTitle": "Install Lanzate on your iPhone",
+      "iosIntro": "Safari does not have an install button. Add Lanzate to your home screen in three steps.",
+      "iosStep1": "Tap Share",
+      "iosStep2": "Choose “Add to Home Screen”",
+      "iosStep3": "Tap Add",
+      "iosLoginNote": "The installed app starts without a session: you have to sign in again.",
+      "iosOtherBrowser": "If you do not see “Add to Home Screen”, open this page in Safari."
+    }
+  },
   "orders": {
     "list": {
       "columnOrder": "Order",

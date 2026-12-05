@@ -21,7 +21,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 
 import { handleLogoutAction } from '@/features/auth/actions/handle-logout.action';
 import { AUTH_DASHBOARD_ROUTE, AUTH_PROFILE_ROUTE } from '@/features/auth/constants';
@@ -34,6 +34,8 @@ import {
   LAYOUT_SUPPORT_REPLY_ROUTE,
 } from '@/features/layout/constants/routes';
 import type { UserAvatarMenuProps } from '@/features/layout/types';
+import { InstallAppButton } from '@/features/offline/components/install-app-button';
+import { IosInstallInstructionsDialog } from '@/features/offline/components/ios-install-instructions-dialog';
 import { useOnboardingTour } from '@/features/onboarding/hooks/use-onboarding-tour';
 import {
   DropDrawer,
@@ -52,6 +54,7 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
   const [isPending, startTransition] = useTransition();
   const t = useTranslations('layout.userMenu');
   const { startTour } = useOnboardingTour();
+  const [iosInstructionsOpen, setIosInstructionsOpen] = useState(false);
 
   const initials = user.name
     ? user.name
@@ -72,6 +75,7 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
   };
 
   return (
+    <>
     <DropDrawer>
       <DropDrawerTrigger asChild>
         <Avatar
@@ -123,6 +127,7 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
             <HugeiconsIcon icon={Compass01Icon} className="h-4 w-4" />
             {t('replayTour')}
           </DropDrawerItem>
+          <InstallAppButton onShowIosInstructions={() => setIosInstructionsOpen(true)} />
           {isLanzateAgent ? (
             <>
               <DropDrawerItem asChild>
@@ -160,5 +165,7 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
         </DropDrawerGroup>
       </DropDrawerContent>
     </DropDrawer>
+      <IosInstallInstructionsDialog open={iosInstructionsOpen} onOpenChange={setIosInstructionsOpen} />
+    </>
   );
 }

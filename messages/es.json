@@ -5312,6 +5312,21 @@
       "back": "Volver"
     }
   },
+  "offline": {
+    "install": {
+      "menuItem": "Instalar la app",
+      "button": "Instalar la app",
+      "installed": "App instalada",
+      "close": "Entendido",
+      "iosTitle": "Instalá Lanzate en tu iPhone",
+      "iosIntro": "Safari no tiene un botón de instalar. Agregá Lanzate a tu pantalla de inicio en tres pasos.",
+      "iosStep1": "Tocá Compartir",
+      "iosStep2": "Elegí «Agregar a inicio»",
+      "iosStep3": "Tocá Agregar",
+      "iosLoginNote": "La app instalada empieza sin sesión: tenés que entrar de nuevo.",
+      "iosOtherBrowser": "Si no ves «Agregar a inicio», abrí esta página en Safari."
+    }
+  },
   "orders": {
     "list": {
       "columnOrder": "Orden",
