@@ -1,0 +1,1178 @@
+/**
+ * Service worker handlers Tests
+ *
+ * `createServiceWorkerHandlers` runs with fake `caches`, `fetch`, clock, timers and `clients`. Covers the
+ * network-first navigation (6 s timer with and without a saved copy, failing `cache.put`, `opaqueredirect`),
+ * the per-client `GET_SERVE_INFO` notes, the docs generation (`CLEAR_DOCS`, `SET_OWNER`, in-flight work), the
+ * requests that are not intercepted, and the install / activate lifecycle.
+ */
+
+import { beforeEach, describe, expect, it } from 'bun:test';
+
+import { createFakeCacheStorage, type FakeCacheStorage } from '@/__tests__/helpers/fake-cache-storage';
+import {
+  DOCS_CACHE,
+  IMAGES_CACHE,
+  MAX_IMAGE_ENTRIES,
+  MAX_SERVE_ENTRIES,
+  META_CACHE,
+  NETWORK_TIMEOUT_MS,
+  SAVED_AT_HEADER,
+} from '@/features/offline/constants/offline.constants';
+import {
+  createServiceWorkerHandlers,
+  type FetchEventLike,
+  type MessageEventLike,
+  type ServiceWorkerDeps,
+} from '@/features/offline/sw/sw-handlers';
+
+const ORIGIN = 'https://app.test';
+const NOW = Date.UTC(2026, 11, 5, 12, 0, 0);
+const NOW_ISO = new Date(NOW).toISOString();
+const DASHBOARD = `${ORIGIN}/es/dashboard`;
+const OPERATIONS = `${ORIGIN}/es/stores/tienda/operations`;
+const HTML = { 'content-type': 'text/html; charset=utf-8' };
+const STATIC_CACHE = 'lanzate-static-build-2';
+
+type Handlers = ReturnType<typeof createServiceWorkerHandlers>;
+
+interface PrecacheResult {
+  saved: string[];
+  skipped: Array<{ url: string; reason: string }>;
+}
+
+function htmlResponse(body = '<html>dashboard</html>', headers: Record<string, string> = HTML): Response {
+  return new Response(body, { status: 200, headers });
+}
+
+function opaqueRedirect(): Response {
+  const response = new Response(null, { status: 200 });
+
+  Object.defineProperty(response, 'type', { value: 'opaqueredirect' });
+  Object.defineProperty(response, 'status', { value: 0 });
+
+  return response;
+}
+
+function redirectedResponse(): Response {
+  const response = htmlResponse('<html>login</html>');
+
+  Object.defineProperty(response, 'redirected', { value: true });
+
+  return response;
+}
+
+function makeRequest(url: string, init: { method?: string; mode?: string; headers?: Record<string, string> } = {}): Request {
+  return {
+    url,
+    method: init.method ?? 'GET',
+    mode: init.mode ?? 'navigate',
+    headers: new Headers(init.headers),
+  } as unknown as Request;
+}
+
+interface Deferred<T> {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+  reject: (reason?: unknown) => void;
+}
+
+function defer<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+
+  return { promise, resolve, reject };
+}
+
+async function flush(): Promise<void> {
+  for (let i = 0; i < 5; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+}
+
+interface FakeEvent extends FetchEventLike {
+  responded: Promise<Response> | Response | null;
+  waits: Promise<unknown>[];
+  settle(): Promise<void>;
+  response(): Promise<Response>;
+}
+
+function makeFetchEvent(request: Request, resultingClientId?: string): FakeEvent {
+  const event: FakeEvent = {
+    request,
+    resultingClientId,
+    responded: null,
+    waits: [],
+    respondWith(response) {
+      event.responded = response;
+    },
+    waitUntil(promise) {
+      event.waits.push(promise);
+    },
+    async settle() {
+      await Promise.allSettled(event.waits);
+    },
+    async response() {
+      if (!event.responded) {
+        throw new Error('respondWith was not called');
+      }
+
+      return event.responded;
+    },
+  };
+
+  return event;
+}
+
+interface Harness {
+  fake: FakeCacheStorage;
+  warnings: unknown[][];
+  fetchCalls: Array<{ input: Request | string; init?: RequestInit }>;
+  fetchImpl: { current: ServiceWorkerDeps['fetch'] };
+  timers: Array<{ callback: () => void; ms: number; cancelled: boolean }>;
+  skipWaitingCalls: { count: number };
+  claimCalls: { count: number };
+  create(overrides?: Partial<ServiceWorkerDeps>): Handlers;
+}
+
+function makeHarness(fake: FakeCacheStorage = createFakeCacheStorage()): Harness {
+  const warnings: unknown[][] = [];
+  const fetchCalls: Harness['fetchCalls'] = [];
+  const fetchImpl: Harness['fetchImpl'] = { current: async () => htmlResponse() };
+  const timers: Harness['timers'] = [];
+  const skipWaitingCalls = { count: 0 };
+  const claimCalls = { count: 0 };
+
+  return {
+    fake,
+    warnings,
+    fetchCalls,
+    fetchImpl,
+    timers,
+    skipWaitingCalls,
+    claimCalls,
+    create(overrides = {}) {
+      return createServiceWorkerHandlers({
+        caches: fake.storage,
+        fetch: (input, init) => {
+          fetchCalls.push({ input, init });
+
+          return fetchImpl.current(input, init);
+        },
+        now: () => NOW,
+        clients: {
+          claim: async () => {
+            claimCalls.count += 1;
+          },
+        },
+        skipWaiting: async () => {
+          skipWaitingCalls.count += 1;
+        },
+        buildId: 'build-2',
+        precacheManifest: [],
+        origin: ORIGIN,
+        setTimeout: (callback, ms) => {
+          const timer = { callback, ms, cancelled: false };
+
+          timers.push(timer);
+
+          return timer;
+        },
+        clearTimeout: (handle) => {
+          (handle as { cancelled: boolean }).cancelled = true;
+        },
+        warn: (...args) => {
+          warnings.push(args);
+        },
+        ...overrides,
+      });
+    },
+  };
+}
+
+async function sendMessage(handlers: Handlers, data: unknown, sourceId?: string): Promise<unknown> {
+  const answers: unknown[] = [];
+  const waits: Promise<unknown>[] = [];
+  const event: MessageEventLike = {
+    data,
+    ports: [{ postMessage: (message) => answers.push(message) }],
+    source: sourceId ? { id: sourceId } : null,
+    waitUntil: (promise) => {
+      waits.push(promise);
+    },
+  };
+
+  handlers.handleMessage(event);
+  await Promise.all(waits);
+
+  return answers[0];
+}
+
+async function navigate(handlers: Handlers, url: string, resultingClientId?: string) {
+  const event = makeFetchEvent(makeRequest(url), resultingClientId);
+
+  handlers.handleFetch(event);
+
+  const response = await event.response();
+
+  await event.settle();
+
+  return { event, response };
+}
+
+function failNetwork(harness: Harness) {
+  harness.fetchImpl.current = async () => {
+    throw new TypeError('offline');
+  };
+}
+
+let h: Harness;
+
+beforeEach(() => {
+  h = makeHarness();
+});
+
+describe('handleFetch: requests that are not intercepted', () => {
+  it.each([
+    ['POST to an allowed page', makeRequest(DASHBOARD, { method: 'POST' })],
+    ['an RSC request', makeRequest(DASHBOARD, { headers: { RSC: '1' } })],
+    ['an _rsc parameter', makeRequest(`${DASHBOARD}?_rsc=x`)],
+    ['/api', makeRequest(`${ORIGIN}/api/orders`, { mode: 'cors' })],
+    ['/auth', makeRequest(`${ORIGIN}/auth/callback`)],
+    ['login', makeRequest(`${ORIGIN}/es/login`)],
+    ['the public store', makeRequest(`${ORIGIN}/es/s/tienda`)],
+    ['/sw.js', makeRequest(`${ORIGIN}/sw.js`, { mode: 'same-origin' })],
+    ['another origin', makeRequest('https://other.test/es/dashboard')],
+  ])('%s: no respondWith, nothing fetched', (_name, request) => {
+    const handlers = h.create();
+    const event = makeFetchEvent(request);
+
+    handlers.handleFetch(event);
+
+    expect(event.responded).toBeNull();
+    expect(h.fetchCalls).toHaveLength(0);
+  });
+});
+
+describe('handleFetch: allowed page, network first', () => {
+  it('the network answer is returned and saved with the saved-at header and the key without query', async () => {
+    h.fetchImpl.current = async () => htmlResponse('<html>fresh</html>');
+
+    const { response } = await navigate(h.create(), `${DASHBOARD}?x=1`);
+
+    expect(await response.text()).toBe('<html>fresh</html>');
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([DASHBOARD]);
+    expect(await h.fake.textOf(DOCS_CACHE, DASHBOARD)).toBe('<html>fresh</html>');
+    expect(h.fake.headersOf(DOCS_CACHE, DASHBOARD)?.get(SAVED_AT_HEADER)).toBe(NOW_ISO);
+  });
+
+  it('fetches the event request itself (navigations use redirect: manual)', async () => {
+    const request = makeRequest(DASHBOARD);
+    const event = makeFetchEvent(request);
+
+    h.create().handleFetch(event);
+    await event.response();
+
+    expect(h.fetchCalls[0].input).toBe(request);
+  });
+
+  it('the saved copy drops content-encoding and content-length (the body is already decoded)', async () => {
+    h.fetchImpl.current = async () =>
+      htmlResponse('<html>x</html>', { ...HTML, 'content-encoding': 'br', 'content-length': '999' });
+
+    await navigate(h.create(), DASHBOARD);
+
+    const headers = h.fake.headersOf(DOCS_CACHE, DASHBOARD);
+
+    expect(headers?.get('content-encoding')).toBeNull();
+    expect(headers?.get('content-length')).toBeNull();
+    expect(headers?.get('content-type')).toContain('text/html');
+  });
+
+  it('network down with a saved copy: serves the copy', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, '<html>old</html>', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(h.create(), DASHBOARD);
+
+    expect(await response.text()).toBe('<html>old</html>');
+  });
+
+  it('reads the saved copy with ignoreVary (the page was saved with a Vary header)', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, '<html>old</html>', { ...HTML, vary: 'RSC, Next-Router-State-Tree' });
+    failNetwork(h);
+
+    const { response } = await navigate(h.create(), DASHBOARD);
+
+    expect(await response.text()).toBe('<html>old</html>');
+    expect(h.fake.matchCalls.some((call) => call.cacheName === DOCS_CACHE && call.options?.ignoreVary === true)).toBe(true);
+  });
+
+  it('network down and nothing saved: a network error (the browser page, as without a worker)', async () => {
+    failNetwork(h);
+
+    const { response } = await navigate(h.create(), DASHBOARD);
+
+    expect(response.type).toBe('error');
+  });
+
+  it('a request without locale (start_url) is answered with the owner locale copy', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'en' });
+    await h.fake.seed(DOCS_CACHE, `${ORIGIN}/es/dashboard`, 'ES', HTML);
+    await h.fake.seed(DOCS_CACHE, `${ORIGIN}/en/dashboard`, 'EN', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(handlers, `${ORIGIN}/dashboard`);
+
+    expect(await response.text()).toBe('EN');
+  });
+
+  it('the operations page is saved under its own key', async () => {
+    await navigate(h.create(), OPERATIONS);
+
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([OPERATIONS]);
+  });
+
+  it('a non-HTML or error answer is returned but not saved', async () => {
+    h.fetchImpl.current = async () => new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+    await navigate(h.create(), DASHBOARD);
+    h.fetchImpl.current = async () => new Response('boom', { status: 500, headers: HTML });
+
+    const { response } = await navigate(h.create(), DASHBOARD);
+
+    expect(response.status).toBe(500);
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+
+  it('a redirected answer (login under a private route) is returned but not saved', async () => {
+    h.fetchImpl.current = async () => redirectedResponse();
+
+    const { response } = await navigate(h.create(), DASHBOARD);
+
+    expect(await response.text()).toBe('<html>login</html>');
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+
+  it('an opaqueredirect is delivered as it is and is not saved', async () => {
+    const redirect = opaqueRedirect();
+
+    h.fetchImpl.current = async () => redirect;
+
+    const { response } = await navigate(h.create(), DASHBOARD);
+
+    expect(response).toBe(redirect);
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+
+  it('an opaqueredirect does not overwrite an older saved copy', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, '<html>old</html>', HTML);
+    h.fetchImpl.current = async () => opaqueRedirect();
+
+    await navigate(h.create(), DASHBOARD);
+
+    expect(await h.fake.textOf(DOCS_CACHE, DASHBOARD)).toBe('<html>old</html>');
+  });
+});
+
+describe('handleFetch: cache.put fails', () => {
+  it('the page answer still reaches the user and the failure is a warning', async () => {
+    h.fake.failPut(DOCS_CACHE);
+    h.fetchImpl.current = async () => htmlResponse('<html>fresh</html>');
+
+    const { response } = await navigate(h.create(), DASHBOARD);
+
+    expect(await response.text()).toBe('<html>fresh</html>');
+    expect(h.warnings.some((entry) => String(entry[0]).includes('could not save the page'))).toBe(true);
+  });
+
+  it('a static file still arrives when saving it fails', async () => {
+    h.fake.failPut(STATIC_CACHE);
+    h.fetchImpl.current = async () => new Response('console.log(1)', { status: 200 });
+
+    const event = makeFetchEvent(makeRequest(`${ORIGIN}/_next/static/chunks/a.js`, { mode: 'no-cors' }));
+
+    h.create().handleFetch(event);
+
+    const response = await event.response();
+
+    await event.settle();
+
+    expect(await response.text()).toBe('console.log(1)');
+    expect(h.warnings.some((entry) => String(entry[0]).includes('could not save the static file'))).toBe(true);
+  });
+
+  it('an image still arrives when saving it fails', async () => {
+    h.fake.failPut(IMAGES_CACHE);
+    h.fetchImpl.current = async () => new Response('png', { status: 200 });
+
+    const event = makeFetchEvent(makeRequest(`${ORIGIN}/brand/logo.png`, { mode: 'no-cors' }));
+
+    h.create().handleFetch(event);
+
+    expect(await (await event.response()).text()).toBe('png');
+    await event.settle();
+    expect(h.warnings.some((entry) => String(entry[0]).includes('could not save the image'))).toBe(true);
+  });
+
+  it('serving a saved copy whose read fails ends in a network error, not a throw', async () => {
+    failNetwork(h);
+
+    const broken = {
+      open: async () => {
+        throw new Error('disk');
+      },
+    } as unknown as CacheStorage;
+    const { response } = await navigate(h.create({ caches: broken }), DASHBOARD);
+
+    expect(response.type).toBe('error');
+  });
+});
+
+describe('handleFetch: the 6 second timer', () => {
+  it('the timer is NETWORK_TIMEOUT_MS (6 s) and is cancelled when the network answers first', async () => {
+    await navigate(h.create(), DASHBOARD);
+
+    expect(NETWORK_TIMEOUT_MS).toBe(6000);
+    expect(h.timers).toHaveLength(1);
+    expect(h.timers[0].ms).toBe(6000);
+    expect(h.timers[0].cancelled).toBe(true);
+  });
+
+  it('timer fires with a saved copy: serves the copy, and the late answer refreshes it', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, '<html>old</html>', HTML);
+
+    const network = defer<Response>();
+
+    h.fetchImpl.current = () => network.promise;
+
+    const event = makeFetchEvent(makeRequest(DASHBOARD));
+
+    h.create().handleFetch(event);
+    await flush();
+    h.timers[0].callback();
+
+    const response = await event.response();
+
+    expect(await response.text()).toBe('<html>old</html>');
+
+    network.resolve(htmlResponse('<html>late</html>'));
+    await event.settle();
+
+    expect(await h.fake.textOf(DOCS_CACHE, DASHBOARD)).toBe('<html>late</html>');
+  });
+
+  it('timer fires with a saved copy and the slow request then fails: the copy stays and nothing breaks', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, '<html>old</html>', HTML);
+
+    const network = defer<Response>();
+
+    h.fetchImpl.current = () => network.promise;
+
+    const event = makeFetchEvent(makeRequest(DASHBOARD));
+
+    h.create().handleFetch(event);
+    await flush();
+    h.timers[0].callback();
+
+    expect(await (await event.response()).text()).toBe('<html>old</html>');
+
+    network.reject(new TypeError('offline'));
+    await event.settle();
+
+    expect(await h.fake.textOf(DOCS_CACHE, DASHBOARD)).toBe('<html>old</html>');
+  });
+
+  it('timer fires with NO saved copy: waits for the slow answer instead of an error', async () => {
+    const network = defer<Response>();
+
+    h.fetchImpl.current = () => network.promise;
+
+    const event = makeFetchEvent(makeRequest(DASHBOARD));
+
+    h.create().handleFetch(event);
+    await flush();
+    h.timers[0].callback();
+    network.resolve(htmlResponse('<html>slow</html>'));
+
+    const response = await event.response();
+
+    expect(await response.text()).toBe('<html>slow</html>');
+  });
+
+  it('timer fires with no saved copy and the request then fails: the navigation fails', async () => {
+    const network = defer<Response>();
+
+    h.fetchImpl.current = () => network.promise;
+
+    const event = makeFetchEvent(makeRequest(DASHBOARD));
+
+    h.create().handleFetch(event);
+    await flush();
+    h.timers[0].callback();
+    network.reject(new TypeError('offline'));
+
+    let failed = false;
+
+    try {
+      await event.response();
+    } catch {
+      failed = true;
+    }
+
+    expect(failed).toBe(true);
+  });
+
+  it('the network wins before the timer: the saved copy is not used', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, '<html>old</html>', HTML);
+    h.fetchImpl.current = async () => htmlResponse('<html>fresh</html>');
+
+    const handlers = h.create();
+    const { response } = await navigate(handlers, DASHBOARD, 'client-1');
+
+    expect(await response.text()).toBe('<html>fresh</html>');
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'client-1')).toEqual({ fromCache: false, savedAt: null });
+  });
+});
+
+describe('handleFetch: private pages, static files and images', () => {
+  it('a private page goes to the network and is never saved', async () => {
+    h.fetchImpl.current = async () => htmlResponse('<html>products</html>');
+
+    const { response } = await navigate(h.create(), `${ORIGIN}/es/stores/tienda/products`);
+
+    expect(await response.text()).toBe('<html>products</html>');
+    expect(h.fake.names()).toEqual([]);
+  });
+
+  it('a private page without network: a network error and a warning', async () => {
+    failNetwork(h);
+
+    const { response } = await navigate(h.create(), `${ORIGIN}/es/profile`);
+
+    expect(response.type).toBe('error');
+    expect(h.warnings).toHaveLength(1);
+  });
+
+  it('a static file is answered from the cache ignoring the query (?dpl=)', async () => {
+    await h.fake.seed(STATIC_CACHE, `${ORIGIN}/_next/static/chunks/a.js`, 'cached-js');
+
+    const event = makeFetchEvent(makeRequest(`${ORIGIN}/_next/static/chunks/a.js?dpl=zzz`, { mode: 'no-cors' }));
+
+    h.create().handleFetch(event);
+
+    expect(await (await event.response()).text()).toBe('cached-js');
+    expect(h.fetchCalls).toHaveLength(0);
+  });
+
+  it('a static file of the previous build is still found', async () => {
+    await h.fake.seed('lanzate-static-build-1', `${ORIGIN}/_next/static/chunks/old.js`, 'old-js');
+
+    const event = makeFetchEvent(makeRequest(`${ORIGIN}/_next/static/chunks/old.js`, { mode: 'no-cors' }));
+
+    h.create().handleFetch(event);
+
+    expect(await (await event.response()).text()).toBe('old-js');
+  });
+
+  it('a missing static file is fetched and saved without the query', async () => {
+    h.fetchImpl.current = async () => new Response('new-js', { status: 200 });
+
+    const event = makeFetchEvent(makeRequest(`${ORIGIN}/_next/static/chunks/n.js?dpl=1`, { mode: 'no-cors' }));
+
+    h.create().handleFetch(event);
+
+    expect(await (await event.response()).text()).toBe('new-js');
+    await event.settle();
+    expect(h.fake.urls(STATIC_CACHE)).toEqual([`${ORIGIN}/_next/static/chunks/n.js`]);
+  });
+
+  it('a 404 static file is not saved', async () => {
+    h.fetchImpl.current = async () => new Response('nope', { status: 404 });
+
+    const event = makeFetchEvent(makeRequest(`${ORIGIN}/_next/static/chunks/missing.js`, { mode: 'no-cors' }));
+
+    h.create().handleFetch(event);
+    await event.response();
+    await event.settle();
+
+    expect(h.fake.urls(STATIC_CACHE)).toEqual([]);
+  });
+
+  it('an image is answered from the cache and refreshed in the background', async () => {
+    await h.fake.seed(IMAGES_CACHE, `${ORIGIN}/brand/logo.png`, 'old-png');
+    h.fetchImpl.current = async () => new Response('new-png', { status: 200 });
+
+    const event = makeFetchEvent(makeRequest(`${ORIGIN}/brand/logo.png`, { mode: 'no-cors' }));
+
+    h.create().handleFetch(event);
+
+    expect(await (await event.response()).text()).toBe('old-png');
+    await event.settle();
+    expect(await h.fake.textOf(IMAGES_CACHE, `${ORIGIN}/brand/logo.png`)).toBe('new-png');
+  });
+
+  it('the image cache is trimmed to MAX_IMAGE_ENTRIES, oldest first', async () => {
+    for (let i = 0; i < MAX_IMAGE_ENTRIES; i += 1) {
+      await h.fake.seed(IMAGES_CACHE, `${ORIGIN}/brand/i${i}.png`, 'x');
+    }
+
+    h.fetchImpl.current = async () => new Response('x', { status: 200 });
+
+    const event = makeFetchEvent(makeRequest(`${ORIGIN}/brand/extra.png`, { mode: 'no-cors' }));
+
+    h.create().handleFetch(event);
+    await event.response();
+    await event.settle();
+
+    const urls = h.fake.urls(IMAGES_CACHE);
+
+    expect(urls).toHaveLength(MAX_IMAGE_ENTRIES);
+    expect(urls).not.toContain(`${ORIGIN}/brand/i0.png`);
+    expect(urls).toContain(`${ORIGIN}/brand/extra.png`);
+  });
+});
+
+describe('GET_SERVE_INFO', () => {
+  async function serveFromCopy(handlers: Handlers, clientId: string | undefined = 'client-1', url = DASHBOARD) {
+    failNetwork(h);
+
+    return navigate(handlers, url, clientId);
+  }
+
+  it('fromCache true with the saved-at of the copy, only when the copy was served', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, '<html>old</html>', { ...HTML, [SAVED_AT_HEADER]: '2026-12-01T10:00:00.000Z' });
+
+    const handlers = h.create();
+
+    await serveFromCopy(handlers);
+
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'client-1')).toEqual({
+      fromCache: true,
+      savedAt: '2026-12-01T10:00:00.000Z',
+    });
+  });
+
+  it('another client, or a message without a source, gets fromCache false', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'x', HTML);
+
+    const handlers = h.create();
+
+    await serveFromCopy(handlers);
+
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'client-2')).toEqual({ fromCache: false, savedAt: null });
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' })).toEqual({ fromCache: false, savedAt: null });
+  });
+
+  it('the note is already written when the navigation is delivered (no race with the page)', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'x', HTML);
+    failNetwork(h);
+
+    const event = makeFetchEvent(makeRequest(DASHBOARD), 'client-1');
+
+    h.create().handleFetch(event);
+    await event.response();
+
+    // No settle(): right when the response is available the note must be there.
+    expect(h.fake.urls(META_CACHE)).toContain(`${ORIGIN}/meta/serve/client-1`);
+    expect(event.waits.length).toBeGreaterThan(0);
+  });
+
+  it('survives a worker restart (new handlers on the same caches)', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'x', HTML);
+    await serveFromCopy(h.create());
+
+    const restarted = makeHarness(h.fake).create();
+
+    expect(await sendMessage(restarted, { type: 'GET_SERVE_INFO' }, 'client-1')).toMatchObject({ fromCache: true });
+  });
+
+  it('two concurrent navigations leave two entries (nothing lost)', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'x', HTML);
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'y', HTML);
+    failNetwork(h);
+
+    const handlers = h.create();
+    const a = makeFetchEvent(makeRequest(DASHBOARD), 'client-a');
+    const b = makeFetchEvent(makeRequest(OPERATIONS), 'client-b');
+
+    handlers.handleFetch(a);
+    handlers.handleFetch(b);
+    await Promise.all([a.response(), b.response()]);
+    await Promise.all([a.settle(), b.settle()]);
+
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'client-a')).toMatchObject({ fromCache: true });
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'client-b')).toMatchObject({ fromCache: true });
+  });
+
+  it('past MAX_SERVE_ENTRIES the oldest are pruned and the newest stays', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'x', HTML);
+
+    const handlers = h.create();
+
+    for (let i = 0; i < MAX_SERVE_ENTRIES + 3; i += 1) {
+      await serveFromCopy(handlers, `client-${i}`);
+    }
+
+    const serveUrls = h.fake.urls(META_CACHE).filter((url) => url.includes('/meta/serve/'));
+
+    expect(serveUrls).toHaveLength(MAX_SERVE_ENTRIES);
+    expect(serveUrls).toContain(`${ORIGIN}/meta/serve/client-${MAX_SERVE_ENTRIES + 2}`);
+    expect(serveUrls).not.toContain(`${ORIGIN}/meta/serve/client-0`);
+  });
+
+  it('a navigation without resultingClientId writes no note', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'x', HTML);
+
+    failNetwork(h);
+    await navigate(h.create(), DASHBOARD);
+
+    expect(h.fake.urls(META_CACHE)).toEqual([]);
+  });
+
+  it('a failing note write does not break the navigation', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'saved', HTML);
+    h.fake.failPut(META_CACHE);
+
+    const { response } = await serveFromCopy(h.create());
+
+    expect(await response.text()).toBe('saved');
+    expect(h.warnings.some((entry) => String(entry[0]).includes('could not note the served copy'))).toBe(true);
+  });
+
+  it('no meta cache at all: fromCache false', async () => {
+    expect(await sendMessage(h.create(), { type: 'GET_SERVE_INFO' }, 'client-1')).toEqual({ fromCache: false, savedAt: null });
+  });
+});
+
+describe('SET_OWNER and CLEAR_DOCS', () => {
+  it('first owner: changed, saved; the same owner again: not changed and docs kept', async () => {
+    const handlers = h.create();
+
+    expect(await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' })).toEqual({ changed: true });
+
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'x', HTML);
+
+    expect(await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' })).toEqual({ changed: false });
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([DASHBOARD]);
+    expect(handlers.getGeneration()).toBe(1);
+  });
+
+  it('another owner empties docs and bumps the generation', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'x', HTML);
+
+    const before = handlers.getGeneration();
+
+    expect(await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u2', locale: 'es' })).toEqual({ changed: true });
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+    expect(handlers.getGeneration()).toBe(before + 1);
+  });
+
+  it('same owner, new locale: keeps docs, no generation change, updates the locale', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, `${ORIGIN}/es/dashboard`, 'ES', HTML);
+    await h.fake.seed(DOCS_CACHE, `${ORIGIN}/en/dashboard`, 'EN', HTML);
+
+    const before = handlers.getGeneration();
+
+    expect(await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'en' })).toEqual({ changed: false });
+    expect(handlers.getGeneration()).toBe(before);
+    expect(JSON.parse((await h.fake.textOf(META_CACHE, `${ORIGIN}/meta/owner`)) ?? '{}')).toEqual({ ownerId: 'u1', locale: 'en' });
+  });
+
+  it('an invalid locale falls back to es', async () => {
+    await sendMessage(h.create(), { type: 'SET_OWNER', ownerId: 'u1', locale: 'fr' });
+
+    expect(JSON.parse((await h.fake.textOf(META_CACHE, `${ORIGIN}/meta/owner`)) ?? '{}')).toEqual({ ownerId: 'u1', locale: 'es' });
+  });
+
+  it('CLEAR_DOCS deletes docs, the owner and every meta/serve entry, and bumps the generation', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'x', HTML);
+    await h.fake.seed(META_CACHE, `${ORIGIN}/meta/serve/c1`, '{}');
+    await h.fake.seed(META_CACHE, `${ORIGIN}/meta/serve/c2`, '{}');
+
+    const before = handlers.getGeneration();
+
+    expect(await sendMessage(handlers, { type: 'CLEAR_DOCS' })).toEqual({});
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+    expect(h.fake.names()).not.toContain(META_CACHE);
+    expect(handlers.getGeneration()).toBe(before + 1);
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'c1')).toEqual({ fromCache: false, savedAt: null });
+  });
+
+  it('CLEAR_DOCS with nothing saved does not fail', async () => {
+    expect(await sendMessage(h.create(), { type: 'CLEAR_DOCS' })).toEqual({});
+  });
+
+  it('CLEAR_DOCS keeps the static files', async () => {
+    await h.fake.seed(STATIC_CACHE, `${ORIGIN}/_next/static/a.js`, 'js');
+    await sendMessage(h.create(), { type: 'CLEAR_DOCS' });
+
+    expect(h.fake.names()).toContain(STATIC_CACHE);
+  });
+});
+
+describe('generation: work in flight when the docs are cleared', () => {
+  it('PRECACHE_DOCS in flight and CLEAR_DOCS: what comes back is not saved', async () => {
+    const network = defer<Response>();
+
+    h.fetchImpl.current = () => network.promise;
+
+    const handlers = h.create();
+    const precache = sendMessage(handlers, { type: 'PRECACHE_DOCS', urls: [DASHBOARD, OPERATIONS] });
+
+    await flush();
+    await sendMessage(handlers, { type: 'CLEAR_DOCS' });
+    network.resolve(htmlResponse());
+
+    const result = (await precache) as PrecacheResult;
+
+    expect(result.saved).toEqual([]);
+    expect(result.skipped.map((item) => item.reason)).toEqual(['cleared', 'cleared']);
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+
+  it('PRECACHE_DOCS in flight and SET_OWNER with another owner: the old user pages are not saved', async () => {
+    const network = defer<Response>();
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    h.fetchImpl.current = () => network.promise;
+
+    const precache = sendMessage(handlers, { type: 'PRECACHE_DOCS', urls: [DASHBOARD] });
+
+    await flush();
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u2', locale: 'es' });
+    network.resolve(htmlResponse('<html>user 1</html>'));
+    await precache;
+
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+
+  it('a navigation in flight and CLEAR_DOCS: the user gets the page but it is not saved', async () => {
+    const network = defer<Response>();
+
+    h.fetchImpl.current = () => network.promise;
+
+    const handlers = h.create();
+    const event = makeFetchEvent(makeRequest(DASHBOARD));
+
+    handlers.handleFetch(event);
+    await flush();
+    await sendMessage(handlers, { type: 'CLEAR_DOCS' });
+    network.resolve(htmlResponse('<html>old user</html>'));
+
+    expect(await (await event.response()).text()).toBe('<html>old user</html>');
+    await event.settle();
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+
+  it('a late answer after the timer and CLEAR_DOCS is not saved either', async () => {
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, '<html>old</html>', HTML);
+
+    const network = defer<Response>();
+
+    h.fetchImpl.current = () => network.promise;
+
+    const handlers = h.create();
+    const event = makeFetchEvent(makeRequest(DASHBOARD));
+
+    handlers.handleFetch(event);
+    await flush();
+    h.timers[0].callback();
+    await event.response();
+    await sendMessage(handlers, { type: 'CLEAR_DOCS' });
+    network.resolve(htmlResponse('<html>late</html>'));
+    await event.settle();
+
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+
+  it('CLEAR_DOCS between the body read and the put: nothing is saved', async () => {
+    const handlers = h.create();
+
+    h.fetchImpl.current = async () => {
+      const response = htmlResponse('<html>slow body</html>');
+
+      response.clone = () => {
+        const copy = htmlResponse('<html>slow body</html>');
+        const read = copy.arrayBuffer.bind(copy);
+
+        // The clear lands while `storeDocument` waits for the body.
+        copy.arrayBuffer = async () => {
+          const buffer = await read();
+
+          await sendMessage(handlers, { type: 'CLEAR_DOCS' });
+
+          return buffer;
+        };
+
+        return copy;
+      };
+
+      return response;
+    };
+
+    const { response } = await navigate(handlers, DASHBOARD);
+
+    expect(await response.text()).toBe('<html>slow body</html>');
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+});
+
+describe('PRECACHE_DOCS', () => {
+  it('saves allowed pages with redirect: manual and the same-origin credentials', async () => {
+    const result = await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: [DASHBOARD, OPERATIONS] });
+
+    expect(result).toEqual({ saved: [DASHBOARD, OPERATIONS], skipped: [] });
+    expect(h.fetchCalls[0].init).toMatchObject({ redirect: 'manual', credentials: 'same-origin' });
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([DASHBOARD, OPERATIONS]);
+    expect(h.fake.headersOf(DOCS_CACHE, DASHBOARD)?.get(SAVED_AT_HEADER)).toBe(NOW_ISO);
+  });
+
+  it('a redirected URL (opaqueredirect) is not saved and is reported', async () => {
+    h.fetchImpl.current = async () => opaqueRedirect();
+
+    const result = (await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: [DASHBOARD] })) as PrecacheResult;
+
+    expect(result.saved).toEqual([]);
+    expect(result.skipped).toEqual([{ url: DASHBOARD, reason: 'redirect' }]);
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+
+  it('a 404 is skipped with its status; a network failure is skipped and the next one is still tried', async () => {
+    let call = 0;
+
+    h.fetchImpl.current = async () => {
+      call += 1;
+
+      if (call === 1) {
+        return new Response('nope', { status: 404, headers: HTML });
+      }
+
+      if (call === 2) {
+        throw new TypeError('offline');
+      }
+
+      return htmlResponse();
+    };
+
+    const result = (await sendMessage(h.create(), {
+      type: 'PRECACHE_DOCS',
+      urls: [DASHBOARD, OPERATIONS, `${ORIGIN}/en/dashboard`],
+    })) as PrecacheResult;
+
+    expect(result.saved).toEqual([`${ORIGIN}/en/dashboard`]);
+    expect(result.skipped).toEqual([
+      { url: DASHBOARD, reason: 'status-404' },
+      { url: OPERATIONS, reason: 'fetch-failed' },
+    ]);
+  });
+
+  it('not allowed pages, other origins and invalid URLs are skipped without fetching', async () => {
+    const result = (await sendMessage(h.create(), {
+      type: 'PRECACHE_DOCS',
+      urls: [`${ORIGIN}/es/stores/tienda/products`, 'https://other.test/es/dashboard', 'http://[bad'],
+    })) as PrecacheResult;
+
+    expect(result.saved).toEqual([]);
+    expect(result.skipped.map((item) => item.reason)).toEqual(['not-allowed', 'not-allowed', 'invalid-url']);
+    expect(h.fetchCalls).toHaveLength(0);
+  });
+
+  it('a relative URL is resolved against the origin; the query is dropped from the key', async () => {
+    const result = await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: ['/es/dashboard?x=1'] });
+
+    expect(result).toEqual({ saved: ['/es/dashboard?x=1'], skipped: [] });
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([DASHBOARD]);
+  });
+
+  it('a failing put is reported as fetch-failed and does not throw', async () => {
+    h.fake.failPut(DOCS_CACHE);
+
+    const result = (await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: [DASHBOARD] })) as PrecacheResult;
+
+    expect(result.saved).toEqual([]);
+    expect(result.skipped).toEqual([{ url: DASHBOARD, reason: 'fetch-failed' }]);
+  });
+
+  it('the offline screen path is allowed in the list', async () => {
+    const result = (await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: [`${ORIGIN}/es/offline`] })) as PrecacheResult;
+
+    expect(result.saved).toEqual([`${ORIGIN}/es/offline`]);
+  });
+
+  it('urls that are not an array are treated as empty', async () => {
+    expect(await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: 'nope' })).toEqual({ saved: [], skipped: [] });
+  });
+});
+
+describe('GET_STATUS', () => {
+  it('counts the static files of this build and lists the saved pages with their date', async () => {
+    await h.fake.seed(STATIC_CACHE, `${ORIGIN}/_next/static/a.js`, 'a');
+    await h.fake.seed(STATIC_CACHE, `${ORIGIN}/_next/static/b.js`, 'b');
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'x', { ...HTML, [SAVED_AT_HEADER]: NOW_ISO, vary: 'RSC' });
+
+    const handlers = h.create({ precacheManifest: ['/_next/static/a.js', '/_next/static/b.js', '/_next/static/c.js'] });
+
+    expect(await sendMessage(handlers, { type: 'GET_STATUS' })).toEqual({
+      buildId: 'build-2',
+      staticCached: 2,
+      staticTotal: 3,
+      docs: [{ url: '/es/dashboard', savedAt: NOW_ISO }],
+    });
+  });
+
+  it('empty state', async () => {
+    expect(await sendMessage(h.create(), { type: 'GET_STATUS' })).toEqual({
+      buildId: 'build-2',
+      staticCached: 0,
+      staticTotal: 0,
+      docs: [],
+    });
+  });
+});
+
+describe('handleMessage', () => {
+  it('ignores data that is not a message, and unknown types get an undefined answer', async () => {
+    const handlers = h.create();
+    const event: MessageEventLike = { data: 'hello', ports: [{ postMessage: () => {} }], source: null, waitUntil: () => {} };
+
+    handlers.handleMessage(event);
+    expect(await sendMessage(handlers, { type: 'WHATEVER' })).toBeUndefined();
+  });
+
+  it('an error while answering is reported as { error: true } on the port and as a warning', async () => {
+    const broken = {
+      open: async () => {
+        throw new Error('disk');
+      },
+    } as unknown as CacheStorage;
+    const handlers = h.create({ caches: broken });
+
+    expect(await sendMessage(handlers, { type: 'PRECACHE_DOCS', urls: [] })).toEqual({ saved: [], skipped: [] });
+    expect(await sendMessage(handlers, { type: 'GET_STATUS' })).toEqual({ error: true });
+    expect(h.warnings.length).toBeGreaterThan(0);
+  });
+
+  it('a message without port does not throw', async () => {
+    const handlers = h.create();
+    const waits: Promise<unknown>[] = [];
+
+    handlers.handleMessage({ data: { type: 'CLEAR_DOCS' }, ports: [], source: null, waitUntil: (p) => void waits.push(p) });
+    await Promise.all(waits);
+  });
+});
+
+describe('install and activate', () => {
+  const manifest = ['/_next/static/a.js', '/_next/static/b.js', '/_next/static/c.js'];
+
+  async function install(handlers: Handlers) {
+    const waits: Promise<unknown>[] = [];
+
+    handlers.handleInstall({ waitUntil: (p) => void waits.push(p) });
+    await Promise.all(waits);
+  }
+
+  async function activate(handlers: Handlers) {
+    const waits: Promise<unknown>[] = [];
+
+    handlers.handleActivate({ waitUntil: (p) => void waits.push(p) });
+    await Promise.all(waits);
+  }
+
+  it('saves the manifest files in the cache of this build and skips waiting', async () => {
+    h.fetchImpl.current = async (input) => new Response(`file ${String(input)}`, { status: 200 });
+
+    await install(h.create({ precacheManifest: manifest }));
+
+    expect(h.fake.urls(STATIC_CACHE).sort()).toEqual(manifest.map((path) => `${ORIGIN}${path}`));
+    expect(h.skipWaitingCalls.count).toBe(1);
+  });
+
+  it('a file that fails (network error or 404) does not cancel the install', async () => {
+    h.fetchImpl.current = async (input) => {
+      if (String(input).endsWith('a.js')) {
+        throw new TypeError('offline');
+      }
+
+      if (String(input).endsWith('b.js')) {
+        return new Response('missing', { status: 404 });
+      }
+
+      return new Response('ok', { status: 200 });
+    };
+
+    await install(h.create({ precacheManifest: manifest }));
+
+    expect(h.fake.urls(STATIC_CACHE)).toEqual([`${ORIGIN}/_next/static/c.js`]);
+    expect(h.skipWaitingCalls.count).toBe(1);
+    expect(h.warnings.some((entry) => String(entry[0]).includes('2 static files could not be saved'))).toBe(true);
+  });
+
+  it('a cache.put that fails in the precache does not cancel the install', async () => {
+    h.fake.failPut(STATIC_CACHE);
+
+    await install(h.create({ precacheManifest: manifest }));
+
+    expect(h.skipWaitingCalls.count).toBe(1);
+  });
+
+  it('files of the previous build are copied without going to the network', async () => {
+    await h.fake.seed('lanzate-static-build-1', `${ORIGIN}/_next/static/a.js`, 'from-old-build');
+    h.fetchImpl.current = async () => new Response('from-network', { status: 200 });
+
+    await install(h.create({ precacheManifest: manifest }));
+
+    expect(await h.fake.textOf(STATIC_CACHE, `${ORIGIN}/_next/static/a.js`)).toBe('from-old-build');
+    expect(h.fetchCalls.map((call) => String(call.input)).sort()).toEqual([
+      `${ORIGIN}/_next/static/b.js`,
+      `${ORIGIN}/_next/static/c.js`,
+    ]);
+  });
+
+  it('an install with an empty manifest still finishes', async () => {
+    await install(h.create());
+
+    expect(h.skipWaitingCalls.count).toBe(1);
+  });
+
+  it('activate keeps the current build and the previous one, deletes older ones, and claims the clients', async () => {
+    await h.fake.seed('lanzate-static-build-0', `${ORIGIN}/a`, 'x');
+    await h.fake.seed('lanzate-static-build-1', `${ORIGIN}/a`, 'x');
+    await h.fake.seed(STATIC_CACHE, `${ORIGIN}/a`, 'x');
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'x', HTML);
+    await h.fake.seed('unrelated-cache', `${ORIGIN}/a`, 'x');
+
+    await activate(h.create());
+
+    expect(h.fake.names().sort()).toEqual([DOCS_CACHE, 'lanzate-static-build-1', STATIC_CACHE, 'unrelated-cache'].sort());
+    expect(h.claimCalls.count).toBe(1);
+  });
+
+  it('activate claims even when listing the caches fails', async () => {
+    const broken = {
+      keys: async () => {
+        throw new Error('disk');
+      },
+    } as unknown as CacheStorage;
+
+    await activate(h.create({ caches: broken }));
+
+    expect(h.claimCalls.count).toBe(1);
+    expect(h.warnings.length).toBeGreaterThan(0);
+  });
+});
