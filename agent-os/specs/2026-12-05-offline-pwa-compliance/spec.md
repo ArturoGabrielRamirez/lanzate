@@ -22,8 +22,8 @@ Todas las rutas son desde la raíz del repo. Las referencias `archivo:línea` so
 |---|---|---|
 | Viewport | `app/layout.tsx:14-18` | Solo `width`, `initialScale`, `interactiveWidget`. Sin `themeColor`. El layout raíz lo comparten el admin **y la tienda pública**: no se le agrega nada de PWA (ver 3.3) |
 | Manifest, service worker, íconos 192/512 | — | No existen. Hay `app/icon.png` (256), `app/apple-icon.png` (180) y `public/brand/logo.png` (512, RGBA) |
-| `next.config.ts` | `next.config.ts:1-80` | Sin opciones de offline ni `headers()`. **No se toca** (decisión 10.1 y 10.6) |
-| Proxy | `proxy.ts:160-165` | El `matcher` excluye `api`, `_next/*`, `favicon.ico`, `auth/*` y extensiones `svg|png|jpg|jpeg|gif|webp`. `/sw.js` y `/manifest.webmanifest` **no** están excluidos: next-intl los redirigiría a `/es/sw.js`. Cambia: se agregan |
+| `next.config.ts` | `next.config.ts:1-80` | Sin opciones de offline. Desde la 2a solo suma `headers()` para `/sw.js` (corrección de la revisión de contraste) |
+| Proxy | `proxy.ts:160-165` | El `matcher` ya excluye `api`, `_next/static`, `_next/image`, `favicon.ico`, `auth/*`, `sw\.js`, `manifest\.webmanifest` y extensiones `svg|png|jpg|jpeg|gif|webp` (la etapa 1 agregó las exclusiones de `sw.js` y `manifest.webmanifest`; sin ellas next-intl redirigiría `/sw.js` a `/es/sw.js`) |
 | Layout privado | `app/[locale]/(private)/layout.tsx:1-30`, `features/layout/components/private-shell.tsx:49,148` | Todo se arma en el servidor. `PrivateShell` pide sesión, términos, suscripción y primera tienda (`:67-120`). Cambia: monta los proveedores y el arranque offline |
 | Encabezado privado | `features/layout/components/private-header-nav.tsx:45-60` | Grupo derecho: atajos, idioma, tema, campanita, avatar. Cambia: suma el indicador global |
 | Menú de usuario | `features/layout/components/user-avatar-menu.tsx:66-71` | `handleLogout` llama `handleLogoutAction` y navega. Cambia: pasa por el cierre con aviso |
@@ -254,7 +254,7 @@ Que la tienda pública no se vea afectada se cumple por construcción: no tiene 
 - **Medido en el build de hoy (`.next/static`):** 262 archivos `.js` (8,6 MB sin comprimir, ~2,5 MB por la red con gzip) y 284 KB de CSS. Entra completo; se descartan los de más de 1,5 MB (los pesados de recorte/fondo de imágenes se piden a demanda).
 - **Vercel:** se escribe en `public/` durante el build, igual que hace `next-pwa`; el constructor de Vercel junta `public/` después del build. **Se verifica en la primera vista previa** (`/sw.js` responde 200 con el `BUILD_ID` de ese despliegue). Plan B si no lo sirve: `buildCommand` explícito en `vercel.json` (zona de Arturo).
 - **Costo por despliegue:** cada despliegue nuevo hace que cada aparato activo baje unos 2,5 MB (gzip) al instalar el service worker nuevo (lo que no cambió de nombre se copia de la caché anterior, así que en la práctica es menos). Aceptado.
-- **Cabeceras:** `public/sw.js` sale de Next con `Cache-Control: public, max-age=0`, que alcanza; `register(..., { updateViaCache: 'none' })`. No hace falta `headers()` en `next.config.ts`.
+- **Cabeceras:** `next.config.ts` declara `headers()` para `/sw.js` (`Cache-Control: no-cache`, `Content-Type: application/javascript; charset=utf-8`, `X-Content-Type-Options: nosniff`), además de `register(..., { updateViaCache: 'none' })`. El script de build falla si no queda `public/sw.js` con el `BUILD_ID`. **Paso manual del usuario:** revisar en Vercel, Project Settings > Build Command, que esté vacío o sea `bun run build`.
 
 ### 4.5 Arranque offline en el cliente (`OfflineBootstrap`)
 
@@ -581,7 +581,7 @@ Lo siguiente es conocimiento general de las plataformas, **no verificado en este
 
 ### 10.6 ✅ Sin cambios en `next.config.ts`, `vercel.json` ni variables de entorno
 
-No hace falta ninguna cabecera (4.4), ninguna variable de entorno nueva y ninguna opción experimental. La única pieza de configuración compartida que cambia es el `matcher` de `proxy.ts` y el script `build` de `package.json` (sección 11.2).
+Solo hace falta `headers()` para `/sw.js` (4.4), ninguna variable de entorno nueva y ninguna opción experimental. La única pieza de configuración compartida que cambia es el `matcher` de `proxy.ts` y el script `build` de `package.json` (sección 11.2).
 
 ### 10.7 ✅ Conflictos de ventas: no se toca el servidor
 
@@ -754,3 +754,14 @@ Informe: `reviews/plan-review-2.md` (BLOQUEADO, 4 importantes y 8 menores).
 
 - **Etapa 1, `theme_color`:** se usa `#F96C4A` (el coral del logo, mismo color del fondo de los íconos) en lugar del hex convertido de `--brand` (`oklch(0.68 0.18 35)`), para que la barra del navegador coincida con el ícono. Está escrito en `app/manifest.webmanifest/route.ts` (constante) y en `viewport.themeColor` de `app/[locale]/(private)/layout.tsx`; `background_color` es `#F7EEDD` (conversión de `--background`). Revisado el 2026-12-05.
 - **Etapa 1, captura temprana de `beforeinstallprompt` (prueba manual vuelta 1, 2026-12-05):** el hook registraba el listener al evaluarse su módulo, es decir al hidratar el menú de usuario, y Chrome dispara el evento apenas carga la página (sobre todo tras una instalación previa): el evento se perdía y el botón no aparecía. Ahora `features/offline/components/install-prompt-capture.tsx` inserta en el `<head>` un script inline mínimo (`INSTALL_PROMPT_CAPTURE_SCRIPT`, en `features/offline/constants/install-prompt-capture.constants.ts`) que guarda el evento en `window.__lanzateInstallPrompt`, marca `window.__lanzateAppInstalled` y avisa con los eventos de `document` `lanzate:install-prompt` y `lanzate:app-installed`. Se inserta con `useServerInsertedHTML` (solo en el HTML inicial, sin la advertencia de React por `<script>`) desde `app/[locale]/(private)/layout.tsx`: `beforeInteractive` de `next/script` solo vale en un layout raíz y `app/[locale]/layout.tsx` es compartido con la tienda pública. `use-install-prompt.ts` toma el evento guardado al cargar, escucha los avisos y mantiene los listeners directos de `window` como respaldo (tests y páginas sin el script). Limitación: si la persona entra por una página pública y navega del lado del cliente al área privada, el script no corre (el evento ya pasó en esa carga).
+- **Etapa 2a, archivo extra:** `features/offline/utils/send-service-worker-message.ts` (envía un mensaje al worker activo por `MessageChannel`, con tope de 15 s, y devuelve `null` si no hay worker, no responde o falla). No estaba en el plan: lo usan `OfflineBootstrap` ahora y la 2b, la 3 y la 6 después. Revisado el 2026-12-05.
+- **Etapa 2a, `SET_OWNER` sin dueño previo:** como `null` es distinto del dueño nuevo, la primera vez (o después de `CLEAR_DOCS`, que borra `meta/owner`) vacía `docs` y sube la generación; la precarga que sigue lo vuelve a llenar. Es la lectura literal de 4.3 ("distinto del guardado") y garantiza que el HTML guardado antes de conocer al dueño nunca se herede. Revisado el 2026-12-05.
+- **Etapa 2a, `cache.put` de páginas:** al reconstruir la `Response` se quitan `content-encoding` y `content-length` (el cuerpo ya viene decodificado de `arrayBuffer()`), además de agregar `x-lanzate-saved-at`. Detalle no escrito en 4.3. Revisado el 2026-12-05.
+- **Etapa 2a, sin `/offline` y sin `/new-sale`:** tal como estaba planeado, la ruta `/offline` no existe todavía (lo guardado que falta devuelve `Response.error()`, igual que sin service worker) y `ALLOWED_DOCUMENT_PATTERNS` solo tiene `/dashboard` y `operations` (la 4 suma `/new-sale`). Revisado el 2026-12-05.
+- **Etapa 2a, correcciones de la revisión de contraste:** los guardados (`cache.put` de páginas tras la red, estáticos e imágenes) van con `event.waitUntil` y un fallo se anota con `warn` sin romper la respuesta; si gana el temporizador de 6 s y no hay copia, se devuelve la promesa de red original en vez de `Response.error()`; `findStaticMatch` usa `ignoreVary`; el script de build falla si `public/sw.js` no queda con el `BUILD_ID`. Revisado el 2026-12-05.
+
+## Nota de la prueba manual de la 2a
+
+La tarjeta de tienda del dashboard enlaza a `/stores/<sub>/operations` para dueños (la raíz hace `redirect()` y el worker no guarda redirecciones). Quedan como ítems de la 2b/3: precarga de la página de inicio del empleado y fallback del worker para redirecciones sueltas (devolver la copia de `operations` si el dueño guardado coincide). Ver `reviews/stage-2a-manual-1.md`.
+
+Actualización (vuelta 3, 2026-12-05): el atajo de teclado 1 a 5 de `features/stores/components/stores-grid.tsx` también va a `/operations` para dueños (`role !== 'EMPLOYEE'`), igual que la tarjeta; ya no queda ese pendiente.
