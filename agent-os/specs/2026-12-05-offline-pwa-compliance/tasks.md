@@ -130,16 +130,16 @@ Estado: hecha (2026-12-05, 62d8b904c; prueba manual aprobada por Horacio salvo e
 
 ## Etapa 3. Almacenamiento y precarga
 
-Estado: pendiente
+Estado: bloque 3a hecho (2026-12-05, 8008ab6c0; 38 tests nuevos pasan; el dbtest `get-pos-offline-catalog.dbtest.ts` está escrito pero NO se ejecutó: correrlo con `bun run test:db get-pos-offline-catalog` y una base descartable antes de fusionar; sin pantalla, se verifica en el 3b). Bloque 3b pendiente. Aviso a Arturo: `find-user-pos-stores.data.ts` suma `ownerId` al select.
 
 **Depende de:** etapa 2b. **Avisar a:** Arturo (si hace falta el campo de dueño en `findUserPosStoresData`, 4.1). Se implementa y se revisa en **dos bloques con commit propio**: 3a (servidor, 1 jornada) y 3b (aparato, 3 jornadas); la estimación es de 4 jornadas.
 
 **Objetivo:** que tras iniciar sesión el aparato guarde la sesión, las tiendas, sucursales, ajustes, medios de pago, top productos y el catálogo buscable, sin que nada de la pantalla cambie todavía; y que `getQueueOwnerId` sepa quién es la persona aunque el token haya vencido sin red.
 
 **Tareas 3a: servidor**
-- [ ] `features/offline/types/offline-storage.types.ts` (3.2): `OfflineSessionRecord`, `OfflineStoreAccess`, `OfflineSnapshotRecord`, `OFFLINE_KEYS`, `OfflineCatalogProduct`, `OFFLINE_SNAPSHOT_SCHEMA`.
-- [ ] `features/offline/services/get-offline-session.service.ts` y `features/offline/actions/get-offline-session.action.ts` (4.1). Si `findUserPosStoresData` no distingue dueño de empleado, agregar el campo al `select` sin cambiar a los otros llamadores.
-- [ ] `features/sales/types/pos-offline-catalog.types.ts`, `schemas/pos-offline-catalog.schema.ts`, `data/get-pos-offline-catalog.data.ts`, `services/get-pos-offline-catalog.service.ts`, `actions/get-pos-offline-catalog.action.ts` (4.2). El `select` **no** incluye `cost`. Exportar de `features/sales/actions/index.ts` solo si el resto de las acciones del POS se exporta ahí.
+- [x] `features/offline/types/offline-storage.types.ts` (3.2): `OfflineSessionRecord`, `OfflineStoreAccess`, `OfflineSnapshotRecord`, `OFFLINE_KEYS`, `OfflineCatalogProduct`, `OFFLINE_SNAPSHOT_SCHEMA`.
+- [x] `features/offline/services/get-offline-session.service.ts` y `features/offline/actions/get-offline-session.action.ts` (4.1). Si `findUserPosStoresData` no distingue dueño de empleado, agregar el campo al `select` sin cambiar a los otros llamadores.
+- [x] `features/sales/types/pos-offline-catalog.types.ts`, `schemas/pos-offline-catalog.schema.ts`, `data/get-pos-offline-catalog.data.ts`, `services/get-pos-offline-catalog.service.ts`, `actions/get-pos-offline-catalog.action.ts` (4.2). El `select` **no** incluye `cost`. Exportar de `features/sales/actions/index.ts` solo si el resto de las acciones del POS se exporta ahí.
 
 **Tareas 3b: aparato**
 - [ ] `features/offline/data/offline-storage.data.ts`: abre `lanzate_offline` (versión 1; almacenes `meta`, `kv`, `catalog` con índice `byStore`), funciones `getRecord`, `putRecord`, `deleteRecord`, `deleteDatabase`; todo en `try/catch` que no tira (un fallo devuelve `null`/`false` y se registra con `console.warn`).
