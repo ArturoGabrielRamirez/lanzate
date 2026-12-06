@@ -12,9 +12,11 @@ import {
   documentCacheKey,
   isAllowedDocumentPath,
   isCacheableDocumentResponse,
+  isOfflinePagePath,
   offlineFallbackPath,
   pickCachedDocument,
   splitLocalePath,
+  storeHomeToOperationsPath,
 } from '@/features/offline/utils/sw-routing';
 
 const ORIGIN = 'https://app.test';
@@ -204,5 +206,53 @@ describe('isCacheableDocumentResponse', () => {
   it('a 200 that is not HTML is not (JSON, no content type)', () => {
     expect(isCacheableDocumentResponse(fake({ headers: { 'content-type': 'application/json' } }))).toBe(false);
     expect(isCacheableDocumentResponse(fake({ headers: {} }))).toBe(false);
+  });
+});
+
+describe('the offline screen is not a document the worker handles', () => {
+  it.each(['/es/offline', '/en/offline', '/offline'])('navigation to %s is ignored (it goes to the network, so "Reintentar" works)', (path) => {
+    expect(classify(`${ORIGIN}${path}`)).toBe('ignore');
+  });
+
+  it('isOfflinePagePath recognizes the screen with or without locale, and nothing else', () => {
+    expect(isOfflinePagePath('/es/offline')).toBe(true);
+    expect(isOfflinePagePath('/offline')).toBe(true);
+    expect(isOfflinePagePath('/en/offline/')).toBe(true);
+    expect(isOfflinePagePath('/es/offline/extra')).toBe(false);
+    expect(isOfflinePagePath('/es/dashboard')).toBe(false);
+  });
+
+  it('it is not an allowed page to save in docs', () => {
+    expect(isAllowedDocumentPath('/es/offline')).toBe(false);
+  });
+});
+
+describe('storeHomeToOperationsPath', () => {
+  it.each([
+    ['/es/stores/shop', '/es/stores/shop/operations'],
+    ['/en/stores/shop', '/en/stores/shop/operations'],
+    ['/stores/shop', '/stores/shop/operations'],
+    ['/es/stores/shop/', '/es/stores/shop/operations'],
+  ])('the bare home %s maps to %s', (input, expected) => {
+    expect(storeHomeToOperationsPath(input)).toBe(expected);
+  });
+
+  it.each([
+    '/es/stores/shop/operations',
+    '/es/stores/shop/products',
+    '/es/stores',
+    '/es/stores/',
+    '/es/dashboard',
+    '/es/s/shop',
+    '/es/profile',
+    '/',
+  ])('%s is not a store home: null', (input) => {
+    expect(storeHomeToOperationsPath(input)).toBeNull();
+  });
+});
+
+describe('pickCachedDocument for the offline screen itself', () => {
+  it('asking for the screen with nothing saved answers the screen path of that locale', () => {
+    expect(pickCachedDocument({ requestPath: '/en/offline', cachedPaths: [], ownerLocale: 'es' })).toBe('/en/offline');
   });
 });

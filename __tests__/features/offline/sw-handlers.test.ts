@@ -17,6 +17,8 @@ import {
   MAX_SERVE_ENTRIES,
   META_CACHE,
   NETWORK_TIMEOUT_MS,
+  OFFLINE_SCREEN_CACHE_PREFIX,
+  PRIVATE_NETWORK_TIMEOUT_MS,
   SAVED_AT_HEADER,
 } from '@/features/offline/constants/offline.constants';
 import {
@@ -33,6 +35,11 @@ const DASHBOARD = `${ORIGIN}/es/dashboard`;
 const OPERATIONS = `${ORIGIN}/es/stores/tienda/operations`;
 const HTML = { 'content-type': 'text/html; charset=utf-8' };
 const STATIC_CACHE = 'lanzate-static-build-2';
+const SCREEN_CACHE = `${OFFLINE_SCREEN_CACHE_PREFIX}build-2`;
+const ES_SCREEN = `${ORIGIN}/es/offline`;
+const EN_SCREEN = `${ORIGIN}/en/offline`;
+const PRODUCTS = `${ORIGIN}/es/stores/tienda/products`;
+const STORE_HOME = `${ORIGIN}/es/stores/tienda`;
 
 type Handlers = ReturnType<typeof createServiceWorkerHandlers>;
 
@@ -247,6 +254,8 @@ describe('handleFetch: requests that are not intercepted', () => {
     ['the public store', makeRequest(`${ORIGIN}/es/s/tienda`)],
     ['/sw.js', makeRequest(`${ORIGIN}/sw.js`, { mode: 'same-origin' })],
     ['another origin', makeRequest('https://other.test/es/dashboard')],
+    ['the offline screen (it must reach the network so Retry works)', makeRequest(`${ORIGIN}/es/offline`)],
+    ['the offline screen without locale', makeRequest(`${ORIGIN}/offline`)],
   ])('%s: no respondWith, nothing fetched', (_name, request) => {
     const handlers = h.create();
     const event = makeFetchEvent(request);
@@ -1009,10 +1018,12 @@ describe('PRECACHE_DOCS', () => {
     expect(result.skipped).toEqual([{ url: DASHBOARD, reason: 'fetch-failed' }]);
   });
 
-  it('the offline screen path is allowed in the list', async () => {
+  it('the offline screen URL is accepted and saved in its own per-build cache, not in docs', async () => {
     const result = (await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: [`${ORIGIN}/es/offline`] })) as PrecacheResult;
 
     expect(result.saved).toEqual([`${ORIGIN}/es/offline`]);
+    expect(h.fake.urls(SCREEN_CACHE)).toEqual([`${ORIGIN}/es/offline`]);
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
   });
 
   it('urls that are not an array are treated as empty', async () => {
@@ -1138,7 +1149,10 @@ describe('install and activate', () => {
     await install(h.create({ precacheManifest: manifest }));
 
     expect(await h.fake.textOf(STATIC_CACHE, `${ORIGIN}/_next/static/a.js`)).toBe('from-old-build');
-    expect(h.fetchCalls.map((call) => String(call.input)).sort()).toEqual([
+    // Install also fetches the two "no connection" screens (not static files): only the static ones are checked.
+    const staticFetches = h.fetchCalls.map((call) => String(call.input)).filter((url) => url.includes('/_next/static/'))
+
+    expect(staticFetches.sort()).toEqual([
       `${ORIGIN}/_next/static/b.js`,
       `${ORIGIN}/_next/static/c.js`,
     ]);
@@ -1174,5 +1188,406 @@ describe('install and activate', () => {
 
     expect(h.claimCalls.count).toBe(1);
     expect(h.warnings.length).toBeGreaterThan(0);
+  });
+});
+
+describe('the offline screen cache (lanzate-offline-<BUILD_ID>)', () => {
+  async function install(handlers: Handlers) {
+    const waits: Promise<unknown>[] = [];
+
+    handlers.handleInstall({ waitUntil: (p) => void waits.push(p) });
+    await Promise.all(waits);
+  }
+
+  async function activate(handlers: Handlers) {
+    const waits: Promise<unknown>[] = [];
+
+    handlers.handleActivate({ waitUntil: (p) => void waits.push(p) });
+    await Promise.all(waits);
+  }
+
+  const screenFetches = () => h.fetchCalls.filter((call) => String(call.input).endsWith('/offline'));
+
+  it('install saves both screens with redirect: manual, in the cache of this build', async () => {
+    h.fetchImpl.current = async (input) => htmlResponse(`screen ${String(input)}`);
+
+    await install(h.create());
+
+    expect(h.fake.urls(SCREEN_CACHE).sort()).toEqual([EN_SCREEN, ES_SCREEN]);
+    expect(await h.fake.textOf(SCREEN_CACHE, ES_SCREEN)).toBe(`screen ${ES_SCREEN}`);
+    expect(screenFetches()).toHaveLength(2);
+    expect(screenFetches().every((call) => (call.init as RequestInit | undefined)?.redirect === 'manual')).toBe(true);
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+
+  it('install does not save a redirect (opaqueredirect), a 404 or a non-HTML answer', async () => {
+    h.fetchImpl.current = async (input) => {
+      if (String(input) === ES_SCREEN) {
+        return opaqueRedirect();
+      }
+
+      return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+
+    await install(h.create());
+
+    expect(h.fake.names()).not.toContain(SCREEN_CACHE);
+
+    h.fetchImpl.current = async () => new Response('nope', { status: 404, headers: HTML });
+    await install(h.create());
+
+    expect(h.fake.names()).not.toContain(SCREEN_CACHE);
+  });
+
+  it('install does not save a redirected answer (a login page under the screen URL)', async () => {
+    h.fetchImpl.current = async () => redirectedResponse();
+
+    await install(h.create());
+
+    expect(h.fake.names()).not.toContain(SCREEN_CACHE);
+  });
+
+  it('a network failure while fetching the screens does not cancel the install', async () => {
+    failNetwork(h);
+
+    await install(h.create({ precacheManifest: ['/_next/static/a.js'] }));
+
+    expect(h.skipWaitingCalls.count).toBe(1);
+    expect(h.fake.names()).not.toContain(SCREEN_CACHE);
+    expect(h.warnings.some((entry) => String(entry[0]).includes('could not save the offline screen'))).toBe(true);
+  });
+
+  it('CLEAR_DOCS and an owner change leave the screens alone', async () => {
+    const handlers = h.create();
+
+    await install(handlers);
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u2', locale: 'es' });
+
+    expect(h.fake.urls(SCREEN_CACHE).sort()).toEqual([EN_SCREEN, ES_SCREEN]);
+
+    await sendMessage(handlers, { type: 'CLEAR_DOCS' });
+
+    expect(h.fake.urls(SCREEN_CACHE).sort()).toEqual([EN_SCREEN, ES_SCREEN]);
+  });
+
+  it('activate deletes the screens of other builds and keeps the current one and unrelated caches', async () => {
+    await h.fake.seed(`${OFFLINE_SCREEN_CACHE_PREFIX}build-1`, ES_SCREEN, 'old');
+    await h.fake.seed(`${OFFLINE_SCREEN_CACHE_PREFIX}build-0`, ES_SCREEN, 'older');
+    await h.fake.seed(SCREEN_CACHE, ES_SCREEN, 'current', HTML);
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'x', HTML);
+    await h.fake.seed('unrelated-cache', `${ORIGIN}/a`, 'x');
+
+    await activate(h.create());
+
+    expect(h.fake.names().sort()).toEqual([DOCS_CACHE, SCREEN_CACHE, 'unrelated-cache'].sort());
+  });
+
+  it('PRECACHE_DOCS does not fetch or rewrite a screen that is already saved', async () => {
+    await h.fake.seed(SCREEN_CACHE, ES_SCREEN, 'saved at install', HTML);
+
+    const result = (await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: [ES_SCREEN] })) as PrecacheResult;
+
+    expect(result.saved).toEqual([ES_SCREEN]);
+    expect(screenFetches()).toHaveLength(0);
+    expect(await h.fake.textOf(SCREEN_CACHE, ES_SCREEN)).toBe('saved at install');
+  });
+
+  it('PRECACHE_DOCS saves a missing screen even with no owner recorded', async () => {
+    const result = (await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: [ES_SCREEN] })) as PrecacheResult;
+
+    expect(result.saved).toEqual([ES_SCREEN]);
+    expect(await h.fake.textOf(SCREEN_CACHE, ES_SCREEN)).toBe('<html>dashboard</html>');
+  });
+
+  it('PRECACHE_DOCS of a redirected screen URL is reported and not saved', async () => {
+    h.fetchImpl.current = async () => opaqueRedirect();
+
+    const result = (await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: [ES_SCREEN] })) as PrecacheResult;
+
+    expect(result.skipped).toEqual([{ url: ES_SCREEN, reason: 'redirect' }]);
+    expect(h.fake.names()).not.toContain(SCREEN_CACHE);
+  });
+
+  it('never writes the meta cache (no owner, no serve entries) when it serves or saves a screen', async () => {
+    const handlers = h.create();
+
+    await install(handlers);
+    failNetwork(h);
+    await navigate(handlers, PRODUCTS, 'client-1');
+    await navigate(handlers, DASHBOARD, 'client-2');
+
+    // Reading opens the caches (an empty one is created); what matters is that nothing was written in them.
+    expect(h.fake.urls(META_CACHE)).toEqual([]);
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([]);
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'client-1')).toEqual({ fromCache: false, savedAt: null });
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'client-2')).toEqual({ fromCache: false, savedAt: null });
+  });
+});
+
+describe('the offline screen instead of the browser error', () => {
+  async function seedScreens(...locales: Array<'es' | 'en'>) {
+    for (const locale of locales) {
+      await h.fake.seed(SCREEN_CACHE, `${ORIGIN}/${locale}/offline`, `screen-${locale}`, HTML);
+    }
+  }
+
+  it('an allowed page with no saved copy and no network: the screen (status 200, not an error)', async () => {
+    await seedScreens('es', 'en');
+    failNetwork(h);
+
+    const { response } = await navigate(h.create(), DASHBOARD);
+
+    expect(response.type).not.toBe('error');
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('screen-es');
+  });
+
+  it('an allowed page WITH a saved copy still gets the copy, not the screen', async () => {
+    await seedScreens('es');
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'copy', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(h.create(), DASHBOARD);
+
+    expect(await response.text()).toBe('copy');
+  });
+
+  it('a private page without network: the screen, and a warning', async () => {
+    await seedScreens('es');
+    failNetwork(h);
+
+    const { response } = await navigate(h.create(), `${ORIGIN}/es/profile`);
+
+    expect(await response.text()).toBe('screen-es');
+    expect(h.warnings).toHaveLength(1);
+  });
+
+  it('the screen has the language of the requested route', async () => {
+    await seedScreens('es', 'en');
+    failNetwork(h);
+
+    const { response } = await navigate(h.create(), `${ORIGIN}/en/stores/tienda/products`);
+
+    expect(await response.text()).toBe('screen-en');
+  });
+
+  it('only the other language is saved: it is better than the browser error', async () => {
+    await seedScreens('en');
+    failNetwork(h);
+
+    const { response } = await navigate(h.create(), PRODUCTS);
+
+    expect(await response.text()).toBe('screen-en');
+  });
+
+  it('a route without locale uses the owner locale', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'en' });
+    await seedScreens('es', 'en');
+    failNetwork(h);
+
+    const { response } = await navigate(handlers, `${ORIGIN}/profile`);
+
+    expect(await response.text()).toBe('screen-en');
+  });
+
+  it('a stale copy of the screen left in docs by the 2a worker is not served from there', async () => {
+    await h.fake.seed(DOCS_CACHE, ES_SCREEN, 'old-docs-screen', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(h.create(), PRODUCTS);
+
+    expect(response.type).toBe('error');
+  });
+
+  it('no screen and no copy at all: the navigation fails as it did before there was a screen', async () => {
+    failNetwork(h);
+
+    expect((await navigate(h.create(), PRODUCTS)).response.type).toBe('error');
+    expect((await navigate(h.create(), DASHBOARD)).response.type).toBe('error');
+  });
+
+  it('serving the screen does not mark the page as a saved copy', async () => {
+    await seedScreens('es');
+    failNetwork(h);
+
+    const handlers = h.create();
+
+    await navigate(handlers, DASHBOARD, 'client-1');
+
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'client-1')).toEqual({ fromCache: false, savedAt: null });
+  });
+
+  it('the screen cache read is done with ignoreVary', async () => {
+    await h.fake.seed(SCREEN_CACHE, ES_SCREEN, 'screen-es', { ...HTML, vary: 'RSC' });
+    failNetwork(h);
+
+    const { response } = await navigate(h.create(), PRODUCTS);
+
+    expect(await response.text()).toBe('screen-es');
+  });
+});
+
+describe('handlePrivateDocument: the 10 second cap', () => {
+  async function startPrivate(url: string) {
+    const network = defer<Response>();
+
+    h.fetchImpl.current = () => network.promise;
+
+    const handlers = h.create();
+    const event = makeFetchEvent(makeRequest(url), 'client-1');
+
+    handlers.handleFetch(event);
+    await flush();
+
+    return { handlers, event, network };
+  }
+
+  it('the timer is PRIVATE_NETWORK_TIMEOUT_MS (10 s) and is cancelled when the network answers first', async () => {
+    h.fetchImpl.current = async () => htmlResponse('<html>products</html>');
+
+    const { response } = await navigate(h.create(), PRODUCTS);
+
+    expect(PRIVATE_NETWORK_TIMEOUT_MS).toBe(10000);
+    expect(await response.text()).toBe('<html>products</html>');
+    expect(h.timers).toHaveLength(1);
+    expect(h.timers[0].ms).toBe(10000);
+    expect(h.timers[0].cancelled).toBe(true);
+  });
+
+  it('timer fires with a saved operations copy (store home): serves the copy', async () => {
+    const { handlers, event } = await startPrivate(STORE_HOME);
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'operations-copy', HTML);
+    h.timers[0].callback();
+
+    expect(await (await event.response()).text()).toBe('operations-copy');
+  });
+
+  it('timer fires with only the screen saved: serves the screen', async () => {
+    await h.fake.seed(SCREEN_CACHE, ES_SCREEN, 'screen-es', HTML);
+
+    const { event } = await startPrivate(PRODUCTS);
+
+    h.timers[0].callback();
+
+    expect(await (await event.response()).text()).toBe('screen-es');
+  });
+
+  it('timer fires with nothing saved: waits for the slow answer', async () => {
+    const { event, network } = await startPrivate(PRODUCTS);
+
+    h.timers[0].callback();
+    network.resolve(htmlResponse('<html>slow products</html>'));
+
+    expect(await (await event.response()).text()).toBe('<html>slow products</html>');
+  });
+
+  it('timer fires with nothing saved and the request then fails: the navigation fails', async () => {
+    const { event, network } = await startPrivate(PRODUCTS);
+
+    h.timers[0].callback();
+    network.reject(new TypeError('offline'));
+
+    let failed = false;
+
+    try {
+      await event.response();
+    } catch {
+      failed = true;
+    }
+
+    expect(failed).toBe(true);
+  });
+
+  it('the late answer after the cap does not leave an unhandled rejection or save anything', async () => {
+    await h.fake.seed(SCREEN_CACHE, ES_SCREEN, 'screen-es', HTML);
+
+    const { event, network } = await startPrivate(PRODUCTS);
+
+    h.timers[0].callback();
+    await event.response();
+    network.reject(new TypeError('offline'));
+    await flush();
+    await event.settle();
+
+    expect(h.fake.urls(SCREEN_CACHE)).toEqual([ES_SCREEN]);
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([]);
+    expect(h.fake.urls(META_CACHE)).toEqual([]);
+  });
+});
+
+describe('store home falls back to the saved operations page', () => {
+  it('with an owner recorded and operations saved: serves operations, noted as a saved copy', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'operations-copy', { ...HTML, [SAVED_AT_HEADER]: NOW_ISO });
+    await h.fake.seed(SCREEN_CACHE, ES_SCREEN, 'screen-es', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(handlers, STORE_HOME, 'client-1');
+
+    expect(await response.text()).toBe('operations-copy');
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'client-1')).toEqual({ fromCache: true, savedAt: NOW_ISO });
+  });
+
+  it('works with a trailing slash and in the other locale', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, `${ORIGIN}/en/stores/tienda/operations`, 'operations-en', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(handlers, `${ORIGIN}/en/stores/tienda/`);
+
+    expect(await response.text()).toBe('operations-en');
+  });
+
+  it('without an owner recorded (an employee device): the screen, never the saved operations page', async () => {
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'operations-copy', HTML);
+    await h.fake.seed(SCREEN_CACHE, ES_SCREEN, 'screen-es', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(h.create(), STORE_HOME);
+
+    expect(await response.text()).toBe('screen-es');
+  });
+
+  it('with an owner but nothing saved for that store: the screen', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    await h.fake.seed(SCREEN_CACHE, ES_SCREEN, 'screen-es', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(handlers, `${ORIGIN}/es/stores/otra`);
+
+    expect(await response.text()).toBe('screen-es');
+  });
+
+  it('a deeper private route (products) is never answered with operations', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'operations-copy', HTML);
+    await h.fake.seed(SCREEN_CACHE, ES_SCREEN, 'screen-es', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(handlers, PRODUCTS);
+
+    expect(await response.text()).toBe('screen-es');
+  });
+
+  it('with network, the store home goes to the network and nothing is saved', async () => {
+    h.fetchImpl.current = async () => htmlResponse('<html>home</html>');
+
+    const { response } = await navigate(h.create(), STORE_HOME);
+
+    expect(await response.text()).toBe('<html>home</html>');
+    expect(h.fake.names()).toEqual([]);
   });
 });
