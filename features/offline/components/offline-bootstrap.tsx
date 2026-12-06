@@ -3,43 +3,55 @@
 import { useLocale } from 'next-intl'
 import { useEffect } from 'react'
 
-import { getUserStoresAction } from '@/features/dashboard/actions/get-user-stores.action'
-import { OFFLINE_MAX_PRELOAD_STORES, type OfflineLocale } from '@/features/offline/constants/offline.constants'
+import { getOfflineSessionAction } from '@/features/offline/actions/get-offline-session.action'
+import { PRELOAD_MAX_RETRIES, PRELOAD_RETRY_DELAY_MS } from '@/features/offline/constants/offline.constants'
+import type { OfflineLocale } from '@/features/offline/constants/offline.constants'
+import { clearSnapshotsIfOtherOwner } from '@/features/offline/data/offline-snapshots.data'
+import { indexedDbOfflineStorage } from '@/features/offline/data/offline-storage.data'
+import { ensurePersistentStorage } from '@/features/offline/services/ensure-persistent-storage'
+import { runOfflinePreload } from '@/features/offline/services/run-offline-preload'
+import type { OfflinePreloadActions } from '@/features/offline/services/run-offline-preload'
+import { hasSupabaseSessionCookie } from '@/features/offline/utils/has-supabase-session-cookie'
 import {
   isServiceWorkerSupported,
   registerServiceWorker,
   unregisterServiceWorkerAndCaches,
 } from '@/features/offline/utils/register-service-worker'
 import { sendServiceWorkerMessage } from '@/features/offline/utils/send-service-worker-message'
+import type { ConnectionHints } from '@/features/offline/utils/should-run-preload'
+import { getPosOfflineCatalogAction } from '@/features/sales/actions/get-pos-offline-catalog.action'
+import { getPosStartupAction } from '@/features/sales/actions/get-pos-startup.action'
+import { getPosStoreDataAction } from '@/features/sales/actions/get-pos-store-data.action'
+import { getTopProductsAction } from '@/features/sales/actions/get-top-products.action'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
+import { readRememberedPosStoreId } from '@/features/sales/utils/pos-store-memory'
 
-/** Pages saved for offline use: the home of the owner and the home of each store they own (up to the cap). */
-async function listPagesToPrecache(locale: string): Promise<string[]> {
-  const urls = [`/${locale}/dashboard`]
 
-  try {
-    const result = await getUserStoresAction(OFFLINE_MAX_PRELOAD_STORES)
+const preloadActions: OfflinePreloadActions = {
+  getOfflineSession: () => getOfflineSessionAction(),
+  getPosStartup: (input) => getPosStartupAction(input),
+  getPosStoreData: (input) => getPosStoreDataAction(input),
+  getTopProducts: (storeId) => getTopProductsAction(storeId),
+  getPosOfflineCatalog: (input) => getPosOfflineCatalogAction(input),
+}
 
-    if (!result.hasError && result.payload) {
-      const owned = result.payload.stores.filter((store) => store.role === 'OWNER').slice(0, OFFLINE_MAX_PRELOAD_STORES)
+function readConnectionHints(): ConnectionHints | null {
+  const connection = (navigator as Navigator & { connection?: ConnectionHints }).connection
 
-      for (const store of owned) {
-        urls.push(`/${locale}/stores/${store.subdomain}/operations`)
-      }
-    }
-  } catch {
-    // No connection or the server failed: the dashboard alone is still worth saving.
-  }
-
-  return urls
+  return connection ? { saveData: connection.saveData, effectiveType: connection.effectiveType } : null
 }
 
 /**
  * OfflineBootstrap
  *
- * Mounted once inside `PrivateShell`; renders nothing. In production it registers the service worker, tells it
- * who owns the saved pages (`SET_OWNER`) and, with a connection, asks it to save the home pages. In development it
- * removes any service worker and `lanzate-*` cache left by a production run on the same origin.
+ * Mounted once inside `PrivateShell`; renders nothing. In production it registers the service worker, works out who
+ * the person is (`getQueueOwnerId`, which also works without a connection), deletes what the device saved for
+ * someone else, tells the worker who owns the saved pages (`SET_OWNER`) and, with a connection, runs the preload
+ * (session, pages, stores, payment methods, top products and the catalog). It asks for persistent storage once (the answer is saved),
+ * before the first save. In development it removes any service worker and `lanzate-*` cache left by a production
+ * run on the same origin.
+ *
+ * Every step is inside a `try/catch` that does not throw: a failing IndexedDB never breaks the app.
  */
 export function OfflineBootstrap() {
   const locale = useLocale()
@@ -51,50 +63,134 @@ export function OfflineBootstrap() {
       return
     }
 
-    if (!isServiceWorkerSupported()) {
-      return
-    }
-
     let cancelled = false
     let stopUpdateChecks: (() => void) | null = null
+    let ownerId: string | null = null
+    let ownerSetup: Promise<boolean> | null = null
+    let preloading = false
+    let retries = 0
+    let retryTimer: ReturnType<typeof setTimeout> | null = null
+    const offlineLocale: OfflineLocale = locale === 'en' ? 'en' : 'es'
+
+    /**
+     * Works out who the person is, deletes what the device saved for someone else and tells the worker who owns the
+     * saved pages. Once per owner; `false` (nobody signed in, or still unknown) is tried again on the next call.
+     */
+    const setupOwner = (): Promise<boolean> => {
+      if (!ownerSetup) {
+        ownerSetup = (async () => {
+          const resolved = await getQueueOwnerId()
+
+          if (cancelled || !resolved) {
+            return false
+          }
+
+          // What the device saved for someone else goes away (the queue of sales stays: it keeps its own `userId`).
+          await clearSnapshotsIfOtherOwner(resolved)
+          await sendServiceWorkerMessage({ type: 'SET_OWNER', ownerId: resolved, locale: offlineLocale })
+
+          if (cancelled) {
+            return false
+          }
+
+          ownerId = resolved
+
+          return true
+        })().then((ready) => {
+          if (!ready) {
+            ownerSetup = null
+          }
+
+          return ready
+        })
+      }
+
+      return ownerSetup
+    }
+
+    // A preload cut by a sign-out is tried again a little later (the person may have signed in again).
+    const scheduleRetry = () => {
+      if (cancelled || retryTimer || retries >= PRELOAD_MAX_RETRIES) {
+        return
+      }
+
+      retries += 1
+      ownerId = null
+      ownerSetup = null
+      retryTimer = setTimeout(() => {
+        retryTimer = null
+        void preload()
+      }, PRELOAD_RETRY_DELAY_MS)
+    }
+
+    const preload = async () => {
+      if (cancelled || preloading || !navigator.onLine) {
+        return
+      }
+
+      preloading = true
+
+      try {
+        // Without an owner yet (the token was expired and slow the first time) this asks again.
+        if (!(await setupOwner()) || !ownerId) {
+          return
+        }
+
+        // Once, before the first big save: the browser decides about eviction from the first write on.
+        await ensurePersistentStorage(ownerId, indexedDbOfflineStorage)
+
+        const result = await runOfflinePreload({
+          locale: offlineLocale,
+          expectedOwnerId: ownerId,
+          rememberedStoreId: readRememberedPosStoreId(ownerId),
+          storage: indexedDbOfflineStorage,
+          actions: preloadActions,
+          sendMessage: (message) => sendServiceWorkerMessage(message),
+          connection: readConnectionHints(),
+          hasSession: () => hasSupabaseSessionCookie(document.cookie),
+        })
+
+        if ((result.status === 'skipped' && result.reason === 'closing') || result.status === 'aborted') {
+          scheduleRetry()
+        }
+      } catch (error) {
+        console.warn('[offline] preload failed', error)
+      } finally {
+        preloading = false
+      }
+    }
+
+    // The network came back: look again (the preload decides by itself whether it is time).
+    const onOnline = () => {
+      void preload()
+    }
+
+    // Registered first: it must work even if the owner could not be worked out yet.
+    window.addEventListener('online', onOnline)
 
     const run = async () => {
-      stopUpdateChecks = await registerServiceWorker()
+      if (isServiceWorkerSupported()) {
+        stopUpdateChecks = await registerServiceWorker()
 
-      // The effect was cleaned up while registering: its cleanup already ran, so stop the checks here.
-      if (cancelled) {
-        stopUpdateChecks?.()
+        // The effect was cleaned up while registering: its cleanup already ran, so stop the checks here.
+        if (cancelled) {
+          stopUpdateChecks?.()
 
+          return
+        }
+
+        // The "no connection" screen is static and needs neither owner nor stores: asked first, before anything
+        // that can fail or hang. The worker also saves it at install; this covers an install that could not fetch it.
+        if (navigator.onLine) {
+          await sendServiceWorkerMessage({ type: 'PRECACHE_DOCS', urls: [`/${offlineLocale}/offline`] })
+        }
+      }
+
+      if (cancelled || !(await setupOwner())) {
         return
       }
 
-      // The "no connection" screen is static and needs neither owner nor stores: asked first, before anything that
-      // can fail or hang. The worker also saves it at install; this covers an install that could not fetch it.
-      if (navigator.onLine) {
-        await sendServiceWorkerMessage({ type: 'PRECACHE_DOCS', urls: [`/${locale}/offline`] })
-      }
-
-      const ownerId = await getQueueOwnerId()
-
-      if (cancelled || !ownerId) {
-        return
-      }
-
-      const offlineLocale: OfflineLocale = locale === 'en' ? 'en' : 'es'
-
-      await sendServiceWorkerMessage({ type: 'SET_OWNER', ownerId, locale: offlineLocale })
-
-      if (cancelled || !navigator.onLine) {
-        return
-      }
-
-      const urls = await listPagesToPrecache(locale)
-
-      if (cancelled) {
-        return
-      }
-
-      await sendServiceWorkerMessage({ type: 'PRECACHE_DOCS', urls })
+      await preload()
     }
 
     void run().catch((error: unknown) => {
@@ -103,6 +199,12 @@ export function OfflineBootstrap() {
 
     return () => {
       cancelled = true
+      window.removeEventListener('online', onOnline)
+
+      if (retryTimer) {
+        clearTimeout(retryTimer)
+      }
+
       stopUpdateChecks?.()
     }
   }, [locale])

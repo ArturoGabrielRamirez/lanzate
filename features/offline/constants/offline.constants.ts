@@ -84,3 +84,49 @@ export const PRIVATE_DOCUMENT_PATTERNS: readonly RegExp[] = [
 
 /** Where the browser opens the app (the manifest `start_url`). */
 export const OFFLINE_START_PATH = '/dashboard'
+
+/** Name of the IndexedDB that holds the saved data (the queue of sales lives apart, in `lanzate_pos`). */
+export const OFFLINE_DB_NAME = 'lanzate_offline'
+
+/** Version of the shape of `lanzate_offline` (object stores). A change of a record's shape uses `schema` instead. */
+export const OFFLINE_DB_VERSION = 1
+
+/** A new preload is not started before this long after the last one (unless the owner, stores or locale changed). */
+export const PRELOAD_MIN_INTERVAL_MS = 6 * 60 * 60 * 1000
+
+/** Products per page of the offline catalog (`getPosOfflineCatalogAction`). */
+export const CATALOG_PAGE_SIZE = 300
+
+/** Branches whose payment methods the preload saves, per store. */
+export const OFFLINE_MAX_PRELOAD_BRANCHES = 10
+
+/** `isOfflineClosing()` expires after this long, in case the tab that was closing the session died. */
+export const OFFLINE_CLOSING_TIMEOUT_MS = 10_000
+
+/** `getSession` waits at most this long to know who the person is (an expired token with no way out hangs). */
+export const OWNER_SESSION_TIMEOUT_MS = 3_000
+
+/** Name of the Web Lock that keeps two tabs from running the preload at once. */
+export const OFFLINE_PRELOAD_LOCK_NAME = 'lanzate-offline-preload'
+
+/** `BroadcastChannel` that tells the other tabs a sign-out is clearing the device (`closing`, `closing-done`). */
+export const OFFLINE_LIFECYCLE_CHANNEL = 'lanzate-offline-lifecycle'
+
+/**
+ * `deleteDatabase` waits this long for the request to finish while another connection holds the database
+ * (`blocked`). It is one request: it is never repeated, because a blocked one stays queued and still completes.
+ */
+export const DELETE_DATABASE_TIMEOUT_MS = 5_000
+
+/** `indexedDB.open` that does not answer within this long is given up (it must not hold the preload's Web Lock). */
+export const OFFLINE_OPEN_TIMEOUT_MS = 8_000
+
+/** One server action of the preload that does not answer within this long counts as "no response" (network). */
+export const PRELOAD_ACTION_TIMEOUT_MS = 30_000
+
+/** The bootstrap tries the preload again this long after it was cut by a sign-out, up to `PRELOAD_MAX_RETRIES` times. */
+export const PRELOAD_RETRY_DELAY_MS = 15_000
+export const PRELOAD_MAX_RETRIES = 3
+
+/** Prefix of the `localStorage` keys of the POS that belong to the person and are cleared at sign-out. */
+export const POS_LOCAL_STORAGE_PREFIX = 'pos:'

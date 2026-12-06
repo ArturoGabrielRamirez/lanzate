@@ -3,6 +3,8 @@
  * (structured clone), one record per key. Nothing here is a secret: no cost, no customers, no payments.
  */
 import type { OfflineLocale } from '@/features/offline/constants/offline.constants'
+import type { PosBranch } from '@/features/sales/types/pos.types'
+import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 
 /** Version of the shape of `value`. A record with another number is ignored (and replaced on the next preload). */
 export const OFFLINE_SNAPSHOT_SCHEMA = 1
@@ -62,6 +64,8 @@ export const OFFLINE_KEYS = {
   catalogMeta: (storeId: string) => `catalog:meta:${storeId}`,
   /** Last preload result per store. */
   preloadStatus: 'preload:status',
+  /** OfflineStoragePersistence: what `navigator.storage.persist()` answered (asked once). */
+  storagePersist: 'storage:persist',
   /** Last uploaded items. */
   recentSynced: 'queue:recentSynced',
 } as const
@@ -92,4 +96,45 @@ export interface OfflineCatalogProduct {
     /** Sum of the quantity per active branch, at `savedAt`. Display only, never blocks a sale. */
     stockByBranch: Record<string, number>
   }>
+}
+
+/** Value of `kv` `catalog:meta:<storeId>`. */
+export interface OfflineCatalogMeta {
+  productCount: number
+  /** `true` only when the last page was saved. */
+  complete: boolean
+}
+
+/** What the preload did with one store. */
+export interface OfflinePreloadStoreStatus {
+  status: 'ok' | 'skipped'
+  /** Products saved in the catalog (when it was downloaded). */
+  productCount?: number
+  /** Why it was skipped (or why only part was saved): `access`, `saveData`, `error`, `closing`. */
+  reason?: string
+}
+
+/** Value of `kv` `preload:status`: the result of the last preload. */
+export interface OfflinePreloadStatus {
+  ownerId: string
+  locale: OfflineLocale
+  /** Sorted ids of the stores the session listed (the preload runs again when they change). */
+  storeIds: string[]
+  finishedAt: string
+  stores: Record<string, OfflinePreloadStoreStatus>
+}
+
+/** Value of `kv` `pos:storeData:<storeId>`: the parts of `getPosStoreDataAction` that were answered. */
+export interface OfflinePosStoreData {
+  branches: PosBranch[] | null
+  checkoutSettings: CheckoutSettingsRow | null
+  nextSaleNumber: number | null
+}
+
+/** Result of the one-time `navigator.storage.persist()` request (value of `OFFLINE_KEYS.storagePersist`). */
+export interface OfflineStoragePersistence {
+  /** `true` when the browser promised not to evict the saved data. */
+  persisted: boolean
+  /** ISO moment of the request. */
+  askedAt: string
 }
