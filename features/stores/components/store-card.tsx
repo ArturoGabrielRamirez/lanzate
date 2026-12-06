@@ -237,7 +237,7 @@ export function StoreCard({
             </div>
 
             <Link
-              href={`/stores/${store.subdomain}`}
+              href={isEmployee ? `/stores/${store.subdomain}` : `/stores/${store.subdomain}/operations`}
               className="absolute inset-0 z-1"
               aria-label={store.name}
             />
@@ -330,7 +330,7 @@ export function StoreCard({
           </div>
 
           <Link
-            href={`/stores/${store.subdomain}`}
+            href={isEmployee ? `/stores/${store.subdomain}` : `/stores/${store.subdomain}/operations`}
             className="absolute inset-0 z-1"
             aria-label={store.name}
             onMouseDown={(e) => e.preventDefault()}
