@@ -2,6 +2,7 @@ import {
   DOCS_CACHE,
   IMAGES_CACHE,
   META_CACHE,
+  OFFLINE_SCREEN_CACHE_PREFIX,
   STATIC_CACHE_PREFIX,
   SW_UPDATE_CHECK_INTERVAL_MS,
 } from '@/features/offline/constants/offline.constants'
@@ -40,7 +41,9 @@ export async function unregisterServiceWorkerAndCaches(): Promise<void> {
       const names = await caches.keys()
       const ours = names.filter(
         (name) =>
-          name.startsWith(STATIC_CACHE_PREFIX) || [DOCS_CACHE, IMAGES_CACHE, META_CACHE].includes(name)
+          name.startsWith(STATIC_CACHE_PREFIX) ||
+          name.startsWith(OFFLINE_SCREEN_CACHE_PREFIX) ||
+          [DOCS_CACHE, IMAGES_CACHE, META_CACHE].includes(name)
       )
 
       await Promise.all(ours.map((name) => caches.delete(name)))

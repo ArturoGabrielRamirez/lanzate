@@ -68,6 +68,12 @@ export function OfflineBootstrap() {
         return
       }
 
+      // The "no connection" screen is static and needs neither owner nor stores: asked first, before anything that
+      // can fail or hang. The worker also saves it at install; this covers an install that could not fetch it.
+      if (navigator.onLine) {
+        await sendServiceWorkerMessage({ type: 'PRECACHE_DOCS', urls: [`/${locale}/offline`] })
+      }
+
       const ownerId = await getQueueOwnerId()
 
       if (cancelled || !ownerId) {

@@ -108,12 +108,16 @@ export function useNaviChat({
   const searchingStartRef = useRef<number>(0);
 
   const fetchQuota = useCallback(async () => {
-    const result = await getQuotaStatusAction({
-      userId: userIdRef.current,
-      planType: planTypeRef.current,
-    });
-    if (!result.hasError && result.payload) {
-      setQuotaStatus(result.payload);
+    try {
+      const result = await getQuotaStatusAction({
+        userId: userIdRef.current,
+        planType: planTypeRef.current,
+      });
+      if (!result.hasError && result.payload) {
+        setQuotaStatus(result.payload);
+      }
+    } catch {
+      // No connection: runs on mount, so a rejection must not escape. The quota stays as it was.
     }
   }, []);
 

@@ -5325,6 +5325,15 @@
       "iosStep3": "Tocá Agregar",
       "iosLoginNote": "La app instalada empieza sin sesión: tenés que entrar de nuevo.",
       "iosOtherBrowser": "Si no ves «Agregar a inicio», abrí esta página en Safari."
+    },
+    "page": {
+      "title": "Sin conexión",
+      "description": "No pudimos abrir esta pantalla porque no hay conexión y todavía no está guardada en este dispositivo. Volvé a intentar cuando tengas internet.",
+      "retry": "Reintentar",
+      "goSell": "Ir a vender",
+      "goHome": "Ir al inicio",
+      "notSaved": "Esta pantalla todavía no está guardada en este dispositivo.",
+      "noDataYet": "Todavía no hay datos guardados. Conectate una vez para poder usar esto sin conexión."
     }
   },
   "orders": {

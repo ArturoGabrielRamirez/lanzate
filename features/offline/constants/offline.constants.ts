@@ -9,6 +9,12 @@ export const STATIC_CACHE_PREFIX = 'lanzate-static-'
 /** Cache holding the HTML of the allowed pages (one entry per route). */
 export const DOCS_CACHE = 'lanzate-docs-v1'
 
+/**
+ * Cache holding the "no connection" screens (`/es/offline`, `/en/offline`) of one build: `lanzate-offline-<BUILD_ID>`.
+ * Static, no user data: `CLEAR_DOCS` and an owner change never touch it; `activate` deletes the other builds'.
+ */
+export const OFFLINE_SCREEN_CACHE_PREFIX = 'lanzate-offline-'
+
 /** Cache holding images (`/_next/image*`, `/brand/*`, `/pwa/*`), stale-while-revalidate. */
 export const IMAGES_CACHE = 'lanzate-images-v1'
 
@@ -26,6 +32,9 @@ export const SAVED_AT_HEADER = 'x-lanzate-saved-at'
 
 /** How long a navigation waits for the network before it falls back to the saved page. */
 export const NETWORK_TIMEOUT_MS = 6000
+
+/** How long a private page (never saved) waits for the network before the "no connection" screen answers. */
+export const PRIVATE_NETWORK_TIMEOUT_MS = 10000
 
 /** `meta/serve/*` entries kept at most; the oldest are pruned past this. */
 export const MAX_SERVE_ENTRIES = 10

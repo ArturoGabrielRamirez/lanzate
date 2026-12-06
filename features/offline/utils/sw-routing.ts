@@ -124,6 +124,22 @@ export function documentCacheKey(url: string): string {
   return `${parsed.origin}${stripTrailingSlash(parsed.pathname)}`
 }
 
+/**
+ * The bare home of a store (`/es/stores/shop`, or `/stores/shop`) redirects the owner to `.../operations`, and a
+ * redirect is never saved. Returns that `operations` path (same locale prefix) for the bare home, `null` for any
+ * other path, so the worker can answer with the saved `operations` page when the network is down.
+ */
+export function storeHomeToOperationsPath(pathname: string): string | null {
+  const clean = stripTrailingSlash(pathname)
+  const { locale, path } = splitLocalePath(clean)
+
+  if (!/^\/stores\/[^/]+$/.test(path)) {
+    return null
+  }
+
+  return `${locale ? `/${locale}` : ''}${path}/operations`
+}
+
 /** Path of the "no connection" screen for a locale (`/es/offline`). */
 export function offlineFallbackPath(locale: OfflineLocale | null | undefined): string {
   return `/${locale ?? OFFLINE_DEFAULT_LOCALE}${OFFLINE_PAGE_PATH}`

@@ -5321,6 +5321,15 @@
       "iosStep3": "Tap Add",
       "iosLoginNote": "The installed app starts without a session: you have to sign in again.",
       "iosOtherBrowser": "If you do not see “Add to Home Screen”, open this page in Safari."
+    },
+    "page": {
+      "title": "No connection",
+      "description": "We could not open this screen because there is no connection and it is not saved on this device yet. Try again when you are back online.",
+      "retry": "Try again",
+      "goSell": "Go to sales",
+      "goHome": "Go to home",
+      "notSaved": "This screen is not saved on this device yet.",
+      "noDataYet": "There is no saved data yet. Connect once to be able to use this without a connection."
     }
   },
   "orders": {

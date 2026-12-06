@@ -7,8 +7,12 @@ import {
   META_OWNER_PATH,
   META_SERVE_PREFIX,
   NETWORK_TIMEOUT_MS,
+  OFFLINE_DEFAULT_LOCALE,
   OFFLINE_LOCALES,
+  OFFLINE_PAGE_PATH,
+  OFFLINE_SCREEN_CACHE_PREFIX,
   PRECACHE_CONCURRENCY,
+  PRIVATE_NETWORK_TIMEOUT_MS,
   SAVED_AT_HEADER,
   STATIC_CACHE_PREFIX,
   type OfflineLocale,
@@ -27,6 +31,8 @@ import {
   isCacheableDocumentResponse,
   isOfflinePagePath,
   pickCachedDocument,
+  splitLocalePath,
+  storeHomeToOperationsPath,
 } from '@/features/offline/utils/sw-routing'
 
 /**
@@ -87,6 +93,7 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
   const cancel = deps.clearTimeout ?? ((handle: unknown) => clearTimeout(handle as ReturnType<typeof setTimeout>))
   const warn = deps.warn ?? ((...args: unknown[]) => console.warn(...args))
   const currentStaticCache = `${STATIC_CACHE_PREFIX}${deps.buildId}`
+  const currentScreenCache = `${OFFLINE_SCREEN_CACHE_PREFIX}${deps.buildId}`
 
   /** Bumped by `CLEAR_DOCS` and by `SET_OWNER` with another owner; an operation that started earlier must not save. */
   let docsGeneration = 0
@@ -159,6 +166,57 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
     return true
   }
 
+  function screenKey(locale: OfflineLocale): string {
+    return `${origin}/${locale}${OFFLINE_PAGE_PATH}`
+  }
+
+  /**
+   * Saves a "no connection" screen in its own cache (per build). Static page with no user data, so it does not
+   * depend on the generation: `CLEAR_DOCS` and an owner change leave it alone.
+   */
+  async function storeOfflineScreen(key: string, response: Response): Promise<void> {
+    const body = await response.arrayBuffer()
+    const headers = new Headers(response.headers)
+
+    headers.delete('content-encoding')
+    headers.delete('content-length')
+
+    const cache = await caches.open(currentScreenCache)
+
+    await cache.put(key, new Response(body, { status: response.status, statusText: response.statusText, headers }))
+  }
+
+  async function hasOfflineScreen(key: string): Promise<boolean> {
+    if (!(await caches.has(currentScreenCache))) {
+      return false
+    }
+
+    const cache = await caches.open(currentScreenCache)
+
+    return Boolean(await cache.match(key, { ignoreVary: true }))
+  }
+
+  /** The saved screen for a locale, or the one of the other language (better than the browser error). */
+  async function readOfflineScreen(path: string): Promise<Response | null> {
+    if (!(await caches.has(currentScreenCache))) {
+      return null
+    }
+
+    const cache = await caches.open(currentScreenCache)
+    const wanted = splitLocalePath(path).locale ?? OFFLINE_DEFAULT_LOCALE
+    const order = [wanted, ...OFFLINE_LOCALES.filter((locale) => locale !== wanted)]
+
+    for (const locale of order) {
+      const hit = await cache.match(screenKey(locale), { ignoreVary: true })
+
+      if (hit) {
+        return hit
+      }
+    }
+
+    return null
+  }
+
   async function pruneServeEntries(keepKey: string): Promise<void> {
     const cache = await caches.open(META_CACHE)
     const keys = await cache.keys()
@@ -191,9 +249,18 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
     return keys.map((request) => ({ pathname: new URL(request.url).pathname, key: request.url }))
   }
 
-  async function serveSavedDocument(event: FetchEventLike): Promise<Response> {
+  /**
+   * Looks for the saved answer to a navigation: the saved copy of the page (see `pickCachedDocument`) or, when
+   * `offlineScreen` is true and there is no copy, the saved "no connection" screen. `null` when there is nothing to
+   * serve (the caller decides: wait for a slow network, or `Response.error()`). `requestPath` replaces the path of
+   * the request (used for the saved `operations` page that stands in for a redirecting store home).
+   */
+  async function serveSavedDocument(
+    event: FetchEventLike,
+    options: { offlineScreen: boolean; requestPath?: string }
+  ): Promise<Response | null> {
     try {
-      const requestPath = new URL(event.request.url).pathname
+      const requestPath = options.requestPath ?? new URL(event.request.url).pathname
       const saved = await listSavedDocuments()
       const owner = await readOwner()
       const chosen = pickCachedDocument({
@@ -201,22 +268,26 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
         cachedPaths: saved.map((item) => item.pathname),
         ownerLocale: owner?.locale ?? null,
       })
+
+      if (isOfflinePagePath(chosen)) {
+        return options.offlineScreen ? await readOfflineScreen(chosen) : null
+      }
+
       const entry = saved.find((item) => item.pathname === chosen)
 
       if (!entry) {
-        // Stage 2a has no "no connection" screen yet: same as having no service worker.
-        return Response.error()
+        return null
       }
 
       const cache = await caches.open(DOCS_CACHE)
       const hit = await cache.match(entry.key, { ignoreVary: true })
 
       if (!hit) {
-        return Response.error()
+        return null
       }
 
-      // Only a copy of a real page counts as "served from the copy"; the "no connection" screen is not.
-      if (!isOfflinePagePath(chosen) && event.resultingClientId) {
+      // The "no connection" screen never gets here (it has its own cache): this is always a copy of a real page.
+      if (event.resultingClientId) {
         const write = writeServeEntry(event.resultingClientId, hit.headers.get(SAVED_AT_HEADER)).catch((error) => {
           warn('[sw] could not note the served copy', error)
         })
@@ -230,7 +301,7 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
     } catch (error) {
       warn('[sw] could not read the saved page', error)
 
-      return Response.error()
+      return null
     }
   }
 
@@ -287,26 +358,81 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
       )
     }
 
-    const saved = await serveSavedDocument(event)
+    // The timer won: prefer the saved copy, but with no copy the slow request may still answer well, so wait for it
+    // instead of showing the "no connection" screen (which is the last resort if that request fails too).
+    if (outcome.kind === 'timeout') {
+      const copy = await serveSavedDocument(event, { offlineScreen: false })
 
-    // The timer won and there is no saved copy: the slow request may still answer well, so wait for it
-    // instead of giving an error. (If the network failed, the saved copy or the error is all there is.)
-    if (outcome.kind === 'timeout' && saved.type === 'error') {
-      return network
+      if (copy) {
+        return copy
+      }
+
+      return network.catch(async (error: unknown) => {
+        const screen = await serveSavedDocument(event, { offlineScreen: true })
+
+        // Nothing saved at all: the navigation fails as it did before there was a screen.
+        if (!screen) {
+          throw error
+        }
+
+        return screen
+      })
     }
 
-    return saved
+    // The network failed: the saved copy, or the "no connection" screen, or the browser error.
+    return (await serveSavedDocument(event, { offlineScreen: true })) ?? Response.error()
+  }
+
+  /** Without network: the saved `operations` page for a store home, else the "no connection" screen, else the error. */
+  async function privateFallback(event: FetchEventLike, allowScreen: boolean): Promise<Response | null> {
+    // The bare home of a store redirects the owner to `operations` (a redirect is never saved). Without network,
+    // answer with the saved `operations` page. The saved pages belong to the single owner recorded by `SET_OWNER`
+    // (and only the stores that person owns are saved), so a copy is served only when that owner is recorded.
+    const operationsPath = storeHomeToOperationsPath(new URL(event.request.url).pathname)
+
+    if (operationsPath && (await readOwner())) {
+      const copy = await serveSavedDocument(event, { offlineScreen: false, requestPath: operationsPath })
+
+      if (copy) {
+        return copy
+      }
+    }
+
+    return allowScreen ? serveSavedDocument(event, { offlineScreen: true }) : null
   }
 
   async function handlePrivateDocument(event: FetchEventLike): Promise<Response> {
-    try {
-      return await deps.fetch(event.request)
-    } catch (error) {
-      // No "no connection" screen in this stage: the browser error, as without a service worker.
-      warn('[sw] private page without network', error)
+    const network = deps.fetch(event.request)
+    let timer: unknown = null
+    const timeout = new Promise<Raced>((resolve) => {
+      timer = schedule(() => resolve({ kind: 'timeout' }), PRIVATE_NETWORK_TIMEOUT_MS)
+    })
+    const outcome = await Promise.race([
+      network.then(
+        (response): Raced => ({ kind: 'response', response }),
+        (): Raced => ({ kind: 'failed' })
+      ),
+      timeout,
+    ])
 
-      return Response.error()
+    cancel(timer)
+
+    if (outcome.kind === 'response') {
+      return outcome.response
     }
+
+    if (outcome.kind === 'failed') {
+      warn('[sw] private page without network')
+    }
+
+    // Failed or too slow (lie-fi): the saved copy or the screen. With nothing saved, a slow request is still awaited.
+    const fallback = await privateFallback(event, true)
+
+    if (fallback) {
+      return fallback
+    }
+
+    return outcome.kind === 'timeout' ? network : Response.error()
   }
 
   async function findStaticMatch(request: Request): Promise<Response | undefined> {
@@ -438,6 +564,7 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
 
   // ---- messages ----------------------------------------------------------------------------------------------
 
+  /** Leaves `lanzate-offline-<build>` (the static "no connection" screens) alone. */
   async function clearDocs(): Promise<void> {
     docsGeneration += 1
     await Promise.all([caches.delete(DOCS_CACHE), caches.delete(META_CACHE)])
@@ -491,6 +618,11 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
         continue
       }
 
+      if (isOfflinePagePath(new URL(key).pathname) && (await hasOfflineScreen(key))) {
+        result.saved.push(url)
+        continue
+      }
+
       try {
         const response = await deps.fetch(key, {
           redirect: 'manual',
@@ -511,7 +643,10 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
           continue
         }
 
-        if (await storeDocument(key, response, generation)) {
+        if (isOfflinePagePath(new URL(key).pathname)) {
+          await storeOfflineScreen(key, response)
+          result.saved.push(url)
+        } else if (await storeDocument(key, response, generation)) {
           result.saved.push(url)
         } else {
           for (const rest of urls.slice(index)) {
@@ -673,9 +808,31 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
     }
   }
 
+  /** The "no connection" screens of this build, saved at install so they never depend on a session or an owner. */
+  async function precacheOfflineScreens(): Promise<void> {
+    for (const locale of OFFLINE_LOCALES) {
+      const key = screenKey(locale)
+
+      try {
+        const response = await deps.fetch(key, {
+          redirect: 'manual',
+          credentials: 'same-origin',
+          headers: { Accept: 'text/html' },
+        })
+
+        if (isCacheableDocumentResponse(response)) {
+          await storeOfflineScreen(key, response)
+        }
+      } catch (error) {
+        // `PRECACHE_DOCS` from the bootstrap tries again.
+        warn('[sw] could not save the offline screen', locale, error)
+      }
+    }
+  }
+
   function handleInstall(event: ExtendableEventLike): void {
     event.waitUntil(
-      precacheStatic()
+      Promise.all([precacheStatic(), precacheOfflineScreens()])
         .catch((error: unknown) => {
           warn('[sw] static precache failed', error)
         })
@@ -694,9 +851,18 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
     await Promise.all(victims.map((name) => caches.delete(name)))
   }
 
+  /** The screens of other builds go (the current build's HTML points at its own files). */
+  async function cleanOldOfflineScreens(): Promise<void> {
+    const names = (await caches.keys()).filter(
+      (name) => name.startsWith(OFFLINE_SCREEN_CACHE_PREFIX) && name !== currentScreenCache
+    )
+
+    await Promise.all(names.map((name) => caches.delete(name)))
+  }
+
   function handleActivate(event: ExtendableEventLike): void {
     event.waitUntil(
-      cleanOldStaticCaches()
+      Promise.all([cleanOldStaticCaches(), cleanOldOfflineScreens()])
         .catch((error: unknown) => {
           warn('[sw] could not clean old caches', error)
         })
