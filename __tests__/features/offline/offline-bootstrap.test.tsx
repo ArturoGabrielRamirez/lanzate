@@ -1,45 +1,63 @@
 /**
  * OfflineBootstrap Tests (what runs without a real browser)
  *
- * The register / worker / owner / actions are replaced by fakes, so this only checks the order and the guards of
- * the bootstrap: in development it only cleans up; in production the "no connection" screen is asked FIRST (it
- * needs no owner, no network-dependent step, no store list), then SET_OWNER, then the pages of the owner. It does
- * not prove a real service worker installs: that is the manual test.
+ * Everything around the component is a fake (service worker register / messages, the owner, the preload, the
+ * persistent-storage request, the server actions), so this checks the ORDER and the GUARDS of the bootstrap:
+ * in development it only cleans up; in production the "no connection" screen is asked first, then the owner is
+ * resolved, what belongs to someone else is deleted, `SET_OWNER` goes out, persistence is asked and the preload
+ * runs. It also checks the `online` listener (registered first, so it works with no owner yet), the retries after a
+ * sign-out cut the preload (at most 3, one at a time, timer cleared on unmount) and that nothing runs twice at once.
+ * It does not prove a real service worker installs or IndexedDB works: that is the manual test.
  */
 
-import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
 
 import { cleanup, render, waitFor } from '@/__tests__/helpers/render-with-intl';
+import { PRELOAD_MAX_RETRIES, PRELOAD_RETRY_DELAY_MS } from '@/features/offline/constants/offline.constants';
+import type { RunOfflinePreloadParams, RunOfflinePreloadResult } from '@/features/offline/services/run-offline-preload';
 
-const calls: string[] = [];
+const log: string[] = [];
 const sent: unknown[] = [];
 
 const registerServiceWorker = mock(async () => {
-  calls.push('register');
+  log.push('register');
 
   return () => {
-    calls.push('stop-updates');
+    log.push('stop-updates');
   };
 });
 const unregisterServiceWorkerAndCaches = mock(async () => {
-  calls.push('unregister');
+  log.push('unregister');
 });
 const isServiceWorkerSupported = mock(() => true);
-const sendServiceWorkerMessage = mock(async (message: unknown) => {
+const sendServiceWorkerMessage = mock(async (message: { type: string; urls?: string[] }) => {
   sent.push(message);
+  log.push(message.type === 'PRECACHE_DOCS' ? `send:PRECACHE_DOCS:${message.urls?.join(',')}` : `send:${message.type}`);
 
   return {};
 });
 const getQueueOwnerId = mock(async (): Promise<string | null> => 'owner-1');
-const getUserStoresAction = mock(async (_limit?: number): Promise<unknown> => ({
-  hasError: false,
-  payload: {
-    stores: [
-      { subdomain: 'mia', role: 'OWNER' },
-      { subdomain: 'ajena', role: 'EMPLOYEE' },
-    ],
-  },
-}));
+const clearSnapshotsIfOtherOwner = mock(async (ownerId: string) => {
+  log.push(`clear-other-owner:${ownerId}`);
+
+  return true;
+});
+const ensurePersistentStorage = mock(async (ownerId: string, _storage?: unknown) => {
+  log.push(`persist:${ownerId}`);
+
+  return { persisted: true, askedAt: 'x' };
+});
+const runOfflinePreload = mock(async (_params: RunOfflinePreloadParams): Promise<RunOfflinePreloadResult> => {
+  log.push('preload');
+
+  return { status: 'done', stores: {} };
+});
+const indexedDbOfflineStorage = { marker: 'indexeddb-storage' };
+const getOfflineSessionAction = mock(async () => ({ marker: 'session' }));
+const getPosStartupAction = mock(async (_input: unknown) => ({ marker: 'startup' }));
+const getPosStoreDataAction = mock(async (_input: unknown) => ({ marker: 'store-data' }));
+const getTopProductsAction = mock(async (_storeId: string) => ({ marker: 'top' }));
+const getPosOfflineCatalogAction = mock(async (_input: unknown) => ({ marker: 'catalog' }));
 
 mock.module('@/features/offline/utils/register-service-worker', () => ({
   registerServiceWorker,
@@ -48,105 +66,454 @@ mock.module('@/features/offline/utils/register-service-worker', () => ({
 }));
 mock.module('@/features/offline/utils/send-service-worker-message', () => ({ sendServiceWorkerMessage }));
 mock.module('@/features/sales/utils/get-queue-owner-id', () => ({ getQueueOwnerId }));
-mock.module('@/features/dashboard/actions/get-user-stores.action', () => ({ getUserStoresAction }));
+mock.module('@/features/offline/data/offline-snapshots.data', () => ({ clearSnapshotsIfOtherOwner }));
+mock.module('@/features/offline/data/offline-storage.data', () => ({ indexedDbOfflineStorage }));
+mock.module('@/features/offline/services/ensure-persistent-storage', () => ({ ensurePersistentStorage }));
+mock.module('@/features/offline/services/run-offline-preload', () => ({ runOfflinePreload }));
+mock.module('@/features/offline/actions/get-offline-session.action', () => ({ getOfflineSessionAction }));
+mock.module('@/features/sales/actions/get-pos-startup.action', () => ({ getPosStartupAction }));
+mock.module('@/features/sales/actions/get-pos-store-data.action', () => ({ getPosStoreDataAction }));
+mock.module('@/features/sales/actions/get-top-products.action', () => ({ getTopProductsAction }));
+mock.module('@/features/sales/actions/get-pos-offline-catalog.action', () => ({ getPosOfflineCatalogAction }));
 
 const { OfflineBootstrap } = await import('@/features/offline/components/offline-bootstrap');
 
 const runtimeEnv = process['env'] as Record<string, string | undefined>;
 const originalMode = runtimeEnv.NODE_ENV;
 const originalOnLine = Object.getOwnPropertyDescriptor(window.navigator, 'onLine');
+const realSetTimeout = globalThis.setTimeout;
+const realClearTimeout = globalThis.clearTimeout;
+const realAddEventListener = window.addEventListener.bind(window);
 
 function setOnLine(value: boolean) {
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, value });
 }
 
+function fireOnline() {
+  setOnLine(true);
+  window.dispatchEvent(new window.Event('online'));
+}
+
+/** The retry timers the component sets (delay PRELOAD_RETRY_DELAY_MS) are captured, not waited for. */
+interface RetryTimer {
+  id: number;
+  run: () => void;
+  cleared: boolean;
+}
+
+const retryTimers: RetryTimer[] = [];
+let nextTimerId = 9_000;
+const setRetryDelays: number[] = [];
+let addListenerSpy: ReturnType<typeof spyOn<Window, 'addEventListener'>>;
+
+const calls = () => runOfflinePreload.mock.calls.length;
+
+/** Lets pending promises (and the real timers testing-library uses) go on. */
+async function settle() {
+  await new Promise((resolve) => realSetTimeout(resolve, 20));
+}
+
 beforeEach(() => {
-  calls.length = 0;
+  log.length = 0;
   sent.length = 0;
-  for (const fake of [registerServiceWorker, unregisterServiceWorkerAndCaches, sendServiceWorkerMessage, getQueueOwnerId, getUserStoresAction]) {
+  retryTimers.length = 0;
+  setRetryDelays.length = 0;
+
+  for (const fake of [
+    registerServiceWorker,
+    unregisterServiceWorkerAndCaches,
+    sendServiceWorkerMessage,
+    getQueueOwnerId,
+    clearSnapshotsIfOtherOwner,
+    ensurePersistentStorage,
+    runOfflinePreload,
+    getOfflineSessionAction,
+    getPosStartupAction,
+    getPosStoreDataAction,
+    getTopProductsAction,
+    getPosOfflineCatalogAction,
+  ]) {
     fake.mockClear();
   }
+
   isServiceWorkerSupported.mockImplementation(() => true);
   getQueueOwnerId.mockImplementation(async () => 'owner-1');
+  runOfflinePreload.mockImplementation(async () => {
+    log.push('preload');
+
+    return { status: 'done', stores: {} };
+  });
   runtimeEnv.NODE_ENV = 'production';
   setOnLine(true);
+  window.localStorage.clear();
+
+  // Plain functions, not spies: testing-library's `waitFor` takes a spied `setTimeout` for jest fake timers.
+  globalThis.setTimeout = ((handler: () => void, delay?: number, ...rest: unknown[]) => {
+    if (delay === PRELOAD_RETRY_DELAY_MS) {
+      nextTimerId += 1;
+      setRetryDelays.push(delay);
+      retryTimers.push({ id: nextTimerId, run: handler, cleared: false });
+
+      return nextTimerId as unknown as ReturnType<typeof setTimeout>;
+    }
+
+    return realSetTimeout(handler, delay, ...rest);
+  }) as typeof setTimeout;
+  globalThis.clearTimeout = ((id?: unknown) => {
+    const captured = retryTimers.find((timer) => timer.id === id);
+
+    if (captured) {
+      captured.cleared = true;
+
+      return;
+    }
+
+    realClearTimeout(id as Parameters<typeof clearTimeout>[0]);
+  }) as typeof clearTimeout;
+  addListenerSpy = spyOn(window, 'addEventListener').mockImplementation(((type: string, ...rest: unknown[]) => {
+    if (type === 'online') {
+      log.push('listen-online');
+    }
+
+    return (realAddEventListener as (...args: unknown[]) => void)(type, ...rest);
+  }) as typeof window.addEventListener);
 });
 
 afterEach(() => {
   cleanup();
+  globalThis.setTimeout = realSetTimeout;
+  globalThis.clearTimeout = realClearTimeout;
+  addListenerSpy.mockRestore();
   runtimeEnv.NODE_ENV = originalMode;
+
   if (originalOnLine) {
     Object.defineProperty(window.navigator, 'onLine', originalOnLine);
   }
 });
 
-describe('OfflineBootstrap', () => {
-  it('development: only removes the worker and the caches, registers nothing', async () => {
+describe('OfflineBootstrap startup', () => {
+  it('development: only removes the worker and the caches, registers and runs nothing', async () => {
     runtimeEnv.NODE_ENV = 'development';
     render(<OfflineBootstrap />);
 
     await waitFor(() => expect(unregisterServiceWorkerAndCaches).toHaveBeenCalledTimes(1));
-    expect(registerServiceWorker).not.toHaveBeenCalled();
-    expect(sent).toEqual([]);
-  });
-
-  it('production without service worker support: does nothing', async () => {
-    isServiceWorkerSupported.mockImplementation(() => false);
-    render(<OfflineBootstrap />);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await settle();
 
     expect(registerServiceWorker).not.toHaveBeenCalled();
     expect(sent).toEqual([]);
+    expect(runOfflinePreload).not.toHaveBeenCalled();
   });
 
-  it('production, online, with an owner: screen first, then SET_OWNER, then the owner pages (owned stores only)', async () => {
+  it('production, online, with an owner: the online listener first, then register, the offline screen, delete of other owners, SET_OWNER, persist, preload (in that order)', async () => {
     render(<OfflineBootstrap />);
 
-    await waitFor(() => expect(sent).toHaveLength(3));
+    await waitFor(() => expect(calls()).toBe(1));
+
+    expect(log).toEqual([
+      'listen-online',
+      'register',
+      'send:PRECACHE_DOCS:/es/offline',
+      'clear-other-owner:owner-1',
+      'send:SET_OWNER',
+      'persist:owner-1',
+      'preload',
+    ]);
     expect(sent).toEqual([
       { type: 'PRECACHE_DOCS', urls: ['/es/offline'] },
       { type: 'SET_OWNER', ownerId: 'owner-1', locale: 'es' },
-      { type: 'PRECACHE_DOCS', urls: ['/es/dashboard', '/es/stores/mia/operations'] },
     ]);
   });
 
-  it('the screen is requested even when there is no owner (no session): and nothing else is', async () => {
+  it('hands the preload the owner, the locale, the remembered store, the real storage and the session-cookie check', async () => {
+    window.localStorage.setItem('pos:lastStore:owner-1', 'store-9');
+    render(<OfflineBootstrap />);
+
+    await waitFor(() => expect(calls()).toBe(1));
+
+    const params = runOfflinePreload.mock.calls[0][0];
+
+    expect(params.locale).toBe('es');
+    expect(params.expectedOwnerId).toBe('owner-1');
+    expect(params.rememberedStoreId).toBe('store-9');
+    expect(params.storage as unknown).toBe(indexedDbOfflineStorage);
+    expect(ensurePersistentStorage.mock.calls[0][0]).toBe('owner-1');
+    expect(ensurePersistentStorage.mock.calls[0][1] as unknown).toBe(indexedDbOfflineStorage);
+
+    // `hasSession` follows the Supabase cookie (no cookie in the test window: no session).
+    expect(params.hasSession?.()).toBe(false);
+    document.cookie = 'sb-proj-auth-token=abc; path=/';
+    expect(params.hasSession?.()).toBe(true);
+    document.cookie = 'sb-proj-auth-token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+  });
+
+  it('the actions it gives the preload are the real server actions (each call goes through)', async () => {
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(calls()).toBe(1));
+
+    const { actions } = runOfflinePreload.mock.calls[0][0];
+
+    await actions.getOfflineSession();
+    await actions.getPosStartup({ rememberedStoreId: 's1' });
+    await actions.getPosStoreData({ storeId: 's1', sections: ['branches'] });
+    await actions.getTopProducts('s1');
+    await actions.getPosOfflineCatalog({ storeId: 's1', cursor: null, limit: 300 });
+
+    expect(getOfflineSessionAction).toHaveBeenCalledTimes(1);
+    expect(getPosStartupAction.mock.calls[0][0]).toEqual({ rememberedStoreId: 's1' });
+    expect(getPosStoreDataAction.mock.calls[0][0]).toEqual({ storeId: 's1', sections: ['branches'] });
+    expect(getTopProductsAction.mock.calls[0][0]).toBe('s1');
+    expect(getPosOfflineCatalogAction.mock.calls[0][0]).toEqual({ storeId: 's1', cursor: null, limit: 300 });
+  });
+
+  it('production without service worker support: no register and no offline screen, but the owner and the preload still run', async () => {
+    isServiceWorkerSupported.mockImplementation(() => false);
+    render(<OfflineBootstrap />);
+
+    await waitFor(() => expect(calls()).toBe(1));
+
+    expect(registerServiceWorker).not.toHaveBeenCalled();
+    expect(sent).toEqual([{ type: 'SET_OWNER', ownerId: 'owner-1', locale: 'es' }]);
+  });
+
+  it('no owner (no session): the screen is requested and nothing else (no SET_OWNER, no persist, no preload)', async () => {
     getQueueOwnerId.mockImplementation(async () => null);
     render(<OfflineBootstrap />);
 
     await waitFor(() => expect(sent).toHaveLength(1));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await settle();
 
     expect(sent).toEqual([{ type: 'PRECACHE_DOCS', urls: ['/es/offline'] }]);
+    expect(clearSnapshotsIfOtherOwner).not.toHaveBeenCalled();
+    expect(ensurePersistentStorage).not.toHaveBeenCalled();
+    expect(runOfflinePreload).not.toHaveBeenCalled();
   });
 
-  it('offline: no screen request and no page precache, but the owner is still recorded', async () => {
+  it('offline: no screen request and no preload, but the owner is still recorded for the worker', async () => {
     setOnLine(false);
     render(<OfflineBootstrap />);
 
     await waitFor(() => expect(sent).toHaveLength(1));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await settle();
 
     expect(sent).toEqual([{ type: 'SET_OWNER', ownerId: 'owner-1', locale: 'es' }]);
-    expect(getUserStoresAction).not.toHaveBeenCalled();
+    expect(runOfflinePreload).not.toHaveBeenCalled();
+    expect(ensurePersistentStorage).not.toHaveBeenCalled();
   });
 
-  it('the store list failing does not stop the dashboard from being saved', async () => {
-    getUserStoresAction.mockImplementation(async () => {
-      throw new Error('network');
-    });
-    render(<OfflineBootstrap />);
+  it('unmounting before the owner is known: no SET_OWNER and no preload', async () => {
+    let release: (value: string) => void = () => {};
 
-    await waitFor(() => expect(sent).toHaveLength(3));
-    expect(sent[2]).toEqual({ type: 'PRECACHE_DOCS', urls: ['/es/dashboard'] });
-  });
+    getQueueOwnerId.mockImplementation(() => new Promise<string>((resolve) => (release = resolve)));
 
-  it('unmounting stops the update checks', async () => {
     const { unmount } = render(<OfflineBootstrap />);
 
-    await waitFor(() => expect(sent).toHaveLength(3));
+    await waitFor(() => expect(getQueueOwnerId).toHaveBeenCalled());
+    unmount();
+    release('owner-1');
+    await settle();
+
+    expect(sent.some((message) => (message as { type: string }).type === 'SET_OWNER')).toBe(false);
+    expect(runOfflinePreload).not.toHaveBeenCalled();
+  });
+
+  it('a preload that throws does not break the component, and a later `online` can run it again', async () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {});
+
+    try {
+      runOfflinePreload.mockImplementationOnce(async () => {
+        throw new Error('boom');
+      });
+      render(<OfflineBootstrap />);
+      await waitFor(() => expect(calls()).toBe(1));
+      await settle();
+
+      fireOnline();
+      await waitFor(() => expect(calls()).toBe(2));
+    } finally {
+      warn.mockRestore();
+    }
+  });
+});
+
+describe('OfflineBootstrap online event', () => {
+  it('registered even when the owner could not be worked out; once the owner is known, `online` runs the preload', async () => {
+    getQueueOwnerId.mockImplementation(async () => null);
+    render(<OfflineBootstrap />);
+    await settle();
+
+    expect(runOfflinePreload).not.toHaveBeenCalled();
+    expect(log.indexOf('listen-online')).toBeGreaterThanOrEqual(0);
+    expect(log.indexOf('listen-online')).toBeLessThan(log.indexOf('register'));
+
+    getQueueOwnerId.mockImplementation(async () => 'owner-1');
+    fireOnline();
+
+    await waitFor(() => expect(calls()).toBe(1));
+    expect(runOfflinePreload.mock.calls[0][0].expectedOwnerId).toBe('owner-1');
+    expect(sent.some((message) => (message as { type: string }).type === 'SET_OWNER')).toBe(true);
+  });
+
+  it('the first mount was offline: the connection coming back runs the preload', async () => {
+    setOnLine(false);
+    render(<OfflineBootstrap />);
+    await settle();
+
+    expect(runOfflinePreload).not.toHaveBeenCalled();
+
+    fireOnline();
+
+    await waitFor(() => expect(calls()).toBe(1));
+  });
+
+  it('an `online` while a preload is running does not start a second one', async () => {
+    let finish: (result: RunOfflinePreloadResult) => void = () => {};
+
+    runOfflinePreload.mockImplementation(() => new Promise<RunOfflinePreloadResult>((resolve) => (finish = resolve)));
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(calls()).toBe(1));
+
+    fireOnline();
+    fireOnline();
+    await settle();
+    expect(calls()).toBe(1);
+
+    finish({ status: 'done', stores: {} });
+    await settle();
+    fireOnline();
+    await waitFor(() => expect(calls()).toBe(2));
+  });
+
+  it('`online` resolves the owner again each time it is needed but sets the owner up only once while it works', async () => {
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(calls()).toBe(1));
+    await settle();
+
+    fireOnline();
+    await waitFor(() => expect(calls()).toBe(2));
+
+    expect(getQueueOwnerId).toHaveBeenCalledTimes(1);
+    expect(sent.filter((message) => (message as { type: string }).type === 'SET_OWNER')).toHaveLength(1);
+    expect(ensurePersistentStorage).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('OfflineBootstrap retries after the preload is cut', () => {
+  it.each([
+    ['skipped: closing', { status: 'skipped', reason: 'closing' } as RunOfflinePreloadResult],
+    ['aborted', { status: 'aborted' } as RunOfflinePreloadResult],
+  ])('%s: tries again after PRELOAD_RETRY_DELAY_MS, resolving the owner again', async (_name, result) => {
+    runOfflinePreload.mockImplementationOnce(async () => result);
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(retryTimers).toHaveLength(1));
+
+    expect(calls()).toBe(1);
+    expect(setRetryDelays).toEqual([PRELOAD_RETRY_DELAY_MS]);
+
+    retryTimers[0].run();
+    await waitFor(() => expect(calls()).toBe(2));
+
+    // The retry resolved the owner again (a sign-in with another account must not reuse the old one).
+    expect(getQueueOwnerId).toHaveBeenCalledTimes(2);
+  });
+
+  it('a retry that finds no owner (the person signed out) stops there', async () => {
+    runOfflinePreload.mockImplementationOnce(async () => ({ status: 'aborted' }));
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(retryTimers).toHaveLength(1));
+
+    getQueueOwnerId.mockImplementation(async () => null);
+    retryTimers[0].run();
+    await settle();
+
+    expect(calls()).toBe(1);
+    expect(retryTimers).toHaveLength(1);
+  });
+
+  it('at most PRELOAD_MAX_RETRIES retries, one timer at a time', async () => {
+    runOfflinePreload.mockImplementation(async () => ({ status: 'aborted' }));
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(retryTimers).toHaveLength(1));
+
+    for (let attempt = 1; attempt <= PRELOAD_MAX_RETRIES; attempt += 1) {
+      expect(retryTimers).toHaveLength(attempt);
+      retryTimers[attempt - 1].run();
+      await waitFor(() => expect(calls()).toBe(attempt + 1));
+      await settle();
+    }
+
+    // The last retry was cut too: no fourth timer.
+    expect(retryTimers).toHaveLength(PRELOAD_MAX_RETRIES);
+    expect(calls()).toBe(PRELOAD_MAX_RETRIES + 1);
+  });
+
+  it('two cuts in a row do not stack timers (a pending retry blocks another one)', async () => {
+    const finish: Array<(result: RunOfflinePreloadResult) => void> = [];
+
+    runOfflinePreload.mockImplementation(() => new Promise<RunOfflinePreloadResult>((resolve) => finish.push(resolve)));
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(calls()).toBe(1));
+
+    finish[0]({ status: 'aborted' });
+    await waitFor(() => expect(retryTimers).toHaveLength(1));
+
+    // `online` while the retry timer is pending: a run starts, is cut, and does not add a second timer.
+    fireOnline();
+    await waitFor(() => expect(calls()).toBe(2));
+    finish[1]({ status: 'skipped', reason: 'closing' });
+    await settle();
+
+    expect(retryTimers).toHaveLength(1);
+  });
+
+  it.each([
+    ['done', { status: 'done', stores: {} } as RunOfflinePreloadResult],
+    ['fresh', { status: 'skipped', reason: 'fresh' } as RunOfflinePreloadResult],
+    ['locked', { status: 'skipped', reason: 'locked' } as RunOfflinePreloadResult],
+    ['failed (network)', { status: 'failed', reason: 'no-response' } as RunOfflinePreloadResult],
+    ['failed (storage)', { status: 'failed', reason: 'storage' } as RunOfflinePreloadResult],
+    ['failed (not-authenticated)', { status: 'failed', reason: 'not-authenticated' } as RunOfflinePreloadResult],
+  ])('%s does not schedule a retry (it waits for `online` or the next mount)', async (_name, result) => {
+    runOfflinePreload.mockImplementation(async () => result);
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(calls()).toBe(1));
+    await settle();
+
+    expect(retryTimers).toHaveLength(0);
+  });
+
+  it('unmounting clears the pending retry timer and the retry never runs', async () => {
+    runOfflinePreload.mockImplementation(async () => ({ status: 'aborted' }));
+
+    const { unmount } = render(<OfflineBootstrap />);
+
+    await waitFor(() => expect(retryTimers).toHaveLength(1));
     unmount();
 
-    expect(calls).toContain('stop-updates');
+    expect(retryTimers[0].cleared).toBe(true);
+
+    retryTimers[0].run();
+    await settle();
+
+    expect(calls()).toBe(1);
+  });
+
+  it('unmounting removes the online listener and stops the update checks; a later `online` does nothing', async () => {
+    const removeSpy = spyOn(window, 'removeEventListener');
+
+    try {
+      const { unmount } = render(<OfflineBootstrap />);
+
+      await waitFor(() => expect(calls()).toBe(1));
+      unmount();
+
+      expect(removeSpy.mock.calls.some((call) => call[0] === 'online')).toBe(true);
+      expect(log).toContain('stop-updates');
+
+      fireOnline();
+      await settle();
+      expect(calls()).toBe(1);
+    } finally {
+      removeSpy.mockRestore();
+    }
   });
 });
