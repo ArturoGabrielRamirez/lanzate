@@ -1582,12 +1582,234 @@ describe('store home falls back to the saved operations page', () => {
     expect(await response.text()).toBe('screen-es');
   });
 
-  it('with network, the store home goes to the network and nothing is saved', async () => {
+  it('with network the store home is an allowed page: a 200 is answered and SAVED under its own key', async () => {
     h.fetchImpl.current = async () => htmlResponse('<html>home</html>');
 
     const { response } = await navigate(h.create(), STORE_HOME);
 
     expect(await response.text()).toBe('<html>home</html>');
-    expect(h.fake.names()).toEqual([]);
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([STORE_HOME]);
+    expect(h.fake.headersOf(DOCS_CACHE, STORE_HOME)?.get(SAVED_AT_HEADER)).toBe(NOW_ISO);
+  });
+
+  it('the owner redirect (opaqueredirect) is passed through as is and NOTHING is saved', async () => {
+    h.fetchImpl.current = async () => opaqueRedirect();
+
+    const { response } = await navigate(h.create(), STORE_HOME);
+
+    expect(response.type).toBe('opaqueredirect');
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+
+  it('a redirected response (the login page) is never saved under the store home', async () => {
+    h.fetchImpl.current = async () => redirectedResponse();
+
+    await navigate(h.create(), STORE_HOME);
+
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+});
+
+describe('store home of an employee: the own copy is served without network', () => {
+  it('serves the saved home (its own copy), noted as a saved copy', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'emp-1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home-copy', { ...HTML, [SAVED_AT_HEADER]: NOW_ISO });
+    failNetwork(h);
+
+    const { response } = await navigate(handlers, STORE_HOME, 'client-1');
+
+    expect(await response.text()).toBe('home-copy');
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'client-1')).toEqual({ fromCache: true, savedAt: NOW_ISO });
+  });
+
+  it('with both copies saved, the home wins over operations (an employee gets what an employee saw)', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home-copy', HTML);
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'operations-copy', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(handlers, STORE_HOME);
+
+    expect(await response.text()).toBe('home-copy');
+  });
+
+  it('an owner (no home copy, operations saved) falls to operations', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'operations-copy', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(handlers, STORE_HOME);
+
+    expect(await response.text()).toBe('operations-copy');
+  });
+
+  it('the 6 s timer with a saved home copy serves the copy', async () => {
+    const network = defer<Response>();
+
+    h.fetchImpl.current = () => network.promise;
+
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'emp-1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home-copy', HTML);
+
+    const event = makeFetchEvent(makeRequest(STORE_HOME), 'client-1');
+
+    handlers.handleFetch(event);
+    await flush();
+
+    expect(h.timers[0].ms).toBe(NETWORK_TIMEOUT_MS);
+    h.timers[0].callback();
+
+    expect(await (await event.response()).text()).toBe('home-copy');
+  });
+
+  it('works in the other locale', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'emp-1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, `${ORIGIN}/en/stores/tienda`, 'home-en', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(handlers, `${ORIGIN}/en/stores/tienda`);
+
+    expect(await response.text()).toBe('home-en');
+  });
+
+  it('nothing saved for that store: the screen, never another store\'s home', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'emp-1', locale: 'es' });
+    await h.fake.seed(DOCS_CACHE, `${ORIGIN}/es/stores/otra`, 'other-home', HTML);
+    await h.fake.seed(SCREEN_CACHE, ES_SCREEN, 'screen-es', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(handlers, STORE_HOME);
+
+    expect(await response.text()).toBe('screen-es');
+  });
+
+  it('PRECACHE_DOCS saves the home (200) and reports the owner redirect as skipped: redirect', async () => {
+    const saved = (await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: [STORE_HOME] })) as PrecacheResult;
+
+    expect(saved).toEqual({ saved: [STORE_HOME], skipped: [] });
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([STORE_HOME]);
+
+    h.fetchImpl.current = async () => opaqueRedirect();
+    const redirected = (await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: [`${ORIGIN}/es/stores/otra`] })) as PrecacheResult;
+
+    expect(redirected.skipped).toEqual([{ url: `${ORIGIN}/es/stores/otra`, reason: 'redirect' }]);
+  });
+});
+
+describe('/new-sale is an allowed page', () => {
+  const NEW_SALE = `${ORIGIN}/es/new-sale`;
+
+  it('with network: answered and saved', async () => {
+    h.fetchImpl.current = async () => htmlResponse('<html>pos</html>');
+
+    const { response } = await navigate(h.create(), NEW_SALE);
+
+    expect(await response.text()).toBe('<html>pos</html>');
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([NEW_SALE]);
+  });
+
+  it('without network: the saved copy', async () => {
+    const handlers = h.create();
+
+    await h.fake.seed(DOCS_CACHE, NEW_SALE, 'pos-copy', HTML);
+    failNetwork(h);
+
+    const { response } = await navigate(handlers, NEW_SALE);
+
+    expect(await response.text()).toBe('pos-copy');
+  });
+
+  it('a redirect to login is not saved', async () => {
+    h.fetchImpl.current = async () => opaqueRedirect();
+
+    await navigate(h.create(), NEW_SALE);
+
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+
+  it('a sub-path of /new-sale is not allowed', async () => {
+    const result = (await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: [`${NEW_SALE}/x`] })) as PrecacheResult;
+
+    expect(result.skipped.map((item) => item.reason)).toEqual(['not-allowed']);
+  });
+});
+
+describe('storeDocument: the sibling home of the same store is deleted when one is saved (a role change)', () => {
+  const EN_OPERATIONS = `${ORIGIN}/en/stores/tienda/operations`;
+  const EN_HOME = `${ORIGIN}/en/stores/tienda`;
+  const OTHER_HOME = `${ORIGIN}/es/stores/otra`;
+  const OTHER_OPERATIONS = `${ORIGIN}/es/stores/otra/operations`;
+
+  it('saving operations (an owner now) deletes the old home of that store in BOTH languages, and only that', async () => {
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'old-home', HTML);
+    await h.fake.seed(DOCS_CACHE, EN_HOME, 'old-home-en', HTML);
+    await h.fake.seed(DOCS_CACHE, OTHER_HOME, 'other-home', HTML);
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'dash', HTML);
+
+    await navigate(h.create(), OPERATIONS);
+
+    expect(h.fake.urls(DOCS_CACHE).sort()).toEqual([OPERATIONS, OTHER_HOME, DASHBOARD].sort());
+  });
+
+  it('saving the home (an employee now) deletes the old operations page of that store in both languages, and only that', async () => {
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'old-operations', HTML);
+    await h.fake.seed(DOCS_CACHE, EN_OPERATIONS, 'old-operations-en', HTML);
+    await h.fake.seed(DOCS_CACHE, OTHER_OPERATIONS, 'other-operations', HTML);
+
+    await navigate(h.create(), STORE_HOME);
+
+    expect(h.fake.urls(DOCS_CACHE).sort()).toEqual([STORE_HOME, OTHER_OPERATIONS].sort());
+  });
+
+  it('the same happens when the page is saved by the preload (PRECACHE_DOCS)', async () => {
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'old-home', HTML);
+
+    await sendMessage(h.create(), { type: 'PRECACHE_DOCS', urls: [OPERATIONS] });
+
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([OPERATIONS]);
+  });
+
+  it('saving the dashboard or the POS deletes nothing else', async () => {
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home', HTML);
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'operations', HTML);
+
+    await navigate(h.create(), DASHBOARD);
+    await navigate(h.create(), `${ORIGIN}/es/new-sale`);
+
+    expect(h.fake.urls(DOCS_CACHE).sort()).toEqual([DASHBOARD, OPERATIONS, STORE_HOME, `${ORIGIN}/es/new-sale`].sort());
+  });
+
+  it('a response that is not saved (redirect) deletes nothing', async () => {
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home', HTML);
+    h.fetchImpl.current = async () => opaqueRedirect();
+
+    await navigate(h.create(), OPERATIONS);
+
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([STORE_HOME]);
+  });
+
+  it('CLEAR_DOCS empties the home and operations copies of every store and language', async () => {
+    const handlers = h.create();
+
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home', HTML);
+    await h.fake.seed(DOCS_CACHE, EN_HOME, 'home-en', HTML);
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'operations', HTML);
+    await h.fake.seed(DOCS_CACHE, `${ORIGIN}/es/new-sale`, 'pos', HTML);
+
+    await sendMessage(handlers, { type: 'CLEAR_DOCS' });
+
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
   });
 });

@@ -33,11 +33,17 @@ describe('classifyRequest', () => {
     '/es/dashboard/',
     '/es/stores/tienda-1/operations',
     '/en/stores/tienda-1/operations',
+    '/es/new-sale',
+    '/en/new-sale',
+    '/es/new-sale/',
+    '/es/stores/tienda-1',
+    '/en/stores/tienda-1',
+    '/es/stores/tienda-1/',
   ])('navigation to %s is an allowed document', (path) => {
     expect(classify(`${ORIGIN}${path}`)).toBe('document-allowed');
   });
 
-  it.each(['/es/stores/tienda-1/products', '/es/stores/tienda-1', '/es/profile', '/es/notifications', '/es/reply', '/es/legal/terms'])(
+  it.each(['/es/stores/tienda-1/products', '/es/stores', '/es/stores/tienda-1/operations/x', '/es/profile', '/es/notifications', '/es/reply', '/es/legal/terms'])(
     'navigation to %s is a private document (network only)',
     (path) => {
       expect(classify(`${ORIGIN}${path}`)).toBe('document-private');
@@ -108,6 +114,11 @@ describe('splitLocalePath / isAllowedDocumentPath', () => {
     expect(isAllowedDocumentPath('/es/stores/x/operations')).toBe(true);
     expect(isAllowedDocumentPath('/es/stores/x/operations/extra')).toBe(false);
     expect(isAllowedDocumentPath('/es/stores/x/products')).toBe(false);
+    expect(isAllowedDocumentPath('/es/new-sale')).toBe(true);
+    expect(isAllowedDocumentPath('/en/new-sale')).toBe(true);
+    expect(isAllowedDocumentPath('/es/new-sale/x')).toBe(false);
+    expect(isAllowedDocumentPath('/es/stores/x')).toBe(true);
+    expect(isAllowedDocumentPath('/es/stores')).toBe(false);
   });
 });
 

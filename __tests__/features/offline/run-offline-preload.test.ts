@@ -322,17 +322,35 @@ describe('runOfflinePreload: what it saves', () => {
     expect(catalogStores[0]).toBe('store-4');
   });
 
-  it('asks the worker for the pages: the offline screen, the dashboard and the operations page of the OWNED stores only', async () => {
+  it('asks the worker for the pages: the offline screen, the dashboard, the POS, operations of the OWNED stores and the home of the others', async () => {
     await run(createActions({ stores: [access('store-a'), access('store-b', { role: 'EMPLOYEE' })] }));
 
     expect(sendMessage.mock.calls.map((call) => call[0])).toEqual([
-      { type: 'PRECACHE_DOCS', urls: ['/es/offline', '/es/dashboard', '/es/stores/sub-store-a/operations'] },
+      {
+        type: 'PRECACHE_DOCS',
+        urls: ['/es/offline', '/es/dashboard', '/es/new-sale', '/es/stores/sub-store-a/operations', '/es/stores/sub-store-b'],
+      },
     ]);
   });
 
-  it('listPreloadDocuments: no stores, and an employee store, add nothing besides the two fixed pages', () => {
-    expect(listPreloadDocuments('en', [])).toEqual(['/en/offline', '/en/dashboard']);
-    expect(listPreloadDocuments('en', [access('x', { role: 'EMPLOYEE' })])).toEqual(['/en/offline', '/en/dashboard']);
+  it('listPreloadDocuments: with no stores, the three fixed pages (offline screen, dashboard and POS)', () => {
+    expect(listPreloadDocuments('en', [])).toEqual(['/en/offline', '/en/dashboard', '/en/new-sale']);
+  });
+
+  it('listPreloadDocuments: an employee store adds its bare home, an owned store its operations page', () => {
+    expect(listPreloadDocuments('en', [access('x', { role: 'EMPLOYEE' })])).toEqual([
+      '/en/offline',
+      '/en/dashboard',
+      '/en/new-sale',
+      '/en/stores/sub-x',
+    ]);
+    expect(listPreloadDocuments('es', [access('a'), access('b', { role: 'EMPLOYEE' })])).toEqual([
+      '/es/offline',
+      '/es/dashboard',
+      '/es/new-sale',
+      '/es/stores/sub-a/operations',
+      '/es/stores/sub-b',
+    ]);
   });
 });
 

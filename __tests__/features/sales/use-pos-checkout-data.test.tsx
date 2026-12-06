@@ -24,13 +24,14 @@ const refreshSaleNumber = mock(async () => {})
 const reloadBranches = mock(() => {})
 
 let storeData: PosStoreDataState | null
+let savedAt: string | null = null
 let methodsState: Pick<PosPaymentMethodsContextValue, 'key' | 'status' | 'methods' | 'loadedAt'>
 
 mock.module('@/features/sales/hooks/use-pos-payment-methods', () => ({
   usePosPaymentMethods: () => ({ ...methodsState, ensureFresh, reload }),
 }))
 mock.module('@/features/sales/hooks/use-pos-startup', () => ({
-  usePosStartup: () => ({ startup: 'ready', stores: [], ownerId: 'u', storeData, reloadBranches, refreshSaleNumber, refreshCheckoutData }),
+  usePosStartup: () => ({ startup: 'ready', stores: [], ownerId: 'u', storeData, savedAt, reloadBranches, refreshSaleNumber, refreshCheckoutData }),
 }))
 
 function data(storeId: string, patch: Partial<PosStoreDataState> = {}): PosStoreDataState {
@@ -53,6 +54,7 @@ async function renderData(storeId: string) {
 
 beforeEach(() => {
   storeData = data('store-a')
+  savedAt = null
   methodsState = { key: 'store-a:b1', status: 'ready', methods: METHODS, loadedAt: 1 }
   for (const fn of [ensureFresh, reload, refreshCheckoutData, refreshSaleNumber, reloadBranches]) fn.mockClear()
 })
@@ -135,5 +137,20 @@ describe('usePosCheckoutData', () => {
 
     expect(view.result.current.orderNumber).toBe(42)
     expect(view.result.current.checkoutSettings?.minimumOrderAmount).toBe(900)
+  })
+})
+
+describe('usePosCheckoutData: saved data (offline stage 4)', () => {
+  it('usingSavedData is false when everything comes from the server (savedAt null)', async () => {
+    const { result } = await renderData('store-a')
+
+    expect(result.current.usingSavedData).toBe(false)
+  })
+
+  it('usingSavedData is true while the startup says something on screen comes from the device', async () => {
+    savedAt = '2026-12-05T09:00:00.000Z'
+    const { result } = await renderData('store-a')
+
+    expect(result.current.usingSavedData).toBe(true)
   })
 })
