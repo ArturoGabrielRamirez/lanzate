@@ -1,5 +1,6 @@
 import { OFFLINE_DB_NAME } from '@/features/offline/constants/offline.constants'
 import { deleteIndexedDatabase } from '@/features/offline/data/offline-storage.data'
+import { notifyOfflineCatalogChanged } from '@/features/offline/utils/catalog-change-notifier'
 import { listClearTargets } from '@/features/offline/utils/list-clear-targets'
 import { markOfflineClosed, markOfflineClosing } from '@/features/offline/utils/offline-lifecycle'
 import { sendServiceWorkerMessage } from '@/features/offline/utils/send-service-worker-message'
@@ -111,6 +112,9 @@ export async function clearOfflineData(options: ClearOfflineDataOptions = {}): P
       }
     }
   } finally {
+    // The search keeps the catalog in memory: after a clearing it must read the device again.
+    notifyOfflineCatalogChanged(null)
+
     try {
       markOfflineClosed()
     } catch (error) {

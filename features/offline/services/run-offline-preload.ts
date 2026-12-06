@@ -27,6 +27,7 @@ import type {
 } from '@/features/offline/types/offline-storage.types'
 import type { ServiceWorkerMessage } from '@/features/offline/types/service-worker.types'
 import { buildCatalogRecord } from '@/features/offline/utils/build-catalog-record'
+import { notifyOfflineCatalogChanged } from '@/features/offline/utils/catalog-change-notifier'
 import { isNotAuthenticated, isStoreAccessRefusal } from '@/features/offline/utils/is-access-refusal'
 import {
   captureOfflineEpoch,
@@ -134,16 +135,16 @@ function orderStores(stores: OfflineStoreAccess[], rememberedStoreId: string | n
 }
 
 /**
- * Pages to save: the "no connection" screen, the dashboard and the `operations` page of each store the person owns.
- * The home of a store as an employee is not asked for: the worker does not keep it until stage 4.
+ * Pages to save: the "no connection" screen, the dashboard, the POS, and the home of each store: `operations` for
+ * a store the person owns, the bare store home (what an employee sees; the owner is redirected from it) otherwise.
  */
 export function listPreloadDocuments(locale: OfflineLocale, stores: OfflineStoreAccess[]): string[] {
-  const urls = [`/${locale}/offline`, `/${locale}/dashboard`]
+  const urls = [`/${locale}/offline`, `/${locale}/dashboard`, `/${locale}/new-sale`]
 
   for (const store of stores) {
-    if (store.role === 'OWNER') {
-      urls.push(`/${locale}/stores/${store.subdomain}/operations`)
-    }
+    urls.push(
+      store.role === 'OWNER' ? `/${locale}/stores/${store.subdomain}/operations` : `/${locale}/stores/${store.subdomain}`
+    )
   }
 
   return urls
@@ -554,6 +555,7 @@ async function preloadCatalog(input: PreloadStoreInput): Promise<OfflinePreloadS
 
   if (leftovers.length > 0) {
     await write(() => storage.deleteRecords('catalog', leftovers))
+    notifyOfflineCatalogChanged(store.id)
   }
 
   const meta: OfflineCatalogMeta = { productCount: seen.size, complete: true }

@@ -163,7 +163,28 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
       new Response(body, { status: response.status, statusText: response.statusText, headers })
     )
 
+    // A store has two homes (`operations` for the owner, the bare home for an employee): the one that was not just
+    // saved is an old copy from when the person had the other role, and must never win over this one
+    await Promise.all(siblingStoreHomeKeys(key).map((sibling) => cache.delete(sibling)))
+
     return true
+  }
+
+  /** The other home of the same store (same origin, any locale): the old copy a role change leaves behind. */
+  function siblingStoreHomeKeys(key: string): string[] {
+    const { pathname } = new URL(key)
+    const { path } = splitLocalePath(pathname)
+    const operations = /^\/stores\/([^/]+)\/operations$/.exec(path)
+    const home = /^\/stores\/([^/]+)$/.exec(path)
+    const sub = operations?.[1] ?? home?.[1]
+
+    if (!sub) {
+      return []
+    }
+
+    const siblingPath = operations ? `/stores/${sub}` : `/stores/${sub}/operations`
+
+    return OFFLINE_LOCALES.map((locale) => `${origin}/${locale}${siblingPath}`)
   }
 
   function screenKey(locale: OfflineLocale): string {
@@ -305,6 +326,27 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
     }
   }
 
+  /**
+   * The saved copy of the requested page. The bare home of a store has a copy only for an employee (the owner is
+   * redirected from there to `operations`, and a redirect is never saved): with no copy of its own, the saved
+   * `operations` page of that store answers, as long as an owner is recorded (the saved pages belong to one person).
+   */
+  async function serveSavedCopy(event: FetchEventLike): Promise<Response | null> {
+    const copy = await serveSavedDocument(event, { offlineScreen: false })
+
+    if (copy) {
+      return copy
+    }
+
+    const operationsPath = storeHomeToOperationsPath(new URL(event.request.url).pathname)
+
+    if (operationsPath && (await readOwner())) {
+      return serveSavedDocument(event, { offlineScreen: false, requestPath: operationsPath })
+    }
+
+    return null
+  }
+
   // ---- fetch -------------------------------------------------------------------------------------------------
 
   type Raced = { kind: 'response'; response: Response } | { kind: 'failed' } | { kind: 'timeout' }
@@ -361,7 +403,7 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
     // The timer won: prefer the saved copy, but with no copy the slow request may still answer well, so wait for it
     // instead of showing the "no connection" screen (which is the last resort if that request fails too).
     if (outcome.kind === 'timeout') {
-      const copy = await serveSavedDocument(event, { offlineScreen: false })
+      const copy = await serveSavedCopy(event)
 
       if (copy) {
         return copy
@@ -380,25 +422,9 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
     }
 
     // The network failed: the saved copy, or the "no connection" screen, or the browser error.
-    return (await serveSavedDocument(event, { offlineScreen: true })) ?? Response.error()
-  }
-
-  /** Without network: the saved `operations` page for a store home, else the "no connection" screen, else the error. */
-  async function privateFallback(event: FetchEventLike, allowScreen: boolean): Promise<Response | null> {
-    // The bare home of a store redirects the owner to `operations` (a redirect is never saved). Without network,
-    // answer with the saved `operations` page. The saved pages belong to the single owner recorded by `SET_OWNER`
-    // (and only the stores that person owns are saved), so a copy is served only when that owner is recorded.
-    const operationsPath = storeHomeToOperationsPath(new URL(event.request.url).pathname)
-
-    if (operationsPath && (await readOwner())) {
-      const copy = await serveSavedDocument(event, { offlineScreen: false, requestPath: operationsPath })
-
-      if (copy) {
-        return copy
-      }
-    }
-
-    return allowScreen ? serveSavedDocument(event, { offlineScreen: true }) : null
+    return (
+      (await serveSavedCopy(event)) ?? (await serveSavedDocument(event, { offlineScreen: true })) ?? Response.error()
+    )
   }
 
   async function handlePrivateDocument(event: FetchEventLike): Promise<Response> {
@@ -426,7 +452,7 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
     }
 
     // Failed or too slow (lie-fi): the saved copy or the screen. With nothing saved, a slow request is still awaited.
-    const fallback = await privateFallback(event, true)
+    const fallback = await serveSavedDocument(event, { offlineScreen: true })
 
     if (fallback) {
       return fallback

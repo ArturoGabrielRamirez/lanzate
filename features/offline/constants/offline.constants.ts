@@ -51,7 +51,7 @@ export const PRECACHE_MAX_FILE_BYTES = 1_500_000
 /** File extensions of `.next/static` that are precached. */
 export const PRECACHE_EXTENSIONS = ['.js', '.css', '.woff2', '.png', '.svg'] as const
 
-/** Stores (owned ones) whose home page `PRECACHE_DOCS` saves. */
+/** Stores whose home page `PRECACHE_DOCS` saves (`operations` for an owner, the bare home for an employee). */
 export const OFFLINE_MAX_PRELOAD_STORES = 5
 
 /** Looks for a new service worker at most this often (a POS left open all day rarely navigates). */
@@ -69,9 +69,15 @@ export const OFFLINE_PAGE_PATH = '/offline'
 
 /**
  * Pages whose HTML is saved and served when there is no network (network-first). Matched against the path
- * without the locale prefix. Stage 4 adds `/new-sale`.
+ * without the locale prefix: the dashboard, `operations` (owner), the POS and the bare store home (employee).
  */
-export const ALLOWED_DOCUMENT_PATTERNS: readonly RegExp[] = [/^\/dashboard$/, /^\/stores\/[^/]+\/operations$/]
+export const ALLOWED_DOCUMENT_PATTERNS: readonly RegExp[] = [
+  /^\/dashboard$/,
+  /^\/stores\/[^/]+\/operations$/,
+  /^\/new-sale$/,
+  // Home of an employee. The owner is redirected from here to `operations` (a redirect is never saved).
+  /^\/stores\/[^/]+$/,
+]
 
 /** Private areas that are never saved: network only, `/<locale>/offline` when the network fails. */
 export const PRIVATE_DOCUMENT_PATTERNS: readonly RegExp[] = [
@@ -96,6 +102,9 @@ export const PRELOAD_MIN_INTERVAL_MS = 6 * 60 * 60 * 1000
 
 /** Products per page of the offline catalog (`getPosOfflineCatalogAction`). */
 export const CATALOG_PAGE_SIZE = 300
+
+/** The catalog kept in memory for the search is dropped after this long (a safety net for another tab saving it). */
+export const CATALOG_MEMORY_TTL_MS = 10 * 60 * 1000
 
 /** Branches whose payment methods the preload saves, per store. */
 export const OFFLINE_MAX_PRELOAD_BRANCHES = 10

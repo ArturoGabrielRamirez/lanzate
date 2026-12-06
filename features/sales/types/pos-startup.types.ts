@@ -38,8 +38,14 @@ export interface GetPosStartupServiceInput {
   localShiftReference: string | null
 }
 
-/** `'loading'` until the startup answered; `'error'` if it failed as a whole (no store is chosen). */
-export type PosStartupStatus = 'loading' | 'ready' | 'error'
+/**
+ * `'loading'` until the startup answered; `'error'` if it failed as a whole (no store is chosen); `'empty'` if the
+ * request got no response and nothing usable is saved on the device ("connect once to have data saved").
+ */
+export type PosStartupStatus = 'loading' | 'ready' | 'error' | 'empty'
+
+/** Where the POS data came from: the server's answer, or the copy saved on the device (no response). */
+export type PosDataOrigin = 'server' | 'snapshot'
 
 /** What the client holds of the chosen store (provider state, fast-load spec 6.1). */
 export interface PosStoreDataState {
@@ -52,6 +58,10 @@ export interface PosStoreDataState {
   nextSaleNumber: number | null
   /** The startup's answer for the cash shift; `result: null` if that part failed or was not available. */
   shiftSeed: { result: GetMyCashShiftResult | null; askedReference: string | null }
+  /** Absent means `'server'`. `'snapshot'`: the parts above come from the copy saved on the device. */
+  source?: PosDataOrigin
+  /** When the copy was saved (ISO); only with `source: 'snapshot'`. */
+  savedAt?: string | null
 }
 
 export interface RefreshCheckoutDataInput {
@@ -67,8 +77,17 @@ export interface PosStartupContextValue {
   stores: PosStore[]
   /** Supabase user of the local session: the key of the remembered store and branch. */
   ownerId: string | null
+  /**
+   * The oldest `savedAt` (ISO) among the parts the POS is showing from the copy saved on the device (stores, store
+   * data, payment methods); `null` when everything comes from the server. Drives the "Datos guardados" strip.
+   */
+  savedAt?: string | null
   /** The data of the chosen store; null before the first answer. A state of another store is never read as the current one. */
   storeData: PosStoreDataState | null
+  /** The methods provider tells which list it really published (`savedAt` of the device's copy, or `null` for the server's). */
+  setMethodsSavedAt?: (storeId: string, savedAt: string | null) => void
+  /** Asks the startup again, keeping the store the person is on (the retry of "no saved data yet"). Answers `false` when the server did not respond. */
+  reloadStartup?: () => Promise<boolean>
   /** Asks for the branches of the chosen store again (after an `error`). */
   reloadBranches: () => void
   /** Asks for the next sale number again (after a sale). */

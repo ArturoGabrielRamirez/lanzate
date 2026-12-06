@@ -32,16 +32,21 @@ export function CustomerItem() {
   const displayName =
     values.customerName.trim() || values.customerPhone.trim() || tCheckout('customer.anonymous')
 
+  // The store requires a customer and none was filled in: the item turns red
+  const isMissing =
+    selectedStore?.customerRequirement === 'REQUIRED' &&
+    !(values.customerName || values.customerPhone || values.customerEmail)
+
   const trigger = (hovered || open || isMobile) ? <SummaryEditButton /> : <ShortcutHint keys={['U']} size="sm" />
 
   return (
     <Item
       size="sm"
-      variant="ghost"
+      variant={isMissing ? 'destructive' : 'ghost'}
       hover="primary"
       padding="sm"
       rounded="md"
-      iconVariant='primary'
+      iconVariant={isMissing ? 'destructive' : 'primary'}
       icon={<User size={16} />}
       className='py-1 px-1.5'
       layout="horizontal"

@@ -8,6 +8,7 @@ import type {
   OfflineSessionRecord,
   OfflineSnapshotRecord,
 } from '@/features/offline/types/offline-storage.types'
+import { notifyOfflineCatalogChanged } from '@/features/offline/utils/catalog-change-notifier'
 import { isSnapshotUsable } from '@/features/offline/utils/is-snapshot-usable'
 import { selectSnapshotsToDelete } from '@/features/offline/utils/select-snapshots-to-delete'
 
@@ -68,7 +69,14 @@ export async function saveCatalogPage(
     return true
   }
 
-  return storage.putRecords('catalog', products)
+  const saved = await storage.putRecords('catalog', products)
+
+  // The in-memory copy of the search (`catalog-memory`) is now old, whether the write worked or half worked.
+  for (const storeId of new Set(products.map((product) => product.storeId))) {
+    notifyOfflineCatalogChanged(storeId)
+  }
+
+  return saved
 }
 
 /** The saved catalog of a store (only records of `ownerId`), or `null` on failure. */
@@ -115,7 +123,11 @@ export async function clearStoreSnapshots(
 
   assertCurrent?.()
 
-  return (await storage.deleteCatalogByStore(storeId)) && kvDeleted
+  const catalogDeleted = await storage.deleteCatalogByStore(storeId)
+
+  notifyOfflineCatalogChanged(storeId)
+
+  return catalogDeleted && kvDeleted
 }
 
 /**
@@ -134,6 +146,8 @@ export async function clearSnapshotsIfOtherOwner(
   for (const store of ['meta', 'kv', 'catalog'] as const) {
     ok = (await storage.deleteWhere(store, ofOtherOwner)) && ok
   }
+
+  notifyOfflineCatalogChanged(null)
 
   return ok
 }

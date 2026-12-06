@@ -3339,6 +3339,14 @@
           "confirmSave": "Save order",
           "confirm": "Confirm sale",
           "waitingMpQr": "Waiting for QR payment confirmation",
+          "blocked": {
+            "customer": "Fill in the customer to continue",
+            "waitingMpQr": "Waiting for the QR payment to be confirmed",
+            "digitalEmail": "Fill in the customer's email to continue",
+            "deliveryAddress": "Fill in the delivery address to continue",
+            "deposit": "Take a deposit to reserve",
+            "payment": "The amount charged does not cover the total"
+          },
           "depositRequired": "With \"pay later\" turned off, take a deposit to reserve.",
           "pickupBranchShort": "Not enough stock at {branch} for the pickup: {products}. Pick another branch or adjust the quantities.",
           "pickupBranchShortLine": "{product} ({count, plural, =0 {none left} one {# left} other {# left}})",
@@ -5330,6 +5338,22 @@
       "goHome": "Go to home",
       "notSaved": "This screen is not saved on this device yet.",
       "noDataYet": "There is no saved data yet. Connect once to be able to use this without a connection."
+    },
+    "pos": {
+      "noDataTitle": "There is no saved data yet",
+      "noDataDescription": "Connect once so the point of sale saves your stores and products and you can sell without a connection.",
+      "retry": "Retry",
+      "retryFailed": "There is still no connection. Try again in a few seconds.",
+      "usingSaved": "You are using data saved on this device.",
+      "mpNeedsConnection": "Without a connection a Mercado Pago payment cannot be confirmed. Charge with another method or with the alias, and confirm by hand that it arrived.",
+      "mpOfflineShort": "No connection"
+    },
+    "saved": {
+      "title": "Saved data",
+      "updatedAgo": "Updated {ago}",
+      "refresh": "Refresh",
+      "readOnly": "Read only: it needs a connection to save changes",
+      "needsConnection": "Needs a connection"
     }
   },
   "orders": {

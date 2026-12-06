@@ -22,6 +22,8 @@ import { Spinner } from '@/features/global/components/spinner/spinner';
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useIsMobile as useIsBelowLg } from '@/features/global/hooks/use-mobile'
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame'
+import { PosNoSavedDataState } from '@/features/offline/components/pos-no-saved-data-state'
+import { SavedDataBanner } from '@/features/offline/components/saved-data-banner'
 import { getPosStockAvailabilityAction } from '@/features/sales/actions/get-pos-stock-availability.action'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { PosBranchSelector } from '@/features/sales/components/pos-branch-selector'
@@ -70,6 +72,7 @@ import type { PosStore } from '@/features/sales/types'
 import type { PosCheckoutFormState } from '@/features/sales/types/checkout-form.types'
 import { depositAmount, resyncOpeningPaymentRow } from '@/features/sales/utils/calculate-deposit-prefill'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
+import { isPosVariantOutOfStock } from '@/features/sales/utils/is-pos-variant-out-of-stock'
 import { rememberPosBranchId } from '@/features/sales/utils/pos-branch-memory'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { resolvePosCashShiftSeed } from '@/features/sales/utils/resolve-pos-cash-shift-seed'
@@ -119,7 +122,7 @@ function PosPageContentInner() {
   // Which branch the POS sells from (chosen once here, not in the selectors that remount)
   usePosSelectionSync()
   // Checkout settings come with the startup (minimum amount, etc.); never another store's
-  const { storeData } = usePosStartup()
+  const { storeData, startup, savedAt, reloadStartup } = usePosStartup()
   const checkoutSettings = storeData && storeData.storeId === storeId ? storeData.checkoutSettings : null
   // Asks for what the checkout needs (methods, settings, number) when it opens or is about to
   const { ensureFresh } = usePosPaymentMethods()
@@ -134,6 +137,16 @@ function PosPageContentInner() {
   const taxRate = selectedStore?.taxRate ?? 0
   // Uploads sales charged without connection (only this cashier's, for this store)
   const offlineQueue = useOfflineOrderSync(storeId ?? null)
+  // The saved data gave way to the server's (the network came back): the shift, seeded from the device, asks again
+  const hadSavedDataRef = useRef(false)
+  useEffect(() => {
+    if (savedAt) {
+      hadSavedDataRef.current = true
+    } else if (hadSavedDataRef.current) {
+      hadSavedDataRef.current = false
+      void refreshCashShift()
+    }
+  }, [savedAt, refreshCashShift])
   const [pendingStoreChange, setPendingStoreChange] = useState<PosStore | null>(null)
 
   const [scanOpen, setScanOpen] = useState(false)
@@ -224,6 +237,8 @@ function PosPageContentInner() {
         })
       )
       if (branchChanged && variantIds.some(isOut)) toast.warning(t('branchStockWarning'))
+    }).catch(() => {
+      // No response: nothing is flagged as out of stock, the sale goes on and the server re-checks on upload
     })
   }, [branchId, storeId, cartVariantKey, setCartItems, t])
 
@@ -337,11 +352,11 @@ function PosPageContentInner() {
       else handleDecrease(item.id)
     },
     onAddSelectedSearchResult: () => {
-      const firstInStockIndex = variantResults.findIndex((r) => !r.trackInventory || r.totalStock > 0)
+      const firstInStockIndex = variantResults.findIndex((r) => !isPosVariantOutOfStock(r))
       const index = selectedSearchIndex ?? (firstInStockIndex >= 0 ? firstInStockIndex : 0)
       const result = variantResults[index]
       if (!result) return
-      if (result.trackInventory && result.totalStock <= 0) {
+      if (isPosVariantOutOfStock(result)) {
         toast.error(t('outOfStock'), { description: result.productName })
         return
       }
@@ -444,6 +459,8 @@ function PosPageContentInner() {
   const mainContent = (
     <div className='flex flex-col gap-4 grow min-h-0'>
       <PosOfflineQueueBanner queue={offlineQueue} onOpen={() => setOfflineQueueOpen(true)} />
+      {/* Something on screen comes from the copy saved on the device: it disappears by itself when the server answers */}
+      {savedAt && <SavedDataBanner savedAt={savedAt} />}
       {(isFullscreen || isMobile) && (
         <PosHeader
           isFullscreen={isFullscreen}
@@ -451,7 +468,13 @@ function PosPageContentInner() {
           onOpenLastOrders={isMobile ? () => setLastOrdersOpen(true) : undefined}
         />
       )}
-      {isSaleBlocked ? (
+      {startup === 'empty' ? (
+        <PosNoSavedDataState onRetry={async () => {
+            if (reloadStartup) return reloadStartup()
+            window.location.reload()
+            return true
+          }} />
+      ) : isSaleBlocked ? (
         <PosCashShiftRequiredState />
       ) : isSaleGatePending ? (
         <PosCashShiftGatePending />

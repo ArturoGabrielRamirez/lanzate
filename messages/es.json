@@ -3348,6 +3348,14 @@
           "confirmSave": "Guardar orden",
           "confirm": "Confirmar venta",
           "waitingMpQr": "Esperando confirmación del pago por QR",
+          "blocked": {
+            "customer": "Completá el cliente para continuar",
+            "waitingMpQr": "Esperando que se confirme el pago por QR",
+            "digitalEmail": "Completá el email del cliente para continuar",
+            "deliveryAddress": "Completá la dirección de entrega para continuar",
+            "deposit": "Cobrá una seña para reservar",
+            "payment": "El importe cobrado no cubre el total"
+          },
           "depositRequired": "Para reservar sin \"pagar después\" habilitado, cobrá una seña.",
           "pickupBranchShort": "Sin stock suficiente en {branch} para retirar: {products}. Elegí otra sucursal o ajustá las cantidades.",
           "pickupBranchShortLine": "{product} ({count, plural, =0 {no quedan} one {queda #} other {quedan #}})",
@@ -5334,6 +5342,22 @@
       "goHome": "Ir al inicio",
       "notSaved": "Esta pantalla todavía no está guardada en este dispositivo.",
       "noDataYet": "Todavía no hay datos guardados. Conectate una vez para poder usar esto sin conexión."
+    },
+    "pos": {
+      "noDataTitle": "Todavía no hay datos guardados",
+      "noDataDescription": "Conectate una vez para que el punto de venta guarde tus tiendas y productos y puedas vender sin conexión.",
+      "retry": "Reintentar",
+      "retryFailed": "Todavía no hay conexión. Probá de nuevo en unos segundos.",
+      "usingSaved": "Estás usando datos guardados en este dispositivo.",
+      "mpNeedsConnection": "Sin conexión no se puede confirmar un pago con Mercado Pago. Cobrá con otro medio o con el alias, y confirmá a mano que llegó.",
+      "mpOfflineShort": "Sin conexión"
+    },
+    "saved": {
+      "title": "Datos guardados",
+      "updatedAgo": "Actualizado {ago}",
+      "refresh": "Actualizar",
+      "readOnly": "Solo lectura: necesita conexión para guardar cambios",
+      "needsConnection": "Necesita conexión"
     }
   },
   "orders": {
