@@ -94,22 +94,22 @@ Estado: hecha (2026-12-05, c18300ab1; prueba manual aprobada por Horacio, tests:
 
 ## Etapa 2b. Pantalla "sin conexión", watcher y limpieza
 
-Estado: pendiente
+Estado: hecha (2026-12-05, 62d8b904c; prueba manual aprobada por Horacio salvo el paso 10, POS offline, que no se puede probar hasta la etapa 4). Junto con la 2a se fusiona y despliega: Build Command de Vercel vacío o `bun run build`, y avisar a Arturo antes.
 
 **Depende de:** etapa 2a. **Se mergea y despliega junto con la 2a.** **Avisar a:** Arturo (`public-shell.tsx`, mensajes).
 
-**Arrastrado de la 2a (prueba manual, `reviews/stage-2a-manual-1.md`):** precargar la página de inicio del empleado y sumar al worker un fallback para redirecciones sueltas (devolver la copia de `operations` si el dueño guardado coincide). Si no entra en la 2b, pasa a la 3.
+**Arrastrado de la 2a (prueba manual, `reviews/stage-2a-manual-1.md`):** el fallback del worker para la raíz de una tienda quedó hecho en la 2b; la precarga de la página de inicio del empleado **pasa a la etapa 3** (decidido al implementar).
 
 **Objetivo:** que una página no guardada muestre la pantalla "sin conexión", que lo guardado se borre al cerrar sesión (red de seguridad mínima) y que la pantalla guardada se hidrate sin red sin romperse.
 
 **Tareas**
-- [ ] `app/[locale]/(offline)/offline/page.tsx` y `features/offline/components/offline-page-content.tsx`: pantalla "sin conexión" (6.1: `EmptyState`, `Button` "Reintentar", enlaces a lo que sí está guardado según `GET_STATUS`). `generateMetadata` con `offline.page.title`. Debe poder verse sin sesión.
-- [ ] `features/offline/components/offline-bootstrap.tsx`: sumar `/<idioma>/offline` a `PRECACHE_DOCS`; el service worker ya cae a esa ruta (`offlineFallbackPath`).
-- [ ] `features/offline/services/clear-offline-data.ts` (versión mínima de esta etapa): `CLEAR_DOCS` al service worker. **`clearOfflineData()` sin parámetros es `keepQueue: true` por defecto** (la etapa 3 le suma IndexedDB y `localStorage`; la 5, el resto).
-- [ ] `features/offline/components/offline-session-watcher.tsx`: red de seguridad: al montar, si no hay cookie de sesión de Supabase, `clearOfflineData()` (4.8), que manda `CLEAR_DOCS` **sin condición** (es idempotente; el watcher no puede saber si el service worker tiene un dueño, porque `GET_STATUS` no lo devuelve). Se monta en `features/layout/components/public-shell.tsx` (login y landing, **no** en la tienda pública). **La limpieza al cerrar sesión depende de este watcher, no de los caminos de cierre** (se cablean en la etapa 5): funciona porque el cierre navega a una pantalla de `public-shell`. Dejarlo escrito en un comentario.
-- [ ] **Auditoría de hidratación sin red:** listar las Server Actions que corren al montar `PrivateShell` (campanita, asistente de IA, onboarding, tema/idioma si las hay, etc.) y los dos inicios (`dashboard` y `operations`). Para cada una: que el rechazo se capture y falle en silencio, y que ninguna se espere en render para decidir qué mostrar. Corregir lo que rompa (cambio mínimo en el componente, con su test) y **anotar la lista y lo corregido en el informe de la etapa**. Sin esto, `error.tsx` reemplaza la pantalla guardada.
-- [ ] `features/layout/components/public-shell.tsx`: montar el watcher.
-- [ ] `messages/es.json` y `messages/en.json`: `offline.page.*`.
+- [x] `app/[locale]/(offline)/offline/page.tsx` y `features/offline/components/offline-page-content.tsx`: pantalla "sin conexión" (6.1: `EmptyState`, `Button` "Reintentar", enlaces a lo que sí está guardado según `GET_STATUS`). `generateMetadata` con `offline.page.title`. Debe poder verse sin sesión.
+- [x] `features/offline/components/offline-bootstrap.tsx`: sumar `/<idioma>/offline` a `PRECACHE_DOCS`; el service worker ya cae a esa ruta (`offlineFallbackPath`).
+- [x] `features/offline/services/clear-offline-data.ts` (versión mínima de esta etapa): `CLEAR_DOCS` al service worker. **`clearOfflineData()` sin parámetros es `keepQueue: true` por defecto** (la etapa 3 le suma IndexedDB y `localStorage`; la 5, el resto).
+- [x] `features/offline/components/offline-session-watcher.tsx`: red de seguridad: al montar, si no hay cookie de sesión de Supabase, `clearOfflineData()` (4.8), que manda `CLEAR_DOCS` **sin condición** (es idempotente; el watcher no puede saber si el service worker tiene un dueño, porque `GET_STATUS` no lo devuelve). Se monta en `features/layout/components/public-shell.tsx` (login y landing, **no** en la tienda pública). **La limpieza al cerrar sesión depende de este watcher, no de los caminos de cierre** (se cablean en la etapa 5): funciona porque el cierre navega a una pantalla de `public-shell`. Dejarlo escrito en un comentario.
+- [x] **Auditoría de hidratación sin red:** listar las Server Actions que corren al montar `PrivateShell` (campanita, asistente de IA, onboarding, tema/idioma si las hay, etc.) y los dos inicios (`dashboard` y `operations`). Para cada una: que el rechazo se capture y falle en silencio, y que ninguna se espere en render para decidir qué mostrar. Corregir lo que rompa (cambio mínimo en el componente, con su test) y **anotar la lista y lo corregido en el informe de la etapa**. Sin esto, `error.tsx` reemplaza la pantalla guardada.
+- [x] `features/layout/components/public-shell.tsx`: montar el watcher.
+- [x] `messages/es.json` y `messages/en.json`: `offline.page.*`.
 
 **Criterio de terminado:** `bunx tsc --noEmit` y `bun lint` sin errores nuevos; una página no guardada sin red muestra "sin conexión"; **la pantalla guardada (`/dashboard` y `operations`) se mantiene hidratada y sin error durante 30 s sin red**; cerrar sesión deja `lanzate-docs-v1` vacío.
 
@@ -152,6 +152,7 @@ Estado: pendiente
 - [ ] `features/offline/services/run-offline-preload.ts` (4.6): sesión, `PRECACHE_DOCS`, por tienda arranque + medios por sucursal + top productos + catálogo paginado; escribe `preload:status`; Web Lock `lanzate-offline-preload`. Recibe el almacenamiento (`OfflineStorage`) y las acciones **inyectados** (para probarlo con falsos); captura la época al empezar y la compara con `isEpochCurrent` **después de cada `await` y antes de cada escritura**; no arranca si `isOfflineClosing()`.
 - [ ] `features/offline/services/clear-offline-data.ts`: `markOfflineClosing()` primero, y al terminar `markOfflineClosed()`; suma `deleteDatabase('lanzate_offline')` (reintenta si queda `blocked`, hasta 3 veces con 300 ms) y las claves `pos:*` de `localStorage`; **nunca** `lanzate_pos` con `keepQueue` (4.8; sin parámetros es `keepQueue: true`). Con `utils/list-clear-targets.ts` (pura).
 - [ ] `features/offline/components/offline-bootstrap.tsx`: `clearSnapshotsIfOtherOwner`, escribe `session`, dispara la precarga (con `online` / `navigator.onLine`; el hook de conectividad llega en la etapa 7), pide `navigator.storage.persist()` una vez; (opcional y redundante: limpiar `isOfflineClosing()` al arrancar con un dueño nuevo, ya cubierto por `closing-done` y el vencimiento); reemplaza la lista de tiendas de la etapa 2a por `getOfflineSessionAction`.
+- [ ] (Arrastrado de la 2b) Precargar el HTML de la página de inicio del empleado (`/<idioma>/stores/<sub>` o la que lleve a su inicio) con la lista de `getOfflineSessionAction`; hoy `OfflineBootstrap` solo guarda `operations` de las tiendas propias.
 - [ ] `features/offline/constants/offline.constants.ts`: `OFFLINE_DB_NAME`, `PRELOAD_MIN_INTERVAL_MS`, `OFFLINE_MAX_PRELOAD_STORES`, `CATALOG_PAGE_SIZE`, `OFFLINE_CLOSING_TIMEOUT_MS = 10_000` (vencimiento de `isOfflineClosing()`).
 
 **Criterio de terminado:** `bunx tsc --noEmit` y `bun lint` sin errores nuevos; tras iniciar sesión con conexión, IndexedDB `lanzate_offline` tiene la sesión, las claves del POS y el catálogo completo de cada tienda con acceso; `lanzate_pos` (la cola) no cambió; el POS se ve y anda exactamente igual.
