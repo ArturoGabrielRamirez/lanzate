@@ -16,6 +16,8 @@ export function StoreComingSoon({
         <Item
             className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
             variant="default"
+            rounded="control"
+            iconRounded="control"
             layout="vertical"
             icon={<ClockFading className="h-4 w-4" />}
             label={title}
