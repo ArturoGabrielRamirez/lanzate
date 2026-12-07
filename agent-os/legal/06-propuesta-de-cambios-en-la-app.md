@@ -4,6 +4,19 @@
 
 Relevado el 21/11/2026 sobre v0.108.1.
 
+## Registro de cambios de la app que tocan lo legal
+
+Una fila por cambio, como el historial de `agent-os/refactor-log.md`. Estado: **anotado** (está acá, la abogada todavía no lo vio) o **enviado** (ya se lo pasamos en la lista de diferencias). Cuando conteste, la lista de diferencias sale de las filas en «anotado». Si el cambio necesita explicación, va en una sección numerada abajo y la fila apunta a ella.
+
+| Fecha | Versión, rama o spec | Qué cambió en la app | Texto legal que toca | Estado |
+|---|---|---|---|---|
+| 29/11/2026 | `2026-11-26-store-session-handoff` | Cada tienda tiene su propia sesión (cookies por subdominio) y dos cookies técnicas nuevas (estado del inicio de sesión, 30 min; marca de cierre de sesión `lz-store-logout`, 7 días) | Cookies (doc. 03, sección 2.1) | anotado (§14.1) |
+| 29/11/2026 | `2026-11-26-store-session-handoff` | Pantalla «Continuar como» al volver a una tienda tras cerrar sesión | Privacidad (informar, sin cambio de texto) | anotado (§14.2) |
+| 28/11/2026 | `2026-11-28-password-change-sessions`, v0.112.1 | Cambiar o recuperar la contraseña cierra todas las otras sesiones de la cuenta | Privacidad (seguridad) y Términos (deber de proteger la contraseña) | anotado (§14.3) |
+| 26/11/2026 | `order-confirmation-email` | Mail de confirmación de pedido al comprador, también invitado | Privacidad (finalidades y base legal de los mails transaccionales) | anotado (§14.4) |
+| 25/11/2026 | PR #568 y #570 | Formulario y panel de solicitudes de arrepentimiento | Doc. 05 y sección 13 | anotado (§13, §14.5) |
+| 02/12/2026 | PR #587 (sección 14) | Inicio de sesión con Facebook deshabilitado hasta verificar la empresa en Meta | Privacidad y Cookies (nombran a Facebook/Meta) | anotado (§14.6) |
+
 ## 1. Nuevo tipo de documento por tienda: política de devoluciones (y arrepentimiento)
 
 Hoy cada tienda tiene un único documento, `SALES_TERMS` ("Condiciones de venta").

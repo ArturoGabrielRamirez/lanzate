@@ -57,15 +57,15 @@ Estado: hecha (2026-12-07, 1f7f83c5c; revisión de código 1: LISTO, `reviews/st
 
 ## Etapa 3: control de invitada igual al de cuenta
 
-Estado: pendiente
+Estado: hecha (2026-12-07, a87e9b9b4; revisión de código 1: LISTO, `reviews/stage-3-code-review-1.md`; tests: `reviews/stage-3-tests-1.md`, 3 + 3 en verde; prueba manual aprobada, `reviews/stage-3-manual-1.md`)
 **Depende de:** nada
 **Objetivo:** en pantalla ancha, quien no inició sesión ve un botón redondo con menú desplegable («Iniciar sesión»), como el de cuenta.
 
 **Tareas**
-- [ ] `messages/es.json` y `messages/en.json`: agregar `storefront.header.accountMenu.login` («Iniciar sesión» / «Log in»), al lado de `logout`.
-- [ ] `features/storefront/components/storefront-guest-menu.tsx` (nuevo, `'use client'`): `StorefrontDropdownMenu*` + `StorefrontButton size="icon"` redondo + `UserRound` con `h-4 w-4` (como el botón de cuenta); un ítem con `StorefrontAuthLink page="login"` y `LogIn`; `aria-label` con `accountMenu.title`.
-- [ ] `features/storefront/components/storefront-header.tsx:178-185`: usar `<StorefrontGuestMenu />`; quitar imports sin uso (`UserRound`, `StorefrontAuthLink`, `StorefrontButton`); actualizar el comentario de cabecera.
-- [ ] Verificar con los grep de la sección 8 de `agent-os/audits/storefront-ui-components.md` que no entró ningún elemento nativo ni componente global del admin.
+- [x] `messages/es.json` y `messages/en.json`: agregar `storefront.header.accountMenu.login` («Iniciar sesión» / «Log in»), al lado de `logout`.
+- [x] `features/storefront/components/storefront-guest-menu.tsx` (nuevo, `'use client'`): `StorefrontDropdownMenu*` + `StorefrontButton size="icon"` redondo + `UserRound` con `h-4 w-4` (como el botón de cuenta); un ítem con `StorefrontAuthLink page="login"` y `LogIn`; `aria-label` con `accountMenu.title`.
+- [x] `features/storefront/components/storefront-header.tsx:178-185`: usar `<StorefrontGuestMenu />`; quitar imports sin uso (`UserRound`, `StorefrontAuthLink`, `StorefrontButton`); actualizar el comentario de cabecera.
+- [x] Verificar con los grep de la sección 8 de `agent-os/audits/storefront-ui-components.md` que no entró ningún elemento nativo ni componente global del admin.
 
 **Criterio de terminado:** a ≥ 1024 px el invitado ve el mismo botón redondo que quien tiene sesión; al hacer clic se abre un menú con «Iniciar sesión»; a < 1024 px el drawer sigue igual; tsc y eslint sin errores nuevos; textos en los dos idiomas.
 

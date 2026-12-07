@@ -7415,7 +7415,8 @@
         "title": "My account",
         "myOrders": "My orders",
         "profile": "Profile",
-        "logout": "Log out"
+        "logout": "Log out",
+        "login": "Log in"
       }
     },
     "sessionNotice": {
