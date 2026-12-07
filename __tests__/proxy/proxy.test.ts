@@ -223,3 +223,87 @@ describe('Proxy - login redirect param', () => {
     expect(isRedirect(response)).toBe(false);
   });
 });
+
+describe('Proxy - foreign store redirect on a store host', () => {
+  const STORE_HOST = 'lo-de-mauri.localhost:3000';
+
+  beforeEach(() => {
+    mockIsAuthenticated = false;
+  });
+
+  // The request URL carries the host so nextUrl.clone() keeps it; the host header drives extractSubdomain
+  function storeRequest(pathAndQuery: string, host = STORE_HOST) {
+    return new NextRequest(new URL(`http://${host}${pathAndQuery}`), { headers: { host } });
+  }
+
+  it('/en/s/test redirects (307) to /en of the same host, without query', async () => {
+    const response = await proxy(storeRequest('/en/s/test?x=1'));
+
+    expect(response.status).toBe(307);
+    const location = new URL(getRedirectLocation(response) as string);
+    expect(location.host).toBe(STORE_HOST);
+    expect(location.pathname).toBe('/en');
+    expect(location.search).toBe('');
+  });
+
+  it('/s/test redirects to /es', async () => {
+    const response = await proxy(storeRequest('/s/test'));
+
+    expect(response.status).toBe(307);
+    const location = new URL(getRedirectLocation(response) as string);
+    expect(location.pathname).toBe('/es');
+    expect(location.host).toBe(STORE_HOST);
+  });
+
+  it('/en/s/lo-de-mauri (own store) is not a redirect', async () => {
+    const response = await proxy(storeRequest('/en/s/lo-de-mauri'));
+
+    expect(isRedirect(response)).toBe(false);
+  });
+
+  it('/s/Lo-De-Mauri (own store, other case) is not a foreign-store redirect', async () => {
+    const response = await proxy(storeRequest('/en/s/Lo-De-Mauri'));
+
+    expect(isRedirect(response)).toBe(false);
+  });
+
+  it('the same /en/s/test on localhost:3000 (route mode) is not a redirect', async () => {
+    const response = await proxy(storeRequest('/en/s/test', 'localhost:3000'));
+
+    expect(isRedirect(response)).toBe(false);
+  });
+
+  it('the destination does not redirect again (no loop) and is rewritten to the own store', async () => {
+    for (const [path, dest] of [
+      ['/en/s/test', '/en'],
+      ['/s/test', '/es'],
+    ]) {
+      const first = await proxy(storeRequest(path));
+      expect(new URL(getRedirectLocation(first) as string).pathname).toBe(dest);
+
+      const second = await proxy(storeRequest(dest));
+      expect(isRedirect(second)).toBe(false);
+      expect(second.headers.get('x-middleware-rewrite')).toContain(`${dest}/s/lo-de-mauri`);
+    }
+  });
+
+  it('no destination leaves the same host (no open redirect)', async () => {
+    const paths = [
+      '/s/test',
+      '/en/s/test?next=https://evil.com',
+      '/s//evil.com',
+      '/s/%2F%2Fevil.com',
+      '/ab/s/x',
+      '/s/%ZZ',
+      '/es/s/https:%2F%2Fevil.com',
+    ];
+    for (const path of paths) {
+      const response = await proxy(storeRequest(path));
+      if (!isRedirect(response)) continue;
+      const location = new URL(getRedirectLocation(response) as string);
+      expect(location.host).toBe(STORE_HOST);
+      expect(['/es', '/en']).toContain(location.pathname);
+      expect(location.search).toBe('');
+    }
+  });
+});
