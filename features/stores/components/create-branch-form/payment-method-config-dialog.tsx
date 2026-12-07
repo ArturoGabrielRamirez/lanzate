@@ -130,6 +130,22 @@ export function PaymentMethodConfigDialog({
 
                 {/* Scrollable config body */}
                 <div className="overflow-y-auto py-4 space-y-4 max-lg:px-4">
+                    {missing && (
+                        <Item
+                            layout="horizontal"
+                            size="sm"
+                            padding="sm"
+                            rounded="none"
+                            iconRounded="none"
+                            variant="warning"
+                            icon={<AlertTriangle className="h-4 w-4" />}
+                            iconVariant="warning"
+                            description={tRoot(missing)}
+                            role="alert"
+                            data-testid="config-dialog-missing-data"
+                        />
+                    )}
+
                     {/* 1. Custom label */}
                     <InputField
                         label={isCustom ? t("customMethodLabel") : t("customLabel")}
@@ -241,13 +257,6 @@ export function PaymentMethodConfigDialog({
                   submitDisabled={!!missing}
                   cancelLabel={tGlobal("cancel")}
                   onCancel={handleCancel}
-                  start={
-                    missing ? (
-                      <Text size="caption" tone="destructive" data-testid="config-dialog-missing-data">
-                        {tRoot(missing)}
-                      </Text>
-                    ) : undefined
-                  }
                 />
             </DialogContent>
         </Dialog>
