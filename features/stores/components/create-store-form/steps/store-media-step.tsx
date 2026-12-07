@@ -90,7 +90,7 @@ export function StoreMediaStep() {
                             multiple={false}
                             maxItems={1}
                             currentCount={0}
-                            className="min-h-32"
+                            className="min-h-32 flex-1"
                         />
                     )}
                 </div>
@@ -120,7 +120,7 @@ export function StoreMediaStep() {
                             multiple={false}
                             maxItems={1}
                             currentCount={0}
-                            className="min-h-32"
+                            className="min-h-32 flex-1"
                         />
                     )}
                 </div>
