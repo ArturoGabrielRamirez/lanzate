@@ -62,7 +62,7 @@ export function StoreMediaStep() {
     }, [logoManager.items, bannerManager.items])
 
     return (
-        <div className="flex flex-col gap-4 p-4">
+        <div className="flex flex-col gap-4">
             <StoreStepHint stepKey="media" />
             <div className="grid grid-cols-2 gap-3">
                 {/* Logo section */}
