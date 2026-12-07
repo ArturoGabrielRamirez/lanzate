@@ -32,7 +32,7 @@ export function ShareStoreDialog({
             {storeName ? t("descriptionWithName", { storeName }) : t("description")}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex items-center gap-2 px-4 pb-6">
+        <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
             <InputField hideLabel label={t("title")} placeholder="" value={storeUrl} readOnly />
           </div>
