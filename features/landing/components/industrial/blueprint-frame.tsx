@@ -27,6 +27,7 @@ export function BlueprintFrame({ children, tag, rev, fillHeight, wide, fixedPadd
             'items-center justify-between gap-3 border-b border-border px-4 py-1.5 font-mono text-[11px] tracking-wide text-muted-foreground md:flex',
             showBarOnMobile ? 'flex' : 'hidden',
             !fixedPadding && 'md:px-10 lg:px-16',
+            barClassName,
           )}
         >
           <div className="flex min-w-0 shrink items-center gap-2 truncate">{tag}</div>

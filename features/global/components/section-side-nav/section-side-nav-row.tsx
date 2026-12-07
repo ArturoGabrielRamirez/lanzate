@@ -47,12 +47,15 @@ export function SectionSideNavRow({ item, collapsed }: SectionSideNavRowProps) {
       iconRounded="control"
       padding="sm"
       size="sm"
+      // On the rail the icon is the whole row: bigger box (px-3 keeps it centered in the same 60px)
+      iconSize={collapsed ? "md" : "sm"}
       iconVariant={item.active ? "primary" : "ghost"}
       variant={item.active ? "primary" : "ghost"}
       hover="primary"
       shortcutKey={collapsed || item.disabled ? undefined : item.shortcut?.[0]}
       className={cn(
-        "w-full px-4",
+        "w-full",
+        collapsed ? "px-3" : "px-4",
         SECTION_SIDEBAR_ROW_MIN_WIDTH_CLASSNAME,
         SECTION_SIDEBAR_ROW_FADE_CLASSNAME,
         collapsed ? SECTION_SIDEBAR_ROW_COLLAPSED_CLASSNAME : SECTION_SIDEBAR_ROW_EXPANDED_CLASSNAME,
