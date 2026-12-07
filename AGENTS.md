@@ -300,7 +300,7 @@ Antes de escribir o cambiar interfaz, leé `agent-os/refactor-log.md`: tiene el 
 
 ## Cambios que tocan lo legal: anotarlos en `agent-os/legal/06`
 
-Si un cambio de la app afecta lo que los textos legales dicen o deberían decir, anotalo en `agent-os/legal/06-propuesta-de-cambios-en-la-app.md` (sección nueva o ampliar la que corresponda: qué cambió, en qué archivos o versión, y qué texto legal toca). Va en el mismo PR del cambio o en uno de docs. Cuenta como legal, por ejemplo:
+Si un cambio de la app afecta lo que los textos legales dicen o deberían decir, agregá una fila al **Registro** de `agent-os/legal/06-propuesta-de-cambios-en-la-app.md` (fecha, versión o rama, qué cambió, qué texto legal toca, estado «anotado»); si necesita explicación, sumá una sección numerada abajo y apuntala desde la fila. Va en el mismo PR del cambio o en uno de docs. Funciona como el historial de `agent-os/refactor-log.md`: ahí se consulta qué cambió y qué falta pasarle a la abogada. Cuenta como legal, por ejemplo:
 
 - datos personales que se guardan o dejan de guardarse;
 - cookies o almacenamiento del navegador;
