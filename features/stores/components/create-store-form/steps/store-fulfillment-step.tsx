@@ -1,10 +1,12 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
+import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm, FormProvider } from "react-hook-form";
 
 import { NumberField, SwitchField } from '@/features/global/components/form';
+import { Item } from "@/features/global/components/item/item";
 import { Text } from "@/features/global/components/typography/text/text";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
@@ -67,6 +69,19 @@ export function StoreFulfillmentStep() {
         <FormProvider {...methods}>
             <div className="space-y-4">
                 <StoreStepHint stepKey="fulfillment" />
+                {toggles.some((toggle) => toggle.locked) && (
+                    <Item
+                        layout="horizontal"
+                        size="sm"
+                        padding="sm"
+                        rounded="none"
+                        iconRounded="none"
+                        variant="warning"
+                        icon={<TriangleAlert className="h-4 w-4" />}
+                        iconVariant="warning"
+                        description={t("atLeastOne")}
+                    />
+                )}
                 {toggles.map((toggle, i) => (
                     <div key={toggle.key}>
                         {i > 0 && <div className="border-t" />}
@@ -81,10 +96,6 @@ export function StoreFulfillmentStep() {
                         </div>
                     </div>
                 ))}
-
-                {toggles.some((toggle) => toggle.locked) && (
-                    <Text size="xs" >{t("atLeastOne")}</Text>
-                )}
 
                 {supportsDelivery && (
                     <>
