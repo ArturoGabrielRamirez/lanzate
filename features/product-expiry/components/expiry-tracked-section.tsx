@@ -41,9 +41,8 @@ export function ExpiryTrackedSection({
     <div className="flex grow flex-col gap-4">
       <div className="flex flex-1 flex-col">
         {products.length === 0 ? (
-          <div data-testid="expiry-tracked-empty">
+          <div data-testid="expiry-tracked-empty" className="flex flex-1 flex-col">
             <EmptyState
-              size="compact"
               icon={isFiltered ? <Search className="h-4 w-4" /> : <Package className="h-4 w-4" />}
               title={isFiltered ? t('searchNoResults') : t('empty')}
             />
