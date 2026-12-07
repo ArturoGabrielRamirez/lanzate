@@ -1,7 +1,8 @@
 'use client'
 
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect } from 'react'
+import { toast } from 'sonner'
 
 import { getOfflineSessionAction } from '@/features/offline/actions/get-offline-session.action'
 import { PRELOAD_MAX_RETRIES, PRELOAD_RETRY_DELAY_MS } from '@/features/offline/constants/offline.constants'
@@ -9,6 +10,7 @@ import type { OfflineLocale } from '@/features/offline/constants/offline.constan
 import { clearSnapshotsIfOtherOwner } from '@/features/offline/data/offline-snapshots.data'
 import { indexedDbOfflineStorage } from '@/features/offline/data/offline-storage.data'
 import { ensurePersistentStorage } from '@/features/offline/services/ensure-persistent-storage'
+import { revalidateOfflineAccess } from '@/features/offline/services/revalidate-offline-access'
 import { runOfflinePreload } from '@/features/offline/services/run-offline-preload'
 import type { OfflinePreloadActions } from '@/features/offline/services/run-offline-preload'
 import { hasSupabaseSessionCookie } from '@/features/offline/utils/has-supabase-session-cookie'
@@ -55,6 +57,7 @@ function readConnectionHints(): ConnectionHints | null {
  */
 export function OfflineBootstrap() {
   const locale = useLocale()
+  const t = useTranslations('offline.session')
 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') {
@@ -70,6 +73,7 @@ export function OfflineBootstrap() {
     let preloading = false
     let retries = 0
     let retryTimer: ReturnType<typeof setTimeout> | null = null
+    let lastRevalidation = 0
     const offlineLocale: OfflineLocale = locale === 'en' ? 'en' : 'es'
 
     /**
@@ -160,13 +164,41 @@ export function OfflineBootstrap() {
       }
     }
 
-    // The network came back: look again (the preload decides by itself whether it is time).
-    const onOnline = () => {
-      void preload()
+    const revalidateAndPreload = () => {
+      if (!navigator.onLine) return
+      const now = Date.now()
+      if (now - lastRevalidation < 5 * 60 * 1000) {
+        void preload()
+        return
+      }
+      lastRevalidation = now
+      void revalidateOfflineAccess({
+        locale: offlineLocale,
+        onAccessLost: (stores) => {
+          toast.error(t('accessLost', { store: stores.map((store) => store.name).join(', ') }))
+        },
+        onExpired: () => toast.error(t('expired')),
+        onStoresChanged: () => {
+          void preload()
+        },
+      }).catch((error: unknown) => {
+        console.warn('[offline] access revalidation failed', error)
+      })
+    }
+
+    // The network came back or the private app regained focus: revalidate with a five-minute throttle.
+    const onOnline = () => revalidateAndPreload()
+    const onFocus = () => {
+      if (document.visibilityState === 'visible') revalidateAndPreload()
+    }
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') revalidateAndPreload()
     }
 
     // Registered first: it must work even if the owner could not be worked out yet.
     window.addEventListener('online', onOnline)
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisibilityChange)
 
     const run = async () => {
       if (isServiceWorkerSupported()) {
@@ -191,6 +223,7 @@ export function OfflineBootstrap() {
       }
 
       await preload()
+      revalidateAndPreload()
     }
 
     void run().catch((error: unknown) => {
@@ -200,6 +233,8 @@ export function OfflineBootstrap() {
     return () => {
       cancelled = true
       window.removeEventListener('online', onOnline)
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
 
       if (retryTimer) {
         clearTimeout(retryTimer)
@@ -207,7 +242,7 @@ export function OfflineBootstrap() {
 
       stopUpdateChecks?.()
     }
-  }, [locale])
+  }, [locale, t])
 
   return null
 }

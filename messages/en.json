@@ -5290,6 +5290,7 @@
       "supportPanel": "Support Panel",
       "legalEditor": "Legal Editor",
       "loggingOut": "Logging out...",
+      "loggingOutError": "The session could not be closed.",
       "openMenuTooltip": "Click to see more options",
       "replayTour": "Replay Tour",
       "logout": "Log Out"
@@ -5317,6 +5318,17 @@
     }
   },
   "offline": {
+    "logout": {
+      "pendingTitle": "Pending changes",
+      "pendingDescription": "There are {count} pending operations on this device. The queue will be kept after sign-out.",
+      "confirm": "Sign out anyway",
+      "cancel": "Cancel",
+      "error": "The session could not be closed."
+    },
+    "session": {
+      "accessLost": "You lost access to “{store}”",
+      "expired": "Your session has expired. Sign in again."
+    },
     "install": {
       "menuItem": "Install the app",
       "button": "Install the app",

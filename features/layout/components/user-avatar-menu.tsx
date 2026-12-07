@@ -21,7 +21,8 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { handleLogoutAction } from '@/features/auth/actions/handle-logout.action';
 import { AUTH_DASHBOARD_ROUTE, AUTH_PROFILE_ROUTE } from '@/features/auth/constants';
@@ -36,6 +37,8 @@ import {
 import type { UserAvatarMenuProps } from '@/features/layout/types';
 import { InstallAppButton } from '@/features/offline/components/install-app-button';
 import { IosInstallInstructionsDialog } from '@/features/offline/components/ios-install-instructions-dialog';
+import { OfflineLogoutDialog } from '@/features/offline/components/offline-logout-dialog';
+import { useOfflineSafeLogout } from '@/features/offline/hooks/use-offline-safe-logout';
 import { useOnboardingTour } from '@/features/onboarding/hooks/use-onboarding-tour';
 import {
   DropDrawer,
@@ -51,7 +54,6 @@ import { Link } from '@/i18n/navigation';
 
 export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
   const t = useTranslations('layout.userMenu');
   const { startTour } = useOnboardingTour();
   const [iosInstructionsOpen, setIosInstructionsOpen] = useState(false);
@@ -67,12 +69,12 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
       .slice(0, 2)
     : user.email.charAt(0).toUpperCase();
 
-  const handleLogout = () => {
-    startTransition(async () => {
-      await handleLogoutAction();
-      router.push(LAYOUT_HOME_ROUTE);
-    });
-  };
+  const logout = useOfflineSafeLogout({
+    logoutAction: handleLogoutAction,
+    onServerSuccess: () => router.push(LAYOUT_HOME_ROUTE),
+    onLocalSuccess: () => window.location.assign(LAYOUT_HOME_ROUTE),
+    onError: () => toast.error(t('loggingOutError')),
+  });
 
   return (
     <>
@@ -153,19 +155,26 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
           )}
           <DropDrawerItem
             variant="destructive"
-            onClick={handleLogout}
-            disabled={isPending}
+            onClick={() => void logout.requestLogout()}
+            disabled={logout.isPending}
             asChild
           >
             <div className="flex items-center gap-2">
               <HugeiconsIcon icon={LogoutSquare01Icon} className="h-4 w-4" />
-              {isPending ? t('loggingOut') : t('logout')}
+              {logout.isPending ? t('loggingOut') : t('logout')}
             </div>
           </DropDrawerItem>
         </DropDrawerGroup>
       </DropDrawerContent>
     </DropDrawer>
       <IosInstallInstructionsDialog open={iosInstructionsOpen} onOpenChange={setIosInstructionsOpen} />
+      <OfflineLogoutDialog
+        open={logout.open}
+        pendingCount={logout.pendingCount}
+        isPending={logout.isPending}
+        onOpenChange={(open) => open ? undefined : logout.cancelLogout()}
+        onConfirm={logout.confirmLogout}
+      />
     </>
   );
 }

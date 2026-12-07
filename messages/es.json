@@ -5294,6 +5294,7 @@
       "supportPanel": "Panel de soporte",
       "legalEditor": "Editor de legales",
       "loggingOut": "Cerrando sesión...",
+      "loggingOutError": "No se pudo cerrar la sesión.",
       "openMenuTooltip": "Hacé clic para ver más opciones",
       "replayTour": "Repetir Recorrido",
       "logout": "Cerrar Sesión"
@@ -5321,6 +5322,17 @@
     }
   },
   "offline": {
+    "logout": {
+      "pendingTitle": "Hay cambios pendientes",
+      "pendingDescription": "Hay {count} operación pendiente en este dispositivo. La cola se conservará al cerrar sesión.",
+      "confirm": "Cerrar sesión igual",
+      "cancel": "Cancelar",
+      "error": "No se pudo cerrar la sesión."
+    },
+    "session": {
+      "accessLost": "Perdiste acceso a «{store}»",
+      "expired": "Tu sesión venció. Volvé a iniciar sesión."
+    },
     "install": {
       "menuItem": "Instalar la app",
       "button": "Instalar la app",

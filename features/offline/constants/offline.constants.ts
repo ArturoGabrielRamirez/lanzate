@@ -137,5 +137,8 @@ export const PRELOAD_ACTION_TIMEOUT_MS = 30_000
 export const PRELOAD_RETRY_DELAY_MS = 15_000
 export const PRELOAD_MAX_RETRIES = 3
 
+/** Maximum wait for a logout server action before falling back to the local logout path. */
+export const LOGOUT_REQUEST_TIMEOUT_MS = 5_000
+
 /** Prefix of the `localStorage` keys of the POS that belong to the person and are cleared at sign-out. */
 export const POS_LOCAL_STORAGE_PREFIX = 'pos:'
