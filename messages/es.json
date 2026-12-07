@@ -7425,7 +7425,8 @@
         "title": "Mi cuenta",
         "myOrders": "Mis pedidos",
         "profile": "Perfil",
-        "logout": "Cerrar sesión"
+        "logout": "Cerrar sesión",
+        "login": "Iniciar sesión"
       }
     },
     "sessionNotice": {
