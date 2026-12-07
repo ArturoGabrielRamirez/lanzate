@@ -11,6 +11,7 @@ import {
 import { hasValidSession } from '@/features/auth/utils/supabaseProxy';
 import {
   extractSubdomain,
+  getForeignStoreRedirectPath,
   shouldExcludeFromSubdomainRouting,
 } from '@/features/subdomain/utils';
 import { routing } from '@/i18n/routing';
@@ -21,7 +22,8 @@ import { updateSession } from '@/lib/supabase/proxy';
  * authentication, and subdomain routing.
  *
  * This proxy runs on every request (except excluded routes via matcher) and:
- * 1. Handles subdomain detection and rewrites to /s/[subdomain] routes
+ * 1. Handles subdomain detection: on a store host, /s/<other store> redirects to
+ *    the own store root; everything else is rewritten to /s/[subdomain] routes
  * 2. Handles locale detection and routing via next-intl
  * 3. Refreshes the Supabase authentication session
  * 4. Protects routes based on authentication status
@@ -43,6 +45,18 @@ export async function proxy(request: NextRequest) {
 
   // Step 0: Check for subdomain and handle storefront routing
   const subdomain = extractSubdomain(request);
+
+  // A store host never serves another store: /s/<other> and /xx/s/<other> go to
+  // the own store root (/<locale>), which the rewrite below then serves (no loop).
+  if (subdomain) {
+    const ownRoot = getForeignStoreRedirectPath(pathname, subdomain);
+    if (ownRoot) {
+      const url = request.nextUrl.clone();
+      url.pathname = ownRoot;
+      url.search = ''; // the query of another store's page means nothing here
+      return NextResponse.redirect(url);
+    }
+  }
 
   if (subdomain && !shouldExcludeFromSubdomainRouting(pathname)) {
     // Get locale from pathname or use default
