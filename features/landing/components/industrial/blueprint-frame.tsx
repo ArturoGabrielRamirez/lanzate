@@ -6,7 +6,7 @@ import { cn } from '@/features/shadcn/utils/cn';
  * thin vertical rules at the content edges, corner registration marks,
  * and a sheet tag / revision readout along the top edge.
  */
-export function BlueprintFrame({ children, tag, rev, fillHeight, wide, fixedPadding, showBarOnMobile, className }: BlueprintFrameProps) {
+export function BlueprintFrame({ children, tag, rev, fillHeight, wide, fixedPadding, showBarOnMobile, barClassName, className }: BlueprintFrameProps) {
   return (
     <div className={cn('relative w-full self-stretch', fillHeight && 'flex h-full flex-col flex-grow')}>
       <div
