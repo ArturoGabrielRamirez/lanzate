@@ -8,13 +8,20 @@ import { cva } from "class-variance-authority"
  *   footer too) takes the tint of the header strip, bg-card mixed with 40% of bg-muted, and the
  *   border is a bit stronger.
  */
+/**
+ * The `raised` surface on its own, for components that are not an IndustrialCard (the Operations home
+ * items): in light the tinted card and border, in dark the plain bg-card and border-border.
+ */
+export const RAISED_SURFACE_CLASSNAME =
+  "border-foreground/25 bg-[color:color-mix(in_oklch,var(--card)_60%,var(--muted))] dark:border-border dark:bg-card"
+
 export const industrialCardVariants = cva("relative flex flex-col overflow-hidden border transition-colors", {
   variants: {
     tone: {
       default: "border-border bg-card",
       // Same wash as BaseSurface variant="info": for notices that stay a card (e.g. the branch setup checklist).
       info: "border-blue-500/20 bg-blue-500/10",
-      raised: "border-foreground/25 bg-[color-mix(in_oklch,var(--card)_60%,var(--muted))] dark:border-border dark:bg-card",
+      raised: RAISED_SURFACE_CLASSNAME,
     },
   },
   defaultVariants: {
