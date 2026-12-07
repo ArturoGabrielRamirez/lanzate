@@ -44,6 +44,7 @@ export function SectionSideNavRow({ item, collapsed }: SectionSideNavRowProps) {
       interactive={!item.disabled}
       aria-disabled={item.disabled || undefined}
       rounded="none"
+      iconRounded="control"
       padding="sm"
       size="sm"
       iconVariant={item.active ? "primary" : "ghost"}
