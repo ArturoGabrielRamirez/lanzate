@@ -6,10 +6,8 @@
 
 import { ChevronRight } from 'lucide-react';
 
-import { RAISED_SURFACE_CLASSNAME } from '@/features/global/components/industrial-card/industrial-card-variants';
 import { Item } from '@/features/global/components/item/item';
 import { Typography } from '@/features/global/components/typography/typography/typography';
-import { cn } from '@/features/shadcn/utils/cn';
 import type { AdminCardProps } from '@/features/stores/types';
 import { Link } from '@/i18n/navigation';
 
@@ -28,7 +26,7 @@ export function AdminCard({
     <Item
       grainy
       layout="horizontal"
-      variant="default"
+      variant="raised"
       hover={isNavigable ? 'default' : 'none'}
       interactive={isNavigable}
       rounded="none"
@@ -42,7 +40,7 @@ export function AdminCard({
       description={<Typography as={"span"} variant='small' className="truncate text-muted-foreground">{subtitle}</Typography>}
       //description={subtitle}
       suffix={isNavigable ? <ChevronRight className="size-4 shrink-0 text-muted-foreground" /> : undefined}
-      className={cn(RAISED_SURFACE_CLASSNAME, disabled ? 'opacity-50 cursor-not-allowed' : "h-full grow")}
+      className={disabled ? 'opacity-50 cursor-not-allowed' : "h-full grow"}
     />
   );
 

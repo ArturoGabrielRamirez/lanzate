@@ -13,7 +13,7 @@ import { cva } from "class-variance-authority"
  * items): in light the tinted card and border, in dark the plain bg-card and border-border.
  */
 export const RAISED_SURFACE_CLASSNAME =
-  "border-foreground/25 bg-[color:color-mix(in_oklch,var(--card)_60%,var(--muted))] dark:border-border dark:bg-card"
+  "border-foreground/25 bg-[color-mix(in_oklch,var(--card)_60%,var(--muted))] dark:border-border dark:bg-card"
 
 export const industrialCardVariants = cva("relative flex flex-col overflow-hidden border transition-colors", {
   variants: {
