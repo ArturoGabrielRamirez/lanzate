@@ -237,6 +237,7 @@ export function PaymentMethodConfigDialog({
                         size="sm"
                         icon={<Store />}
                         iconRounded="none"
+                        iconSize="md"
                         iconVariant="primary"
                         label={t("storefrontVisibility.label")}
                         description={t("storefrontVisibility.description")}
