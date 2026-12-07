@@ -27,19 +27,7 @@ export function CreateStoreDialogHeader() {
     return (
         <DialogHeader className="px-6 pt-6 pb-2">
             <DialogTitle>{stepKey ? t(`${stepKey}.title`) : ""}</DialogTitle>
-            {step === 1 ? (
-                <Item
-                    layout="horizontal"
-                    size="sm"
-                    padding="sm"
-                    rounded="none"
-                    iconRounded="none"
-                    variant="warning"
-                    icon={<Info className="h-4 w-4" />}
-                    iconVariant="warning"
-                    description={stepKey ? t(`${stepKey}.description`) : ""}
-                />
-            ) : (
+            {step === 1 ? null : (
                 <>
                     <DialogDescription>{stepKey ? t(`${stepKey}.description`) : ""}</DialogDescription>
                     {stepKey && (
