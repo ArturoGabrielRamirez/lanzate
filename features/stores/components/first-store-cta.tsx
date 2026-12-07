@@ -25,6 +25,8 @@ const DEFAULT_ANIMATION_DELAY = 0.1;
  *   standalone full-width block
  * - Heading + description from translations
  * - CreateStoreButtonGate for store creation with limit enforcement
+ * - Spans both columns on mobile (nothing sits beside it until a store exists),
+ *   back to a single column from lg, where the Navi card shares the row
  * - Framer-motion entrance animation
  *
  * @example
@@ -46,6 +48,7 @@ export function FirstStoreCTA({
 
   return (
     <motion.div
+      className="col-span-2 lg:col-span-1"
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, delay: index * animationDelay }}

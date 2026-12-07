@@ -71,7 +71,7 @@ export default async function DashboardPage() {
   }
 
   // Extract data from response
-  const { userName, userEmail } = result.payload;
+  const { userName, userEmail, storesCount } = result.payload;
 
   // The greeting formula becomes the sheet tag, and the mode toggle (instead
   // of a static revision string) becomes the rev slot.
@@ -80,7 +80,7 @@ export default async function DashboardPage() {
   return (
     <DashboardModeProvider>
       <BlueprintFrame tag={tag} rev={<DashboardModeToggle />} wide fillHeight fixedPadding>
-        <div className="flex flex-col gap-6 px-4 py-2">
+        <div className="flex flex-col gap-6 px-4 py-4">
           <DashboardModeContent
             sellingContent={
               <>
@@ -91,7 +91,7 @@ export default async function DashboardPage() {
 
                 {/* Store Statistics - Autonomous with Suspense */}
                 <section className="flex flex-col">
-                  <Suspense fallback={<StoreStatsSkeleton />}>
+                  <Suspense fallback={<StoreStatsSkeleton firstStore={storesCount === 0} />}>
                     <StoreStatsContainer />
                   </Suspense>
                 </section>
