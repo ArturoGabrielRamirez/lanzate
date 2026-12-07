@@ -23,7 +23,7 @@ export async function BranchActivityLogFetcher({
       count={t('count', { count: result.total })}
       header={<ActivityLogColumnHeader />}
       isEmpty={result.entries.length === 0}
-      emptyState={<EmptyState size="compact" rounded="control" icon={<ClockIcon className="h-4 w-4" />} title={t('empty')} />}
+      emptyState={<EmptyState size="compact" icon={<ClockIcon className="h-4 w-4" />} title={t('empty')} />}
     >
       {result.entries.map((entry) => (
         <ActivityLogCardRow key={entry.id} entry={entry} subdomain={subdomain} />

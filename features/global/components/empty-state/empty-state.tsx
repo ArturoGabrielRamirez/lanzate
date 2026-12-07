@@ -14,7 +14,7 @@ function EmptyState({
     action,
     iconVariant = "primary",
     size = "default",
-    rounded,
+    rounded = "control",
     className,
 }: EmptyStateProps) {
     const itemSize = size === "compact" ? "md" : "lg"
@@ -32,7 +32,7 @@ function EmptyState({
                 className,
             )}
         >
-            <div className={itemIconContainerVariants({ size: itemSize, iconVariant, rounded: rounded ?? "md" })}>
+            <div className={itemIconContainerVariants({ size: itemSize, iconVariant, rounded })}>
                 {icon}
             </div>
             <div className="flex w-full min-w-0 flex-col items-center gap-3">
