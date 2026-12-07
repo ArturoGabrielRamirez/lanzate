@@ -94,6 +94,7 @@ export function StoreFulfillmentStep() {
                                     <Text size="sm" >{t("deliveryRate.label")}</Text>
                                     <Text size="xs" >{t("deliveryRate.description")}</Text>
                                 </div>
+                                <div className="w-32 shrink-0">
                                 <NumberField
                                     hideLabel
                                     label={t("deliveryRate.label")}
@@ -101,12 +102,13 @@ export function StoreFulfillmentStep() {
                                     min={0}
                                     step={0.01}
                                     prefix="$"
-                                    className="w-32"
+                                    className="w-full"
                                     value={deliveryFlatRate ?? null}
                                     controlledOnChange={(value) =>
                                         setValue("deliveryFlatRate", value, { shouldValidate: true })
                                     }
                                 />
+                                </div>
                             </div>
                         </div>
 
@@ -116,7 +118,7 @@ export function StoreFulfillmentStep() {
                                     <Text size="sm" >{t("deliveryFreeAbove.label")}</Text>
                                     <Text size="xs" >{t("deliveryFreeAbove.description")}</Text>
                                 </div>
-                                <div data-testid="delivery-free-above-input">
+                                <div data-testid="delivery-free-above-input" className="w-32 shrink-0">
                                 <NumberField
                                     hideLabel
                                     label={t("deliveryFreeAbove.label")}
@@ -124,7 +126,7 @@ export function StoreFulfillmentStep() {
                                     min={0}
                                     step={0.01}
                                     prefix="$"
-                                    className="w-32"
+                                    className="w-full"
                                     value={deliveryFreeAbove ?? null}
                                     controlledOnChange={(value) =>
                                         setValue("deliveryFreeAbove", value, { shouldValidate: true })
