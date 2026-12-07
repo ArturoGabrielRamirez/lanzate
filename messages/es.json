@@ -8429,6 +8429,8 @@
         "subtitleUpdated": "Hemos actualizado nuestros términos y condiciones. Para continuar usando Lanzate, necesitás leerlos y aceptarlos.",
         "versionLabel": "Versión {version}",
         "sectionHeading": "TÉRMINOS Y CONDICIONES",
+        "documentStep": "01 / Términos y condiciones",
+        "acceptanceStep": "02 / Aceptación",
         "fallbackIntro": "Al usar los Servicios de Lanzate, reconocés que leíste, entendiste y aceptás estar obligado por todos estos Términos Legales.",
         "fallbackAgeRequirement": "Los Servicios están destinados a usuarios que tengan al menos 18 años de edad. Las personas menores de 18 años no tienen permitido usar o registrarse en los Servicios.",
         "fallbackFullText": "Para ver el texto completo de nuestros términos, visitá la <link>página de Términos y Condiciones</link>.",

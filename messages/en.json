@@ -8429,6 +8429,8 @@
         "subtitleUpdated": "We've updated our terms and conditions. To keep using Lanzate, you need to read and accept them.",
         "versionLabel": "Version {version}",
         "sectionHeading": "TERMS AND CONDITIONS",
+        "documentStep": "01 / Terms and conditions",
+        "acceptanceStep": "02 / Acceptance",
         "fallbackIntro": "By using Lanzate's Services, you acknowledge that you have read, understood, and agree to be bound by all these Legal Terms.",
         "fallbackAgeRequirement": "The Services are intended for users who are at least 18 years old. Persons under 18 are not permitted to use or register for the Services.",
         "fallbackFullText": "To read the full text of our terms, visit the <link>Terms and Conditions page</link>.",

@@ -1,4 +1,4 @@
-import { FileText, Scale } from 'lucide-react';
+import { Scale } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { StoreLoginContextBanner } from '@/features/auth/components/store-login-context-banner';
@@ -6,9 +6,10 @@ import { getStoreLoginContextService } from '@/features/auth/services/get-store-
 import { requireAuth } from '@/features/auth/utils';
 import { safeAuthRedirectValue } from '@/features/auth/utils/resolve-auth-redirect';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { Button } from '@/features/global/components/button/button';
+import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { Item } from '@/features/global/components/item/item';
 import { Text } from '@/features/global/components/typography/text/text';
-import { Title } from '@/features/global/components/typography/title/title';
-import { Typography } from '@/features/global/components/typography/typography/typography';
 import { AcceptTermsButton } from '@/features/legal/components/accept-terms-button';
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
@@ -40,74 +41,69 @@ export default async function AcceptTermsPage({
         !isFirstTime && !dbUser.birthDate && !(termsContent?.version && dbUser.termsAcceptedVersion < termsContent.version);
 
     return (
-        <div className="w-full max-w-3xl mx-auto">
-            <BaseSurface
+        <div className="flex w-full max-w-3xl flex-1 flex-col self-center md:flex-none">
+            <IndustrialCard
+                tone="raised"
                 grainy
-                className="flex flex-col gap-6 p-8 bg-card/10 backdrop-blur-2xl relative dark:shadow-2xl shadow-xl"
+                className="flex-1 md:flex-none"
+                tag={`LANZATE — ${t('page.sectionHeading')}`}
+                rev={termsContent?.version ? t('page.versionLabel', { version: termsContent.version }) : undefined}
+                footer={
+                    <div className="flex flex-col gap-3 p-4">
+                        <Text size="eyebrow">{t('page.acceptanceStep')}</Text>
+                        <Text size="caption">{t('page.consentNotice', { button: t('acceptButton') })}</Text>
+                        <AcceptTermsButton redirectTo={redirectTo} hasBirthDate={Boolean(dbUser.birthDate)} />
+                    </div>
+                }
             >
+                {/* Header: what this screen is and why the person is here */}
                 {storeContext && (
-                    <StoreLoginContextBanner context={storeContext} label={tStore('signingInFor', { store: storeContext.name })} />
+                    <div className="px-4 pt-4">
+                        <StoreLoginContextBanner context={storeContext} label={tStore('signingInFor', { store: storeContext.name })} />
+                    </div>
                 )}
+                <Item
+                    variant="ghost"
+                    rounded="none"
+                    iconRounded="none"
+                    size="lg"
+                    iconVariant="primary"
+                    icon={<Scale />}
+                    label={isFirstTime ? t('page.titleFirstTime') : isAgeCheckOnly ? t('page.titleAgeCheck') : t('page.titleUpdated')}
+                    description={isFirstTime ? t('page.subtitleFirstTime') : isAgeCheckOnly ? t('page.subtitleAgeCheck') : t('page.subtitleUpdated')}
+                    descriptionClassName="whitespace-normal overflow-visible"
+                />
 
-                {/* Header */}
-                <div className="flex items-start gap-4">
-                    <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary/10 shrink-0 mt-0.5">
-                        <Scale className="h-6 w-6 text-primary" />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        <Title className="border-none mb-0 pb-0">
-                            {isFirstTime ? t('page.titleFirstTime') : isAgeCheckOnly ? t('page.titleAgeCheck') : t('page.titleUpdated')}
-                        </Title>
-                        <Typography variant="muted" className="text-sm">
-                            {isFirstTime ? t('page.subtitleFirstTime') : isAgeCheckOnly ? t('page.subtitleAgeCheck') : t('page.subtitleUpdated')}
-                        </Typography>
-                        {termsContent?.version && (
-                            <Text size="xs" className="mt-1">
-                                {t('page.versionLabel', { version: termsContent.version })}
-                            </Text>
+                {/* The document: an inset sheet, so it reads as the thing being signed */}
+                <div className="flex min-h-0 flex-1 flex-col gap-2 border-t border-border p-4 md:flex-none">
+                    <Text size="eyebrow">{t('page.documentStep')}</Text>
+                    <BaseSurface
+                        variant="muted"
+                        rounded="none"
+                        className="min-h-0 flex-1 overflow-y-auto md:max-h-[50vh] md:flex-none"
+                    >
+                        {termsContent?.content ? (
+                            <MarkdownRenderer content={termsContent.content} />
+                        ) : (
+                            <>
+                                <Text>{t('page.fallbackIntro')}</Text>
+                                <Text>{t('page.fallbackAgeRequirement')}</Text>
+                                <Text>
+                                    {t.rich('page.fallbackFullText', {
+                                        link: (chunks) => (
+                                            <Button variant="link" size="xs" className="h-auto p-0" asChild>
+                                                <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer">
+                                                    {chunks}
+                                                </a>
+                                            </Button>
+                                        ),
+                                    })}
+                                </Text>
+                            </>
                         )}
-                    </div>
+                    </BaseSurface>
                 </div>
-
-                {/* Terms content */}
-                <div className="border border-border/60 rounded-lg bg-background/60 p-6 max-h-[60vh] overflow-y-auto">
-                    <div className="flex items-center gap-2 text-primary mb-4">
-                        <FileText className="h-5 w-5" />
-                        <h2 className="text-lg font-bold">{t('page.sectionHeading')}</h2>
-                    </div>
-
-                    {termsContent?.content ? (
-                        <MarkdownRenderer content={termsContent.content} />
-                    ) : (
-                        <div className="text-sm leading-relaxed text-foreground space-y-4">
-                            <Text size="inherit" tone="inherit">{t('page.fallbackIntro')}</Text>
-                            <Text size="inherit" tone="inherit">{t('page.fallbackAgeRequirement')}</Text>
-                            <Text size="inherit" tone="inherit">
-                                {t.rich('page.fallbackFullText', {
-                                    link: (chunks) => (
-                                        <a
-                                            href="/terms-and-conditions"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-primary underline underline-offset-4 hover:text-primary/80"
-                                        >
-                                            {chunks}
-                                        </a>
-                                    ),
-                                })}
-                            </Text>
-                        </div>
-                    )}
-                </div>
-
-                {/* Action area */}
-                <div className="flex flex-col gap-3">
-                    <Typography variant="muted" className="text-xs">
-                        {t('page.consentNotice', { button: t('acceptButton') })}
-                    </Typography>
-                    <AcceptTermsButton redirectTo={redirectTo} hasBirthDate={Boolean(dbUser.birthDate)} />
-                </div>
-            </BaseSurface>
+            </IndustrialCard>
         </div>
     );
 }
