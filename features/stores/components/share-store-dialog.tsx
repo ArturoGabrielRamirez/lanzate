@@ -27,7 +27,7 @@ export function ShareStoreDialog({
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader className="mb-4">
+        <DialogHeader className="max-sm:mb-4">
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
             {storeName ? t("descriptionWithName", { storeName }) : t("description")}
