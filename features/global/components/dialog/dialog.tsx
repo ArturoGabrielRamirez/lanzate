@@ -254,7 +254,8 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
                 // Inside the body (often inside its <form>) the footer brings the space above its line itself
                 // sticky: when the sheet scrolls, the buttons stay in view (also nested in a <form> inside the body)
                 "sticky bottom-0 z-10 mt-auto flex-col items-stretch bg-card py-4 in-data-[slot=dialog-body]:mt-4",
-                !inStorefront && "industrial-corners-bottom",
+                // Only as a direct child of the sheet, where it really reaches the edge: nested in a body or a <form> it would draw a second pair above the sheet's own
+                !inStorefront && "[[data-slot=dialog-content]>&]:industrial-corners-bottom",
                 separator && "border-t border-border",
                 // The sheet's header already has a bottom line: right after it (no body) a second line would double it
                 "[[data-slot=dialog-header]+&]:border-t-0",
