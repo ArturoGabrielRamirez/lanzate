@@ -231,11 +231,12 @@ export function PaymentMethodConfigDialog({
 
                     {/* 6. Online store visibility (showInStorefront) — read by the storefront checkout and its server check */}
                     <Item
-                        variant="ghost"
-                        rounded="md"
-                        padding="md"
+                        variant="outline"
+                        rounded="none"
+                        padding="sm"
                         size="sm"
                         icon={<Store />}
+                        iconRounded="none"
                         iconVariant="primary"
                         label={t("storefrontVisibility.label")}
                         description={t("storefrontVisibility.description")}
