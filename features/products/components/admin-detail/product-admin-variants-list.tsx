@@ -58,6 +58,7 @@ export function ProductAdminVariantsList({ variants, storeId, productId, subdoma
       emptyState={
         <EmptyState
           size="compact"
+          rounded="control"
           icon={<Package className="h-4 w-4" />}
           title={t(PRODUCT_CARD_ROW_MESSAGES.NO_VARIANTS)}
         />

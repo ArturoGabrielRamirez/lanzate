@@ -29,7 +29,7 @@ function DetailListSection({
         <span aria-hidden="true" className="text-muted-foreground [&>svg]:size-4">
           {icon}
         </span>
-        <Title size="sm">{title}</Title>
+        <Title size="sm" tone="muted">{title}</Title>
         {count !== undefined && <Badge variant="outline" size="sm">{count}</Badge>}
         {action && <div className="ml-auto">{action}</div>}
       </div>
