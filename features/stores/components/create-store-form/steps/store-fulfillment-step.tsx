@@ -8,6 +8,7 @@ import { NumberField, SwitchField } from '@/features/global/components/form';
 import { Text } from "@/features/global/components/typography/text/text";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
+import { StoreStepHint } from "@/features/stores/components/create-store-form/store-step-hint";
 import { branchFulfillmentSchema } from "@/features/stores/schemas/branch.schema";
 import type { BranchFulfillmentInput } from "@/features/stores/schemas/branch.schema";
 
@@ -65,6 +66,7 @@ export function StoreFulfillmentStep() {
     return (
         <FormProvider {...methods}>
             <div className="space-y-4">
+                <StoreStepHint stepKey="fulfillment" />
                 {toggles.map((toggle, i) => (
                     <div key={toggle.key}>
                         {i > 0 && <div className="border-t" />}
