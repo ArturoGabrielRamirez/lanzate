@@ -188,7 +188,7 @@ export function InputField({
             {endText && <InputGroupText className="pr-2">{endText}</InputGroupText>}
             {endIcon && <InputGroupAddon align="inline-end">{endIcon}</InputGroupAddon>}
             {type === "password" && (
-              <InputGroupAddon align="inline-end">
+              <InputGroupAddon align="inline-end" className="has-[>button]:mr-0">
                 <InputGroupButton
                   variant="ghost"
                   aria-label={t("global.form.togglePasswordVisibility")}
@@ -200,7 +200,7 @@ export function InputField({
               </InputGroupAddon>
             )}
             {tooltip && (
-              <InputGroupAddon align="inline-end">
+              <InputGroupAddon align="inline-end" className="has-[>button]:mr-0">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <InputGroupButton
