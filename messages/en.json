@@ -83,9 +83,13 @@
       "content": "Toggle on-screen shortcut hints anytime you want a faster way to navigate."
     },
     "operations": {
+      "home": {
+        "title": "My Store",
+        "content": "Everything for daily operations: your dashboard, Branches, Employees, Cash registers, Shift history, Suppliers and Purchase Orders."
+      },
       "branches": {
         "title": "Branches",
-        "content": "Manage every physical location your store sells from here."
+        "content": "Manage every physical location your store sells from. This menu also holds Cash registers, Shift history, Suppliers and Purchase Orders."
       },
       "employees": {
         "title": "Employees",
@@ -93,15 +97,31 @@
       },
       "products": {
         "title": "Products",
-        "content": "Add, edit, and organize everything you sell."
+        "content": "Add, edit, and organize everything you sell. From here you also manage Batches and their reports, Promotions and Categories."
       },
       "orders": {
         "title": "Orders",
         "content": "Track every sale and manage fulfillment from here."
       },
+      "history": {
+        "title": "History",
+        "content": "Review everything that already happened in your store and export it when you need to."
+      },
+      "newSale": {
+        "title": "New Sale",
+        "content": "Open the register and ring up a sale in seconds, wherever you are."
+      },
+      "analytics": {
+        "title": "Analytics",
+        "content": "See an overview of how your store is selling and, if you use cash registers, the Balance."
+      },
       "settings": {
         "title": "Settings",
-        "content": "Configure your store's payments, appearance, and other details."
+        "content": "Adjust General, Appearance, Legal, Payments, Shipping and limits, Point of sale, Alerts and the Danger zone."
+      },
+      "settingsMobile": {
+        "title": "Settings",
+        "content": "Adjust General, Appearance, Legal, Payments, Shipping and limits, Point of sale, Alerts and the Danger zone. Your store's History is here too."
       }
     }
   },

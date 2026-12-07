@@ -87,9 +87,13 @@
       "content": "Activá o desactivá las ayudas de atajos en pantalla cuando quieras navegar más rápido."
     },
     "operations": {
+      "home": {
+        "title": "Mi tienda",
+        "content": "Todo lo de la operación diaria: tu panel, Sucursales, Empleados, Cajas, Historial de turnos, Proveedores y Órdenes a proveedor."
+      },
       "branches": {
         "title": "Sucursales",
-        "content": "Gestioná cada local físico desde el que vende tu tienda."
+        "content": "Gestioná cada local físico desde el que vende tu tienda. En este menú también están Cajas, Historial de turnos, Proveedores y Órdenes a proveedor."
       },
       "employees": {
         "title": "Empleados",
@@ -97,15 +101,31 @@
       },
       "products": {
         "title": "Productos",
-        "content": "Agregá, editá y organizá todo lo que vendés."
+        "content": "Agregá, editá y organizá todo lo que vendés. Desde acá también controlás Lotes y sus reportes, Campañas y Categorías."
       },
       "orders": {
         "title": "Órdenes",
         "content": "Seguí cada venta y gestioná el envío desde aquí."
       },
+      "history": {
+        "title": "Historial",
+        "content": "Consultá todo lo que ya pasó en tu tienda y exportalo cuando lo necesites."
+      },
+      "newSale": {
+        "title": "Nueva venta",
+        "content": "Abrí la caja y registrá una venta en segundos, esté donde esté."
+      },
+      "analytics": {
+        "title": "Analíticas",
+        "content": "Mirá el resumen de cómo vende tu tienda y, si tenés cajas, el Balance."
+      },
       "settings": {
         "title": "Configuración",
-        "content": "Configurá los pagos, la apariencia y otros detalles de tu tienda."
+        "content": "Ajustá General, Apariencia, Legales, Cobros, Envíos y límites, Punto de venta, Alertas y la Zona de peligro."
+      },
+      "settingsMobile": {
+        "title": "Configuración",
+        "content": "Ajustá General, Apariencia, Legales, Cobros, Envíos y límites, Punto de venta, Alertas y la Zona de peligro. Acá también está el Historial de tu tienda."
       }
     }
   },
