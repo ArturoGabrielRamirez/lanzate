@@ -267,7 +267,7 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
         // inside a <form> too) unless bleed={false}
         return cn(
             "flex-row flex-wrap items-center",
-            separator && "border-t border-border pt-4",
+            separator && "border-t border-border pt-6",
             bleed && "in-data-[slot=dialog-content]:-mx-6 in-data-[slot=dialog-content]:px-6",
             // A direct child lines its buttons up with the dialog's gutter (default the p-6 of the content).
             // A dialog without padding (p-0) declares --dialog-bleed:0px: then no negative margin, and the
