@@ -111,6 +111,21 @@ export function PaymentMethodsStep({ storeId }: PaymentMethodsStepProps) {
                     description={t("aliasTip")}
                 />
             )}
+            {firstMissing && (
+                <Item
+                    layout="horizontal"
+                    size="sm"
+                    padding="sm"
+                    rounded="none"
+                    iconRounded="none"
+                    variant="warning"
+                    icon={<AlertTriangle className="h-4 w-4" />}
+                    iconVariant="warning"
+                    description={tRoot(firstMissing)}
+                    role="alert"
+                    data-testid="payment-methods-missing-data"
+                />
+            )}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {methods.map((config) => {
                     const key = getKey(config);
@@ -230,13 +245,6 @@ export function PaymentMethodsStep({ storeId }: PaymentMethodsStepProps) {
                         onClick={() => setAddingName(null)}
                     />
                 </div>
-            )}
-
-            {firstMissing && (
-                <BaseSurface variant="warning" padding="sm" rounded="none" className="flex items-start gap-2 text-xs" data-testid="payment-methods-missing-data">
-                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-yellow-600 dark:text-yellow-400" />
-                    <span>{tRoot(firstMissing)}</span>
-                </BaseSurface>
             )}
 
             {openConfig && (
