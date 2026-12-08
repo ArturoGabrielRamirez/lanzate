@@ -78,6 +78,14 @@ mock.module('@/features/legal/services/get-legal-content.service', () => ({ getL
 mock.module('@/features/legal/utils/needs-terms-acceptance', () => ({ needsTermsAcceptance: (user: FakeUser) => user.termsOutdated }));
 mock.module('@/features/offline/components/offline-bootstrap', () => ({ OfflineBootstrap: () => null }));
 mock.module('@/features/offline/components/offline-freshness-stamp', () => ({ OfflineFreshnessStamp: () => null }));
+function ConnectivityProviderFake() {
+  return null;
+}
+function OfflineQueueProviderFake() {
+  return null;
+}
+mock.module('@/features/offline/providers/connectivity-provider', () => ({ ConnectivityProvider: ConnectivityProviderFake }));
+mock.module('@/features/offline/providers/offline-queue-provider', () => ({ OfflineQueueProvider: OfflineQueueProviderFake }));
 mock.module('@/features/onboarding/components/onboarding-auto-start', () => ({ OnboardingAutoStart: () => null }));
 mock.module('@/features/onboarding/components/onboarding-provider', () => ({ OnboardingProvider: () => null }));
 mock.module('@/features/onboarding/constants/build-onboarding-steps', () => ({ buildOnboardingSteps: () => [] }));
@@ -234,5 +242,54 @@ describe('PrivateShell parallel reads', () => {
     });
 
     await expect(run()).rejects.toThrow('terms read failed');
+  });
+});
+
+describe('PrivateShell offline providers (stage 7)', () => {
+  interface TreeNode {
+    type?: unknown;
+    props?: { children?: unknown };
+  }
+
+  /** Types from the root down to the first element of `target` (the path of ancestors), or `null` if it is not in the tree. */
+  function pathTo(node: unknown, target: unknown, path: unknown[] = []): unknown[] | null {
+    if (Array.isArray(node)) {
+      for (const child of node) {
+        const found = pathTo(child, target, path);
+        if (found) return found;
+      }
+      return null;
+    }
+    if (!node || typeof node !== 'object') return null;
+    const element = node as TreeNode;
+    if (element.type === target) return path;
+
+    return pathTo(element.props?.children, target, [...path, element.type]);
+  }
+
+  it('mounts ConnectivityProvider outside OfflineQueueProvider, and the header and the bootstrap inside both', async () => {
+    // Earlier tests leave their failing implementations on these two fakes.
+    state.getLegalContent.mockImplementation(async () => ({ version: '1' }));
+    state.getTranslations.mockImplementation(async () => (key: string) => key);
+
+    const tree = await run();
+    const queuePath = pathTo(tree, OfflineQueueProviderFake);
+
+    expect(queuePath).not.toBeNull();
+    expect(queuePath).toContain(ConnectivityProviderFake);
+
+    const bootstrapFake = (await import('@/features/offline/components/offline-bootstrap')).OfflineBootstrap;
+    const bootstrapPath = pathTo(tree, bootstrapFake);
+
+    expect(bootstrapPath).toContain(ConnectivityProviderFake);
+    expect(bootstrapPath).toContain(OfflineQueueProviderFake);
+
+    const headerFake = (await import('@/features/layout/components')).PrivateHeader;
+    const headerPath = pathTo(tree, headerFake);
+
+    expect(headerPath).toContain(ConnectivityProviderFake);
+    expect(headerPath).toContain(OfflineQueueProviderFake);
+    // The connectivity provider is above the queue provider (the queue reads the connection).
+    expect(headerPath!.indexOf(ConnectivityProviderFake)).toBeLessThan(headerPath!.indexOf(OfflineQueueProviderFake));
   });
 });

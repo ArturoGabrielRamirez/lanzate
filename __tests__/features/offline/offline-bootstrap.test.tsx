@@ -12,8 +12,10 @@
 
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
 
+import { ConnectivityHarness, setHarnessConnectivity, simulateConnectionBack } from '@/__tests__/helpers/connectivity-harness';
 import { cleanup, render, waitFor } from '@/__tests__/helpers/render-with-intl';
 import { PRELOAD_MAX_RETRIES, PRELOAD_RETRY_DELAY_MS } from '@/features/offline/constants/offline.constants';
+import { DEFAULT_OFFLINE_QUEUE_CONTEXT, OfflineQueueContext } from '@/features/offline/providers/offline-queue-context';
 import type { RunOfflinePreloadParams, RunOfflinePreloadResult } from '@/features/offline/services/run-offline-preload';
 
 const log: string[] = [];
@@ -95,9 +97,19 @@ function setOnLine(value: boolean) {
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, value });
 }
 
+/** The connection came back: the browser says online and the connectivity provider goes from not-online to `online`. */
 function fireOnline() {
   setOnLine(true);
-  window.dispatchEvent(new window.Event('online'));
+  simulateConnectionBack();
+}
+
+/** The bootstrap inside a connectivity provider the test drives (`online` is a status change, not a bare event). */
+function renderBootstrap(initial: 'online' | 'offline' = 'online') {
+  return render(
+    <ConnectivityHarness initial={initial}>
+      <OfflineBootstrap />
+    </ConnectivityHarness>
+  );
 }
 
 /** The retry timers the component sets (delay PRELOAD_RETRY_DELAY_MS) are captured, not waited for. */
@@ -206,7 +218,7 @@ afterEach(() => {
 describe('OfflineBootstrap startup', () => {
   it('development: only removes the worker and the caches, registers and runs nothing', async () => {
     runtimeEnv.NODE_ENV = 'development';
-    render(<OfflineBootstrap />);
+    renderBootstrap();
 
     await waitFor(() => expect(unregisterServiceWorkerAndCaches).toHaveBeenCalledTimes(1));
     await settle();
@@ -217,7 +229,7 @@ describe('OfflineBootstrap startup', () => {
   });
 
   it('production, online, with an owner: the online listener first, then register, the offline screen, delete of other owners, SET_OWNER, persist, preload (in that order)', async () => {
-    render(<OfflineBootstrap />);
+    renderBootstrap();
 
     await waitFor(() => expect(calls()).toBe(1));
 
@@ -239,7 +251,7 @@ describe('OfflineBootstrap startup', () => {
 
   it('hands the preload the owner, the locale, the remembered store, the real storage and the session-cookie check', async () => {
     window.localStorage.setItem('pos:lastStore:owner-1', 'store-9');
-    render(<OfflineBootstrap />);
+    renderBootstrap();
 
     await waitFor(() => expect(calls()).toBe(1));
 
@@ -260,7 +272,7 @@ describe('OfflineBootstrap startup', () => {
   });
 
   it('the actions it gives the preload are the real server actions (each call goes through)', async () => {
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(calls()).toBe(1));
 
     const { actions } = runOfflinePreload.mock.calls[0][0];
@@ -280,7 +292,7 @@ describe('OfflineBootstrap startup', () => {
 
   it('production without service worker support: no register and no offline screen, but the owner and the preload still run', async () => {
     isServiceWorkerSupported.mockImplementation(() => false);
-    render(<OfflineBootstrap />);
+    renderBootstrap();
 
     await waitFor(() => expect(calls()).toBe(1));
 
@@ -290,7 +302,7 @@ describe('OfflineBootstrap startup', () => {
 
   it('no owner (no session): the screen is requested and nothing else (no SET_OWNER, no persist, no preload)', async () => {
     getQueueOwnerId.mockImplementation(async () => null);
-    render(<OfflineBootstrap />);
+    renderBootstrap();
 
     await waitFor(() => expect(sent).toHaveLength(1));
     await settle();
@@ -303,7 +315,7 @@ describe('OfflineBootstrap startup', () => {
 
   it('offline: no screen request and no preload, but the owner is still recorded for the worker', async () => {
     setOnLine(false);
-    render(<OfflineBootstrap />);
+    renderBootstrap('offline');
 
     await waitFor(() => expect(sent).toHaveLength(1));
     await settle();
@@ -318,7 +330,7 @@ describe('OfflineBootstrap startup', () => {
 
     getQueueOwnerId.mockImplementation(() => new Promise<string>((resolve) => (release = resolve)));
 
-    const { unmount } = render(<OfflineBootstrap />);
+    const { unmount } = renderBootstrap();
 
     await waitFor(() => expect(getQueueOwnerId).toHaveBeenCalled());
     unmount();
@@ -336,7 +348,7 @@ describe('OfflineBootstrap startup', () => {
       runOfflinePreload.mockImplementationOnce(async () => {
         throw new Error('boom');
       });
-      render(<OfflineBootstrap />);
+      renderBootstrap();
       await waitFor(() => expect(calls()).toBe(1));
       await settle();
 
@@ -351,7 +363,7 @@ describe('OfflineBootstrap startup', () => {
 describe('OfflineBootstrap online event', () => {
   it('registered even when the owner could not be worked out; once the owner is known, `online` runs the preload', async () => {
     getQueueOwnerId.mockImplementation(async () => null);
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await settle();
 
     expect(runOfflinePreload).not.toHaveBeenCalled();
@@ -368,7 +380,7 @@ describe('OfflineBootstrap online event', () => {
 
   it('the first mount was offline: the connection coming back runs the preload', async () => {
     setOnLine(false);
-    render(<OfflineBootstrap />);
+    renderBootstrap('offline');
     await settle();
 
     expect(runOfflinePreload).not.toHaveBeenCalled();
@@ -382,7 +394,7 @@ describe('OfflineBootstrap online event', () => {
     let finish: (result: RunOfflinePreloadResult) => void = () => {};
 
     runOfflinePreload.mockImplementation(() => new Promise<RunOfflinePreloadResult>((resolve) => (finish = resolve)));
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(calls()).toBe(1));
 
     fireOnline();
@@ -397,7 +409,7 @@ describe('OfflineBootstrap online event', () => {
   });
 
   it('`online` resolves the owner again each time it is needed but sets the owner up only once while it works', async () => {
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(calls()).toBe(1));
     await settle();
 
@@ -416,7 +428,7 @@ describe('OfflineBootstrap retries after the preload is cut', () => {
     ['aborted', { status: 'aborted' } as RunOfflinePreloadResult],
   ])('%s: tries again after PRELOAD_RETRY_DELAY_MS, resolving the owner again', async (_name, result) => {
     runOfflinePreload.mockImplementationOnce(async () => result);
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(retryTimers).toHaveLength(1));
 
     expect(calls()).toBe(1);
@@ -431,7 +443,7 @@ describe('OfflineBootstrap retries after the preload is cut', () => {
 
   it('a retry that finds no owner (the person signed out) stops there', async () => {
     runOfflinePreload.mockImplementationOnce(async () => ({ status: 'aborted' }));
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(retryTimers).toHaveLength(1));
 
     getQueueOwnerId.mockImplementation(async () => null);
@@ -444,7 +456,7 @@ describe('OfflineBootstrap retries after the preload is cut', () => {
 
   it('at most PRELOAD_MAX_RETRIES retries, one timer at a time', async () => {
     runOfflinePreload.mockImplementation(async () => ({ status: 'aborted' }));
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(retryTimers).toHaveLength(1));
 
     for (let attempt = 1; attempt <= PRELOAD_MAX_RETRIES; attempt += 1) {
@@ -463,7 +475,7 @@ describe('OfflineBootstrap retries after the preload is cut', () => {
     const finish: Array<(result: RunOfflinePreloadResult) => void> = [];
 
     runOfflinePreload.mockImplementation(() => new Promise<RunOfflinePreloadResult>((resolve) => finish.push(resolve)));
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(calls()).toBe(1));
 
     finish[0]({ status: 'aborted' });
@@ -487,7 +499,7 @@ describe('OfflineBootstrap retries after the preload is cut', () => {
     ['failed (not-authenticated)', { status: 'failed', reason: 'not-authenticated' } as RunOfflinePreloadResult],
   ])('%s does not schedule a retry (it waits for `online` or the next mount)', async (_name, result) => {
     runOfflinePreload.mockImplementation(async () => result);
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(calls()).toBe(1));
     await settle();
 
@@ -497,7 +509,7 @@ describe('OfflineBootstrap retries after the preload is cut', () => {
   it('unmounting clears the pending retry timer and the retry never runs', async () => {
     runOfflinePreload.mockImplementation(async () => ({ status: 'aborted' }));
 
-    const { unmount } = render(<OfflineBootstrap />);
+    const { unmount } = renderBootstrap();
 
     await waitFor(() => expect(retryTimers).toHaveLength(1));
     unmount();
@@ -514,7 +526,7 @@ describe('OfflineBootstrap retries after the preload is cut', () => {
     const removeSpy = spyOn(window, 'removeEventListener');
 
     try {
-      const { unmount } = render(<OfflineBootstrap />);
+      const { unmount } = renderBootstrap();
 
       await waitFor(() => expect(calls()).toBe(1));
       unmount();
@@ -538,7 +550,7 @@ describe('OfflineBootstrap revalidation', () => {
 
   it('a revalidation that got no server answer does not start the throttle: the next focus revalidates again', async () => {
     revalidateOfflineAccess.mockImplementation(async () => 'no-response');
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
     await settle();
 
@@ -551,7 +563,7 @@ describe('OfflineBootstrap revalidation', () => {
       throw new Error('network');
     });
     const warn = spyOn(console, 'warn').mockImplementation(() => {});
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
     await settle();
 
@@ -561,7 +573,7 @@ describe('OfflineBootstrap revalidation', () => {
   });
 
   it('an answered revalidation throttles focus (only the preload runs) but `online` ignores the throttle', async () => {
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
     await settle();
 
@@ -576,7 +588,7 @@ describe('OfflineBootstrap revalidation', () => {
   it('focus and visibilitychange firing together share one revalidation and preload', async () => {
     let release: (value: 'answered') => void = () => {};
     revalidateOfflineAccess.mockImplementation(() => new Promise((resolve) => { release = resolve }));
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
 
     fireFocus();
@@ -595,7 +607,7 @@ describe('OfflineBootstrap revalidation', () => {
   it('a run that got no answer (the request timed out) does not stop a later `online` from revalidating', async () => {
     let timeOut: (value: 'no-response') => void = () => {};
     revalidateOfflineAccess.mockImplementationOnce(() => new Promise((resolve) => { timeOut = resolve }));
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
 
     fireOnline();
@@ -609,7 +621,7 @@ describe('OfflineBootstrap revalidation', () => {
   it('a burst of `online` events during a run produces ONE extra revalidation', async () => {
     let release: (value: 'answered') => void = () => {};
     revalidateOfflineAccess.mockImplementationOnce(() => new Promise((resolve) => { release = resolve }));
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
 
     fireOnline();
@@ -634,7 +646,7 @@ describe('OfflineBootstrap revalidation', () => {
 
       return new Promise((resolve) => { release = resolve });
     });
-    const { unmount } = render(<OfflineBootstrap />);
+    const { unmount } = renderBootstrap();
     await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
 
     fireOnline();
@@ -659,7 +671,7 @@ describe('OfflineBootstrap revalidation', () => {
 
       return 'answered';
     });
-    render(<OfflineBootstrap />);
+    renderBootstrap();
     await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
     await settle();
 
@@ -669,5 +681,123 @@ describe('OfflineBootstrap revalidation', () => {
 
     expect(error).toHaveBeenCalledTimes(1);
     error.mockRestore();
+  });
+});
+
+describe('OfflineBootstrap and the connectivity provider (stage 7)', () => {
+  it('a bare `online` window event does nothing: only the provider going back to `online` revalidates and preloads', async () => {
+    renderBootstrap();
+    await waitFor(() => expect(calls()).toBe(1));
+    await settle();
+
+    window.dispatchEvent(new window.Event('online'));
+    await settle();
+
+    expect(calls()).toBe(1);
+    expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1);
+  });
+
+  it('`unreachable` -> `online` also counts as the connection coming back', async () => {
+    renderBootstrap();
+    await waitFor(() => expect(calls()).toBe(1));
+    await settle();
+
+    setHarnessConnectivity('unreachable');
+    await settle();
+    expect(calls()).toBe(1);
+
+    setHarnessConnectivity('online');
+    await waitFor(() => expect(calls()).toBe(2));
+    expect(revalidateOfflineAccess).toHaveBeenCalledTimes(2);
+  });
+
+  it('`online` -> `offline` does not revalidate or preload', async () => {
+    renderBootstrap();
+    await waitFor(() => expect(calls()).toBe(1));
+    await settle();
+
+    setOnLine(false);
+    setHarnessConnectivity('offline');
+    await settle();
+
+    expect(calls()).toBe(1);
+    expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1);
+  });
+
+  describe('needsLogin mark', () => {
+    const markNeedsLogin = mock(() => undefined);
+    const clearNeedsLogin = mock(() => undefined);
+
+    function renderWithQueue() {
+      return render(
+        <ConnectivityHarness>
+          <OfflineQueueContext.Provider value={{ ...DEFAULT_OFFLINE_QUEUE_CONTEXT, markNeedsLogin, clearNeedsLogin }}>
+            <OfflineBootstrap />
+          </OfflineQueueContext.Provider>
+        </ConnectivityHarness>
+      );
+    }
+
+    beforeEach(() => {
+      markNeedsLogin.mockClear();
+      clearNeedsLogin.mockClear();
+    });
+
+    it('NOT_AUTHENTICATED in the revalidation (onExpired) marks needsLogin and does not clear it', async () => {
+      const { toast } = await import('sonner');
+      const error = spyOn(toast, 'error').mockImplementation((() => '') as typeof toast.error);
+
+      revalidateOfflineAccess.mockImplementation(async (options: unknown) => {
+        (options as { onExpired: () => void }).onExpired();
+
+        return 'answered';
+      });
+      renderWithQueue();
+      await waitFor(() => expect(markNeedsLogin).toHaveBeenCalledTimes(1));
+      await settle();
+
+      expect(clearNeedsLogin).not.toHaveBeenCalled();
+      error.mockRestore();
+    });
+
+    it('marks every time (the toast shows once per mount, the mark does not)', async () => {
+      const { toast } = await import('sonner');
+      const error = spyOn(toast, 'error').mockImplementation((() => '') as typeof toast.error);
+
+      revalidateOfflineAccess.mockImplementation(async (options: unknown) => {
+        (options as { onExpired: () => void }).onExpired();
+
+        return 'answered';
+      });
+      renderWithQueue();
+      await waitFor(() => expect(markNeedsLogin).toHaveBeenCalledTimes(1));
+      await settle();
+
+      fireOnline();
+      await waitFor(() => expect(markNeedsLogin).toHaveBeenCalledTimes(2));
+      expect(error).toHaveBeenCalledTimes(1);
+      error.mockRestore();
+    });
+
+    it('an answered revalidation without expiry clears the mark (the session is back)', async () => {
+      renderWithQueue();
+      await waitFor(() => expect(clearNeedsLogin).toHaveBeenCalledTimes(1));
+
+      expect(markNeedsLogin).not.toHaveBeenCalled();
+    });
+
+    it('a revalidation that got no answer or was cut does not clear the mark', async () => {
+      revalidateOfflineAccess.mockImplementation(async () => 'no-response');
+      renderWithQueue();
+      await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
+      await settle();
+
+      revalidateOfflineAccess.mockImplementation(async () => 'cut');
+      fireOnline();
+      await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(2));
+      await settle();
+
+      expect(clearNeedsLogin).not.toHaveBeenCalled();
+    });
   });
 });

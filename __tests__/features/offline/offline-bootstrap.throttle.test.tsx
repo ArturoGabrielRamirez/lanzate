@@ -9,6 +9,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test'
 
+import { ConnectivityHarness, simulateConnectionBack } from '@/__tests__/helpers/connectivity-harness'
 import { cleanup, render, waitFor } from '@/__tests__/helpers/render-with-intl'
 
 const revalidateOfflineAccess = mock(async (_options: unknown): Promise<'answered' | 'no-response' | 'cut'> => 'answered')
@@ -54,10 +55,15 @@ function setVisibility(state: 'visible' | 'hidden') {
 
 const fireFocus = () => window.dispatchEvent(new window.Event('focus'))
 const fireVisibility = () => document.dispatchEvent(new window.Event('visibilitychange'))
-const fireOnline = () => window.dispatchEvent(new window.Event('online'))
+/** The connection came back: the connectivity provider goes from not-online to `online`. */
+const fireOnline = () => simulateConnectionBack()
 
 async function mountAndWaitFirstRevalidation() {
-  render(<OfflineBootstrap />)
+  render(
+    <ConnectivityHarness>
+      <OfflineBootstrap />
+    </ConnectivityHarness>,
+  )
   await waitFor(() => expect(revalidations()).toBe(1))
   await settle()
 }
