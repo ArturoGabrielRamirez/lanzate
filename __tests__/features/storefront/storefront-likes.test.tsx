@@ -11,15 +11,15 @@ import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 type Result = { hasError: boolean; message: string; payload: unknown };
 
 let myLikes: Result;
-let productToggle: Result;
+let variantToggle: Result;
 const getMyStoreLikesAction = mock(async () => myLikes);
-const toggleProductLikeAction = mock(async (_productId: string) => productToggle);
-const toggleStoreLikeAction = mock(async (_storeId: string) => productToggle);
+const toggleVariantLikeAction = mock(async (_variantId: string) => variantToggle);
+const toggleStoreLikeAction = mock(async (_storeId: string) => variantToggle);
 
 mock.module('@/features/likes/actions', () =>
   mockBarrelExports('features/likes/actions/index.ts', {
     getMyStoreLikesAction,
-    toggleProductLikeAction,
+    toggleVariantLikeAction,
     toggleStoreLikeAction,
   }),
 );
@@ -36,10 +36,10 @@ const ok = (payload: unknown): Result => ({ hasError: false, message: 'ok', payl
 const assign = mock((_url: string) => {});
 
 beforeEach(() => {
-  myLikes = ok({ authenticated: true, productIds: [], storeLiked: false });
-  productToggle = ok({ liked: true, count: 5 });
+  myLikes = ok({ authenticated: true, variantIds: [], storeLiked: false });
+  variantToggle = ok({ liked: true, count: 5 });
   getMyStoreLikesAction.mockClear();
-  toggleProductLikeAction.mockClear();
+  toggleVariantLikeAction.mockClear();
   toggleStoreLikeAction.mockClear();
   assign.mockClear();
   Object.defineProperty(window, 'location', {
@@ -50,7 +50,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const renderHeart = (props: { kind: 'product' | 'store'; productId?: string; initialCount?: number }) =>
+const renderHeart = (props: { kind: 'variant' | 'store'; variantId?: string; initialCount?: number }) =>
   render(
     <StorefrontLikesProvider storeId="store-1">
       <StorefrontLikeButton {...props} />
@@ -59,14 +59,14 @@ const renderHeart = (props: { kind: 'product' | 'store'; productId?: string; ini
 
 describe('StorefrontLikeButton', () => {
   it('draws nothing outside the provider', () => {
-    render(<StorefrontLikeButton kind="product" productId="p1" />);
+    render(<StorefrontLikeButton kind="variant" variantId="v1" />);
 
     expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('is disabled until the first read of the likes finishes, then shows the liked state', async () => {
-    myLikes = ok({ authenticated: true, productIds: ['p1'], storeLiked: false });
-    renderHeart({ kind: 'product', productId: 'p1' });
+    myLikes = ok({ authenticated: true, variantIds: ['v1'], storeLiked: false });
+    renderHeart({ kind: 'variant', variantId: 'v1' });
 
     expect(screen.getByRole('button').hasAttribute('disabled')).toBe(true);
 
@@ -75,40 +75,40 @@ describe('StorefrontLikeButton', () => {
     expect(pressed.hasAttribute('disabled')).toBe(false);
   });
 
-  it('likes a product: heart on at once, action called, the total comes from the server', async () => {
-    renderHeart({ kind: 'product', productId: 'p1', initialCount: 4 });
+  it('likes a variant: heart on at once, action called, the total comes from the server', async () => {
+    renderHeart({ kind: 'variant', variantId: 'v1', initialCount: 4 });
 
     fireEvent.click(await screen.findByRole('button', { name: L.likeProduct }));
 
-    await waitFor(() => expect(toggleProductLikeAction).toHaveBeenCalledWith('p1'));
+    await waitFor(() => expect(toggleVariantLikeAction).toHaveBeenCalledWith('v1'));
     const heart = await screen.findByRole('button', { name: L.unlikeProduct });
     expect(heart.textContent).toContain('5');
   });
 
   it('goes back when the server refuses the like', async () => {
-    productToggle = { hasError: true, message: 'likes.errors.ownStore', payload: null };
-    renderHeart({ kind: 'product', productId: 'p1' });
+    variantToggle = { hasError: true, message: 'likes.errors.ownStore', payload: null };
+    renderHeart({ kind: 'variant', variantId: 'v1' });
 
     fireEvent.click(await screen.findByRole('button', { name: L.likeProduct }));
 
-    await waitFor(() => expect(toggleProductLikeAction).toHaveBeenCalled());
+    await waitFor(() => expect(toggleVariantLikeAction).toHaveBeenCalled());
     const heart = await screen.findByRole('button', { name: L.likeProduct });
     expect(heart.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('sends a visitor without session to log in, without calling the action', async () => {
-    myLikes = ok({ authenticated: false, productIds: [], storeLiked: false });
-    renderHeart({ kind: 'product', productId: 'p1' });
+    myLikes = ok({ authenticated: false, variantIds: [], storeLiked: false });
+    renderHeart({ kind: 'variant', variantId: 'v1' });
 
     fireEvent.click(await screen.findByRole('button', { name: L.likeProduct }));
 
-    expect(toggleProductLikeAction).not.toHaveBeenCalled();
+    expect(toggleVariantLikeAction).not.toHaveBeenCalled();
     expect(assign).toHaveBeenCalledTimes(1);
     expect(String(assign.mock.calls[0][0])).toContain('/login');
   });
 
   it('likes the store with its own action', async () => {
-    productToggle = ok({ liked: true, count: 9 });
+    variantToggle = ok({ liked: true, count: 9 });
     renderHeart({ kind: 'store' });
 
     fireEvent.click(await screen.findByRole('button', { name: L.likeStore }));

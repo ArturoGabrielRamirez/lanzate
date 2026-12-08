@@ -19,7 +19,7 @@ import { getMyStoreLikesData } from '@/features/likes/data';
 import { toggleStoreLikeSchema } from '@/features/likes/schemas';
 import type { MyStoreLikes } from '@/features/likes/types';
 
-const NO_LIKES: MyStoreLikes = { authenticated: false, productIds: [], storeLiked: false };
+const NO_LIKES: MyStoreLikes = { authenticated: false, variantIds: [], storeLiked: false };
 
 export async function getMyStoreLikesAction(storeId: string) {
   return actionWrapper<MyStoreLikes>(async () => {

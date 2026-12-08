@@ -1,25 +1,26 @@
 /**
- * Get Likeable Product Data Function
+ * Get Likeable Variant Data Function
  *
- * Reads a product (whatever its state) with what is needed to decide if `userId` may add a new like:
+ * Reads a variant (whatever its state) with what is needed to decide if `userId` may add a new like:
  * whether it is visible to the public and whether the user is staff of its store. Returns null when the
- * product does not exist.
+ * variant does not exist.
  *
- * @param productId - Database ID of the product
+ * @param variantId - Database ID of the variant
  * @param userId    - Database ID of the user who likes
  */
 
 import { prisma } from '@/features/core';
-import type { LikeableProduct } from '@/features/likes/types';
+import type { LikeableVariant } from '@/features/likes/types';
 
-export async function getLikeableProductData(productId: string, userId: string): Promise<LikeableProduct | null> {
-  const product = await prisma.product.findUnique({
-    where: { id: productId },
+export async function getLikeableVariantData(variantId: string, userId: string): Promise<LikeableVariant | null> {
+  const variant = await prisma.productVariant.findUnique({
+    where: { id: variantId },
     select: {
       id: true,
+      productId: true,
       storeId: true,
-      status: true,
       deletedAt: true,
+      product: { select: { status: true, deletedAt: true } },
       store: {
         select: {
           ownerId: true,
@@ -32,13 +33,15 @@ export async function getLikeableProductData(productId: string, userId: string):
     },
   });
 
-  if (!product) return null;
+  if (!variant) return null;
 
-  const { store } = product;
+  const { product, store } = variant;
   return {
-    id: product.id,
-    storeId: product.storeId,
+    id: variant.id,
+    productId: variant.productId,
+    storeId: variant.storeId,
     isAvailable:
+      !variant.deletedAt &&
       product.status === 'ACTIVE' &&
       !product.deletedAt &&
       store.isEnabled &&

@@ -1,5 +1,5 @@
 /**
- * toggleProductLikeService / toggleStoreLikeService
+ * toggleVariantLikeService / toggleStoreLikeService
  *
  * Removing a like is always allowed; a new like needs the target to be public and the user not to be
  * staff of the store. The services only decide `canCreate` and translate a blocked write into an error.
@@ -9,77 +9,77 @@ import { beforeEach, describe, expect, it, mock } from 'bun:test';
 
 import { mockBarrelExports } from '@/__tests__/helpers/mock-barrel-exports';
 
-type Likeable = { id: string; storeId?: string; isAvailable: boolean; isStoreStaff: boolean } | null;
+type Likeable = { id: string; productId?: string; storeId?: string; isAvailable: boolean; isStoreStaff: boolean } | null;
 
-let product: Likeable;
+let variant: Likeable;
 let store: Likeable;
 let outcome: 'liked' | 'unliked' | 'blocked';
 
-const toggleProduct = mock(async (_input: { canCreate: boolean; storeId: string }) => ({ outcome, count: 7 }));
+const toggleVariant = mock(async (_input: { canCreate: boolean; storeId: string; productId: string; variantId: string }) => ({ outcome, count: 7 }));
 const toggleStore = mock(async (_input: { canCreate: boolean }) => ({ outcome, count: 3 }));
 
 mock.module('@/features/likes/data', () =>
   mockBarrelExports('features/likes/data/index.ts', {
-    getLikeableProductData: mock(async () => product),
+    getLikeableVariantData: mock(async () => variant),
     getLikeableStoreData: mock(async () => store),
-    toggleProductLikeData: toggleProduct,
+    toggleVariantLikeData: toggleVariant,
     toggleStoreLikeData: toggleStore,
   }),
 );
 
-const { toggleProductLikeService } = await import('@/features/likes/services/toggle-product-like.service');
+const { toggleVariantLikeService } = await import('@/features/likes/services/toggle-variant-like.service');
 const { toggleStoreLikeService } = await import('@/features/likes/services/toggle-store-like.service');
 
-describe('toggleProductLikeService', () => {
+describe('toggleVariantLikeService', () => {
   beforeEach(() => {
-    product = { id: 'p1', storeId: 's1', isAvailable: true, isStoreStaff: false };
+    variant = { id: 'v1', productId: 'p1', storeId: 's1', isAvailable: true, isStoreStaff: false };
     outcome = 'liked';
-    toggleProduct.mockClear();
+    toggleVariant.mockClear();
   });
 
-  it('gives a like on an available product to someone who is not staff', async () => {
-    const result = await toggleProductLikeService('u1', 'p1');
+  it('gives a like on an available variant to someone who is not staff', async () => {
+    const result = await toggleVariantLikeService('u1', 'v1');
 
     expect(result).toEqual({ liked: true, count: 7 });
-    expect(toggleProduct.mock.calls[0][0]).toMatchObject({ canCreate: true, storeId: 's1' });
+    expect(toggleVariant.mock.calls[0][0]).toMatchObject({ canCreate: true, storeId: 's1', productId: 'p1', variantId: 'v1' });
   });
 
   it('reports an unlike', async () => {
     outcome = 'unliked';
 
-    expect(await toggleProductLikeService('u1', 'p1')).toEqual({ liked: false, count: 7 });
+    expect(await toggleVariantLikeService('u1', 'v1')).toEqual({ liked: false, count: 7 });
   });
 
-  it('still lets the data layer remove a like on a product that is no longer available', async () => {
-    product = { id: 'p1', storeId: 's1', isAvailable: false, isStoreStaff: false };
+  it('still lets the data layer remove a like on a variant that is no longer available', async () => {
+    variant = { id: 'v1', productId: 'p1', storeId: 's1', isAvailable: false, isStoreStaff: false };
     outcome = 'unliked';
 
-    const result = await toggleProductLikeService('u1', 'p1');
+    const result = await toggleVariantLikeService('u1', 'v1');
 
     expect(result.liked).toBe(false);
-    expect(toggleProduct.mock.calls[0][0].canCreate).toBe(false);
+    expect(toggleVariant.mock.calls[0][0].canCreate).toBe(false);
   });
 
-  it('refuses a new like on a product that is not available', async () => {
-    product = { id: 'p1', storeId: 's1', isAvailable: false, isStoreStaff: false };
+  it('refuses a new like on a variant that is not available', async () => {
+    variant = { id: 'v1', productId: 'p1', storeId: 's1', isAvailable: false, isStoreStaff: false };
     outcome = 'blocked';
 
-    await expect(toggleProductLikeService('u1', 'p1')).rejects.toThrow('likes.errors.notAvailable');
+    await expect(toggleVariantLikeService('u1', 'v1')).rejects.toThrow('likes.errors.notAvailable');
   });
 
-  it('refuses a new like from the staff of the product\'s store', async () => {
-    product = { id: 'p1', storeId: 's1', isAvailable: true, isStoreStaff: true };
+  it('refuses a new like from the staff of the variant\'s store', async () => {
+    variant = { id: 'v1', productId: 'p1', storeId: 's1', isAvailable: true, isStoreStaff: true };
     outcome = 'blocked';
 
-    await expect(toggleProductLikeService('u1', 'p1')).rejects.toThrow('likes.errors.ownStore');
-    expect(toggleProduct.mock.calls[0][0].canCreate).toBe(false);
+    await expect(toggleVariantLikeService('u1', 'v1')).rejects.toThrow('likes.errors.ownStore');
+    expect(toggleVariant.mock.calls[0][0].canCreate).toBe(false);
   });
 
-  it('fails for a product that does not exist', async () => {
-    product = null;
+  it('fails for a variant that does not exist', async () => {
+    variant = null;
 
-    await expect(toggleProductLikeService('u1', 'ghost')).rejects.toThrow('likes.errors.productNotFound');
-    expect(toggleProduct).not.toHaveBeenCalled();
+    await expect(toggleVariantLikeService('u1', 'ghost')).rejects.toThrow('likes.errors.productNotFound');
+    expect(toggleVariant).not.toHaveBeenCalled();
   });
 });
 

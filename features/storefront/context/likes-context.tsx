@@ -19,7 +19,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import { getMyStoreLikesAction, toggleProductLikeAction, toggleStoreLikeAction } from '@/features/likes/actions';
+import { getMyStoreLikesAction, toggleVariantLikeAction, toggleStoreLikeAction } from '@/features/likes/actions';
 import type { StorefrontLikesContextValue, StorefrontLikesProviderProps } from '@/features/storefront/types/storefront.types';
 import { buildStorefrontAuthUrl } from '@/features/storefront/utils/storefront-auth-url';
 
@@ -30,7 +30,7 @@ export function StorefrontLikesProvider({ storeId, children }: StorefrontLikesPr
     const t = useTranslations();
     const [ready, setReady] = useState(false);
     const [authenticated, setAuthenticated] = useState(false);
-    const [productIds, setProductIds] = useState<Set<string>>(() => new Set());
+    const [variantIds, setVariantIds] = useState<Set<string>>(() => new Set());
     const [storeLiked, setStoreLiked] = useState(false);
     const [counts, setCounts] = useState<Record<string, number>>({});
     // A heart that is mid-request ignores more clicks
@@ -42,7 +42,7 @@ export function StorefrontLikesProvider({ storeId, children }: StorefrontLikesPr
             .then((result) => {
                 if (cancelled || result.hasError || !result.payload) return;
                 setAuthenticated(result.payload.authenticated);
-                setProductIds(new Set(result.payload.productIds));
+                setVariantIds(new Set(result.payload.variantIds));
                 setStoreLiked(result.payload.storeLiked);
             })
             .catch(() => {})
@@ -58,32 +58,32 @@ export function StorefrontLikesProvider({ storeId, children }: StorefrontLikesPr
         window.location.assign(buildStorefrontAuthUrl({ page: 'login', locale, currentUrl: window.location.href }));
     }, [locale]);
 
-    const toggleProduct = useCallback(
-        async (productId: string) => {
+    const toggleVariant = useCallback(
+        async (variantId: string) => {
             if (!authenticated) return goToLogin();
-            const key = `product:${productId}`;
+            const key = `variant:${variantId}`;
             if (pending.current.has(key)) return;
             pending.current.add(key);
 
-            const wasLiked = productIds.has(productId);
+            const wasLiked = variantIds.has(variantId);
             const setLiked = (liked: boolean) =>
-                setProductIds((current) => {
+                setVariantIds((current) => {
                     const next = new Set(current);
-                    if (liked) next.add(productId);
-                    else next.delete(productId);
+                    if (liked) next.add(variantId);
+                    else next.delete(variantId);
                     return next;
                 });
 
             setLiked(!wasLiked);
             try {
-                const result = await toggleProductLikeAction(productId);
+                const result = await toggleVariantLikeAction(variantId);
                 if (result.hasError || !result.payload) {
                     setLiked(wasLiked);
                     toast.error(t(result.message as never));
                 } else {
                     setLiked(result.payload.liked);
                     const { count } = result.payload;
-                    setCounts((current) => ({ ...current, [productId]: count }));
+                    setCounts((current) => ({ ...current, [variantId]: count }));
                 }
             } catch {
                 setLiked(wasLiked);
@@ -91,7 +91,7 @@ export function StorefrontLikesProvider({ storeId, children }: StorefrontLikesPr
                 pending.current.delete(key);
             }
         },
-        [authenticated, goToLogin, productIds, t],
+        [authenticated, goToLogin, variantIds, t],
     );
 
     const toggleStore = useCallback(async () => {
@@ -121,12 +121,12 @@ export function StorefrontLikesProvider({ storeId, children }: StorefrontLikesPr
             ready,
             authenticated,
             storeLiked,
-            isProductLiked: (productId) => productIds.has(productId),
-            productCount: (productId) => counts[productId],
-            toggleProduct,
+            isVariantLiked: (variantId) => variantIds.has(variantId),
+            variantCount: (variantId) => counts[variantId],
+            toggleVariant,
             toggleStore,
         }),
-        [ready, authenticated, storeLiked, productIds, counts, toggleProduct, toggleStore],
+        [ready, authenticated, storeLiked, variantIds, counts, toggleVariant, toggleStore],
     );
 
     return <StorefrontLikesContext.Provider value={value}>{children}</StorefrontLikesContext.Provider>;

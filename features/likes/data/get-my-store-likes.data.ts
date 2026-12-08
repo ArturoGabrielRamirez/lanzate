@@ -1,7 +1,7 @@
 /**
  * Get My Store Likes Data Function
  *
- * What one user has liked inside one store: the products (by id) and the store itself. One small read per
+ * What one user has liked inside one store: the variants (by id) and the store itself. One small read per
  * storefront visit, so the hearts of a whole page can be drawn without a query per card.
  *
  * @param userId  - Database ID of the user
@@ -13,11 +13,11 @@ import { prisma } from '@/features/core';
 export async function getMyStoreLikesData(
   userId: string,
   storeId: string,
-): Promise<{ productIds: string[]; storeLiked: boolean }> {
+): Promise<{ variantIds: string[]; storeLiked: boolean }> {
   const [products, store] = await Promise.all([
     prisma.productLike.findMany({
       where: { userId, product: { storeId } },
-      select: { productId: true },
+      select: { variantId: true },
     }),
     prisma.storeLike.findUnique({
       where: { userId_storeId: { userId, storeId } },
@@ -25,5 +25,5 @@ export async function getMyStoreLikesData(
     }),
   ]);
 
-  return { productIds: products.map((like) => like.productId), storeLiked: store !== null };
+  return { variantIds: products.map((like) => like.variantId), storeLiked: store !== null };
 }

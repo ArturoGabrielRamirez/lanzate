@@ -124,8 +124,8 @@ export function StorefrontVariantCard({
                 </StorefrontCard>
             </StorefrontLink>
             <StorefrontLikeButton
-                kind="product"
-                productId={card.productId}
+                kind="variant"
+                variantId={card.variantId}
                 className="absolute right-2 top-2 rounded-full backdrop-blur-sm"
                 style={{ backgroundColor: 'color-mix(in srgb, var(--sf-bg) 80%, transparent)' }}
             />

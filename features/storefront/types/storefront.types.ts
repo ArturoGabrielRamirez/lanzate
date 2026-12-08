@@ -398,18 +398,18 @@ export interface StorefrontLikesContextValue {
     /** False for a visitor without session: a click on a heart sends them to log in */
     authenticated: boolean;
     storeLiked: boolean;
-    isProductLiked: (productId: string) => boolean;
-    /** Latest total of a product after a toggle in this visit, or undefined if there was none */
-    productCount: (productId: string) => number | undefined;
-    toggleProduct: (productId: string) => Promise<void>;
+    isVariantLiked: (variantId: string) => boolean;
+    /** Latest total of a variant after a toggle in this visit, or undefined if there was none */
+    variantCount: (variantId: string) => number | undefined;
+    toggleVariant: (variantId: string) => Promise<void>;
     toggleStore: () => Promise<void>;
 }
 
 export interface StorefrontLikeButtonProps {
-    kind: 'product' | 'store';
-    /** Required when kind is 'product' */
-    productId?: string;
-    /** Total shown next to a product heart until the first toggle (cached page: it can be a bit old) */
+    kind: 'variant' | 'store';
+    /** Required when kind is 'variant' */
+    variantId?: string;
+    /** Total shown next to a variant heart until the first toggle (cached page: it can be a bit old) */
     initialCount?: number;
     className?: string;
     style?: React.CSSProperties;

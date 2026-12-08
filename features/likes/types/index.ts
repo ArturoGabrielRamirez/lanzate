@@ -1,5 +1,5 @@
 export type {
-  LikeableProduct,
+  LikeableVariant,
   LikeableStore,
   MyStoreLikes,
   ToggleLikeOutcome,

@@ -18,7 +18,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
-import { getProductLikeCountData } from '@/features/likes/data';
+import { getVariantLikeCountsData } from '@/features/likes/data';
 import { getProductBySlugAction } from '@/features/products/actions';
 import { getProductReviewsData } from '@/features/products/data/get-product-reviews.data';
 import type { ProductDetailPageProps } from '@/features/products/types/components';
@@ -26,7 +26,6 @@ import { resolveEffectivePricesBatch } from '@/features/sale-events/services/res
 import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
 import { ProductReviews } from '@/features/storefront/components/product-reviews';
 import { StorefrontImageGallery } from '@/features/storefront/components/storefront-image-gallery';
-import { StorefrontLikeButton } from '@/features/storefront/components/storefront-like-button';
 import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container';
 import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title';
 import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants';
@@ -131,14 +130,14 @@ export default async function ProductDetailPage({
   // Campaign prices (single price rule) and online availability (M25), each in
   // one batch. Availability is refreshed live in the browser; this is the
   // first paint.
-  const [eventPrices, availability, likeCount] = await Promise.all([
+  const [eventPrices, availability, likeCounts] = await Promise.all([
     resolveEffectivePricesBatch(
       productVariants.map((v) => ({ variantId: v.id, productId: product.id })),
       product.storeId,
     ).catch(() => null),
     getStorefrontAvailabilityData(productVariants.map((v) => v.id), product.storeId),
-    // First paint of the heart's total; the cached page can show it a little old until the person toggles
-    getProductLikeCountData(product.id),
+    // First paint of each variant heart's total; the cached page can show it a little old until the person toggles
+    getVariantLikeCountsData(productVariants.map((v) => v.id)),
   ]);
 
   // Only what the selector and "Add to cart" use reaches the browser (A6):
@@ -184,12 +183,9 @@ export default async function ProductDetailPage({
         <div className="space-y-6">
           {/* Product Name and Variant + Cart section */}
           <div>
-            <div className="flex items-start justify-between gap-3">
-              <StorefrontTitle as="h1" size="lg">
-                {product.name}
-              </StorefrontTitle>
-              <StorefrontLikeButton kind="product" productId={product.id} initialCount={likeCount} className="shrink-0" />
-            </div>
+            <StorefrontTitle as="h1" size="lg">
+              {product.name}
+            </StorefrontTitle>
 
             {/* Variant selector + Add to Cart as a composed client section */}
             <ProductAddToCartSection
@@ -197,6 +193,7 @@ export default async function ProductDetailPage({
               productName={product.name}
               subdomain={subdomain}
               initialVariantId={initialVariantId}
+              likeCounts={likeCounts}
             />
           </div>
 

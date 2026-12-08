@@ -6,8 +6,8 @@
 
 import * as yup from 'yup';
 
-export const toggleProductLikeSchema = yup.object({
-  productId: yup.string().trim().required(),
+export const toggleVariantLikeSchema = yup.object({
+  variantId: yup.string().trim().required(),
 });
 
 export const toggleStoreLikeSchema = yup.object({

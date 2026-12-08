@@ -3,9 +3,9 @@
 /**
  * Storefront Like Button
  *
- * The heart of a product or of the store. Filled when the person liked it, outline when not; it stays
+ * The heart of a variant or of the store (each variant is its own card, so each has its own heart). Filled when the person liked it, outline when not; it stays
  * disabled until the first read of their likes finishes (the page is cached) and is not drawn outside the
- * likes provider (the theme editor's preview). A product heart can show the total next to it.
+ * likes provider (the theme editor's preview). A variant heart can show the total next to it.
  */
 
 import { Heart } from 'lucide-react';
@@ -16,15 +16,15 @@ import { STOREFRONT_PRIMARY_COLOR } from '@/features/storefront/constants/storef
 import { useStorefrontLikes } from '@/features/storefront/context/likes-context';
 import type { StorefrontLikeButtonProps } from '@/features/storefront/types/storefront.types';
 
-export function StorefrontLikeButton({ kind, productId, initialCount, className, style }: StorefrontLikeButtonProps) {
+export function StorefrontLikeButton({ kind, variantId, initialCount, className, style }: StorefrontLikeButtonProps) {
     const t = useTranslations('storefront.likes');
     const likes = useStorefrontLikes();
 
-    if (!likes || (kind === 'product' && !productId)) return null;
+    if (!likes || (kind === 'variant' && !variantId)) return null;
 
-    const liked = kind === 'product' ? likes.isProductLiked(productId!) : likes.storeLiked;
-    const count = kind === 'product' ? (likes.productCount(productId!) ?? initialCount) : undefined;
-    const label = t(kind === 'product' ? (liked ? 'unlikeProduct' : 'likeProduct') : liked ? 'unlikeStore' : 'likeStore');
+    const liked = kind === 'variant' ? likes.isVariantLiked(variantId!) : likes.storeLiked;
+    const count = kind === 'variant' ? (likes.variantCount(variantId!) ?? initialCount) : undefined;
+    const label = t(kind === 'variant' ? (liked ? 'unlikeProduct' : 'likeProduct') : liked ? 'unlikeStore' : 'likeStore');
 
     return (
         <StorefrontButton
@@ -36,7 +36,7 @@ export function StorefrontLikeButton({ kind, productId, initialCount, className,
             aria-pressed={liked}
             aria-label={label}
             title={label}
-            onClick={() => (kind === 'product' ? likes.toggleProduct(productId!) : likes.toggleStore())}
+            onClick={() => (kind === 'variant' ? likes.toggleVariant(variantId!) : likes.toggleStore())}
         >
             <Heart
                 className="h-5 w-5"
