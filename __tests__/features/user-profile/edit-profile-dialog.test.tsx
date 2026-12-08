@@ -62,7 +62,7 @@ afterEach(() => cleanup());
 
 function openDialog() {
   const view = render(<EditProfileDialog user={user} />);
-  fireEvent.click(view.getByText(t.triggerButton));
+  fireEvent.click(view.getByLabelText(t.triggerButton));
   return view;
 }
 

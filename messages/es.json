@@ -8556,6 +8556,7 @@
     "header": {
       "memberSince": "Miembro desde {date}",
       "loginToFollow": "Seguir",
+      "editCover": "Editar portada",
       "acceptFollowRequest": "Aceptar",
       "rejectFollowRequest": "Rechazar",
       "updateAvatarError": "Error al actualizar el avatar.",

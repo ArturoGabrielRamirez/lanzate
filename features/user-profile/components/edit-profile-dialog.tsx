@@ -85,8 +85,8 @@ export function EditProfileDialog({ user }: EditProfileDialogProps) {
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" startIcon={<Pencil className="h-3.5 w-3.5" />}>
-          {t('triggerButton')}
+        <Button variant="default" size="icon" aria-label={t('triggerButton')} tooltip={t('triggerButton')}>
+          <Pencil className="h-4 w-4" />
         </Button>
       </DialogTrigger>
       <DialogContent>

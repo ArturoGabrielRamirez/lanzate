@@ -1,6 +1,6 @@
 'use client';
 
-import { User as UserIcon } from 'lucide-react';
+import { Camera, User as UserIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -20,6 +20,7 @@ import { updateAvatarAction } from '@/features/profile/actions/update-avatar.act
 import { updateBannerAction } from '@/features/profile/actions/update-banner.action';
 import { EditProfileDialog } from '@/features/user-profile/components/edit-profile-dialog';
 import { FollowButton } from '@/features/user-profile/components/follow-button';
+import { SHOW_FOLLOW_REQUESTS_BELL } from '@/features/user-profile/constants';
 import type { UserProfileHeaderProps } from '@/features/user-profile/types';
 import { Link } from '@/i18n/navigation';
 
@@ -145,11 +146,19 @@ export function UserProfileHeader({
       : null;
 
   const actionsNode = isOwner ? (
-    <div className="flex items-center gap-2">
-      <NotificationBell
-        items={notificationItems}
-        count={pendingFollowRequests.length}
-      />
+    <div className="container mx-auto mt-auto flex items-center justify-end gap-2 opacity-50 transition-opacity group-hover:opacity-100">
+      {SHOW_FOLLOW_REQUESTS_BELL && (
+        <NotificationBell items={notificationItems} count={pendingFollowRequests.length} />
+      )}
+      <Button
+        variant="default"
+        size="icon"
+        onClick={() => setBannerDialogOpen(true)}
+        aria-label={t('editCover')}
+        tooltip={t('editCover')}
+      >
+        <Camera className="h-4 w-4" />
+      </Button>
       <EditProfileDialog user={user} />
     </div>
   ) : isAuthenticated ? (
@@ -170,6 +179,7 @@ export function UserProfileHeader({
   return (
     <>
       <SectionHeaderBanner
+        bottomRule
         avatarSrc={displayAvatarUrl ?? undefined}
         avatarFallback={initials || <UserIcon className="h-10 w-10" />}
         avatarAlt={displayName}
@@ -178,7 +188,6 @@ export function UserProfileHeader({
         descriptionNode={<SectionHeaderDescription>@{user.username}</SectionHeaderDescription>}
         actions={actionsNode}
         onEditAvatar={isOwner ? handleEditAvatar : undefined}
-        onEditCover={isOwner ? () => setBannerDialogOpen(true) : undefined}
       />
 
       {/* Bio and location live under the banner, not inside it, so the sticky banner stays light */}
