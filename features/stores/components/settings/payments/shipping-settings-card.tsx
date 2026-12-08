@@ -122,7 +122,7 @@ export function ShippingSettingsCard({
             padding="none"
             size="sm"
             icon={<Truck />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("shippingFlat.label")}
             description={flatSavedValue !== null && !flatEditing ? formatCurrency(flatSavedValue) : t("shippingFlat.description")}
             suffix={
@@ -177,7 +177,7 @@ export function ShippingSettingsCard({
             padding="none"
             size="sm"
             icon={<Package />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("shippingFreeAbove.label")}
             description={freeAboveSavedValue !== null && !freeAboveEditing ? formatCurrency(freeAboveSavedValue) : t("shippingFreeAbove.description")}
             suffix={

@@ -125,7 +125,7 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
 
           {/* Minimum order amount */}
           <Item
-            variant="ghost" rounded="none" padding="none" size="sm"            icon={<HandCoins />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"            icon={<HandCoins />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={tMin("minimumOrder.label")}
             description={minSavedValue !== null && !minEditing ? formatCurrency(minSavedValue) : tMin("minimumOrder.description")}
             suffix={
@@ -169,7 +169,7 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
 
           {/* Maximum order amount — online store only */}
           <Item
-            variant="ghost" rounded="none" padding="none" size="sm"            icon={<ShieldAlert />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"            icon={<ShieldAlert />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={tMin("maximumOrder.label")}
             description={maxSavedValue !== null && !maxEditing ? formatCurrency(maxSavedValue) : tMin("maximumOrder.description")}
             suffix={
@@ -213,7 +213,7 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
 
           {/* Tax rate */}
           <Item
-            variant="ghost" rounded="none" padding="none" size="sm"            icon={<Percent />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"            icon={<Percent />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={tTax("field.label")}
             description={taxSavedValue !== null && !taxEditing ? `${taxSavedValue}%` : tTax("field.description")}
             suffix={

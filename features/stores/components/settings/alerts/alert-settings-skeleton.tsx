@@ -20,7 +20,7 @@ export function AlertSettingsSkeleton() {
                 />
                 <Item
                     variant="ghost" rounded="none" padding="none" size="sm"
-                    icon={<Bell />} iconVariant="primary"
+                    icon={<Bell />} iconVariant="primary" iconSize="xs" iconRounded="control"
                     label={t("master.label")}
                     description={<Skeleton className="h-3 w-48 mt-0.5" />}
                     suffix={<Skeleton className="h-5 w-10" />}
@@ -29,7 +29,7 @@ export function AlertSettingsSkeleton() {
                     <div key={key} className="flex flex-col gap-2">
                         <Item
                             variant="ghost" rounded="none" padding="none" size="sm" className="opacity-50"
-                            icon={<Icon />} iconVariant="primary"
+                            icon={<Icon />} iconVariant="primary" iconSize="xs" iconRounded="control"
                             label={t(`${key}.title`)}
                             description={<Skeleton className="h-3 w-48 mt-0.5" />}
                             suffix={<Skeleton className="h-5 w-10" />}
@@ -44,7 +44,7 @@ export function AlertSettingsSkeleton() {
                 ))}
                 <Item
                     variant="ghost" rounded="none" padding="none" size="sm"
-                    icon={<CalendarClock />} iconVariant="primary"
+                    icon={<CalendarClock />} iconVariant="primary" iconSize="xs" iconRounded="control"
                     label={t("expiryThreshold.label")}
                     description={t("expiryThreshold.description")}
                     suffix={<Skeleton className="h-9 w-24" />}

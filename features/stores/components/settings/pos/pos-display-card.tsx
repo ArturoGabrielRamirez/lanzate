@@ -60,7 +60,7 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
     >
           <Item
             variant="ghost" rounded="none" padding="none" size="sm"
-            icon={<DollarSign />} iconVariant="primary"
+            icon={<DollarSign />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("display.showCost.label")}
             description={t("display.showCost.description")}
             suffix={
@@ -73,7 +73,7 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
           />
           <Item
             variant="ghost" rounded="none" padding="none" size="sm"
-            icon={<FileText />} iconVariant="primary"
+            icon={<FileText />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("display.orderNotes.label")}
             description={t("display.orderNotes.description")}
             suffix={
