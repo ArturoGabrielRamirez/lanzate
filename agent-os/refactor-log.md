@@ -504,6 +504,11 @@ En inglés y descriptivas, con el prefijo `refactor|fix|feature/`, sin números 
 
 ### Decisiones abiertas
 - Formato de fechas: zona fija vs por tienda, formato numérico en tablas, tratamiento de emails y PDF.
+- **Actividad del perfil público (`/u/[username]`), 2026-12-08.** El feed ahora se arma en el servidor (`getPublicActivityService`) leyendo de las tablas dueñas de cada dato: reseñas aprobadas, tiendas abiertas, compras completadas y seguimientos aceptados. Quién puede verlo sale de la sesión, no de un parámetro del cliente. Pendiente para más adelante:
+  - **Tabla propia de eventos sociales** (en vez de componer el feed con cuatro consultas): evita mezclar el perfil con el log de auditoría de tienda (`ActivityLog`), permite ordenar y paginar con un solo índice y sumar eventos nuevos (me gusta, comentarios) sin tocar el servicio. Implica migración y escribir el evento desde cada acción.
+  - **Compras de POS por email**: se atribuyen al perfil cuyo email coincide con `customerEmail`, pero el cajero escribe ese email sin verificarlo; alguien podría ver una "compra" que no hizo. Evaluar mostrarlas solo con confirmación del comprador, o solo las ligadas a una cuenta (`customerUserId`).
+  - **Privacidad solo en el cliente** en los diálogos de seguidores/siguiendo y en "Me gusta" (`getLikedProductsAction`, `getFollowersAction`, `getFollowingAction`): igual que antes pasaba con la actividad, `showLikedProducts` y el perfil privado se comprueban en la pantalla, no en la acción.
+  - `ActivityLogCardDefault` (`features/activity-log`) quedó sin uso en el perfil; revisar si se borra.
 
 ---
 
