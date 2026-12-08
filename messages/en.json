@@ -8588,7 +8588,6 @@
       "commentsComingSoon": "You’ll soon be able to see this user’s comments on products."
     },
     "header": {
-      "memberSince": "Member since {date}",
       "loginToFollow": "Follow",
       "editCover": "Edit cover",
       "acceptFollowRequest": "Accept",

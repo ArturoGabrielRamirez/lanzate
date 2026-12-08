@@ -4,20 +4,19 @@ import type { Prisma, User, UserFollow } from '@prisma/client';
 
 export type { FollowStatus, UserFollow } from '@prisma/client';
 
-const publicProfileUserArgs = {
+/** A user with the counts the public profile shows (accepted follows, and every like given). */
+export type PublicProfileUser = Prisma.UserGetPayload<{
   include: {
     _count: {
       select: {
-        followedBy: { where: { status: 'ACCEPTED' as const } },
-        following: { where: { status: 'ACCEPTED' as const } },
-        productLikes: true,
-        storeLikes: true,
-      },
-    },
-  },
-} as const;
-
-export type PublicProfileUser = Prisma.UserGetPayload<typeof publicProfileUserArgs>;
+        followedBy: { where: { status: 'ACCEPTED' } };
+        following: { where: { status: 'ACCEPTED' } };
+        productLikes: true;
+        storeLikes: true;
+      };
+    };
+  };
+}>;
 
 export interface GetPublicProfileDataResult {
   user: PublicProfileUser;
