@@ -21,6 +21,8 @@ export const industrialCardVariants = cva("relative flex flex-col overflow-hidde
       default: "border-border bg-card",
       // Same wash as BaseSurface variant="info": for notices that stay a card (e.g. the branch setup checklist).
       info: "border-blue-500/20 bg-blue-500/10",
+      // Same wash as BaseSurface variant="warning": for alerts that need attention (e.g. stale shifts).
+      warning: "border-yellow-500/20 bg-yellow-500/10",
       raised: RAISED_SURFACE_CLASSNAME,
     },
   },
@@ -37,6 +39,7 @@ export const industrialCardHeaderVariants = cva(
       tone: {
         default: "",
         info: "",
+        warning: "",
         // Own background (data-plate look). The label's hover opacity lives in industrialCardTagVariants.
         raised: "group/header bg-muted/40",
       },
@@ -53,6 +56,7 @@ export const industrialCardTagVariants = cva("min-w-0 truncate", {
     tone: {
       default: "",
       info: "",
+      warning: "",
       raised: "opacity-70 transition-opacity group-hover/header:opacity-100",
     },
   },

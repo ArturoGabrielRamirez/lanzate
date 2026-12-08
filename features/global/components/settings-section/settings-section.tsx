@@ -31,7 +31,7 @@ export function SettingsSection({ id, tag, title, description, status, footer, a
       <div className="flex flex-col gap-1 px-4 py-4">
         <Title size="sm">{title}</Title>
         {description && (
-          <Text size="sm" tone="muted">
+          <Text size="sm" tone="muted" weight="normal">
             {description}
           </Text>
         )}

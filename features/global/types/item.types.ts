@@ -18,6 +18,10 @@ export type ItemIconRounded = NonNullable<
     VariantProps<typeof itemIconContainerVariants>["rounded"]
 >
 
+export type ItemIconSize = NonNullable<
+    VariantProps<typeof itemIconContainerVariants>["size"]
+>
+
 export type ItemLayout = NonNullable<VariantProps<typeof itemVariants>["layout"]>
 
 export type ItemSize = NonNullable<VariantProps<typeof itemVariants>["size"]>
@@ -46,7 +50,7 @@ export interface ItemProps
      */
     hoverCorners?: boolean
     iconRounded?: ItemIconRounded
-    iconSize?: ItemSize
+    iconSize?: ItemIconSize
     labelSize?: ItemSize
     showStatusDot?: boolean
     statusDotColor?: ItemStatusDotColor
