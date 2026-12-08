@@ -230,7 +230,7 @@ Estado: hecha (2026-12-06, 7c0398178; prueba manual aprobada por Horacio, inclui
 
 ## Etapa 5. Cierre de sesión y permisos
 
-Estado: lista para QA manual
+Estado: lista para QA manual (tests vuelta 2 pasan; ver reviews/stage-5-tests-2.md; antes: en revisión; implementada en ec7e56766, 0d37006aa y 792932603; vuelta 2: CON OBSERVACIONES, `reviews/stage-5-code-review-2.md`; vuelta 3 de 2026-12-08: CON OBSERVACIONES, ver `reviews/stage-5-code-review-3.md`: la promesa en vuelo del bootstrap no tiene tope de tiempo y un pedido colgado bloquea focus, visibilitychange y online). Corrección de la vuelta 2 hecha: tope de 5 min solo para focus y visibilitychange (el evento `online` lo ignora y solo un resultado `answered` lo activa), recuento de la cola justo antes de `keepQueue: false`, diálogo también sin red con pendientes, `cancelLogout` ignorado mientras corre el cierre, aviso de sesión vencida una vez por montaje, promesa en vuelo compartida entre focus y visibilitychange. Diferido a la etapa 8 por decisión del usuario: borrar la URL de la tienda perdida en la caché `docs` (hallazgo 3, `DELETE_DOCS`). Falta: avisar a Arturo (archivos de auth y perfil). Hechas: fila en `refactor-log` y sección 15 en `agent-os/legal/06`.
 
 **Depende de:** etapa 3 (puede ir antes que la 4 si el cierre con borrado urge, pero el criterio de "conservar la cola" se prueba mejor con el POS en frío). **Avisar a:** Arturo (cuatro archivos de auth y perfil).
 
@@ -360,6 +360,7 @@ Estado: pendiente
 **Objetivo:** probar en aparatos reales los navegadores que pide el requisito 11, documentar las limitaciones concretas de cada uno y dejar la documentación del producto al día.
 
 **Tareas**
+- [ ] (Diferido de la etapa 5, hallazgo 3) `DELETE_DOCS` al perder acceso a una tienda: tipo `DeleteDocsMessage { type: 'DELETE_DOCS'; urls: string[] }` (respuesta `{ deleted: number }`) en `service-worker.types.ts`; handler en `sw-handlers.ts` que valida como `precacheDocs`, borra de `DOCS_CACHE` y `META_CACHE` (`savedAt` y `serve`) y sube `docsGeneration`; helper de URLs `stores/<sub>` y `stores/<sub>/operations` en `features/offline/utils/`; usarlo en `revalidateOfflineAccess` (nombre y subdominio salen de `previousStores`) y en el bucle de borrado de `run-offline-preload`; tests del tipo, del handler (con generación), de `revalidate-offline-access.test.ts` y de la precarga.
 - [ ] `agent-os/audits/offline-pwa.md` (nuevo): qué hace la fase, cómo se prueba, matriz de dispositivos con el resultado de la prueba real, limitaciones (Safari 7 días, iPhone con datos aparte, Firefox sin instalar, y las imágenes del catálogo sin red: `/_next/image` es stale-while-revalidate, así que solo se ven las que ya se vieron), fases siguientes (las del pedido).
 - [ ] Corregir `spec.md` 10.5 con lo que muestre la prueba real (lo que allí está marcado como "no verificado").
 - [ ] `agent-os/product/mission.md:59,78` y `agent-os/product/roadmap.md:21`: "Offline-Capable POS" pasa a "hecho en la fase 1 (POS, cajas e inicios)", con el enlace a la auditoría y las fases pendientes.
