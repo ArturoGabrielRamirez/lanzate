@@ -5364,9 +5364,11 @@
     },
     "saved": {
       "title": "Saved data",
+      "copyTitle": "You are viewing a saved copy",
       "updatedAgo": "Updated {ago}",
       "refresh": "Refresh",
       "readOnly": "Read only: it needs a connection to save changes",
+      "backOnline": "You are back online: refresh to see the latest",
       "needsConnection": "Needs a connection"
     }
   },

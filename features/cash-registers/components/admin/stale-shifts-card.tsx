@@ -10,6 +10,7 @@ import { Button } from '@/features/global/components/button/button';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { Text } from '@/features/global/components/typography/text/text';
+import { useOfflineWriteGuard } from '@/features/offline/hooks/use-offline-write-guard';
 
 /**
  * Stale Shifts Card (stage 13, spec §4.13, §6.3, S11)
@@ -21,6 +22,8 @@ import { Text } from '@/features/global/components/typography/text/text';
  */
 export function StaleShiftsCard({ shifts, subdomain, onCloseShift }: StaleShiftsCardProps) {
   const t = useTranslations('store.cashRegisters.staleShifts');
+  // Closing a shift writes on the server: disabled without a connection (saved home page, offline stage 6).
+  const writeGuard = useOfflineWriteGuard();
 
   if (shifts.length === 0) return null;
 
@@ -54,7 +57,8 @@ export function StaleShiftsCard({ shifts, subdomain, onCloseShift }: StaleShifts
                 variant="ghost"
                 onClick={() => onCloseShift(shift.id)}
                 aria-label={t('closeAria', { register: shift.registerName })}
-                tooltip={t('close')}
+                disabled={writeGuard.isOffline}
+                tooltip={writeGuard.tooltip ?? t('close')}
               >
                 <Lock className="size-3.5" />
               </Button>

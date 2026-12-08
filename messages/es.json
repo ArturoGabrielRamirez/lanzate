@@ -5368,9 +5368,11 @@
     },
     "saved": {
       "title": "Datos guardados",
+      "copyTitle": "Estás viendo una copia guardada",
       "updatedAgo": "Actualizado {ago}",
       "refresh": "Actualizar",
       "readOnly": "Solo lectura: necesita conexión para guardar cambios",
+      "backOnline": "Ya hay conexión: actualizá para ver lo último",
       "needsConnection": "Necesita conexión"
     }
   },

@@ -22,6 +22,7 @@ import type { PrivateShellProps } from '@/features/layout/types/private-shell.ty
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
 import { needsTermsAcceptance } from '@/features/legal/utils/needs-terms-acceptance';
 import { OfflineBootstrap } from '@/features/offline/components/offline-bootstrap';
+import { OfflineFreshnessStamp } from '@/features/offline/components/offline-freshness-stamp';
 import { OnboardingAutoStart } from '@/features/onboarding/components/onboarding-auto-start';
 import { OnboardingProvider } from '@/features/onboarding/components/onboarding-provider';
 import { buildOnboardingSteps } from '@/features/onboarding/constants/build-onboarding-steps';
@@ -150,6 +151,7 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
     <AccessManagerProvider user={userSession} rolePermissionMap={ROLE_PERMISSION_MAP}>
       <TooltipProvider>
         <OfflineBootstrap />
+        <OfflineFreshnessStamp />
         <BottomNavProvider>
           <PrivateHeaderProvider>
             <OnboardingProvider steps={onboardingSteps} userId={dbUser.id}>
