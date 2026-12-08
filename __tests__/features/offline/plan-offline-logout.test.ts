@@ -17,14 +17,11 @@ describe('planOfflineLogout', () => {
     })
   })
 
-  it('uses the local logout path offline', () => {
-    expect(planOfflineLogout({ pendingCount: 1, online: false })).toEqual({
-      kind: 'local',
-      keepQueue: true,
-    })
+  it('confirms offline too when work is pending, keeping the queue', () => {
+    expect(planOfflineLogout({ pendingCount: 1, online: false })).toEqual({ kind: 'confirm', keepQueue: true })
   })
 
-  it('deletes everything offline when there are no pending items', () => {
+  it('uses the local path offline only with a known zero, deleting everything', () => {
     expect(planOfflineLogout({ pendingCount: 0, online: false })).toEqual({
       kind: 'local',
       keepQueue: false,
@@ -35,7 +32,7 @@ describe('planOfflineLogout', () => {
     expect(planOfflineLogout({ pendingCount: null, online: true })).toEqual({ kind: 'confirm', keepQueue: true })
   })
 
-  it('keeps the queue on the local path when the queue is unknown (never deletes it)', () => {
-    expect(planOfflineLogout({ pendingCount: null, online: false })).toEqual({ kind: 'local', keepQueue: true })
+  it('confirms offline with an unknown queue and keeps it (never deletes it)', () => {
+    expect(planOfflineLogout({ pendingCount: null, online: false })).toEqual({ kind: 'confirm', keepQueue: true })
   })
 })

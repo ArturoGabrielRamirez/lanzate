@@ -53,8 +53,10 @@ const runOfflinePreload = mock(async (_params: RunOfflinePreloadParams): Promise
   return { status: 'done', stores: {} };
 });
 const indexedDbOfflineStorage = { marker: 'indexeddb-storage' };
-const revalidateOfflineAccess = mock(async (_options: unknown) => {
+const revalidateOfflineAccess = mock(async (_options: unknown): Promise<'answered' | 'no-response' | 'cut'> => {
   log.push('revalidate');
+
+  return 'answered';
 });
 const getOfflineSessionAction = mock(async () => ({ marker: 'session' }));
 const getPosStartupAction = mock(async (_input: unknown) => ({ marker: 'startup' }));
@@ -142,6 +144,11 @@ beforeEach(() => {
   }
 
   isServiceWorkerSupported.mockImplementation(() => true);
+  revalidateOfflineAccess.mockImplementation(async () => {
+    log.push('revalidate');
+
+    return 'answered';
+  });
   getQueueOwnerId.mockImplementation(async () => 'owner-1');
   runOfflinePreload.mockImplementation(async () => {
     log.push('preload');
@@ -521,5 +528,146 @@ describe('OfflineBootstrap retries after the preload is cut', () => {
     } finally {
       removeSpy.mockRestore();
     }
+  });
+});
+
+describe('OfflineBootstrap revalidation', () => {
+  const fireFocus = () => {
+    window.dispatchEvent(new window.Event('focus'));
+  };
+
+  it('a revalidation that got no server answer does not start the throttle: the next focus revalidates again', async () => {
+    revalidateOfflineAccess.mockImplementation(async () => 'no-response');
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
+    await settle();
+
+    fireFocus();
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(2));
+  });
+
+  it('a rejected revalidation does not start the throttle either', async () => {
+    revalidateOfflineAccess.mockImplementation(async () => {
+      throw new Error('network');
+    });
+    const warn = spyOn(console, 'warn').mockImplementation(() => {});
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
+    await settle();
+
+    fireFocus();
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(2));
+    warn.mockRestore();
+  });
+
+  it('an answered revalidation throttles focus (only the preload runs) but `online` ignores the throttle', async () => {
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
+    await settle();
+
+    fireFocus();
+    await settle();
+    expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1);
+
+    fireOnline();
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(2));
+  });
+
+  it('focus and visibilitychange firing together share one revalidation and preload', async () => {
+    let release: (value: 'answered') => void = () => {};
+    revalidateOfflineAccess.mockImplementation(() => new Promise((resolve) => { release = resolve }));
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
+
+    fireFocus();
+    document.dispatchEvent(new window.Event('visibilitychange'));
+    await settle();
+    expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1);
+    expect(calls()).toBe(0);
+
+    release('answered');
+    await waitFor(() => expect(calls()).toBe(1));
+    await settle();
+    expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1);
+    expect(calls()).toBe(1);
+  });
+
+  it('a run that got no answer (the request timed out) does not stop a later `online` from revalidating', async () => {
+    let timeOut: (value: 'no-response') => void = () => {};
+    revalidateOfflineAccess.mockImplementationOnce(() => new Promise((resolve) => { timeOut = resolve }));
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
+
+    fireOnline();
+    await settle();
+    expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1);
+
+    timeOut('no-response');
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(2));
+  });
+
+  it('a burst of `online` events during a run produces ONE extra revalidation', async () => {
+    let release: (value: 'answered') => void = () => {};
+    revalidateOfflineAccess.mockImplementationOnce(() => new Promise((resolve) => { release = resolve }));
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
+
+    fireOnline();
+    fireOnline();
+    fireOnline();
+    await settle();
+
+    release('answered');
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(2));
+    await settle();
+
+    expect(revalidateOfflineAccess).toHaveBeenCalledTimes(2);
+  });
+
+  it('unmounting with a run in flight: no toast, no preload and no pending `online` pass afterwards', async () => {
+    const { toast } = await import('sonner');
+    const error = spyOn(toast, 'error').mockImplementation((() => '') as typeof toast.error);
+    let release: (value: 'answered') => void = () => {};
+    let options: { onExpired: () => void; onAccessLost: (stores: Array<{ id: string; name: string }>) => void } | null = null;
+    revalidateOfflineAccess.mockImplementationOnce((received: unknown) => {
+      options = received as NonNullable<typeof options>;
+
+      return new Promise((resolve) => { release = resolve });
+    });
+    const { unmount } = render(<OfflineBootstrap />);
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
+
+    fireOnline();
+    unmount();
+
+    options!.onExpired();
+    options!.onAccessLost([{ id: 's1', name: 'Kiosco' }]);
+    release('answered');
+    await settle();
+
+    expect(error).not.toHaveBeenCalled();
+    expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1);
+    expect(calls()).toBe(0);
+    error.mockRestore();
+  });
+
+  it('the expired-session notice shows once per mount', async () => {
+    const { toast } = await import('sonner');
+    const error = spyOn(toast, 'error').mockImplementation((() => '') as typeof toast.error);
+    revalidateOfflineAccess.mockImplementation(async (options: unknown) => {
+      (options as { onExpired: () => void }).onExpired();
+
+      return 'answered';
+    });
+    render(<OfflineBootstrap />);
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(1));
+    await settle();
+
+    fireOnline();
+    await waitFor(() => expect(revalidateOfflineAccess).toHaveBeenCalledTimes(2));
+    await settle();
+
+    expect(error).toHaveBeenCalledTimes(1);
+    error.mockRestore();
   });
 });
