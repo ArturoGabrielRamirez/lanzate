@@ -5,6 +5,7 @@ import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import { getUserBySupabaseId, updateUserData } from '@/features/auth/data';
 import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
 import { ensureDbUserService } from '@/features/auth/services';
+import { buildCallbackLoginUrl } from '@/features/auth/utils/build-callback-login-url';
 import { normalizeEmail } from '@/features/auth/utils/normalizeEmail';
 import { resolveAuthRedirect, safeAuthRedirectValue } from '@/features/auth/utils/resolve-auth-redirect';
 import { countClaimableOrdersByEmailData } from '@/features/storefront/orders/data/count-claimable-orders-by-email.data';
@@ -26,6 +27,10 @@ import { createClient } from '@/lib/supabase/server';
  * 7. Count anonymous orders matching the user's email (cross-store)
  * 8. If claimable orders exist: redirect to /{locale}/profile/my-orders/claim?count={n}
  * 9. Otherwise: redirect to accept-terms (first login) or dashboard
+ *
+ * Every redirect back to login (cancelled flow, OAuth error, missing code,
+ * failed exchange, user not read, user not created, unexpected error) keeps the
+ * safe `?redirect=` so the requested destination is not lost.
  *
  * @param request - The incoming request with OAuth callback params
  * @returns NextResponse with redirect to claim page, dashboard, or login
@@ -50,6 +55,15 @@ export async function GET(request: Request) {
     ? localeFromPath
     : 'es'; // Default fallback
 
+  // ── Optional post-auth redirect destination ───────────────────────────────
+  // A path of this site, or the full address of a page of the app's domain
+  // or one of its stores (a buyer who signed in from a store subdomain,
+  // sales-bajo-checkout-unused-settings.md). Anything else is ignored.
+  // Read once, before the error branches, so every redirect to login can keep it.
+  // Outside the try on purpose, but it cannot throw: resolveAuthRedirect catches its own `new URL`.
+  // This is the callback's only validation; buildCallbackLoginUrl re-checks only as a defensive idempotent pass.
+  const safeRedirect = safeAuthRedirectValue(url.searchParams.get('redirect')) ?? null;
+
   // Handle OAuth errors (e.g., user cancelled)
   if (error) {
     console.error('OAuth error:', error, errorDescription);
@@ -60,25 +74,33 @@ export async function GET(request: Request) {
 
     if (isCancellation) {
       // Redirect to login with info message
-      const loginUrl = new URL(`/${locale}/login`, url.origin);
-      loginUrl.searchParams.set('info', 'oauth_cancelled');
-      return NextResponse.redirect(loginUrl);
+      return NextResponse.redirect(
+        buildCallbackLoginUrl(url.origin, locale, { info: 'oauth_cancelled' }, safeRedirect),
+      );
     }
 
     // Redirect to login with error
-    const loginUrl = new URL(`/${locale}/login`, url.origin);
-    loginUrl.searchParams.set('error', 'oauth_error');
-    loginUrl.searchParams.set('message', errorDescription || 'OAuth authentication failed');
-    return NextResponse.redirect(loginUrl);
+    return NextResponse.redirect(
+      buildCallbackLoginUrl(
+        url.origin,
+        locale,
+        { error: 'oauth_error', message: errorDescription || 'OAuth authentication failed' },
+        safeRedirect,
+      ),
+    );
   }
 
   // Validate authorization code exists
   if (!code) {
     console.error('No authorization code provided in OAuth callback');
-    const loginUrl = new URL(`/${locale}/login`, url.origin);
-    loginUrl.searchParams.set('error', 'missing_code');
-    loginUrl.searchParams.set('message', 'Authorization code not provided');
-    return NextResponse.redirect(loginUrl);
+    return NextResponse.redirect(
+      buildCallbackLoginUrl(
+        url.origin,
+        locale,
+        { error: 'missing_code', message: 'Authorization code not provided' },
+        safeRedirect,
+      ),
+    );
   }
 
   try {
@@ -90,10 +112,14 @@ export async function GET(request: Request) {
 
     if (exchangeError) {
       console.error('Error exchanging code for session:', exchangeError);
-      const loginUrl = new URL(`/${locale}/login`, url.origin);
-      loginUrl.searchParams.set('error', 'exchange_failed');
-      loginUrl.searchParams.set('message', 'Failed to complete authentication');
-      return NextResponse.redirect(loginUrl);
+      return NextResponse.redirect(
+        buildCallbackLoginUrl(
+          url.origin,
+          locale,
+          { error: 'exchange_failed', message: 'Failed to complete authentication' },
+          safeRedirect,
+        ),
+      );
     }
 
     // Get authenticated user
@@ -101,10 +127,14 @@ export async function GET(request: Request) {
 
     if (userError || !user) {
       console.error('Error getting user after OAuth:', userError);
-      const loginUrl = new URL(`/${locale}/login`, url.origin);
-      loginUrl.searchParams.set('error', 'user_fetch_failed');
-      loginUrl.searchParams.set('message', 'Failed to retrieve user information');
-      return NextResponse.redirect(loginUrl);
+      return NextResponse.redirect(
+        buildCallbackLoginUrl(
+          url.origin,
+          locale,
+          { error: 'user_fetch_failed', message: 'Failed to retrieve user information' },
+          safeRedirect,
+        ),
+      );
     }
 
     // Check if user exists in database
@@ -170,13 +200,17 @@ export async function GET(request: Request) {
         const isDuplicateEmail = createError instanceof Error &&
           createError.message === AUTH_ERROR_MESSAGES.USER_ALREADY_EXISTS;
 
-        const loginUrl = new URL(`/${locale}/login`, url.origin);
-        loginUrl.searchParams.set('error', 'user_creation_failed');
-        loginUrl.searchParams.set(
-          'message',
-          isDuplicateEmail ? 'email_already_exists' : 'account_creation_failed'
+        return NextResponse.redirect(
+          buildCallbackLoginUrl(
+            url.origin,
+            locale,
+            {
+              error: 'user_creation_failed',
+              message: isDuplicateEmail ? 'email_already_exists' : 'account_creation_failed',
+            },
+            safeRedirect,
+          ),
         );
-        return NextResponse.redirect(loginUrl);
       }
     }
 
@@ -186,12 +220,6 @@ export async function GET(request: Request) {
         console.error('[OAuth callback] displayName sync error:', e),
       );
     }
-
-    // ── Extract optional post-auth redirect destination ───────────────────
-    // A path of this site, or the full address of a page of the app's domain
-    // or one of its stores (a buyer who signed in from a store subdomain,
-    // sales-bajo-checkout-unused-settings.md). Anything else is ignored.
-    const safeRedirect = safeAuthRedirectValue(url.searchParams.get('redirect')) ?? null
 
     // ── Work out where this login/signup would otherwise land ─────────────
     // Kept locale-free (same convention `redirect`/`safeRedirect` already
@@ -245,9 +273,13 @@ export async function GET(request: Request) {
 
   } catch (unexpectedError) {
     console.error('Unexpected error in OAuth callback:', unexpectedError);
-    const loginUrl = new URL(`/${locale}/login`, url.origin);
-    loginUrl.searchParams.set('error', 'unexpected_error');
-    loginUrl.searchParams.set('message', 'An unexpected error occurred during authentication');
-    return NextResponse.redirect(loginUrl);
+    return NextResponse.redirect(
+      buildCallbackLoginUrl(
+        url.origin,
+        locale,
+        { error: 'unexpected_error', message: 'An unexpected error occurred during authentication' },
+        safeRedirect,
+      ),
+    );
   }
 }
