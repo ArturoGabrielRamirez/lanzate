@@ -6,7 +6,8 @@ import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialo
 
 interface OfflineLogoutDialogProps {
   open: boolean
-  pendingCount: number
+  /** How many wait in the queue; `null` when it could not be read (the text then says it may have pending work). */
+  pendingCount: number | null
   isPending: boolean
   onOpenChange: (open: boolean) => void
   onConfirm: () => void
@@ -25,8 +26,8 @@ export function OfflineLogoutDialog({
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t('pendingTitle')}
-      description={t('pendingDescription', { count: pendingCount })}
+      title={pendingCount === null ? t('unknownTitle') : t('pendingTitle')}
+      description={pendingCount === null ? t('unknownDescription') : t('pendingDescription', { count: pendingCount })}
       confirmLabel={t('confirm')}
       cancelLabel={t('cancel')}
       variant="destructive"

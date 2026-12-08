@@ -5323,8 +5323,10 @@
   },
   "offline": {
     "logout": {
+      "unknownTitle": "No pudimos revisar tus cambios pendientes",
+      "unknownDescription": "Si hay operaciones sin subir en este dispositivo, se conservarán al cerrar sesión.",
       "pendingTitle": "Hay cambios pendientes",
-      "pendingDescription": "Hay {count} operación pendiente en este dispositivo. La cola se conservará al cerrar sesión.",
+      "pendingDescription": "{count, plural, one {Hay # operación pendiente} other {Hay # operaciones pendientes}} en este dispositivo. La cola se conservará al cerrar sesión.",
       "confirm": "Cerrar sesión igual",
       "cancel": "Cancelar",
       "error": "No se pudo cerrar la sesión."

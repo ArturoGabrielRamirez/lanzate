@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import type { ServerResponse } from '@/features/global/types'
 import { LOGOUT_REQUEST_TIMEOUT_MS } from '@/features/offline/constants/offline.constants'
@@ -25,49 +25,62 @@ export function useOfflineSafeLogout({
 }: UseOfflineSafeLogoutOptions) {
   const t = useTranslations('offline.logout')
   const [open, setOpen] = useState(false)
-  const [pendingCount, setPendingCount] = useState(0)
+  // `null` = the queue could not be read (the dialog then says so); a number = how many wait.
+  const [pendingCount, setPendingCount] = useState<number | null>(0)
   const [isPending, setIsPending] = useState(false)
+  // Stops a second click while the queue is being counted (state would still be stale in the same tick).
+  const busy = useRef(false)
 
-  const finishLocally = async (keepPendingQueue: boolean) => {
-    localSignOut()
+  /** Returns `false` (and reports it) when the tokens could not be removed from this device: nothing else is touched. */
+  const finishLocally = async (keepPendingQueue: boolean): Promise<boolean> => {
+    try {
+      localSignOut()
+    } catch (error) {
+      console.warn('[offline] local sign-out failed', error)
+      onError?.(t('error'))
+      setOpen(false)
+      return false
+    }
+
     await clearOfflineData({ keepQueue: keepPendingQueue })
     onLocalSuccess()
+    return true
   }
 
   const runLogout = async (keepPendingQueue: boolean) => {
     setIsPending(true)
-
-    if (!navigator.onLine) {
-      await finishLocally(keepPendingQueue)
-      setIsPending(false)
-      return
-    }
-
-    let settled = false
     let timeout: ReturnType<typeof setTimeout> | null = null
 
     try {
-      const result = await Promise.race([
-        logoutAction(),
-        new Promise<never>((_, reject) => {
-          timeout = setTimeout(() => reject(new Error('logout timeout')), LOGOUT_REQUEST_TIMEOUT_MS)
-        }),
-      ])
-      settled = true
-
-      if (result.hasError) {
-        const message = result.message || t('error')
-        onError?.(message)
-        setOpen(false)
+      if (!navigator.onLine) {
+        await finishLocally(keepPendingQueue)
         return
       }
 
-      await clearOfflineData({ keepQueue: keepPendingQueue })
-      setOpen(false)
-      onServerSuccess()
-    } catch {
-      if (!settled) {
-        await finishLocally(keepPendingQueue)
+      let settled = false
+
+      try {
+        const result = await Promise.race([
+          logoutAction(),
+          new Promise<never>((_, reject) => {
+            timeout = setTimeout(() => reject(new Error('logout timeout')), LOGOUT_REQUEST_TIMEOUT_MS)
+          }),
+        ])
+        settled = true
+
+        if (result.hasError) {
+          onError?.(result.message || t('error'))
+          setOpen(false)
+          return
+        }
+
+        await clearOfflineData({ keepQueue: keepPendingQueue })
+        setOpen(false)
+        onServerSuccess()
+      } catch {
+        if (!settled) {
+          await finishLocally(keepPendingQueue)
+        }
       }
     } finally {
       if (timeout) clearTimeout(timeout)
@@ -76,29 +89,37 @@ export function useOfflineSafeLogout({
   }
 
   const requestLogout = async () => {
-    const count = await countPendingOfflineLogoutItems()
-    if (count === null) {
-      onError?.(t('error'))
-      setOpen(false)
-      return
-    }
+    if (busy.current) return
+    busy.current = true
+    setIsPending(true)
 
-    setPendingCount(count)
-    const plan = planOfflineLogout({
-      pendingCount: count,
-      online: navigator.onLine,
-    })
+    try {
+      const count = await countPendingOfflineLogoutItems()
+      setPendingCount(count)
+      const plan = planOfflineLogout({
+        pendingCount: count,
+        online: navigator.onLine,
+      })
 
-    if (plan.kind === 'local' || plan.kind === 'direct') {
+      if (plan.kind === 'confirm') {
+        setOpen(true)
+        return
+      }
+
       await runLogout(plan.keepQueue)
-      return
+    } finally {
+      busy.current = false
+      setIsPending(false)
     }
-
-    setOpen(true)
   }
 
   const confirmLogout = () => {
-    void runLogout(true)
+    if (busy.current) return
+    busy.current = true
+
+    void runLogout(true).finally(() => {
+      busy.current = false
+    })
   }
 
   const cancelLogout = () => setOpen(false)

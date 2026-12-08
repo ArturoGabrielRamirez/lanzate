@@ -17,7 +17,7 @@ describe('OfflineLogoutDialog', () => {
       />
     )
 
-    expect(screen.getByText(/3 operación/)).toBeTruthy()
+    expect(screen.getByText(/3 operaciones pendientes/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión igual' }))
     expect(onConfirm).toHaveBeenCalledTimes(1)
 
@@ -37,8 +37,18 @@ describe('OfflineLogoutDialog', () => {
       />
     )
 
+    expect(screen.getByText(/1 operación pendiente/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(onConfirm).not.toHaveBeenCalled()
+  })
+
+  it('says the queue could not be checked when the count is unknown', () => {
+    render(
+      <OfflineLogoutDialog open pendingCount={null} isPending={false} onOpenChange={() => {}} onConfirm={() => {}} />
+    )
+
+    expect(screen.getByText(/No pudimos revisar/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Cerrar sesión igual' })).toBeTruthy()
   })
 })

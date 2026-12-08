@@ -1,5 +1,6 @@
 export interface PlanOfflineLogoutInput {
-  pendingCount: number
+  /** `null` = unknown (the queue could not be read): handled as "there may be pending work", never as none. */
+  pendingCount: number | null
   online: boolean
 }
 
@@ -12,11 +13,14 @@ export function planOfflineLogout({
   pendingCount,
   online,
 }: PlanOfflineLogoutInput): OfflineLogoutPlan {
+  // Only a known zero allows deleting the queue.
+  const mayHavePending = pendingCount === null || pendingCount > 0
+
   if (!online) {
-    return { kind: 'local', keepQueue: pendingCount > 0 }
+    return { kind: 'local', keepQueue: mayHavePending }
   }
 
-  if (pendingCount > 0) {
+  if (mayHavePending) {
     return { kind: 'confirm', keepQueue: true }
   }
 

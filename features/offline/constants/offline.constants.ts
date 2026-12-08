@@ -140,5 +140,8 @@ export const PRELOAD_MAX_RETRIES = 3
 /** Maximum wait for a logout server action before falling back to the local logout path. */
 export const LOGOUT_REQUEST_TIMEOUT_MS = 5_000
 
+/** Maximum wait to count the queue at sign-out: a blocked IndexedDB never answers, and the person must still be able to leave. */
+export const QUEUE_COUNT_TIMEOUT_MS = 3_000
+
 /** Prefix of the `localStorage` keys of the POS that belong to the person and are cleared at sign-out. */
 export const POS_LOCAL_STORAGE_PREFIX = 'pos:'

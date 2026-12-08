@@ -5,6 +5,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@/__tests__/helpers
 const countPending = mock(async (): Promise<number | null> => 0)
 const clearOfflineData = mock(async () => ({ keepQueue: true, failedSteps: [] }))
 const localSignOut = mock(() => {})
+const onError = mock((_message: string) => {})
+const onLocalSuccess = mock(() => {})
 
 mock.module('@/features/offline/utils/count-pending-offline-logout-items', () => ({
   countPendingOfflineLogoutItems: countPending,
@@ -29,14 +31,17 @@ function Harness({
   const logout = useOfflineSafeLogout({
     logoutAction: action,
     onServerSuccess: () => {},
-    onLocalSuccess: () => {},
+    onLocalSuccess,
+    onError,
   })
 
   return (
     <div>
       <button type="button" onClick={() => void logout.requestLogout()}>logout</button>
+      {logout.open && <button type="button" onClick={logout.confirmLogout}>confirm</button>}
+      <span>{logout.isPending ? 'busy' : 'idle'}</span>
       {logout.open && <span>pending-dialog</span>}
-      {logout.pendingCount > 0 && <span>{logout.pendingCount}</span>}
+      {(logout.pendingCount ?? 0) > 0 && <span>{logout.pendingCount}</span>}
     </div>
   )
 }
@@ -51,7 +56,10 @@ beforeEach(() => {
   countPending.mockReset()
   countPending.mockImplementation(async () => 0)
   clearOfflineData.mockClear()
-  localSignOut.mockClear()
+  localSignOut.mockReset()
+  localSignOut.mockImplementation(() => {})
+  onError.mockClear()
+  onLocalSuccess.mockClear()
   setOnLine(true)
 })
 
@@ -111,15 +119,59 @@ describe('useOfflineSafeLogout', () => {
     expect(action).not.toHaveBeenCalled()
   })
 
-  it('blocks closing when queue inspection fails', async () => {
+  it('online with an unreadable queue: asks first, then signs out keeping the queue', async () => {
     countPending.mockImplementation(async () => null)
     const action = mock(async () => ({ hasError: false, message: 'ok', payload: null }))
     render(<Harness action={action} />)
     fireEvent.click(screen.getByRole('button', { name: 'logout' }))
 
-    await waitFor(() => expect(countPending).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(screen.getByText('pending-dialog')).toBeTruthy())
     expect(action).not.toHaveBeenCalled()
     expect(clearOfflineData).not.toHaveBeenCalled()
-    expect(localSignOut).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'confirm' }))
+    await waitFor(() => expect(clearOfflineData).toHaveBeenCalledWith({ keepQueue: true }))
+    expect(action).toHaveBeenCalledTimes(1)
+  })
+
+  it('offline with an unreadable queue: signs out locally and keeps the queue', async () => {
+    setOnLine(false)
+    countPending.mockImplementation(async () => null)
+    const action = mock(async () => ({ hasError: false, message: 'ok', payload: null }))
+    render(<Harness action={action} />)
+    fireEvent.click(screen.getByRole('button', { name: 'logout' }))
+
+    await waitFor(() => expect(localSignOut).toHaveBeenCalledTimes(1))
+    expect(action).not.toHaveBeenCalled()
+    expect(clearOfflineData).toHaveBeenCalledWith({ keepQueue: true })
+  })
+
+  it('a second click while the queue is being counted does not start a second sign-out', async () => {
+    let release: (value: number) => void = () => {}
+    countPending.mockImplementation(() => new Promise<number>((resolve) => { release = resolve }))
+    const action = mock(async () => ({ hasError: false, message: 'ok', payload: null }))
+    render(<Harness action={action} />)
+    const button = screen.getByRole('button', { name: 'logout' })
+    fireEvent.click(button)
+    fireEvent.click(button)
+    release(0)
+
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(1))
+    expect(countPending).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports the error, clears nothing and stops spinning when the local sign-out throws', async () => {
+    setOnLine(false)
+    localSignOut.mockImplementation(() => {
+      throw new Error('storage blocked')
+    })
+    const action = mock(async () => ({ hasError: false, message: 'ok', payload: null }))
+    render(<Harness action={action} />)
+    fireEvent.click(screen.getByRole('button', { name: 'logout' }))
+
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(1))
+    expect(clearOfflineData).not.toHaveBeenCalled()
+    expect(onLocalSuccess).not.toHaveBeenCalled()
+    await waitFor(() => expect(screen.getByText('idle')).toBeTruthy())
   })
 })

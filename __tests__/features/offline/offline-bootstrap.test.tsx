@@ -53,6 +53,9 @@ const runOfflinePreload = mock(async (_params: RunOfflinePreloadParams): Promise
   return { status: 'done', stores: {} };
 });
 const indexedDbOfflineStorage = { marker: 'indexeddb-storage' };
+const revalidateOfflineAccess = mock(async (_options: unknown) => {
+  log.push('revalidate');
+});
 const getOfflineSessionAction = mock(async () => ({ marker: 'session' }));
 const getPosStartupAction = mock(async (_input: unknown) => ({ marker: 'startup' }));
 const getPosStoreDataAction = mock(async (_input: unknown) => ({ marker: 'store-data' }));
@@ -69,6 +72,7 @@ mock.module('@/features/sales/utils/get-queue-owner-id', () => ({ getQueueOwnerI
 mock.module('@/features/offline/data/offline-snapshots.data', () => ({ clearSnapshotsIfOtherOwner }));
 mock.module('@/features/offline/data/offline-storage.data', () => ({ indexedDbOfflineStorage }));
 mock.module('@/features/offline/services/ensure-persistent-storage', () => ({ ensurePersistentStorage }));
+mock.module('@/features/offline/services/revalidate-offline-access', () => ({ revalidateOfflineAccess }));
 mock.module('@/features/offline/services/run-offline-preload', () => ({ runOfflinePreload }));
 mock.module('@/features/offline/actions/get-offline-session.action', () => ({ getOfflineSessionAction }));
 mock.module('@/features/sales/actions/get-pos-startup.action', () => ({ getPosStartupAction }));
@@ -127,6 +131,7 @@ beforeEach(() => {
     clearSnapshotsIfOtherOwner,
     ensurePersistentStorage,
     runOfflinePreload,
+    revalidateOfflineAccess,
     getOfflineSessionAction,
     getPosStartupAction,
     getPosStoreDataAction,
@@ -215,6 +220,7 @@ describe('OfflineBootstrap startup', () => {
       'send:PRECACHE_DOCS:/es/offline',
       'clear-other-owner:owner-1',
       'send:SET_OWNER',
+      'revalidate',
       'persist:owner-1',
       'preload',
     ]);

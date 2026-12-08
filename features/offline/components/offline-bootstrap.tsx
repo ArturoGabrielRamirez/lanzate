@@ -178,12 +178,14 @@ export function OfflineBootstrap() {
           toast.error(t('accessLost', { store: stores.map((store) => store.name).join(', ') }))
         },
         onExpired: () => toast.error(t('expired')),
-        onStoresChanged: () => {
-          void preload()
-        },
-      }).catch((error: unknown) => {
-        console.warn('[offline] access revalidation failed', error)
+        // A new store or a regained `canSell` is already in the saved session: the preload below notices it by itself.
+        onStoresChanged: () => undefined,
       })
+        .catch((error: unknown) => {
+          console.warn('[offline] access revalidation failed', error)
+        })
+        // Always, not only on changes: the preload decides by itself whether it is time (it used to run on `online`).
+        .then(() => preload())
     }
 
     // The network came back or the private app regained focus: revalidate with a five-minute throttle.
@@ -222,7 +224,7 @@ export function OfflineBootstrap() {
         return
       }
 
-      await preload()
+      // Revalidates first (the preload then works with the access the server just confirmed) and preloads once.
       revalidateAndPreload()
     }
 

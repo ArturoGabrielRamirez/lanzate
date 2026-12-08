@@ -30,4 +30,12 @@ describe('planOfflineLogout', () => {
       keepQueue: false,
     })
   })
+
+  it('treats an unknown queue as possibly pending: confirms online and keeps the queue', () => {
+    expect(planOfflineLogout({ pendingCount: null, online: true })).toEqual({ kind: 'confirm', keepQueue: true })
+  })
+
+  it('keeps the queue on the local path when the queue is unknown (never deletes it)', () => {
+    expect(planOfflineLogout({ pendingCount: null, online: false })).toEqual({ kind: 'local', keepQueue: true })
+  })
 })

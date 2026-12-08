@@ -5,6 +5,7 @@ import { getOfflineSessionAction } from '@/features/offline/actions/get-offline-
 import type { OfflineLocale } from '@/features/offline/constants/offline.constants'
 import { clearStoreSnapshots, readSessionRecord, saveSessionRecord } from '@/features/offline/data/offline-snapshots.data'
 import { diffOfflineAccess } from '@/features/offline/utils/diff-offline-access'
+import { captureOfflineEpoch, isEpochCurrent } from '@/features/offline/utils/offline-lifecycle'
 
 export interface RevalidateOfflineAccessOptions {
   locale: OfflineLocale
@@ -19,8 +20,34 @@ export async function revalidateOfflineAccess({
   onExpired,
   onStoresChanged,
 }: RevalidateOfflineAccessOptions): Promise<void> {
+  // A sign-out (or another clearing) that starts or ends while the action is in flight raises the epoch: whatever comes
+  // back then belongs to a session that is gone, and writing it would recreate `lanzate_offline` (spec 4.5, 4.8).
+  const epoch = captureOfflineEpoch()
+  const assertCurrent = () => {
+    if (!isEpochCurrent(epoch)) {
+      throw new EpochChangedError()
+    }
+  }
+
+  try {
+    await run({ locale, onAccessLost, onExpired, onStoresChanged }, assertCurrent)
+  } catch (error) {
+    if (!(error instanceof EpochChangedError)) {
+      throw error
+    }
+  }
+}
+
+class EpochChangedError extends Error {}
+
+async function run(
+  { locale, onAccessLost, onExpired, onStoresChanged }: RevalidateOfflineAccessOptions,
+  assertCurrent: () => void
+): Promise<void> {
   const previous = await readSessionRecord()
+  assertCurrent()
   const result = await getOfflineSessionAction()
+  assertCurrent()
 
   if (result.hasError) {
     if (result.message === AUTH_ERROR_MESSAGES.NOT_AUTHENTICATED) {
@@ -32,16 +59,16 @@ export async function revalidateOfflineAccess({
   const session = result.payload
   if (!session) return
 
-  const diff = diffOfflineAccess(
-    previous?.stores ?? [],
-    session.stores
-  )
+  // A record of another person (they signed in without signing out) says nothing about what this one lost.
+  const previousStores = previous && previous.ownerId === session.ownerId ? previous.stores : []
+  const diff = diffOfflineAccess(previousStores, session.stores)
   const lostIds = Array.from(new Set([...diff.lostStoreIds, ...diff.lostCanSellStoreIds]))
 
   for (const storeId of lostIds) {
-    await clearStoreSnapshots(storeId)
+    await clearStoreSnapshots(storeId, undefined, assertCurrent)
   }
 
+  assertCurrent()
   await saveSessionRecord({
     key: 'session',
     ownerId: session.ownerId,
@@ -52,7 +79,7 @@ export async function revalidateOfflineAccess({
   })
 
   if (lostIds.length > 0) {
-    const previousById = new Map((previous?.stores ?? []).map((store) => [store.id, store]))
+    const previousById = new Map(previousStores.map((store) => [store.id, store]))
     onAccessLost(
       lostIds.map((id) => ({
         id,

@@ -5319,8 +5319,10 @@
   },
   "offline": {
     "logout": {
+      "unknownTitle": "We could not check your pending changes",
+      "unknownDescription": "If there are operations waiting to upload on this device, they will be kept after sign-out.",
       "pendingTitle": "Pending changes",
-      "pendingDescription": "There are {count} pending operations on this device. The queue will be kept after sign-out.",
+      "pendingDescription": "{count, plural, one {There is # pending operation} other {There are # pending operations}} on this device. The queue will be kept after sign-out.",
       "confirm": "Sign out anyway",
       "cancel": "Cancel",
       "error": "The session could not be closed."
