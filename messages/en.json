@@ -8528,6 +8528,20 @@
       "previewDialogDescription": "This is how the published document will look."
     }
   },
+  "likes": {
+    "success": {
+      "liked": "Added to your likes.",
+      "unliked": "Removed from your likes."
+    },
+    "errors": {
+      "notAuthenticated": "Sign in to like.",
+      "accountAnonymized": "This account can no longer like.",
+      "productNotFound": "We couldn't find that product.",
+      "storeNotFound": "We couldn't find that store.",
+      "notAvailable": "This is not available right now, so it can't be liked.",
+      "ownStore": "You can't like your own store or its products."
+    }
+  },
   "userProfile": {
     "errors": {
       "accountAnonymized": "You can't follow a deleted account."

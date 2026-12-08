@@ -8528,6 +8528,20 @@
       "previewDialogDescription": "Así se verá el documento publicado."
     }
   },
+  "likes": {
+    "success": {
+      "liked": "Agregado a tus me gusta.",
+      "unliked": "Quitado de tus me gusta."
+    },
+    "errors": {
+      "notAuthenticated": "Iniciá sesión para dar me gusta.",
+      "accountAnonymized": "Esta cuenta ya no puede dar me gusta.",
+      "productNotFound": "No encontramos ese producto.",
+      "storeNotFound": "No encontramos esa tienda.",
+      "notAvailable": "Esto no está disponible por ahora, así que no se puede dar me gusta.",
+      "ownStore": "No podés dar me gusta a tu propia tienda ni a sus productos."
+    }
+  },
   "userProfile": {
     "errors": {
       "accountAnonymized": "No se puede seguir a una cuenta eliminada."
