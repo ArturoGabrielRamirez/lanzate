@@ -15,7 +15,7 @@ export function ProfileActivityItem({ entry }: ProfileActivityItemProps) {
   const locale = useLocale();
 
   const when = (
-    <Text as="span" size="caption">
+    <Text as="span" size="caption" mono tabular>
       {formatTimeAgo(entry.createdAt, locale)}
     </Text>
   );
@@ -55,7 +55,20 @@ export function ProfileActivityItem({ entry }: ProfileActivityItemProps) {
 
   return (
     <Link href={content.href} className="block">
-      <Item icon={content.icon} label={content.label} description={content.description} suffix={when} hover="muted" />
+      <Item
+        variant="ghost"
+        rounded="none"
+        padding="sm"
+        size="sm"
+        hover="muted"
+        icon={content.icon}
+        iconVariant="primary"
+        iconSize="xs"
+        iconRounded="control"
+        label={content.label}
+        description={content.description}
+        suffix={when}
+      />
     </Link>
   );
 }

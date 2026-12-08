@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { BaseCard, BaseCardContent } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { Text } from '@/features/global/components/typography/text/text';
 import { followUserAction } from '@/features/user-profile/actions/follow-user.action';
 import type { PrivateProfileCardProps } from '@/features/user-profile/types';
@@ -32,9 +32,8 @@ export function PrivateProfileCard({
   }
 
   return (
-    <BaseCard variant="default" rounded="md" grainy className="mx-auto max-w-sm mt-8">
-      <BaseCardContent className="flex flex-col items-center gap-4 py-10 px-6 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
+    <IndustrialCard className="mx-auto mt-8 max-w-sm" contentClassName="items-center gap-4 px-6 py-10 text-center">
+        <div className="flex h-14 w-14 items-center justify-center border border-border bg-muted">
           <Lock className="h-7 w-7 text-muted-foreground" aria-hidden />
         </div>
 
@@ -61,7 +60,6 @@ export function PrivateProfileCard({
             </Link>
           </Button>
         )}
-      </BaseCardContent>
-    </BaseCard>
+    </IndustrialCard>
   );
 }

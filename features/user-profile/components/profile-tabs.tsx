@@ -6,9 +6,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, useTransition } from 'react';
 
-import { BaseCard } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
+import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/global/components/tabs/tabs';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
@@ -65,7 +65,7 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
     return (
       <div className="flex flex-col gap-2">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-16 rounded-lg" aria-hidden />
+          <Skeleton key={i} className="h-14 rounded-none" aria-hidden />
         ))}
       </div>
     );
@@ -78,16 +78,21 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <IndustrialCard
+      tag={t('activity')}
+      contentClassName="divide-y divide-border"
+      footer={
+        hasMore ? (
+          <Button variant="ghost" onClick={() => loadPage(page + 1)} isLoading={isPending} className="w-full rounded-none">
+            {t('feed.loadMore')}
+          </Button>
+        ) : undefined
+      }
+    >
       {entries.map((entry) => (
         <ProfileActivityItem key={entry.id} entry={entry} />
       ))}
-      {hasMore && (
-        <Button variant="outline" onClick={() => loadPage(page + 1)} isLoading={isPending} className="self-center">
-          {t('feed.loadMore')}
-        </Button>
-      )}
-    </div>
+    </IndustrialCard>
   );
 }
 
@@ -120,9 +125,9 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
 
   if (isPending && !loaded) {
     return (
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 rounded-lg" aria-hidden />
+          <Skeleton key={i} className="h-24 rounded-none" aria-hidden />
         ))}
       </div>
     );
@@ -135,40 +140,36 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => {
         const primaryImage = item.product.images[0]?.url ?? null;
         const productHref = `/s/${item.product.store.subdomain}/products/${item.product.urlSlug ?? item.product.slug}`;
 
         return (
-          <BaseCard key={item.id} variant="default" rounded="md" grainy>
-            <Link href={productHref} className="flex gap-3 p-3 hover:bg-muted/30 transition-colors">
+          <Link key={item.id} href={productHref} className="block">
+            <IndustrialCard tag={item.product.store.name} hover contentClassName="flex-row items-center gap-3 p-3">
               {/* Product thumbnail */}
-              <div className="relative h-20 w-20 shrink-0 rounded-md overflow-hidden bg-muted">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden border border-border bg-muted">
                 {primaryImage ? (
                   <Image
                     src={primaryImage}
                     alt={item.product.name}
                     fill
-                    sizes="80px"
+                    sizes="64px"
                     className="object-cover"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center">
-                    <Heart className="h-6 w-6 text-muted-foreground/40" aria-hidden />
+                    <Heart className="h-5 w-5 text-muted-foreground/40" aria-hidden />
                   </div>
                 )}
               </div>
 
-              {/* Product info */}
-              <div className="flex flex-col justify-center min-w-0 gap-0.5">
-                <Text size="xs" tone="inherit" weight="medium" truncate>{item.product.name}</Text>
-                <Text size="caption" truncate>
-                  {item.product.store.name}
-                </Text>
-              </div>
-            </Link>
-          </BaseCard>
+              <Text size="sm" tone="inherit" weight="medium" clamp={2}>
+                {item.product.name}
+              </Text>
+            </IndustrialCard>
+          </Link>
         );
       })}
     </div>
