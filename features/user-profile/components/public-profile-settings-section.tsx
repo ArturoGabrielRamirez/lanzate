@@ -4,7 +4,8 @@
  * PublicProfileSettingsSection
  *
  * Client component rendered within the /profile settings page.
- * Provides the "Perfil público" settings section where users can edit:
+ * Two industrial SettingsSection cards: IDENTIDAD (name, username, bio, location) and
+ * VISIBILIDAD (the privacy switches). One save button, in the last card, shown only with changes:
  * - displayName, username, profileBio, location
  * - Privacy toggles: profileIsPublic, showActivity, showLocation,
  *   showLikedProducts, showComments
@@ -21,19 +22,21 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardFooter,
-  BaseCardHeader,
-} from '@/features/global/components/base-card';
+import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
+import { SwitchField } from '@/features/global/components/form';
 import { InputField } from '@/features/global/components/form/input-field';
+import { Item } from '@/features/global/components/item/item';
+import { SettingsSection } from '@/features/global/components/settings-section';
 import { checkUsernameAvailabilityAction } from '@/features/user-profile/actions/check-username-availability.action';
 import { updatePublicProfileAction } from '@/features/user-profile/actions/update-public-profile.action';
 import { updateUsernameAction } from '@/features/user-profile/actions/update-username.action';
-import { PrivacyToggleRow } from '@/features/user-profile/components/privacy-toggle-row';
-import type { PublicProfileSettingsSectionProps } from '@/features/user-profile/types';
+import { PUBLIC_PROFILE_VISIBILITY_ROWS } from '@/features/user-profile/constants/public-profile-visibility.constants';
+import type {
+  PublicProfileSettingsSectionProps,
+  PublicProfileVisibilityKey,
+} from '@/features/user-profile/types';
+import { Link } from '@/i18n/navigation';
 
 export function PublicProfileSettingsSection({
   initialDisplayName,
@@ -48,19 +51,28 @@ export function PublicProfileSettingsSection({
 }: PublicProfileSettingsSectionProps) {
   const t = useTranslations('auth.profile.publicSection');
 
-  // ── Form field state ──────────────────────────────────────────────────────
+  // ── Form state ────────────────────────────────────────────────────────────
+  // `saved` is the last persisted snapshot: the form is "dirty" when it differs from it.
 
-  const [displayName, setDisplayName] = useState(initialDisplayName ?? '');
-  const [username, setUsername] = useState(initialUsername);
-  const [profileBio, setProfileBio] = useState(initialProfileBio ?? '');
-  const [location, setLocation] = useState(initialLocation ?? '');
+  const [saved, setSaved] = useState({
+    displayName: initialDisplayName ?? '',
+    username: initialUsername,
+    profileBio: initialProfileBio ?? '',
+    location: initialLocation ?? '',
+    profileIsPublic: initialProfileIsPublic,
+    showActivity: initialShowActivity,
+    showLocation: initialShowLocation,
+    showLikedProducts: initialShowLikedProducts,
+    showComments: initialShowComments,
+  });
+  const [form, setForm] = useState(saved);
 
-  // Privacy toggles
-  const [profileIsPublic, setProfileIsPublic] = useState(initialProfileIsPublic);
-  const [showActivity, setShowActivity] = useState(initialShowActivity);
-  const [showLocation, setShowLocation] = useState(initialShowLocation);
-  const [showLikedProducts, setShowLikedProducts] = useState(initialShowLikedProducts);
-  const [showComments, setShowComments] = useState(initialShowComments);
+  function setField<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  const { displayName, username, profileBio, location } = form;
+  const isDirty = (Object.keys(form) as Array<keyof typeof form>).some((key) => form[key] !== saved[key]);
 
   // ── Username availability state ───────────────────────────────────────────
 
@@ -70,15 +82,13 @@ export function PublicProfileSettingsSection({
   // Ref to the pending debounce timer so we can cancel it on each keystroke
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // ── Submit transition ─────────────────────────────────────────────────────
-
   const [isPending, startTransition] = useTransition();
 
   // ── Debounced username uniqueness check ───────────────────────────────────
 
   useEffect(() => {
     // No check needed when the username hasn't changed
-    if (username === initialUsername) {
+    if (username === saved.username) {
       setUsernameError(null);
       setIsCheckingUsername(false);
       return;
@@ -91,11 +101,9 @@ export function PublicProfileSettingsSection({
       return;
     }
 
-    // Mark as in-flight and clear any previous error while typing
     setIsCheckingUsername(true);
     setUsernameError(null);
 
-    // Cancel any previous pending check
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
     }
@@ -104,27 +112,20 @@ export function PublicProfileSettingsSection({
     debounceRef.current = setTimeout(async () => {
       try {
         const result = await checkUsernameAvailabilityAction(username);
-
-        if (result.hasError) {
-          setUsernameError(t('usernameTaken'));
-        } else {
-          setUsernameError(null);
-        }
+        setUsernameError(result.hasError ? t('usernameTaken') : null);
       } catch {
-        // Network or unexpected errors: surface a generic inline message
         setUsernameError(t('usernameCheckError'));
       } finally {
         setIsCheckingUsername(false);
       }
     }, 400);
 
-    // Cleanup: cancel pending timer when username changes again or component unmounts
     return () => {
       if (debounceRef.current) {
         clearTimeout(debounceRef.current);
       }
     };
-  }, [username, initialUsername]);
+  }, [username, saved.username, t]);
 
   // ── Submit handler ────────────────────────────────────────────────────────
 
@@ -137,11 +138,11 @@ export function PublicProfileSettingsSection({
         displayName: displayName.trim() || undefined,
         profileBio: profileBio.trim() || undefined,
         location: location.trim() || undefined,
-        profileIsPublic,
-        showActivity,
-        showLocation,
-        showLikedProducts,
-        showComments,
+        profileIsPublic: form.profileIsPublic,
+        showActivity: form.showActivity,
+        showLocation: form.showLocation,
+        showLikedProducts: form.showLikedProducts,
+        showComments: form.showComments,
       });
 
       if (profileResult.hasError) {
@@ -150,7 +151,7 @@ export function PublicProfileSettingsSection({
       }
 
       // 2. Persist the username only when it has changed
-      if (username !== initialUsername) {
+      if (username !== saved.username) {
         const usernameResult = await updateUsernameAction(username);
 
         if (usernameResult.hasError) {
@@ -159,121 +160,124 @@ export function PublicProfileSettingsSection({
         }
       }
 
+      setSaved(form);
       toast.success(t('successToast'));
     });
   }
 
   // ── Render ────────────────────────────────────────────────────────────────
 
+  const unsavedBadge = isDirty ? <Badge variant="warning">{t('unsaved')}</Badge> : undefined;
+
   return (
-    <BaseCard variant="default" rounded="md" size="lg" divided>
-      <BaseCardHeader title={t('cardTitle')} description={t('cardDescription')} />
+    <>
+      <SettingsSection
+        tag={t('identityTag')}
+        title={t('identityTitle')}
+        description={t('identityDescription')}
+        status={unsavedBadge}
+      >
+        <div className="grid grid-cols-1 gap-4 py-2 sm:grid-cols-2">
+          <InputField
+            label={t('displayNameLabel')}
+            placeholder={t('displayNamePlaceholder')}
+            value={displayName}
+            onChange={(e) => setField('displayName', e.target.value)}
+            maxLength={100}
+            description={t('displayNameHint')}
+          />
 
-      <BaseCardContent className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-          {/* ── Identity fields ────────────────────────────────────────────── */}
-          <div className="space-y-4">
-            {/* displayName */}
-            <InputField
-              label={t('displayNameLabel')}
-              placeholder={t('displayNamePlaceholder')}
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              maxLength={100}
-              description={t('displayNameHint')}
-            />
+          <InputField
+            label={t('usernameLabel')}
+            placeholder={t('usernamePlaceholder')}
+            startText={t('usernamePrefix')}
+            value={username}
+            onChange={(e) => setField('username', e.target.value)}
+            maxLength={30}
+            endText={isCheckingUsername ? t('usernameChecking') : undefined}
+            description={
+              usernameError
+                ? <span className="text-destructive">{usernameError}</span>
+                : t('usernameHint')
+            }
+          />
 
-            {/* username */}
-            <InputField
-              label={t('usernameLabel')}
-              placeholder="tunombredeusuario"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              maxLength={30}
-              endText={isCheckingUsername ? t('usernameChecking') : undefined}
-              description={
-                usernameError
-                  ? <span className="text-destructive">{usernameError}</span>
-                  : t('usernameHint')
-              }
-            />
-
-            {/* profileBio */}
+          <div className="sm:col-span-2">
             <InputField
               as="textarea"
               label={t('bioLabel')}
               placeholder={t('bioPlaceholder')}
               value={profileBio}
-              onChange={(e) => setProfileBio(e.target.value)}
+              onChange={(e) => setField('profileBio', e.target.value)}
               maxLength={500}
               rows={3}
               description={`${profileBio.length} / 500`}
             />
+          </div>
 
-            {/* location */}
+          <div className="sm:col-span-2">
             <InputField
               label={t('locationLabel')}
-              placeholder="Ciudad, País"
+              placeholder={t('locationPlaceholder')}
               value={location}
-              onChange={(e) => setLocation(e.target.value)}
+              onChange={(e) => setField('location', e.target.value)}
               maxLength={100}
             />
           </div>
-
-          {/* ── Privacy toggles ────────────────────────────────────────────── */}
-          <div className="space-y-4 border-t border-border pt-4 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0">
-            {/* <div>
-              <h4 className="text-sm font-medium text-foreground">{t('privacyTitle')}</h4>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {t('privacyDescription')}
-              </p>
-            </div> */}
-
-            <PrivacyToggleRow
-              label={t('profilePublicLabel')}
-              description={t('profilePublicDescription')}
-              checked={profileIsPublic}
-              onCheckedChange={setProfileIsPublic}
-            />
-            <PrivacyToggleRow
-              label={t('showActivityLabel')}
-              description={t('showActivityDescription')}
-              checked={showActivity}
-              onCheckedChange={setShowActivity}
-            />
-            <PrivacyToggleRow
-              label={t('showLocationLabel')}
-              description={t('showLocationDescription')}
-              checked={showLocation}
-              onCheckedChange={setShowLocation}
-            />
-            <PrivacyToggleRow
-              label={t('showLikedProductsLabel')}
-              description={t('showLikedProductsDescription')}
-              checked={showLikedProducts}
-              onCheckedChange={setShowLikedProducts}
-            />
-            <PrivacyToggleRow
-              label={t('showCommentsLabel')}
-              description={t('showCommentsDescription')}
-              checked={showComments}
-              onCheckedChange={setShowComments}
-            />
-          </div>
         </div>
-      </BaseCardContent>
+      </SettingsSection>
 
-      {/* ── Submit ───────────────────────────────────────────────────────── */}
-      <BaseCardFooter align="end">
-        <Button
-          type="button"
-          onClick={handleSubmit}
-          disabled={isSubmitDisabled}
-          isLoading={isPending}
-        >
-          {t('saveButton')}
-        </Button>
-      </BaseCardFooter>
-    </BaseCard>
+      <SettingsSection
+        tag={t('visibilityTag')}
+        title={t('visibilityTitle')}
+        description={t('visibilityDescription')}
+        status={unsavedBadge}
+        action={
+          <Button asChild variant="outline" size="xs">
+            <Link href={`/u/${saved.username}`}>{t('viewPublicProfile')}</Link>
+          </Button>
+        }
+        footer={
+          isDirty ? (
+            <div className="flex justify-end p-3">
+              <Button
+                size="sm"
+                onClick={handleSubmit}
+                disabled={isSubmitDisabled}
+                isLoading={isPending}
+                data-settings-save
+              >
+                {t('saveButton')}
+              </Button>
+            </div>
+          ) : undefined
+        }
+      >
+        {PUBLIC_PROFILE_VISIBILITY_ROWS.map((row) => (
+          <Item
+            key={row.key}
+            variant="ghost"
+            rounded="none"
+            padding="none"
+            size="sm"
+            icon={row.icon}
+            iconVariant="primary"
+            iconSize="xs"
+            iconRounded="control"
+            label={t(row.labelKey)}
+            description={t(row.descriptionKey)}
+            suffix={
+              <SwitchField
+                hideLabel
+                label={t(row.labelKey)}
+                checked={form[row.key as PublicProfileVisibilityKey]}
+                onCheckedChange={(value) => setField(row.key, value)}
+                disabled={isPending}
+              />
+            }
+          />
+        ))}
+      </SettingsSection>
+    </>
   );
 }

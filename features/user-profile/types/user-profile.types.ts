@@ -155,6 +155,14 @@ export interface PublicProfileSettingsSectionProps {
   initialShowComments: boolean;
 }
 
+/** Boolean switches that control what a visitor sees on the public profile. */
+export type PublicProfileVisibilityKey =
+  | 'profileIsPublic'
+  | 'showActivity'
+  | 'showLocation'
+  | 'showLikedProducts'
+  | 'showComments';
+
 export interface PrivacyToggleRowProps {
   label: string;
   description: string;

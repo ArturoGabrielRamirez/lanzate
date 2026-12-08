@@ -19,6 +19,7 @@ export type {
   ProfileActivityTabProps,
   ProfileLikesTabProps,
   PrivacyToggleRowProps,
+  PublicProfileVisibilityKey,
   FollowState,
   PrivateProfileCardProps,
 } from '@/features/user-profile/types/user-profile.types';
