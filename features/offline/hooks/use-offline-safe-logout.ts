@@ -31,6 +31,16 @@ export function useOfflineSafeLogout({
   // Stops a second click while the queue is being counted (state would still be stale in the same tick).
   const busy = useRef(false)
 
+  /**
+   * The queue can grow while the server answers (another tab selling): `keepQueue: false` is only used when it is
+   * counted again right before deleting and is exactly zero (`null` = unreadable counts as "may have pending").
+   */
+  const resolveKeepQueue = async (keepPendingQueue: boolean): Promise<boolean> => {
+    if (keepPendingQueue) return true
+
+    return (await countPendingOfflineLogoutItems()) !== 0
+  }
+
   /** Returns `false` (and reports it) when the tokens could not be removed from this device: nothing else is touched. */
   const finishLocally = async (keepPendingQueue: boolean): Promise<boolean> => {
     try {
@@ -42,7 +52,7 @@ export function useOfflineSafeLogout({
       return false
     }
 
-    await clearOfflineData({ keepQueue: keepPendingQueue })
+    await clearOfflineData({ keepQueue: await resolveKeepQueue(keepPendingQueue) })
     onLocalSuccess()
     return true
   }
@@ -74,12 +84,15 @@ export function useOfflineSafeLogout({
           return
         }
 
-        await clearOfflineData({ keepQueue: keepPendingQueue })
+        await clearOfflineData({ keepQueue: await resolveKeepQueue(keepPendingQueue) })
         setOpen(false)
         onServerSuccess()
-      } catch {
+      } catch (error) {
         if (!settled) {
           await finishLocally(keepPendingQueue)
+        } else {
+          // The server already closed the session: do not hide what failed afterwards (clearing, navigation).
+          console.warn('[offline] cleanup after sign-out failed', error)
         }
       }
     } finally {
@@ -122,7 +135,11 @@ export function useOfflineSafeLogout({
     })
   }
 
-  const cancelLogout = () => setOpen(false)
+  const cancelLogout = () => {
+    // Esc or an outside click while the sign-out runs must not hide the dialog.
+    if (isPending || busy.current) return
+    setOpen(false)
+  }
 
   return {
     open,

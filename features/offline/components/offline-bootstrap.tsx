@@ -28,6 +28,7 @@ import { getTopProductsAction } from '@/features/sales/actions/get-top-products.
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
 import { readRememberedPosStoreId } from '@/features/sales/utils/pos-store-memory'
 
+const REVALIDATION_THROTTLE_MS = 5 * 60 * 1000
 
 const preloadActions: OfflinePreloadActions = {
   getOfflineSession: () => getOfflineSessionAction(),
@@ -74,6 +75,9 @@ export function OfflineBootstrap() {
     let retries = 0
     let retryTimer: ReturnType<typeof setTimeout> | null = null
     let lastRevalidation = 0
+    let expiredShown = false
+    let inFlight: Promise<void> | null = null
+    let pendingForce = false
     const offlineLocale: OfflineLocale = locale === 'en' ? 'en' : 'es'
 
     /**
@@ -164,37 +168,83 @@ export function OfflineBootstrap() {
       }
     }
 
-    const revalidateAndPreload = () => {
-      if (!navigator.onLine) return
-      const now = Date.now()
-      if (now - lastRevalidation < 5 * 60 * 1000) {
-        void preload()
+    const runRevalidateAndPreload = async (force: boolean) => {
+      if (cancelled || !navigator.onLine) return
+
+      // The throttle only applies to focus and visibilitychange; `online` always revalidates.
+      if (!force && Date.now() - lastRevalidation < REVALIDATION_THROTTLE_MS) {
+        await preload()
         return
       }
-      lastRevalidation = now
-      void revalidateOfflineAccess({
-        locale: offlineLocale,
-        onAccessLost: (stores) => {
-          toast.error(t('accessLost', { store: stores.map((store) => store.name).join(', ') }))
-        },
-        onExpired: () => toast.error(t('expired')),
-        // A new store or a regained `canSell` is already in the saved session: the preload below notices it by itself.
-        onStoresChanged: () => undefined,
-      })
-        .catch((error: unknown) => {
-          console.warn('[offline] access revalidation failed', error)
+
+      try {
+        const outcome = await revalidateOfflineAccess({
+          locale: offlineLocale,
+          onAccessLost: (stores) => {
+            if (cancelled) return
+            toast.error(t('accessLost', { store: stores.map((store) => store.name).join(', ') }))
+          },
+          onExpired: () => {
+            // Once per mount: the person already knows after the first notice.
+            if (cancelled || expiredShown) return
+            expiredShown = true
+            toast.error(t('expired'))
+          },
+          // A new store or a regained `canSell` is already in the saved session: the preload below notices it by itself.
+          onStoresChanged: () => undefined,
         })
-        // Always, not only on changes: the preload decides by itself whether it is time (it used to run on `online`).
-        .then(() => preload())
+
+        // Unmounted while waiting: no throttle, no preload.
+        if (cancelled) return
+
+        // Only a server reply starts the throttle: a failed attempt must not delay the next one.
+        if (outcome === 'answered') {
+          lastRevalidation = Date.now()
+        }
+      } catch (error) {
+        console.warn('[offline] access revalidation failed', error)
+      }
+
+      // Always, not only on changes: the preload decides by itself whether it is time (it used to run on `online`).
+      await preload()
     }
 
-    // The network came back or the private app regained focus: revalidate with a five-minute throttle.
-    const onOnline = () => revalidateAndPreload()
+    // One revalidation + preload at a time: focus and visibilitychange fire together and must not duplicate the work.
+    const runWithPending = async (force: boolean) => {
+      await runRevalidateAndPreload(force)
+
+      // Any number of `online` events during the run produce ONE extra forced pass, not one each.
+      if (pendingForce && !cancelled) {
+        pendingForce = false
+        await runRevalidateAndPreload(true)
+      }
+    }
+
+    const revalidateAndPreload = (force = false): Promise<void> => {
+      if (inFlight) {
+        // `online` after a failed attempt must still revalidate once the current run ends.
+        if (force) pendingForce = true
+
+        return inFlight
+      }
+
+      pendingForce = false
+
+      const current: Promise<void> = runWithPending(force).finally(() => {
+        if (inFlight === current) inFlight = null
+      })
+      inFlight = current
+
+      return current
+    }
+
+    // The network came back or the private app regained focus: `online` always revalidates, the others are throttled.
+    const onOnline = () => void revalidateAndPreload(true)
     const onFocus = () => {
-      if (document.visibilityState === 'visible') revalidateAndPreload()
+      if (document.visibilityState === 'visible') void revalidateAndPreload()
     }
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') revalidateAndPreload()
+      if (document.visibilityState === 'visible') void revalidateAndPreload()
     }
 
     // Registered first: it must work even if the owner could not be worked out yet.
@@ -225,7 +275,7 @@ export function OfflineBootstrap() {
       }
 
       // Revalidates first (the preload then works with the access the server just confirmed) and preloads once.
-      revalidateAndPreload()
+      void revalidateAndPreload()
     }
 
     void run().catch((error: unknown) => {
