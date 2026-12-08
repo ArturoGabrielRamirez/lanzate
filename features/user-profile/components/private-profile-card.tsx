@@ -32,7 +32,7 @@ export function PrivateProfileCard({
   }
 
   return (
-    <IndustrialCard className="mx-auto mt-8 max-w-sm" contentClassName="items-center gap-4 px-6 py-10 text-center">
+    <IndustrialCard grainy className="mx-auto mt-8 max-w-sm" contentClassName="items-center gap-4 px-6 py-10 text-center">
         <div className="flex h-14 w-14 items-center justify-center border border-border bg-muted">
           <Lock className="h-7 w-7 text-muted-foreground" aria-hidden />
         </div>

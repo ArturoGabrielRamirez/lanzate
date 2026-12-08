@@ -137,7 +137,7 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
       />
 
       {/* Body between the same vertical rules as the header and the banner, down to the footer */}
-      <div className="container mx-auto flex-1 border-x border-border px-4 pt-6 pb-16">
+      <div className="container mx-auto flex-1 border-x border-border bg-card px-4 pt-6 pb-16">
         {canViewContent ? (
           <div className="flex flex-col gap-6">
             <ProfileStats

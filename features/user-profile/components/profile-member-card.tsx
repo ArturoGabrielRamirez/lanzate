@@ -12,6 +12,8 @@ export function ProfileMemberCard({ label, since, bio }: ProfileMemberCardProps)
   return (
     <IndustrialCard
       tag={label}
+      grainy
+      tone="raised"
       rev={<span className="tabular-nums">{since}</span>}
       contentClassName="justify-center px-3 py-2.5"
     >

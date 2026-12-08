@@ -80,6 +80,7 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
   return (
     <IndustrialCard
       tag={t('activity')}
+      grainy
       contentClassName="divide-y divide-border"
       footer={
         hasMore ? (
@@ -147,7 +148,7 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
 
         return (
           <Link key={item.id} href={productHref} className="block">
-            <IndustrialCard tag={item.product.store.name} hover contentClassName="flex-row items-center gap-3 p-3">
+            <IndustrialCard tag={item.product.store.name} hover grainy contentClassName="flex-row items-center gap-3 p-3">
               {/* Product thumbnail */}
               <div className="relative h-16 w-16 shrink-0 overflow-hidden border border-border bg-muted">
                 {primaryImage ? (
