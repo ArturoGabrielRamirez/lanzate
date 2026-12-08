@@ -67,7 +67,7 @@ function openDialog() {
 }
 
 describe('EditProfileDialog', () => {
-  it('saving untouched sends the current values, empty texts as undefined', async () => {
+  it('saving untouched sends the current values, empty texts as empty strings', async () => {
     const view = openDialog();
 
     fireEvent.click(view.getByText(t.saveButton));
@@ -75,8 +75,8 @@ describe('EditProfileDialog', () => {
     await waitFor(() => expect(updatePublicProfileAction).toHaveBeenCalledTimes(1));
     expect(updatePublicProfileAction.mock.calls[0][0]).toEqual({
       displayName: 'Ana',
-      profileBio: undefined,
-      location: undefined,
+      profileBio: '',
+      location: '',
       profileIsPublic: true,
       showActivity: true,
       showLocation: false,
@@ -85,7 +85,7 @@ describe('EditProfileDialog', () => {
     });
   });
 
-  it('trims the texts and sends a blank one as undefined', async () => {
+  it('trims the texts and sends a blank one blank, so the server clears it', async () => {
     const view = openDialog();
 
     fireEvent.change(view.getByLabelText(t.displayNameLabel), { target: { value: '   ' } });
@@ -95,7 +95,7 @@ describe('EditProfileDialog', () => {
 
     await waitFor(() => expect(updatePublicProfileAction).toHaveBeenCalledTimes(1));
     const data = updatePublicProfileAction.mock.calls[0][0];
-    expect(data.displayName).toBeUndefined();
+    expect(data.displayName).toBe('');
     expect(data.profileBio).toBe('Hola');
     expect(data.location).toBe('Rosario');
   });
@@ -125,6 +125,20 @@ describe('EditProfileDialog', () => {
     fireEvent.click(view.getByText(t.saveButton));
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(updatePublicProfileAction).not.toHaveBeenCalled();
+  });
+
+  it('shows the saved values again when it is reopened after the profile changed', async () => {
+    const view = render(<EditProfileDialog user={user} />);
+    fireEvent.click(view.getByLabelText(t.triggerButton));
+    fireEvent.change(view.getByLabelText(t.bioLabel), { target: { value: 'Borrador sin guardar' } });
+    fireEvent.click(view.getByText(t.cancelButton));
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+
+    view.rerender(<EditProfileDialog user={{ ...user, displayName: 'Ana María', profileBio: 'Nueva bio' }} />);
+    fireEvent.click(view.getByLabelText(t.triggerButton));
+
+    await waitFor(() => expect((view.getByLabelText(t.displayNameLabel) as HTMLInputElement).value).toBe('Ana María'));
+    expect((view.getByLabelText(t.bioLabel) as HTMLTextAreaElement).value).toBe('Nueva bio');
   });
 
   it('closes when the server accepts', async () => {

@@ -8550,10 +8550,38 @@
     }
   },
   "userProfile": {
+    "success": {
+      "followed": "Ahora seguís a esta cuenta.",
+      "unfollowed": "Dejaste de seguir a esta cuenta.",
+      "profileUpdated": "Perfil actualizado.",
+      "usernameUpdated": "Nombre de usuario actualizado.",
+      "usernameAvailable": "Ese nombre de usuario está disponible.",
+      "followersLoaded": "Seguidores cargados.",
+      "followingLoaded": "Siguiendo cargados.",
+      "likesLoaded": "Me gusta cargados.",
+      "activityLoaded": "Actividad cargada."
+    },
     "errors": {
+      "alreadyFollowing": "Ya seguís a esta cuenta.",
+      "cannotFollowSelf": "No podés seguirte a vos mismo.",
+      "genericError": "Algo salió mal. Intentá de nuevo.",
+      "notAuthenticated": "Iniciá sesión para continuar.",
+      "notFollowing": "No seguís a esta cuenta.",
+      "profileNotFound": "No encontramos ese perfil.",
+      "updateFailed": "No pudimos guardar tus cambios. Intentá de nuevo.",
+      "usernameInvalid": "Ese nombre de usuario no es válido.",
+      "usernameTaken": "Ese nombre de usuario ya está en uso.",
       "accountAnonymized": "No se puede seguir a una cuenta eliminada."
     },
     "validation": {
+      "bioMax": "La descripción no puede tener más de 500 caracteres.",
+      "displayNameMax": "El nombre no puede tener más de 100 caracteres.",
+      "followingIdRequired": "Elegí a quién seguir.",
+      "locationMax": "La ubicación no puede tener más de 100 caracteres.",
+      "usernameFormat": "Usá solo letras, números y guiones bajos.",
+      "usernameMax": "El nombre de usuario no puede tener más de 30 caracteres.",
+      "usernameMin": "El nombre de usuario debe tener al menos 3 caracteres.",
+      "usernameRequired": "Ingresá un nombre de usuario.",
       "usernameReserved": "Ese nombre de usuario está reservado. Por favor elegí otro."
     },
     "stats": {

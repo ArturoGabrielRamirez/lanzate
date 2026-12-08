@@ -8550,10 +8550,38 @@
     }
   },
   "userProfile": {
+    "success": {
+      "followed": "You now follow this account.",
+      "unfollowed": "You stopped following this account.",
+      "profileUpdated": "Profile updated.",
+      "usernameUpdated": "Username updated.",
+      "usernameAvailable": "That username is available.",
+      "followersLoaded": "Followers loaded.",
+      "followingLoaded": "Following loaded.",
+      "likesLoaded": "Likes loaded.",
+      "activityLoaded": "Activity loaded."
+    },
     "errors": {
+      "alreadyFollowing": "You already follow this account.",
+      "cannotFollowSelf": "You can't follow yourself.",
+      "genericError": "Something went wrong. Please try again.",
+      "notAuthenticated": "Sign in to continue.",
+      "notFollowing": "You don't follow this account.",
+      "profileNotFound": "We couldn't find that profile.",
+      "updateFailed": "We couldn't save your changes. Please try again.",
+      "usernameInvalid": "That username isn't valid.",
+      "usernameTaken": "That username is already taken.",
       "accountAnonymized": "You can't follow a deleted account."
     },
     "validation": {
+      "bioMax": "The description can't be longer than 500 characters.",
+      "displayNameMax": "The name can't be longer than 100 characters.",
+      "followingIdRequired": "Choose who to follow.",
+      "locationMax": "The location can't be longer than 100 characters.",
+      "usernameFormat": "Use only letters, numbers and underscores.",
+      "usernameMax": "The username can't be longer than 30 characters.",
+      "usernameMin": "The username must have at least 3 characters.",
+      "usernameRequired": "Enter a username.",
       "usernameReserved": "That username is reserved. Please choose another one."
     },
     "stats": {

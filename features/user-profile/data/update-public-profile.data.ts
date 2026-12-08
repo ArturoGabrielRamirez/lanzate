@@ -12,6 +12,15 @@
 import { prisma } from '@/features/core';
 import type { EditProfileInput } from '@/features/user-profile/types';
 
+/**
+ * A text field of the edit form: undefined leaves it as it is, a blank text clears it (null), anything else
+ * is saved trimmed. Prisma ignores undefined, so clearing a field needs an explicit null.
+ */
+function clearable(value: string | null | undefined): string | null | undefined {
+  if (value === undefined) return undefined;
+  return value?.trim() || null;
+}
+
 export async function updatePublicProfileData(
   userId: string,
   input: Partial<EditProfileInput>,
@@ -19,9 +28,9 @@ export async function updatePublicProfileData(
   await prisma.user.update({
     where: { id: userId },
     data: {
-      displayName: input.displayName,
-      profileBio: input.profileBio,
-      location: input.location,
+      displayName: clearable(input.displayName),
+      profileBio: clearable(input.profileBio),
+      location: clearable(input.location),
       profileIsPublic: input.profileIsPublic,
       showActivity: input.showActivity,
       showLocation: input.showLocation,

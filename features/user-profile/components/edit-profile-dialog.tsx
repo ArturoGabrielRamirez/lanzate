@@ -3,7 +3,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 
@@ -24,6 +24,7 @@ import { updatePublicProfileAction } from '@/features/user-profile/actions/updat
 import { PrivacyToggleRow } from '@/features/user-profile/components/privacy-toggle-row';
 import { BIO_MAX_CHARS } from '@/features/user-profile/constants';
 import type { EditProfileDialogProps } from '@/features/user-profile/types';
+import { useRouter } from '@/i18n/navigation';
 
 interface EditProfileFormValues {
   displayName: string;
@@ -45,8 +46,23 @@ const PRIVACY_ROWS = [
   { name: 'showComments', label: 'showCommentsLabel', description: 'showCommentsDescription' },
 ] as const;
 
+/** The form's values for the person's saved profile (empty texts for what is not set). */
+function valuesFor(user: EditProfileDialogProps['user']): EditProfileFormValues {
+  return {
+    displayName: user.displayName ?? '',
+    profileBio: user.profileBio ?? '',
+    location: user.location ?? '',
+    profileIsPublic: user.profileIsPublic,
+    showActivity: user.showActivity,
+    showLocation: user.showLocation,
+    showLikedProducts: user.showLikedProducts,
+    showComments: user.showComments,
+  };
+}
+
 export function EditProfileDialog({ user, trigger }: EditProfileDialogProps) {
   const t = useTranslations('userProfile.editDialog');
+  const router = useRouter();
   const [open, setOpen] = useState(false);
 
   // The bio limit is the only rule the dialog checks before sending; the server validates the rest.
@@ -68,17 +84,15 @@ export function EditProfileDialog({ user, trigger }: EditProfileDialogProps) {
   const methods = useForm<EditProfileFormValues>({
     resolver: yupResolver(schema) as never,
     mode: 'onChange',
-    defaultValues: {
-      displayName: user.displayName ?? '',
-      profileBio: user.profileBio ?? '',
-      location: user.location ?? '',
-      profileIsPublic: user.profileIsPublic,
-      showActivity: user.showActivity,
-      showLocation: user.showLocation,
-      showLikedProducts: user.showLikedProducts,
-      showComments: user.showComments,
-    },
+    defaultValues: valuesFor(user),
   });
+
+  // The form keeps the values it was created with: show what is saved every time it opens, and when what
+  // is saved changes (after a save the page brings the new profile)
+  const savedKey = JSON.stringify(valuesFor(user));
+  useEffect(() => {
+    if (open) methods.reset(JSON.parse(savedKey) as EditProfileFormValues);
+  }, [open, savedKey, methods]);
 
   const values = useWatch({ control: methods.control });
 
@@ -101,9 +115,10 @@ export function EditProfileDialog({ user, trigger }: EditProfileDialogProps) {
             methods={methods}
             formAction={(data) =>
               updatePublicProfileAction({
-                displayName: data.displayName.trim() || undefined,
-                profileBio: data.profileBio.trim() || undefined,
-                location: data.location.trim() || undefined,
+                // A text left blank is sent blank: the server clears it (undefined would leave the old one)
+                displayName: data.displayName.trim(),
+                profileBio: data.profileBio.trim(),
+                location: data.location.trim(),
                 profileIsPublic: data.profileIsPublic,
                 showActivity: data.showActivity,
                 showLocation: data.showLocation,
@@ -112,7 +127,11 @@ export function EditProfileDialog({ user, trigger }: EditProfileDialogProps) {
               })
             }
             successMessage={t('successToast')}
-            onSuccess={() => setOpen(false)}
+            onSuccess={() => {
+              setOpen(false);
+              // Bring the saved profile into the page
+              router.refresh();
+            }}
             footer="dialog"
             submitAction="save"
             contentButton={t('saveButton')}

@@ -18,6 +18,7 @@ import { LIKES_ERROR_MESSAGES, LIKES_SUCCESS_MESSAGES } from '@/features/likes/c
 import { toggleVariantLikeSchema } from '@/features/likes/schemas';
 import { toggleVariantLikeService } from '@/features/likes/services';
 import type { ToggleLikeResult } from '@/features/likes/types';
+import { PUBLIC_PROFILE_REVALIDATE_PATH } from '@/features/user-profile/constants/public-profile.constants';
 
 export async function toggleVariantLikeAction(variantId: string) {
   return actionWrapper<ToggleLikeResult>(async () => {
@@ -28,8 +29,8 @@ export async function toggleVariantLikeAction(variantId: string) {
 
     const result = await toggleVariantLikeService(dbUser.id, validatedVariantId);
 
-    // The liker's own public profile lists their likes
-    revalidatePath(`/u/${dbUser.username}`);
+    // Public profiles list a person's likes
+    revalidatePath(PUBLIC_PROFILE_REVALIDATE_PATH, 'page');
 
     return formatSuccess(result.liked ? LIKES_SUCCESS_MESSAGES.LIKED : LIKES_SUCCESS_MESSAGES.UNLIKED, result);
   });
