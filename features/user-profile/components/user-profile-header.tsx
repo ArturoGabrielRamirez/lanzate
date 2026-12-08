@@ -192,7 +192,7 @@ export function UserProfileHeader({
 
       {/* Bio and location live under the banner, not inside it, so the sticky banner stays light */}
       {(user.profileBio || (user.showLocation && user.location)) && (
-        <div className="container mx-auto px-4 pt-3 flex flex-col gap-1">
+        <div className="container mx-auto flex flex-col gap-1 border-x border-border px-4 pt-3">
           {user.profileBio && (
             <Text size="sm" weight="normal" className="text-foreground/80">
               {user.profileBio}

@@ -126,7 +126,7 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
   }
 
   return (
-    <div className="self-stretch w-full">
+    <div className="flex w-full flex-col self-stretch">
       {/* Profile header — always rendered (banner, avatar, username, actions) */}
       <UserProfileHeader
         user={user}
@@ -136,54 +136,35 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
         pendingFollowRequests={pendingFollowRequests}
       />
 
-      {/* Content area — stats + tabs OR private card */}
-      {canViewContent ? (
-        <div className="container mx-auto px-4 pt-6 pb-16">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {/*
-              Stats sidebar
-              Mobile:  full-width row, stacked above tabs (order-1)
-              Desktop: sticky left column — 1 of 4 grid columns (order-1, md:order-1)
-            */}
-            <div className="md:col-span-1 order-1">
-              <div className="md:sticky md:top-4">
-                <ProfileStats
-                  userId={user.id}
-                  username={user.username}
-                  followerCount={user._count.followedBy}
-                  followingCount={user._count.following}
-                  likeCount={user._count.productLikes}
-                  memberSince={user.createdAt}
-                />
-              </div>
-            </div>
-
-            {/*
-              Tabs main area
-              Mobile:  below stats (order-2)
-              Desktop: 3 of 4 grid columns (order-2, md:order-2)
-            */}
-            <div className="md:col-span-3 order-2">
-              <ProfileTabs
-                userId={user.id}
-                isOwner={isOwner}
-                showActivity={user.showActivity}
-                showLikedProducts={user.showLikedProducts}
-                locale={locale}
-              />
-            </div>
+      {/* Body between the same vertical rules as the header and the banner, down to the footer */}
+      <div className="container mx-auto flex-1 border-x border-border px-4 pt-6 pb-16">
+        {canViewContent ? (
+          <div className="flex flex-col gap-6">
+            <ProfileStats
+              userId={user.id}
+              username={user.username}
+              followerCount={user._count.followedBy}
+              followingCount={user._count.following}
+              likeCount={user._count.productLikes}
+              memberSince={user.createdAt}
+            />
+            <ProfileTabs
+              userId={user.id}
+              isOwner={isOwner}
+              showActivity={user.showActivity}
+              showLikedProducts={user.showLikedProducts}
+              locale={locale}
+            />
           </div>
-        </div>
-      ) : (
-        /* Private profile — replace stats + tabs with locked card */
-        <div className="container mx-auto px-4">
+        ) : (
+          /* Private profile — replace stats + tabs with locked card */
           <PrivateProfileCard
             profileUserId={user.id}
             username={user.username}
             isAuthenticated={isAuthenticated}
           />
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

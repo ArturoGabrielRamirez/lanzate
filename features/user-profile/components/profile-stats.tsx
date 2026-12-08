@@ -26,7 +26,7 @@ export function ProfileStats({
   const memberSinceStr = formatAbsoluteDate(memberSince, locale);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
       <ProfileStatCard
         icon={<Users className="h-5 w-5" />}
         label={t('followers')}
