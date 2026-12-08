@@ -148,3 +148,35 @@ export const QUEUE_COUNT_TIMEOUT_MS = 3_000
 
 /** Prefix of the `localStorage` keys of the POS that belong to the person and are cleared at sign-out. */
 export const POS_LOCAL_STORAGE_PREFIX = 'pos:'
+
+/** Which queued items the sync uploads: only those of the selected store, or everything of the signed-in user. */
+export type OfflineStoreScope = 'selected' | 'any'
+
+/**
+ * Scope of the upload when nobody is inside the POS (no store selected): everything of the signed-in user, from any
+ * screen (decision D1, spec 4.9 and 10.10). The server validates access on every upload.
+ */
+export const OUTSIDE_POS_STORE_SCOPE: OfflineStoreScope = 'any'
+
+/** Route that answers 204 without touching the database: the connectivity check pings it (spec 4.10). */
+export const HEALTH_CHECK_PATH = '/api/health'
+
+/**
+ * Maximum wait for the connectivity ping. Generous on purpose: `unreachable` disables the write buttons and sends the
+ * payment to the queue, so a slow network (or the dev server compiling the route) must not look like "no connection".
+ */
+export const HEALTH_CHECK_TIMEOUT_MS = 8_000
+
+/** Ping period while the state is not `online` or something waits in the queue. */
+export const HEALTH_CHECK_INTERVAL_MS = 20_000
+
+/** How long the indicator stays green ("Se subieron N") after something went up. */
+export const SYNCED_INDICATOR_MS = 6_000
+
+/** Most recently uploaded items kept for the panel, and how long they stay. */
+export const RECENT_SYNCED_MAX = 20
+export const RECENT_SYNCED_MAX_AGE_MS = 24 * 60 * 60 * 1000
+
+/** The status panel asks `OfflineBootstrap` to run the preload now (ignoring the 6 h rule); it answers with the done event. */
+export const OFFLINE_REFRESH_REQUEST_EVENT = 'lanzate:offline-refresh-request'
+export const OFFLINE_REFRESH_DONE_EVENT = 'lanzate:offline-refresh-done'

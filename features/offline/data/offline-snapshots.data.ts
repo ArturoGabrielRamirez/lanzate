@@ -1,10 +1,12 @@
 'use client'
 
+import { RECENT_SYNCED_MAX, RECENT_SYNCED_MAX_AGE_MS } from '@/features/offline/constants/offline.constants'
 import { indexedDbOfflineStorage } from '@/features/offline/data/offline-storage.data'
 import type { OfflineStorage } from '@/features/offline/types/offline-storage-port.types'
 import { OFFLINE_KEYS, OFFLINE_SNAPSHOT_SCHEMA } from '@/features/offline/types/offline-storage.types'
 import type {
   OfflineCatalogProduct,
+  OfflineRecentSyncedItem,
   OfflineSessionRecord,
   OfflineSnapshotRecord,
 } from '@/features/offline/types/offline-storage.types'
@@ -150,4 +152,41 @@ export async function clearSnapshotsIfOtherOwner(
   notifyOfflineCatalogChanged(null)
 
   return ok
+}
+
+/** What went up recently (`queue:recentSynced`): only the last 24 hours, newest first, at most `RECENT_SYNCED_MAX`. */
+export async function readRecentSynced(
+  ownerId: string,
+  now: Date = new Date(),
+  storage: OfflineStorage = indexedDbOfflineStorage
+): Promise<OfflineRecentSyncedItem[]> {
+  const record = await readSnapshot<OfflineRecentSyncedItem[]>(OFFLINE_KEYS.recentSynced, ownerId, storage)
+  const cutoff = now.getTime() - RECENT_SYNCED_MAX_AGE_MS
+
+  return (record?.value ?? []).filter((item) => Date.parse(item.syncedAt) >= cutoff).slice(0, RECENT_SYNCED_MAX)
+}
+
+/**
+ * Adds one uploaded item to the front of `queue:recentSynced` (dropping what is older than 24 hours and what goes
+ * over the cap) and answers the list now saved. A failed write still answers the list, so the screen shows it.
+ * `isCurrent` (false once a sign-out started or ended) is asked after the read and right before the write: when it is
+ * false nothing is written (the write would create the database again) and the answer is `null`.
+ */
+export async function pushRecentSynced(
+  ownerId: string,
+  item: OfflineRecentSyncedItem,
+  storage: OfflineStorage = indexedDbOfflineStorage,
+  isCurrent?: () => boolean
+): Promise<OfflineRecentSyncedItem[] | null> {
+  const current = await readRecentSynced(ownerId, new Date(item.syncedAt), storage)
+
+  if (isCurrent && !isCurrent()) {
+    return null
+  }
+
+  const next = [item, ...current.filter((entry) => entry.id !== item.id)].slice(0, RECENT_SYNCED_MAX)
+
+  await saveSnapshot(OFFLINE_KEYS.recentSynced, ownerId, next, storage)
+
+  return next
 }

@@ -138,3 +138,21 @@ export interface OfflineStoragePersistence {
   /** ISO moment of the request. */
   askedAt: string
 }
+
+/** One item that reached the server (value of `kv` `queue:recentSynced` is an array of these, newest first). */
+export interface OfflineRecentSyncedItem {
+  /** Queue id (= clientReferenceId of the sale or the shift operation). */
+  id: string
+  kind: 'sale' | 'cash-shift-operation'
+  storeId: string | null
+  /** Sale total, or the amount of a shift operation (counted cash of a close, opening none). */
+  total: number | null
+  /** Sale number given by the server (sales only). */
+  saleNumber: number | null
+  /** Server order id (sales only): the panel links to `/stores/<subdomain>/orders/<orderId>`. */
+  orderId: string | null
+  /** Which shift operation it was (shift operations only). */
+  operationKind: 'open' | 'close' | 'income' | 'expense' | null
+  /** ISO moment it was uploaded. */
+  syncedAt: string
+}

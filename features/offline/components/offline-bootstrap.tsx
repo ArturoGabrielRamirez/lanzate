@@ -1,14 +1,21 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 
 import { getOfflineSessionAction } from '@/features/offline/actions/get-offline-session.action'
-import { PRELOAD_MAX_RETRIES, PRELOAD_RETRY_DELAY_MS } from '@/features/offline/constants/offline.constants'
+import {
+  OFFLINE_REFRESH_DONE_EVENT,
+  OFFLINE_REFRESH_REQUEST_EVENT,
+  PRELOAD_MAX_RETRIES,
+  PRELOAD_RETRY_DELAY_MS,
+} from '@/features/offline/constants/offline.constants'
 import type { OfflineLocale } from '@/features/offline/constants/offline.constants'
 import { clearSnapshotsIfOtherOwner } from '@/features/offline/data/offline-snapshots.data'
 import { indexedDbOfflineStorage } from '@/features/offline/data/offline-storage.data'
+import { useConnectivity } from '@/features/offline/hooks/use-connectivity'
+import { useOfflineQueue } from '@/features/offline/hooks/use-offline-queue'
 import { ensurePersistentStorage } from '@/features/offline/services/ensure-persistent-storage'
 import { revalidateOfflineAccess } from '@/features/offline/services/revalidate-offline-access'
 import { runOfflinePreload } from '@/features/offline/services/run-offline-preload'
@@ -59,6 +66,30 @@ function readConnectionHints(): ConnectionHints | null {
 export function OfflineBootstrap() {
   const locale = useLocale()
   const t = useTranslations('offline.session')
+  const { status: connectivity } = useConnectivity()
+  const { markNeedsLogin, clearNeedsLogin } = useOfflineQueue()
+  // The effect below owns the revalidation and the preload; these refs let the connectivity and the queue reach them
+  // without restarting it.
+  const onBackOnlineRef = useRef<(() => void) | null>(null)
+  const markNeedsLoginRef = useRef(markNeedsLogin)
+  const previousConnectivityRef = useRef(connectivity)
+
+  const clearNeedsLoginRef = useRef(clearNeedsLogin)
+
+  useEffect(() => {
+    markNeedsLoginRef.current = markNeedsLogin
+    clearNeedsLoginRef.current = clearNeedsLogin
+  }, [markNeedsLogin, clearNeedsLogin])
+
+  // The network came back (the ping answered after `offline` or `unreachable`): revalidate and preload now.
+  useEffect(() => {
+    const previous = previousConnectivityRef.current
+    previousConnectivityRef.current = connectivity
+
+    if (previous !== 'online' && connectivity === 'online') {
+      onBackOnlineRef.current?.()
+    }
+  }, [connectivity])
 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') {
@@ -131,7 +162,7 @@ export function OfflineBootstrap() {
       }, PRELOAD_RETRY_DELAY_MS)
     }
 
-    const preload = async () => {
+    const preload = async (force = false) => {
       if (cancelled || preloading || !navigator.onLine) {
         return
       }
@@ -156,6 +187,7 @@ export function OfflineBootstrap() {
           sendMessage: (message) => sendServiceWorkerMessage(message),
           connection: readConnectionHints(),
           hasSession: () => hasSupabaseSessionCookie(document.cookie),
+          force,
         })
 
         if ((result.status === 'skipped' && result.reason === 'closing') || result.status === 'aborted') {
@@ -177,6 +209,8 @@ export function OfflineBootstrap() {
         return
       }
 
+      let expiredThisRun = false
+
       try {
         const outcome = await revalidateOfflineAccess({
           locale: offlineLocale,
@@ -185,6 +219,9 @@ export function OfflineBootstrap() {
             toast.error(t('accessLost', { store: stores.map((store) => store.name).join(', ') }))
           },
           onExpired: () => {
+            // Always: the indicator says the session is gone (and what waits for it) until a sign-in clears it.
+            expiredThisRun = true
+            markNeedsLoginRef.current()
             // Once per mount: the person already knows after the first notice.
             if (cancelled || expiredShown) return
             expiredShown = true
@@ -200,6 +237,8 @@ export function OfflineBootstrap() {
         // Only a server reply starts the throttle: a failed attempt must not delay the next one.
         if (outcome === 'answered') {
           lastRevalidation = Date.now()
+          // The session answered well this time (signed in again, maybe in another tab): the mark goes away.
+          if (!expiredThisRun) clearNeedsLoginRef.current()
         }
       } catch (error) {
         console.warn('[offline] access revalidation failed', error)
@@ -238,8 +277,10 @@ export function OfflineBootstrap() {
       return current
     }
 
-    // The network came back or the private app regained focus: `online` always revalidates, the others are throttled.
+    // The network came back (the connectivity provider, not the bare `online` event) or the private app regained
+    // focus: coming back always revalidates, the others are throttled.
     const onOnline = () => void revalidateAndPreload(true)
+    onBackOnlineRef.current = onOnline
     const onFocus = () => {
       if (document.visibilityState === 'visible') void revalidateAndPreload()
     }
@@ -247,8 +288,13 @@ export function OfflineBootstrap() {
       if (document.visibilityState === 'visible') void revalidateAndPreload()
     }
 
+    // The status panel's "Actualizar": the preload now, ignoring the 6 h rule, and the answer to its spinner.
+    const onRefreshRequest = () => {
+      void preload(true).finally(() => window.dispatchEvent(new Event(OFFLINE_REFRESH_DONE_EVENT)))
+    }
+
     // Registered first: it must work even if the owner could not be worked out yet.
-    window.addEventListener('online', onOnline)
+    window.addEventListener(OFFLINE_REFRESH_REQUEST_EVENT, onRefreshRequest)
     window.addEventListener('focus', onFocus)
     document.addEventListener('visibilitychange', onVisibilityChange)
 
@@ -284,7 +330,8 @@ export function OfflineBootstrap() {
 
     return () => {
       cancelled = true
-      window.removeEventListener('online', onOnline)
+      onBackOnlineRef.current = null
+      window.removeEventListener(OFFLINE_REFRESH_REQUEST_EVENT, onRefreshRequest)
       window.removeEventListener('focus', onFocus)
       document.removeEventListener('visibilitychange', onVisibilityChange)
 

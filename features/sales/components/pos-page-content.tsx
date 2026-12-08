@@ -24,6 +24,7 @@ import { useIsMobile as useIsBelowLg } from '@/features/global/hooks/use-mobile'
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame'
 import { PosNoSavedDataState } from '@/features/offline/components/pos-no-saved-data-state'
 import { SavedDataBanner } from '@/features/offline/components/saved-data-banner'
+import { usePosOfflineQueue } from '@/features/offline/hooks/use-offline-queue'
 import { getPosStockAvailabilityAction } from '@/features/sales/actions/get-pos-stock-availability.action'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { PosBranchSelector } from '@/features/sales/components/pos-branch-selector'
@@ -55,7 +56,6 @@ import { POS_SALE_COMPLETED_EVENT } from '@/features/sales/constants/pos'
 import { useDeferredReady } from '@/features/sales/hooks/use-deferred-ready'
 import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
 import { useHasOpened } from '@/features/sales/hooks/use-has-opened'
-import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
 import { usePosBarcodeHandler } from '@/features/sales/hooks/use-pos-barcode-handler'
 import { usePosBranchesState } from '@/features/sales/hooks/use-pos-branches'
 import { usePosCart } from '@/features/sales/hooks/use-pos-cart'
@@ -135,8 +135,13 @@ function PosPageContentInner() {
   const subdomain = selectedStore?.subdomain ?? ''
   const branchId = selectedBranch?.id
   const taxRate = selectedStore?.taxRate ?? 0
-  // Uploads sales charged without connection (only this cashier's, for this store)
-  const offlineQueue = useOfflineOrderSync(storeId ?? null)
+  // The sales charged without connection go up from the global queue (OfflineQueueProvider, one instance for the whole
+  // app). Here: only this cashier's, for this store: the POS tells the provider which store is selected
+  const { setActiveStoreId, ...offlineQueue } = usePosOfflineQueue()
+  useEffect(() => {
+    setActiveStoreId(storeId ?? null)
+    return () => setActiveStoreId(null)
+  }, [storeId, setActiveStoreId])
   // The saved data gave way to the server's (the network came back): the shift, seeded from the device, asks again
   const hadSavedDataRef = useRef(false)
   useEffect(() => {
