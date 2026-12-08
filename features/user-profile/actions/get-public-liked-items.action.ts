@@ -12,13 +12,12 @@
  * @param options - kind ('variants', 'stores' or 'all'), 1-based page and rows per page
  */
 
-import { getUserBySupabaseId } from '@/features/auth/data';
-import { getAuthUser } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PUBLIC_LIKES_DIALOG_PAGE_SIZE, PUBLIC_LIKES_MAX_PAGE_SIZE } from '@/features/user-profile/constants';
 import { getPublicLikedItemsService } from '@/features/user-profile/services';
 import type { PublicLikedItems, PublicLikedKind } from '@/features/user-profile/types';
+import { getOptionalViewerId } from '@/features/user-profile/utils/get-optional-viewer-id';
 
 const KINDS: PublicLikedKind[] = ['variants', 'stores', 'all'];
 
@@ -30,13 +29,7 @@ export async function getPublicLikedItemsAction(
     const kind = options.kind && KINDS.includes(options.kind) ? options.kind : 'all';
     const limit = Math.min(Math.max(Math.floor(options.limit ?? PUBLIC_LIKES_DIALOG_PAGE_SIZE) || 1, 1), PUBLIC_LIKES_MAX_PAGE_SIZE);
 
-    let viewerId: string | undefined;
-    try {
-      const authUser = await getAuthUser();
-      if (authUser) viewerId = (await getUserBySupabaseId(authUser.id)).id;
-    } catch {
-      // No readable session: treated as a visitor
-    }
+    const viewerId = await getOptionalViewerId();
 
     const items = await getPublicLikedItemsService({
       profileUserId: userId,

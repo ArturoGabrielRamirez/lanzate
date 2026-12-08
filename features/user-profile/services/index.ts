@@ -12,3 +12,4 @@ export { updateUsernameService } from '@/features/user-profile/services/update-u
 export { getPublicActivityService } from '@/features/user-profile/services/get-public-activity.service';
 export { getPublicLikedItemsService } from '@/features/user-profile/services/get-public-liked-items.service';
 export { getProfileActivitySummaryService } from '@/features/user-profile/services/get-profile-activity-summary.service';
+export { getProfileFollowListService } from '@/features/user-profile/services/get-profile-follow-list.service';
