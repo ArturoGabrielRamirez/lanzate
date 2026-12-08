@@ -205,6 +205,18 @@ enum FollowStatus {
   REJECTED
 }
 
+// What a like points at (see LikeEvent).
+enum LikeTarget {
+  PRODUCT
+  STORE
+}
+
+// What happened to a like (see LikeEvent). A like that is given again after being removed is a new LIKED.
+enum LikeAction {
+  LIKED
+  UNLIKED
+}
+
 enum StoreEmployeeRole {
   MANAGER
   EMPLOYEE
@@ -347,6 +359,7 @@ model User {
   followedBy          UserFollow[]         @relation("user_following")
   following           UserFollow[]         @relation("user_follows")
   productLikes        ProductLike[]
+  storeLikes          StoreLike[]
   storeEmployments    StoreEmployee[]
   sentInvitations     StoreInvitation[]    @relation("invitation_sender")
   reportedAdjustments  BatchAdjustment[]       @relation("adjustment_reporter")
@@ -526,6 +539,7 @@ model Store {
   // Relations
   owner            User                        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   products         Product[]
+  likes            StoreLike[]
   productVariants  ProductVariant[]
   branches         Branch[]
   bundles          ProductBundle[]
@@ -1749,8 +1763,11 @@ model UserFollow {
   @@map("user_follows")
 }
 
-// Records a user's "like" on a product for the public profile Likes tab.
-// No updatedAt — likes are created or deleted, never updated.
+// A user's current "like" on a product. Likes keep counting after the account, the store or the product
+// goes away: users are anonymized (never deleted), stores are closed (never deleted), and a product that has
+// likes is archived instead of deleted. `onDelete: Restrict` on the product makes a stray hard delete fail
+// loudly instead of silently erasing likes. No updatedAt — likes are created or deleted, never updated.
+// Every create/delete is also written to LikeEvent, which is the history.
 model ProductLike {
   id        String   @id @default(cuid())
   userId    String   @map("user_id")
@@ -1759,12 +1776,50 @@ model ProductLike {
 
   // Relations
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@unique([userId, productId])
   @@index([userId])
   @@index([productId])
   @@map("product_likes")
+}
+
+// A user's current "like" on a store as a whole (not on one of its products). Same rules as ProductLike.
+model StoreLike {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  storeId   String   @map("store_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store Store @relation(fields: [storeId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, storeId])
+  @@index([userId])
+  @@index([storeId])
+  @@map("store_likes")
+}
+
+// Append-only history of likes: one row each time a like is given or removed (ProductLike / StoreLike only
+// hold the current state). Meant for analytics and, later, for a user reputation. No foreign keys on
+// purpose, so the history outlives any user, store or product (same idea as the user id columns that
+// have no foreign key elsewhere in this schema). No IP or user agent: the event is only who, what, when.
+// `storeId` is always set (for a product event it is the product's store, copied at write time), so
+// store-level numbers survive even if the product row is ever gone. `productId` is set only for PRODUCT events.
+model LikeEvent {
+  id         String     @id @default(cuid())
+  userId     String     @map("user_id")
+  targetType LikeTarget @map("target_type")
+  storeId    String     @map("store_id")
+  productId  String?    @map("product_id")
+  action     LikeAction
+  createdAt  DateTime   @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@index([storeId, createdAt])
+  @@index([productId, createdAt])
+  @@map("like_events")
 }
 
 model StoreEmployee {
