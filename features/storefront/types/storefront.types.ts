@@ -382,3 +382,35 @@ export interface StorefrontAuthLinkProps extends Omit<React.AnchorHTMLAttributes
     /** Store path to come back to (e.g. /s/shop/checkout); default: the current page. */
     returnPath?: string;
 }
+
+// ---------------------------------------------------------------------------
+// Likes
+// ---------------------------------------------------------------------------
+
+export interface StorefrontLikesProviderProps {
+    storeId: string;
+    children: React.ReactNode;
+}
+
+export interface StorefrontLikesContextValue {
+    /** True once the first read of what the person already liked has finished */
+    ready: boolean;
+    /** False for a visitor without session: a click on a heart sends them to log in */
+    authenticated: boolean;
+    storeLiked: boolean;
+    isProductLiked: (productId: string) => boolean;
+    /** Latest total of a product after a toggle in this visit, or undefined if there was none */
+    productCount: (productId: string) => number | undefined;
+    toggleProduct: (productId: string) => Promise<void>;
+    toggleStore: () => Promise<void>;
+}
+
+export interface StorefrontLikeButtonProps {
+    kind: 'product' | 'store';
+    /** Required when kind is 'product' */
+    productId?: string;
+    /** Total shown next to a product heart until the first toggle (cached page: it can be a bit old) */
+    initialCount?: number;
+    className?: string;
+    style?: React.CSSProperties;
+}

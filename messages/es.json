@@ -7499,6 +7499,12 @@
         "logout": "Cerrar sesión"
       }
     },
+    "likes": {
+      "likeProduct": "Dar me gusta a este producto",
+      "unlikeProduct": "Quitar tu me gusta de este producto",
+      "likeStore": "Dar me gusta a esta tienda",
+      "unlikeStore": "Quitar tu me gusta de esta tienda"
+    },
     "sessionNotice": {
       "expired": "El enlace para iniciar sesión venció o ya se usó. Tocá «Iniciar sesión» de nuevo.",
       "failed": "No pudimos iniciar tu sesión en esta tienda. Tocá «Iniciar sesión» de nuevo.",
@@ -8530,6 +8536,7 @@
   },
   "likes": {
     "success": {
+      "loaded": "Me gusta cargados.",
       "liked": "Agregado a tus me gusta.",
       "unliked": "Quitado de tus me gusta."
     },

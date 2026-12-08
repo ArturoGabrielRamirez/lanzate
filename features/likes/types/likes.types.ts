@@ -22,3 +22,10 @@ export interface LikeableStore {
   isAvailable: boolean;
   isStoreStaff: boolean;
 }
+
+/** What the storefront needs to draw its hearts: who is looking, and what they already liked in this store. */
+export interface MyStoreLikes {
+  authenticated: boolean;
+  productIds: string[];
+  storeLiked: boolean;
+}

@@ -7,6 +7,7 @@
 export const LIKES_SUCCESS_MESSAGES = {
   LIKED: 'likes.success.liked',
   UNLIKED: 'likes.success.unliked',
+  LOADED: 'likes.success.loaded',
 } as const;
 
 export const LIKES_ERROR_MESSAGES = {

@@ -7489,6 +7489,12 @@
         "logout": "Log out"
       }
     },
+    "likes": {
+      "likeProduct": "Like this product",
+      "unlikeProduct": "Remove your like from this product",
+      "likeStore": "Like this store",
+      "unlikeStore": "Remove your like from this store"
+    },
     "sessionNotice": {
       "expired": "The sign-in link expired or was already used. Tap “Log in” again.",
       "failed": "We couldn't sign you in to this store. Tap “Log in” again.",
@@ -8530,6 +8536,7 @@
   },
   "likes": {
     "success": {
+      "loaded": "Likes loaded.",
       "liked": "Added to your likes.",
       "unliked": "Removed from your likes."
     },
