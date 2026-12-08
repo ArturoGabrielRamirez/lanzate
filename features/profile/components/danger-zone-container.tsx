@@ -33,7 +33,7 @@ import {
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { Text } from '@/features/global/components/typography/text/text';
-import { clearOfflineData } from '@/features/offline/services/clear-offline-data';
+import { clearDeviceAfterAccountDeletion } from '@/features/offline/services/clear-device-after-account-deletion';
 import { finalizeAccountDeletionAction } from '@/features/profile/actions/finalize-account-deletion.action';
 import { getDeletionStatusAction } from '@/features/profile/actions/get-deletion-status.action';
 import { CancelDeletionDialog } from '@/features/profile/components/cancel-deletion-dialog';
@@ -65,7 +65,7 @@ export function DangerZoneContainer() {
     await finalizeAccountDeletionAction();
     const supabase = createClient();
     await supabase.auth.signOut();
-    await clearOfflineData({ keepQueue: false });
+    await clearDeviceAfterAccountDeletion();
     setTimeout(() => router.push('/login?message=account_deleted'), REDIRECT_DELAY_MS);
   }, [router]);
 
