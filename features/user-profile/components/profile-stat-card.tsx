@@ -26,6 +26,8 @@ export function ProfileStatCard({ icon, label, value, onClick, ariaLabel }: Prof
   return (
     <IndustrialCard
       tag={label}
+      grainy
+      tone="raised"
       hover={Boolean(onClick)}
       interactive={Boolean(onClick)}
       contentClassName="flex-row items-center gap-3 px-3 py-2.5"

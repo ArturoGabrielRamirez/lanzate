@@ -11,6 +11,7 @@ import { useMediaManager } from '@/features/global/hooks/media/use-media-manager
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
 import { MEDIA_CONFIGS } from '@/features/global/types/media.types'
 import { useCreateStoreContext } from '@/features/stores/components/create-store-form/create-store-provider'
+import { StoreStepHint } from "@/features/stores/components/create-store-form/store-step-hint";
 
 const LOGO_CONFIG = MEDIA_CONFIGS['store-logo']
 const BANNER_CONFIG = MEDIA_CONFIGS['store-banner']
@@ -61,7 +62,8 @@ export function StoreMediaStep() {
     }, [logoManager.items, bannerManager.items])
 
     return (
-        <div className="flex flex-col gap-4 p-4">
+        <div className="flex flex-col gap-4">
+            <StoreStepHint stepKey="media" />
             <div className="grid grid-cols-2 gap-3">
                 {/* Logo section */}
                 <div className="flex flex-col gap-2">
@@ -88,7 +90,7 @@ export function StoreMediaStep() {
                             multiple={false}
                             maxItems={1}
                             currentCount={0}
-                            className="min-h-32"
+                            className="min-h-32 flex-1"
                         />
                     )}
                 </div>
@@ -118,7 +120,7 @@ export function StoreMediaStep() {
                             multiple={false}
                             maxItems={1}
                             currentCount={0}
-                            className="min-h-32"
+                            className="min-h-32 flex-1"
                         />
                     )}
                 </div>

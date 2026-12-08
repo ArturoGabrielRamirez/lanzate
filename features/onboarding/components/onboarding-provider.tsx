@@ -3,6 +3,7 @@
 import { NextStep, NextStepProvider } from 'nextstepjs';
 import { useCallback } from 'react';
 
+import { OnboardingPointerSync } from '@/features/onboarding/components/onboarding-pointer-sync';
 import { OnboardingTourCard } from '@/features/onboarding/components/onboarding-tour-card';
 import { OnboardingUserContext } from '@/features/onboarding/contexts/onboarding-user-context';
 import type { OnboardingProviderProps } from '@/features/onboarding/types/onboarding.types';
@@ -45,7 +46,11 @@ export function OnboardingProvider({ children, steps, userId }: OnboardingProvid
           // spotlighted element stands out more clearly against the rest
           // of the page.
           shadowOpacity="0.65"
+          // The default also scrolls a target that is already on screen, and
+          // for the sticky tabs that scroll lands in the wrong place.
+          noInViewScroll
         >
+          <OnboardingPointerSync />
           {children}
         </NextStep>
       </NextStepProvider>

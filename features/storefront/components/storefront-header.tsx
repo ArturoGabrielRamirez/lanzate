@@ -32,6 +32,7 @@ import { CartHeaderButton } from '@/features/storefront/components/cart-header-b
 import { StorefrontAccountMenu } from '@/features/storefront/components/storefront-account-menu';
 import { StorefrontGuestMenu } from '@/features/storefront/components/storefront-guest-menu';
 import { StorefrontLanguageSwitcher } from '@/features/storefront/components/storefront-language-switcher';
+import { StorefrontLikeButton } from '@/features/storefront/components/storefront-like-button';
 import { StorefrontMobileMenu } from '@/features/storefront/components/storefront-mobile-menu';
 import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container';
 import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link';
@@ -150,6 +151,8 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
           }
         >
           <StorefrontLanguageSwitcher />
+
+          <StorefrontLikeButton kind="store" />
 
           <CartHeaderButton />
 

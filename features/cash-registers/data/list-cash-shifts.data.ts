@@ -7,8 +7,8 @@ import { prisma } from '@/lib/prisma';
 /**
  * List Cash Shifts Data
  *
- * One page of a store's closed shifts, newest close first (spec §6.3
- * "Historial de turnos"), filtered by branch, register, cashier and closing
+ * One page of a store's shifts: the open ones first (`isOpen`, no `closedAt`),
+ * then the closed ones, newest close first (spec §6.3 "Historial de turnos"), filtered by branch, register, cashier and closing
  * instant, and by a search over the register name, the branch name and the
  * cashiers the service matched by name. Each row brings its three numbers (`computeExplainedDifference`),
  * so it reads the shift's CASH adjustments and its latest count correction.
@@ -20,9 +20,27 @@ import { prisma } from '@/lib/prisma';
  * filter as `getBalanceShiftDifferencesData`, so the numbers match.
  */
 export async function listCashShiftsData(query: ListCashShiftsDataQuery): Promise<CashShiftHistoryPage> {
+  // A closed shift belongs to the day it closed; an open one (no close yet) to the day it opened
+  const closedRange = {
+    not: null,
+    ...(query.closedFrom ? { gte: query.closedFrom } : {}),
+    ...(query.closedTo ? { lte: query.closedTo } : {}),
+  };
+  const openedRange = {
+    ...(query.closedFrom ? { gte: query.closedFrom } : {}),
+    ...(query.closedTo ? { lte: query.closedTo } : {}),
+  };
+
   const where = {
     storeId: query.storeId,
-    status: { in: CLOSED_CASH_SHIFT_STATUSES },
+    AND: [
+      {
+        OR: [
+          { status: { in: CLOSED_CASH_SHIFT_STATUSES }, closedAt: closedRange },
+          { status: 'OPEN' as const, openedAt: openedRange },
+        ],
+      },
+    ],
     ...(query.branchId ? { branchId: query.branchId } : {}),
     ...(query.registerId ? { registerId: query.registerId } : {}),
     ...(query.cashierUserId ? { openedByUserId: query.cashierUserId } : {}),
@@ -35,18 +53,14 @@ export async function listCashShiftsData(query: ListCashShiftsDataQuery): Promis
           ],
         }
       : {}),
-    closedAt: {
-      not: null,
-      ...(query.closedFrom ? { gte: query.closedFrom } : {}),
-      ...(query.closedTo ? { lte: query.closedTo } : {}),
-    },
   };
 
   const [total, shifts] = await Promise.all([
     prisma.cashShift.count({ where }),
     prisma.cashShift.findMany({
       where,
-      orderBy: [{ closedAt: 'desc' }, { id: 'desc' }],
+      // Open shifts first (no close yet), then the closed ones, newest close first
+      orderBy: [{ closedAt: { sort: 'desc', nulls: 'first' } }, { openedAt: 'desc' }, { id: 'desc' }],
       skip: query.skip,
       take: query.take,
       select: {
@@ -83,8 +97,8 @@ export async function listCashShiftsData(query: ListCashShiftsDataQuery): Promis
         branchName: shift.branch.name,
         cashierName: nameById.get(shift.openedByUserId) ?? null,
         openedAt: shift.openedAt,
-        // The filter asks for it; the fallback only satisfies the type
-        closedAt: shift.closedAt ?? shift.openedAt,
+        closedAt: shift.closedAt,
+        isOpen: shift.status === 'OPEN',
         isConflict: shift.status === 'CONFLICT',
         closeKind: shift.closeKind,
         closingExpectedCash,

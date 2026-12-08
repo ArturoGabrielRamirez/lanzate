@@ -22,7 +22,7 @@ export function PosCheckoutSkeleton() {
           <Item
             key={key}
             variant="ghost" rounded="none" padding="none" size="sm"
-            icon={<Icon />} iconVariant="primary"
+            icon={<Icon />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t(`checkout.${key}.label`)}
             description={<Skeleton className="h-3 w-48 mt-0.5" />}
             suffix={<Skeleton className="h-9 w-44" />}

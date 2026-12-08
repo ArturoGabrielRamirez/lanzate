@@ -56,6 +56,7 @@ export function SectionSideNav({ sectionLabel, backItem, sectionItems, footerIte
         }
         fillHeight
         fixedPadding
+        barClassName="gap-0"
         className="border-r-0"
       >
         {/* overflow-x-clip: while the column animates, rows keep their min width

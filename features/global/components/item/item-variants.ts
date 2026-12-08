@@ -25,6 +25,7 @@ export const itemIconContainerVariants = cva(
   {
     variants: {
       size: {
+        xs: "h-6 w-6 [&_svg]:size-3.5",
         sm: "h-7 w-7",
         md: "h-9 w-9",
         lg: "h-11 w-11",

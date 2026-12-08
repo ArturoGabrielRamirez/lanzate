@@ -24,13 +24,16 @@ export const ONBOARDING_IDS = {
   operationsProductsTab: 'onboarding-operations-products-tab',
   operationsOrdersTab: 'onboarding-operations-orders-tab',
   operationsSettingsTab: 'onboarding-operations-settings-tab',
+  operationsHistoryTab: 'onboarding-operations-history-tab',
+  operationsAnalyticsTab: 'onboarding-operations-analytics-tab',
   /** Floating bottom-nav icons for the operations section (mobile). Same
    *  `bottom-nav-item-${item.id}` generic pattern as newSaleBottomNav, ids
-   *  from the store's floating toolbar config. No mobile
-   *  equivalent exists for "Empleados" — it isn't reachable from the
-   *  floating toolbar at all, so that step is desktop-only. */
+   *  from the store's floating toolbar config. "Sucursales" and "Empleados"
+   *  live inside the "Mi tienda" panel, so the mobile tour covers them in that
+   *  one step; "Historial" lives inside the "Configuración" panel. */
   operationsHomeBottomNav: 'bottom-nav-item-store-operations',
   operationsProductsBottomNav: 'bottom-nav-item-store-products',
   operationsOrdersBottomNav: 'bottom-nav-item-store-orders',
   operationsSettingsBottomNav: 'bottom-nav-item-store-settings',
+  operationsAnalyticsBottomNav: 'bottom-nav-item-store-analytics',
 } as const;

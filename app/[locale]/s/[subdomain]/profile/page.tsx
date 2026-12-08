@@ -85,7 +85,7 @@ export default async function StorefrontProfilePage({ params }: ProfilePageParam
     ? {
         followerCount: publicProfileResult.user._count.followedBy,
         followingCount: publicProfileResult.user._count.following,
-        likeCount: publicProfileResult.user._count.productLikes,
+        likeCount: publicProfileResult.user._count.productLikes + publicProfileResult.user._count.storeLikes,
       }
     : { followerCount: 0, followingCount: 0, likeCount: 0 }
 

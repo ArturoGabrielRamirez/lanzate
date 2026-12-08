@@ -8,13 +8,22 @@ import { cva } from "class-variance-authority"
  *   footer too) takes the tint of the header strip, bg-card mixed with 40% of bg-muted, and the
  *   border is a bit stronger.
  */
+/**
+ * The `raised` surface on its own, for components that are not an IndustrialCard (the Operations home
+ * items): in light the tinted card and border, in dark the plain bg-card and border-border.
+ */
+export const RAISED_SURFACE_CLASSNAME =
+  "border-foreground/25 bg-[color-mix(in_oklch,var(--card)_60%,var(--muted))] dark:border-border dark:bg-card"
+
 export const industrialCardVariants = cva("relative flex flex-col overflow-hidden border transition-colors", {
   variants: {
     tone: {
       default: "border-border bg-card",
       // Same wash as BaseSurface variant="info": for notices that stay a card (e.g. the branch setup checklist).
       info: "border-blue-500/20 bg-blue-500/10",
-      raised: "border-foreground/25 bg-[color-mix(in_oklch,var(--card)_60%,var(--muted))] dark:border-border dark:bg-card",
+      // Same wash as BaseSurface variant="warning": for alerts that need attention (e.g. stale shifts).
+      warning: "border-yellow-500/20 bg-yellow-500/10",
+      raised: RAISED_SURFACE_CLASSNAME,
     },
   },
   defaultVariants: {
@@ -30,6 +39,7 @@ export const industrialCardHeaderVariants = cva(
       tone: {
         default: "",
         info: "",
+        warning: "",
         // Own background (data-plate look). The label's hover opacity lives in industrialCardTagVariants.
         raised: "group/header bg-muted/40",
       },
@@ -46,6 +56,7 @@ export const industrialCardTagVariants = cva("min-w-0 truncate", {
     tone: {
       default: "",
       info: "",
+      warning: "",
       raised: "opacity-70 transition-opacity group-hover/header:opacity-100",
     },
   },

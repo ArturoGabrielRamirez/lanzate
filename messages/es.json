@@ -87,9 +87,13 @@
       "content": "Activá o desactivá las ayudas de atajos en pantalla cuando quieras navegar más rápido."
     },
     "operations": {
+      "home": {
+        "title": "Mi tienda",
+        "content": "Todo lo de la operación diaria: tu panel, Sucursales, Empleados, Cajas, Historial de turnos, Proveedores y Órdenes a proveedor."
+      },
       "branches": {
         "title": "Sucursales",
-        "content": "Gestioná cada local físico desde el que vende tu tienda."
+        "content": "Gestioná cada local físico desde el que vende tu tienda. En este menú también están Cajas, Historial de turnos, Proveedores y Órdenes a proveedor."
       },
       "employees": {
         "title": "Empleados",
@@ -97,15 +101,31 @@
       },
       "products": {
         "title": "Productos",
-        "content": "Agregá, editá y organizá todo lo que vendés."
+        "content": "Agregá, editá y organizá todo lo que vendés. Desde acá también controlás Lotes y sus reportes, Campañas y Categorías."
       },
       "orders": {
         "title": "Órdenes",
         "content": "Seguí cada venta y gestioná el envío desde aquí."
       },
+      "history": {
+        "title": "Historial",
+        "content": "Consultá todo lo que ya pasó en tu tienda y exportalo cuando lo necesites."
+      },
+      "newSale": {
+        "title": "Nueva venta",
+        "content": "Abrí la caja y registrá una venta en segundos, esté donde esté."
+      },
+      "analytics": {
+        "title": "Analíticas",
+        "content": "Mirá el resumen de cómo vende tu tienda y, si tenés cajas, el Balance."
+      },
       "settings": {
         "title": "Configuración",
-        "content": "Configurá los pagos, la apariencia y otros detalles de tu tienda."
+        "content": "Ajustá General, Apariencia, Legales, Cobros, Envíos y límites, Punto de venta, Alertas y la Zona de peligro."
+      },
+      "settingsMobile": {
+        "title": "Configuración",
+        "content": "Ajustá General, Apariencia, Legales, Cobros, Envíos y límites, Punto de venta, Alertas y la Zona de peligro. Acá también está el Historial de tu tienda."
       }
     }
   },
@@ -474,7 +494,18 @@
         "updateError": "No se pudo actualizar el perfil. Intentá de nuevo.",
         "usernameUpdateError": "No se pudo actualizar el nombre de usuario. Intentá de nuevo.",
         "successToast": "Perfil público actualizado correctamente.",
-        "saveButton": "Guardar cambios"
+        "saveButton": "Guardar cambios",
+        "unsaved": "Sin guardar",
+        "identityTag": "IDENTIDAD — 01",
+        "identityTitle": "Cómo te ven",
+        "identityDescription": "Tu nombre, tu usuario y lo que contás de vos en tu perfil público.",
+        "visibilityTag": "VISIBILIDAD — 02",
+        "visibilityTitle": "Qué se muestra",
+        "visibilityDescription": "Elegí quién puede ver tu perfil y qué partes aparecen.",
+        "viewPublicProfile": "Ver mi perfil",
+        "locationPlaceholder": "Ciudad, País",
+        "usernamePlaceholder": "tunombredeusuario",
+        "usernamePrefix": "@"
       },
       "editDialog": {
         "title": "Editar perfil",
@@ -592,6 +623,8 @@
       "facebookButton": "Continuar con Facebook"
     },
     "security": {
+      "tag": "SEGURIDAD — 01",
+      "passwordRules": "Mínimo 8 caracteres, una letra mayúscula y un número.",
       "title": "Contraseña",
       "changePassword": {
         "description": "Cambia tu contrasena actual. Necesitaras ingresar tu contrasena actual para confirmar el cambio.",
@@ -647,6 +680,8 @@
         }
       },
       "email": {
+        "tag": "CORREO — 01",
+        "current": "Correo actual",
         "title": "Cambiar correo electronico",
         "description": "Cambia el correo electronico asociado a tu cuenta. Necesitaras confirmar el cambio desde ambas direcciones.",
         "form": {
@@ -671,6 +706,9 @@
           }
         },
         "pending": {
+          "badge": "Pendiente",
+          "tag": "CORREO — 01",
+          "expirationLabel": "Vence en",
           "title": "Cambio de correo pendiente",
           "description": "Se enviaron correos de confirmacion a ambas direcciones. Debés confirmar desde ambas para completar el cambio.",
           "steps": {
@@ -710,14 +748,28 @@
         "backToProfile": "Volver al perfil"
       }
     },
+    "accountDetails": {
+      "tag": "CUENTA — 01",
+      "title": "Datos de tu cuenta",
+      "description": "Con qué te identificamos en Lanzate. No se muestran en tu perfil público.",
+      "email": "Correo electrónico",
+      "emailVerified": "Verificado",
+      "emailUnverified": "Sin verificar",
+      "userId": "ID de usuario",
+      "copyUserId": "Copiar ID de usuario",
+      "createdAt": "Cuenta creada",
+      "lastSignIn": "Último acceso"
+    },
     "connectedAccounts": {
+      "tag": "ACCESO — 02",
       "title": "Cuentas conectadas",
-      "description": "Administra las cuentas sociales vinculadas a tu perfil.",
+      "description": "Los métodos con los que podés iniciar sesión.",
       "providers": {
         "google": "Google",
         "facebook": "Facebook",
         "email": "Correo electronico"
       },
+      "connectedSince": "{email} · desde {date}",
       "actions": {
         "unlink": "Desconectar"
       },
@@ -1755,7 +1807,7 @@
     },
     "header": {
       "ownerTooltip": "Sos el dueño de la tienda",
-      "ownerBadge": "propietario",
+      "ownerBadge": "dueño",
       "noDescription": "Sin descripción",
       "pausedTooltip": "Las operaciones del equipo están en pausa. Vos seguís operando; reactivalas en Configuración › General.",
       "pausedBadge": "pausada"
@@ -2498,6 +2550,8 @@
         "corrected": "Conteo corregido",
         "autoClosed": "Cerrado sin conteo",
         "conflict": "Choque",
+        "open": "Abierto",
+        "stillOpen": "Abierto",
         "filters": {
           "allBranches": "Todas las sucursales",
           "allRegisters": "Todas las cajas",
@@ -4977,7 +5031,16 @@
       "upgradeSectionTitle": "Mejorar plan",
       "viewHistoryLink": "Ver historial de pagos →",
       "viewPlanLink": "Ver mi plan →",
-      "notAvailable": "No disponible"
+      "notAvailable": "No disponible",
+      "tag": "MEMBRESÍA — 03",
+      "heading": "Tu plan",
+      "description": "Qué plan tenés y cuándo se renueva.",
+      "plan": "Plan",
+      "status": "Estado",
+      "nextBilling": "Próximo cobro",
+      "nextBillingNone": "Sin cobros programados",
+      "lastPayment": "Último pago",
+      "lastPaymentNone": "Sin pagos todavía"
     },
     "subscriptionStatus": {
       "authorized": "Autorizada",
@@ -7075,11 +7138,19 @@
       "loading": "Cerrando tu sesión…"
     },
     "dangerZone": {
+      "tag": "PELIGRO — 01",
+      "subtitle": "Acciones sobre tu cuenta que no se pueden deshacer.",
+      "graceTitle": "Período de gracia",
+      "deleteTitle": "Eliminar mi cuenta",
       "title": "Zona de Peligro",
       "description": "Eliminar tu cuenta es irreversible. Tu cuenta será programada para eliminación y eliminada permanentemente luego de un período de gracia de 30 días.",
       "deleteButton": "Eliminar cuenta",
       "loadingStatus": "Cargando...",
       "countdown": {
+        "subtitle": "Tu cuenta se elimina cuando termine la cuenta regresiva. Hasta entonces podés cancelar.",
+        "badge": "Programada",
+        "scheduledLabel": "Eliminación programada",
+        "remainingLabel": "Tiempo restante para la eliminación",
         "title": "Eliminación de cuenta programada",
         "days": "días",
         "hours": "horas",
@@ -7431,6 +7502,12 @@
         "logout": "Cerrar sesión",
         "login": "Iniciar sesión"
       }
+    },
+    "likes": {
+      "likeProduct": "Dar me gusta a este producto",
+      "unlikeProduct": "Quitar tu me gusta de este producto",
+      "likeStore": "Dar me gusta a esta tienda",
+      "unlikeStore": "Quitar tu me gusta de esta tienda"
     },
     "sessionNotice": {
       "expired": "El enlace para iniciar sesión venció o ya se usó. Tocá «Iniciar sesión» de nuevo.",
@@ -8433,6 +8510,8 @@
         "subtitleUpdated": "Hemos actualizado nuestros términos y condiciones. Para continuar usando Lanzate, necesitás leerlos y aceptarlos.",
         "versionLabel": "Versión {version}",
         "sectionHeading": "TÉRMINOS Y CONDICIONES",
+        "documentStep": "01 / Términos y condiciones",
+        "acceptanceStep": "02 / Aceptación",
         "fallbackIntro": "Al usar los Servicios de Lanzate, reconocés que leíste, entendiste y aceptás estar obligado por todos estos Términos Legales.",
         "fallbackAgeRequirement": "Los Servicios están destinados a usuarios que tengan al menos 18 años de edad. Las personas menores de 18 años no tienen permitido usar o registrarse en los Servicios.",
         "fallbackFullText": "Para ver el texto completo de nuestros términos, visitá la <link>página de Términos y Condiciones</link>.",
@@ -8459,11 +8538,54 @@
       "previewDialogDescription": "Así se verá el documento publicado."
     }
   },
-  "userProfile": {
+  "likes": {
+    "success": {
+      "loaded": "Me gusta cargados.",
+      "liked": "Agregado a tus me gusta.",
+      "unliked": "Quitado de tus me gusta."
+    },
     "errors": {
+      "notAuthenticated": "Iniciá sesión para dar me gusta.",
+      "accountAnonymized": "Esta cuenta ya no puede dar me gusta.",
+      "productNotFound": "No encontramos ese producto.",
+      "storeNotFound": "No encontramos esa tienda.",
+      "notAvailable": "Esto no está disponible por ahora, así que no se puede dar me gusta.",
+      "ownStore": "No podés dar me gusta a tu propia tienda ni a sus productos."
+    }
+  },
+  "userProfile": {
+    "success": {
+      "followed": "Ahora seguís a esta cuenta.",
+      "unfollowed": "Dejaste de seguir a esta cuenta.",
+      "profileUpdated": "Perfil actualizado.",
+      "usernameUpdated": "Nombre de usuario actualizado.",
+      "usernameAvailable": "Ese nombre de usuario está disponible.",
+      "followersLoaded": "Seguidores cargados.",
+      "followingLoaded": "Siguiendo cargados.",
+      "likesLoaded": "Me gusta cargados.",
+      "activityLoaded": "Actividad cargada."
+    },
+    "errors": {
+      "alreadyFollowing": "Ya seguís a esta cuenta.",
+      "cannotFollowSelf": "No podés seguirte a vos mismo.",
+      "genericError": "Algo salió mal. Intentá de nuevo.",
+      "notAuthenticated": "Iniciá sesión para continuar.",
+      "notFollowing": "No seguís a esta cuenta.",
+      "profileNotFound": "No encontramos ese perfil.",
+      "updateFailed": "No pudimos guardar tus cambios. Intentá de nuevo.",
+      "usernameInvalid": "Ese nombre de usuario no es válido.",
+      "usernameTaken": "Ese nombre de usuario ya está en uso.",
       "accountAnonymized": "No se puede seguir a una cuenta eliminada."
     },
     "validation": {
+      "bioMax": "La descripción no puede tener más de 500 caracteres.",
+      "displayNameMax": "El nombre no puede tener más de 100 caracteres.",
+      "followingIdRequired": "Elegí a quién seguir.",
+      "locationMax": "La ubicación no puede tener más de 100 caracteres.",
+      "usernameFormat": "Usá solo letras, números y guiones bajos.",
+      "usernameMax": "El nombre de usuario no puede tener más de 30 caracteres.",
+      "usernameMin": "El nombre de usuario debe tener al menos 3 caracteres.",
+      "usernameRequired": "Ingresá un nombre de usuario.",
       "usernameReserved": "Ese nombre de usuario está reservado. Por favor elegí otro."
     },
     "stats": {
@@ -8471,10 +8593,25 @@
       "following": "Siguiendo",
       "likes": "Me gusta",
       "memberSince": "Miembro desde",
+      "viewLikesAriaLabel": "Ver me gusta ({count})",
       "viewFollowersAriaLabel": "Ver {count} seguidores",
       "viewFollowingAriaLabel": "Ver {count} siguiendo"
     },
     "tabs": {
+      "feed": {
+        "review": "Reseñó {product}",
+        "reviewRating": "{rating} de 5 en {store}",
+        "storeCreated": "Abrió la tienda {store}",
+        "purchase": "Compró en {store}",
+        "follow": "Empezó a seguir a @{username}",
+        "loadMore": "Ver más"
+      },
+      "likesList": {
+        "seeAll": "Ver todos ({count})",
+        "products": "Productos",
+        "stores": "Tiendas",
+        "unavailable": "Ya no está disponible"
+      },
       "activity": "Actividad",
       "likes": "Me gusta",
       "comments": "Comentarios",
@@ -8485,8 +8622,8 @@
       "commentsComingSoon": "Próximamente podrás ver los comentarios de este usuario en productos."
     },
     "header": {
-      "memberSince": "Miembro desde {date}",
       "loginToFollow": "Seguir",
+      "editCover": "Editar portada",
       "acceptFollowRequest": "Aceptar",
       "rejectFollowRequest": "Rechazar",
       "updateAvatarError": "Error al actualizar el avatar.",
@@ -8528,7 +8665,30 @@
       "followError": "No se pudo seguir al usuario.",
       "unfollowError": "No se pudo dejar de seguir."
     },
-    "followersDrawer": {
+    "likesDialog": {
+    "title": "Me gusta",
+    "description": "Todo lo que le gustó a esta persona.",
+    "products": "Productos",
+    "stores": "Tiendas",
+    "emptyProducts": "Todavía no le gustó ningún producto.",
+    "emptyStores": "Todavía no le gustó ninguna tienda.",
+    "loadMore": "Ver más",
+    "closeButton": "Cerrar"
+  },
+  "memberCard": {
+    "addBio": "Agregá una descripción",
+    "noBio": "Todavía sin descripción",
+    "summaryReviews": "{count, plural, one {# reseña} other {# reseñas}}",
+    "summaryPurchases": "{count, plural, one {# compra} other {# compras}}",
+    "summaryStores": "{count, plural, one {# tienda} other {# tiendas}}"
+  },
+  "notFound": {
+    "title": "No encontramos ese perfil",
+    "description": "El perfil que buscás no existe o no está disponible. Verificá que el nombre de usuario esté escrito correctamente."
+  },
+  "followersDrawer": {
+      "loadMore": "Ver más",
+      "total": "{count, plural, one {# seguidor} other {# seguidores}}",
       "title": "Seguidores",
       "loading": "Cargando…",
       "empty": "Aún no hay seguidores.",
@@ -8537,6 +8697,8 @@
       "description": "Las personas que siguen este perfil."
     },
     "followingDrawer": {
+      "loadMore": "Ver más",
+      "total": "Siguiendo a {count}",
       "title": "Siguiendo",
       "loading": "Cargando…",
       "empty": "Aún no sigue a nadie.",

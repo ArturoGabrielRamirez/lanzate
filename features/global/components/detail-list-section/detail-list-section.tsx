@@ -29,7 +29,7 @@ function DetailListSection({
         <span aria-hidden="true" className="text-muted-foreground [&>svg]:size-4">
           {icon}
         </span>
-        <Title size="sm">{title}</Title>
+        <Title size="sm" tone="muted">{title}</Title>
         {count !== undefined && <Badge variant="outline" size="sm">{count}</Badge>}
         {action && <div className="ml-auto">{action}</div>}
       </div>
@@ -37,7 +37,7 @@ function DetailListSection({
       {isEmpty ? (
         emptyState
       ) : (
-        <IndustrialTableShell>
+        <IndustrialTableShell tone="raised">
           {header}
           {/* Each row in its own wrapper: IndustrialTableRow has `border-0`, which would cancel the divider if the row were the direct child */}
           <div className="flex flex-col divide-y divide-border">

@@ -360,7 +360,7 @@ function DropDrawerContent({
                     animate="center"
                     exit="exit"
                     transition={transition}
-                    className="pb-6 space-y-1.5 w-full h-full"
+                    className="space-y-1.5 w-full h-full"
                   >
                     {activeSubmenu
                       ? getSubmenuContent(activeSubmenu)
@@ -391,7 +391,7 @@ function DropDrawerContent({
                     animate="center"
                     exit="exit"
                     transition={transition}
-                    className="pb-6 space-y-1.5 w-full"
+                    className="space-y-1.5 w-full"
                   >
                     {children}
                   </motion.div>

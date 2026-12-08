@@ -22,14 +22,14 @@ export function GeneralSettingsSkeleton() {
         <SettingsSection tag={t("access.tag")} title={t("access.title")} description={t("access.description")}>
           <Item
             variant="ghost" rounded="none" padding="none" size="sm"
-            icon={<Store />} iconVariant="primary"
+            icon={<Store />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("pauseTeam.label")}
             description={<Skeleton className="h-3 w-48 mt-0.5" />}
             suffix={<Skeleton className="h-5 w-10" />}
           />
           <Item
             variant="ghost" rounded="none" padding="none" size="sm"
-            icon={<Globe />} iconVariant="primary"
+            icon={<Globe />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("storefrontEnabled.label")}
             description={<Skeleton className="h-3 w-48 mt-0.5" />}
             suffix={<Skeleton className="h-5 w-10" />}

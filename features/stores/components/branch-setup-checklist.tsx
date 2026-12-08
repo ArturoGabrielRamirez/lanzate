@@ -172,11 +172,8 @@ function renderBranchSetupCards(
                 mediaType="logo"
                 currentImageUrl={logoUrl}
                 trigger={
-                  <Button size="xs" variant="outline">
-                    <ImageIcon />
-                    <span className="hidden md:inline">
-                      {t("items.images.logoBtn")}
-                    </span>
+                  <Button size="xs" variant="outline" startIcon={<ImageIcon />} hideTextOnMobile>
+                    {t("items.images.logoBtn")}
                   </Button>
                 }
               />
@@ -185,11 +182,8 @@ function renderBranchSetupCards(
                 mediaType="cover"
                 currentImageUrl={coverImage}
                 trigger={
-                  <Button size="xs" variant="default">
-                    <Edit />
-                    <span className="hidden md:inline">
-                      {t("items.images.coverBtn")}
-                    </span>
+                  <Button size="xs" variant="default" startIcon={<Edit />} hideTextOnMobile>
+                    {t("items.images.coverBtn")}
                   </Button>
                 }
               />

@@ -11,6 +11,7 @@ import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { slugify } from "@/features/global/utils";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
+import { StoreStepHint } from "@/features/stores/components/create-store-form/store-step-hint";
 import { createStoreSchema } from "@/features/stores/schemas/schemaFactory";
 import type { CreateStoreBasicInfo } from "@/features/stores/types/create-store-form.types";
 
@@ -57,6 +58,8 @@ export function StoreBasicInfoStep() {
     return (
         <FormProvider {...methods}>
             <div className="space-y-4">
+                <StoreStepHint stepKey="basicInfo" text="description" variant="warning" />
+
                 <InputField
                     name="name"
                     label={tForm("fields.name.label")}

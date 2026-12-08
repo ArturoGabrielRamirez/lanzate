@@ -254,7 +254,8 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
                 // Inside the body (often inside its <form>) the footer brings the space above its line itself
                 // sticky: when the sheet scrolls, the buttons stay in view (also nested in a <form> inside the body)
                 "sticky bottom-0 z-10 mt-auto flex-col items-stretch bg-card py-4 in-data-[slot=dialog-body]:mt-4",
-                !inStorefront && "industrial-corners-bottom",
+                // Only as a direct child of the sheet, where it really reaches the edge: nested in a body or a <form> it would draw a second pair above the sheet's own
+                !inStorefront && "[[data-slot=dialog-content]>&]:industrial-corners-bottom",
                 separator && "border-t border-border",
                 // The sheet's header already has a bottom line: right after it (no body) a second line would double it
                 "[[data-slot=dialog-header]+&]:border-t-0",
@@ -267,7 +268,7 @@ function ActionsFooter({ className, start, separator = true, bleed = true, child
         // inside a <form> too) unless bleed={false}
         return cn(
             "flex-row flex-wrap items-center",
-            separator && "border-t border-border pt-4",
+            separator && "border-t border-border pt-6",
             bleed && "in-data-[slot=dialog-content]:-mx-6 in-data-[slot=dialog-content]:px-6",
             // A direct child lines its buttons up with the dialog's gutter (default the p-6 of the content).
             // A dialog without padding (p-0) declares --dialog-bleed:0px: then no negative margin, and the

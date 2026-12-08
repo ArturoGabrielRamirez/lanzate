@@ -25,6 +25,7 @@ import {
 import { StorefrontSessionNotice } from '@/features/storefront/components/storefront-session-notice';
 import { StorefrontWithdrawalStrip } from '@/features/storefront/components/storefront-withdrawal-strip';
 import { CartContextProvider } from '@/features/storefront/context/cart-context';
+import { StorefrontLikesProvider } from '@/features/storefront/context/likes-context';
 import { StorefrontContextProvider } from '@/features/storefront/context/storefront-context';
 import { type StorefrontShellLayoutProps } from '@/features/storefront/types/layout.types';
 import { getStorePublicDataAction } from '@/features/stores/actions';
@@ -76,16 +77,18 @@ export default async function StorefrontShellLayout({
     return (
         <StorefrontLayout store={store} theme={theme}>
             <CartContextProvider storeId={store.id}>
-                {/* Notice left by the store session handoff (?auth_notice=...); useSearchParams needs Suspense */}
-                <Suspense fallback={null}>
-                    <StorefrontSessionNotice />
-                </Suspense>
-                <StorefrontHeader store={store} theme={theme} />
-                <StorefrontContextProvider value={{ store, theme, homeSections }}>
-                    {children}
-                </StorefrontContextProvider>
-                {/* The withdrawal link must not disappear with the footer */}
-                {theme.showFooter ? <StorefrontFooter store={store} /> : <StorefrontWithdrawalStrip subdomain={store.subdomain} />}
+                <StorefrontLikesProvider storeId={store.id}>
+                    {/* Notice left by the store session handoff (?auth_notice=...); useSearchParams needs Suspense */}
+                    <Suspense fallback={null}>
+                        <StorefrontSessionNotice />
+                    </Suspense>
+                    <StorefrontHeader store={store} theme={theme} />
+                    <StorefrontContextProvider value={{ store, theme, homeSections }}>
+                        {children}
+                    </StorefrontContextProvider>
+                    {/* The withdrawal link must not disappear with the footer */}
+                    {theme.showFooter ? <StorefrontFooter store={store} /> : <StorefrontWithdrawalStrip subdomain={store.subdomain} />}
+                </StorefrontLikesProvider>
             </CartContextProvider>
         </StorefrontLayout>
     );

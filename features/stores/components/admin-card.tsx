@@ -26,7 +26,7 @@ export function AdminCard({
     <Item
       grainy
       layout="horizontal"
-      variant="default"
+      variant="raised"
       hover={isNavigable ? 'default' : 'none'}
       interactive={isNavigable}
       rounded="none"

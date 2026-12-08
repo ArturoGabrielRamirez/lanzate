@@ -29,6 +29,8 @@ export interface SectionHeaderBannerProps
     | 'compactOnScrollThreshold'
     | 'children'
   > {
+  /** Keep the banner's own bottom rule at lg. Only for pages with no SectionTopNav under the banner (it draws that rule). */
+  bottomRule?: boolean
   /** Extra nodes inside the sticky header, next to the banner (hidden inputs, floating buttons). */
   children?: ReactNode
 }
