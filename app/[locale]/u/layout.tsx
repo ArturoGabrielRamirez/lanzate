@@ -1,5 +1,6 @@
 import { NextStepProvider } from 'nextstepjs';
 
+import { ScrollAutoHideHeader } from '@/features/global/components/auto-hide-header/scroll-auto-hide-header';
 import { CookiePanel } from '@/features/global/components/cookie-banner/cookie-banner';
 import { IndustrialLandingFooter } from '@/features/landing/components/industrial/landing-footer';
 import { IndustrialLandingHeader } from '@/features/landing/components/industrial/landing-header';
@@ -48,7 +49,9 @@ export default async function UserProfileLayout({ children }: LocaleLayoutPropsW
       {isAuthenticated ? (
         <MinimalAppHeader />
       ) : (
-        <IndustrialLandingHeader contentClassName="container px-4" />
+        <ScrollAutoHideHeader as="div">
+          <IndustrialLandingHeader contentClassName="container border-x border-border px-4" />
+        </ScrollAutoHideHeader>
       )}
 
       <main className="grow flex z-1">
