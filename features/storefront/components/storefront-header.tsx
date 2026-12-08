@@ -9,12 +9,13 @@
  * Account icon behavior (server-side auth check):
  * - Authenticated: circular avatar showing the first initial of user.email,
  *   opens a dropdown (My orders / Profile / Log out) — see StorefrontAccountMenu
- * - Unauthenticated: UserRound icon as a ghost button linking to the app's
- *   login page, coming back to the current store page (StorefrontAuthLink)
+ * - Unauthenticated: same round button, opens a dropdown with "Log in"
+ *   (the app's login page, back to the current store page) — see
+ *   StorefrontGuestMenu
  *
  * This is a SERVER component — CartHeaderButton, StorefrontAccountMenu,
- * StorefrontLanguageSwitcher and CartDrawer are client islands rendered
- * independently inside the header.
+ * StorefrontGuestMenu, StorefrontLanguageSwitcher and CartDrawer are client
+ * islands rendered independently inside the header.
  *
  * Respects theme.headerLayout for alignment:
  * - 'left'     → logo + nav left-aligned (default)
@@ -22,7 +23,6 @@
  * - 'right'    → content right-aligned
  */
 
-import { UserRound } from 'lucide-react';
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 
@@ -30,11 +30,10 @@ import { getUserBySupabaseId } from '@/features/auth/data';
 import { CartDrawer } from '@/features/storefront/components/cart-drawer';
 import { CartHeaderButton } from '@/features/storefront/components/cart-header-button';
 import { StorefrontAccountMenu } from '@/features/storefront/components/storefront-account-menu';
-import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link';
+import { StorefrontGuestMenu } from '@/features/storefront/components/storefront-guest-menu';
 import { StorefrontLanguageSwitcher } from '@/features/storefront/components/storefront-language-switcher';
 import { StorefrontLikeButton } from '@/features/storefront/components/storefront-like-button';
 import { StorefrontMobileMenu } from '@/features/storefront/components/storefront-mobile-menu';
-import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
 import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container';
 import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link';
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
@@ -179,12 +178,7 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
           ) : (
             <>
               <div className="hidden lg:block">
-                <StorefrontButton variant="ghost" size="icon" asChild>
-                  {/* The app's own login page, back to this store page */}
-                  <StorefrontAuthLink page="login" aria-label="Iniciar sesión">
-                    <UserRound className="h-5 w-5" />
-                  </StorefrontAuthLink>
-                </StorefrontButton>
+                <StorefrontGuestMenu />
               </div>
               <div className="lg:hidden">
                 <StorefrontMobileMenu

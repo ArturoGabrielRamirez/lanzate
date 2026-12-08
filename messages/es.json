@@ -552,7 +552,8 @@
         "uppercase": "Debe contener al menos una letra mayuscula",
         "number": "Debe contener al menos un numero",
         "confirmRequired": "Debés confirmar la contraseña",
-        "mustMatch": "Las contraseñas no coinciden"
+        "mustMatch": "Las contraseñas no coinciden",
+        "mustDiffer": "La contraseña nueva tiene que ser distinta de la actual"
       },
       "profile": {
         "atLeastOneField": "Debés proporcionar al menos un campo para actualizar"
@@ -580,6 +581,8 @@
       "emailChangeNotFound": "No se encontro ninguna solicitud de cambio de correo pendiente.",
       "emailChangeExpired": "La solicitud de cambio de correo ha expirado.",
       "sameEmail": "El nuevo correo debe ser diferente al correo actual.",
+      "samePassword": "La contraseña nueva tiene que ser distinta de la actual",
+      "samePasswordReset": "Elegí una contraseña distinta de la que usabas antes",
       "emailNotConfirmed": "Tu cuenta no esta confirmada. Revisá tu correo y hacé clic en el enlace de confirmacion.",
       "identityUnlinkFailed": "Error al desconectar la cuenta. Por favor intenta nuevamente."
     },
@@ -7496,7 +7499,8 @@
         "title": "Mi cuenta",
         "myOrders": "Mis pedidos",
         "profile": "Perfil",
-        "logout": "Cerrar sesión"
+        "logout": "Cerrar sesión",
+        "login": "Iniciar sesión"
       }
     },
     "likes": {

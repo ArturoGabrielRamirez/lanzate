@@ -298,6 +298,23 @@ Antes de escribir o cambiar interfaz, leé `agent-os/refactor-log.md`: tiene el 
 
 <!-- BEGIN:nextjs-agent-rules -->
 
+## Cambios que tocan lo legal: anotarlos en `agent-os/legal/06`
+
+Si un cambio de la app afecta lo que los textos legales dicen o deberían decir, agregá una fila al **Registro** de `agent-os/legal/06-propuesta-de-cambios-en-la-app.md` (fecha, versión o rama, qué cambió, qué texto legal toca, estado «anotado»); si necesita explicación, sumá una sección numerada abajo y apuntala desde la fila. Va en el mismo PR del cambio o en uno de docs. Funciona como el historial de `agent-os/refactor-log.md`: ahí se consulta qué cambió y qué falta pasarle a la abogada. Cuenta como legal, por ejemplo:
+
+- datos personales que se guardan o dejan de guardarse;
+- cookies o almacenamiento del navegador;
+- sesiones, cuentas y avisos de seguridad;
+- emails que se envían;
+- pagos, comisiones, devoluciones y arrepentimiento;
+- proveedores externos y plazos de conservación.
+
+Reglas:
+
+- Si el cambio no toca nada de eso, no se anota nada.
+- No editar `01` a `05` ni `provisional/` por cuenta propia: la abogada ya tiene esas versiones y se le pasa de una vez la lista de diferencias, no cada versión nueva.
+- No publicar textos en `/es/legal` desde código ni desde agentes: se cargan a mano y cada publicación obliga a reaceptar.
+
 # This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.

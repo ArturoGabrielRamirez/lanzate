@@ -180,7 +180,8 @@
         "uppercase": "Must contain at least one uppercase letter",
         "number": "Must contain at least one number",
         "confirmRequired": "You must confirm the password",
-        "mustMatch": "Passwords do not match"
+        "mustMatch": "Passwords do not match",
+        "mustDiffer": "The new password must be different from your current one"
       },
       "profile": {
         "atLeastOneField": "You must provide at least one field to update"
@@ -208,6 +209,8 @@
       "emailChangeNotFound": "No pending email change request found.",
       "emailChangeExpired": "The email change request has expired.",
       "sameEmail": "The new email must be different from your current email.",
+      "samePassword": "The new password must be different from your current one",
+      "samePasswordReset": "Choose a password different from the one you used before",
       "emailNotConfirmed": "Your account is not confirmed. Check your email and click the confirmation link.",
       "identityUnlinkFailed": "Error disconnecting account. Please try again."
     },
@@ -7486,7 +7489,8 @@
         "title": "My account",
         "myOrders": "My orders",
         "profile": "Profile",
-        "logout": "Log out"
+        "logout": "Log out",
+        "login": "Log in"
       }
     },
     "likes": {

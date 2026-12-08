@@ -31,15 +31,15 @@ Estado: hecha (2026-12-02, c65b7024b; revisión de código 1: LISTO, `reviews/st
 
 ## Etapa 2: un host de tienda no sirve otra tienda
 
-Estado: pendiente
+Estado: hecha (2026-12-07, 1f7f83c5c; revisión de código 1: LISTO, `reviews/stage-2-code-review-1.md`; tests: `reviews/stage-2-tests-1.md`, 14 + 43 en verde; prueba manual aprobada, `reviews/stage-2-manual-1.md`)
 **Depende de:** nada (se puede mergear antes o después de la 1; las dos tocan `proxy.ts` en lugares distintos)
 **Objetivo:** en `<tienda>.localhost` / `<tienda>.lanzate.app`, `/s/<otra>` y `/xx/s/<otra>` redirigen a la raíz de la tienda propia.
 
 **Tareas**
-- [ ] `features/subdomain/utils/getForeignStoreRedirectPath.ts` (nuevo): función pura del `spec.md` 4.2 (idioma opcional validado contra `routing.locales`, con `routing.defaultLocale` si no es válido; subdominio y segmento comparados ambos en minúsculas y decodificados; `null` para la propia o para rutas que no son `/s/`).
-- [ ] `features/subdomain/utils/index.ts`: exportarla.
-- [ ] `proxy.ts`: antes del paso 0 (`:45`), si hay subdominio y la función devuelve ruta, `NextResponse.redirect` (307) con esa ruta y sin query; comentar la cabecera.
-- [ ] Confirmar leyendo el código que `StorefrontAccountMenu` y `StorefrontMobileMenu` hacen `router.push('/s/<propia>')` y que sigue sirviendo (la función devuelve `null`).
+- [x] `features/subdomain/utils/getForeignStoreRedirectPath.ts` (nuevo): función pura del `spec.md` 4.2 (idioma opcional validado contra `routing.locales`, con `routing.defaultLocale` si no es válido; subdominio y segmento comparados ambos en minúsculas y decodificados; `null` para la propia o para rutas que no son `/s/`).
+- [x] `features/subdomain/utils/index.ts`: exportarla.
+- [x] `proxy.ts`: antes del paso 0 (`:45`), si hay subdominio y la función devuelve ruta, `NextResponse.redirect` (307) con esa ruta y sin query; comentar la cabecera.
+- [x] Confirmar leyendo el código que `StorefrontAccountMenu` y `StorefrontMobileMenu` hacen `router.push('/s/<propia>')` y que sigue sirviendo (la función devuelve `null`).
 
 **Criterio de terminado:** en el host de una tienda `/en/s/test` va a `/en` y sirve la tienda propia; `/s/<propia>` anda; en `localhost:3000` `/es/s/test` sirve la tienda `test` como hoy; sin bucles; tsc y eslint sin errores nuevos.
 
@@ -57,15 +57,15 @@ Estado: pendiente
 
 ## Etapa 3: control de invitada igual al de cuenta
 
-Estado: pendiente
+Estado: hecha (2026-12-07, a87e9b9b4; revisión de código 1: LISTO, `reviews/stage-3-code-review-1.md`; tests: `reviews/stage-3-tests-1.md`, 3 + 3 en verde; prueba manual aprobada, `reviews/stage-3-manual-1.md`)
 **Depende de:** nada
 **Objetivo:** en pantalla ancha, quien no inició sesión ve un botón redondo con menú desplegable («Iniciar sesión»), como el de cuenta.
 
 **Tareas**
-- [ ] `messages/es.json` y `messages/en.json`: agregar `storefront.header.accountMenu.login` («Iniciar sesión» / «Log in»), al lado de `logout`.
-- [ ] `features/storefront/components/storefront-guest-menu.tsx` (nuevo, `'use client'`): `StorefrontDropdownMenu*` + `StorefrontButton size="icon"` redondo + `UserRound` con `h-4 w-4` (como el botón de cuenta); un ítem con `StorefrontAuthLink page="login"` y `LogIn`; `aria-label` con `accountMenu.title`.
-- [ ] `features/storefront/components/storefront-header.tsx:178-185`: usar `<StorefrontGuestMenu />`; quitar imports sin uso (`UserRound`, `StorefrontAuthLink`, `StorefrontButton`); actualizar el comentario de cabecera.
-- [ ] Verificar con los grep de la sección 8 de `agent-os/audits/storefront-ui-components.md` que no entró ningún elemento nativo ni componente global del admin.
+- [x] `messages/es.json` y `messages/en.json`: agregar `storefront.header.accountMenu.login` («Iniciar sesión» / «Log in»), al lado de `logout`.
+- [x] `features/storefront/components/storefront-guest-menu.tsx` (nuevo, `'use client'`): `StorefrontDropdownMenu*` + `StorefrontButton size="icon"` redondo + `UserRound` con `h-4 w-4` (como el botón de cuenta); un ítem con `StorefrontAuthLink page="login"` y `LogIn`; `aria-label` con `accountMenu.title`.
+- [x] `features/storefront/components/storefront-header.tsx:178-185`: usar `<StorefrontGuestMenu />`; quitar imports sin uso (`UserRound`, `StorefrontAuthLink`, `StorefrontButton`); actualizar el comentario de cabecera.
+- [x] Verificar con los grep de la sección 8 de `agent-os/audits/storefront-ui-components.md` que no entró ningún elemento nativo ni componente global del admin.
 
 **Criterio de terminado:** a ≥ 1024 px el invitado ve el mismo botón redondo que quien tiene sesión; al hacer clic se abre un menú con «Iniciar sesión»; a < 1024 px el drawer sigue igual; tsc y eslint sin errores nuevos; textos en los dos idiomas.
 

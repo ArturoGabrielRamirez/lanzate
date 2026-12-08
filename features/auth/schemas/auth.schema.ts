@@ -60,12 +60,20 @@ export const resetPasswordSchema = yup.object({
  *
  * Used by authenticated email/password users to change their current password.
  * - currentPassword: plain string required — no strength rules, just presence check
- * - password: full strength validation via passwordField
+ * - password: full strength validation via passwordField, and must differ from
+ *   currentPassword (compares the two typed strings only; no server data)
  * - confirmPassword: must match password
  */
 export const changePasswordSchema = yup.object({
   currentPassword: yup.string().required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
-  password: passwordField.required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
+  password: passwordField
+    .required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED)
+    // Last in the chain so `required` and the strength rules report first.
+    // Strict equality, like Supabase; no trim or normalization.
+    .test('differs', AUTH_VALIDATION_MESSAGES.PASSWORD_MUST_DIFFER, function (value) {
+      const current = this.parent.currentPassword;
+      return !value || !current || value !== current;
+    }),
   confirmPassword: yup
     .string()
     .oneOf([yup.ref('password')], AUTH_VALIDATION_MESSAGES.PASSWORDS_MUST_MATCH)
