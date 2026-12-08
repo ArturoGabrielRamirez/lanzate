@@ -13,6 +13,6 @@ import { prisma } from '@/features/core';
 export async function getProfileActivityAccessData(userId: string) {
   return prisma.user.findFirst({
     where: { id: userId, isAnonymized: false },
-    select: { id: true, email: true, profileIsPublic: true, showActivity: true },
+    select: { id: true, email: true, profileIsPublic: true, showActivity: true, showLikedProducts: true },
   });
 }

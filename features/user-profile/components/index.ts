@@ -15,3 +15,5 @@ export { ProfileTabs } from '@/features/user-profile/components/profile-tabs';
 export { PrivateProfileCard } from '@/features/user-profile/components/private-profile-card';
 export { UserProfileNotFound } from '@/features/user-profile/components/user-profile-not-found';
 export { ProfileActivityItem } from '@/features/user-profile/components/profile-activity-item';
+export { ProfileLikedVariantCard } from '@/features/user-profile/components/profile-liked-variant-card';
+export { ProfileLikedStoreCard } from '@/features/user-profile/components/profile-liked-store-card';

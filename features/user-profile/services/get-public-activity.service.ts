@@ -19,11 +19,8 @@
  */
 
 import { PUBLIC_ACTIVITY_PAGE_SIZE } from '@/features/user-profile/constants';
-import {
-  getFollowStatusData,
-  getProfileActivityAccessData,
-  getPublicActivitySourcesData,
-} from '@/features/user-profile/data';
+import { getProfileActivityAccessData, getPublicActivitySourcesData } from '@/features/user-profile/data';
+import { canViewProfileSectionService } from '@/features/user-profile/services/can-view-profile-section.service';
 import type { PublicActivityEntry, PublicActivityFeed } from '@/features/user-profile/types';
 
 const EMPTY_FEED: PublicActivityFeed = { entries: [], hasMore: false };
@@ -39,14 +36,8 @@ export async function getPublicActivityService(input: {
   const profile = await getProfileActivityAccessData(profileUserId);
   if (!profile) return EMPTY_FEED;
 
-  const isOwner = viewerId === profile.id;
-  if (!isOwner) {
-    if (!profile.showActivity) return EMPTY_FEED;
-    if (!profile.profileIsPublic) {
-      const follow = viewerId ? await getFollowStatusData(viewerId, profile.id) : null;
-      if (follow?.status !== 'ACCEPTED') return EMPTY_FEED;
-    }
-  }
+  const allowed = await canViewProfileSectionService({ profile, viewerId, sectionVisible: profile.showActivity });
+  if (!allowed) return EMPTY_FEED;
 
   const size = PUBLIC_ACTIVITY_PAGE_SIZE;
   const sources = await getPublicActivitySourcesData({

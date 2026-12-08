@@ -12,4 +12,4 @@ export { updateUsernameAction } from '@/features/user-profile/actions/update-use
 export { getFollowersAction } from '@/features/user-profile/actions/get-followers.action';
 export { getFollowingAction } from '@/features/user-profile/actions/get-following.action';
 export { getPublicActivityAction } from '@/features/user-profile/actions/get-public-activity.action';
-export { getLikedProductsAction } from '@/features/user-profile/actions/get-liked-products.action';
+export { getPublicLikedItemsAction } from '@/features/user-profile/actions/get-public-liked-items.action';

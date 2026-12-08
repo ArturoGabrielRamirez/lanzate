@@ -8573,6 +8573,11 @@
         "follow": "Started following @{username}",
         "loadMore": "Load more"
       },
+      "likesList": {
+        "products": "Products",
+        "stores": "Stores",
+        "unavailable": "No longer available"
+      },
       "activity": "Activity",
       "likes": "Likes",
       "comments": "Comments",

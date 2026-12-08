@@ -11,6 +11,7 @@ const publicProfileUserArgs = {
         followedBy: { where: { status: 'ACCEPTED' as const } },
         following: { where: { status: 'ACCEPTED' as const } },
         productLikes: true,
+        storeLikes: true,
       },
     },
   },
@@ -29,22 +30,6 @@ export interface FollowUserEntry {
   displayName: string | null;
   avatarUrl: string | null;
   isAnonymized: boolean;
-}
-
-export interface LikedProductEntry {
-  id: string;
-  createdAt: Date;
-  product: {
-    id: string;
-    name: string;
-    slug: string;
-    urlSlug: string | null;
-    images: Array<{ url: string }>;
-    store: {
-      name: string;
-      subdomain: string;
-    };
-  };
 }
 
 export type EditProfileInput = Pick<
@@ -242,4 +227,42 @@ export interface PublicActivitySources {
 
 export interface ProfileActivityItemProps {
   entry: PublicActivityEntry;
+}
+
+// ---------------------------------------------------------------------------
+// Public liked items (profile Likes tab)
+// ---------------------------------------------------------------------------
+
+/** A liked variant, as a visitor may see it. `href` is null when it is no longer public. */
+export interface PublicLikedVariant {
+  id: string;
+  createdAt: string;
+  productName: string;
+  /** "Azul / S", or null for a product with a single variant */
+  variantLabel: string | null;
+  imageUrl: string | null;
+  storeName: string;
+  href: string | null;
+}
+
+/** A liked store, as a visitor may see it. `href` is null when it is closed or paused. */
+export interface PublicLikedStore {
+  id: string;
+  createdAt: string;
+  storeName: string;
+  logoUrl: string | null;
+  href: string | null;
+}
+
+export interface PublicLikedItems {
+  variants: PublicLikedVariant[];
+  stores: PublicLikedStore[];
+}
+
+export interface ProfileLikedVariantCardProps {
+  item: PublicLikedVariant;
+}
+
+export interface ProfileLikedStoreCardProps {
+  item: PublicLikedStore;
 }

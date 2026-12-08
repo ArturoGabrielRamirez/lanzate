@@ -1,8 +1,6 @@
 'use client';
 
 import { Clock, Heart, Lock, MessageSquare } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, useTransition } from 'react';
 
@@ -12,11 +10,13 @@ import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/global/components/tabs/tabs';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
-import { getLikedProductsAction } from '@/features/user-profile/actions/get-liked-products.action';
 import { getPublicActivityAction } from '@/features/user-profile/actions/get-public-activity.action';
+import { getPublicLikedItemsAction } from '@/features/user-profile/actions/get-public-liked-items.action';
 import { ProfileActivityItem } from '@/features/user-profile/components/profile-activity-item';
+import { ProfileLikedStoreCard } from '@/features/user-profile/components/profile-liked-store-card';
+import { ProfileLikedVariantCard } from '@/features/user-profile/components/profile-liked-variant-card';
 import type {
-  LikedProductEntry,
+  PublicLikedItems,
   PublicActivityEntry,
   ProfileActivityTabProps,
   ProfileLikesTabProps,
@@ -99,23 +99,23 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
 
 function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTabProps) {
   const t = useTranslations('userProfile.tabs');
-  const [items, setItems] = useState<LikedProductEntry[]>([]);
+  const [items, setItems] = useState<PublicLikedItems>({ variants: [], stores: [] });
   const [isPending, startTransition] = useTransition();
   const [loaded, setLoaded] = useState(false);
 
+  // Only for the message: the server decides what is returned, whatever the client asks.
   const canSeeItems = showLikedProducts || isOwner;
 
   useEffect(() => {
     if (!canSeeItems) return;
 
     startTransition(async () => {
-      const result = await getLikedProductsAction(userId);
+      const result = await getPublicLikedItemsAction(userId);
       if (!result.hasError && result.payload) {
         setItems(result.payload);
       }
       setLoaded(true);
     });
-   
   }, [userId, canSeeItems]);
 
   if (!canSeeItems) {
@@ -134,45 +134,39 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
     );
   }
 
-  if (loaded && items.length === 0) {
+  if (loaded && items.variants.length === 0 && items.stores.length === 0) {
     return (
       <EmptyState icon={<Heart />} title={t('likesEmpty')} />
     );
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item) => {
-        const primaryImage = item.product.images[0]?.url ?? null;
-        const productHref = `/s/${item.product.store.subdomain}/products/${item.product.urlSlug ?? item.product.slug}`;
+    <div className="flex flex-col gap-6">
+      {items.variants.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <Text size="eyebrow" tone="primary">
+            {t('likesList.products')}
+          </Text>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {items.variants.map((item) => (
+              <ProfileLikedVariantCard key={item.id} item={item} />
+            ))}
+          </div>
+        </section>
+      )}
 
-        return (
-          <Link key={item.id} href={productHref} className="block">
-            <IndustrialCard tag={item.product.store.name} hover grainy contentClassName="flex-row items-center gap-3 p-3">
-              {/* Product thumbnail */}
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden border border-border bg-muted">
-                {primaryImage ? (
-                  <Image
-                    src={primaryImage}
-                    alt={item.product.name}
-                    fill
-                    sizes="64px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center">
-                    <Heart className="h-5 w-5 text-muted-foreground/40" aria-hidden />
-                  </div>
-                )}
-              </div>
-
-              <Text size="sm" tone="inherit" weight="medium" clamp={2}>
-                {item.product.name}
-              </Text>
-            </IndustrialCard>
-          </Link>
-        );
-      })}
+      {items.stores.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <Text size="eyebrow" tone="primary">
+            {t('likesList.stores')}
+          </Text>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {items.stores.map((item) => (
+              <ProfileLikedStoreCard key={item.id} item={item} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

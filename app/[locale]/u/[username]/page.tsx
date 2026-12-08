@@ -145,7 +145,7 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
               username={user.username}
               followerCount={user._count.followedBy}
               followingCount={user._count.following}
-              likeCount={user._count.productLikes}
+              likeCount={user._count.productLikes + user._count.storeLikes}
               memberSince={user.createdAt}
               bio={user.profileBio}
             />

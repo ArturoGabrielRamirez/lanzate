@@ -33,6 +33,7 @@ export async function getPublicProfileData(
           followedBy: { where: { status: 'ACCEPTED' } },
           following: { where: { status: 'ACCEPTED' } },
           productLikes: true,
+          storeLikes: true,
         },
       },
     },
