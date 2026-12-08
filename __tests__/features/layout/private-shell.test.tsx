@@ -76,6 +76,8 @@ mock.module('@/features/layout/components', () => ({ DefaultFloatingNavRegistrar
 mock.module('@/features/layout/providers/private-header-provider', () => ({ PrivateHeaderProvider: () => null }));
 mock.module('@/features/legal/services/get-legal-content.service', () => ({ getLegalContentService: (...args: unknown[]) => (state.getLegalContent as (...a: unknown[]) => unknown)(...args) }));
 mock.module('@/features/legal/utils/needs-terms-acceptance', () => ({ needsTermsAcceptance: (user: FakeUser) => user.termsOutdated }));
+mock.module('@/features/offline/components/offline-bootstrap', () => ({ OfflineBootstrap: () => null }));
+mock.module('@/features/offline/components/offline-freshness-stamp', () => ({ OfflineFreshnessStamp: () => null }));
 mock.module('@/features/onboarding/components/onboarding-auto-start', () => ({ OnboardingAutoStart: () => null }));
 mock.module('@/features/onboarding/components/onboarding-provider', () => ({ OnboardingProvider: () => null }));
 mock.module('@/features/onboarding/constants/build-onboarding-steps', () => ({ buildOnboardingSteps: () => [] }));

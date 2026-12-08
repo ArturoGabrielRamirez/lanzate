@@ -136,6 +136,67 @@ describe('OfflinePageContent', () => {
   });
 });
 
+describe('OfflinePageContent noDataYet (offline stage 6)', () => {
+  const originalPath = window.location.pathname;
+
+  afterEach(() => window.history.pushState({}, '', originalPath));
+
+  async function renderAt(path: string, urls: string[] | null) {
+    window.history.pushState({}, '', path);
+    sendServiceWorkerMessage.mockImplementation(async () => (urls ? status(urls) : null));
+    render(<OfflinePageContent />);
+    await waitFor(() => expect(sendServiceWorkerMessage).toHaveBeenCalled());
+    await act(async () => {});
+  }
+
+  it('a saved kind of page (dashboard) with no copy saved: the "no data yet" message', async () => {
+    await renderAt('/es/dashboard', ['/es/new-sale']);
+
+    expect(screen.getByText(es.offline.page.noDataYet)).toBeTruthy();
+    expect(screen.queryByText(es.offline.page.description)).toBeNull();
+  });
+
+  it('the store home with no copy saved: the "no data yet" message', async () => {
+    await renderAt('/es/stores/abc/operations', []);
+
+    expect(screen.getByText(es.offline.page.noDataYet)).toBeTruthy();
+  });
+
+  it('the page has a copy saved: the generic description', async () => {
+    await renderAt('/es/dashboard', ['/es/dashboard']);
+
+    expect(screen.getByText(es.offline.page.description)).toBeTruthy();
+    expect(screen.queryByText(es.offline.page.noDataYet)).toBeNull();
+  });
+
+  it('a copy saved in another language counts as saved (matched without locale)', async () => {
+    await renderAt('/es/dashboard', ['/en/dashboard']);
+
+    expect(screen.getByText(es.offline.page.description)).toBeTruthy();
+  });
+
+  it('a page the app does not save (profile): the generic description', async () => {
+    await renderAt('/es/profile', []);
+
+    expect(screen.getByText(es.offline.page.description)).toBeTruthy();
+    expect(screen.queryByText(es.offline.page.noDataYet)).toBeNull();
+  });
+
+  it('no worker answer: the generic description (nothing known)', async () => {
+    await renderAt('/es/dashboard', null);
+
+    expect(screen.getByText(es.offline.page.description)).toBeTruthy();
+  });
+
+  it('the message exists in es and en, and the retry and home buttons stay', async () => {
+    await renderAt('/es/dashboard', []);
+
+    expect(en.offline.page.noDataYet.length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: es.offline.page.retry })).toBeTruthy();
+    expect(screen.getByText(es.offline.page.goHome)).toBeTruthy();
+  });
+});
+
 describe('offline.page messages', () => {
   it('es and en have the same keys, all non-empty', () => {
     const esKeys = Object.keys(es.offline.page).sort();
@@ -156,7 +217,7 @@ describe('offline.page messages', () => {
   });
 
   it('the keys the component uses exist', () => {
-    for (const key of ['title', 'description', 'retry', 'goSell', 'goHome']) {
+    for (const key of ['title', 'description', 'retry', 'goSell', 'goHome', 'noDataYet']) {
       expect(key in es.offline.page).toBe(true);
       expect(key in en.offline.page).toBe(true);
     }
