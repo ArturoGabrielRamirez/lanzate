@@ -534,7 +534,18 @@
         "updateError": "Could not update profile. Try again.",
         "usernameUpdateError": "Could not update username. Try again.",
         "successToast": "Public profile updated successfully.",
-        "saveButton": "Save changes"
+        "saveButton": "Save changes",
+        "unsaved": "Unsaved",
+        "identityTag": "IDENTITY — 01",
+        "identityTitle": "How you appear",
+        "identityDescription": "Your name, your username and what you share about yourself on your public profile.",
+        "visibilityTag": "VISIBILITY — 02",
+        "visibilityTitle": "What is shown",
+        "visibilityDescription": "Choose who can see your profile and which parts appear.",
+        "viewPublicProfile": "View my profile",
+        "locationPlaceholder": "City, Country",
+        "usernamePlaceholder": "yourusername",
+        "usernamePrefix": "@"
       },
       "editDialog": {
         "title": "Edit Profile",
@@ -605,6 +616,8 @@
       "facebookButton": "Continue with Facebook"
     },
     "security": {
+      "tag": "SECURITY — 01",
+      "passwordRules": "At least 8 characters, an uppercase letter and a number.",
       "title": "Password",
       "changePassword": {
         "description": "Change your current password. You will need to enter your current password to confirm the change.",
@@ -660,6 +673,8 @@
         }
       },
       "email": {
+        "tag": "EMAIL — 01",
+        "current": "Current email",
         "title": "Change Email Address",
         "description": "Change the email address associated with your account. You will need to confirm the change from both addresses.",
         "form": {
@@ -684,6 +699,9 @@
           }
         },
         "pending": {
+          "badge": "Pending",
+          "tag": "EMAIL — 01",
+          "expirationLabel": "Expires in",
           "title": "Email change pending",
           "description": "Confirmation emails were sent to both addresses. You must confirm from both to complete the change.",
           "steps": {
@@ -723,14 +741,28 @@
         "backToProfile": "Back to profile"
       }
     },
+    "accountDetails": {
+      "tag": "ACCOUNT — 01",
+      "title": "Your account details",
+      "description": "How we identify you on Lanzate. They are not shown on your public profile.",
+      "email": "Email",
+      "emailVerified": "Verified",
+      "emailUnverified": "Unverified",
+      "userId": "User ID",
+      "copyUserId": "Copy user ID",
+      "createdAt": "Account created",
+      "lastSignIn": "Last sign-in"
+    },
     "connectedAccounts": {
+      "tag": "ACCESS — 02",
       "title": "Connected accounts",
-      "description": "Manage the social accounts linked to your profile.",
+      "description": "The methods you can use to sign in.",
       "providers": {
         "google": "Google",
         "facebook": "Facebook",
         "email": "Email"
       },
+      "connectedSince": "{email} · since {date}",
       "actions": {
         "unlink": "Disconnect"
       },
@@ -2511,6 +2543,8 @@
         "corrected": "Count corrected",
         "autoClosed": "Closed without a count",
         "conflict": "Clash",
+        "open": "Open",
+        "stillOpen": "Open",
         "filters": {
           "allBranches": "All branches",
           "allRegisters": "All registers",
@@ -4990,7 +5024,16 @@
       "upgradeSectionTitle": "Upgrade plan",
       "viewHistoryLink": "View payment history →",
       "viewPlanLink": "View my plan →",
-      "notAvailable": "Not available"
+      "notAvailable": "Not available",
+      "tag": "MEMBERSHIP — 03",
+      "heading": "Your plan",
+      "description": "Which plan you have and when it renews.",
+      "plan": "Plan",
+      "status": "Status",
+      "nextBilling": "Next billing",
+      "nextBillingNone": "No billing scheduled",
+      "lastPayment": "Last payment",
+      "lastPaymentNone": "No payments yet"
     },
     "subscriptionStatus": {
       "authorized": "Authorized",
@@ -7088,11 +7131,19 @@
       "loading": "Signing you out…"
     },
     "dangerZone": {
+      "tag": "DANGER — 01",
+      "subtitle": "Actions on your account that cannot be undone.",
+      "graceTitle": "Grace period",
+      "deleteTitle": "Delete my account",
       "title": "Danger Zone",
       "description": "Deleting your account is irreversible. Your account will be scheduled for deletion and permanently removed after a 30-day grace period.",
       "deleteButton": "Delete Account",
       "loadingStatus": "Loading...",
       "countdown": {
+        "subtitle": "Your account is deleted when the countdown ends. Until then you can cancel.",
+        "badge": "Scheduled",
+        "scheduledLabel": "Scheduled deletion",
+        "remainingLabel": "Time left until deletion",
         "title": "Account deletion scheduled",
         "days": "days",
         "hours": "hours",

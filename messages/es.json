@@ -494,7 +494,18 @@
         "updateError": "No se pudo actualizar el perfil. Intentá de nuevo.",
         "usernameUpdateError": "No se pudo actualizar el nombre de usuario. Intentá de nuevo.",
         "successToast": "Perfil público actualizado correctamente.",
-        "saveButton": "Guardar cambios"
+        "saveButton": "Guardar cambios",
+        "unsaved": "Sin guardar",
+        "identityTag": "IDENTIDAD — 01",
+        "identityTitle": "Cómo te ven",
+        "identityDescription": "Tu nombre, tu usuario y lo que contás de vos en tu perfil público.",
+        "visibilityTag": "VISIBILIDAD — 02",
+        "visibilityTitle": "Qué se muestra",
+        "visibilityDescription": "Elegí quién puede ver tu perfil y qué partes aparecen.",
+        "viewPublicProfile": "Ver mi perfil",
+        "locationPlaceholder": "Ciudad, País",
+        "usernamePlaceholder": "tunombredeusuario",
+        "usernamePrefix": "@"
       },
       "editDialog": {
         "title": "Editar perfil",
@@ -609,6 +620,8 @@
       "facebookButton": "Continuar con Facebook"
     },
     "security": {
+      "tag": "SEGURIDAD — 01",
+      "passwordRules": "Mínimo 8 caracteres, una letra mayúscula y un número.",
       "title": "Contraseña",
       "changePassword": {
         "description": "Cambia tu contrasena actual. Necesitaras ingresar tu contrasena actual para confirmar el cambio.",
@@ -664,6 +677,8 @@
         }
       },
       "email": {
+        "tag": "CORREO — 01",
+        "current": "Correo actual",
         "title": "Cambiar correo electronico",
         "description": "Cambia el correo electronico asociado a tu cuenta. Necesitaras confirmar el cambio desde ambas direcciones.",
         "form": {
@@ -688,6 +703,9 @@
           }
         },
         "pending": {
+          "badge": "Pendiente",
+          "tag": "CORREO — 01",
+          "expirationLabel": "Vence en",
           "title": "Cambio de correo pendiente",
           "description": "Se enviaron correos de confirmacion a ambas direcciones. Debés confirmar desde ambas para completar el cambio.",
           "steps": {
@@ -727,14 +745,28 @@
         "backToProfile": "Volver al perfil"
       }
     },
+    "accountDetails": {
+      "tag": "CUENTA — 01",
+      "title": "Datos de tu cuenta",
+      "description": "Con qué te identificamos en Lanzate. No se muestran en tu perfil público.",
+      "email": "Correo electrónico",
+      "emailVerified": "Verificado",
+      "emailUnverified": "Sin verificar",
+      "userId": "ID de usuario",
+      "copyUserId": "Copiar ID de usuario",
+      "createdAt": "Cuenta creada",
+      "lastSignIn": "Último acceso"
+    },
     "connectedAccounts": {
+      "tag": "ACCESO — 02",
       "title": "Cuentas conectadas",
-      "description": "Administra las cuentas sociales vinculadas a tu perfil.",
+      "description": "Los métodos con los que podés iniciar sesión.",
       "providers": {
         "google": "Google",
         "facebook": "Facebook",
         "email": "Correo electronico"
       },
+      "connectedSince": "{email} · desde {date}",
       "actions": {
         "unlink": "Desconectar"
       },
@@ -2515,6 +2547,8 @@
         "corrected": "Conteo corregido",
         "autoClosed": "Cerrado sin conteo",
         "conflict": "Choque",
+        "open": "Abierto",
+        "stillOpen": "Abierto",
         "filters": {
           "allBranches": "Todas las sucursales",
           "allRegisters": "Todas las cajas",
@@ -4994,7 +5028,16 @@
       "upgradeSectionTitle": "Mejorar plan",
       "viewHistoryLink": "Ver historial de pagos →",
       "viewPlanLink": "Ver mi plan →",
-      "notAvailable": "No disponible"
+      "notAvailable": "No disponible",
+      "tag": "MEMBRESÍA — 03",
+      "heading": "Tu plan",
+      "description": "Qué plan tenés y cuándo se renueva.",
+      "plan": "Plan",
+      "status": "Estado",
+      "nextBilling": "Próximo cobro",
+      "nextBillingNone": "Sin cobros programados",
+      "lastPayment": "Último pago",
+      "lastPaymentNone": "Sin pagos todavía"
     },
     "subscriptionStatus": {
       "authorized": "Autorizada",
@@ -7092,11 +7135,19 @@
       "loading": "Cerrando tu sesión…"
     },
     "dangerZone": {
+      "tag": "PELIGRO — 01",
+      "subtitle": "Acciones sobre tu cuenta que no se pueden deshacer.",
+      "graceTitle": "Período de gracia",
+      "deleteTitle": "Eliminar mi cuenta",
       "title": "Zona de Peligro",
       "description": "Eliminar tu cuenta es irreversible. Tu cuenta será programada para eliminación y eliminada permanentemente luego de un período de gracia de 30 días.",
       "deleteButton": "Eliminar cuenta",
       "loadingStatus": "Cargando...",
       "countdown": {
+        "subtitle": "Tu cuenta se elimina cuando termine la cuenta regresiva. Hasta entonces podés cancelar.",
+        "badge": "Programada",
+        "scheduledLabel": "Eliminación programada",
+        "remainingLabel": "Tiempo restante para la eliminación",
         "title": "Eliminación de cuenta programada",
         "days": "días",
         "hours": "horas",
