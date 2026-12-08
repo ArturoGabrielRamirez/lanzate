@@ -1,8 +1,13 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import createIntlMiddleware from 'next-intl/middleware';
 
+import {
+  AUTH_REDIRECT_HOP_COOKIE,
+  getAuthRedirectHopCookieOptions,
+} from '@/features/auth/constants/auth-redirect-hop.constants';
 import { buildLoginRedirectValue } from '@/features/auth/utils/build-login-redirect';
 import { isAllowedDuringPendingDeletion } from '@/features/auth/utils/deletionGate';
+import { resolveSignedInAuthRedirect } from '@/features/auth/utils/resolve-signed-in-auth-redirect';
 import {
   isProtectedRoute,
   isAuthRoute,
@@ -27,7 +32,9 @@ import { updateSession } from '@/lib/supabase/proxy';
  * 2. Handles locale detection and routing via next-intl
  * 3. Refreshes the Supabase authentication session
  * 4. Protects routes based on authentication status
- * 5. Redirects authenticated users away from login/signup
+ * 5. Redirects authenticated users away from login/signup: to the accepted
+ *    ?redirect= target (never another auth route) or to /dashboard; a 30 s
+ *    one-hop cookie (lz-auth-redirect-hop) breaks page <-> /login loops
  * 6. Redirects unauthenticated users away from protected routes, to
  *    /login?redirect=<path without locale, with the page's own query>
  *
@@ -94,10 +101,39 @@ export async function proxy(request: NextRequest) {
   const locale = localeMatch ? localeMatch[1] : routing.defaultLocale;
 
   // Redirect authenticated users away from auth pages
+  // (before the deletion gate, which then applies on the next request)
   if (isAuthenticated && isAuthRoute(pathnameWithoutLocale)) {
+    const hopCookie = request.cookies.get(AUTH_REDIRECT_HOP_COOKIE)?.value === '1';
+    // Second hop in a row (page -> /login?redirect -> page -> /login?redirect): the proxy
+    // only sees the JWT, so a page that rejects the session sends the visitor back here.
+    // The one-hop cookie breaks that loop.
+    const target = hopCookie
+      ? null
+      : resolveSignedInAuthRedirect(request.nextUrl.searchParams.get('redirect'));
+
+    if (target) {
+      const destination = target.kind === 'url'
+        ? new URL(target.value)
+        : new URL(
+          `/${locale}${target.pathname === '/' ? '' : target.pathname}${target.search}${target.hash}`,
+          request.nextUrl.origin,
+        );
+      const response = NextResponse.redirect(destination);
+      // Only for this same host: a cookie here is never read back from another store's
+      // host, and would only swallow a legit redirect later.
+      if (destination.host === request.nextUrl.host) {
+        response.cookies.set(AUTH_REDIRECT_HOP_COOKIE, '1', getAuthRedirectHopCookieOptions());
+      }
+      return response;
+    }
+
     const url = request.nextUrl.clone();
-    url.pathname = `/${locale}/dashboard`;
-    return NextResponse.redirect(url);
+    url.pathname = `/${locale}/dashboard`; // query kept as today
+    const response = NextResponse.redirect(url);
+    if (hopCookie) {
+      response.cookies.set(AUTH_REDIRECT_HOP_COOKIE, '', { ...getAuthRedirectHopCookieOptions(), maxAge: 0 });
+    }
+    return response;
   }
 
   // Deletion gate: redirect users with pending deletion to /profile/danger
