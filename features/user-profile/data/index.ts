@@ -8,8 +8,7 @@ export { getPublicProfileData } from '@/features/user-profile/data/get-public-pr
 export { createFollowData } from '@/features/user-profile/data/create-follow.data';
 export { deleteFollowData } from '@/features/user-profile/data/delete-follow.data';
 export { getFollowStatusData } from '@/features/user-profile/data/get-follow-status.data';
-export { getFollowersData } from '@/features/user-profile/data/get-followers.data';
-export { getFollowingData } from '@/features/user-profile/data/get-following.data';
+export { getFollowListData } from '@/features/user-profile/data/get-follow-list.data';
 export { updatePublicProfileData } from '@/features/user-profile/data/update-public-profile.data';
 export { checkUsernameAvailabilityData } from '@/features/user-profile/data/check-username-availability.data';
 export { getUserProfileStatusData } from '@/features/user-profile/data/get-user-profile-status.data';

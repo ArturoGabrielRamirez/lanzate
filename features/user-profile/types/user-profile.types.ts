@@ -68,6 +68,19 @@ export interface StatsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/** One page of a followers or following list, and how many people there are in all. */
+export interface FollowListPage {
+  entries: FollowUserEntry[];
+  hasMore: boolean;
+  total: number;
+}
+
+export type FollowListDirection = 'followers' | 'following';
+
+export interface FollowListDialogProps extends StatsDialogProps {
+  direction: FollowListDirection;
+}
+
 export interface EditProfileDialogProps {
   user: Pick<
     User,

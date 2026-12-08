@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { Button } from '@/features/global/components/button/button';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { Text } from '@/features/global/components/typography/text/text';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { followUserAction } from '@/features/user-profile/actions/follow-user.action';
 import type { PrivateProfileCardProps } from '@/features/user-profile/types';
 
@@ -19,12 +20,13 @@ export function PrivateProfileCard({
 }: PrivateProfileCardProps) {
   const [isPending, startTransition] = useTransition();
   const t = useTranslations('userProfile.privateCard');
+  const tMessages = useTranslations();
 
   function handleFollowRequest() {
     startTransition(async () => {
       const result = await followUserAction(profileUserId);
       if (result.hasError) {
-        toast.error(result.message ?? t('requestError'));
+        toast.error(translateMessageKey(result.message, tMessages as unknown as (key: string) => string, t('requestError')));
       } else {
         toast.success(t('requestSuccess'));
       }

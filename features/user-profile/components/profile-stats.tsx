@@ -5,8 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { formatShortDate } from '@/features/global/utils/date-formatting';
-import { FollowersDialog } from '@/features/user-profile/components/followers-dialog';
-import { FollowingDialog } from '@/features/user-profile/components/following-dialog';
+import { FollowListDialog } from '@/features/user-profile/components/follow-list-dialog';
 import { ProfileMemberCard } from '@/features/user-profile/components/profile-member-card';
 import { ProfileStatCard } from '@/features/user-profile/components/profile-stat-card';
 import { useProfileLikesDialog } from '@/features/user-profile/context/likes-dialog-context';
@@ -67,13 +66,15 @@ export function ProfileStats({
       />
 
       {/* Drawers — rendered at root so they overlay correctly */}
-      <FollowersDialog
+      <FollowListDialog
+        direction="followers"
         userId={userId}
         username={username}
         open={followersOpen}
         onOpenChange={setFollowersOpen}
       />
-      <FollowingDialog
+      <FollowListDialog
+        direction="following"
         userId={userId}
         username={username}
         open={followingOpen}

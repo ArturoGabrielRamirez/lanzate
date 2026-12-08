@@ -8678,7 +8678,13 @@
     "summaryPurchases": "{count, plural, one {# purchase} other {# purchases}}",
     "summaryStores": "{count, plural, one {# store} other {# stores}}"
   },
+  "notFound": {
+    "title": "We could not find that profile",
+    "description": "The profile you are looking for does not exist or is not available. Check that the username is spelled correctly."
+  },
   "followersDrawer": {
+      "loadMore": "Load more",
+      "total": "{count, plural, one {# follower} other {# followers}}",
       "title": "Followers",
       "loading": "Loading…",
       "empty": "No followers yet.",
@@ -8687,6 +8693,8 @@
       "description": "The people who follow this profile."
     },
     "followingDrawer": {
+      "loadMore": "Load more",
+      "total": "Following {count}",
       "title": "Following",
       "loading": "Loading…",
       "empty": "Not following anyone yet.",

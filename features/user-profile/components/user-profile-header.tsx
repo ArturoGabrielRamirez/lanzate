@@ -16,6 +16,7 @@ import { SectionHeaderBanner } from '@/features/global/components/section-header
 import { SectionHeaderDescription } from '@/features/global/components/section-header/section-header-description';
 import { SectionHeaderTitle } from '@/features/global/components/section-header/section-header-title';
 import { Text } from '@/features/global/components/typography/text/text';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { updateAvatarAction } from '@/features/profile/actions/update-avatar.action';
 import { updateBannerAction } from '@/features/profile/actions/update-banner.action';
 import { EditProfileDialog } from '@/features/user-profile/components/edit-profile-dialog';
@@ -41,6 +42,7 @@ export function UserProfileHeader({
   >([]);
   const [oauthFetched, setOauthFetched] = useState(false);
   const t = useTranslations('userProfile.header');
+  const tMessages = useTranslations();
   const [, startTransition] = useTransition();
 
   // Anonymized accounts keep their User row forever (never hard-deleted) —
@@ -97,7 +99,7 @@ export function UserProfileHeader({
     startTransition(async () => {
       const result = await updateAvatarAction(url);
       if (result.hasError) {
-        toast.error(result.message ?? t('updateAvatarError'));
+        toast.error(translateMessageKey(result.message, tMessages as unknown as (key: string) => string, t('updateAvatarError')));
         setDisplayAvatarUrl(user.avatarUrl ?? null);
       }
     });
@@ -108,7 +110,7 @@ export function UserProfileHeader({
     startTransition(async () => {
       const result = await updateBannerAction(url);
       if (result.hasError) {
-        toast.error(result.message ?? t('updateBannerError'));
+        toast.error(translateMessageKey(result.message, tMessages as unknown as (key: string) => string, t('updateBannerError')));
         setDisplayBannerUrl(user.bannerUrl ?? null);
       }
     });
