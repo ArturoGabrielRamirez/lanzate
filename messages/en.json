@@ -8561,6 +8561,7 @@
       "following": "Following",
       "likes": "Likes",
       "memberSince": "Member since",
+      "viewLikesAriaLabel": "View likes ({count})",
       "viewFollowersAriaLabel": "View {count} followers",
       "viewFollowingAriaLabel": "View {count} following"
     },
@@ -8574,6 +8575,7 @@
         "loadMore": "Load more"
       },
       "likesList": {
+        "seeAll": "See all ({count})",
         "products": "Products",
         "stores": "Stores",
         "unavailable": "No longer available"
@@ -8631,7 +8633,17 @@
       "followError": "Could not follow user.",
       "unfollowError": "Could not unfollow user."
     },
-    "followersDrawer": {
+    "likesDialog": {
+    "title": "Likes",
+    "description": "Everything this person liked.",
+    "products": "Products",
+    "stores": "Stores",
+    "emptyProducts": "No liked products yet.",
+    "emptyStores": "No liked stores yet.",
+    "loadMore": "Load more",
+    "closeButton": "Close"
+  },
+  "followersDrawer": {
       "title": "Followers",
       "loading": "Loading…",
       "empty": "No followers yet.",

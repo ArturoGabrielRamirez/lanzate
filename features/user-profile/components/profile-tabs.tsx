@@ -15,6 +15,8 @@ import { getPublicLikedItemsAction } from '@/features/user-profile/actions/get-p
 import { ProfileActivityItem } from '@/features/user-profile/components/profile-activity-item';
 import { ProfileLikedStoreCard } from '@/features/user-profile/components/profile-liked-store-card';
 import { ProfileLikedVariantCard } from '@/features/user-profile/components/profile-liked-variant-card';
+import { PUBLIC_LIKES_PREVIEW_SIZE } from '@/features/user-profile/constants';
+import { useProfileLikesDialog } from '@/features/user-profile/context/likes-dialog-context';
 import type {
   PublicLikedItems,
   PublicActivityEntry,
@@ -99,7 +101,11 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
 
 function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTabProps) {
   const t = useTranslations('userProfile.tabs');
-  const [items, setItems] = useState<PublicLikedItems>({ variants: [], stores: [] });
+  const [items, setItems] = useState<PublicLikedItems>({
+    variants: { entries: [], hasMore: false, total: 0 },
+    stores: { entries: [], hasMore: false, total: 0 },
+  });
+  const likesDialog = useProfileLikesDialog();
   const [isPending, startTransition] = useTransition();
   const [loaded, setLoaded] = useState(false);
 
@@ -110,7 +116,7 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
     if (!canSeeItems) return;
 
     startTransition(async () => {
-      const result = await getPublicLikedItemsAction(userId);
+      const result = await getPublicLikedItemsAction(userId, { kind: 'all', page: 1, limit: PUBLIC_LIKES_PREVIEW_SIZE });
       if (!result.hasError && result.payload) {
         setItems(result.payload);
       }
@@ -134,7 +140,7 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
     );
   }
 
-  if (loaded && items.variants.length === 0 && items.stores.length === 0) {
+  if (loaded && items.variants.total === 0 && items.stores.total === 0) {
     return (
       <EmptyState icon={<Heart />} title={t('likesEmpty')} />
     );
@@ -142,29 +148,39 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
 
   return (
     <div className="flex flex-col gap-6">
-      {items.variants.length > 0 && (
+      {items.variants.entries.length > 0 && (
         <section className="flex flex-col gap-3">
           <Text size="eyebrow" tone="primary">
             {t('likesList.products')}
           </Text>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {items.variants.map((item) => (
+            {items.variants.entries.map((item) => (
               <ProfileLikedVariantCard key={item.id} item={item} />
             ))}
           </div>
+          {items.variants.hasMore && likesDialog && (
+            <Button variant="outline" onClick={() => likesDialog.openLikes('variants')} className="self-center">
+              {t('likesList.seeAll', { count: items.variants.total })}
+            </Button>
+          )}
         </section>
       )}
 
-      {items.stores.length > 0 && (
+      {items.stores.entries.length > 0 && (
         <section className="flex flex-col gap-3">
           <Text size="eyebrow" tone="primary">
             {t('likesList.stores')}
           </Text>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {items.stores.map((item) => (
+            {items.stores.entries.map((item) => (
               <ProfileLikedStoreCard key={item.id} item={item} />
             ))}
           </div>
+          {items.stores.hasMore && likesDialog && (
+            <Button variant="outline" onClick={() => likesDialog.openLikes('stores')} className="self-center">
+              {t('likesList.seeAll', { count: items.stores.total })}
+            </Button>
+          )}
         </section>
       )}
     </div>

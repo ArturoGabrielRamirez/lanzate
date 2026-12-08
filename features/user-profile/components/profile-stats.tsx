@@ -9,6 +9,7 @@ import { FollowersDialog } from '@/features/user-profile/components/followers-di
 import { FollowingDialog } from '@/features/user-profile/components/following-dialog';
 import { ProfileMemberCard } from '@/features/user-profile/components/profile-member-card';
 import { ProfileStatCard } from '@/features/user-profile/components/profile-stat-card';
+import { useProfileLikesDialog } from '@/features/user-profile/context/likes-dialog-context';
 import type { ProfileStatsProps } from '@/features/user-profile/types';
 
 export function ProfileStats({
@@ -19,11 +20,13 @@ export function ProfileStats({
   likeCount,
   memberSince,
   bio,
+  canViewLikes,
 }: ProfileStatsProps) {
   const t = useTranslations('userProfile.stats');
   const locale = useLocale();
   const [followersOpen, setFollowersOpen] = useState(false);
   const [followingOpen, setFollowingOpen] = useState(false);
+  const likesDialog = useProfileLikesDialog();
 
   const memberSinceStr = formatShortDate(memberSince, locale);
 
@@ -47,7 +50,13 @@ export function ProfileStats({
         ariaLabel={t('viewFollowingAriaLabel', { count: followingCount })}
       />
 
-      <ProfileStatCard icon={<Heart className="h-5 w-5" />} label={t('likes')} value={likeCount} />
+      <ProfileStatCard
+        icon={<Heart className="h-5 w-5" />}
+        label={t('likes')}
+        value={likeCount}
+        onClick={canViewLikes && likesDialog ? () => likesDialog.openLikes('variants') : undefined}
+        ariaLabel={t('viewLikesAriaLabel', { count: likeCount })}
+      />
 
       {/* Drawers — rendered at root so they overlay correctly */}
       <FollowersDialog

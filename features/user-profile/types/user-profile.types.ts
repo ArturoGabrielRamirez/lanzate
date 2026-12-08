@@ -100,6 +100,8 @@ export interface ProfileStatsProps {
   memberSince: Date;
   /** Shown in quotes inside the "Member since" card */
   bio: string | null;
+  /** The likes card opens the likes dialog (false when the owner hides their likes from this viewer) */
+  canViewLikes: boolean;
 }
 
 export interface ProfileMemberCardProps {
@@ -253,9 +255,30 @@ export interface PublicLikedStore {
   href: string | null;
 }
 
+/** One page of liked items of one kind, and how many there are in all. */
+export interface PublicLikedPage<T> {
+  entries: T[];
+  hasMore: boolean;
+  total: number;
+}
+
+/** Which liked items to read: variants, stores, or both ("all", for the first load). */
+export type PublicLikedKind = 'variants' | 'stores' | 'all';
+
 export interface PublicLikedItems {
-  variants: PublicLikedVariant[];
-  stores: PublicLikedStore[];
+  variants: PublicLikedPage<PublicLikedVariant>;
+  stores: PublicLikedPage<PublicLikedStore>;
+}
+
+/** Variants or stores: the two sections of the likes dialog. */
+export type PublicLikedSection = Exclude<PublicLikedKind, 'all'>;
+
+export interface LikesDialogProps {
+  userId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** The section the dialog opens on */
+  initialSection: PublicLikedSection;
 }
 
 export interface ProfileLikedVariantCardProps {
@@ -264,4 +287,14 @@ export interface ProfileLikedVariantCardProps {
 
 export interface ProfileLikedStoreCardProps {
   item: PublicLikedStore;
+}
+
+export interface ProfileLikesDialogProviderProps {
+  userId: string;
+  children: React.ReactNode;
+}
+
+export interface ProfileLikesDialogContextValue {
+  /** Opens the likes dialog on the products or on the stores */
+  openLikes: (section: PublicLikedSection) => void;
 }

@@ -27,6 +27,7 @@ import { PrivateProfileCard } from '@/features/user-profile/components/private-p
 import { ProfileStats } from '@/features/user-profile/components/profile-stats';
 import { ProfileTabs } from '@/features/user-profile/components/profile-tabs';
 import { UserProfileHeader } from '@/features/user-profile/components/user-profile-header';
+import { ProfileLikesDialogProvider } from '@/features/user-profile/context/likes-dialog-context';
 import { getPublicProfileData } from '@/features/user-profile/data';
 import type { UserProfilePageProps } from '@/features/user-profile/types';
 import { createClient } from '@/lib/supabase/server';
@@ -139,6 +140,7 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
       {/* Body between the same vertical rules as the header and the banner, down to the footer */}
       <div className="container mx-auto flex-1 border-x border-border bg-card px-4 pt-6 pb-16">
         {canViewContent ? (
+          <ProfileLikesDialogProvider userId={user.id}>
           <div className="flex flex-col gap-6">
             <ProfileStats
               userId={user.id}
@@ -148,6 +150,7 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
               likeCount={user._count.productLikes + user._count.storeLikes}
               memberSince={user.createdAt}
               bio={user.profileBio}
+              canViewLikes={isOwner || user.showLikedProducts}
             />
             <ProfileTabs
               userId={user.id}
@@ -157,6 +160,7 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
               locale={locale}
             />
           </div>
+          </ProfileLikesDialogProvider>
         ) : (
           /* Private profile — replace stats + tabs with locked card */
           <PrivateProfileCard
