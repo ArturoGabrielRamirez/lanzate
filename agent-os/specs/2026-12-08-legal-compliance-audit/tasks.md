@@ -11,21 +11,21 @@ Comprobación general de cada etapa (además de las suyas): `git status` muestra
 ---
 
 ## Etapa 1: Preparación y línea base
-Estado: pendiente
+Estado: hecha (2026-12-08; README con línea base v0.116.0 sobre `c9ce2b8bf`, acceso web verificado, mapa de 74 tablas y de 20 rutas y 7 crons; plantilla con los títulos de la sección 5)
 **Depende de**: nada
 **Quién la hace**: el coordinador (con un subagente para los mapas si hace falta).
 **Objetivo**: fijar la versión auditada y dejar la plantilla, el índice y los mapas listos.
 **Tamaño**: 1 a 2 sesiones (74 tablas, integraciones, crons y rutas de `app/api` con dueño).
 
 **Tareas**
-- [ ] Anotar en `agent-os/audits/legal-2026-12/README.md` la versión (`package.json` de `dev`), el hash corto del commit de partida y la fecha. Esos datos no cambian durante la auditoría.
-- [ ] Dejar asentado en el README **si los agentes tienen acceso a la web** (probar abrir una fuente oficial, por ejemplo InfoLEG). Si no, toda norma queda `a confirmar` (spec regla 5) y se avisa a Arturo.
-- [ ] Crear `agent-os/audits/legal-2026-12/_plantilla-area.md` con la estructura exacta de la sección 5 del spec (11 títulos, leyenda, tablas vacías, definiciones de severidad y esfuerzo al pie).
-- [ ] Crear el índice en el README: una fila por informe (área, archivo, ola, estado, verificador) más la nota «no es asesoramiento legal» y la explicación de por qué no se usa tal cual `agent-os/audit-template.md` (D-2).
-- [ ] Armar la **lista de textos a cotejar** (en el README): cada documento de `agent-os/legal/01` a `05`, `provisional/01` a `03`, y las claves legales de `messages/es.json` y `messages/en.json` (`storefront.checkout.*`, cookies, registro, perfil público, Navi, WhatsApp), con una línea de qué área los cubre.
-- [ ] Armar el **mapa de tablas**: las 74 tablas de `prisma/schema.prisma` con una marca (datos de personas, dinero, contenido, otro) y el área dueña. Va en el README para que ninguna tabla quede sin dueño.
-- [ ] Armar el **mapa de integraciones, crons y rutas de `app/api`** en una sola tabla: proveedor o ruta, dónde se llama en el código (`Grep` de `lib/` y `features/*/services`; los 7 crons de `vercel.json`; cada carpeta de `app/api`), área dueña. Proveedores con nombre: Supabase (base, Auth, Storage y sus mails de `supabase/email-templates/`), Vercel (alojamiento, BotID), Resend, Mercado Pago, Google (Gemini por `@ai-sdk/google`, inicio de sesión), Meta (WhatsApp, Facebook), Open Food Facts y demás proveedores de códigos de barras, imágenes. Rutas sin dueño evidente ya asignadas: `app/api/auth/facebook` (área 7), `app/api/events/[id]/flyer` (área 6), `app/api/test-only/set-session` (área 7).
-- [ ] Anotar en el README el hecho de que `anonymize_pending_deletions()` es un job de `pg_cron` que se corre a mano (`supabase/migrations/add_deletion_cron.sql:88`) y que su estado en producción **no se verifica desde el repo**.
+- [x] Anotar en `agent-os/audits/legal-2026-12/README.md` la versión (`package.json` de `dev`), el hash corto del commit de partida y la fecha. Esos datos no cambian durante la auditoría.
+- [x] Dejar asentado en el README **si los agentes tienen acceso a la web** (probar abrir una fuente oficial, por ejemplo InfoLEG). Si no, toda norma queda `a confirmar` (spec regla 5) y se avisa a Arturo.
+- [x] Crear `agent-os/audits/legal-2026-12/_plantilla-area.md` con la estructura exacta de la sección 5 del spec (11 títulos, leyenda, tablas vacías, definiciones de severidad y esfuerzo al pie).
+- [x] Crear el índice en el README: una fila por informe (área, archivo, ola, estado, verificador) más la nota «no es asesoramiento legal» y la explicación de por qué no se usa tal cual `agent-os/audit-template.md` (D-2).
+- [x] Armar la **lista de textos a cotejar** (en el README): cada documento de `agent-os/legal/01` a `05`, `provisional/01` a `03`, y las claves legales de `messages/es.json` y `messages/en.json` (`storefront.checkout.*`, cookies, registro, perfil público, Navi, WhatsApp), con una línea de qué área los cubre.
+- [x] Armar el **mapa de tablas**: las 74 tablas de `prisma/schema.prisma` con una marca (datos de personas, dinero, contenido, otro) y el área dueña. Va en el README para que ninguna tabla quede sin dueño.
+- [x] Armar el **mapa de integraciones, crons y rutas de `app/api`** en una sola tabla: proveedor o ruta, dónde se llama en el código (`Grep` de `lib/` y `features/*/services`; los 7 crons de `vercel.json`; cada carpeta de `app/api`), área dueña. Proveedores con nombre: Supabase (base, Auth, Storage y sus mails de `supabase/email-templates/`), Vercel (alojamiento, BotID), Resend, Mercado Pago, Google (Gemini por `@ai-sdk/google`, inicio de sesión), Meta (WhatsApp, Facebook), Open Food Facts y demás proveedores de códigos de barras, imágenes. Rutas sin dueño evidente ya asignadas: `app/api/auth/facebook` (área 7), `app/api/events/[id]/flyer` (área 6), `app/api/test-only/set-session` (área 7).
+- [x] Anotar en el README el hecho de que `anonymize_pending_deletions()` es un job de `pg_cron` que se corre a mano (`supabase/migrations/add_deletion_cron.sql:88`) y que su estado en producción **no se verifica desde el repo**.
 
 **Criterio de terminado**: el README existe; la versión y el commit están fijados; el acceso a la web está asentado; cada tabla, integración, cron y ruta de `app/api` tiene un área dueña (se verifica contando filas contra `Grep "^model " prisma/schema.prisma`, `ls app/api` y los crons de `vercel.json`); la plantilla tiene los 11 títulos de la sección 5.
 **Comprobaciones de la etapa**: contar títulos de la plantilla; contar tablas del mapa contra el schema.
