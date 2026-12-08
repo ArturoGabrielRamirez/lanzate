@@ -16,8 +16,10 @@ import {
   RESEND_COOLDOWN_S,
 } from "@/features/auth/constants/email-change.constants";
 import type { EmailChangePendingStatusProps } from "@/features/auth/types/components";
-import { BaseCard, BaseCardContent } from "@/features/global/components/base-card";
+import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
+import { Item } from "@/features/global/components/item/item";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { Spinner } from "@/features/global/components/spinner/spinner";
 import { Text } from "@/features/global/components/typography/text/text";
 
@@ -154,108 +156,69 @@ export function EmailChangePendingStatus({
     });
   }
 
+  const confirmationBadge = (confirmed: boolean) => (
+    <Badge variant={confirmed ? "success" : "warning"}>
+      {confirmed ? t("status.confirmed") : t("badge")}
+    </Badge>
+  );
+
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h3 className="text-base font-semibold">{t("title")}</h3>
-        <Text size="xs">{t("description")}</Text>
-      </div>
-
-      <BaseCard variant="default" rounded="md" grainy>
-        <BaseCardContent className="space-y-4">
-          {/* Email addresses involved */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <Mail className="size-4 text-muted-foreground shrink-0" />
-              <div>
-                <Text size="caption">{t("steps.oldEmail")}</Text>
-                <Text size="xs" tone="inherit" weight="medium">{oldEmail}</Text>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Mail className="size-4 text-primary shrink-0" />
-              <div>
-                <Text size="caption">{t("steps.newEmail")}</Text>
-                <Text size="xs" tone="inherit" weight="medium">{newEmail}</Text>
-              </div>
-            </div>
+    <SettingsSection
+      tag={t("tag")}
+      title={t("title")}
+      description={t("description")}
+      status={isCompleting ? undefined : <Badge variant="warning">{t("badge")}</Badge>}
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3">
+          <Button onClick={handleCancel} disabled={isAnyLoading} variant="ghost" size="sm">
+            {isCancelling && <Spinner size="sm" className="mr-2" />}
+            {t("actions.cancel")}
+          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={handleResend} disabled={isResendDisabled} variant="outline" size="sm">
+              {isResending ? <Spinner size="sm" className="mr-2" /> : <RefreshCw className="size-4 mr-2" />}
+              {resendCooldown > 0 ? `${t("actions.resend")} (${resendCooldown}s)` : t("actions.resend")}
+            </Button>
+            <Button onClick={handleVerify} disabled={isAnyLoading} variant="default" size="sm">
+              {isVerifying ? <Spinner size="sm" className="mr-2" /> : <CheckCircle2 className="size-4 mr-2" />}
+              {t("actions.verify")}
+            </Button>
           </div>
-
-          {/* Step indicators — reflect actual confirmation state */}
-          <div className="space-y-2 pt-2 border-t">
-            <div className="flex items-center gap-2">
-              {showOldConfirmed ? (
-                <CheckCircle2 className="size-4 text-green-500" />
-              ) : (
-                <Clock className="size-4 text-amber-500" />
-              )}
-              <span className="text-sm text-muted-foreground">
-                {showOldConfirmed
-                  ? t("status.confirmed")
-                  : t("status.pending")} — {oldEmail}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              {showNewConfirmed ? (
-                <CheckCircle2 className="size-4 text-green-500" />
-              ) : (
-                <Clock className="size-4 text-amber-500" />
-              )}
-              <span className="text-sm text-muted-foreground">
-                {showNewConfirmed
-                  ? t("status.confirmed")
-                  : t("status.pending")} — {newEmail}
-              </span>
-            </div>
-          </div>
-
-          {/* Expiration notice */}
-          <Text size="caption">
-            {t("expiration", { time: timeRemaining })}
-          </Text>
-        </BaseCardContent>
-      </BaseCard>
-
-      {/* Action buttons */}
-      <div className="flex flex-wrap gap-3">
-        <Button
-          onClick={handleResend}
-          disabled={isResendDisabled}
-          variant="outline"
-          size="sm"
-        >
-          {isResending ? (
-            <Spinner size="sm" className="mr-2" />
-          ) : (
-            <RefreshCw className="size-4 mr-2" />
-          )}
-          {resendCooldown > 0
-            ? `${t("actions.resend")} (${resendCooldown}s)`
-            : t("actions.resend")}
-        </Button>
-        <Button
-          onClick={handleVerify}
-          disabled={isAnyLoading}
-          variant="default"
-          size="sm"
-        >
-          {isVerifying ? (
-            <Spinner size="sm" className="mr-2" />
-          ) : (
-            <CheckCircle2 className="size-4 mr-2" />
-          )}
-          {t("actions.verify")}
-        </Button>
-        <Button
-          onClick={handleCancel}
-          disabled={isAnyLoading}
-          variant="ghost"
-          size="sm"
-        >
-          {isCancelling && <Spinner size="sm" className="mr-2" />}
-          {t("actions.cancel")}
-        </Button>
-      </div>
-    </div>
+        </div>
+      }
+    >
+      <Item
+        variant="ghost"
+        rounded="none"
+        padding="none"
+        size="sm"
+        icon={<Mail />}
+        iconVariant="primary" iconSize="xs" iconRounded="control"
+        label={t("steps.oldEmail")}
+        description={oldEmail}
+        suffix={confirmationBadge(showOldConfirmed)}
+      />
+      <Item
+        variant="ghost"
+        rounded="none"
+        padding="none"
+        size="sm"
+        icon={<Mail />}
+        iconVariant="primary" iconSize="xs" iconRounded="control"
+        label={t("steps.newEmail")}
+        description={newEmail}
+        suffix={confirmationBadge(showNewConfirmed)}
+      />
+      <Item
+        variant="ghost"
+        rounded="none"
+        padding="none"
+        size="sm"
+        icon={<Clock />}
+        iconVariant="primary" iconSize="xs" iconRounded="control"
+        label={t("expirationLabel")}
+        suffix={<Text size="sm" mono tabular weight="normal">{timeRemaining}</Text>}
+      />
+    </SettingsSection>
   );
 }

@@ -1,5 +1,3 @@
-import { getTranslations } from "next-intl/server";
-
 import { EmailChangeForm } from "@/features/auth/components/EmailChangeForm";
 import { EmailChangePendingStatus } from "@/features/auth/components/EmailChangePendingStatus";
 import {
@@ -8,7 +6,6 @@ import {
   updateUserData,
 } from "@/features/auth/data";
 import { requireAuth } from "@/features/auth/utils";
-import { Text } from "@/features/global/components/typography/text/text";
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from "@/features/global/constants/activity-log.constants";
 import { insertActivityLog } from "@/features/global/data/insert-activity-log.data";
 
@@ -27,7 +24,6 @@ import { insertActivityLog } from "@/features/global/data/insert-activity-log.da
  */
 export async function EmailChangePageContent() {
   const { authUser, dbUser } = await requireAuth();
-  const t = await getTranslations("auth.security.email");
 
   const activeRequest = await findActiveEmailChangeRequestData(dbUser.id);
 
@@ -61,25 +57,22 @@ export async function EmailChangePageContent() {
   const currentRequest = await findActiveEmailChangeRequestData(dbUser.id);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold">{t("title")}</h2>
-        <Text size="xs">{t("description")}</Text>
-      </div>
-      <div className="max-w-md">
-        {currentRequest ? (
-          <EmailChangePendingStatus
-            oldEmail={currentRequest.oldEmail}
-            newEmail={currentRequest.newEmail}
-            expiresAt={currentRequest.expiresAt.toISOString()}
-            createdAt={currentRequest.createdAt.toISOString()}
-            oldEmailConfirmed={currentRequest.oldEmailConfirmed}
-            newEmailConfirmed={currentRequest.newEmailConfirmed}
-          />
-        ) : (
-          <EmailChangeForm />
-        )}
-      </div>
+    <div className="pt-2">
+      {currentRequest ? (
+        <EmailChangePendingStatus
+          oldEmail={currentRequest.oldEmail}
+          newEmail={currentRequest.newEmail}
+          expiresAt={currentRequest.expiresAt.toISOString()}
+          createdAt={currentRequest.createdAt.toISOString()}
+          oldEmailConfirmed={currentRequest.oldEmailConfirmed}
+          newEmailConfirmed={currentRequest.newEmailConfirmed}
+        />
+      ) : (
+        <EmailChangeForm
+          currentEmail={authUser.email ?? dbUser.email}
+          emailVerified={Boolean(authUser.email_confirmed_at)}
+        />
+      )}
     </div>
   );
 }
