@@ -1,22 +1,12 @@
 import type { PendingFollowRequest } from '@/features/global/types';
+import type { publicProfileUserSelect } from '@/features/user-profile/constants/public-profile.constants';
 
 import type { Prisma, User, UserFollow } from '@prisma/client';
 
 export type { FollowStatus, UserFollow } from '@prisma/client';
 
-/** A user with the counts the public profile shows (accepted follows, and every like given). */
-export type PublicProfileUser = Prisma.UserGetPayload<{
-  include: {
-    _count: {
-      select: {
-        followedBy: { where: { status: 'ACCEPTED' } };
-        following: { where: { status: 'ACCEPTED' } };
-        productLikes: true;
-        storeLikes: true;
-      };
-    };
-  };
-}>;
+/** What a public profile page knows about a user: only fields every visitor may see (see publicProfileUserSelect). */
+export type PublicProfileUser = Prisma.UserGetPayload<{ select: typeof publicProfileUserSelect }>;
 
 export interface GetPublicProfileDataResult {
   user: PublicProfileUser;
@@ -51,6 +41,8 @@ export interface ProfileHeaderProps {
 }
 
 export interface UserProfileHeaderProps extends ProfileHeaderProps {
+  /** The owner's own email, for the image dialogs (the profile user itself carries no email); only for the owner */
+  ownerEmail?: string;
   pendingFollowRequests: PendingFollowRequest[];
 }
 

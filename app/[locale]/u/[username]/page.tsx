@@ -85,12 +85,14 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
 
   // ── Resolve viewer DB user ID (fail-safe — public page) ──────────────────
   let viewerId: string | undefined = undefined;
+  let viewerEmail: string | undefined = undefined;
   try {
     const supabase = await createClient();
     const { data } = await supabase.auth.getUser();
     if (data.user) {
       const dbUser = await getUserBySupabaseId(data.user.id);
       viewerId = dbUser.id;
+      viewerEmail = dbUser.email;
     }
   } catch {
     // Non-fatal: default to unauthenticated state so the public page still loads
@@ -143,6 +145,7 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
         isOwner={isOwner}
         isAuthenticated={isAuthenticated}
         pendingFollowRequests={pendingFollowRequests}
+        ownerEmail={isOwner ? viewerEmail : undefined}
       />
 
       {/* Body between the same vertical rules as the header and the banner, down to the footer */}

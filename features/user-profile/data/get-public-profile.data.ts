@@ -19,6 +19,7 @@
  */
 
 import { prisma } from '@/features/core';
+import { publicProfileUserSelect } from '@/features/user-profile/constants/public-profile.constants';
 import type { GetPublicProfileDataResult } from '@/features/user-profile/types';
 
 export async function getPublicProfileData(
@@ -27,16 +28,7 @@ export async function getPublicProfileData(
 ): Promise<GetPublicProfileDataResult | null> {
   const user = await prisma.user.findUnique({
     where: { username },
-    include: {
-      _count: {
-        select: {
-          followedBy: { where: { status: 'ACCEPTED' } },
-          following: { where: { status: 'ACCEPTED' } },
-          productLikes: true,
-          storeLikes: true,
-        },
-      },
-    },
+    select: publicProfileUserSelect,
   });
 
   if (!user) {

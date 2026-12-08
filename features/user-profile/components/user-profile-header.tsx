@@ -30,6 +30,7 @@ export function UserProfileHeader({
   isOwner,
   isAuthenticated,
   pendingFollowRequests,
+  ownerEmail,
 }: UserProfileHeaderProps) {
   const [avatarDialogOpen, setAvatarDialogOpen] = useState(false);
   const [bannerDialogOpen, setBannerDialogOpen] = useState(false);
@@ -59,9 +60,9 @@ export function UserProfileHeader({
   }
 
   const displayName = user.displayName ?? user.username;
-  const emailPrefix = user.email.split('@')[0];
-  const initials = emailPrefix
-    .split(/[._-]/)
+  const initials = displayName
+    .split(/[\s._-]+/)
+    .filter(Boolean)
     .map((part: string) => part[0])
     .join('')
     .toUpperCase()
@@ -204,7 +205,7 @@ export function UserProfileHeader({
           onOpenChange={setAvatarDialogOpen}
           mode="avatar"
           userId={user.id}
-          userEmail={user.email}
+          userEmail={ownerEmail ?? ''}
           oauthAvatars={oauthAvatars}
           currentUrl={displayAvatarUrl}
           onSelect={handleAvatarSelected}
@@ -218,7 +219,7 @@ export function UserProfileHeader({
           onOpenChange={setBannerDialogOpen}
           mode="banner"
           userId={user.id}
-          userEmail={user.email}
+          userEmail={ownerEmail ?? ''}
           currentUrl={displayBannerUrl}
           onSelect={handleBannerSelected}
         />
