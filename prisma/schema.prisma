@@ -1002,6 +1002,7 @@ model ProductVariant {
   // Relations
   product            Product                 @relation(fields: [productId], references: [id], onDelete: Cascade)
   store              Store                   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  likes              ProductLike[]
   attributeValues    VariantAttributeValue[]
   inventory          VariantInventory[]
   bundleItems        BundleItem[]
@@ -1763,24 +1764,29 @@ model UserFollow {
   @@map("user_follows")
 }
 
-// A user's current "like" on a product. Likes keep counting after the account, the store or the product
-// goes away: users are anonymized (never deleted), stores are closed (never deleted), and a product that has
-// likes is archived instead of deleted. `onDelete: Restrict` on the product makes a stray hard delete fail
+// A user's current "like" on one variant of a product (each variant is its own card in the store, so each
+// gets its own heart). `productId` is the variant's product, copied at write time so a product's total is
+// a plain sum. Likes keep counting after the account, the store, the product or the variant goes away:
+// users are anonymized (never deleted), stores are closed (never deleted), and a product or variant that
+// has likes is archived instead of deleted. `onDelete: Restrict` on both makes a stray hard delete fail
 // loudly instead of silently erasing likes. No updatedAt — likes are created or deleted, never updated.
 // Every create/delete is also written to LikeEvent, which is the history.
 model ProductLike {
   id        String   @id @default(cuid())
   userId    String   @map("user_id")
   productId String   @map("product_id")
+  variantId String   @map("variant_id")
   createdAt DateTime @default(now()) @map("created_at")
 
   // Relations
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
 
-  @@unique([userId, productId])
+  @@unique([userId, variantId])
   @@index([userId])
   @@index([productId])
+  @@index([variantId])
   @@map("product_likes")
 }
 
@@ -1806,19 +1812,21 @@ model StoreLike {
 // purpose, so the history outlives any user, store or product (same idea as the user id columns that
 // have no foreign key elsewhere in this schema). No IP or user agent: the event is only who, what, when.
 // `storeId` is always set (for a product event it is the product's store, copied at write time), so
-// store-level numbers survive even if the product row is ever gone. `productId` is set only for PRODUCT events.
+// store-level numbers survive even if the product row is ever gone. `productId` and `variantId` are set only for PRODUCT events (a like is on a variant).
 model LikeEvent {
   id         String     @id @default(cuid())
   userId     String     @map("user_id")
   targetType LikeTarget @map("target_type")
   storeId    String     @map("store_id")
   productId  String?    @map("product_id")
+  variantId  String?    @map("variant_id")
   action     LikeAction
   createdAt  DateTime   @default(now()) @map("created_at")
 
   @@index([userId, createdAt])
   @@index([storeId, createdAt])
   @@index([productId, createdAt])
+  @@index([variantId, createdAt])
   @@map("like_events")
 }
 
