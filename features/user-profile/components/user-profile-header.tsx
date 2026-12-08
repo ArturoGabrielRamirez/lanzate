@@ -190,15 +190,10 @@ export function UserProfileHeader({
         onEditAvatar={isOwner ? handleEditAvatar : undefined}
       />
 
-      {/* Bio and location live under the banner, not inside it, so the sticky banner stays light */}
-      {(user.profileBio || (user.showLocation && user.location)) && (
+      {/* Location (when the person shows it) under the banner; the bio lives in the "Member since" card */}
+      {user.showLocation && user.location && (
         <div className="container mx-auto flex flex-col gap-1 border-x border-border px-4 pt-3">
-          {user.profileBio && (
-            <Text size="sm" weight="normal" className="text-foreground/80">
-              {user.profileBio}
-            </Text>
-          )}
-          {user.showLocation && user.location && <Text size="xs">{user.location}</Text>}
+          <Text size="xs">{user.location}</Text>
         </div>
       )}
 

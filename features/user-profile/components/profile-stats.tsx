@@ -1,12 +1,13 @@
 'use client';
 
-import { Calendar, Heart, UserCheck, Users } from 'lucide-react';
+import { Heart, UserCheck, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { formatAbsoluteDate } from '@/features/global/utils/date-formatting';
+import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { FollowersDialog } from '@/features/user-profile/components/followers-dialog';
 import { FollowingDialog } from '@/features/user-profile/components/following-dialog';
+import { ProfileMemberCard } from '@/features/user-profile/components/profile-member-card';
 import { ProfileStatCard } from '@/features/user-profile/components/profile-stat-card';
 import type { ProfileStatsProps } from '@/features/user-profile/types';
 
@@ -17,16 +18,19 @@ export function ProfileStats({
   followingCount,
   likeCount,
   memberSince,
+  bio,
 }: ProfileStatsProps) {
   const t = useTranslations('userProfile.stats');
   const locale = useLocale();
   const [followersOpen, setFollowersOpen] = useState(false);
   const [followingOpen, setFollowingOpen] = useState(false);
 
-  const memberSinceStr = formatAbsoluteDate(memberSince, locale);
+  const memberSinceStr = formatShortDate(memberSince, locale);
 
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <ProfileMemberCard label={t('memberSince')} since={memberSinceStr} bio={bio} />
+
       <ProfileStatCard
         icon={<Users className="h-5 w-5" />}
         label={t('followers')}
@@ -44,8 +48,6 @@ export function ProfileStats({
       />
 
       <ProfileStatCard icon={<Heart className="h-5 w-5" />} label={t('likes')} value={likeCount} />
-
-      <ProfileStatCard icon={<Calendar className="h-5 w-5" />} label={t('memberSince')} value={memberSinceStr} />
 
       {/* Drawers — rendered at root so they overlay correctly */}
       <FollowersDialog

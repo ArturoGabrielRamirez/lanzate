@@ -147,6 +147,7 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
               followingCount={user._count.following}
               likeCount={user._count.productLikes}
               memberSince={user.createdAt}
+              bio={user.profileBio}
             />
             <ProfileTabs
               userId={user.id}

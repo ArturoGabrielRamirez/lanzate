@@ -114,6 +114,15 @@ export interface ProfileStatsProps {
   followingCount: number;
   likeCount: number;
   memberSince: Date;
+  /** Shown in quotes inside the "Member since" card */
+  bio: string | null;
+}
+
+export interface ProfileMemberCardProps {
+  label: string;
+  /** Already formatted date */
+  since: string;
+  bio: string | null;
 }
 
 export interface ProfileStatCardProps {
