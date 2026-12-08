@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import {
   AUTH_ERROR_MESSAGES,
   AUTH_SUCCESS_MESSAGES,
+  SUPABASE_SAME_PASSWORD_CODE,
 } from '@/features/auth/constants';
 import {
   changePasswordSchema,
@@ -25,10 +26,12 @@ import { createClient } from '@/lib/supabase/server';
  * Reauthenticates the user with their current password before applying the update.
  *
  * Flow:
- * 1. Validate input with changePasswordSchema (currentPassword, password, confirmPassword)
+ * 1. Validate input with changePasswordSchema (currentPassword, password, confirmPassword;
+ *    the new password must differ from the current one, checked before any Supabase call)
  * 2. Call requireAuth() to get the authenticated user
  * 3. Reauthenticate: verify currentPassword via signInWithPassword
- * 4. Update password via Supabase Auth updateUser method
+ * 4. Update password via Supabase Auth updateUser method (a `same_password` rejection
+ *    becomes the clear "must differ" message; any other error is generic)
  * 5. Close the account's other sessions (signOut scope 'others', same client)
  * 6. Fire-and-forget: log PASSWORD_CHANGE activity
  * 7. Revalidate /profile/password path
@@ -81,7 +84,12 @@ export async function handleChangePasswordAction(input: ChangePasswordInput) {
 
     if (updateError) {
       console.error('[handleChangePasswordAction] Supabase update error:', updateError);
-      throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
+      // Fallback: another session changed the password between reauth and update
+      throw new Error(
+        updateError.code === SUPABASE_SAME_PASSWORD_CODE
+          ? AUTH_ERROR_MESSAGES.SAME_PASSWORD
+          : AUTH_ERROR_MESSAGES.GENERIC_ERROR,
+      );
     }
 
     // Same client: others = every session except the one this client holds.
