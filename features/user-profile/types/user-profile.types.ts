@@ -64,7 +64,6 @@ export interface ProfileHeaderProps {
   viewerFollow: UserFollow | null;
   isOwner: boolean;
   isAuthenticated: boolean;
-  locale: string;
 }
 
 export interface UserProfileHeaderProps extends ProfileHeaderProps {

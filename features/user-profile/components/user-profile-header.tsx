@@ -9,12 +9,13 @@ import { getCurrentUserAction } from '@/features/auth/actions';
 import { acceptFollowRequestAction } from '@/features/global/actions/accept-follow-request.action';
 import { rejectFollowRequestAction } from '@/features/global/actions/reject-follow-request.action';
 import { Button } from '@/features/global/components/button/button';
-import { EntityBanner } from '@/features/global/components/entity-banner/entity-banner';
 import { MediaSelectorDialog } from '@/features/global/components/media/media-selector-dialog';
 import { NotificationBell } from '@/features/global/components/notification-bell/notification-bell';
 import type { NotificationItem } from '@/features/global/components/notification-bell/notification-bell.types';
+import { SectionHeaderBanner } from '@/features/global/components/section-header/section-header-banner';
+import { SectionHeaderDescription } from '@/features/global/components/section-header/section-header-description';
+import { SectionHeaderTitle } from '@/features/global/components/section-header/section-header-title';
 import { Text } from '@/features/global/components/typography/text/text';
-import { formatAbsoluteDate } from '@/features/global/utils/date-formatting';
 import { updateAvatarAction } from '@/features/profile/actions/update-avatar.action';
 import { updateBannerAction } from '@/features/profile/actions/update-banner.action';
 import { EditProfileDialog } from '@/features/user-profile/components/edit-profile-dialog';
@@ -27,7 +28,6 @@ export function UserProfileHeader({
   viewerFollow,
   isOwner,
   isAuthenticated,
-  locale,
   pendingFollowRequests,
 }: UserProfileHeaderProps) {
   const [avatarDialogOpen, setAvatarDialogOpen] = useState(false);
@@ -65,8 +65,6 @@ export function UserProfileHeader({
     .join('')
     .toUpperCase()
     .slice(0, 2);
-
-  const memberSince = formatAbsoluteDate(user.createdAt, locale);
 
   function handleEditAvatar() {
     if (!oauthFetched) {
@@ -169,64 +167,29 @@ export function UserProfileHeader({
     </Button>
   );
 
-  const titleNode = (
-    <div className="flex flex-col min-w-0">
-      <span className="text-base font-semibold leading-tight truncate">{displayName}</span>
-      <Text size="xs" truncate leading="snug" className="text-muted-foreground/90">
-        @{user.username}
-      </Text>
-    </div>
-  );
-
-  const descriptionNode = user.profileBio ? (
-    <Text size="xs" leading="snug" clamp={2} className="text-muted-foreground/80 mt-0.5">
-      {user.profileBio}
-    </Text>
-  ) : undefined;
-
   return (
     <>
-      <EntityBanner
-        size="base"
-        avatarPosition="inside"
+      <SectionHeaderBanner
         avatarSrc={displayAvatarUrl ?? undefined}
-        avatarFallback={initials || <UserIcon className="h-6 w-6" />}
+        avatarFallback={initials || <UserIcon className="h-10 w-10" />}
         avatarAlt={displayName}
         coverSrc={displayBannerUrl ?? undefined}
-        titleNode={titleNode}
-        descriptionNode={descriptionNode}
+        titleNode={<SectionHeaderTitle title={displayName} />}
+        descriptionNode={<SectionHeaderDescription>@{user.username}</SectionHeaderDescription>}
         actions={actionsNode}
         onEditAvatar={isOwner ? handleEditAvatar : undefined}
         onEditCover={isOwner ? () => setBannerDialogOpen(true) : undefined}
-        innerClassName="container mx-auto"
-        className="rounded-none"
-        bannerClassName="rounded-none border-x-0 border-t-0"
       />
 
-      {/* Sub-header info row: location (when enabled) + member since (always) */}
-      {(user.showLocation && user.location) ? (
-        <div className="container mx-auto px-4 pt-3 pb-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <Text size="xs" >
-            {user.location}
-          </Text>
-          <Text size="xs" >
-            {t('memberSince', { date: memberSince })}
-          </Text>
-        </div>
-      ) : (
-        <div className="container mx-auto px-4 pt-3 pb-1">
-          <Text size="xs" >
-            {t('memberSince', { date: memberSince })}
-          </Text>
-        </div>
-      )}
-
-      {/* Bio shown below header on its own line */}
-      {user.profileBio && (
-        <div className="container mx-auto px-4 pb-2">
-          <Text size="sm" weight="normal" className="text-foreground/80">
-            {user.profileBio}
-          </Text>
+      {/* Bio and location live under the banner, not inside it, so the sticky banner stays light */}
+      {(user.profileBio || (user.showLocation && user.location)) && (
+        <div className="container mx-auto px-4 pt-3 flex flex-col gap-1">
+          {user.profileBio && (
+            <Text size="sm" weight="normal" className="text-foreground/80">
+              {user.profileBio}
+            </Text>
+          )}
+          {user.showLocation && user.location && <Text size="xs">{user.location}</Text>}
         </div>
       )}
 

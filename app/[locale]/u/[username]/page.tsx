@@ -133,7 +133,6 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
         viewerFollow={viewerFollow}
         isOwner={isOwner}
         isAuthenticated={isAuthenticated}
-        locale={locale}
         pendingFollowRequests={pendingFollowRequests}
       />
 
