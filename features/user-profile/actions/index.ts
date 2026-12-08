@@ -11,5 +11,5 @@ export { checkUsernameAvailabilityAction } from '@/features/user-profile/actions
 export { updateUsernameAction } from '@/features/user-profile/actions/update-username.action';
 export { getFollowersAction } from '@/features/user-profile/actions/get-followers.action';
 export { getFollowingAction } from '@/features/user-profile/actions/get-following.action';
-export { getPublicActivityLogsAction } from '@/features/user-profile/actions/get-public-activity-logs.action';
+export { getPublicActivityAction } from '@/features/user-profile/actions/get-public-activity.action';
 export { getLikedProductsAction } from '@/features/user-profile/actions/get-liked-products.action';

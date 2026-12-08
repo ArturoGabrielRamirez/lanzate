@@ -4,19 +4,20 @@ import { Clock, Heart, Lock, MessageSquare } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, useTransition } from 'react';
+import { useCallback, useEffect, useState, useTransition } from 'react';
 
-import { ActivityLogCardDefault } from '@/features/activity-log/components/activity-log-card-default';
-import type { ActivityLogEntry } from '@/features/activity-log/types';
 import { BaseCard } from '@/features/global/components/base-card';
+import { Button } from '@/features/global/components/button/button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/global/components/tabs/tabs';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { getLikedProductsAction } from '@/features/user-profile/actions/get-liked-products.action';
-import { getPublicActivityLogsAction } from '@/features/user-profile/actions/get-public-activity-logs.action';
+import { getPublicActivityAction } from '@/features/user-profile/actions/get-public-activity.action';
+import { ProfileActivityItem } from '@/features/user-profile/components/profile-activity-item';
 import type {
   LikedProductEntry,
+  PublicActivityEntry,
   ProfileActivityTabProps,
   ProfileLikesTabProps,
   ProfileTabsProps,
@@ -24,25 +25,35 @@ import type {
 
 function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTabProps) {
   const t = useTranslations('userProfile.tabs');
-  const [entries, setEntries] = useState<ActivityLogEntry[]>([]);
+  const [entries, setEntries] = useState<PublicActivityEntry[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [loaded, setLoaded] = useState(false);
 
-  const visibilityScope: 'owner' | 'public' = isOwner ? 'owner' : 'public';
+  // Only for the message: the server decides what is returned, whatever the client asks.
   const canSeeActivity = showActivity || isOwner;
+
+  const loadPage = useCallback(
+    (nextPage: number) => {
+      startTransition(async () => {
+        const result = await getPublicActivityAction(userId, nextPage);
+        if (!result.hasError && result.payload) {
+          const feed = result.payload;
+          setEntries((current) => (nextPage === 1 ? feed.entries : [...current, ...feed.entries]));
+          setHasMore(feed.hasMore);
+          setPage(nextPage);
+        }
+        setLoaded(true);
+      });
+    },
+    [userId],
+  );
 
   useEffect(() => {
     if (!canSeeActivity) return;
-
-    startTransition(async () => {
-      const result = await getPublicActivityLogsAction(userId, visibilityScope);
-      if (!result.hasError && result.payload) {
-        setEntries(result.payload.entries);
-      }
-      setLoaded(true);
-    });
-   
-  }, [userId, visibilityScope, canSeeActivity]);
+    loadPage(1);
+  }, [canSeeActivity, loadPage]);
 
   if (!canSeeActivity) {
     return (
@@ -54,7 +65,7 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
     return (
       <div className="flex flex-col gap-2">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-20 rounded-lg" aria-hidden />
+          <Skeleton key={i} className="h-16 rounded-lg" aria-hidden />
         ))}
       </div>
     );
@@ -67,10 +78,15 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <div className="flex flex-col gap-2">
       {entries.map((entry) => (
-        <ActivityLogCardDefault key={entry.id} entry={entry} />
+        <ProfileActivityItem key={entry.id} entry={entry} />
       ))}
+      {hasMore && (
+        <Button variant="outline" onClick={() => loadPage(page + 1)} isLoading={isPending} className="self-center">
+          {t('feed.loadMore')}
+        </Button>
+      )}
     </div>
   );
 }

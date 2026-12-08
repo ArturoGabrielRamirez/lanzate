@@ -8544,6 +8544,14 @@
       "viewFollowingAriaLabel": "Ver {count} siguiendo"
     },
     "tabs": {
+      "feed": {
+        "review": "Reseñó {product}",
+        "reviewRating": "{rating} de 5 en {store}",
+        "storeCreated": "Abrió la tienda {store}",
+        "purchase": "Compró en {store}",
+        "follow": "Empezó a seguir a @{username}",
+        "loadMore": "Ver más"
+      },
       "activity": "Actividad",
       "likes": "Me gusta",
       "comments": "Comentarios",

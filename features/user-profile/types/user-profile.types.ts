@@ -179,3 +179,58 @@ export interface PrivateProfileCardProps {
   username: string;
   isAuthenticated: boolean;
 }
+
+// ---------------------------------------------------------------------------
+// Public activity feed (profile Activity tab)
+// ---------------------------------------------------------------------------
+
+interface PublicActivityBase {
+  id: string;
+  /** ISO date of the event */
+  createdAt: string;
+}
+
+/** One thing a visitor may see in someone's public activity. No ids of store records, no audit data. */
+export type PublicActivityEntry =
+  | (PublicActivityBase & {
+      kind: 'review';
+      rating: number;
+      productName: string;
+      storeName: string;
+      /** Public product page (`/s/...`) */
+      productHref: string;
+    })
+  | (PublicActivityBase & { kind: 'store_created'; storeName: string; storeSubdomain: string })
+  | (PublicActivityBase & { kind: 'purchase'; storeName: string; storeSubdomain: string })
+  | (PublicActivityBase & {
+      kind: 'follow';
+      username: string;
+      displayName: string | null;
+      avatarUrl: string | null;
+    });
+
+export interface PublicActivityFeed {
+  entries: PublicActivityEntry[];
+  hasMore: boolean;
+}
+
+/** What each source of the feed returns before they are merged by date. */
+export interface PublicActivitySources {
+  reviews: Array<{
+    id: string;
+    rating: number;
+    createdAt: Date;
+    product: { name: string; slug: string; urlSlug: string | null; store: { name: string; subdomain: string } };
+  }>;
+  stores: Array<{ id: string; name: string; subdomain: string; createdAt: Date }>;
+  purchases: Array<{ id: string; createdAt: Date; completedAt: Date | null; store: { name: string; subdomain: string } }>;
+  follows: Array<{
+    id: string;
+    createdAt: Date;
+    following: { username: string; displayName: string | null; avatarUrl: string | null };
+  }>;
+}
+
+export interface ProfileActivityItemProps {
+  entry: PublicActivityEntry;
+}

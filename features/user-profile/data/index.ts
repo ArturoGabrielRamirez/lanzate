@@ -15,3 +15,5 @@ export { updatePublicProfileData } from '@/features/user-profile/data/update-pub
 export { checkUsernameAvailabilityData } from '@/features/user-profile/data/check-username-availability.data';
 export { getUserProfileStatusData } from '@/features/user-profile/data/get-user-profile-status.data';
 export { updateUsernameData } from '@/features/user-profile/data/update-username.data';
+export { getPublicActivitySourcesData } from '@/features/user-profile/data/get-public-activity-sources.data';
+export { getProfileActivityAccessData } from '@/features/user-profile/data/get-profile-activity-access.data';

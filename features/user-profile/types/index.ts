@@ -22,4 +22,8 @@ export type {
   PublicProfileVisibilityKey,
   FollowState,
   PrivateProfileCardProps,
+  PublicActivityEntry,
+  ProfileActivityItemProps,
+  PublicActivityFeed,
+  PublicActivitySources,
 } from '@/features/user-profile/types/user-profile.types';

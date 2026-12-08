@@ -9,3 +9,4 @@ export { unfollowUserService } from '@/features/user-profile/services/unfollow-u
 export { updatePublicProfileService } from '@/features/user-profile/services/update-public-profile.service';
 export { checkUsernameAvailabilityService } from '@/features/user-profile/services/check-username-availability.service';
 export { updateUsernameService } from '@/features/user-profile/services/update-username.service';
+export { getPublicActivityService } from '@/features/user-profile/services/get-public-activity.service';
