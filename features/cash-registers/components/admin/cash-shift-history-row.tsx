@@ -43,7 +43,7 @@ export function CashShiftHistoryRow({ row, subdomain }: CashShiftHistoryRowProps
   const explainedLabel = explainedDifference === null ? notCounted : formatSignedMoney(explainedDifference);
   const adjustmentsLabel = adjustmentsTotal === 0 ? '—' : formatSignedMoney(adjustmentsTotal);
   const cashier = row.cashierName ?? t('unknownCashier');
-  const closedAt = formatDisplayDateTime(row.closedAt);
+  const closedAt = row.closedAt ? formatDisplayDateTime(row.closedAt) : t('stillOpen');
   const isAutoClosed = row.closeKind !== null && row.closeKind !== 'COUNTED';
 
   return (
@@ -69,8 +69,9 @@ export function CashShiftHistoryRow({ row, subdomain }: CashShiftHistoryRowProps
             <span className="block truncate text-xs text-muted-foreground md:hidden">
               {closedAt} · {t('explainedShort', { amount: explainedLabel })}
             </span>
-            {(row.hasCorrection || isAutoClosed || row.isConflict) && (
+            {(row.hasCorrection || isAutoClosed || row.isConflict || row.isOpen) && (
               <span className="mt-1 flex flex-wrap gap-1">
+                {row.isOpen && <StatusBadge tone={CASH_SHIFT_HISTORY_BADGE_TONE.open} size="sm">{t('open')}</StatusBadge>}
                 {row.isConflict && <StatusBadge tone={CASH_SHIFT_HISTORY_BADGE_TONE.conflict} size="sm">{t('conflict')}</StatusBadge>}
                 {row.hasCorrection && <StatusBadge tone={CASH_SHIFT_HISTORY_BADGE_TONE.corrected} size="sm">{t('corrected')}</StatusBadge>}
                 {isAutoClosed && <StatusBadge tone={CASH_SHIFT_HISTORY_BADGE_TONE.autoClosed} size="sm">{t('autoClosed')}</StatusBadge>}
