@@ -88,3 +88,13 @@ export interface SubscriptionUpgradeButtonProps {
   className?: string;
   fullWidth?: boolean;
 }
+
+/** Translated texts that buildMembershipBanner puts in the plan notice of the billing history. */
+export interface MembershipBannerLabels {
+  statusLabel: string;
+  nextBilling: string;
+  /** The next billing date, already formatted; only read when the subscription has one. */
+  nextBillingDate: string;
+  noBilling: string;
+  viewPlan: string;
+}
