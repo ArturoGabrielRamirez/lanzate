@@ -17,3 +17,4 @@ export { updateUsernameData } from '@/features/user-profile/data/update-username
 export { getPublicActivitySourcesData } from '@/features/user-profile/data/get-public-activity-sources.data';
 export { getProfileActivityAccessData } from '@/features/user-profile/data/get-profile-activity-access.data';
 export { getLikedItemsData } from '@/features/user-profile/data/get-liked-items.data';
+export { getPublicActivityCountsData } from '@/features/user-profile/data/get-public-activity-counts.data';

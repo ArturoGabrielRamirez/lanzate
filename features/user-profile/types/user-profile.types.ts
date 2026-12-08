@@ -89,6 +89,8 @@ export interface EditProfileDialogProps {
     | 'showLikedProducts'
     | 'showComments'
   >;
+  /** What opens the dialog; the default is the pencil icon button */
+  trigger?: React.ReactNode;
 }
 
 export interface ProfileStatsProps {
@@ -102,6 +104,15 @@ export interface ProfileStatsProps {
   bio: string | null;
   /** The likes card opens the likes dialog (false when the owner hides their likes from this viewer) */
   canViewLikes: boolean;
+  owner?: EditProfileDialogProps['user'];
+  activitySummary?: ProfileActivitySummary | null;
+}
+
+/** How many of each thing the public activity shows a person has (see getProfileActivitySummaryService) */
+export interface ProfileActivitySummary {
+  reviews: number;
+  purchases: number;
+  stores: number;
 }
 
 export interface ProfileMemberCardProps {
@@ -109,6 +120,10 @@ export interface ProfileMemberCardProps {
   /** Already formatted date */
   since: string;
   bio: string | null;
+  /** The owner looking at their own profile: with no bio the card invites them to write one */
+  owner?: EditProfileDialogProps['user'];
+  /** What a visitor sees in place of a missing bio; null when there is nothing to say or they may not see it */
+  activitySummary?: ProfileActivitySummary | null;
 }
 
 export interface ProfileStatCardProps {

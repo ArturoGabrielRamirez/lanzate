@@ -29,6 +29,7 @@ import { ProfileTabs } from '@/features/user-profile/components/profile-tabs';
 import { UserProfileHeader } from '@/features/user-profile/components/user-profile-header';
 import { ProfileLikesDialogProvider } from '@/features/user-profile/context/likes-dialog-context';
 import { getPublicProfileData } from '@/features/user-profile/data';
+import { getProfileActivitySummaryService } from '@/features/user-profile/services';
 import type { UserProfilePageProps } from '@/features/user-profile/types';
 import { createClient } from '@/lib/supabase/server';
 
@@ -116,6 +117,13 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
   const isAcceptedFollower = viewerFollow?.status === 'ACCEPTED';
   const canViewContent = isOwner || user.profileIsPublic || isAcceptedFollower;
 
+  // ── What the first card says when the person wrote no description ─────────
+  // The owner is invited to write one; a visitor gets a count of the activity they are allowed to see
+  const activitySummary =
+    !user.profileBio && !isOwner
+      ? await getProfileActivitySummaryService({ profileUserId: user.id, viewerId }).catch(() => null)
+      : null;
+
   // ── Fetch pending follow requests (owner only) ────────────────────────────
   let pendingFollowRequests: PendingFollowRequest[] = [];
   if (isOwner) {
@@ -151,6 +159,22 @@ export default async function UserPublicProfilePage({ params }: UserProfilePageP
               memberSince={user.createdAt}
               bio={user.profileBio}
               canViewLikes={isOwner || user.showLikedProducts}
+              owner={
+                isOwner
+                  ? {
+                      id: user.id,
+                      displayName: user.displayName,
+                      profileBio: user.profileBio,
+                      location: user.location,
+                      profileIsPublic: user.profileIsPublic,
+                      showActivity: user.showActivity,
+                      showLocation: user.showLocation,
+                      showLikedProducts: user.showLikedProducts,
+                      showComments: user.showComments,
+                    }
+                  : undefined
+              }
+              activitySummary={activitySummary}
             />
             <ProfileTabs
               userId={user.id}

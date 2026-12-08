@@ -24,6 +24,7 @@ export type {
   EditProfileDialogProps,
   ProfileStatsProps,
   ProfileMemberCardProps,
+  ProfileActivitySummary,
   ProfileStatCardProps,
   PublicProfileSettingsSectionProps,
   UserProfilePageProps,

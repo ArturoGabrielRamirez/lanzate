@@ -45,7 +45,7 @@ const PRIVACY_ROWS = [
   { name: 'showComments', label: 'showCommentsLabel', description: 'showCommentsDescription' },
 ] as const;
 
-export function EditProfileDialog({ user }: EditProfileDialogProps) {
+export function EditProfileDialog({ user, trigger }: EditProfileDialogProps) {
   const t = useTranslations('userProfile.editDialog');
   const [open, setOpen] = useState(false);
 
@@ -85,9 +85,11 @@ export function EditProfileDialog({ user }: EditProfileDialogProps) {
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="default" size="icon" aria-label={t('triggerButton')} tooltip={t('triggerButton')}>
-          <Pencil className="h-4 w-4" />
-        </Button>
+        {trigger ?? (
+          <Button variant="default" size="icon" aria-label={t('triggerButton')} tooltip={t('triggerButton')}>
+            <Pencil className="h-4 w-4" />
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

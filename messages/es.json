@@ -8643,6 +8643,13 @@
     "loadMore": "Ver más",
     "closeButton": "Cerrar"
   },
+  "memberCard": {
+    "addBio": "Agregá una descripción",
+    "noBio": "Todavía sin descripción",
+    "summaryReviews": "{count, plural, one {# reseña} other {# reseñas}}",
+    "summaryPurchases": "{count, plural, one {# compra} other {# compras}}",
+    "summaryStores": "{count, plural, one {# tienda} other {# tiendas}}"
+  },
   "followersDrawer": {
       "title": "Seguidores",
       "loading": "Cargando…",

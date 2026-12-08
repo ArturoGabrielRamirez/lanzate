@@ -21,6 +21,8 @@ export function ProfileStats({
   memberSince,
   bio,
   canViewLikes,
+  owner,
+  activitySummary,
 }: ProfileStatsProps) {
   const t = useTranslations('userProfile.stats');
   const locale = useLocale();
@@ -32,7 +34,13 @@ export function ProfileStats({
 
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      <ProfileMemberCard label={t('memberSince')} since={memberSinceStr} bio={bio} />
+      <ProfileMemberCard
+        label={t('memberSince')}
+        since={memberSinceStr}
+        bio={bio}
+        owner={owner}
+        activitySummary={activitySummary}
+      />
 
       <ProfileStatCard
         icon={<Users className="h-5 w-5" />}
