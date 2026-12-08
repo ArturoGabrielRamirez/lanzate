@@ -58,7 +58,7 @@ export default async function UserProfileLayout({ children }: LocaleLayoutPropsW
         {children}
       </main>
 
-      <IndustrialLandingFooter />
+      <IndustrialLandingFooter contentClassName="container border-x border-border px-4" />
 
       <CookiePanel
         privacyHref={LAYOUT_PRIVACY_ROUTE}
