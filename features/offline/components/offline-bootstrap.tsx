@@ -20,6 +20,7 @@ import { ensurePersistentStorage } from '@/features/offline/services/ensure-pers
 import { revalidateOfflineAccess } from '@/features/offline/services/revalidate-offline-access'
 import { runOfflinePreload } from '@/features/offline/services/run-offline-preload'
 import type { OfflinePreloadActions } from '@/features/offline/services/run-offline-preload'
+import { hasServiceWorkerRegistration } from '@/features/offline/utils/has-service-worker-registration'
 import { hasSupabaseSessionCookie } from '@/features/offline/utils/has-supabase-session-cookie'
 import {
   isServiceWorkerSupported,
@@ -185,6 +186,7 @@ export function OfflineBootstrap() {
           storage: indexedDbOfflineStorage,
           actions: preloadActions,
           sendMessage: (message) => sendServiceWorkerMessage(message),
+          hasServiceWorker: hasServiceWorkerRegistration,
           connection: readConnectionHints(),
           hasSession: () => hasSupabaseSessionCookie(document.cookie),
           force,

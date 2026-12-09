@@ -18,6 +18,7 @@ import {
   type OfflineLocale,
 } from '@/features/offline/constants/offline.constants'
 import type {
+  DeleteDocsResponse,
   GetServeInfoResponse,
   GetStatusResponse,
   PrecacheDocsResponse,
@@ -95,7 +96,7 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
   const currentStaticCache = `${STATIC_CACHE_PREFIX}${deps.buildId}`
   const currentScreenCache = `${OFFLINE_SCREEN_CACHE_PREFIX}${deps.buildId}`
 
-  /** Bumped by `CLEAR_DOCS` and by `SET_OWNER` with another owner; an operation that started earlier must not save. */
+  /** Bumped by `CLEAR_DOCS`, `DELETE_DOCS` and by `SET_OWNER` with another owner; an operation that started earlier must not save. */
   let docsGeneration = 0
 
   // ---- helpers -----------------------------------------------------------------------------------------------
@@ -596,6 +597,82 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
     await Promise.all([caches.delete(DOCS_CACHE), caches.delete(META_CACHE)])
   }
 
+  /**
+   * Forgets the saved copies of some pages (the homes of a store the person lost). Same rules as `precacheDocs`
+   * (own origin, an allowed page); anything else is ignored. The generation goes up so a download of one of these
+   * pages that is still in flight cannot save it again. The "served copy" notes of the deleted copies go too: they
+   * only keep the `savedAt` of the copy, so the ones that match a deleted copy's moment are the ones that point at it
+   * (`savedAt` is in milliseconds and not unique: another page saved at the same millisecond loses its note too,
+   * which only hides the "served copy" notice of that tab, never data).
+   */
+  async function deleteDocs(urls: readonly string[]): Promise<DeleteDocsResponse> {
+    const keys = new Set<string>()
+
+    for (const url of urls) {
+      try {
+        const parsed = new URL(url, origin)
+
+        if (parsed.origin === origin && isAllowedDocumentPath(parsed.pathname) && !isOfflinePagePath(parsed.pathname)) {
+          keys.add(documentCacheKey(parsed.href))
+        }
+      } catch {
+        // Not a URL: nothing to forget.
+      }
+    }
+
+    // Only with something to forget: a call with no valid URL must not cut a download of another tab.
+    if (keys.size === 0) {
+      return { deleted: 0 }
+    }
+
+    docsGeneration += 1
+
+    if (!(await caches.has(DOCS_CACHE))) {
+      return { deleted: 0 }
+    }
+
+    const docs = await caches.open(DOCS_CACHE)
+    const savedAtOfDeleted = new Set<string>()
+    let deleted = 0
+
+    for (const key of keys) {
+      const hit = await docs.match(key, { ignoreVary: true })
+
+      if (!hit) {
+        continue
+      }
+
+      const savedAt = hit.headers.get(SAVED_AT_HEADER)
+
+      if (await docs.delete(key, { ignoreVary: true })) {
+        deleted += 1
+
+        if (savedAt) {
+          savedAtOfDeleted.add(savedAt)
+        }
+      }
+    }
+
+    if (savedAtOfDeleted.size > 0 && (await caches.has(META_CACHE))) {
+      const meta = await caches.open(META_CACHE)
+
+      for (const request of await meta.keys()) {
+        if (!new URL(request.url).pathname.startsWith(META_SERVE_PREFIX)) {
+          continue
+        }
+
+        const hit = await meta.match(request)
+        const value = hit ? ((await hit.json().catch(() => null)) as { savedAt?: unknown } | null) : null
+
+        if (typeof value?.savedAt === 'string' && savedAtOfDeleted.has(value.savedAt)) {
+          await meta.delete(request)
+        }
+      }
+    }
+
+    return { deleted }
+  }
+
   async function setOwner(ownerId: string, locale: OfflineLocale): Promise<SetOwnerResponse> {
     const stored = await readOwner()
     const changed = stored?.ownerId !== ownerId
@@ -745,6 +822,8 @@ export function createServiceWorkerHandlers(deps: ServiceWorkerDeps) {
         await clearDocs()
 
         return {}
+      case 'DELETE_DOCS':
+        return deleteDocs(Array.isArray(message.urls) ? message.urls : [])
       case 'GET_STATUS':
         return getStatus()
       case 'GET_SERVE_INFO':

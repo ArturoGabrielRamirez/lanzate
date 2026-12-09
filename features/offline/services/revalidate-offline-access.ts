@@ -6,7 +6,10 @@ import { REVALIDATE_REQUEST_TIMEOUT_MS } from '@/features/offline/constants/offl
 import type { OfflineLocale } from '@/features/offline/constants/offline.constants'
 import { clearStoreSnapshots, readSessionRecord, saveSessionRecord } from '@/features/offline/data/offline-snapshots.data'
 import { diffOfflineAccess } from '@/features/offline/utils/diff-offline-access'
+import { hasServiceWorkerRegistration } from '@/features/offline/utils/has-service-worker-registration'
+import { listLostStoreDocumentUrls } from '@/features/offline/utils/list-store-document-urls'
 import { captureOfflineEpoch, isEpochCurrent } from '@/features/offline/utils/offline-lifecycle'
+import { sendServiceWorkerMessage } from '@/features/offline/utils/send-service-worker-message'
 
 export interface RevalidateOfflineAccessOptions {
   locale: OfflineLocale
@@ -96,6 +99,35 @@ async function run(
 
   for (const storeId of lostIds) {
     await clearStoreSnapshots(storeId, undefined, assertCurrent)
+  }
+
+  // The saved pages of the lost stores (`stores/<sub>` and `stores/<sub>/operations`) must not be served any more.
+  const lostDocUrls = listLostStoreDocumentUrls(previousStores, session.stores)
+
+  if (lostDocUrls.length > 0) {
+    const deleted = await sendServiceWorkerMessage(
+      { type: 'DELETE_DOCS', urls: lostDocUrls },
+      {
+        // A sign-out that got in the way already asked the worker to clear everything.
+        shouldSend: () => {
+          try {
+            assertCurrent()
+
+            return true
+          } catch {
+            return false
+          }
+        },
+      }
+    )
+
+    // A failed delete (a worker exists but did not answer) leaves the old record: the lost stores are still in it, so
+    // the next run asks again. With no worker there is nothing saved to delete.
+    if (deleted === null && (await hasServiceWorkerRegistration())) {
+      assertCurrent()
+
+      return 'no-response'
+    }
   }
 
   assertCurrent()

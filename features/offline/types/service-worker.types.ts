@@ -21,6 +21,12 @@ export interface ClearDocsMessage {
   type: 'CLEAR_DOCS'
 }
 
+export interface DeleteDocsMessage {
+  type: 'DELETE_DOCS'
+  /** Final URLs of saved pages (with the locale) to forget, e.g. the homes of a store the person lost. */
+  urls: string[]
+}
+
 export interface GetStatusMessage {
   type: 'GET_STATUS'
 }
@@ -33,6 +39,7 @@ export type ServiceWorkerMessage =
   | SetOwnerMessage
   | PrecacheDocsMessage
   | ClearDocsMessage
+  | DeleteDocsMessage
   | GetStatusMessage
   | GetServeInfoMessage
 
@@ -46,6 +53,11 @@ export interface PrecacheDocsResponse {
 }
 
 export type ClearDocsResponse = Record<string, never>
+
+export interface DeleteDocsResponse {
+  /** Saved pages that were removed. */
+  deleted: number
+}
 
 export interface GetStatusResponse {
   buildId: string
@@ -63,6 +75,7 @@ export interface ServiceWorkerResponseMap {
   SET_OWNER: SetOwnerResponse
   PRECACHE_DOCS: PrecacheDocsResponse
   CLEAR_DOCS: ClearDocsResponse
+  DELETE_DOCS: DeleteDocsResponse
   GET_STATUS: GetStatusResponse
   GET_SERVE_INFO: GetServeInfoResponse
 }

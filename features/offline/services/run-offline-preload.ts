@@ -10,6 +10,7 @@ import {
 import type { OfflineLocale } from '@/features/offline/constants/offline.constants'
 import {
   clearStoreSnapshots,
+  readSessionRecord,
   readSnapshot,
   saveCatalogPage,
   saveSessionRecord,
@@ -29,6 +30,7 @@ import type { ServiceWorkerMessage } from '@/features/offline/types/service-work
 import { buildCatalogRecord } from '@/features/offline/utils/build-catalog-record'
 import { notifyOfflineCatalogChanged } from '@/features/offline/utils/catalog-change-notifier'
 import { isNotAuthenticated, isStoreAccessRefusal } from '@/features/offline/utils/is-access-refusal'
+import { listLostStoreDocumentUrls } from '@/features/offline/utils/list-store-document-urls'
 import {
   captureOfflineEpoch,
   isEpochCurrent,
@@ -70,6 +72,11 @@ export interface RunOfflinePreloadParams {
   actions: OfflinePreloadActions
   /** Sends a message to the service worker (`sendServiceWorkerMessage`); the answer is not used. */
   sendMessage: (message: ServiceWorkerMessage) => Promise<unknown>
+  /**
+   * Whether a service worker is registered. A `null` answer to `DELETE_DOCS` means "failed" only when there is one
+   * (with none there is nothing saved to delete). Unset: no worker.
+   */
+  hasServiceWorker?: () => Promise<boolean>
   now?: () => number
   connection?: ConnectionHints | null
   /**
@@ -269,6 +276,28 @@ async function runPreload(params: RunOfflinePreloadParams): Promise<RunOfflinePr
       return { status: 'failed', reason: 'owner-mismatch' }
     }
 
+    // What the device knew before this run (same person only): the stores lost since then lose their saved pages too.
+    const previousRecord = await readSessionRecord(storage)
+
+    assertCurrent()
+
+    const previousStores = previousRecord && previousRecord.ownerId === ownerId ? previousRecord.stores : []
+
+    // Before the new record is saved: once it is, the lost stores are no longer in `previousStores` and a delete that
+    // did not happen would never be asked again. A failed delete (with a worker) stops the run, the old record stays.
+    const lostDocUrls = listLostStoreDocumentUrls(previousStores, session.stores)
+
+    if (lostDocUrls.length > 0) {
+      const deleted = await params.sendMessage({ type: 'DELETE_DOCS', urls: lostDocUrls })
+
+      assertCurrent()
+
+      if (deleted === null && params.hasServiceWorker && (await params.hasServiceWorker())) {
+        assertCurrent()
+        throw new NoResponseError()
+      }
+    }
+
     await write(() =>
       saveSessionRecord(
         {
@@ -328,6 +357,7 @@ async function runPreload(params: RunOfflinePreloadParams): Promise<RunOfflinePr
     const docStores = orderStores(session.stores, params.rememberedStoreId, OFFLINE_MAX_PRELOAD_STORES)
 
     assertCurrent()
+
     await params.sendMessage({ type: 'PRECACHE_DOCS', urls: listPreloadDocuments(params.locale, docStores) })
     assertCurrent()
 
