@@ -353,7 +353,7 @@ Estado: lista para QA manual (commiteada el 2026-12-08, código 60cb0c550; la pr
 
 ## Etapa 8. Dispositivos y documentación
 
-Estado: en implementación (parcial: código DELETE_DOCS hecho y con tests — 98 archivos de `offline` pasan, ver `reviews/stage-8-tests-1.md`; su prueba manual está pendiente de Horacio; falta la documentación y la matriz de dispositivos de la etapa)
+Estado: en implementación (parcial: código DELETE_DOCS hecho y con tests — 98 archivos de `offline` pasan, ver `reviews/stage-8-tests-1.md`; su prueba manual está pendiente de Horacio; documentación hecha el 2026-12-08: `audits/offline-pwa.md`, `mission`, `roadmap`, nota en `pos-point-8`, `branch-plan` fila 19; faltan la matriz de dispositivos (prueba real de Horacio), corregir 10.5 con su resultado y decidir la sección en `launch-roadmap-2026-11.md`)
 
 **Depende de:** etapas 1 a 7. **Avisar a:** nadie.
 
@@ -361,12 +361,12 @@ Estado: en implementación (parcial: código DELETE_DOCS hecho y con tests — 9
 
 **Tareas**
 - [x] (Diferido de la etapa 5, hallazgo 3; código hecho, faltan los tests y los hallazgos 1 a 3 de `reviews/stage-8-code-review-1.md`) `DELETE_DOCS` al perder acceso a una tienda: tipo `DeleteDocsMessage { type: 'DELETE_DOCS'; urls: string[] }` (respuesta `{ deleted: number }`) en `service-worker.types.ts`; handler en `sw-handlers.ts` que valida como `precacheDocs`, borra de `DOCS_CACHE` y `META_CACHE` (`savedAt` y `serve`) y sube `docsGeneration`; helper de URLs `stores/<sub>` y `stores/<sub>/operations` en `features/offline/utils/`; usarlo en `revalidateOfflineAccess` (nombre y subdominio salen de `previousStores`) y en el bucle de borrado de `run-offline-preload`; tests del tipo, del handler (con generación), de `revalidate-offline-access.test.ts` y de la precarga.
-- [ ] `agent-os/audits/offline-pwa.md` (nuevo): qué hace la fase, cómo se prueba, matriz de dispositivos con el resultado de la prueba real, limitaciones (Safari 7 días, iPhone con datos aparte, Firefox sin instalar, y las imágenes del catálogo sin red: `/_next/image` es stale-while-revalidate, así que solo se ven las que ya se vieron), fases siguientes (las del pedido).
-- [ ] Corregir `spec.md` 10.5 con lo que muestre la prueba real (lo que allí está marcado como "no verificado").
-- [ ] `agent-os/product/mission.md:59,78` y `agent-os/product/roadmap.md:21`: "Offline-Capable POS" pasa a "hecho en la fase 1 (POS, cajas e inicios)", con el enlace a la auditoría y las fases pendientes.
-- [ ] `agent-os/audits/pos-point-8-offline-sales.md`: nota al principio que apunta a esta auditoría (la cola ahora sube desde toda la app).
-- [ ] `agent-os/refactor-log.md`: fila de historial con los componentes nuevos usados y las excepciones, si las hay.
-- [ ] Agregar una sección "Offline y PWA" a `agent-os/audits/launch-roadmap-2026-11.md` o dejar la nota para Arturo según se acuerde (zona compartida; preguntar antes de editar).
+- [x] (matriz vacía, a completar con la prueba real) `agent-os/audits/offline-pwa.md` (nuevo): qué hace la fase, cómo se prueba, matriz de dispositivos con el resultado de la prueba real, limitaciones (Safari 7 días, iPhone con datos aparte, Firefox sin instalar, y las imágenes del catálogo sin red: `/_next/image` es stale-while-revalidate, así que solo se ven las que ya se vieron), fases siguientes (las del pedido).
+- [~] (parcial: se anotó que nada está verificado y dónde está la matriz; el texto se corrige con la prueba real) Corregir `spec.md` 10.5 con lo que muestre la prueba real (lo que allí está marcado como "no verificado").
+- [x] `agent-os/product/mission.md:59,78` y `agent-os/product/roadmap.md:21`: "Offline-Capable POS" pasa a "hecho en la fase 1 (POS, cajas e inicios)", con el enlace a la auditoría y las fases pendientes.
+- [x] `agent-os/audits/pos-point-8-offline-sales.md`: nota al principio que apunta a esta auditoría (la cola ahora sube desde toda la app).
+- [x] (sin fila nueva: la etapa 8 no suma componentes; `DELETE_DOCS` no tiene interfaz) `agent-os/refactor-log.md`: fila de historial con los componentes nuevos usados y las excepciones, si las hay.
+- [ ] (pendiente: preguntar a Arturo y Horacio) Agregar una sección "Offline y PWA" a `agent-os/audits/launch-roadmap-2026-11.md` o dejar la nota para Arturo según se acuerde (zona compartida; preguntar antes de editar).
 
 **Criterio de terminado:** matriz completa; cada limitación escrita con el aparato y la versión donde se vio.
 

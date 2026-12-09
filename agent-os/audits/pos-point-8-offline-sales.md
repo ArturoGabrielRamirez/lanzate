@@ -1,5 +1,7 @@
 # Punto 8 — Ventas sin internet
 
+> **Nota (2026-12-08):** la cola de este punto ahora sube desde toda la app (no solo con el POS abierto), y el POS abre sin conexión. Eso lo hace el trabajo de offline y PWA: ver [`offline-pwa.md`](offline-pwa.md). Lo que sigue describe el punto tal como se cerró el 2026-10-26.
+
 Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-26), falta la prueba manual**.
 
 ## Resultado

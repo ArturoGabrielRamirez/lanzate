@@ -571,7 +571,7 @@ Sin red `handleLogoutAction` no se puede llamar, y `signOut({ scope: 'local' })`
 
 ### 10.5 ✅ Safari/iPhone y navegadores: qué se promete y qué se documenta
 
-Lo siguiente es conocimiento general de las plataformas, **no verificado en este repo**; la etapa 8 lo prueba en aparatos reales y corrige este texto:
+Lo siguiente es conocimiento general de las plataformas, **no verificado en este repo**; la etapa 8 lo prueba en aparatos reales y corrige este texto (la matriz vacía para completar está en `agent-os/audits/offline-pwa.md`, sección 5; **hasta que se complete, nada de esta lista está verificado**):
 - **Safari iOS y escritorio:** sin `beforeinstallprompt` (4.11). Instalar desde Compartir → "Agregar a inicio". Soporta service worker, Cache Storage, IndexedDB y Web Locks en versiones recientes (el POS ya usa Web Locks con respaldo).
 - **Datos del navegador en Safari:** el límite de 7 días sin uso borra datos de sitios (incluido IndexedDB y caché del service worker); **una app agregada a la pantalla de inicio no tiene ese límite**. Se pide `navigator.storage.persist()` y se informa en las instrucciones.
 - **iPhone, app instalada:** guarda sus datos y cookies **aparte** de Safari: pide iniciar sesión de nuevo y precarga otra vez (se avisa en las instrucciones).
