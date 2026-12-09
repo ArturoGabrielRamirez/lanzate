@@ -901,3 +901,169 @@ describe('runOfflinePreload: sign-out in the middle (epoch) and lost session coo
     expect((await run(createActions(), { hasSession: () => true })).status).toBe('done');
   });
 });
+
+describe('runOfflinePreload: saved pages of a lost store (DELETE_DOCS)', () => {
+  const lost = access('store-lost', { subdomain: 'perdida', role: 'EMPLOYEE' });
+  const kept = access('store-a');
+  const LOST_URLS = ['/es/stores/perdida', '/es/stores/perdida/operations', '/en/stores/perdida', '/en/stores/perdida/operations'].sort();
+
+  async function seedSession(ownerId: string, stores: OfflineStoreAccess[]) {
+    const record: OfflineSessionRecord = { key: 'session', ownerId, email: 'old@b.c', locale: 'es', stores, validatedAt: '2026-12-01T00:00:00.000Z' };
+
+    await storage.putRecord('meta', record);
+  }
+
+  function savedSession(): OfflineSessionRecord {
+    return (storage.snapshot('meta') as OfflineSessionRecord[])[0];
+  }
+
+  function deleteCalls() {
+    return sendMessage.mock.calls.filter((call) => (call[0] as { type: string }).type === 'DELETE_DOCS');
+  }
+
+  it('sends DELETE_DOCS with the four pages of the lost store BEFORE the new session record is saved', async () => {
+    await seedSession(OWNER, [kept, lost]);
+
+    const order: string[] = [];
+    const putRecords = storage.putRecords;
+
+    storage.putRecords = async (store, values) => {
+      if (store === 'meta') {
+        order.push('save-session');
+      }
+
+      return putRecords(store, values);
+    };
+    sendMessage = mock(async (message: unknown) => {
+      if ((message as { type: string }).type === 'DELETE_DOCS') {
+        order.push('delete');
+      }
+
+      return {};
+    });
+
+    const result = await run(createActions({ stores: [kept] }));
+
+    expect(result.status).toBe('done');
+    expect(order.slice(0, 2)).toEqual(['delete', 'save-session']);
+    expect(deleteCalls()).toHaveLength(1);
+    expect(((deleteCalls()[0][0] as { urls: string[] }).urls).sort()).toEqual(LOST_URLS);
+    expect(savedSession().stores.map((store) => store.id)).toEqual(['store-a']);
+  });
+
+  it('no store lost: DELETE_DOCS is not sent', async () => {
+    await seedSession(OWNER, [kept]);
+
+    await run(createActions({ stores: [kept, access('store-new')] }));
+
+    expect(deleteCalls()).toHaveLength(0);
+  });
+
+  it('a store that only lost canSell: DELETE_DOCS is not sent', async () => {
+    await seedSession(OWNER, [kept]);
+
+    await run(createActions({ stores: [{ ...kept, canSell: false }] }));
+
+    expect(deleteCalls()).toHaveLength(0);
+  });
+
+  it('no previous record: nothing to delete', async () => {
+    await run(createActions({ stores: [kept] }));
+
+    expect(deleteCalls()).toHaveLength(0);
+  });
+
+  it('a record of another person: no delete message (it says nothing about what this person lost)', async () => {
+    await seedSession('someone-else', [kept, lost]);
+
+    const result = await run(createActions({ stores: [kept] }));
+
+    expect(result.status).toBe('done');
+    expect(deleteCalls()).toHaveLength(0);
+    expect(savedSession().ownerId).toBe(OWNER);
+  });
+
+  it('worker present and the answer is null: failed no-response, the old record stays intact, nothing else is saved', async () => {
+    await seedSession(OWNER, [kept, lost]);
+    sendMessage = mock(async () => null);
+
+    const actions = createActions({ stores: [kept] });
+    const result = await run(actions, { hasServiceWorker: async () => true });
+
+    expect(result).toEqual({ status: 'failed', reason: 'no-response' });
+    expect(savedSession()).toMatchObject({ ownerId: OWNER, email: 'old@b.c', validatedAt: '2026-12-01T00:00:00.000Z' });
+    expect(savedSession().stores.map((store) => store.id)).toEqual(['store-a', 'store-lost']);
+    expect(kv('preload:status')).toBeUndefined();
+    expect(actions.getPosStartup).not.toHaveBeenCalled();
+    expect(actions.getPosOfflineCatalog).not.toHaveBeenCalled();
+    expect(sendMessage.mock.calls.some((call) => (call[0] as { type: string }).type === 'PRECACHE_DOCS')).toBe(false);
+  });
+
+  it('the next run asks again (the old record still has the lost store) and, once answered, finishes', async () => {
+    await seedSession(OWNER, [kept, lost]);
+    sendMessage = mock(async () => null);
+
+    expect((await run(createActions({ stores: [kept] }), { hasServiceWorker: async () => true })).status).toBe('failed');
+
+    sendMessage = mock(async () => ({}));
+
+    expect((await run(createActions({ stores: [kept] }), { hasServiceWorker: async () => true })).status).toBe('done');
+    expect(deleteCalls()).toHaveLength(1);
+    expect(savedSession().stores.map((store) => store.id)).toEqual(['store-a']);
+  });
+
+  it('answer null but no worker: the run goes on and saves the new record', async () => {
+    await seedSession(OWNER, [kept, lost]);
+    sendMessage = mock(async () => null);
+
+    const result = await run(createActions({ stores: [kept] }), { hasServiceWorker: async () => false });
+
+    expect(result.status).toBe('done');
+    expect(savedSession().stores.map((store) => store.id)).toEqual(['store-a']);
+  });
+
+  it('answer null and `hasServiceWorker` not given: same as no worker', async () => {
+    await seedSession(OWNER, [kept, lost]);
+    sendMessage = mock(async () => null);
+
+    expect((await run(createActions({ stores: [kept] }))).status).toBe('done');
+  });
+
+  it('a sign-out that lands before the message is sent: aborted, DELETE_DOCS never sent, the record is not rewritten', async () => {
+    await seedSession(OWNER, [kept, lost]);
+
+    const getRecord = storage.getRecord;
+
+    storage.getRecord = (async (...args: Parameters<typeof getRecord>) => {
+      const found = await getRecord(...args);
+
+      if (args[0] === 'meta' && args[1] === 'session') {
+        markOfflineClosing();
+        markOfflineClosed();
+      }
+
+      return found;
+    }) as typeof getRecord;
+
+    const result = await run(createActions({ stores: [kept] }), { hasServiceWorker: async () => true });
+
+    expect(result).toEqual({ status: 'aborted' });
+    expect(deleteCalls()).toHaveLength(0);
+    expect(savedSession().email).toBe('old@b.c');
+  });
+
+  it('a sign-out while DELETE_DOCS is in flight: aborted even if the worker answered null, the record is not rewritten', async () => {
+    await seedSession(OWNER, [kept, lost]);
+    sendMessage = mock(async () => {
+      markOfflineClosing();
+      markOfflineClosed();
+
+      return null;
+    });
+
+    const result = await run(createActions({ stores: [kept] }), { hasServiceWorker: async () => true });
+
+    expect(result).toEqual({ status: 'aborted' });
+    expect(savedSession().email).toBe('old@b.c');
+  });
+});

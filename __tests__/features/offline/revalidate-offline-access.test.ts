@@ -13,7 +13,7 @@ import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import { REVALIDATE_REQUEST_TIMEOUT_MS } from '@/features/offline/constants/offline.constants';
 import { markOfflineClosed, markOfflineClosing } from '@/features/offline/utils/offline-lifecycle';
 
-type Store = { id: string; name: string; canSell: boolean };
+type Store = { id: string; name: string; canSell: boolean; subdomain?: string };
 type SessionRecord = { key: 'session'; ownerId: string; email: string; locale: string; stores: Store[]; validatedAt: string };
 
 const readSessionRecord = mock(async (): Promise<SessionRecord | null> => null);
@@ -23,6 +23,11 @@ const getOfflineSessionAction = mock(
   async (): Promise<{ hasError: boolean; message: string; payload: unknown }> => ({ hasError: false, message: '', payload: null })
 );
 
+const sendServiceWorkerMessage = mock(async (_message: unknown, _options?: { shouldSend?: () => boolean }): Promise<unknown> => ({ deleted: 4 }));
+const hasServiceWorkerRegistration = mock(async () => true);
+
+mock.module('@/features/offline/utils/send-service-worker-message', () => ({ sendServiceWorkerMessage }));
+mock.module('@/features/offline/utils/has-service-worker-registration', () => ({ hasServiceWorkerRegistration }));
 mock.module('@/features/offline/data/offline-snapshots.data', () => ({ readSessionRecord, saveSessionRecord, clearStoreSnapshots }));
 mock.module('@/features/offline/actions/get-offline-session.action', () => ({ getOfflineSessionAction }));
 
@@ -48,12 +53,14 @@ const onStoresChanged = mock(() => {});
 const run = () => revalidateOfflineAccess({ locale: 'es', onAccessLost, onExpired, onStoresChanged });
 
 beforeEach(() => {
-  for (const fake of [readSessionRecord, saveSessionRecord, clearStoreSnapshots, getOfflineSessionAction, onAccessLost, onExpired, onStoresChanged]) {
+  for (const fake of [readSessionRecord, saveSessionRecord, clearStoreSnapshots, getOfflineSessionAction, onAccessLost, onExpired, onStoresChanged, sendServiceWorkerMessage, hasServiceWorkerRegistration]) {
     fake.mockReset();
   }
   readSessionRecord.mockImplementation(async () => null);
   saveSessionRecord.mockImplementation(async () => true);
   clearStoreSnapshots.mockImplementation(async () => true);
+  sendServiceWorkerMessage.mockImplementation(async () => ({ deleted: 4 }));
+  hasServiceWorkerRegistration.mockImplementation(async () => true);
 });
 
 describe('revalidateOfflineAccess', () => {
@@ -253,5 +260,178 @@ describe('revalidateOfflineAccess', () => {
 
     expect(saveSessionRecord).not.toHaveBeenCalled();
     expect(onAccessLost).not.toHaveBeenCalled();
+  });
+
+  describe('saved pages of a lost store (DELETE_DOCS)', () => {
+    const kiosco: Store = { id: 's1', name: 'Kiosco', canSell: true, subdomain: 'kiosco' };
+    const other: Store = { id: 's2', name: 'Otra', canSell: true, subdomain: 'otra' };
+
+    it('a store that is gone: asks the worker to delete its four pages before saving the new record, then saves and warns', async () => {
+      const order: string[] = [];
+
+      readSessionRecord.mockImplementation(async () => record('u1', [kiosco, other]));
+      getOfflineSessionAction.mockImplementation(async () => answer('u1', [other]));
+      sendServiceWorkerMessage.mockImplementation(async () => {
+        order.push('delete');
+
+        return { deleted: 4 };
+      });
+      saveSessionRecord.mockImplementation(async () => {
+        order.push('save');
+
+        return true;
+      });
+
+      expect(await run()).toBe('answered');
+
+      expect(order).toEqual(['delete', 'save']);
+      expect(sendServiceWorkerMessage).toHaveBeenCalledTimes(1);
+
+      const message = sendServiceWorkerMessage.mock.calls[0][0] as { type: string; urls: string[] };
+
+      expect(message.type).toBe('DELETE_DOCS');
+      expect(message.urls.sort()).toEqual(
+        ['/es/stores/kiosco', '/es/stores/kiosco/operations', '/en/stores/kiosco', '/en/stores/kiosco/operations'].sort()
+      );
+      expect(onAccessLost).toHaveBeenCalledWith([{ id: 's1', name: 'Kiosco' }]);
+    });
+
+    it('a store that only lost canSell: its data is cleared but no message is sent (it keeps its pages)', async () => {
+      readSessionRecord.mockImplementation(async () => record('u1', [kiosco]));
+      getOfflineSessionAction.mockImplementation(async () => answer('u1', [{ ...kiosco, canSell: false }]));
+
+      expect(await run()).toBe('answered');
+
+      expect(clearStoreSnapshots.mock.calls.map((call) => call[0])).toEqual(['s1']);
+      expect(sendServiceWorkerMessage).not.toHaveBeenCalled();
+      expect(saveSessionRecord).toHaveBeenCalledTimes(1);
+    });
+
+    it('nothing lost: no message', async () => {
+      readSessionRecord.mockImplementation(async () => record('u1', [kiosco]));
+      getOfflineSessionAction.mockImplementation(async () => answer('u1', [kiosco, other]));
+
+      await run();
+
+      expect(sendServiceWorkerMessage).not.toHaveBeenCalled();
+    });
+
+    it('a record of another person is not compared: no message', async () => {
+      readSessionRecord.mockImplementation(async () => record('other-person', [kiosco]));
+      getOfflineSessionAction.mockImplementation(async () => answer('u1', [other]));
+
+      await run();
+
+      expect(sendServiceWorkerMessage).not.toHaveBeenCalled();
+      expect(saveSessionRecord).toHaveBeenCalledTimes(1);
+    });
+
+    it('the worker exists but does not answer (null): `no-response`, record not saved, no warning; the data was already cleared', async () => {
+      readSessionRecord.mockImplementation(async () => record('u1', [kiosco, other]));
+      getOfflineSessionAction.mockImplementation(async () => answer('u1', [other]));
+      sendServiceWorkerMessage.mockImplementation(async () => null);
+      hasServiceWorkerRegistration.mockImplementation(async () => true);
+
+      expect(await run()).toBe('no-response');
+
+      expect(saveSessionRecord).not.toHaveBeenCalled();
+      expect(onAccessLost).not.toHaveBeenCalled();
+      expect(onStoresChanged).not.toHaveBeenCalled();
+      expect(clearStoreSnapshots.mock.calls.map((call) => call[0])).toEqual(['s1']);
+    });
+
+    it('retries on the next run: the old record still has the lost store, so the message is sent again and, once it answers, all is saved', async () => {
+      readSessionRecord.mockImplementation(async () => record('u1', [kiosco, other]));
+      getOfflineSessionAction.mockImplementation(async () => answer('u1', [other]));
+      sendServiceWorkerMessage.mockImplementationOnce(async () => null);
+
+      expect(await run()).toBe('no-response');
+      expect(saveSessionRecord).not.toHaveBeenCalled();
+
+      expect(await run()).toBe('answered');
+
+      expect(sendServiceWorkerMessage).toHaveBeenCalledTimes(2);
+      expect((sendServiceWorkerMessage.mock.calls[1][0] as { type: string }).type).toBe('DELETE_DOCS');
+      expect(saveSessionRecord).toHaveBeenCalledTimes(1);
+      expect(onAccessLost).toHaveBeenCalledWith([{ id: 's1', name: 'Kiosco' }]);
+    });
+
+    it('no worker (null and no registration): goes on, saves the record and warns', async () => {
+      readSessionRecord.mockImplementation(async () => record('u1', [kiosco, other]));
+      getOfflineSessionAction.mockImplementation(async () => answer('u1', [other]));
+      sendServiceWorkerMessage.mockImplementation(async () => null);
+      hasServiceWorkerRegistration.mockImplementation(async () => false);
+
+      expect(await run()).toBe('answered');
+
+      expect(saveSessionRecord).toHaveBeenCalledTimes(1);
+      expect(onAccessLost).toHaveBeenCalledWith([{ id: 's1', name: 'Kiosco' }]);
+    });
+
+    it('does not ask whether there is a worker when the message was answered', async () => {
+      readSessionRecord.mockImplementation(async () => record('u1', [kiosco]));
+      getOfflineSessionAction.mockImplementation(async () => answer('u1', []));
+
+      await run();
+
+      expect(hasServiceWorkerRegistration).not.toHaveBeenCalled();
+    });
+
+    it('`shouldSend` is false once a sign-out got in the way, true while the epoch is current', async () => {
+      let during: boolean | undefined;
+
+      readSessionRecord.mockImplementation(async () => record('u1', [kiosco]));
+      getOfflineSessionAction.mockImplementation(async () => answer('u1', []));
+      sendServiceWorkerMessage.mockImplementation(async (_message, options) => {
+        during = options?.shouldSend?.();
+        markOfflineClosing();
+        markOfflineClosed();
+
+        return { deleted: 4 };
+      });
+
+      expect(await run()).toBe('cut');
+      expect(during).toBe(true);
+      expect(saveSessionRecord).not.toHaveBeenCalled();
+      expect(onAccessLost).not.toHaveBeenCalled();
+    });
+
+    it('a sign-out while the message is in flight and the worker answers null: `cut` (not `no-response`), nothing saved', async () => {
+      let after: boolean | undefined;
+
+      readSessionRecord.mockImplementation(async () => record('u1', [kiosco]));
+      getOfflineSessionAction.mockImplementation(async () => answer('u1', []));
+      sendServiceWorkerMessage.mockImplementation(async (_message, options) => {
+        markOfflineClosing();
+        markOfflineClosed();
+        after = options?.shouldSend?.();
+
+        return null;
+      });
+
+      expect(await run()).toBe('cut');
+      expect(after).toBe(false);
+      expect(saveSessionRecord).not.toHaveBeenCalled();
+      expect(onAccessLost).not.toHaveBeenCalled();
+    });
+
+    it('a sign-out before the message is sent: shouldSend is false, so the worker is never asked', async () => {
+      // The sign-out lands while the data of the lost store is being cleared; the message is then dropped by `shouldSend`.
+      let allowed: boolean | undefined;
+
+      readSessionRecord.mockImplementation(async () => record('u1', [kiosco]));
+      getOfflineSessionAction.mockImplementation(async () => answer('u1', []));
+      clearStoreSnapshots.mockImplementation(async () => true);
+      sendServiceWorkerMessage.mockImplementation(async (_message, options) => {
+        markOfflineClosing();
+        markOfflineClosed();
+        allowed = options?.shouldSend?.();
+
+        return null;
+      });
+
+      expect(await run()).toBe('cut');
+      expect(allowed).toBe(false);
+    });
   });
 });

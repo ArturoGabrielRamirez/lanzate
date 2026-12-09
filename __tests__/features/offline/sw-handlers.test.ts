@@ -1813,3 +1813,223 @@ describe('storeDocument: the sibling home of the same store is deleted when one 
     expect(h.fake.names()).not.toContain(DOCS_CACHE);
   });
 });
+
+describe('DELETE_DOCS', () => {
+  const EN_HOME = `${ORIGIN}/en/stores/tienda`;
+  const EN_OPERATIONS = `${ORIGIN}/en/stores/tienda/operations`;
+  const OTHER_HOME = `${ORIGIN}/es/stores/otra`;
+  const T1 = '2026-12-05T10:00:00.000Z';
+  const T2 = '2026-12-05T11:00:00.000Z';
+  const T3 = '2026-12-05T12:00:00.000Z';
+  const saved = (savedAt: string) => ({ ...HTML, [SAVED_AT_HEADER]: savedAt });
+  const serveEntry = (clientId: string) => `${ORIGIN}/meta/serve/${clientId}`;
+
+  it('deletes only the requested copies from the docs cache and answers how many', async () => {
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home', saved(T1));
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'operations', saved(T1));
+    await h.fake.seed(DOCS_CACHE, OTHER_HOME, 'other', saved(T1));
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'dash', saved(T1));
+
+    const answer = await sendMessage(h.create(), { type: 'DELETE_DOCS', urls: ['/es/stores/tienda', '/es/stores/tienda/operations'] });
+
+    expect(answer).toEqual({ deleted: 2 });
+    expect(h.fake.urls(DOCS_CACHE).sort()).toEqual([DASHBOARD, OTHER_HOME].sort());
+  });
+
+  it('accepts absolute URLs of its own origin and both languages', async () => {
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home', saved(T1));
+    await h.fake.seed(DOCS_CACHE, EN_HOME, 'home-en', saved(T1));
+    await h.fake.seed(DOCS_CACHE, EN_OPERATIONS, 'ops-en', saved(T1));
+
+    const answer = await sendMessage(h.create(), { type: 'DELETE_DOCS', urls: [STORE_HOME, EN_HOME, EN_OPERATIONS] });
+
+    expect(answer).toEqual({ deleted: 3 });
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([]);
+  });
+
+  it('a URL with no saved copy counts for nothing and the others still go', async () => {
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'operations', saved(T1));
+
+    expect(await sendMessage(h.create(), { type: 'DELETE_DOCS', urls: [STORE_HOME, OPERATIONS] })).toEqual({ deleted: 1 });
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([]);
+  });
+
+  it('validates like PRECACHE_DOCS: another origin and pages that are not allowed are ignored', async () => {
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home', saved(T1));
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'dash', saved(T1));
+    // Same path on another origin must not reach the copy of this origin.
+    const answer = await sendMessage(h.create(), {
+      type: 'DELETE_DOCS',
+      urls: ['https://evil.test/es/stores/tienda', 'https://evil.test/es/dashboard', '/es/login', '/api/health', '/_next/static/a.js'],
+    });
+
+    expect(answer).toEqual({ deleted: 0 });
+    expect(h.fake.urls(DOCS_CACHE).sort()).toEqual([DASHBOARD, STORE_HOME].sort());
+  });
+
+  it('never deletes the "no connection" screen, which has its own cache', async () => {
+    await h.fake.seed(SCREEN_CACHE, ES_SCREEN, 'offline', HTML);
+    await h.fake.seed(DOCS_CACHE, ES_SCREEN, 'stray', saved(T1));
+
+    const answer = await sendMessage(h.create(), { type: 'DELETE_DOCS', urls: ['/es/offline'] });
+
+    expect(answer).toEqual({ deleted: 0 });
+    expect(h.fake.urls(SCREEN_CACHE)).toEqual([ES_SCREEN]);
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([ES_SCREEN]);
+  });
+
+  it('an invalid URL is ignored and does not stop the valid ones', async () => {
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home', saved(T1));
+
+    const answer = await sendMessage(h.create(), { type: 'DELETE_DOCS', urls: ['http://', 'http://[bad', STORE_HOME] });
+
+    expect(answer).toEqual({ deleted: 1 });
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([]);
+  });
+
+  it('urls that is not an array is treated as empty', async () => {
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home', saved(T1));
+
+    expect(await sendMessage(h.create(), { type: 'DELETE_DOCS', urls: 'nope' })).toEqual({ deleted: 0 });
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([STORE_HOME]);
+  });
+
+  it('does not touch the other caches (static, images, screens, owner)', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'SET_OWNER', ownerId: 'u1', locale: 'es' });
+    await h.fake.seed(STATIC_CACHE, `${ORIGIN}/_next/static/a.js`, 'js');
+    await h.fake.seed(IMAGES_CACHE, `${ORIGIN}/img/a.png`, 'png');
+    await h.fake.seed(SCREEN_CACHE, ES_SCREEN, 'offline', HTML);
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home', saved(T1));
+
+    await sendMessage(handlers, { type: 'DELETE_DOCS', urls: [STORE_HOME] });
+
+    expect(h.fake.urls(STATIC_CACHE)).toEqual([`${ORIGIN}/_next/static/a.js`]);
+    expect(h.fake.urls(IMAGES_CACHE)).toEqual([`${ORIGIN}/img/a.png`]);
+    expect(h.fake.urls(SCREEN_CACHE)).toEqual([ES_SCREEN]);
+    expect(h.fake.urls(META_CACHE)).toContain(`${ORIGIN}/meta/owner`);
+  });
+
+  it('removes the served-copy notes whose savedAt matches a deleted copy, and only those', async () => {
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home', saved(T1));
+    await h.fake.seed(DOCS_CACHE, OPERATIONS, 'operations', saved(T2));
+    await h.fake.seed(DOCS_CACHE, DASHBOARD, 'dash', saved(T3));
+    await h.fake.seed(META_CACHE, `${ORIGIN}/meta/owner`, JSON.stringify({ ownerId: 'u1', locale: 'es' }));
+    await h.fake.seed(META_CACHE, serveEntry('c-home'), JSON.stringify({ savedAt: T1 }));
+    await h.fake.seed(META_CACHE, serveEntry('c-ops'), JSON.stringify({ savedAt: T2 }));
+    await h.fake.seed(META_CACHE, serveEntry('c-dash'), JSON.stringify({ savedAt: T3 }));
+    await h.fake.seed(META_CACHE, serveEntry('c-null'), JSON.stringify({ savedAt: null }));
+    await h.fake.seed(META_CACHE, serveEntry('c-broken'), 'not json');
+
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'DELETE_DOCS', urls: [STORE_HOME, OPERATIONS] });
+
+    expect(h.fake.urls(META_CACHE).sort()).toEqual(
+      [`${ORIGIN}/meta/owner`, serveEntry('c-dash'), serveEntry('c-null'), serveEntry('c-broken')].sort()
+    );
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'c-dash')).toEqual({ fromCache: true, savedAt: T3 });
+    expect(await sendMessage(handlers, { type: 'GET_SERVE_INFO' }, 'c-home')).toEqual({ fromCache: false, savedAt: null });
+  });
+
+  it('leaves the notes alone when the deleted copies had no savedAt', async () => {
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home', HTML);
+    await h.fake.seed(META_CACHE, serveEntry('c1'), JSON.stringify({ savedAt: null }));
+    await h.fake.seed(META_CACHE, serveEntry('c2'), JSON.stringify({ savedAt: T1 }));
+
+    await sendMessage(h.create(), { type: 'DELETE_DOCS', urls: [STORE_HOME] });
+
+    expect(h.fake.urls(META_CACHE).sort()).toEqual([serveEntry('c1'), serveEntry('c2')]);
+  });
+
+  it('does not fail when the docs or meta cache do not exist', async () => {
+    expect(await sendMessage(h.create(), { type: 'DELETE_DOCS', urls: [STORE_HOME] })).toEqual({ deleted: 0 });
+    expect(h.fake.names()).not.toContain(DOCS_CACHE);
+  });
+
+  it('raises the generation once when there is something to forget', async () => {
+    const handlers = h.create();
+    const before = handlers.getGeneration();
+
+    await sendMessage(handlers, { type: 'DELETE_DOCS', urls: [STORE_HOME] });
+
+    expect(handlers.getGeneration()).toBe(before + 1);
+  });
+
+  it('with no valid URL it answers {deleted: 0} and does NOT raise the generation', async () => {
+    await h.fake.seed(DOCS_CACHE, STORE_HOME, 'home', saved(T1));
+
+    const handlers = h.create();
+    const before = handlers.getGeneration();
+
+    expect(await sendMessage(handlers, { type: 'DELETE_DOCS', urls: [] })).toEqual({ deleted: 0 });
+    expect(await sendMessage(handlers, { type: 'DELETE_DOCS', urls: ['https://evil.test/es/stores/tienda', 'x:', '/es/login'] })).toEqual({
+      deleted: 0,
+    });
+    expect(handlers.getGeneration()).toBe(before);
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([STORE_HOME]);
+  });
+
+  it('a call with no valid URL does not cut a PRECACHE_DOCS in flight', async () => {
+    const network = defer<Response>();
+
+    h.fetchImpl.current = () => network.promise;
+
+    const handlers = h.create();
+    const precache = sendMessage(handlers, { type: 'PRECACHE_DOCS', urls: [DASHBOARD] });
+
+    await flush();
+    await sendMessage(handlers, { type: 'DELETE_DOCS', urls: [] });
+    network.resolve(htmlResponse());
+
+    expect(((await precache) as PrecacheResult).saved).toEqual([DASHBOARD]);
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([DASHBOARD]);
+  });
+
+  it('PRECACHE_DOCS in flight and DELETE_DOCS: the download that comes back is not saved again', async () => {
+    const network = defer<Response>();
+
+    h.fetchImpl.current = () => network.promise;
+
+    const handlers = h.create();
+    const precache = sendMessage(handlers, { type: 'PRECACHE_DOCS', urls: [STORE_HOME, OPERATIONS] });
+
+    await flush();
+    await sendMessage(handlers, { type: 'DELETE_DOCS', urls: [STORE_HOME, OPERATIONS] });
+    network.resolve(htmlResponse());
+
+    const result = (await precache) as PrecacheResult;
+
+    expect(result.saved).toEqual([]);
+    expect(result.skipped.map((item) => item.reason)).toEqual(['cleared', 'cleared']);
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([]);
+  });
+
+  it('a navigation in flight when its copy is deleted: the page is served but not saved again', async () => {
+    const network = defer<Response>();
+
+    h.fetchImpl.current = () => network.promise;
+
+    const handlers = h.create();
+    const event = makeFetchEvent(makeRequest(OPERATIONS));
+
+    handlers.handleFetch(event);
+    await flush();
+    await sendMessage(handlers, { type: 'DELETE_DOCS', urls: [OPERATIONS] });
+    network.resolve(htmlResponse('<html>ops</html>'));
+
+    expect(await (await event.response()).text()).toBe('<html>ops</html>');
+    await event.settle();
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([]);
+  });
+
+  it('after the delete, a new navigation saves the page again (the generation only stops older work)', async () => {
+    const handlers = h.create();
+
+    await sendMessage(handlers, { type: 'DELETE_DOCS', urls: [OPERATIONS] });
+    await navigate(handlers, OPERATIONS);
+
+    expect(h.fake.urls(DOCS_CACHE)).toEqual([OPERATIONS]);
+  });
+});
