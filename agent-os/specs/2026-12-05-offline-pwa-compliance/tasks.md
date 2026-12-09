@@ -353,14 +353,14 @@ Estado: lista para QA manual (commiteada el 2026-12-08, código 60cb0c550; la pr
 
 ## Etapa 8. Dispositivos y documentación
 
-Estado: pendiente
+Estado: en implementación (parcial: código DELETE_DOCS hecho y con tests — 98 archivos de `offline` pasan, ver `reviews/stage-8-tests-1.md`; su prueba manual está pendiente de Horacio; falta la documentación y la matriz de dispositivos de la etapa)
 
 **Depende de:** etapas 1 a 7. **Avisar a:** nadie.
 
 **Objetivo:** probar en aparatos reales los navegadores que pide el requisito 11, documentar las limitaciones concretas de cada uno y dejar la documentación del producto al día.
 
 **Tareas**
-- [ ] (Diferido de la etapa 5, hallazgo 3) `DELETE_DOCS` al perder acceso a una tienda: tipo `DeleteDocsMessage { type: 'DELETE_DOCS'; urls: string[] }` (respuesta `{ deleted: number }`) en `service-worker.types.ts`; handler en `sw-handlers.ts` que valida como `precacheDocs`, borra de `DOCS_CACHE` y `META_CACHE` (`savedAt` y `serve`) y sube `docsGeneration`; helper de URLs `stores/<sub>` y `stores/<sub>/operations` en `features/offline/utils/`; usarlo en `revalidateOfflineAccess` (nombre y subdominio salen de `previousStores`) y en el bucle de borrado de `run-offline-preload`; tests del tipo, del handler (con generación), de `revalidate-offline-access.test.ts` y de la precarga.
+- [x] (Diferido de la etapa 5, hallazgo 3; código hecho, faltan los tests y los hallazgos 1 a 3 de `reviews/stage-8-code-review-1.md`) `DELETE_DOCS` al perder acceso a una tienda: tipo `DeleteDocsMessage { type: 'DELETE_DOCS'; urls: string[] }` (respuesta `{ deleted: number }`) en `service-worker.types.ts`; handler en `sw-handlers.ts` que valida como `precacheDocs`, borra de `DOCS_CACHE` y `META_CACHE` (`savedAt` y `serve`) y sube `docsGeneration`; helper de URLs `stores/<sub>` y `stores/<sub>/operations` en `features/offline/utils/`; usarlo en `revalidateOfflineAccess` (nombre y subdominio salen de `previousStores`) y en el bucle de borrado de `run-offline-preload`; tests del tipo, del handler (con generación), de `revalidate-offline-access.test.ts` y de la precarga.
 - [ ] `agent-os/audits/offline-pwa.md` (nuevo): qué hace la fase, cómo se prueba, matriz de dispositivos con el resultado de la prueba real, limitaciones (Safari 7 días, iPhone con datos aparte, Firefox sin instalar, y las imágenes del catálogo sin red: `/_next/image` es stale-while-revalidate, así que solo se ven las que ya se vieron), fases siguientes (las del pedido).
 - [ ] Corregir `spec.md` 10.5 con lo que muestre la prueba real (lo que allí está marcado como "no verificado").
 - [ ] `agent-os/product/mission.md:59,78` y `agent-os/product/roadmap.md:21`: "Offline-Capable POS" pasa a "hecho en la fase 1 (POS, cajas e inicios)", con el enlace a la auditoría y las fases pendientes.
