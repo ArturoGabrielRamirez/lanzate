@@ -55,6 +55,21 @@ Reglas de uso:
 | L-01-17 | 1 | `clientIpHash` en Order y WithdrawalRequest sin plazo ni purga | puede esperar | nuevo | 01 |
 | L-01-18 | 1 | IP de baja guarda toda la cabecera `x-forwarded-for` y valores de relleno | corregir pronto | nuevo | 01 |
 | L-01-19 | 1 | Mails cargan logo desde `lanzate.app`; pie sin titular ni enlace a la política | puede esperar | nuevo | 01 |
+| L-01-20 | 1 | Pantallas y mail de baja dicen «eliminados permanentemente» / «anonimizada» pero se conserva mucho (pedidos, UserDeletionLog con IP y motivo, email en `otp_codes` y `email_change_requests`, `signup_*`) | bloquea lanzar (duda, condicionada) | nuevo (1b) | 01 |
+| L-01-21 | 1 | Bloqueo de 7 años es solo una fecha que nada aplica; se atribuye al RGPD en código, mail y log sin base verificada | corregir pronto (condicionada) | nuevo | 01 |
+| L-01-22 | 1 | `anonymize_pending_deletions()` es un SQL manual; producción comentada, prueba activa; no verificable; 4 tareas de 03:30 dependen de él | bloquea lanzar (duda, condicionada a `cron.job`) | nuevo | 01 |
+| L-01-23 | 1 | Pedidos, entregas, arrepentimientos y registro de actividad con nombre, email, teléfono y dirección sin plazo ni anonimización | corregir pronto (condicionada) | nuevo | 01 |
+| L-01-24 | 1→8 | WhatsApp sin purga; `/api/ai/evict` no está en `vercel.json` (Navi 7/30/90 días solo en código) | corregir pronto | nuevo | 01 |
+| L-01-25 | 1 | Derechos: sin exportación; comprador invitado sin camino; «derivará el pedido» sin mecanismo; fecha de nacimiento no corregible | corregir pronto (duda con bloquea lanzar, condicionada a arts. 14 y 16) | nuevo | 01 |
+| L-01-26 | 1 | Email completo como semilla de DiceBear guardado en `avatarUrl` público, publicado en HTML de `/u` y `og:image` (extiende L-02-06) | bloquea lanzar | nuevo | 01 |
+| L-01-27 | 1→7 | Email real en claro en `otp_codes` (sin borrado) y en `email_change_requests` tras anonimizar | corregir pronto | nuevo | 01 |
+| L-01-28 | 1 | Canal de derechos es casilla personal; «Soporte» es «próximamente», sin formulario | corregir pronto | nuevo | 01 |
+| L-01-29 | 1 | Transferencias internacionales afirmadas «mediante contratos» sin región, cláusulas ni consentimiento en el repo | bloquea lanzar (duda, condicionada a art. 12) | nuevo | 01 |
+| L-01-30 | 1 | Sin constancia ni decisión de inscripción de bases ante la AAIP | bloquea lanzar (duda, condicionada a art. 21) | nuevo | 01 |
+| L-01-31 | 1→2 | `02 §5` omite DiceBear, Unsplash, Google Maps, staticimgly.com, mails de Supabase Auth y casilla de soporte; no dice qué dato va a cada uno | corregir pronto | nuevo | 01 |
+| L-01-32 | 1→8 | Texto dice «mensajes y fotos» a Navi; el código manda solo texto (la foto va en el escaneo de producto); entrenamiento de Gemini no verificado | puede esperar | nuevo | 01 |
+| L-01-33 | 1 | Bienvenida y primer producto sin baja ni preferencia; hoy no hay mails comerciales ni waitlist; formulario de contacto sin aviso verificado | puede esperar (condicionada) | nuevo | 01 |
+| L-01-34 | 1→7 | Email de cuentas nuevas en logs de Vercel (`app/auth/callback/route.ts:188`) y email como `external_reference` en Mercado Pago | corregir pronto | nuevo | 01 |
 | L-05-01 | 5 | No hay botón de baja de suscripción; el mail de activación promete «gestionar desde el panel» | bloquea cobrar (condicionada a Disp. 954/2025, a confirmar) | ya en 06 §4 y 07 #26 | 05 informe |
 | L-05-02 | 5 | Texto de baja dice «al final del período»; el código baja a FREE al recibir `cancelled` (`handle-subscription-preapproval-updated.service.ts:138-144`) | bloquea cobrar | nuevo | 05 |
 | L-05-03 | 5 | Upgrade PRO→ENTERPRISE crea otro preapproval y pisa el id sin cancelar el viejo (`create-subscription-checkout.service.ts:80-91`); riesgo de doble cobro (lectura, no probado) | bloquea cobrar | nuevo | 05 |
