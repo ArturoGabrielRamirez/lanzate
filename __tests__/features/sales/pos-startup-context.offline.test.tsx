@@ -581,6 +581,80 @@ describe('reconnection: the network comes back while the screen shows saved data
 
     expect(getPosStartupAction).toHaveBeenCalledTimes(1)
   })
+
+  describe('the connectivity state comes back to online (the `online` event may never arrive)', () => {
+    /** The page with a `ConnectivityContext` whose value the test changes, like the ping of `ConnectivityProvider` would. */
+    async function renderWithConnectivity(initial: 'online' | 'unreachable') {
+      const { ConnectivityContext } = await import('@/features/offline/providers/connectivity-provider')
+      const { PosStartupProvider } = await import('@/features/sales/context/pos-startup-context')
+      const { SelectedStoreProvider } = await import('@/features/sales/context/selected-store-context')
+      const { usePosStartup } = await import('@/features/sales/hooks/use-pos-startup')
+      const make = (status: 'online' | 'unreachable') => ({
+        status,
+        isOnline: status === 'online',
+        checkNow: async () => status,
+        setWatchActive: () => undefined,
+      })
+      let value = make(initial)
+      const wrapper = ({ children }: { children: ReactNode }) => (
+        <ConnectivityContext.Provider value={value}>
+          <SelectedStoreProvider>
+            <PosStartupProvider>{children}</PosStartupProvider>
+          </SelectedStoreProvider>
+        </ConnectivityContext.Provider>
+      )
+      const view = renderHook(() => usePosStartup(), { wrapper })
+      return {
+        view,
+        setStatus: (status: 'online' | 'unreachable') => {
+          value = make(status)
+          act(() => view.rerender())
+        },
+      }
+    }
+
+    it('unreachable -> online with NO `online` event: asks again and the saved copy becomes the live data', async () => {
+      await seedSaved({ storeIds: [STORE_A.id] })
+      startupImpl = noResponse
+      const { view, setStatus } = await renderWithConnectivity('unreachable')
+      await waitFor(() => expect(view.result.current.startup).toBe('ready'))
+      expect(view.result.current.storeData?.source).toBe('snapshot')
+      getPosStartupAction.mockClear()
+      startupImpl = async () => okResponse(makeStartup([STORE_A], STORE_A.id, { nextSaleNumber: 50 }))
+
+      setStatus('online')
+
+      await waitFor(() => expect(view.result.current.storeData?.source).toBeUndefined())
+      expect(getPosStartupAction).toHaveBeenCalledTimes(1)
+    })
+
+    it('the state change and the `online` event together ask ONCE', async () => {
+      await seedSaved({ storeIds: [STORE_A.id] })
+      startupImpl = noResponse
+      const { view, setStatus } = await renderWithConnectivity('unreachable')
+      await waitFor(() => expect(view.result.current.startup).toBe('ready'))
+      getPosStartupAction.mockClear()
+      startupImpl = async () => okResponse(makeStartup([STORE_A], STORE_A.id))
+
+      setStatus('online')
+      fireOnline()
+      await waitFor(() => expect(view.result.current.storeData?.source).toBeUndefined())
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(getPosStartupAction).toHaveBeenCalledTimes(1)
+    })
+
+    it('staying online asks for nothing', async () => {
+      const { view, setStatus } = await renderWithConnectivity('online')
+      await waitFor(() => expect(view.result.current.startup).toBe('ready'))
+      getPosStartupAction.mockClear()
+
+      setStatus('online')
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(getPosStartupAction).not.toHaveBeenCalled()
+    })
+  })
 })
 
 describe('reconnection from "empty"', () => {

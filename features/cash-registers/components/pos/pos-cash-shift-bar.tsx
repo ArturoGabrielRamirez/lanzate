@@ -21,7 +21,8 @@ import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
  * - with a shift: "Caja principal · desde 12/11, 09:12"; a click opens the
  *   shift panel (`PosCashShiftPanel`, mounted once by the POS page);
  * - without one: "Sin turno" and "Abrir caja" (only for whoever can operate);
- * - a reload failed: a compact error with "Reintentar".
+ * - a reload failed and there is no shift: a compact error with "Reintentar"; with a shift on the device (opened
+ *   without connection), the shift stays in "warning" next to "Reintentar" so it can still be closed.
  * No shortcut of its own (hallazgo 24).
  */
 export function PosCashShiftBar() {
@@ -41,7 +42,10 @@ export function PosCashShiftBar() {
 
   if (!mode || mode === 'DISABLED') return null;
 
-  if (status === 'error') {
+  // A failed reload with a shift on the device (opened without connection, or the last answer kept): the cashier
+  // still has to reach the shift panel to close it, so the shift stays visible (in "warning") next to "Reintentar".
+  // Without a shift there is nothing to show but the error.
+  if (status === 'error' && !shift) {
     return (
       <div role="alert" className="flex items-center gap-1.5">
         <Badge size="sm" variant="danger">{t('loadError')}</Badge>
@@ -53,24 +57,34 @@ export function PosCashShiftBar() {
   }
 
   if (shift) {
+    const hasLoadError = status === 'error';
+    const tooltip = t('shiftTooltip', { register: shift.register.name, branch: shift.branch.name });
+
     return (
-      <Button
-        type="button"
-        variant="ghost"
-        size="xs"
-        className="h-auto px-1 py-0.5"
-        aria-label={t('openPanel', { register: shift.register.name })}
-        onClick={() => setPanelOpen(true)}
-      >
-        <Badge
-          size="sm"
-          variant="success"
-          className="max-w-56 truncate"
-          tooltip={t('shiftTooltip', { register: shift.register.name, branch: shift.branch.name })}
+      <div className="flex items-center gap-1.5">
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          className="h-auto px-1 py-0.5"
+          aria-label={t('openPanel', { register: shift.register.name })}
+          onClick={() => setPanelOpen(true)}
         >
-          {t('withShift', { register: shift.register.name, openedAt: formatShiftOpenedAt(shift.openedAt) })}
-        </Badge>
-      </Button>
+          <Badge
+            size="sm"
+            variant={hasLoadError ? 'warning' : 'success'}
+            className="max-w-56 truncate"
+            tooltip={hasLoadError ? `${tooltip} · ${t('loadError')}` : tooltip}
+          >
+            {t('withShift', { register: shift.register.name, openedAt: formatShiftOpenedAt(shift.openedAt) })}
+          </Badge>
+        </Button>
+        {hasLoadError && (
+          <Button type="button" variant="ghost" size="xs" onClick={() => void refresh()}>
+            {t('retry')}
+          </Button>
+        )}
+      </div>
     );
   }
 

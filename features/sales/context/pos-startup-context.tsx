@@ -4,6 +4,7 @@ import { createContext, useCallback, useEffect, useMemo, useRef, useState } from
 
 import { readLocalShift } from '@/features/cash-registers/hooks/use-my-cash-shift'
 import type { ServerResponse } from '@/features/global/types'
+import { useConnectivity } from '@/features/offline/hooks/use-connectivity'
 import { readPosMethodsSnapshot, readPosStartupSnapshot, readPosStoreDataSnapshot } from '@/features/offline/services/read-pos-snapshots'
 import { savePosMethodsSnapshot, savePosStartupSnapshot, savePosStoreDataSnapshot } from '@/features/offline/services/write-pos-snapshots'
 import { decidePosDataSource } from '@/features/offline/utils/decide-pos-data-source'
@@ -257,15 +258,33 @@ export function PosStartupProvider({ children }: { children: React.ReactNode }) 
     // Runs once on mount (twice in StrictMode: the second request wins)
   }, [loadStartup])
 
-  // The network came back while the screen shows saved data (or has none): ask again, without reloading the page
-  useEffect(() => {
-    const onOnline = () => {
-      const showsSavedData = storeDataRef.current?.source === 'snapshot' || storesSavedAtRef.current !== null
-      if (startupRef.current === 'empty' || showsSavedData) void loadStartup('reconnect')
-    }
-    window.addEventListener('online', onOnline)
-    return () => window.removeEventListener('online', onOnline)
+  // The network came back while the screen shows saved data (or has none): ask again, without reloading the page.
+  // Two signals say so: the browser's `online` event and the app's own connectivity state (`useConnectivity`, which
+  // pings the server). The event can be missing (a page loaded while offline keeps `navigator.onLine` true, or the
+  // Wi-Fi has no way out and then recovers), so the state change is the one that cannot be missed; one request at a time.
+  const { isOnline } = useConnectivity()
+  const wasOnlineRef = useRef(isOnline)
+  const reconnectingRef = useRef(false)
+  const reconnect = useCallback(() => {
+    const showsSavedData = storeDataRef.current?.source === 'snapshot' || storesSavedAtRef.current !== null
+    if (reconnectingRef.current) return
+    if (startupRef.current !== 'empty' && !showsSavedData) return
+    reconnectingRef.current = true
+    void loadStartup('reconnect').finally(() => {
+      reconnectingRef.current = false
+    })
   }, [loadStartup])
+
+  useEffect(() => {
+    window.addEventListener('online', reconnect)
+    return () => window.removeEventListener('online', reconnect)
+  }, [reconnect])
+
+  useEffect(() => {
+    const wasOnline = wasOnlineRef.current
+    wasOnlineRef.current = isOnline
+    if (!wasOnline && isOnline) reconnect()
+  }, [isOnline, reconnect])
 
   const selectedStoreId = selectedStore?.id
 

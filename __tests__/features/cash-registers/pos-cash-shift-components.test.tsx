@@ -167,11 +167,23 @@ describe('PosCashShiftBar', () => {
     }
   })
 
-  it('a failed reload: compact error with "Reintentar" that reloads', async () => {
-    const value = ctxValue('error', answer({ shift: OPEN_SHIFT }))
+  it('a failed reload without a shift: compact error with "Reintentar" that reloads', async () => {
+    const value = ctxValue('error', answer())
     const view = await renderBar(value)
     expect(view.getByRole('alert')).toBeTruthy()
     expect(view.getByText('No se pudo cargar la caja')).toBeTruthy()
+    fireEvent.click(view.getByRole('button', { name: 'Reintentar' }))
+    expect(value.refresh).toHaveBeenCalledTimes(1)
+  })
+
+  it('a failed reload with a shift on the device: the shift stays reachable (to close it) next to "Reintentar"', async () => {
+    // Opened without connection: the reload fails, but the cashier must still reach the shift panel
+    const value = ctxValue('error', answer({ shift: OPEN_SHIFT }))
+    const view = await renderBar(value)
+    expect(view.queryByRole('alert')).toBeNull()
+    expect(view.getByText('Caja principal · desde 12/11, 09:12')).toBeTruthy()
+    // The button that opens the shift panel (where the shift is closed) is there
+    expect(view.getByRole('button', { name: 'Ver el turno de Caja principal' })).toBeTruthy()
     fireEvent.click(view.getByRole('button', { name: 'Reintentar' }))
     expect(value.refresh).toHaveBeenCalledTimes(1)
   })
