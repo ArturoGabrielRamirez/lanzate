@@ -362,7 +362,7 @@ Se mueve `useOfflineOrderSync` (`features/sales/hooks/use-offline-order-sync.ts:
 ### 4.10 Conectividad (`ConnectivityProvider`, `useConnectivity`)
 
 - **Estados:** `online`, `offline` (`navigator.onLine === false`), `unreachable` (el navegador dice que hay red pero no llegamos al servidor).
-- **Comprobación:** `HEAD /api/health` (ruta nueva, sin base de datos, `Cache-Control: no-store`, 204) con tiempo de espera de 8 s (`HEALTH_CHECK_TIMEOUT_MS`; subido de 4 s por la revisión 1 de la etapa 7: `unreachable` deshabilita los botones y manda el cobro a la cola, así que una red lenta no debe parecer "sin conexión"; se vuelve a mirar en la prueba en aparatos de la etapa 8). Corre: al montar, en `online`/`offline`, al volver el foco, y cada 20 s mientras el estado no sea `online` o haya algo en la cola. El service worker no intercepta `/api/*`.
+- **Comprobación:** `HEAD /api/health` (ruta nueva, sin base de datos, `Cache-Control: no-store`, 204) con tiempo de espera de 8 s (`HEALTH_CHECK_TIMEOUT_MS`; subido de 4 s por la revisión 1 de la etapa 7: `unreachable` deshabilita los botones de solo lectura, así que una red lenta no debe parecer "sin conexión". *Aclaración tras la prueba manual del 2026-12-11: `unreachable` no desvía el cobro a la cola ni frena la subida de lo pendiente; el cobro siempre prueba primero el servidor y solo se encola si ese pedido falla, y la cola solo mira `navigator.onLine` antes de intentar subir*; se vuelve a mirar en la prueba en aparatos de la etapa 8). Corre: al montar, en `online`/`offline`, al volver el foco, y cada 20 s mientras el estado no sea `online` o haya algo en la cola. El service worker no intercepta `/api/*`.
 - **Por qué no `experimental.useOffline`:** ver 10.1.
 - **Quién la usa:** el indicador global, `OfflineBootstrap` (para disparar la precarga y la revalidación), `pos-header-indicators.tsx` y los botones de las pantallas de solo lectura.
 
@@ -571,11 +571,11 @@ Sin red `handleLogoutAction` no se puede llamar, y `signOut({ scope: 'local' })`
 
 ### 10.5 ✅ Safari/iPhone y navegadores: qué se promete y qué se documenta
 
-Lo siguiente es conocimiento general de las plataformas, **no verificado en este repo**; la etapa 8 lo prueba en aparatos reales y corrige este texto (la matriz vacía para completar está en `agent-os/audits/offline-pwa.md`, sección 5; **hasta que se complete, nada de esta lista está verificado**):
+Lo siguiente es conocimiento general de las plataformas; la etapa 8 lo prueba en aparatos reales y corrige este texto (la matriz para completar está en `agent-os/audits/offline-pwa.md`, sección 5). **Estado de la verificación al 2026-12-11:** solo se probó **Chrome 159 en Windows**, contra `localhost`, y ahí se confirmó que funcionan el service worker, Cache Storage, IndexedDB, Web Locks (`navigator.locks`), `navigator.storage.persist` y `GET_SERVE_INFO` (la franja "Estás viendo una copia guardada" aparece en el inicio del empleado sin red). **Todo lo demás de esta lista (Safari, iPhone, Firefox, Edge, Android) sigue sin verificar** y se prueba cuando la app esté en un servidor; el modo avión real tampoco fue concluyente en `localhost` (el servidor está en la misma computadora):
 - **Safari iOS y escritorio:** sin `beforeinstallprompt` (4.11). Instalar desde Compartir → "Agregar a inicio". Soporta service worker, Cache Storage, IndexedDB y Web Locks en versiones recientes (el POS ya usa Web Locks con respaldo).
 - **Datos del navegador en Safari:** el límite de 7 días sin uso borra datos de sitios (incluido IndexedDB y caché del service worker); **una app agregada a la pantalla de inicio no tiene ese límite**. Se pide `navigator.storage.persist()` y se informa en las instrucciones.
 - **iPhone, app instalada:** guarda sus datos y cookies **aparte** de Safari: pide iniciar sesión de nuevo y precarga otra vez (se avisa en las instrucciones).
-- **Chrome y Edge (Android y escritorio):** instalación con botón nativo; service worker completo.
+- **Chrome y Edge (Android y escritorio):** instalación con botón nativo; service worker completo. *Verificado en Chrome 159 de Windows (2026-12-11); Edge y Android sin probar.*
 - **Firefox:** service worker y caché sí; **instalar la app no existe en escritorio**. Se documenta la limitación (no se muestra el botón).
 - Chrome moderno no exige service worker para ofrecer instalar; si el botón no aparece en la etapa 1, la etapa 2a lo resuelve (se verifica a mano).
 
