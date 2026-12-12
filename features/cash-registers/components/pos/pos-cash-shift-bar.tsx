@@ -21,7 +21,7 @@ import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
  * - with a shift: "Caja principal · desde 12/11, 09:12"; a click opens the
  *   shift panel (`PosCashShiftPanel`, mounted once by the POS page);
  * - without one: "Sin turno" and "Abrir caja" (only for whoever can operate);
- * - a reload failed and there is no shift: a compact error with "Reintentar"; with a shift on the device (opened
+ * - a reload failed and there is no shift: "Sin turno" and "Abrir caja" next to "Reintentar"; with a shift on the device (opened
  *   without connection), the shift stays in "warning" next to "Reintentar" so it can still be closed.
  * No shortcut of its own (hallazgo 24).
  */
@@ -44,11 +44,17 @@ export function PosCashShiftBar() {
 
   // A failed reload with a shift on the device (opened without connection, or the last answer kept): the cashier
   // still has to reach the shift panel to close it, so the shift stays visible (in "warning") next to "Reintentar".
-  // Without a shift there is nothing to show but the error.
+  // Without a shift (the copy kept on the device says so) the cashier can still open one: "Sin turno" and
+  // "Abrir caja" next to "Reintentar", so a cold start without connection is not left without the button (row 28).
   if (status === 'error' && !shift) {
     return (
-      <div role="alert" className="flex items-center gap-1.5">
-        <Badge size="sm" variant="danger">{t('loadError')}</Badge>
+      <div className="flex items-center gap-1.5">
+        <Badge size="sm" variant="warning" tooltip={t('loadError')}>{t('noShift')}</Badge>
+        {data?.canOperate && (
+          <Button type="button" size="xs" startIcon={<Wallet className="size-3.5" />} onClick={() => setOpenDialogOpen(true)}>
+            {t('openRegister')}
+          </Button>
+        )}
         <Button type="button" variant="ghost" size="xs" onClick={() => void refresh()}>
           {t('retry')}
         </Button>

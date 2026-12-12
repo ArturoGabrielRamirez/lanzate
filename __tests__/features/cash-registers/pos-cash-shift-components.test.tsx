@@ -167,11 +167,11 @@ describe('PosCashShiftBar', () => {
     }
   })
 
-  it('a failed reload without a shift: compact error with "Reintentar" that reloads', async () => {
+  it('a failed reload without a shift: "Sin turno" with "Abrir caja" and "Reintentar" that reloads (row 28)', async () => {
     const value = ctxValue('error', answer())
     const view = await renderBar(value)
-    expect(view.getByRole('alert')).toBeTruthy()
-    expect(view.getByText('No se pudo cargar la caja')).toBeTruthy()
+    expect(view.getByText('Sin turno')).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Abrir caja' })).toBeTruthy()
     fireEvent.click(view.getByRole('button', { name: 'Reintentar' }))
     expect(value.refresh).toHaveBeenCalledTimes(1)
   })
