@@ -9055,6 +9055,9 @@
     "upgradeButton": "View plans",
     "quotaExceeded": "You have reached your plan's message limit for this month. To keep using Navi, upgrade your plan from the profile section.",
     "networkError": "Could not connect to the server. Please try again.",
+    "history": {
+      "loadError": "Couldn't load. Please try again later."
+    },
     "errors": {
       "processing": "Something went wrong processing your message.",
       "forbidden": "You don't have access to this store.",

@@ -538,6 +538,7 @@ export type PanelView = 'chat' | 'history' | 'conversation';
 
 export interface ListConversationsForStoreParams {
   storeId: string;
+  userId: string;
   limit?: number;
 }
 
