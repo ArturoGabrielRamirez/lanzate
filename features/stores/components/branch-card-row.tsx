@@ -6,6 +6,7 @@ import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Avatar } from "@/features/global/components/avatar/avatar";
+import { Badge } from "@/features/global/components/badge/badge";
 import {
     BaseCardContent,
     BaseCardExpandable,
@@ -94,9 +95,16 @@ export function BranchCardRow({
                         </Avatar>
                     }
                     title={
-                        <Link href={detailPath} className="hover:underline underline-offset-2 text-sm font-medium">
-                            {branch.name}
-                        </Link>
+                        <span className="flex min-w-0 items-center gap-2">
+                            <Link href={detailPath} className="min-w-0 truncate hover:underline underline-offset-2 text-sm font-medium">
+                                {branch.name}
+                            </Link>
+                            {branch.isMain && (
+                                <Badge variant="outline" size="sm" className="shrink-0">
+                                    {t('mainBadge')}
+                                </Badge>
+                            )}
+                        </span>
                     }
                     description={<span className="text-xs text-muted-foreground">{createdAt}</span>}
                 />

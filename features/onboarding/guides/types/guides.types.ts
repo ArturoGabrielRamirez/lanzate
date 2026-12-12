@@ -60,3 +60,37 @@ export interface GuideDialogProps {
   /** Lets the caller stop Radix from returning the focus to the trigger (`event.preventDefault()`). */
   onCloseAutoFocus?: (event: Event) => void;
 }
+
+/** Which concept a `ConceptExplainer` draws. The product-variants one is added by the "create product" stage. */
+export type ConceptVariant = 'storeBranch';
+
+export interface ConceptExplainerProps {
+  variant: ConceptVariant;
+  /** `full` shows a hint under every box; `compact` (the "?" panel) shows only the names. */
+  size?: 'full' | 'compact';
+}
+
+export interface ConceptHelpButtonProps {
+  variant: ConceptVariant;
+  /** Accessible name of the "?" button and title of its panel. */
+  label: string;
+}
+
+export interface StoreCreatedInfo {
+  name: string;
+  subdomain: string;
+}
+
+export interface StoreCreatedGuideContextValue {
+  /** Takes the turn in the guide manager BEFORE the store is created, so no tour starts on top of the screen. */
+  reserveStoreCreated: () => void;
+  /** Gives the reserved turn back (the action failed). */
+  cancelStoreCreated: () => void;
+  /** Opens the "your store is ready" screen (the turn was already reserved). */
+  showStoreCreated: (store: StoreCreatedInfo) => void;
+  /**
+   * Keeps the turn until the route changes from the one it had now, or until the safety timeout.
+   * For callers that are about to navigate away on their own.
+   */
+  releaseOnNavigation: () => void;
+}

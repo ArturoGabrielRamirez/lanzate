@@ -29,6 +29,9 @@ export const GUIDE_PRIORITY = {
 /** An account younger than this counts as "recent" (decision D1: the tour auto-starts only for them). */
 export const GUIDE_NEW_ACCOUNT_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 
+/** Safety net of "store ready": if the route never changes after the navigation request, the turn is released anyway. */
+export const STORE_CREATED_RELEASE_TIMEOUT_MS = 10_000;
+
 /** Name of the completion flag of a guide (the tour id passed to `onboarding-storage`). */
 export function guideStorageId(id: string): string {
   return `guide-${id}`;

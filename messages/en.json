@@ -89,6 +89,32 @@
         "step3": "Start selling",
         "step3Hint": "Get paid at the counter or online.",
         "ctaHint": "It takes less than a minute."
+      },
+      "storeBranch": {
+        "note": "Your store starts with a <b>main branch</b> (the place you sell from) and a main cash register. You can add more later.",
+        "helpLabel": "What is the main branch?"
+      },
+      "concept": {
+        "storeBranch": {
+          "store": "Your store",
+          "storeHint": "Your business on Lanzate: your products, your sales and your online store.",
+          "mainBadge": "Main",
+          "branch": "Main branch",
+          "branchHint": "The place you sell from. It carries your store's name.",
+          "register": "Main cash register",
+          "registerHint": "Where you take payments at the counter."
+        }
+      },
+      "storeCreated": {
+        "title": "Your store {name} is ready",
+        "created": "We created its main branch {name} and its main cash register.",
+        "onlineTitle": "Your online store",
+        "online": "It already lives at {url}.",
+        "nextTitle": "Next step",
+        "next": "Fill in your branch's address and opening hours.",
+        "go": "Manage my store",
+        "view": "View online store",
+        "copy": "Copy link"
       }
     },
     "naviCard": {
@@ -1444,6 +1470,7 @@
         },
         "messages": {
           "success": "Store created successfully. Redirecting to your store...",
+          "createdWithBranch": "Store created with its main branch",
           "loading": "Creating your store...",
           "redirecting": "Redirecting to your store..."
         },

@@ -93,6 +93,32 @@
         "step3": "Empezá a vender",
         "step3Hint": "Cobrá en el mostrador o por internet.",
         "ctaHint": "Te lleva menos de un minuto."
+      },
+      "storeBranch": {
+        "note": "Tu tienda arranca con una <b>sucursal principal</b> (el local desde el que vendés) y una caja principal. Después podés sumar más.",
+        "helpLabel": "¿Qué es la sucursal principal?"
+      },
+      "concept": {
+        "storeBranch": {
+          "store": "Tu tienda",
+          "storeHint": "Tu negocio en Lanzate: tus productos, tus ventas y tu tienda online.",
+          "mainBadge": "Principal",
+          "branch": "Sucursal principal",
+          "branchHint": "El local desde el que vendés. Lleva el nombre de tu tienda.",
+          "register": "Caja principal",
+          "registerHint": "Donde cobrás en el mostrador."
+        }
+      },
+      "storeCreated": {
+        "title": "Tu tienda {name} está lista",
+        "created": "Creamos su sucursal principal {name} y su caja principal.",
+        "onlineTitle": "Tu tienda online",
+        "online": "Ya existe en {url}.",
+        "nextTitle": "Siguiente paso",
+        "next": "Completá la dirección y los horarios de tu sucursal.",
+        "go": "Administrar mi tienda",
+        "view": "Ver tienda online",
+        "copy": "Copiar enlace"
       }
     },
     "naviCard": {
@@ -1422,7 +1448,7 @@
             "label": "Cobrar impuestos",
             "description": "Aplica un porcentaje de impuesto sobre tus ventas. Podés dejarlo apagado y activarlo más tarde desde el panel."
           },
-          "branchSetupHint": "Podés configurar la direccion y horarios de tu sucursal principal mas tarde desde el panel de tu tienda."
+          "branchSetupHint": "Podés configurar la dirección y los horarios de tu sucursal principal más tarde desde el panel de tu tienda."
         },
         "fulfillment": {
           "delivery": {
@@ -1448,6 +1474,7 @@
         },
         "messages": {
           "success": "Tienda creada exitosamente. Redirigiendo a tu tienda...",
+          "createdWithBranch": "Tienda creada con su sucursal principal",
           "loading": "Creando tu tienda...",
           "redirecting": "Redirigiendo a tu tienda..."
         },

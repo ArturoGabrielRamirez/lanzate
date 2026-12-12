@@ -8,6 +8,7 @@ import { OnboardingTourCard } from '@/features/onboarding/components/onboarding-
 import { OnboardingUserContext } from '@/features/onboarding/contexts/onboarding-user-context';
 import { TOUR_CLAIM_IDS } from '@/features/onboarding/guides/constants/guide-ids.constants';
 import { GuideManagerProvider, useGuideManager } from '@/features/onboarding/guides/providers/guide-manager-provider';
+import { StoreCreatedGuideProvider } from '@/features/onboarding/guides/providers/store-created-guide-provider';
 import type { OnboardingProviderProps } from '@/features/onboarding/types/onboarding.types';
 import { markOnboardingCompleted } from '@/features/onboarding/utils/onboarding-storage';
 
@@ -65,7 +66,7 @@ function OnboardingTourHost({ children, steps, userId }: OnboardingTourHostProps
 }
 
 /**
- * Mounts the guides and the NextStep tour for the private area. `steps` always contains
+ * Mounts the guides (the guide manager and the "store ready" screen) and the NextStep tour for the private area. `steps` always contains
  * BOTH the desktop and mobile tour definitions — useOnboardingTour.startTour()
  * picks which tour *name* to start based on viewport. The `steps` prop
  * itself must stay viewport-independent: swapping it based on useIsMobile()
@@ -90,9 +91,11 @@ export function OnboardingProvider({
   return (
     <OnboardingUserContext.Provider value={userValue}>
       <GuideManagerProvider>
-        <OnboardingTourHost steps={steps} userId={userId}>
-          {children}
-        </OnboardingTourHost>
+        <StoreCreatedGuideProvider>
+          <OnboardingTourHost steps={steps} userId={userId}>
+            {children}
+          </OnboardingTourHost>
+        </StoreCreatedGuideProvider>
       </GuideManagerProvider>
     </OnboardingUserContext.Provider>
   );

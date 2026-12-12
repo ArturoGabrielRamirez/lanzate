@@ -22,6 +22,7 @@ import type { BranchFulfillmentInput } from "@/features/stores/schemas/branch.sc
  */
 export function StoreFulfillmentStep() {
     const t = useTranslations("store.create.form.fulfillment");
+    const tFields = useTranslations("store.create.form.fields");
     const { values, setValues, setStepValid } = useCreateStoreContext();
 
     const methods = useForm<BranchFulfillmentInput>({
@@ -69,6 +70,7 @@ export function StoreFulfillmentStep() {
         <FormProvider {...methods}>
             <div className="space-y-4">
                 <StoreStepHint stepKey="fulfillment" />
+                <Text size="xs">{tFields("branchSetupHint")}</Text>
                 {toggles.some((toggle) => toggle.locked) && (
                     <Item
                         layout="horizontal"

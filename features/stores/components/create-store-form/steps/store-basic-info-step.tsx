@@ -1,14 +1,16 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Lock, Pencil, StoreIcon } from "lucide-react";
+import { Building2, Lock, Pencil, StoreIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
+import { Item } from "@/features/global/components/item/item";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { slugify } from "@/features/global/utils";
+import { ConceptHelpButton } from "@/features/onboarding/guides/components/concept-help-button";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
 import { StoreStepHint } from "@/features/stores/components/create-store-form/store-step-hint";
@@ -23,6 +25,7 @@ import type { CreateStoreBasicInfo } from "@/features/stores/types/create-store-
  */
 export function StoreBasicInfoStep() {
     const tForm = useTranslations("store.create.form");
+    const tBranch = useTranslations("onboarding.guides.storeBranch");
     const { values, setValues, setStepValid } = useCreateStoreContext();
     const { basicInfo } = values;
 
@@ -67,6 +70,21 @@ export function StoreBasicInfoStep() {
                     tooltip={tForm("fields.name.tooltip")}
                     startIcon={<StoreIcon className="h-4 w-4" />}
                     isRequired
+                />
+
+                {/* Always visible (not a first-time guide): the main branch is created with the store */}
+                <Item
+                    layout="horizontal"
+                    size="sm"
+                    padding="sm"
+                    rounded="none"
+                    iconRounded="none"
+                    variant="info"
+                    icon={<Building2 className="h-4 w-4" />}
+                    iconVariant="info"
+                    description={tBranch.rich("note", { b: (chunks) => <strong>{chunks}</strong> })}
+                    descriptionClassName="whitespace-normal overflow-visible"
+                    suffix={<ConceptHelpButton variant="storeBranch" label={tBranch("helpLabel")} />}
                 />
 
                 <InputField
