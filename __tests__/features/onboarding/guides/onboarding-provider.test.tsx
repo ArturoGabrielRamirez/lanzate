@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { useContext, useEffect } from 'react';
 
 import { render as rtlRender } from '@/__tests__/helpers/render-with-intl';
+import { OnboardingReplayContext } from '@/features/onboarding/contexts/onboarding-replay-context';
 import { OnboardingUserContext } from '@/features/onboarding/contexts/onboarding-user-context';
 import { GUIDE_PRIORITY, TOUR_CLAIM_IDS } from '@/features/onboarding/guides/constants/guide-ids.constants';
 import { useGuideManager } from '@/features/onboarding/guides/providers/guide-manager-provider';
@@ -143,5 +144,43 @@ describe('OnboardingTourHost (through OnboardingProvider)', () => {
     expect(isOnboardingCompleted('dashboard', USER)).toBe(false);
     expect(isOnboardingCompleted('operations', USER)).toBe(false);
     expect(seen.active).toBe(TOUR_CLAIM_IDS.dashboardTour);
+  });
+});
+
+describe('OnboardingProvider: replay request (stage 2B)', () => {
+  it('exposes replayRequested (false at first) and a setter that changes it; outside the provider it is inert', async () => {
+    const { OnboardingProvider } = await import('@/features/onboarding/components/onboarding-provider');
+    const api: { value: { replayRequested: boolean; setReplayRequested: (v: boolean) => void } | null } = { value: null };
+    function ReplayProbe() {
+      const value = useContext(OnboardingReplayContext);
+      useEffect(() => {
+        api.value = value;
+      });
+      return null;
+    }
+    rtlRender(
+      <OnboardingProvider steps={[]} userId={USER}>
+        <ReplayProbe />
+      </OnboardingProvider>,
+    );
+    expect(api.value?.replayRequested).toBe(false);
+    act(() => api.value?.setReplayRequested(true));
+    expect(api.value?.replayRequested).toBe(true);
+    act(() => api.value?.setReplayRequested(false));
+    expect(api.value?.replayRequested).toBe(false);
+  });
+
+  it('outside the provider the context is inert (false, setter does nothing)', () => {
+    const api: { value: { replayRequested: boolean; setReplayRequested: (v: boolean) => void } | null } = { value: null };
+    function ReplayProbe() {
+      const value = useContext(OnboardingReplayContext);
+      useEffect(() => {
+        api.value = value;
+      });
+      return null;
+    }
+    rtlRender(<ReplayProbe />);
+    expect(api.value?.replayRequested).toBe(false);
+    expect(() => api.value?.setReplayRequested(true)).not.toThrow();
   });
 });
