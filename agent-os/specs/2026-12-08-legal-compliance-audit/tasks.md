@@ -267,7 +267,7 @@ Estado: hecha (2026-12-12; 6 textos y README; sin segunda lectura de un verifica
 ---
 
 ## Etapa 14: Requisitos legales para el diseño de los comentarios
-Estado: pendiente
+Estado: hecha (2026-12-12; falta la prueba manual de Arturo: pasarle el documento a Horacio)
 **Depende de**: Etapa 12 (área 6 verificada)
 **Objetivo**: lista de lo que hay que decidir y cumplir antes de construir los comentarios.
 
@@ -284,7 +284,7 @@ Estado: pendiente
 ---
 
 ## Etapa 15: Registro de `06` y sección de cambios recomendados
-Estado: pendiente
+Estado: hecha (2026-12-12; 7 filas nuevas y sección 15 con 98 recomendaciones; el número de PR de la fila de Facebook no se pudo confirmar y quedó como observación)
 **Depende de**: Etapa 12 (la parte 1 no depende de la auditoría y puede hacerse antes)
 **Objetivo**: dejar el Registro al día con lo ya hecho y llevar lo que la auditoría recomienda a una sección propia, sin mezclar historial con recomendaciones.
 
@@ -310,7 +310,7 @@ El Registro de `06` es historial de cambios **hechos**, como `agent-os/refactor-
 ---
 
 ## Etapa 16: Actualización de `00` y `07`
-Estado: pendiente
+Estado: hecha (2026-12-12; 39 preguntas nuevas, 59 a 97, ubicadas por tema en A a G, I y J)
 **Depende de**: Etapas 12 y 14 (y 13 si hay preguntas nuevas que salgan de los textos)
 **Objetivo**: llevar el inventario a v0.116.0 y dejar la lista corta para la abogada.
 
@@ -327,7 +327,7 @@ Estado: pendiente
 ---
 
 ## Etapa 17: Plan de ramas y cierre
-Estado: pendiente
+Estado: hecha (2026-12-12; controles finales limpios; falta el informe final y el push con OK de Arturo)
 **Depende de**: Etapas 12 a 16
 **Objetivo**: ordenar las correcciones en ramas aparte para aprobar, y cerrar la rama.
 

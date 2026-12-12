@@ -100,9 +100,9 @@ Búsqueda: Grep `next/script|<Script[ >]|<script[ >]|googletagmanager|gtag\(|fbq
 | A-02-33 | Google Maps (`maps.google.com`) | `<iframe>` con la dirección de la sucursal en la URL (`maps.google.com/maps?q=<dirección>&output=embed`); el iframe de Google puede escribir sus cookies | quien abre el detalle de una sucursal (pantalla de administración, no pública) | `features/stores/components/branch-hero-card.tsx:13-27`; usado en `branch-detail-content.tsx:60` | verificado el iframe; cookies de Google: no verificado |
 | A-02-34 | `staticimgly.com` (modelos y WASM de `@imgly/background-removal`) | la imagen se procesa en el navegador, pero **la librería descarga sus modelos de ese CDN** porque no se le pasa `publicPath` | quien usa «quitar fondo» | `features/global/workers/background-removal.worker.ts:19-23` (sin `publicPath`); URL por defecto en `node_modules/@imgly/background-removal/dist/index.mjs` (`https://staticimgly.com/@imgly/background-removal-data/${PACKAGE_VERSION}/dist/`); `public/` no tiene modelos (carpetas `brand, fonts, logos, meta`) | verificado |
 | A-02-35 | Open Food Facts, UPCitemdb, ez-catalog | consultas de código de barras y fotos | el servidor (`lookup-barcode.service.ts`), no el navegador; las fotos de Open Food Facts pasan por el optimizador de Next (`next.config.ts:63-66`) | `features/products/services/lookup-barcode.service.ts:24,43,75,104` (líneas de los `fetch`; las URLs están en 25, 44, 73 y 104) | verificado |
-| A-02-36 | Google Fonts | **no** se pide al navegador: `next/font/google` aloja las fuentes en el propio dominio | — | `app/layout.tsx:2,11-12`; `node_modules/next/dist/docs/01-app/01-getting-started/13-fonts.md:96` | verificado |
+| A-02-36 | Google Fonts | **no** se pide al navegador: `next/font/google` aloja las fuentes en el propio dominio | n/a | `app/layout.tsx:2,11-12`; `node_modules/next/dist/docs/01-app/01-getting-started/13-fonts.md:96` | verificado |
 | A-02-37 | `lh3.googleusercontent.com`, `platform-lookaside.fbsbx.com`, `picsum.photos` | fotos de perfil de proveedores de login y de prueba, permitidas en el optimizador | servidor / navegador según la pantalla | `next.config.ts:41-62`; `picsum.photos` sin uso en `app, features, lib, components, hooks` (Grep `picsum`: solo `next.config.ts` y dos comentarios que dicen «Picsum» en `banner-presets.constants.ts:5,27`, sin URL; las 8 URLs son de Unsplash) | verificado la lista; uso real de `picsum`: «el texto de la lista existe y el código no lo usa» |
-| A-02-38 | Mercado Pago, Google (login), Meta (WhatsApp/Facebook) | navegación completa o servidor a servidor; ningún script embebido | — | ver 2.0 | verificado |
+| A-02-38 | Mercado Pago, Google (login), Meta (WhatsApp/Facebook) | navegación completa o servidor a servidor; ningún script embebido | n/a | ver 2.0 | verificado |
 
 ### 2.3 Comportamiento real del banner
 | ID | Qué hace | Evidencia | Estado |
@@ -126,7 +126,7 @@ Búsqueda: Grep `next/script|<Script[ >]|<script[ >]|googletagmanager|gtag\(|fbq
 | **Tienda pública `/s/<tienda>` y `<tienda>.lanzate.app`** | **no** | **no** | `app/[locale]/s/[subdomain]/layout.tsx:77-93` (sin `CookiePanel`); el pie de la tienda enlaza arrepentimiento y condiciones de venta (`features/storefront/components/storefront-footer.tsx:124-128`), sin cookies |
 | Administración `(private)` (tienda, perfil, POS) | no | no | Grep `CookiePanel`/`CookiePreferencesLink`: sin otros montajes |
 | Páginas `(legal)` de aceptación y `(print)` | no | no | `app/[locale]/(legal)/layout.tsx:11-15` |
-| Dominio propio de la tienda | no existe hoy | — | ver 2.0 |
+| Dominio propio de la tienda | no existe hoy | n/a | ver 2.0 |
 
 Como la elección vive en `localStorage` **del host**, la que se hace en `lanzate.app` no vale en `<tienda>.lanzate.app` (origen distinto) aunque hubiera banner.
 
@@ -154,7 +154,7 @@ Cada ítem con su fuente y si el código de hoy lo cumple. «Cumple», «a media
 | P-17 | Cookie del menú lateral única para tienda y perfil (`store_sidebar_collapsed`) | `refactor-log.md:81,292` | **cumple** en código; **falta en la Política** | A-02-08 |
 | P-18 | Marco público del 404 y del perfil público con el aviso de cookies | `refactor-log.md:206` y `:78` | **cumple** | `app/not-found.tsx:40`; `u/layout.tsx:63` |
 | P-19 | Navi guarda la tienda elegida por sesión del navegador (`sessionStorage`) y no para siempre | `branch-plan.md:647` (3v) | **cumple** | `navi-store-choice.utils.ts:10,18` |
-| P-20 | Reenviar a la abogada la lista de diferencias de la sección 14 de `06` junto con las preguntas 53 a 57 de `07` | `legal/06` línea 165; `07` G | **proceso pendiente** (anotado, no enviado) | — |
+| P-20 | Reenviar a la abogada la lista de diferencias de la sección 14 de `06` junto con las preguntas 53 a 57 de `07` | `legal/06` línea 165; `07` G | **proceso pendiente** (anotado, no enviado) | n/a |
 
 ### 2.6 Datos personales en el navegador (schema)
 Esta área no toca tablas del schema para guardar cookies: la elección de cookies no tiene tabla (A-02-46). La cookie `deletion_pending` refleja `User` (`prisma/schema.prisma:295`); su relación `onDelete` hacia `User` no aplica porque no es una tabla. Las tablas con datos personales que el POS sin conexión eventualmente escribe (`Order`, `prisma/schema.prisma:1244`, con `customerName/Email/Phone`) son de las áreas 1 y 3.
