@@ -135,9 +135,9 @@ Hecha en **Chrome 159 en Windows**, con `bun run build && bun start` contra `loc
 
 | Fila | Hallazgo | Prioridad |
 |---|---|---|
-| 21 | Tras abrir un turno sin red, la barra muestra "No se pudo cargar la caja" y no hay forma de cerrar el turno sin conexión | Alta. **Arreglado 2026-12-11** (sin commitear) |
+| 21 | Tras abrir un turno sin red, la barra muestra "No se pudo cargar la caja" y no hay forma de cerrar el turno sin conexión | Alta. **Arreglado y verificado en Chrome 2026-12-12** (abrir y cerrar turno offline, ambas operaciones subieron al volver la red) |
 | 20 | La lista de cajas se guarda recién al abrir el diálogo una vez con red; sin eso, sin internet dice "No se pudieron cargar las cajas" (pedido: precargarla en paralelo al abrir el POS) | Media |
-| 22 | Si se recarga el POS sin internet y vuelve la red sin evento `online`, la franja "Datos guardados" no desaparece sola (el POS no usa `useConnectivity`) | Media. **Arreglado 2026-12-11** (sin commitear) |
+| 22 | Si se recarga el POS sin internet y vuelve la red sin evento `online`, la franja "Datos guardados" no desaparece sola (el POS no usa `useConnectivity`) | Media. **Parcial** (2026-12-12): el POS ya reacciona a la transición de conectividad y dispara una carga (200), pero la franja no se limpia; falta diagnosticar con una compilación con logs |
 | 23 | Con la sesión vencida, la venta pendiente figura como "de otro usuario" y no como "para subir N pendientes" | Baja |
 | 24 | Cerrar sesión sin internet termina en la pantalla de error del navegador: el cierre local va a `/`, una página pública que el service worker no atiende | Baja |
 | 25 | Contraste de 3,11:1 en los botones con borde naranja en tema claro | Baja. No se tocó: decisión de diseño (token global) |
