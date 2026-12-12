@@ -132,4 +132,17 @@ describe('GuideDialog', () => {
     setup();
     expect(screen.queryByRole('button', { name: 'Crear mi tienda' })).toBeNull();
   });
+
+  it('the main button has the focus when it opens (Enter activates it)', () => {
+    setup({ primaryAction: { label: 'Crear mi tienda', onClick: () => {} } });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Crear mi tienda' }));
+  });
+
+  it('with the focus on the main button the first Esc closes the dialog (one onDismiss, no onClick)', () => {
+    const onClick = mock(() => {});
+    const { onDismiss } = setup({ primaryAction: { label: 'Crear mi tienda', onClick } });
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Escape', code: 'Escape' });
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
+  });
 });

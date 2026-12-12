@@ -93,6 +93,25 @@ describe('DashboardWelcomeDialog', () => {
     expect(flagSet()).toBe(false);
   });
 
+  it('shows the three general points of Lanzate with their titles and hints (stage 3b)', () => {
+    render(
+      <Wrapper>
+        <DashboardWelcomeDialog />
+      </Wrapper>,
+    );
+    expect(g.welcome.point1Title).toBe('Una tienda online para tus clientes');
+    expect(g.welcome.point2Title).toBe('Un lugar para vender en el mostrador');
+    expect(g.welcome.point3Title).toBe('Todo tu negocio ordenado en un solo panel');
+    for (const label of [
+      g.welcome.point1Title, g.welcome.point1,
+      g.welcome.point2Title, g.welcome.point2,
+      g.welcome.point3Title, g.welcome.point3,
+    ]) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  });
+
   it('is not shown when the flag is already set', () => {
     window.localStorage.setItem(`onboarding-tour-completed-guide-welcome-dialog-${USER}`, '1');
     render(
@@ -189,6 +208,28 @@ describe('DashboardWelcomeDialog', () => {
       await new Promise((resolve) => setTimeout(resolve, 600));
     });
     expect(clicks).toBe(0);
+    expect(flagSet()).toBe(true);
+  });
+
+  it('the focus is on "Crear mi tienda" when it opens (so Enter activates it)', () => {
+    render(
+      <Wrapper>
+        <DashboardWelcomeDialog />
+      </Wrapper>,
+    );
+    const cta = screen.getByRole('button', { name: g.welcome.cta });
+    expect(document.activeElement).toBe(cta);
+    expect(document.activeElement).not.toBe(screen.getByRole('button', { name: g.dialog.later }));
+  });
+
+  it('the first Esc closes it even with the focus on the main button', async () => {
+    render(
+      <Wrapper>
+        <DashboardWelcomeDialog />
+      </Wrapper>,
+    );
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Escape', code: 'Escape' });
+    await waitFor(() => expect(screen.queryByText(g.welcome.body)).toBeNull());
     expect(flagSet()).toBe(true);
   });
 });

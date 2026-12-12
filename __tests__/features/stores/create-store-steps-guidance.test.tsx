@@ -2,7 +2,7 @@
  * Create-store steps, first-time guidance (stage 3: G2)
  *
  * Step 1 always shows the "main branch" note (t.rich with <b>) and a "?" that opens the compact
- * diagram; step 4 shows the branchSetupHint. Real CreateStoreProvider, intl and PopoverDrawer.
+ * diagram inline (Collapsible); step 4 shows the branchSetupHint. Real CreateStoreProvider, intl and the inline Collapsible panel.
  */
 
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
@@ -12,7 +12,12 @@ import { render } from '@/__tests__/helpers/render-with-intl';
 import { CreateStoreProvider } from '@/features/stores/components/create-store-form/create-store-provider';
 import { StoreBasicInfoStep } from '@/features/stores/components/create-store-form/steps/store-basic-info-step';
 import { StoreFulfillmentStep } from '@/features/stores/components/create-store-form/steps/store-fulfillment-step';
+import en from '@/messages/en.json';
 import messages from '@/messages/es.json';
+
+// Radix Collapsible (the inline "?" panel) asks for requestAnimationFrame, which happy-dom doesn't provide
+globalThis.requestAnimationFrame ??= ((callback: FrameRequestCallback) => setTimeout(() => callback(0), 0) as unknown as number);
+globalThis.cancelAnimationFrame ??= ((handle: number) => clearTimeout(handle)) as typeof cancelAnimationFrame;
 
 afterEach(cleanup);
 
@@ -34,13 +39,24 @@ describe('StoreBasicInfoStep: main-branch note and "?"', () => {
     expect(container.textContent).toContain('una caja principal');
   });
 
+  it('the note says the main cash register is optional, in es and en (stage 3b)', () => {
+    const { container } = render(
+      <CreateStoreProvider>
+        <StoreBasicInfoStep />
+      </CreateStoreProvider>,
+    );
+    expect(container.textContent).toContain('una caja principal (opcional)');
+    expect(note.note).toContain('caja principal (opcional)');
+    expect(en.onboarding.guides.storeBranch.note).toContain('main cash register (optional)');
+  });
+
   it('has the "?" button with its accessible name and the diagram is closed at first', () => {
     render(
       <CreateStoreProvider>
         <StoreBasicInfoStep />
       </CreateStoreProvider>,
     );
-    expect(screen.getByRole('button', { name: note.helpLabel })).toBeTruthy();
+    expect(screen.getByRole('button', { name: note.helpLabel }).getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByText(concept.store)).toBeNull();
   });
 
@@ -55,12 +71,27 @@ describe('StoreBasicInfoStep: main-branch note and "?"', () => {
     expect(screen.getByText(concept.branch)).toBeTruthy();
     expect(screen.getByText(concept.register)).toBeTruthy();
     expect(screen.getByText(concept.mainBadge)).toBeTruthy();
+    expect(screen.getByText(concept.optionalBadge)).toBeTruthy();
     expect(screen.getByText(concept.storeHint)).toBeTruthy();
     expect(screen.getByText(concept.branchHint)).toBeTruthy();
     expect(screen.getByText(concept.registerHint)).toBeTruthy();
+    expect(screen.getByRole('button', { name: note.helpLabel }).getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('the opened panel is inside the step (portal={false}), so a dialog cannot clip or trap it away', async () => {
+  it('the "?" closes the diagram again', async () => {
+    render(
+      <CreateStoreProvider>
+        <StoreBasicInfoStep />
+      </CreateStoreProvider>,
+    );
+    const button = screen.getByRole('button', { name: note.helpLabel });
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.getByText(concept.store)).toBeTruthy());
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.queryByText(concept.store)).toBeNull());
+  });
+
+  it('the opened panel is inline inside the step (no portal), so a dialog cannot clip or trap it away', async () => {
     const { container } = render(
       <CreateStoreProvider>
         <StoreBasicInfoStep />

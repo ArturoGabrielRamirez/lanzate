@@ -1,0 +1,96 @@
+/**
+ * Messages of the stage 3b (welcome, store model dialog, storeBranch diagram): es / en parity.
+ * Same keys, same {placeholders} and <tags>, no Markdown, and the two texts that must (or must not) change.
+ */
+
+import { describe, expect, it } from 'bun:test';
+
+import en from '@/messages/en.json';
+import es from '@/messages/es.json';
+
+type Tree = { [key: string]: string | Tree };
+
+function leaves(tree: Tree, prefix = ''): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(tree)) {
+    const path = prefix ? `${prefix}.${key}` : key;
+    if (typeof value === 'string') out[path] = value;
+    else Object.assign(out, leaves(value, path));
+  }
+  return out;
+}
+
+const SCOPES = {
+  welcome: (m: typeof es) => m.onboarding.guides.welcome,
+  storeModel: (m: typeof es) => m.onboarding.guides.storeModel,
+  'concept.storeBranch': (m: typeof es) => m.onboarding.guides.concept.storeBranch,
+  storeBranch: (m: typeof es) => m.onboarding.guides.storeBranch,
+} as const;
+
+const EXPECTED_KEYS: Record<keyof typeof SCOPES, string[]> = {
+  welcome: ['title', 'body', 'point1Title', 'point1', 'point2Title', 'point2', 'point3Title', 'point3', 'cta'],
+  storeModel: ['title', 'intro', 'cta'],
+  'concept.storeBranch': ['store', 'storeHint', 'branch', 'branchHint', 'mainBadge', 'register', 'registerHint', 'optionalBadge'],
+  storeBranch: ['note', 'helpLabel'],
+};
+
+const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+const tags = (text: string) => [...text.matchAll(/<\/?(\w+)>/g)].map((m) => m[0]).sort();
+
+describe.each(Object.keys(SCOPES) as Array<keyof typeof SCOPES>)('%s', (scope) => {
+  const esScope = leaves(SCOPES[scope](es) as unknown as Tree);
+  const enScope = leaves(SCOPES[scope](en as unknown as typeof es) as unknown as Tree);
+
+  it('has the same keys in es and en, and they are the expected ones', () => {
+    expect(Object.keys(esScope).sort()).toEqual([...EXPECTED_KEYS[scope]].sort());
+    expect(Object.keys(enScope).sort()).toEqual(Object.keys(esScope).sort());
+  });
+
+  it('every text is non-empty in es and en', () => {
+    for (const key of Object.keys(esScope)) {
+      expect(esScope[key]?.trim().length).toBeGreaterThan(0);
+      expect(enScope[key]?.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it('same {placeholders} and <tags> in both languages, and no Markdown', () => {
+    for (const key of Object.keys(esScope)) {
+      expect(placeholders(enScope[key] as string)).toEqual(placeholders(esScope[key] as string));
+      expect(tags(enScope[key] as string)).toEqual(tags(esScope[key] as string));
+      expect(esScope[key]).not.toMatch(/\*\*|__|`/);
+      expect(enScope[key]).not.toMatch(/\*\*|__|`/);
+    }
+  });
+});
+
+describe('texts the stage 3b must set', () => {
+  it('the three welcome titles are the ones Horacio chose (es)', () => {
+    expect(es.onboarding.guides.welcome.point1Title).toBe('Una tienda online para tus clientes');
+    expect(es.onboarding.guides.welcome.point2Title).toBe('Un lugar para vender en el mostrador');
+    expect(es.onboarding.guides.welcome.point3Title).toBe('Todo tu negocio ordenado en un solo panel');
+  });
+
+  it('the storeBranch note says the main cash register is optional, in es and en', () => {
+    expect(es.onboarding.guides.storeBranch.note).toContain('caja principal (opcional)');
+    expect(en.onboarding.guides.storeBranch.note).toContain('main cash register (optional)');
+    expect(es.onboarding.guides.storeBranch.note).toContain('<b>sucursal principal</b>');
+    expect(en.onboarding.guides.storeBranch.note).toContain('<b>main branch</b>');
+  });
+
+  it('the badges are "Principal"/"Opcional" and "Main"/"Optional"', () => {
+    expect(es.onboarding.guides.concept.storeBranch.mainBadge).toBe('Principal');
+    expect(es.onboarding.guides.concept.storeBranch.optionalBadge).toBe('Opcional');
+    expect(en.onboarding.guides.concept.storeBranch.mainBadge).toBe('Main');
+    expect(en.onboarding.guides.concept.storeBranch.optionalBadge).toBe('Optional');
+  });
+
+  it('the register hint says it is optional', () => {
+    expect(es.onboarding.guides.concept.storeBranch.registerHint.toLowerCase()).toContain('opcional');
+    expect(en.onboarding.guides.concept.storeBranch.registerHint.toLowerCase()).toContain('optional');
+  });
+
+  it('storeCreated.created did not change (the real service still creates the "Caja principal")', () => {
+    expect(es.onboarding.guides.storeCreated.created).toBe('Creamos su sucursal principal {name} y su caja principal.');
+    expect(en.onboarding.guides.storeCreated.created).toBe('We created its main branch {name} and its main cash register.');
+  });
+});
