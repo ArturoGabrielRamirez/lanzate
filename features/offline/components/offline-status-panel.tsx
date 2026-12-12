@@ -158,7 +158,9 @@ export function OfflineStatusPanel({ open, onClose }: OfflineStatusPanelProps) {
               {needsLogin && (
                 <ListBanner
                   variant="destructive"
-                  message={t('needsLogin', { count: status.pendingCount + status.rejectedCount })}
+                  // With the session expired the device no longer knows whose items are waiting (no cookie): they are counted here
+                  // as what signing in again will upload, instead of as "from another user" (branch-plan row 23)
+                  message={t('needsLogin', { count: status.pendingCount + status.rejectedCount + status.otherOwnerCount })}
                   action={{ label: t('signIn'), href: AUTH_LOGIN_ROUTE }}
                 />
               )}
@@ -175,7 +177,7 @@ export function OfflineStatusPanel({ open, onClose }: OfflineStatusPanelProps) {
                 descriptionClassName="whitespace-normal overflow-visible"
               />
 
-              {status.otherOwnerCount > 0 && (
+              {status.otherOwnerCount > 0 && !needsLogin && (
                 <Text size="caption" tone="warning">
                   {t('otherOwner', { count: status.otherOwnerCount })}
                 </Text>

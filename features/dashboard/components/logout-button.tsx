@@ -1,7 +1,7 @@
 'use client';
 
 import { LogOut } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { handleLogoutAction } from '@/features/auth/actions/handle-logout.action';
@@ -9,6 +9,7 @@ import { Button } from "@/features/global/components/button/button";
 import { LAYOUT_HOME_ROUTE } from '@/features/layout/constants/routes';
 import { OfflineLogoutDialog } from '@/features/offline/components/offline-logout-dialog';
 import { useOfflineSafeLogout } from '@/features/offline/hooks/use-offline-safe-logout';
+import { getLocalLogoutDestination } from '@/features/offline/utils/get-local-logout-destination';
 
 /**
  * Logout Button Component
@@ -24,11 +25,12 @@ import { useOfflineSafeLogout } from '@/features/offline/hooks/use-offline-safe-
  */
 export function LogoutButton() {
   const t = useTranslations();
+  const locale = useLocale();
   const [error, setError] = useState<string | null>(null);
   const logout = useOfflineSafeLogout({
     logoutAction: handleLogoutAction,
     onServerSuccess: () => window.location.assign(LAYOUT_HOME_ROUTE),
-    onLocalSuccess: () => window.location.assign(LAYOUT_HOME_ROUTE),
+    onLocalSuccess: () => window.location.assign(getLocalLogoutDestination(locale, navigator.onLine)),
     onError: (message) => setError(message),
   });
 

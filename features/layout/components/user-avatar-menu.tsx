@@ -20,7 +20,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -39,6 +39,7 @@ import { InstallAppButton } from '@/features/offline/components/install-app-butt
 import { IosInstallInstructionsDialog } from '@/features/offline/components/ios-install-instructions-dialog';
 import { OfflineLogoutDialog } from '@/features/offline/components/offline-logout-dialog';
 import { useOfflineSafeLogout } from '@/features/offline/hooks/use-offline-safe-logout';
+import { getLocalLogoutDestination } from '@/features/offline/utils/get-local-logout-destination';
 import { useOnboardingTour } from '@/features/onboarding/hooks/use-onboarding-tour';
 import {
   DropDrawer,
@@ -55,6 +56,7 @@ import { Link } from '@/i18n/navigation';
 export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
   const router = useRouter();
   const t = useTranslations('layout.userMenu');
+  const locale = useLocale();
   const { startTour } = useOnboardingTour();
   const [iosInstructionsOpen, setIosInstructionsOpen] = useState(false);
 
@@ -72,7 +74,7 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
   const logout = useOfflineSafeLogout({
     logoutAction: handleLogoutAction,
     onServerSuccess: () => router.push(LAYOUT_HOME_ROUTE),
-    onLocalSuccess: () => window.location.assign(LAYOUT_HOME_ROUTE),
+    onLocalSuccess: () => window.location.assign(getLocalLogoutDestination(locale, navigator.onLine)),
     onError: () => toast.error(t('loggingOutError')),
   });
 

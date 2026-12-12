@@ -266,6 +266,13 @@ describe('OfflineStatusPanel: sign-in banner', () => {
     expect(screen.getByRole('link', { name: t.signIn }).getAttribute('href')).toMatch(/login/);
   });
 
+  it('needsLogin with items that no longer have a known owner (no cookie): they count as what signing in uploads, not as "of another user" (row 23)', () => {
+    renderPanel({ needsLogin: true, waitingOtherOwner: 1 });
+
+    expect(screen.getByText(/entrá de nuevo para subir 1 pendiente/)).toBeTruthy();
+    expect(screen.queryByText(/de otros? usuarios? esperando/)).toBeNull();
+  });
+
   it('no needsLogin: no banner', () => {
     renderPanel({ orders: [queuedSale('a')] });
 
