@@ -251,3 +251,15 @@ Zona de Horacio (capa social, `/u`, tienda pública). El informe incluye 2.x (PS
 Notas: `branch-plan.md` no tiene entradas desde v0.105.38 ni nada de la capa social; no hay spec de Horacio para el PR #594; `launch-roadmap-2026-11.md:116` (R-37) dice «ya hay tablas de comentarios» y es falso (Grep de `Comment|Report|Block|Flag` en el modelo: 0); `legal/06` no tiene filas de la capa social. Lanzamiento público previsto para el 14 al 18 de diciembre.
 
 Decisiones para Arturo y Horacio: ¿perfil privado por defecto? ¿edad exigida en toda la capa social? ¿se oculta la pestaña e interruptor de «Comentarios» hasta que existan? ¿finalidad y plazo de `LikeEvent`? ¿qué se hace con la reputación anunciada? ¿hay reseñas o perfiles reales en producción?
+
+## Correcciones de la verificación cruzada de la ola B (2026-12-12)
+
+Las cuatro áreas quedaron «aprobada con correcciones» (0% a 9,7% erróneas; 6,5% a 17,6% entre erróneas e imprecisas; umbral 15%/30%). Detalle en `verificacion/`. Cambios que afectan las tablas de arriba:
+- **L-03-16 baja de «bloquea lanzar» a «corregir pronto (condicionada)».** El texto vigente del art. 34 de la Ley 24.240 dice 10 días corridos (sustituido por la Ley 26.361, B.O. 7/4/2008; leído en InfoLEG el 2026-12-12 vía resumidor, a reconfirmar). Ya no hay contradicción con la app; queda la brecha del punto de partida del plazo (el código cuenta desde el pedido, `withdrawal-request.constants.ts:5-6`, `is-withdrawal-late.ts:4-6`; la fuente, desde la entrega o la celebración del contrato). Área 3 queda con 6 «bloquea lanzar» (L-03-01 a L-03-06).
+- L-03-06 / `orders-unclaim`: existe `unclaim-order.action.ts` (sin botón en componentes); falta el camino del comprador.
+- L-04-13: el mail de cierre sí dice que es permanente; la brecha es que la suscripción sigue cobrándose y el cierre forzado no avisa a compradores. Sigue «bloquea cobrar».
+- L-04-04: el porcentaje de comisión se ve en la tarjeta de MP y en la pestaña QR del POS, ambos solo con MP conectado.
+- H-04: marcador pendiente en `provisional/03-politica-de-cookies.md:37` (pasa al área 2).
+- L-06-06: la edad se exige al dar sesión en el dominio de una tienda (`issue-store-session.service.ts:116-126`); la brecha se acota a `/u` y a las acciones con sesión del dominio raíz. Se mantiene «bloquea lanzar» para esos casos (decisión del coordinador).
+- L-06-03: el error de id de reseñas queda probado por el schema (`User.id` cuid vs `supabaseId`); falta solo prueba de ejecución.
+- L-08-08: «Mi plan» muestra «Tokens IA por mes» que solo el escaneo y «crear con IA» hacen cumplir; Navi y el bot solo cuentan. Refuerza «bloquea cobrar».

@@ -137,7 +137,7 @@ Estado: hecha (2026-12-12, verificadas las áreas 1, 2, 5 y 7: aprobadas con cor
 Reciben los informes ya verificados de la ola A como contexto (sin tratarlos como evidencia).
 
 ### Etapa 7: Área 3, compra en tienda (consumidor)
-Estado: pendiente
+Estado: hecha (2026-12-12)
 **Depende de**: Etapa 6
 **Objetivo**: saber si el comprador recibe la información y los derechos que los textos le prometen.
 
@@ -155,7 +155,7 @@ Estado: pendiente
 **Prueba manual (Arturo)**: comprar en una tienda de prueba hasta la confirmación y ver si lo que el informe dice que aparece, aparece.
 
 ### Etapa 8: Área 4, titular de tienda frente a Lanzate (Términos)
-Estado: pendiente
+Estado: hecha (2026-12-12)
 **Depende de**: Etapa 6
 **Objetivo**: cotejar lo que los Términos le prometen y le exigen al titular con lo que Lanzate hace y puede cumplir.
 
@@ -171,7 +171,7 @@ Estado: pendiente
 **Prueba manual (Arturo)**: revisar las brechas de planes y comisión contra lo que él sabe que se va a cobrar.
 
 ### Etapa 9: Área 6, contenido de usuarios y capa social
-Estado: pendiente
+Estado: hecha (2026-12-12)
 **Depende de**: Etapa 6
 **Objetivo**: auditar la capa social que ya existe y reunir lo que hay que decidir antes de construir los comentarios.
 
@@ -190,7 +190,7 @@ Estado: pendiente
 **Prueba manual (Arturo)**: con una cuenta de prueba, ver el perfil público desde un navegador sin sesión y comparar lo que se ve con la tabla de visibilidad.
 
 ### Etapa 10: Área 8, asistente de IA y WhatsApp
-Estado: pendiente
+Estado: hecha (2026-12-12)
 **Depende de**: Etapa 6
 **Objetivo**: saber qué datos van a los proveedores de IA y a WhatsApp, cuánto se guardan y qué se le avisa a la persona.
 
@@ -207,7 +207,7 @@ Estado: pendiente
 **Prueba manual (Arturo)**: enviar un mensaje de prueba al bot y a Navi y ver qué aviso aparece; compararlo con el informe.
 
 ### Etapa 11: Verificación cruzada de la ola B
-Estado: pendiente
+Estado: hecha (2026-12-12)
 **Depende de**: Etapas 7, 8, 9 y 10
 **Objetivo**: igual que la etapa 6, para las áreas 3, 4, 6 y 8.
 
