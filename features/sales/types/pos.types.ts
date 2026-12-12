@@ -119,6 +119,11 @@ export interface PosVariantResult {
   variantLabel: string | null
   /** A digital product (Product.isDigital): one per sale, and the sale needs the buyer's email. */
   isDigital: boolean
+  /**
+   * The stock comes from the catalog saved on the device (no connection), not from the server: it may be old, so it
+   * is shown but never used to refuse a sale (the server re-checks when the sale uploads).
+   */
+  isStockFromSaved?: boolean
 }
 
 export interface PosTopProduct {

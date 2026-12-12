@@ -3405,6 +3405,14 @@
           "confirmSave": "Guardar orden",
           "confirm": "Confirmar venta",
           "waitingMpQr": "Esperando confirmación del pago por QR",
+          "blocked": {
+            "customer": "Completá el cliente para continuar",
+            "waitingMpQr": "Esperando que se confirme el pago por QR",
+            "digitalEmail": "Completá el email del cliente para continuar",
+            "deliveryAddress": "Completá la dirección de entrega para continuar",
+            "deposit": "Cobrá una seña para reservar",
+            "payment": "El importe cobrado no cubre el total"
+          },
           "depositRequired": "Para reservar sin \"pagar después\" habilitado, cobrá una seña.",
           "pickupBranchShort": "Sin stock suficiente en {branch} para retirar: {products}. Elegí otra sucursal o ajustá las cantidades.",
           "pickupBranchShortLine": "{product} ({count, plural, =0 {no quedan} one {queda #} other {quedan #}})",
@@ -5352,6 +5360,7 @@
       "supportPanel": "Panel de soporte",
       "legalEditor": "Editor de legales",
       "loggingOut": "Cerrando sesión...",
+      "loggingOutError": "No se pudo cerrar la sesión.",
       "openMenuTooltip": "Hacé clic para ver más opciones",
       "replayTour": "Repetir Recorrido",
       "logout": "Cerrar Sesión"
@@ -5376,6 +5385,96 @@
     "floatingNav": {
       "label": "Navegación principal",
       "back": "Volver"
+    }
+  },
+  "offline": {
+    "logout": {
+      "unknownTitle": "No pudimos revisar tus cambios pendientes",
+      "unknownDescription": "Si hay operaciones sin subir en este dispositivo, se conservarán al cerrar sesión.",
+      "pendingTitle": "Hay cambios pendientes",
+      "pendingDescription": "{count, plural, one {Hay # operación pendiente} other {Hay # operaciones pendientes}} en este dispositivo. La cola se conservará al cerrar sesión.",
+      "confirm": "Cerrar sesión igual",
+      "cancel": "Cancelar",
+      "error": "No se pudo cerrar la sesión."
+    },
+    "session": {
+      "accessLost": "Perdiste acceso a «{store}»",
+      "expired": "Tu sesión venció. Volvé a iniciar sesión."
+    },
+    "install": {
+      "menuItem": "Instalar la app",
+      "button": "Instalar la app",
+      "installed": "App instalada",
+      "close": "Entendido",
+      "iosTitle": "Instalá Lanzate en tu iPhone",
+      "iosIntro": "Safari no tiene un botón de instalar. Agregá Lanzate a tu pantalla de inicio en tres pasos.",
+      "iosStep1": "Tocá Compartir",
+      "iosStep2": "Elegí «Agregar a inicio»",
+      "iosStep3": "Tocá Agregar",
+      "iosLoginNote": "La app instalada empieza sin sesión: tenés que entrar de nuevo.",
+      "iosOtherBrowser": "Si no ves «Agregar a inicio», abrí esta página en Safari."
+    },
+    "page": {
+      "title": "Sin conexión",
+      "description": "No pudimos abrir esta pantalla porque no hay conexión y todavía no está guardada en este dispositivo. Volvé a intentar cuando tengas internet.",
+      "retry": "Reintentar",
+      "goSell": "Ir a vender",
+      "goHome": "Ir al inicio",
+      "notSaved": "Esta pantalla todavía no está guardada en este dispositivo.",
+      "noDataYet": "Todavía no hay datos guardados. Conectate una vez para poder usar esto sin conexión."
+    },
+    "pos": {
+      "noDataTitle": "Todavía no hay datos guardados",
+      "noDataDescription": "Conectate una vez para que el punto de venta guarde tus tiendas y productos y puedas vender sin conexión.",
+      "retry": "Reintentar",
+      "retryFailed": "Todavía no hay conexión. Probá de nuevo en unos segundos.",
+      "usingSaved": "Estás usando datos guardados en este dispositivo.",
+      "mpNeedsConnection": "Sin conexión no se puede confirmar un pago con Mercado Pago. Cobrá con otro medio o con el alias, y confirmá a mano que llegó.",
+      "mpOfflineShort": "Sin conexión"
+    },
+    "saved": {
+      "title": "Datos guardados",
+      "copyTitle": "Estás viendo una copia guardada",
+      "updatedAgo": "Actualizado {ago}",
+      "refresh": "Actualizar",
+      "readOnly": "Solo lectura: necesita conexión para guardar cambios",
+      "backOnline": "Ya hay conexión: actualizá para ver lo último",
+      "needsConnection": "Necesita conexión"
+    },
+    "status": {
+      "idle": "Sin pendientes",
+      "offline": "Sin conexión · lo que hagas se guarda y se sube solo",
+      "pending": "{count, plural, one {# pendiente de subir} other {# pendientes de subir}}",
+      "synced": "{count, plural, one {Se subió #} other {Se subieron #}}",
+      "rejected": "{count, plural, one {# rechazada: revisala} other {# rechazadas: revisalas}}",
+      "needsLogin": "{count, plural, =0 {Tu sesión venció: entrá de nuevo} one {Tu sesión venció: entrá de nuevo para subir # pendiente} other {Tu sesión venció: entrá de nuevo para subir # pendientes}}",
+      "signIn": "Entrar de nuevo",
+      "otherOwner": "{count, plural, one {# operación de otro usuario esperando: se sube cuando esa cuenta entre} other {# operaciones de otros usuarios esperando: se suben cuando esas cuentas entren}}",
+      "panelTitle": "Estado sin conexión",
+      "panelDescription": "Qué quedó guardado en este dispositivo y qué falta subir.",
+      "close": "Cerrar",
+      "connectionOnline": "Con conexión",
+      "connectionOffline": "Sin conexión",
+      "connectionUnreachable": "Hay red, pero no llegamos al servidor",
+      "ready": "Listo para trabajar sin conexión",
+      "preparing": "Preparando los datos para trabajar sin conexión…",
+      "notReady": "Todavía no está todo guardado para trabajar sin conexión",
+      "notReadyMissing": "Falta el catálogo de «{stores}»",
+      "emptyQueue": "No hay nada pendiente en este dispositivo",
+      "syncing": "Subiendo",
+      "sectionPending": "Pendientes",
+      "sectionRejected": "Rechazadas",
+      "sectionSynced": "Sincronizadas",
+      "syncedSale": "Venta #{number}",
+      "syncedOpen": "Apertura de turno",
+      "syncedClose": "Cierre de turno · {amount}",
+      "syncedIncome": "Ingreso de caja · {amount}",
+      "syncedExpense": "Egreso de caja · {amount}",
+      "viewOrder": "Ver la orden",
+      "reviewOrderHint": "Revisá la orden por si tiene avisos.",
+      "noSavedData": "Todavía no hay datos guardados",
+      "refresh": "Actualizar",
+      "refreshing": "Actualizando"
     }
   },
   "orders": {

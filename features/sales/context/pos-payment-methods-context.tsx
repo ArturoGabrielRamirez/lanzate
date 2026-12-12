@@ -42,7 +42,7 @@ interface MethodsTarget {
 export function PosPaymentMethodsProvider({ children }: { children: React.ReactNode }) {
   const { selectedStore } = useSelectedStore()
   const { selectedBranch } = useSelectedBranch()
-  const { storeData, refreshCheckoutData } = usePosStartup()
+  const { storeData, refreshCheckoutData, setMethodsSavedAt } = usePosStartup()
   const storeId = selectedStore?.id
   const branchId = selectedBranch?.id
 
@@ -130,9 +130,16 @@ export function PosPaymentMethodsProvider({ children }: { children: React.ReactN
       const latest = stateRef.current
       // A silent refresh that fails keeps the last real list and its age; the next refresh retries
       if (mode === 'quiet' && status !== 'ready' && latest.key === requestKey && latest.status === 'ready') return
-      publish({ key: requestKey, status, methods, loadedAt: status === 'ready' ? Date.now() : null })
+      // Same for a silent refresh that only found the copy on the device: what is on screen is as good or better
+      if (mode === 'quiet' && outcome.fromSavedAt && latest.key === requestKey && latest.status === 'ready') return
+      // A list that came from the device (no response) is published as already stale: the next opening of the
+      // checkout, or the network coming back, asks for the real one
+      const loadedAt = status !== 'ready' ? null : outcome.fromSavedAt ? 0 : Date.now()
+      publish({ key: requestKey, status, methods, loadedAt })
+      // Only what is really on screen counts for the "saved data" strip
+      setMethodsSavedAt?.(requestStoreId, status === 'ready' ? (outcome.fromSavedAt ?? null) : null)
     },
-    [publish],
+    [publish, setMethodsSavedAt],
   )
 
   // Asks only if nothing is on its way for this key and there is no usable state: the state is of
@@ -204,6 +211,15 @@ export function PosPaymentMethodsProvider({ children }: { children: React.ReactN
     },
     [load, missingCheckoutData],
   )
+
+  // The network came back while the list on screen is the one saved on the device (`loadedAt: 0`): ask for the real one
+  useEffect(() => {
+    const onOnline = () => {
+      if (stateRef.current.status === 'ready' && stateRef.current.loadedAt === 0) ensureFresh('open')
+    }
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
+  }, [ensureFresh])
 
   const reload = useCallback(() => {
     if (!targetRef.current) return

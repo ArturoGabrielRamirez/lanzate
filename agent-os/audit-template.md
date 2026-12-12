@@ -11,8 +11,9 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 2. Completar el encabezado
 3. Leer la spec en `agent-os/specs/<feature>.md` si existe
 4. Recorrer cada sección — marcar ✅ si está cubierto, ⚠️ si es parcial, ❌ si falta, N/A si no aplica
-5. Para cada ⚠️ o ❌, abrir un ítem en el backlog de `branch-plan.md`
+5. Para cada ⚠️ o ❌ que no se arregle en la misma rama, sumar una fila a la tabla **"Abierto"** de `agent-os/branch-plan.md` (prioridad, con quién hablarlo y cómo se verificó). Si es de UI o de componentes globales, va en la sección 6 de `agent-os/refactor-log.md`. Un pendiente vive en un solo lugar, y el archivo de la auditoría solo lo describe y enlaza.
 6. No mergear si hay ❌ en Auth/Permisos o Integridad de Datos
+7. Al cerrar la rama, volver a la tabla "Abierto" y tachar o borrar las filas que esta rama resolvió; lo cerrado queda en `agent-os/branch-history.md`
 
 ---
 

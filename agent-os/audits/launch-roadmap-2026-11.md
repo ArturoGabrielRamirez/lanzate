@@ -125,6 +125,12 @@ Responsable: **A** = Arturo con Claude, **H** = Horacio, **A/H** = se acuerda.
 | R-50 | Legales: recuperarlos o redactar términos, privacidad, cookies, devoluciones y arrepentimiento | A | M + externo | Claude arma la estructura; **la revisión legal la tiene que hacer alguien matriculado** **Estado 2026-11-23:** borradores en `agent-os/legal/` (00 a 06) y versiones provisorias de Términos, Privacidad y Cookies en `agent-os/legal/provisional/`; falta la revisión de la abogada, definir la sociedad titular y una página pública de planes. |
 | R-51 | Que el mail llegue con el logo de Lanzate | A | S | A verificar |
 
+### Offline y PWA · hacerlo antes del lanzamiento (decisión D2 de la fase, 2026-12-05)
+
+| ID | Ítem | Resp. | Tam. | Notas |
+|---|---|---|---|---|
+| R-67 | Offline y PWA, fase 1: app instalable, POS y cajas que abren y venden sin conexión, inicios en solo lectura, precarga, indicador global y limpieza al cerrar sesión o perder una tienda | A/H | L | Rama `feature/offline-compliance` (solo local por ahora). Spec: `specs/2026-12-05-offline-pwa-compliance/`; auditoría y resultado de la prueba: `audits/offline-pwa.md`. **Estado 2026-12-11:** código de las etapas 1 a 8 hecho, con tests, y probado a mano en Chrome 159 de Windows contra `localhost`. **Falta:** decidir los hallazgos de `branch-plan.md` filas 23 a 26 (la 20 queda como refactorización a futuro), probar en un servidor externo (el modo avión real no es concluyente en `localhost`) y en otros aparatos (iPhone, Safari, Firefox, Edge, Android), y avisar a Arturo (shell, menú, mensajes, auth) y a Horacio (POS y cajas) antes del merge. Por la decisión D2 del spec, el lanzamiento público o la beta se mueve hasta terminar las 9 etapas |
+
 ### Después del lanzamiento, o validar con usuarios
 
 | ID | Ítem | Notas |

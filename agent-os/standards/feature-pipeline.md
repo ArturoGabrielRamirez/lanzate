@@ -8,6 +8,7 @@ no se llaman entre sí, le devuelven su informe al coordinador.
 
 | Agente | Hace | Nunca hace |
 |---|---|---|
+| `feature-interviewer` | Entrevista al usuario (en rondas, a través del coordinador) a partir de su idea y escribe `planning/requirements.md` | Diseñar la solución técnica; tocar código; escribir fuera de `planning/` |
 | `feature-plan-writer` | Escribe y corrige `spec.md` (diseño técnico) y `tasks.md` (etapas) | Tocar código de la app |
 | `feature-plan-reviewer` | Revisa el plan contra los requisitos y el código real. Deja un informe | Editar el plan; tocar código |
 | `feature-implementer` | Implementa **una** etapa de `tasks.md` | Escribir tests; cambiar el plan sin avisar; hacer commits |
@@ -21,6 +22,9 @@ hace los commits.
 
 ```
 agent-os/specs/<AAAA-MM-DD>-<slug>/
+  planning/initial-idea.md       el pedido original del usuario, textual (fase 0)
+  planning/interview.md          registro de la entrevista, ronda por ronda (fase 0)
+  planning/visuals/              mockups y capturas, si hay
   planning/requirements.md       requisitos de producto (decisiones del usuario: ✅ / 💡 / ❓)
   spec.md                        diseño técnico
   tasks.md                       etapas, con su estado

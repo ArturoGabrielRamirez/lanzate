@@ -3,6 +3,7 @@ import { IndustrialLandingFooter } from '@/features/landing/components/industria
 import { IndustrialLandingHeader } from '@/features/landing/components/industrial/landing-header';
 import { LAYOUT_PRIVACY_ROUTE, LAYOUT_TERMS_ROUTE } from '@/features/layout/constants/routes';
 import type { PublicShellProps } from '@/features/layout/types/public-shell.types';
+import { OfflineSessionWatcher } from '@/features/offline/components/offline-session-watcher';
 
 /**
  * PublicShell
@@ -15,6 +16,9 @@ import type { PublicShellProps } from '@/features/layout/types/public-shell.type
 export function PublicShell({ children }: PublicShellProps) {
   return (
     <>
+      {/* Safety net: with no session cookie, the pages saved for offline use are cleared (never on the storefront) */}
+      <OfflineSessionWatcher />
+
       {/* Background pattern layer: subtle grid with primary color tint */}
       <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
 

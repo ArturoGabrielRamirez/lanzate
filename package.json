@@ -4,10 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "next build && bun scripts/build-service-worker.ts",
+    "build:sw": "bun scripts/build-service-worker.ts",
     "start": "next start",
     "lint": "eslint . --fix",
     "emails:supabase": "bun scripts/build-supabase-email-templates.tsx",
+    "icons:pwa": "bun scripts/generate-pwa-icons.ts",
     "test": "bun scripts/run-unit-tests.ts",
     "test:db": "bun scripts/run-db-tests.ts",
     "storybook": "storybook dev -p 6006",

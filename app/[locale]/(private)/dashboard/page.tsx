@@ -12,6 +12,7 @@ import { DashboardModeProvider } from "@/features/dashboard/providers/dashboard-
 import { Text } from "@/features/global/components/typography/text/text";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { MpReauthAlertBanner } from "@/features/marketplace/components/mp-reauth-alert-banner";
+import { SavedCopyBanner } from "@/features/offline/components/saved-copy-banner";
 
 import type { Metadata } from "next";
 
@@ -81,6 +82,8 @@ export default async function DashboardPage() {
     <DashboardModeProvider>
       <BlueprintFrame tag={tag} rev={<DashboardModeToggle />} wide fillHeight fixedPadding>
         <div className="flex flex-col gap-6 px-4 py-4">
+          {/* Only when this page is the copy saved on the device (offline stage 6) */}
+          <SavedCopyBanner />
           <DashboardModeContent
             sellingContent={
               <>

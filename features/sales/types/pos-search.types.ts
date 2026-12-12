@@ -19,6 +19,8 @@ export interface PosSearchVariant {
   campaign: { effectivePrice: number; eventName: string } | null
   /** Null when the stock part failed or there is no branch: the client uses `rawBranchStock`. */
   stock: { tracked: boolean; available: number; expired: number } | null
+  /** `rawBranchStock` comes from the catalog saved on the device (no connection): display only, never blocks a sale. */
+  isStockFromSaved?: boolean
 }
 
 export interface PosSearchProduct {

@@ -202,6 +202,7 @@ export async function proxy(request: NextRequest) {
  * - /auth/callback (OAuth callback - needs special handling)
  * - /auth/confirm (password-reset email link - verified on the server, then redirects with the locale)
  * - /auth/store-session (store session handoff routes: no locale, no rewrite, no intl redirect)
+ * - /sw.js and /manifest.webmanifest (PWA files: no locale redirect, no auth)
  * - Static file extensions (.svg, .png, .jpg, .jpeg, .gif, .webp)
  *
  * Including all other routes ensures locale routing, authentication state,
@@ -210,6 +211,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Match all routes except static files, API routes, and Next.js internals
-    '/((?!api|_next/static|_next/image|favicon.ico|auth/callback|auth/confirm|auth/store-session|.*\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|auth/callback|auth/confirm|auth/store-session|sw\\.js|manifest\\.webmanifest|.*\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

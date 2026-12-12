@@ -25,6 +25,7 @@ export function mapPosSearchResults(products: PosSearchProduct[]): PosVariantRes
       imageUrl: product.imageUrl,
       isDigital: product.isDigital,
       variantLabel: variant.label,
+      ...(variant.isStockFromSaved ? { isStockFromSaved: true } : {}),
     })),
   )
 }

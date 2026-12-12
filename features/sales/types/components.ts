@@ -149,6 +149,8 @@ export interface PaymentItemProps {
   multiplePaymentsEnabled: boolean
   /** Drives the loading row and, on `error`, the description of the payment row. */
   methodsStatus: PosMethodsStatus
+  /** Mercado Pago chosen with data saved on the device: the item turns blue and says "no connection". */
+  mpOffline?: boolean
 }
 
 export interface BranchItemProps {
