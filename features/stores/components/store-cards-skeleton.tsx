@@ -6,7 +6,7 @@ import type { StoreCardsSkeletonProps } from "@/features/stores/types/store-card
 /** Loading twin of a store card: the data-plate strip, the logo with name and description, and the action icons. */
 function StoreCardSkeleton() {
     return (
-        <IndustrialCard
+        <IndustrialCard tone="raised"
             tag={<Skeleton className="h-2.5 w-20 rounded-xs" />}
             rev={<Skeleton className="h-2.5 w-14 rounded-xs" />}
             grainy
@@ -33,7 +33,27 @@ function StoreCardSkeleton() {
 /** Loading twin of the "new store" card: tag, icon, title, subtitle and the create button. */
 function NewStoreCardSkeleton() {
     return (
-        <IndustrialCard tag={<Skeleton className="h-2.5 w-24 rounded-xs" />} grainy className="min-h-30">
+        <IndustrialCard tone="raised" tag={<Skeleton className="h-2.5 w-24 rounded-xs" />} grainy className="min-h-30">
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4">
+                <Skeleton className="size-16 rounded-md" />
+                <div className="flex flex-col items-center gap-2">
+                    <Skeleton className="h-4 w-28" />
+                    <Skeleton className="h-3 w-40" />
+                </div>
+                <Skeleton className="h-8 w-28 rounded-md" />
+            </div>
+        </IndustrialCard>
+    )
+}
+
+/** Loading twin of the "first store" card: same layout as the new store card, full width on mobile. */
+function FirstStoreCardSkeleton() {
+    return (
+        <IndustrialCard tone="raised"
+            tag={<Skeleton className="h-2.5 w-24 rounded-xs" />}
+            grainy
+            className="col-span-2 min-h-30 lg:col-span-1"
+        >
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4">
                 <Skeleton className="size-16 rounded-md" />
                 <div className="flex flex-col items-center gap-2">
@@ -49,7 +69,7 @@ function NewStoreCardSkeleton() {
 /** Loading twin of the Navi card, which only exists on large screens, pinned to the third column. */
 function NaviCardSkeleton() {
     return (
-        <IndustrialCard
+        <IndustrialCard tone="raised"
             tag={<Skeleton className="h-2.5 w-12 rounded-xs" />}
             grainy
             className="hidden lg:col-start-3 lg:flex lg:[grid-row:1]"
@@ -69,13 +89,19 @@ function NaviCardSkeleton() {
  * The grid of store cards while it loads, with the same columns and row height as StoresGrid:
  * store cards, the "new store" card and, on the dashboard, the Navi card.
  */
-function StoreCardsSkeleton({ storeCards = STORE_CARDS_SKELETON_COUNT, showNaviCard = false }: StoreCardsSkeletonProps) {
+function StoreCardsSkeleton({ storeCards = STORE_CARDS_SKELETON_COUNT, showNaviCard = false, firstStore = false }: StoreCardsSkeletonProps) {
     return (
         <div className="grid grid-cols-2 gap-4 lg:auto-rows-[minmax(250px,auto)] lg:grid-cols-3">
-            {Array.from({ length: storeCards }).map((_, index) => (
-                <StoreCardSkeleton key={index} />
-            ))}
-            <NewStoreCardSkeleton />
+            {firstStore ? (
+                <FirstStoreCardSkeleton />
+            ) : (
+                <>
+                    {Array.from({ length: storeCards }).map((_, index) => (
+                        <StoreCardSkeleton key={index} />
+                    ))}
+                    <NewStoreCardSkeleton />
+                </>
+            )}
             {showNaviCard && <NaviCardSkeleton />}
         </div>
     )

@@ -146,7 +146,7 @@ export function StoreCard({
     >
       {isMobile ? (
         <DropDrawer>
-          <IndustrialCard
+          <IndustrialCard tone="raised"
             tag={`${t("tag")} — ${String(index + 1).padStart(2, '0')}`}
             rev={formatDate(store.createdAt)}
             hover
@@ -246,7 +246,7 @@ export function StoreCard({
         </DropDrawer>
       ) : (
 
-        <IndustrialCard
+        <IndustrialCard tone="raised"
           tag={`${t("tag")} — ${String(index + 1).padStart(2, '0')}`}
           rev={formatDate(store.createdAt)}
           hover

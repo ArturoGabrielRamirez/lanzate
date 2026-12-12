@@ -10,6 +10,7 @@ import { BaseSurface } from "@/features/global/components/base-surface/base-surf
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import { InputField, SwitchField } from "@/features/global/components/form";
+import { Item } from "@/features/global/components/item/item";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { getStoreMpConnectedAction } from "@/features/stores/actions/get-store-mp-connected.action";
 import { AliasPill } from "@/features/stores/components/alias-pill";
@@ -88,10 +89,43 @@ export function PaymentMethodsStep({ storeId }: PaymentMethodsStepProps) {
         setConfigOpen((prev) => prev === key ? null : prev);
     }, [methods, sync]);
 
+    const showAliasTip = methods.some(
+        (m) => m.isEnabled && (m.method === OrderPaymentMethod.TRANSFER || m.method === OrderPaymentMethod.MERCADOPAGO),
+    );
+
     const openConfig = methods.find((m) => getKey(m) === configOpen);
 
     return (
         <div className="space-y-3">
+            {/* Only when there is an alias / payment link to show: transfer or Mercado Pago on */}
+            {showAliasTip && (
+                <Item
+                    layout="horizontal"
+                    size="sm"
+                    padding="sm"
+                    rounded="none"
+                    iconRounded="none"
+                    variant="info"
+                    icon={<Info className="h-4 w-4" />}
+                    iconVariant="info"
+                    description={t("aliasTip")}
+                />
+            )}
+            {firstMissing && (
+                <Item
+                    layout="horizontal"
+                    size="sm"
+                    padding="sm"
+                    rounded="none"
+                    iconRounded="none"
+                    variant="warning"
+                    icon={<AlertTriangle className="h-4 w-4" />}
+                    iconVariant="warning"
+                    description={tRoot(firstMissing)}
+                    role="alert"
+                    data-testid="payment-methods-missing-data"
+                />
+            )}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {methods.map((config) => {
                     const key = getKey(config);
@@ -212,18 +246,6 @@ export function PaymentMethodsStep({ storeId }: PaymentMethodsStepProps) {
                     />
                 </div>
             )}
-
-            {firstMissing && (
-                <BaseSurface variant="warning" padding="sm" rounded="none" className="flex items-start gap-2 text-xs" data-testid="payment-methods-missing-data">
-                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-yellow-600 dark:text-yellow-400" />
-                    <span>{tRoot(firstMissing)}</span>
-                </BaseSurface>
-            )}
-
-            <BaseSurface variant="muted" padding="sm" rounded="none" className="flex items-start gap-2 text-xs text-muted-foreground">
-                <Info className="mt-0.5 size-3.5 shrink-0" />
-                <span>{t("aliasTip")}</span>
-            </BaseSurface>
 
             {openConfig && (
                 <PaymentMethodConfigDialog

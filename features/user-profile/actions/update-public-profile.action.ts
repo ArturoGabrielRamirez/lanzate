@@ -22,6 +22,8 @@ import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import {
+  PROFILE_SETTINGS_REVALIDATE_PATH,
+  PUBLIC_PROFILE_REVALIDATE_PATH,
   USER_PROFILE_ERROR_MESSAGES,
   USER_PROFILE_SUCCESS_MESSAGES,
 } from '@/features/user-profile/constants';
@@ -41,8 +43,8 @@ export async function updatePublicProfileAction(formData: Partial<EditProfileInp
     await updatePublicProfileService(dbUser.id, validated);
 
     // 4. Revalidate settings page and public profile
-    revalidatePath('/profile');
-    revalidatePath(`/u/${dbUser.username}`);
+    revalidatePath(PROFILE_SETTINGS_REVALIDATE_PATH);
+    revalidatePath(PUBLIC_PROFILE_REVALIDATE_PATH, 'page');
 
     return formatSuccess(USER_PROFILE_SUCCESS_MESSAGES.PROFILE_UPDATED, undefined);
   });

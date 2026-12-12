@@ -18,6 +18,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { getVariantLikeCountsData } from '@/features/likes/data';
 import { getProductBySlugAction } from '@/features/products/actions';
 import { getProductReviewsData } from '@/features/products/data/get-product-reviews.data';
 import type { ProductDetailPageProps } from '@/features/products/types/components';
@@ -129,12 +130,14 @@ export default async function ProductDetailPage({
   // Campaign prices (single price rule) and online availability (M25), each in
   // one batch. Availability is refreshed live in the browser; this is the
   // first paint.
-  const [eventPrices, availability] = await Promise.all([
+  const [eventPrices, availability, likeCounts] = await Promise.all([
     resolveEffectivePricesBatch(
       productVariants.map((v) => ({ variantId: v.id, productId: product.id })),
       product.storeId,
     ).catch(() => null),
     getStorefrontAvailabilityData(productVariants.map((v) => v.id), product.storeId),
+    // First paint of each variant heart's total; the cached page can show it a little old until the person toggles
+    getVariantLikeCountsData(productVariants.map((v) => v.id)),
   ]);
 
   // Only what the selector and "Add to cart" use reaches the browser (A6):
@@ -190,6 +193,7 @@ export default async function ProductDetailPage({
               productName={product.name}
               subdomain={subdomain}
               initialVariantId={initialVariantId}
+              likeCounts={likeCounts}
             />
           </div>
 

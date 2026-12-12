@@ -24,6 +24,7 @@ import { useState, useCallback, useMemo } from 'react'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
 import { AddToCartButton } from '@/features/storefront/components/add-to-cart-button'
+import { StorefrontLikeButton } from '@/features/storefront/components/storefront-like-button'
 import { StorefrontStockLine } from '@/features/storefront/components/storefront-stock-line'
 import { StorefrontVariantSelector } from '@/features/storefront/components/storefront-variant-selector'
 import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
@@ -37,6 +38,7 @@ export function ProductAddToCartSection({
   productName,
   subdomain,
   initialVariantId,
+  likeCounts,
 }: ProductAddToCartSectionProps) {
   const t = useTranslations('storefront.product')
   // Catalog prices exclude tax; it is added at checkout (same as the POS)
@@ -90,8 +92,9 @@ export function ProductAddToCartSection({
 
   return (
     <>
-      {/* Price display — reactive to selected variant */}
-      <div className="mt-2">
+      {/* Price display — reactive to selected variant — and its own heart: each variant is liked on its own */}
+      <div className="mt-2 flex items-start justify-between gap-3">
+        <div className="min-w-0">
         <AnimatePresence mode="wait">
         {selectedVariant ? (
           <motion.div
@@ -145,6 +148,15 @@ export function ProductAddToCartSection({
           </span>
         )}
         </AnimatePresence>
+        </div>
+        {selectedVariant && (
+          <StorefrontLikeButton
+            kind="variant"
+            variantId={selectedVariant.id}
+            initialCount={likeCounts?.[selectedVariant.id] ?? 0}
+            className="shrink-0"
+          />
+        )}
       </div>
 
       {/* Mobile variant selector */}

@@ -3,6 +3,7 @@
 import {
   AUTH_ERROR_MESSAGES,
   AUTH_SUCCESS_MESSAGES,
+  SUPABASE_SAME_PASSWORD_CODE,
 } from '@/features/auth/constants';
 import {
   resetPasswordSchema,
@@ -25,7 +26,8 @@ import { createClient } from '@/lib/supabase/server';
  * Flow:
  * 1. Validate new password with resetPasswordSchema (password + confirmPassword)
  * 2. Create Supabase client
- * 3. Update password via Supabase Auth updateUser method
+ * 3. Update password via Supabase Auth updateUser method (a `same_password` rejection
+ *    becomes a neutral "choose a different password" message; any other error is generic)
  * 4. Close the account's other sessions (signOut scope 'others', same client)
  * 5. Retrieve authenticated user and database user record
  * 6. Fire-and-forget: log PASSWORD_RESET_COMPLETE activity
@@ -65,7 +67,12 @@ export async function handleResetPasswordAction(input: ResetPasswordInput) {
 
     if (error) {
       console.error('[handleResetPasswordAction] Supabase update error:', error);
-      throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
+      // Neutral message: never state which password is the current one
+      throw new Error(
+        error.code === SUPABASE_SAME_PASSWORD_CODE
+          ? AUTH_ERROR_MESSAGES.SAME_PASSWORD_RESET
+          : AUTH_ERROR_MESSAGES.GENERIC_ERROR,
+      );
     }
 
     // Before getUser/ensureDbUserService: closing the other sessions must not

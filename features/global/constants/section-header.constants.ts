@@ -15,4 +15,6 @@ export const SECTION_HEADER_BANNER_CLASSNAME = 'rounded-none group'
 export const SECTION_HEADER_BANNER_INNER_CLASSNAME = 'rounded-none mx-auto container border-x border-border sm:px-4'
 /** lg:border-b-0: at lg the SectionTopNav below draws this rule itself, so its active tab can sit on it. */
 export const SECTION_HEADER_BANNER_COVER_CLASSNAME = 'rounded-none lg:border-b-0'
+/** Same cover, keeping its bottom rule: for a banner with no SectionTopNav under it to draw the rule. */
+export const SECTION_HEADER_BANNER_COVER_WITH_RULE_CLASSNAME = 'rounded-none'
 export const SECTION_HEADER_BANNER_CONTENT_CLASSNAME = 'rounded-none'

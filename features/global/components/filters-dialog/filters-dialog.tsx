@@ -93,7 +93,7 @@ export function FiltersDialog({
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={setOpen}>
       <WithShortcut letter={FILTERS_DIALOG_HOTKEY.toUpperCase()}>{trigger}</WithShortcut>
 
-      <DialogContent size="sm" className="max-lg:pb-4">
+      <DialogContent size="sm">
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{count > 0 ? t('active', { count }) : t('none')}</DialogDescription>

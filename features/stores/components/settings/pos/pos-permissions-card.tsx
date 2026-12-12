@@ -53,7 +53,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
     >
           <Item
             variant="ghost" rounded="none" padding="none" size="sm"
-            icon={<Users />} iconVariant="primary"
+            icon={<Users />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("permissions.customerRequirement.label")}
             description={t("permissions.customerRequirement.description")}
             suffix={
@@ -70,7 +70,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
           <Item
             variant="ghost" rounded="none" padding="none" size="sm"
             className="opacity-50"
-            icon={<Tag />} iconVariant="primary"
+            icon={<Tag />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("permissions.priceOverride.label")}
             description={t("permissions.comingSoon")}
             suffix={<SwitchField hideLabel label={t("permissions.priceOverride.label")} disabled />}
@@ -78,7 +78,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
           <Item
             variant="ghost" rounded="none" padding="none" size="sm"
             className="opacity-50"
-            icon={<Package />} iconVariant="primary"
+            icon={<Package />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("permissions.customProducts.label")}
             description={t("permissions.comingSoon")}
             suffix={<SwitchField hideLabel label={t("permissions.customProducts.label")} disabled />}
@@ -86,7 +86,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
           <Item
             variant="ghost" rounded="none" padding="none" size="sm"
             className="opacity-50"
-            icon={<Ticket />} iconVariant="primary"
+            icon={<Ticket />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("permissions.cashierDiscounts.label")}
             description={t("permissions.comingSoon")}
             suffix={<SwitchField hideLabel label={t("permissions.cashierDiscounts.label")} disabled />}

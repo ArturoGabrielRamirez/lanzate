@@ -9,8 +9,9 @@ import { lockStoreBranchesForStockData } from '@/features/stores/data/lock-branc
 
 /**
  * Removes a variant from a product: archives it (soft-delete via `deletedAt`)
- * if it has history — an order line or a stock movement — and hard-deletes it
- * if it doesn't. `InventoryMovement.variant` is `onDelete: Cascade`, so a real
+ * if it has history — an order line, a stock movement or a like — and hard-deletes it
+ * if it doesn't. A like counts because likes keep counting after the variant is gone
+ * (`ProductLike.variant` is `onDelete: Restrict`). `InventoryMovement.variant` is `onDelete: Cascade`, so a real
  * delete of a variant that was adjusted or transferred (but never sold) used
  * to wipe its stock history (sales-bajo-variant-hard-delete-history.md). The
  * initial stock of a new variant leaves no movement, so a variant created and
@@ -106,7 +107,10 @@ export async function archiveOrDeleteVariantData(
     const anyMovement = anyOrderItem
         ? null
         : await tx.inventoryMovement.findFirst({ where: { variantId }, select: { id: true } });
-    if (anyOrderItem || anyMovement) {
+    // A like is history too: the user's like, and the store's count, must outlive the variant
+    const anyLike =
+        anyOrderItem || anyMovement ? null : await tx.productLike.findFirst({ where: { variantId }, select: { id: true } });
+    if (anyOrderItem || anyMovement || anyLike) {
         await clearVariantStockRowsData(tx, [variantId], actorUserId, VARIANT_ARCHIVED_MOVEMENT_REASON);
         await archiveVariantsData(tx, { variantIds: [variantId] });
         // Out of its promos, like the cascade of a real delete: an archived

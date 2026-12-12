@@ -25,6 +25,7 @@ import { MediaSelectorDialog } from '@/features/global/components/media/media-se
 import { SectionHeaderBanner } from '@/features/global/components/section-header/section-header-banner';
 import { SectionHeaderDescription } from '@/features/global/components/section-header/section-header-description';
 import { SectionHeaderTitle } from '@/features/global/components/section-header/section-header-title';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { updateAvatarAction } from '@/features/profile/actions/update-avatar.action';
 import { updateBannerAction } from '@/features/profile/actions/update-banner.action';
 import { ProfileHeaderToolbar } from '@/features/profile/components/profile-header-toolbar';
@@ -32,6 +33,7 @@ import type { ProfileHeaderVisualProps } from '@/features/profile/types';
 
 export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
   const t = useTranslations('profile.header');
+  const tMessages = useTranslations();
 
   // ── MediaSelectorDialog state ─────────────────────────────────────────────
   const [avatarDialogOpen, setAvatarDialogOpen] = useState(false);
@@ -91,7 +93,7 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
     startTransition(async () => {
       const result = await updateAvatarAction(url);
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(translateMessageKey(result.message, tMessages as unknown as (key: string) => string, tMessages('userProfile.header.updateAvatarError')));
         setDisplayAvatarUrl(user.avatarUrl ?? null);
       }
     });
@@ -103,7 +105,7 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
     startTransition(async () => {
       const result = await updateBannerAction(url);
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(translateMessageKey(result.message, tMessages as unknown as (key: string) => string, tMessages('userProfile.header.updateBannerError')));
         setDisplayBannerUrl(user.bannerUrl ?? null);
       }
     });

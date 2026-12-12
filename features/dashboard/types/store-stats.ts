@@ -40,6 +40,8 @@ export interface UserStoresData {
 export interface StoreStatsSkeletonProps {
   /** Number of store cards to show before the "new store" card */
   storeCards?: number;
+  /** The user has no stores yet: show the single "first store" card skeleton */
+  firstStore?: boolean;
 }
 
 /**
@@ -50,6 +52,8 @@ export interface SectionHeaderProps {
   title: string;
   /** Optional count to display in parentheses */
   count?: number;
+  /** Loading state: the title is real, the count shows as a gray bar inside the parentheses */
+  loading?: boolean;
   /** Optional link destination - shows "Ver más" link if provided */
   href?: string;
   /** Custom link text (default: "Ver más →") */

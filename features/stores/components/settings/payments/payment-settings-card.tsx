@@ -91,7 +91,7 @@ export function PaymentSettingsCard({
             padding="none"
             size="sm"
             icon={<Layers />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("multiplePayments.label")}
             description={t("multiplePayments.description")}
             suffix={
@@ -108,7 +108,7 @@ export function PaymentSettingsCard({
             padding="none"
             size="sm"
             icon={<Clock />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("payLater.label")}
             description={t("payLater.description")}
             suffix={
@@ -125,7 +125,7 @@ export function PaymentSettingsCard({
             padding="none"
             size="sm"
             icon={<BookmarkCheck />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("reservations.label")}
             description={t("reservations.description")}
             suffix={
@@ -144,7 +144,7 @@ export function PaymentSettingsCard({
             padding="none"
             size="sm"
             icon={<UserCheck />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("guestCheckout.label")}
             description={guestCheckout ? t("guestCheckout.description") : t("guestCheckout.offWarning")}
             suffix={
@@ -164,7 +164,7 @@ export function PaymentSettingsCard({
               padding="none"
               size="sm"
               icon={<Handshake />}
-              iconVariant="primary"
+              iconVariant="primary" iconSize="xs" iconRounded="control"
               label={t("fiado.label")}
               description={t("fiado.description")}
               suffix={
@@ -182,7 +182,7 @@ export function PaymentSettingsCard({
             padding="none"
             size="sm"
             icon={<Building2 />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("perBranchMethods.label")}
             description={t("perBranchMethods.description")}
             suffix={

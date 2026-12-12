@@ -27,7 +27,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
                     <div
                         className={cn(
                             "absolute z-10 -inset-1 border-2",
-                            shape === "circle" ? "rounded-full" : "rounded-lg",
+                            shape === "circle" ? "rounded-full" : "rounded-[4px]",
                             status === "success" && "border-success",
                             status === "error" && "border-destructive"
                         )}

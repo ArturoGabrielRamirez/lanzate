@@ -95,7 +95,7 @@ export function AlertSettingsContent({
           size="sm"
           className="opacity-50"
           icon={form.alertsEnabled ? <Bell /> : <BellOff />}
-          iconVariant="primary"
+          iconVariant="primary" iconSize="xs" iconRounded="control"
           label={t("master.label")}
           description={t("master.description")}
           suffix={
@@ -114,7 +114,7 @@ export function AlertSettingsContent({
             size="sm"
             className="opacity-50"
             icon={<ShoppingCart />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("newOrder.title")}
             description={t("newOrder.toggleDesc")}
             suffix={
@@ -145,7 +145,7 @@ export function AlertSettingsContent({
             size="sm"
             className="opacity-50"
             icon={<X />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("orderCancelled.title")}
             description={t("orderCancelled.toggleDesc")}
             suffix={
@@ -176,7 +176,7 @@ export function AlertSettingsContent({
             size="sm"
             className="opacity-50"
             icon={<TrendingDown />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("lowStock.title")}
             description={t("lowStock.toggleDesc")}
             suffix={
@@ -229,7 +229,7 @@ export function AlertSettingsContent({
             size="sm"
             className="opacity-50"
             icon={<Package />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("dailySummary.title")}
             description={t("dailySummary.toggleDesc")}
             suffix={
@@ -282,7 +282,7 @@ export function AlertSettingsContent({
             size="sm"
             className="opacity-50"
             icon={<Bell />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("weeklyReport.title")}
             description={t("weeklyReport.toggleDesc")}
             suffix={
@@ -334,7 +334,7 @@ export function AlertSettingsContent({
           padding="none"
           size="sm"
           icon={<CalendarClock />}
-          iconVariant="primary"
+          iconVariant="primary" iconSize="xs" iconRounded="control"
           label={t("expiryThreshold.label")}
           description={t("expiryThreshold.description")}
           suffix={

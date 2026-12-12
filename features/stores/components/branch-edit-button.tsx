@@ -17,9 +17,14 @@ export function BranchEditButton({ branchId, storeId, initialStep, ctaLabel }: B
       storeId={storeId}
       initialStep={initialStep}
       trigger={
-        <Button variant="default" disabled={writeGuard.isOffline} tooltip={writeGuard.tooltip}>
-          <Edit />
-          <span className="hidden md:inline">{ctaLabel}</span>
+        <Button
+          variant="default"
+          startIcon={<Edit />}
+          hideTextOnMobile
+          disabled={writeGuard.isOffline}
+          tooltip={writeGuard.tooltip}
+        >
+          {ctaLabel}
         </Button>
       }
     />

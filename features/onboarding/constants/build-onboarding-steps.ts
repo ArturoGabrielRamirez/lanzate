@@ -99,13 +99,13 @@ export function buildOnboardingSteps({ copy, hasAnyStore }: BuildOnboardingSteps
   // viewport-edge clamping, so each target's actual screen position decides
   // which side to use. The create-store card spans most of the viewport
   // width with its button left-of-center — bottom-left. In the bottom nav,
-  // "new sale" is the 2nd of 5 evenly-spaced icons (left-of-center) —
-  // top-left; Navi is the last icon (near the right edge) — top-right.
+  // "new sale" is the middle icon, so a plain centered 'top' keeps the card
+  // inside the viewport; Navi is the last icon (near the right edge) — top-right.
   const mobileSteps: Tour['steps'] = [
     introStep,
     ...(hasAnyStore ? [] : [firstStoreStep('bottom-left')]),
     naviCardStep(`#${ONBOARDING_IDS.naviBottomNav}`, 'top-right'),
-    newSaleLinkStep(`#${ONBOARDING_IDS.newSaleBottomNav}`, 'top-left'),
+    newSaleLinkStep(`#${ONBOARDING_IDS.newSaleBottomNav}`, 'top'),
   ];
 
   return [

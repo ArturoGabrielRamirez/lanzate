@@ -4,6 +4,7 @@ import { AccountType } from '@prisma/client';
 
 import { isNewUser, requireAuth } from '@/features/auth/utils';
 import { DASHBOARD_ERROR_MESSAGES, DASHBOARD_SUCCESS_MESSAGES } from '@/features/dashboard/constants';
+import { countUserStores } from '@/features/dashboard/data/count-user-stores.data';
 import { getUserDashboardData } from '@/features/dashboard/data/get-user-dashboard-data.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
@@ -46,7 +47,9 @@ export async function getDashboardDataAction() {
 
     const userName = dbUser.displayName || user.user_metadata?.name || user.user_metadata?.full_name || null;
     const userEmail = user.email || 'User';
-    const storesCount = userData?.stores?.length || 0;
+    // Same stores the grid shows (owned + employee, not closed): the page uses
+    // it to pick the right loading skeleton before the grid has loaded.
+    const storesCount = await countUserStores(dbUser.id);
     const isNewUserFlag = isNewUser(dbUser.createdAt);
 
     return formatSuccess(DASHBOARD_SUCCESS_MESSAGES.DATA_FETCHED, {

@@ -22,7 +22,6 @@ export function ExpiryUntrackedList({ products, total, page, pageSize, search, s
       <div className="flex flex-1 flex-col">
         {products.length === 0 ? (
           <EmptyState
-            size="compact"
             icon={search ? <Search className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
             title={search ? t('searchNoResults') : t('allTracked')}
           />

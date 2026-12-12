@@ -29,6 +29,7 @@ export function StaleShiftsCard({ shifts, subdomain, onCloseShift }: StaleShifts
 
   return (
     <IndustrialCard
+      tone="warning"
       tag={
         <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
           <AlertTriangle className="size-3" />

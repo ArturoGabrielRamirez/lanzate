@@ -5,6 +5,7 @@ import {
   SECTION_HEADER_BANNER_CLASSNAME,
   SECTION_HEADER_BANNER_CONTENT_CLASSNAME,
   SECTION_HEADER_BANNER_COVER_CLASSNAME,
+  SECTION_HEADER_BANNER_COVER_WITH_RULE_CLASSNAME,
   SECTION_HEADER_BANNER_INNER_CLASSNAME,
   SECTION_HEADER_COMPACT_THRESHOLD_PX,
 } from "@/features/global/constants/section-header.constants";
@@ -16,7 +17,7 @@ import type { SectionHeaderBannerProps } from "@/features/global/types/section-h
  * no bottom rule at lg because SectionTopNav draws it). Each section passes its
  * own content (title, description, toolbar, images, edit handlers).
  */
-export function SectionHeaderBanner({ children, ...bannerProps }: SectionHeaderBannerProps) {
+export function SectionHeaderBanner({ children, bottomRule = false, ...bannerProps }: SectionHeaderBannerProps) {
   return (
     <header className="sticky top-0 z-10">
       <EntityBanner
@@ -27,7 +28,9 @@ export function SectionHeaderBanner({ children, ...bannerProps }: SectionHeaderB
         compactOnScrollThreshold={SECTION_HEADER_COMPACT_THRESHOLD_PX}
         className={SECTION_HEADER_BANNER_CLASSNAME}
         innerClassName={SECTION_HEADER_BANNER_INNER_CLASSNAME}
-        bannerClassName={SECTION_HEADER_BANNER_COVER_CLASSNAME}
+        bannerClassName={
+          bottomRule ? SECTION_HEADER_BANNER_COVER_WITH_RULE_CLASSNAME : SECTION_HEADER_BANNER_COVER_CLASSNAME
+        }
         contentClassName={SECTION_HEADER_BANNER_CONTENT_CLASSNAME}
         grainy={false}
       />

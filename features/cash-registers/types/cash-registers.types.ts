@@ -1687,7 +1687,10 @@ export interface CashShiftHistoryRow {
   branchName: string;
   cashierName: string | null;
   openedAt: Date;
-  closedAt: Date;
+  /** Null while the shift is still open. */
+  closedAt: Date | null;
+  /** The shift has not been closed yet. Optional so hand-built rows keep compiling; absent = no. */
+  isOpen?: boolean;
   /**
    * Stage 19 (review 2, finding 2): a closed "choque sin conexión"
    * (`CONFLICT`). Optional so hand-built rows keep compiling; absent = no.

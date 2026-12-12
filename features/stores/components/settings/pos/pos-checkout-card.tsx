@@ -62,7 +62,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
     >
           <Item
             variant="ghost" rounded="none" padding="none" size="sm"
-            icon={<ShoppingCart />} iconVariant="primary"
+            icon={<ShoppingCart />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("checkout.defaultMode.label")}
             description={t("checkout.defaultMode.description")}
             suffix={
@@ -78,7 +78,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
           />
           <Item
             variant="ghost" rounded="none" padding="none" size="sm"
-            icon={<Truck />} iconVariant="primary"
+            icon={<Truck />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("checkout.defaultFulfillment.label")}
             description={t("checkout.defaultFulfillment.description")}
             suffix={
@@ -94,7 +94,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
           />
           <Item
             variant="ghost" rounded="none" padding="none" size="sm"
-            icon={<Percent />} iconVariant="primary"
+            icon={<Percent />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("checkout.depositPercent.label")}
             description={t("checkout.depositPercent.description")}
             suffix={

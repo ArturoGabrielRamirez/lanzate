@@ -72,6 +72,8 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
   const onboardingIdByKey: Partial<Record<SectionTopNavItem["key"], string>> = {
     products: ONBOARDING_IDS.operationsProductsTab,
     orders: ONBOARDING_IDS.operationsOrdersTab,
+    history: ONBOARDING_IDS.operationsHistoryTab,
+    analytics: ONBOARDING_IDS.operationsAnalyticsTab,
     settings: ONBOARDING_IDS.operationsSettingsTab,
   };
 

@@ -20,19 +20,14 @@
 
 'use client';
 
-import { AlertTriangle } from 'lucide-react';
+import { Hourglass, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
 import { getCurrentUserAction } from '@/features/auth/actions';
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardFooter,
-  BaseCardHeader,
-} from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import { Text } from '@/features/global/components/typography/text/text';
+import { Item } from '@/features/global/components/item/item';
+import { SettingsSection } from '@/features/global/components/settings-section';
 import { clearDeviceAfterAccountDeletion } from '@/features/offline/services/clear-device-after-account-deletion';
 import { finalizeAccountDeletionAction } from '@/features/profile/actions/finalize-account-deletion.action';
 import { getDeletionStatusAction } from '@/features/profile/actions/get-deletion-status.action';
@@ -129,12 +124,10 @@ export function DangerZoneContainer() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4 max-w-lg">
-        <Skeleton className="h-6 w-48" />
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-10 w-40" />
-      </div>
+      <SettingsSection destructive tag={t('tag')} title={t('title')} description={t('subtitle')}>
+        <Skeleton className="my-3 h-8 w-full" />
+        <Skeleton className="my-3 h-8 w-full" />
+      </SettingsSection>
     );
   }
 
@@ -142,7 +135,7 @@ export function DangerZoneContainer() {
 
   if (status?.isDeletionRequested && status.deletionScheduledAt) {
     return (
-      <div className="space-y-4 max-w-lg">
+      <div className="pt-2">
         <DeletionCountdown
           deletionScheduledAt={new Date(status.deletionScheduledAt)}
           onCancelClick={() => setCancelModalOpen(true)}
@@ -161,28 +154,34 @@ export function DangerZoneContainer() {
   // ── Default — no pending deletion ───────────────────────────────────────────
 
   return (
-    <div className="space-y-6">
-      <BaseCard variant="destructive" rounded="md" size="lg">
-        <BaseCardHeader
-          icon={<AlertTriangle className="size-5 text-destructive" />}
-          title={<span className="text-destructive">{t('title')}</span>}
+    <div className="pt-2">
+      <SettingsSection destructive tag={t('tag')} title={t('title')} description={t('subtitle')}>
+        <Item
+          variant="ghost"
+          rounded="none"
+          padding="none"
+          size="sm"
+          icon={<Hourglass />}
+          iconVariant="destructive" iconSize="xs" iconRounded="control"
+          label={t('graceTitle')}
+          description={t('deleteModal.gracePeriodInfo')}
         />
-
-        <BaseCardContent className="border-t border-destructive/30">
-          <Text size="xs" leading="relaxed">
-            {t('description')}
-          </Text>
-        </BaseCardContent>
-
-        <BaseCardFooter align="end" divided className="border-destructive/30">
-          <Button
-            variant="destructive"
-            onClick={() => setDeleteModalOpen(true)}
-          >
-            {t('deleteButton')}
-          </Button>
-        </BaseCardFooter>
-      </BaseCard>
+        <Item
+          variant="destructive"
+          rounded="none"
+          padding="md"
+          size="sm"
+          icon={<Trash2 />}
+          iconVariant="destructive" iconSize="xs" iconRounded="control"
+          label={t('deleteTitle')}
+          description={t('description')}
+          suffix={
+            <Button variant="destructive" size="sm" onClick={() => setDeleteModalOpen(true)}>
+              {t('deleteButton')}
+            </Button>
+          }
+        />
+      </SettingsSection>
 
       <DeleteConfirmationDialog
         open={deleteModalOpen}

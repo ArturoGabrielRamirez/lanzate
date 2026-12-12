@@ -52,7 +52,7 @@ export function GeneralSettingsContent({
             padding="none"
             size="sm"
             icon={<Store />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("pauseTeam.label")}
             description={t("pauseTeam.description")}
             suffix={
@@ -69,7 +69,7 @@ export function GeneralSettingsContent({
             padding="none"
             size="sm"
             icon={<Globe />}
-            iconVariant="primary"
+            iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("storefrontEnabled.label")}
             description={t("storefrontEnabled.description")}
             suffix={

@@ -60,9 +60,11 @@ export const SECTION_SIDEBAR_ID = 'section-side-nav'
  * No background in any state: the ghost variant paints `bg-muted` on hover and
  * while `aria-expanded` is true (always, with the sidebar open), which drew a
  * box inside the thin tag/rev bar. Only the icon color reacts.
+ * `text-muted-foreground!` (important): Button's ghost variant adds `text-foreground`
+ * after the className, which would otherwise make the icon lighter than the rows' text.
  */
 export const SECTION_SIDEBAR_TOGGLE_CLASSNAME =
-  'h-4 w-7 text-muted-foreground hover:bg-transparent dark:hover:bg-transparent aria-expanded:bg-transparent hover:text-foreground'
+  'h-4 w-7 text-muted-foreground! hover:bg-transparent dark:hover:bg-transparent aria-expanded:bg-transparent hover:text-foreground'
 
 /**
  * Nav rows keep at least this width while the column shrinks, so their labels

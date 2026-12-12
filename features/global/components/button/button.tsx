@@ -22,6 +22,14 @@ const FIELD_SIZES: Partial<Record<ButtonSize, "lg" | "icon-lg">> = {
   "icon-field": "icon-lg",
 };
 
+/** Icon-only on mobile (`hideTextOnMobile`): the same square as the `icon*` twin of each size. */
+const MOBILE_SQUARE_CLASSNAMES: Partial<Record<ButtonSize, string>> = {
+  default: "max-md:size-8 max-md:gap-0 max-md:px-0",
+  xs: "max-md:size-6 max-md:gap-0 max-md:px-0",
+  sm: "max-md:size-7 max-md:gap-0 max-md:px-0",
+  lg: "max-md:size-9 max-md:gap-0 max-md:px-0",
+};
+
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
@@ -129,6 +137,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           FIELD_RADIUS_CLASSNAME,
           // Icon-only on mobile: the same 36x36 square as `icon-field`, not 36px tall and wider
           size === "field" && hideTextOnMobile && "max-md:size-9 max-md:gap-0 max-md:px-0",
+          hideTextOnMobile && MOBILE_SQUARE_CLASSNAMES[size ?? "default"],
           showBadge && "relative",
           "cursor-pointer",
           "[transition:transform_100ms_ease] active:scale-[0.9]",

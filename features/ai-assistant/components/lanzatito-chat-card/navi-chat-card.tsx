@@ -212,7 +212,7 @@ export function NaviChatCard({
        * When expanded it's covered by the absolute panel above it.
        * pointer-events-none prevents accidental "open" clicks while covered.
        */}
-      <IndustrialCard
+      <IndustrialCard tone="raised"
         id={ONBOARDING_IDS.naviCardDesktop}
         tag={MASCOT_NAME.toUpperCase()}
         hover
@@ -252,7 +252,7 @@ export function NaviChatCard({
             transition={{ duration: 0.18 }}
             className="absolute inset-0 z-50"
           >
-            <IndustrialCard className="h-full">
+            <IndustrialCard tone="raised" className="h-full">
               {/* Header */}
               <div className="flex items-center gap-3 px-3 py-2.5 border-b border-border shrink-0">
                 {!showPicker && <NaviMascot state={mascotState} size={52} />}

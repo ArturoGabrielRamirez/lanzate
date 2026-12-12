@@ -50,7 +50,7 @@ export function RowActionMenuItem({ action }: RowActionMenuItemProps) {
   if (href && !disabled) {
     return (
       <DropDrawerItem asChild variant={destructive ? "destructive" : "default"} {...attributes}>
-        <Link href={href} onClick={onSelect}>
+        <Link href={href} onClick={onSelect} className="flex items-center gap-2">
           {icon}
           {label}
         </Link>

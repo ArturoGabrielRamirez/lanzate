@@ -1,22 +1,25 @@
 'use client';
 
 import { Clock, Heart, Lock, MessageSquare } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, useTransition } from 'react';
+import { useCallback, useEffect, useState, useTransition } from 'react';
 
-import { ActivityLogCardDefault } from '@/features/activity-log/components/activity-log-card-default';
-import type { ActivityLogEntry } from '@/features/activity-log/types';
-import { BaseCard } from '@/features/global/components/base-card';
+import { Button } from '@/features/global/components/button/button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
+import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/global/components/tabs/tabs';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
-import { getLikedProductsAction } from '@/features/user-profile/actions/get-liked-products.action';
-import { getPublicActivityLogsAction } from '@/features/user-profile/actions/get-public-activity-logs.action';
+import { getPublicActivityAction } from '@/features/user-profile/actions/get-public-activity.action';
+import { getPublicLikedItemsAction } from '@/features/user-profile/actions/get-public-liked-items.action';
+import { ProfileActivityItem } from '@/features/user-profile/components/profile-activity-item';
+import { ProfileLikedStoreCard } from '@/features/user-profile/components/profile-liked-store-card';
+import { ProfileLikedVariantCard } from '@/features/user-profile/components/profile-liked-variant-card';
+import { PUBLIC_LIKES_PREVIEW_SIZE } from '@/features/user-profile/constants';
+import { useProfileLikesDialog } from '@/features/user-profile/context/likes-dialog-context';
 import type {
-  LikedProductEntry,
+  PublicLikedItems,
+  PublicActivityEntry,
   ProfileActivityTabProps,
   ProfileLikesTabProps,
   ProfileTabsProps,
@@ -24,25 +27,35 @@ import type {
 
 function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTabProps) {
   const t = useTranslations('userProfile.tabs');
-  const [entries, setEntries] = useState<ActivityLogEntry[]>([]);
+  const [entries, setEntries] = useState<PublicActivityEntry[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [loaded, setLoaded] = useState(false);
 
-  const visibilityScope: 'owner' | 'public' = isOwner ? 'owner' : 'public';
+  // Only for the message: the server decides what is returned, whatever the client asks.
   const canSeeActivity = showActivity || isOwner;
+
+  const loadPage = useCallback(
+    (nextPage: number) => {
+      startTransition(async () => {
+        const result = await getPublicActivityAction(userId, nextPage);
+        if (!result.hasError && result.payload) {
+          const feed = result.payload;
+          setEntries((current) => (nextPage === 1 ? feed.entries : [...current, ...feed.entries]));
+          setHasMore(feed.hasMore);
+          setPage(nextPage);
+        }
+        setLoaded(true);
+      });
+    },
+    [userId],
+  );
 
   useEffect(() => {
     if (!canSeeActivity) return;
-
-    startTransition(async () => {
-      const result = await getPublicActivityLogsAction(userId, visibilityScope);
-      if (!result.hasError && result.payload) {
-        setEntries(result.payload.entries);
-      }
-      setLoaded(true);
-    });
-   
-  }, [userId, visibilityScope, canSeeActivity]);
+    loadPage(1);
+  }, [canSeeActivity, loadPage]);
 
   if (!canSeeActivity) {
     return (
@@ -54,7 +67,7 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
     return (
       <div className="flex flex-col gap-2">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-20 rounded-lg" aria-hidden />
+          <Skeleton key={i} className="h-14 rounded-none" aria-hidden />
         ))}
       </div>
     );
@@ -67,33 +80,48 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <IndustrialCard
+      tag={t('activity')}
+      grainy
+      contentClassName="divide-y divide-border"
+      footer={
+        hasMore ? (
+          <Button variant="ghost" onClick={() => loadPage(page + 1)} isLoading={isPending} className="w-full rounded-none">
+            {t('feed.loadMore')}
+          </Button>
+        ) : undefined
+      }
+    >
       {entries.map((entry) => (
-        <ActivityLogCardDefault key={entry.id} entry={entry} />
+        <ProfileActivityItem key={entry.id} entry={entry} />
       ))}
-    </div>
+    </IndustrialCard>
   );
 }
 
 function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTabProps) {
   const t = useTranslations('userProfile.tabs');
-  const [items, setItems] = useState<LikedProductEntry[]>([]);
+  const [items, setItems] = useState<PublicLikedItems>({
+    variants: { entries: [], hasMore: false, total: 0 },
+    stores: { entries: [], hasMore: false, total: 0 },
+  });
+  const likesDialog = useProfileLikesDialog();
   const [isPending, startTransition] = useTransition();
   const [loaded, setLoaded] = useState(false);
 
+  // Only for the message: the server decides what is returned, whatever the client asks.
   const canSeeItems = showLikedProducts || isOwner;
 
   useEffect(() => {
     if (!canSeeItems) return;
 
     startTransition(async () => {
-      const result = await getLikedProductsAction(userId);
+      const result = await getPublicLikedItemsAction(userId, { kind: 'all', page: 1, limit: PUBLIC_LIKES_PREVIEW_SIZE });
       if (!result.hasError && result.payload) {
         setItems(result.payload);
       }
       setLoaded(true);
     });
-   
   }, [userId, canSeeItems]);
 
   if (!canSeeItems) {
@@ -104,57 +132,57 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
 
   if (isPending && !loaded) {
     return (
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 rounded-lg" aria-hidden />
+          <Skeleton key={i} className="h-24 rounded-none" aria-hidden />
         ))}
       </div>
     );
   }
 
-  if (loaded && items.length === 0) {
+  if (loaded && items.variants.total === 0 && items.stores.total === 0) {
     return (
       <EmptyState icon={<Heart />} title={t('likesEmpty')} />
     );
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {items.map((item) => {
-        const primaryImage = item.product.images[0]?.url ?? null;
-        const productHref = `/s/${item.product.store.subdomain}/products/${item.product.urlSlug ?? item.product.slug}`;
+    <div className="flex flex-col gap-6">
+      {items.variants.entries.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <Text size="eyebrow" tone="primary">
+            {t('likesList.products')}
+          </Text>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {items.variants.entries.map((item) => (
+              <ProfileLikedVariantCard key={item.id} item={item} />
+            ))}
+          </div>
+          {items.variants.hasMore && likesDialog && (
+            <Button variant="outline" onClick={() => likesDialog.openLikes('variants')} className="self-center">
+              {t('likesList.seeAll', { count: items.variants.total })}
+            </Button>
+          )}
+        </section>
+      )}
 
-        return (
-          <BaseCard key={item.id} variant="default" rounded="md" grainy>
-            <Link href={productHref} className="flex gap-3 p-3 hover:bg-muted/30 transition-colors">
-              {/* Product thumbnail */}
-              <div className="relative h-20 w-20 shrink-0 rounded-md overflow-hidden bg-muted">
-                {primaryImage ? (
-                  <Image
-                    src={primaryImage}
-                    alt={item.product.name}
-                    fill
-                    sizes="80px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center">
-                    <Heart className="h-6 w-6 text-muted-foreground/40" aria-hidden />
-                  </div>
-                )}
-              </div>
-
-              {/* Product info */}
-              <div className="flex flex-col justify-center min-w-0 gap-0.5">
-                <Text size="xs" tone="inherit" weight="medium" truncate>{item.product.name}</Text>
-                <Text size="caption" truncate>
-                  {item.product.store.name}
-                </Text>
-              </div>
-            </Link>
-          </BaseCard>
-        );
-      })}
+      {items.stores.entries.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <Text size="eyebrow" tone="primary">
+            {t('likesList.stores')}
+          </Text>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {items.stores.entries.map((item) => (
+              <ProfileLikedStoreCard key={item.id} item={item} />
+            ))}
+          </div>
+          {items.stores.hasMore && likesDialog && (
+            <Button variant="outline" onClick={() => likesDialog.openLikes('stores')} className="self-center">
+              {t('likesList.seeAll', { count: items.stores.total })}
+            </Button>
+          )}
+        </section>
+      )}
     </div>
   );
 }

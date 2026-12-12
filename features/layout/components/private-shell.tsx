@@ -143,7 +143,16 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
     },
     hasAnyStore,
   });
+  const operationsStepCopy = (key: string) => ({
+    title: onboardingT(`operations.${key}.title`),
+    content: onboardingT(`operations.${key}.content`),
+  });
   const operationsOnboardingSteps = buildOperationsOnboardingSteps({
+    home: operationsStepCopy('home'),
+    history: operationsStepCopy('history'),
+    newSale: operationsStepCopy('newSale'),
+    analytics: operationsStepCopy('analytics'),
+    settingsMobile: operationsStepCopy('settingsMobile'),
     branches: { title: onboardingT('operations.branches.title'), content: onboardingT('operations.branches.content') },
     employees: { title: onboardingT('operations.employees.title'), content: onboardingT('operations.employees.content') },
     products: { title: onboardingT('operations.products.title'), content: onboardingT('operations.products.content') },

@@ -5,12 +5,15 @@ import { LockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { handleChangePasswordAction } from "@/features/auth/actions/handle-change-password.action";
+import { SecurityFormFooter } from "@/features/auth/components/security-form-footer";
 import {
   createChangePasswordSchema,
   type ChangePasswordInput,
 } from "@/features/auth/schemas/schemaFactory";
 import { Form } from "@/features/global/components/form";
 import { InputField } from "@/features/global/components/form";
+import { SettingsSection } from "@/features/global/components/settings-section";
+import { Text } from "@/features/global/components/typography/text/text";
 
 /**
  * ChangePasswordForm Component
@@ -37,6 +40,7 @@ import { InputField } from "@/features/global/components/form";
  */
 export function ChangePasswordForm() {
   const tForm = useTranslations("auth.security.changePassword.form");
+  const tSecurity = useTranslations("auth.security");
 
   const changePasswordSchema = createChangePasswordSchema();
 
@@ -46,37 +50,49 @@ export function ChangePasswordForm() {
       formAction={handleChangePasswordAction}
       successMessage={tForm("messages.success")}
       loadingMessage={tForm("messages.loading")}
-      contentButton={tForm("actions.submit")}
-      className="flex flex-col gap-4 w-full"
+      submitButton={false}
+      className="contents"
       resetOnSuccess={true}
     >
-      <InputField
-        name="currentPassword"
-        label={tForm("fields.currentPassword.label")}
-        placeholder={tForm("fields.currentPassword.placeholder")}
-        type="password"
-        startIcon={<LockIcon className="h-4 w-4" />}
-        tooltip={tForm("fields.currentPassword.tooltip")}
-        isRequired
-      />
-      <InputField
-        name="password"
-        label={tForm("fields.password.label")}
-        placeholder={tForm("fields.password.placeholder")}
-        type="password"
-        startIcon={<LockIcon className="h-4 w-4" />}
-        tooltip={tForm("fields.password.tooltip")}
-        isRequired
-      />
-      <InputField
-        name="confirmPassword"
-        label={tForm("fields.confirmPassword.label")}
-        placeholder={tForm("fields.confirmPassword.placeholder")}
-        type="password"
-        startIcon={<LockIcon className="h-4 w-4" />}
-        tooltip={tForm("fields.confirmPassword.tooltip")}
-        isRequired
-      />
+      <SettingsSection
+        tag={tSecurity("tag")}
+        title={tSecurity("title")}
+        description={tSecurity("changePassword.description")}
+        footer={<SecurityFormFooter submitLabel={tForm("actions.submit")} />}
+      >
+        <div className="flex flex-col gap-2 py-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <InputField
+              name="currentPassword"
+              label={tForm("fields.currentPassword.label")}
+              placeholder={tForm("fields.currentPassword.placeholder")}
+              type="password"
+              startIcon={<LockIcon className="h-4 w-4" />}
+              tooltip={tForm("fields.currentPassword.tooltip")}
+              isRequired
+            />
+            <InputField
+              name="password"
+              label={tForm("fields.password.label")}
+              placeholder={tForm("fields.password.placeholder")}
+              type="password"
+              startIcon={<LockIcon className="h-4 w-4" />}
+              tooltip={tForm("fields.password.tooltip")}
+              isRequired
+            />
+            <InputField
+              name="confirmPassword"
+              label={tForm("fields.confirmPassword.label")}
+              placeholder={tForm("fields.confirmPassword.placeholder")}
+              type="password"
+              startIcon={<LockIcon className="h-4 w-4" />}
+              tooltip={tForm("fields.confirmPassword.tooltip")}
+              isRequired
+            />
+          </div>
+          <Text size="caption">{tSecurity("passwordRules")}</Text>
+        </div>
+      </SettingsSection>
     </Form>
   );
 }

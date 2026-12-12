@@ -23,6 +23,7 @@ export function buildCashShiftsCsv(rows: CashShiftHistoryRow[], t: CashShiftsCsv
   const header = CASH_SHIFTS_CSV_COLUMNS.map((column) => t(`${HISTORY}.export.columns.${column}`));
   const lines = rows.map((row) => {
     const flags = [
+      row.isOpen ? t(`${HISTORY}.open`) : null,
       row.isConflict ? t(`${HISTORY}.conflict`) : null,
       row.hasCorrection ? t(`${HISTORY}.corrected`) : null,
       row.closeKind && row.closeKind !== 'COUNTED' ? t(`${HISTORY}.autoClosed`) : null,
@@ -30,7 +31,7 @@ export function buildCashShiftsCsv(rows: CashShiftHistoryRow[], t: CashShiftsCsv
 
     return [
       row.id,
-      formatDisplayDateTime(row.closedAt),
+      row.closedAt ? formatDisplayDateTime(row.closedAt) : '',
       formatDisplayDateTime(row.openedAt),
       row.registerName,
       row.branchName,

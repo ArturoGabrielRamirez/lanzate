@@ -15,8 +15,8 @@ export function ExpiryUntrackedPanel({ count, children }: ExpiryUntrackedPanelPr
 
   if (count === 0) {
     return (
-      <div data-testid="all-tracked-message">
-        <EmptyState size="compact" icon={<CheckCircle className="h-4 w-4" />} title={t('allTracked')} />
+      <div data-testid="all-tracked-message" className="flex grow flex-col">
+        <EmptyState icon={<CheckCircle className="h-4 w-4" />} title={t('allTracked')} />
       </div>
     );
   }

@@ -3,25 +3,20 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getCurrentUserAction } from "@/features/auth/actions/get-current-user.action";
+import { AccountDetailsSection } from "@/features/auth/components/account-details-section";
 import { ConnectedAccountsContent } from "@/features/auth/components/ConnectedAccountsContent";
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
 import { Text } from "@/features/global/components/typography/text/text";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("auth.profile.page");
+  const t = await getTranslations("auth.accountDetails");
   return {
-    title: t("header.title"),
-    description: t("header.description"),
+    title: t("title"),
+    description: t("description"),
   };
 }
 
 export default async function ProfileAccountPage() {
   const tProfile = await getTranslations("auth.profile.page");
-  const tConnectedAccounts = await getTranslations("auth.connectedAccounts");
 
   const userResult = await getCurrentUserAction();
 
@@ -38,53 +33,21 @@ export default async function ProfileAccountPage() {
     );
   }
 
-  const { user } = userResult.payload;
+  const { user, authUser } = userResult.payload;
 
   return (
-    <div className="space-y-4">
-      <BaseCard variant="default" rounded="md" size="lg" divided>
-        <BaseCardHeader title={tProfile('header.title')} description={tProfile('header.description')} />
+    <div className="space-y-6 pt-2">
+      <AccountDetailsSection
+        email={user.email}
+        emailVerified={Boolean(authUser.email_confirmed_at)}
+        userId={user.id}
+        createdAt={user.createdAt}
+        lastSignInAt={authUser.last_sign_in_at ?? null}
+      />
 
-        <BaseCardContent className="space-y-4">
-          <div className="flex justify-between">
-            <span className="text-sm font-medium text-muted-foreground">
-              {tProfile('emailLabel')}
-            </span>
-            <span className="text-sm text-foreground">
-              {user.email}
-            </span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-sm font-medium text-muted-foreground">
-              {tProfile('userIdLabel')}
-            </span>
-            <Text as="span" size="xs" mono tone="foreground">
-              {user.id}
-            </Text>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-sm font-medium text-muted-foreground">
-              {tProfile('accountCreatedLabel')}
-            </span>
-            <span className="text-sm text-foreground">
-              {new Date(user.createdAt).toLocaleDateString()}
-            </span>
-          </div>
-        </BaseCardContent>
-      </BaseCard>
-
-      <BaseCard variant="default" rounded="md" size="lg" divided>
-        <BaseCardHeader
-          title={tConnectedAccounts('title')}
-          description={tConnectedAccounts('description')}
-        />
-
-        <BaseCardContent>
-          <Suspense>
-            <ConnectedAccountsContent />
-          </Suspense>
-        </BaseCardContent>
-      </BaseCard>
+      <Suspense>
+        <ConnectedAccountsContent />
+      </Suspense>
     </div>
   );
 }

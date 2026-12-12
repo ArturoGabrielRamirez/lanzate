@@ -6,6 +6,9 @@
  * and production environments so developers can exercise the full flow quickly.
  */
 
+import type { TypographyTone } from '@/features/global/types/typography';
+import type { DeletionUrgencyLevel } from '@/features/profile/types/deletion.types';
+
 // ── Config object ─────────────────────────────────────────────────────────────
 
 export const DELETION_CONFIG = {
@@ -76,3 +79,15 @@ export function getGracePeriod(): number {
 export function getRetentionPeriod(): number {
   return DELETION_CONFIG.GDPR_RETENTION_YEARS * 365 * 24 * 60 * 60 * 1000;
 }
+
+/**
+ * Text tone of the countdown digits for each urgency level: blue while there is time,
+ * yellow and orange as it gets close, red in the last day. Orange and yellow share the `warning` tone.
+ */
+export const DELETION_URGENCY_TONE: Record<DeletionUrgencyLevel, TypographyTone> = {
+  normal: 'info',
+  warning: 'warning',
+  orange: 'warning',
+  critical: 'destructive',
+  alarm: 'destructive',
+};
