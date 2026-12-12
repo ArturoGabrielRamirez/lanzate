@@ -113,4 +113,12 @@ Cierran las cuatro preguntas que dejó la vuelta 1 de revisión del plan (`revie
 14. ✅ **D3, cómo llegar al banner de G3-D:** el toast del **primer producto** lleva una acción «Ver producto» que abre su detalle.
 15. ✅ **D4, volver a ver la pantalla "tienda lista":** **no** hay forma de volver a verla. La información queda en el "?" del paso 1 y en el checklist de la sucursal.
 
+### Decisión nueva (2026-12-12, Horacio, tras la prueba manual de las etapas 2A a 4)
+
+16. ✅ **Etapa 3b: bienvenida más general y diálogo previo a crear la tienda.** Cambia G1 y G2 (no reabre D1 a D4):
+    - **Bienvenida (G1):** el diálogo cuenta qué es Lanzate, no los detalles de la tienda. Los tres puntos pasan a ser generales: «Una tienda online para tus clientes», «Un lugar para vender en el mostrador» y «Todo tu negocio ordenado en un solo panel» (título corto y una frase de apoyo cada uno; es y en).
+    - **Diálogo nuevo antes de crear la tienda (G2):** mismo patrón y mismas reglas que el primer diálogo de «Crear producto» (G3-B). Aparece al abrir el formulario de crear tienda, desde cualquier botón, solo si la cuenta no tiene tienda propia, la marca no está puesta y no hay un borrador empezado. «Crear mi tienda» cierra la guía y abre el formulario; «Ahora no», Esc, X y clic afuera solo cierran. La marca se escribe al cerrar de cualquier forma. No pasa por el gestor de guías. Orden de una cuenta nueva: bienvenida → diálogo de la tienda → formulario → «Tu tienda está lista». Quien ya tiene una tienda no lo ve.
+    - **Contenido del diálogo nuevo:** describe solo tienda → sucursal → caja, con una frase por elemento y esquinas rectas; la caja se presenta como opcional (en el código, el modo de cajas arranca en «Sin cajas»: se vende sin abrir turno).
+    - **Diagrama:** el de la variante `storeBranch` (nota del paso 1 y su «?») pasa a la misma jerarquía tienda → sucursal → caja, con la caja opcional. El diálogo nuevo y el «?» usan el mismo componente.
+
 Sin ❓ abiertos para la primera entrega.

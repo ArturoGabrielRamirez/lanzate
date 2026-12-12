@@ -13,7 +13,19 @@ Reglas para todas las etapas:
 
 Decisiones del usuario (2026-12-12), ya cerradas: **D1** el tour de Navi / Nueva venta / atajos arranca solo únicamente en cuentas de menos de 14 días con tienda propia y sin la marca; **D2** NO se agrega la tarjeta de G3-B al botón de la barra de la tienda (no se toca `getStoreLayoutDataAction` ni `store-header-toolbar`); **D3** el toast del primer producto lleva la acción «Ver producto»; **D4** NO hay forma de volver a ver «tienda lista». Detalle en `spec.md` §10.
 
-Orden y dependencias (revisión 3, hallazgo 1): **1 → 2A → 3 → 2B**. La 2B va **después** de la 3 porque reactiva el auto-inicio del tour para cuentas recientes con tienda propia: sin la reserva del gestor de la etapa 3, una cuenta que crea su primera tienda recibiría el tour sobre Operaciones. Mientras la 2B no esté, el tour no arranca solo (la 2A deja el auto-inicio desactivado) y la 3 funciona igual; el hecho de que el tour **espera** a «tienda lista» se prueba en la 2B. **Regla de corte: la 2B no se mergea si la 3 no está.** Las etapas 3 y 4 dependen de la 1 y comparten `ConceptExplainer` / `ConceptHelpButton`: quien llega primero los crea y el otro suma su variante. La 5 depende de la 4. Los bloques de abajo están escritos en ese orden (la 2B aparece después de la 3, pero conserva su nombre).
+**Tabla de etapas** (orden de trabajo: **1 → 2A → 3 → 2B → 4 → 3b → 5**):
+
+| Etapa | Qué | Estado |
+|---|---|---|
+| 1 | Base común y fila legal | hecha |
+| 2A | G1: hero y diálogo de bienvenida | hecha |
+| 3 | G2 y G7: crear tienda y «tienda lista» | hecha |
+| 2B | G1: tour de las funciones | hecha |
+| 4 | G3: crear producto (B, C, D, E) | hecha (2026-12-12, d90a51eaa) |
+| 3b | Bienvenida general y diálogo previo a crear la tienda (decisión 16) | hecha (2026-12-12, d90a51eaa) |
+| 5 | G4: «cargá tu primer producto» y cierre | pendiente |
+
+Orden y dependencias (revisión 3, hallazgo 1; sumada la 3b): **1 → 2A → 3 → 2B → 4 → 3b → 5**. La **3b** depende de la 3 (diagrama `storeBranch` y «?») y de la 4 (`ConceptExplainer`, `GuideDialog` y el patrón `ProductModelDialog`, con cambios de la 4 todavía sin commitear): se implementa **después de commitear la 4**, y antes de la 5 porque el recorrido completo de la 5 (prueba manual 5) pasa por el diálogo nuevo. Orden previo: **1 → 2A → 3 → 2B**. La 2B va **después** de la 3 porque reactiva el auto-inicio del tour para cuentas recientes con tienda propia: sin la reserva del gestor de la etapa 3, una cuenta que crea su primera tienda recibiría el tour sobre Operaciones. Mientras la 2B no esté, el tour no arranca solo (la 2A deja el auto-inicio desactivado) y la 3 funciona igual; el hecho de que el tour **espera** a «tienda lista» se prueba en la 2B. **Regla de corte: la 2B no se mergea si la 3 no está.** Las etapas 3 y 4 dependen de la 1 y comparten `ConceptExplainer` / `ConceptHelpButton`: quien llega primero los crea y el otro suma su variante. La 5 depende de la 4. Los bloques de abajo están escritos en ese orden (la 2B aparece después de la 3, pero conserva su nombre).
 
 ---
 
@@ -200,29 +212,29 @@ Prueba manual (la hace el usuario):
 
 ## Etapa 4: G3, crear producto (B, C, D y E)
 
-Estado: pendiente
+Estado: hecha (2026-12-12, d90a51eaa) (tests de la vuelta 3 (ajuste del cartel y del toast) escritos y pasando; ver `reviews/stage-4-tests-3.md`)
 Depende de: Etapa 1 y de la 3 por `ConceptExplainer` / `ConceptHelpButton` (si se hace antes que la 3, esta etapa los crea con `productVariants` y la 3 suma `storeBranch`)
 Objetivo: el usuario entiende que el producto es la ficha y la variante lo que se vende, desde el diálogo de método, el paso 3, el detalle del producto y los rótulos.
 
 Tareas:
-- [ ] `features/onboarding/guides/components/concept-explainer.tsx`: sumar la variante `productVariants` (Remera → «S · Rojo / M · Rojo / M · Azul», cada una con precio y stock) y el tamaño `full` si hace falta. `concept-help-button.tsx` se reutiliza (crearlo si la etapa 3 no se hizo).
-- [ ] `features/products/types/create-product-form.types.ts`: prop `isFirstProduct?: boolean` en `CreateProductFormProps` (línea ~219), `CreateProductFormDialogProps` (~229), `CreateProductMethodSelectionContentProps` (~263) y las props de `CreateProductFormContent`.
-- [ ] `features/products/components/create-form/create-product-form.tsx` y `create-product-form-dialog.tsx`: pasar `isFirstProduct` hasta `CreateProductMethodSelectionContent` y `CreateProductFormContent`.
-- [ ] `features/products/components/guides/product-model-card.tsx`: `ProductModelCard` (`Collapsible` global, abierta por defecto, con `ConceptExplainer variant="productVariants" size="full"` y la línea «Cargás el producto una vez y vendés sus variantes»).
-- [ ] `features/products/components/create-form/create-product-method-selection-content.tsx`: mostrar la tarjeta arriba de las opciones si `isFirstProduct` y la marca `GUIDE_IDS.productModelDialog` no está; escribirla al apretar «Continuar». Sin cambiar las cinco opciones.
-- [ ] `features/products/components/create-form/create-product-dialog-header.tsx`: título del paso 3 «¿Cómo lo vendés?» y `ConceptHelpButton variant="productVariants"` solo cuando `step === 3`.
-- [ ] `features/products/components/add-product-button-gate.tsx`: pasar `isFirstProduct={currentProductCount === 0}`.
-- [ ] `features/products/components/product-list-container.tsx`: pasar `isFirstProduct` al `CreateProductForm` del estado vacío cuando no hay filtros y `_total === 0`. (El texto del vacío se cambia en la etapa 5.)
-- [ ] `features/products/components/guides/product-created-callout.tsx`: `ProductCreatedCallout` sobre `ListBanner` (`variant="info"`, `onDismiss`) con `useFirstTimeGuide({ guideId: productCreatedCallout, eligible })`.
-- [ ] `features/products/components/admin-detail/product-admin-detail-page-fetcher.tsx` y `product-admin-detail-content.tsx`: el fetcher llama a `countStoreProductsData(storeId)` (de `@/features/stores/data`) y pasa `isFirstProduct = count === 1`; el contenido monta el banner arriba del `DetailPageLayout`. No tocar el resto del fetcher.
-- [ ] `features/products/components/admin-detail/product-admin-variants-list.tsx`: título nuevo `products.cardRow.variantsSellTitle` («Variantes (lo que se vende)»); `products.cardRow.variantsTitle` y `product-card-row.tsx:438` no cambian.
-- [ ] `features/products/components/create-form/custom-step-indicator.tsx` (solo textos): etiqueta del paso 3 acorde al título nuevo, vía la clave de `messages`.
-- [ ] `messages/es.json` y `messages/en.json`: `onboarding.guides.productModel.*`, `onboarding.guides.productCreated.*` (con `viewAction`), `products.create.dialogHeader.3` (título y subtítulo), `products.create.stepIndicator.optionsVariants`, `products.cardRow.variantsSellTitle`.
-- [ ] **D3 (decidida):** en `features/products/components/create-form/create-product-form-content.tsx`, si `isFirstProduct`, el toast de éxito lleva la acción «Ver producto» (`toast.success(msg, { action })` de sonner) que hace `router.push` al detalle con `result.payload.id`; el `subdomain` sale de `useParams()` (sin `subdomain`, el toast sale sin acción). Confirmar la ruta del detalle leyendo `app/[locale]/(private)/stores/[subdomain]/products/`. Texto `onboarding.guides.productCreated.viewAction`. Sin cambios en la acción del servidor ni en la carga masiva.
-- [ ] No tocar `options-variants-step.tsx`, `duplicate-name-notice.tsx` ni `store-header-toolbar.tsx` / `getStoreLayoutDataAction` (D2: sin tarjeta B en el botón de la barra de la tienda).
+- [x] `features/onboarding/guides/components/concept-explainer.tsx`: sumar la variante `productVariants` (Remera → «S · Rojo / M · Rojo / M · Azul», cada una con precio y stock) y el tamaño `full` si hace falta. `concept-help-button.tsx` se reutiliza (crearlo si la etapa 3 no se hizo).
+- [x] `features/products/types/create-product-form.types.ts`: prop `isFirstProduct?: boolean` en `CreateProductFormProps` (línea ~219), `CreateProductFormDialogProps` (~229), `CreateProductMethodSelectionContentProps` (~263) y las props de `CreateProductFormContent`.
+- [x] `features/products/components/create-form/create-product-form.tsx` y `create-product-form-dialog.tsx`: pasar `isFirstProduct` hasta `CreateProductMethodSelectionContent` y `CreateProductFormContent`.
+- [x] ~~`product-model-card.tsx`~~ (reemplazada el 2026-12-12, la tarjeta era «mucha info»): `features/products/components/guides/product-model-dialog.tsx` (`ProductModelDialog` sobre `GuideDialog`) + `features/onboarding/guides/components/product-model-explainer.tsx` (`ProductModelExplainer`: `Tabs` global con «Producto simple» y «Con variantes»); `ConceptExplainer` suma `productSimple`. `concept-help-button.tsx` pasa a `ConceptHelpToggle` + `ConceptHelpPanel` en línea (`Collapsible`), usado por el paso 3 y por el paso 1 de crear tienda.
+- [x] `features/products/components/create-form/create-product-form-dialog.tsx`: al apretar el trigger, si `isFirstProduct`, la marca `GUIDE_IDS.productModelDialog` no está y no hay un borrador empezado, abre primero `ProductModelDialog` (no el diálogo de crear); «Crear mi primer producto» abre el de crear, la marca se escribe al cerrar de cualquier forma. `create-product-method-selection-content.tsx` vuelve a no tener nada de la guía.
+- [x] `features/products/components/create-form/create-product-dialog-header.tsx`: título del paso 3 «¿Cómo lo vendés?» y `ConceptHelpToggle` + `ConceptHelpPanel variant="productModel"` (en línea) solo cuando `step === 3`. El estado abierto/cerrado del "?" vive en `create-product-form-content.tsx` (se cierra al cambiar de paso): con el panel abierto, Esc cierra solo el panel (`onEscapeKeyDown` del `DialogContent` + `disabled` del hook de teclado) y no retrocede de paso; con el panel cerrado, Esc retrocede o, en el paso 1, cierra el diálogo. El paso 1 de crear tienda no usa el atajo de Esc por paso, así que no cambia.
+- [x] `features/products/components/add-product-button-gate.tsx`: pasar `isFirstProduct={currentProductCount === 0}`.
+- [x] `features/products/components/product-list-container.tsx`: pasar `isFirstProduct` al `CreateProductForm` del estado vacío cuando no hay filtros y `_total === 0`. (El texto del vacío se cambia en la etapa 5.)
+- [x] `features/products/components/guides/product-created-callout.tsx`: `ProductCreatedCallout` sobre `ListBanner` (`variant="info"`, `onDismiss`) con `useFirstTimeGuide({ guideId: productCreatedCallout, eligible })`. Ajuste 2026-12-12: acción «Agregar variantes» (`productCreated.addVariantsAction`) que abre el paso 3 de `EditProductForm` por un disparador oculto; solo con permiso de editar (`canEdit`, `canManageStock` bajan desde `product-admin-detail-page-fetcher.tsx`). El botón «Ver producto» del toast pasó a `variant="ghost"` con borde del toast.
+- [x] `features/products/components/admin-detail/product-admin-detail-page-fetcher.tsx` y `product-admin-detail-content.tsx`: el fetcher llama a `countStoreProductsData(storeId)` (de `@/features/stores/data`) y pasa `isFirstProduct = count === 1`; el contenido monta el banner arriba del `DetailPageLayout`. No tocar el resto del fetcher.
+- [x] `features/products/components/admin-detail/product-admin-variants-list.tsx`: título nuevo `products.cardRow.variantsSellTitle` («Variantes (lo que se vende)»); `products.cardRow.variantsTitle` y `product-card-row.tsx:438` no cambian.
+- [x] `features/products/components/create-form/custom-step-indicator.tsx` (solo textos): etiqueta del paso 3 acorde al título nuevo, vía la clave de `messages`.
+- [x] `messages/es.json` y `messages/en.json`: `onboarding.guides.productModel.*`, `onboarding.guides.productCreated.*` (con `viewAction`), `products.create.dialogHeader.3` (título y subtítulo), `products.create.stepIndicator.optionsVariants`, `products.cardRow.variantsSellTitle`.
+- [x] **D3 (decidida):** en `features/products/components/create-form/create-product-form-content.tsx`, si `isFirstProduct`, el toast de éxito lleva la acción «Ver producto» (`toast.success(msg, { action })` de sonner) que hace `router.push` al detalle con `result.payload.id`; el `subdomain` sale de `useParams()` (sin `subdomain`, el toast sale sin acción). Confirmar la ruta del detalle leyendo `app/[locale]/(private)/stores/[subdomain]/products/`. Texto `onboarding.guides.productCreated.viewAction`. Sin cambios en la acción del servidor ni en la carga masiva.
+- [x] No tocar `options-variants-step.tsx`, `duplicate-name-notice.tsx` ni `store-header-toolbar.tsx` / `getStoreLayoutDataAction` (D2: sin tarjeta B en el botón de la barra de la tienda).
 
 Criterio de terminado:
-- Una tienda con 0 productos ve la tarjeta B al abrir «Crear producto» desde la lista, el estado vacío o el botón de la lista; con productos, no.
+- Una tienda con 0 productos ve el primer diálogo (con pestañas) al apretar «Crear producto» desde la lista, el estado vacío o el botón de la lista; con productos, no.
 - El paso 3 se llama «¿Cómo lo vendés?» y su "?" abre el diagrama, en los cuatro métodos que llegan al formulario.
 - El toast del primer producto (creado desde la lista, el vacío o el botón de la lista) trae «Ver producto» y lleva al detalle.
 - El detalle del primer producto muestra el banner, que se puede descartar; con 2 o más productos no aparece.
@@ -231,9 +243,9 @@ Criterio de terminado:
 
 Tests de la etapa (los escribe `feature-tester`):
 - `__tests__/features/onboarding/guides/concept-explainer.test.tsx`: variante `productVariants`.
-- `__tests__/features/products/components/product-model-card.test.tsx`: abierta por defecto, plegable.
+- `__tests__/features/products/components/product-model-dialog.test.tsx` (reemplaza a `product-model-card.test.tsx`): dos pestañas, «Crear mi primer producto» abre el diálogo de crear, «Ahora no»/Esc/X no abren nada, la marca se escribe al cerrar, no aparece con marca puesta, con borrador ni sin `isFirstProduct`.
 - `__tests__/features/products/components/create-product-form-content.test.tsx`: con `isFirstProduct` el toast lleva la acción «Ver producto» que navega al detalle; sin `isFirstProduct` o sin `subdomain`, sin acción.
-- `__tests__/features/products/components/create-product-method-selection-content.test.tsx`: tarjeta solo con `isFirstProduct` y sin marca; marca al continuar; las 5 opciones siguen.
+- `__tests__/features/products/components/create-product-method-selection-content.test.tsx`: sin tarjeta ni marca; las 5 opciones siguen.
 - `__tests__/features/products/components/create-product-dialog-header.test.tsx`: título del paso 3 y "?" solo en el 3.
 - `__tests__/features/products/components/add-product-button-gate.test.tsx`: `isFirstProduct` con 0 y con 1 producto.
 - `__tests__/features/products/components/product-created-callout.test.tsx`: único producto, descartable, ausente con 2.
@@ -241,14 +253,63 @@ Tests de la etapa (los escribe `feature-tester`):
 - Siguen pasando los tests existentes de `features/products/components/create-form` y `edit-form` (el título de edición no cambia).
 
 Prueba manual (la hace el usuario), tienda con 0 productos:
-1. Desde la lista de productos: abrir «Crear producto» y ver la tarjeta con el diagrama; plegarla; «Continuar»; cancelar y reabrir: ya no está.
+1. Desde la lista de productos: apretar «Crear producto» y ver el diálogo «Antes de empezar» con las dos pestañas; «Crear mi primer producto» abre el diálogo de crear; cancelar y reabrir: ya no sale el primero. Repetir con «Ahora no» (no abre nada, y la próxima vez ya no sale) y con Esc.
 2. Pasar por «Ingresar manualmente», «Escanear producto», «Crear con IA» y «Código de barras» y comprobar que el paso 3 se llama «¿Cómo lo vendés?» y que el "?" abre el diagrama.
 3. Crear el producto: en el toast, apretar «Ver producto»; ver el banner en el detalle; descartarlo; recargar: no vuelve.
 4. Crear un segundo producto y abrir su detalle: sin banner.
 5. En el detalle, ver «Variantes (lo que se vende)»; en la lista de productos, la fila expandida sigue con su título.
 6. Importar desde archivo: sin cambios.
-7. Móvil: la tarjeta no empuja demasiado las opciones (si lo hace, avisar para cerrarla por defecto); el "?" abre como hoja inferior.
+7. Móvil: el diálogo entra bien como hoja inferior; el "?" del paso 3 se abre en línea bajo el título (también en el paso 1 de crear tienda) y no se corta.
 8. Probar con `en`.
+
+---
+
+## Etapa 3b: bienvenida general y diálogo previo a crear la tienda
+
+Estado: hecha (2026-12-12, d90a51eaa)
+Depende de: Etapa 3 (diagrama `storeBranch`, `ConceptExplainer`) y **Etapa 4 commiteada** (`concept-explainer.tsx`, `guide-dialog.tsx` y el patrón `ProductModelDialog` tienen cambios de la 4 sin commitear; no se implementa encima de un árbol sin commitear). Decisión 16 de `planning/requirements.md` §7 (Horacio, 2026-12-12). Diseño: `spec.md` §4.8, §6 («Etapa 3b: textos nuevos y cambiados»).
+Objetivo: la bienvenida cuenta qué es Lanzate en general y, antes del formulario de crear tienda, un diálogo explica tienda → sucursal → caja (caja opcional) con el mismo patrón que el primer diálogo de «Crear producto».
+
+Reglas de esta etapa: componentes globales y CSS propio mínimo (solo layout); esquinas rectas; **no tocar el componente global `Item`**; diálogos con `description`; foco inicial en el botón principal (`GuideDialog` ya pone `autoFocus`); `t.rich` sin Markdown; sin claves huérfanas; sin servidor, sin migración, sin Prisma; no se toca el contenido de la etapa 4.
+
+Tareas:
+- [x] `features/onboarding/guides/constants/guide-ids.constants.ts`: `GUIDE_IDS.storeModelDialog = 'store-model-dialog'` (marca `guide-store-model-dialog` por `guideStorageId`).
+- [x] `features/stores/types/components.ts`: `StoreModelDialogProps` (`open`, `onDismiss`, `onStart`), junto a `CreateStoreFormDialogProps` (línea ~242), igual que `ProductModelDialogProps`.
+- [x] `features/stores/components/guides/store-model-dialog.tsx` (nuevo): `StoreModelDialog` sobre `GuideDialog` (título `storeModel.title`, `description` `storeModel.intro`, `primaryAction` `storeModel.cta` → `onStart`), cuerpo `ConceptExplainer variant="storeBranch"`. Clon de `features/products/components/guides/product-model-dialog.tsx`.
+- [x] `features/stores/components/create-store-form/create-store-form-dialog.tsx`: `handleOpenChange` (reemplaza el `onOpenChange` inline de la línea 43). Al abrir: si `shouldShow` de `useFirstTimeGuide({ guideId: GUIDE_IDS.storeModelDialog, eligible: !hasOwnStore })` (**sin** `overlay`: no pasa por el gestor), no hay borrador (`values.basicInfo.name.trim() === ''`) → `setGuideOpen(true)` y **no** `openDialog()`; si no, `openDialog()`. Al cerrar: `closeDialog()` como hoy. `hasOwnStore` sale de `OnboardingUserContext`. `guideOpen` local; `handleGuideDismiss` = `setGuideOpen(false)` + `dismiss()` (la marca se escribe al cerrar de cualquier forma). `onStart` = `openDialog()` (acción diferida de `GuideDialog`: una sola vez, sin apilar). Montar `StoreModelDialog` junto al `Dialog` del formulario. No tocar `useDiscardUnsavedMediaOnClose`, `CreateStoreFormContent` ni `create-store-form.tsx`.
+- [x] `features/onboarding/guides/components/concept-explainer.tsx`: rehacer `StoreBranchDiagram` en tres cajas en columna con flechas (Tienda → Sucursal → Caja), una frase de apoyo por caja, `BaseSurface rounded="none"`, `Badge` «Principal» en la sucursal y `Badge` «Opcional» en la caja; sin la grilla de dos columnas. No tocar `ProductVariantsDiagram` ni `ProductSimpleDiagram` (etapa 4).
+- [x] `features/dashboard/components/dashboard-welcome-dialog.tsx`: solo los íconos de los tres puntos si el texto nuevo lo pide (por ejemplo `Store`, `ShoppingBag`, `LayoutDashboard` de `lucide-react`); la lógica (`click()` diferido, `onCloseAutoFocus`, marca, gestor) **no cambia**. Con la interceptación, ese `click()` abre el diálogo nuevo.
+- [x] `messages/es.json` y `messages/en.json`, al lado de las claves hermanas: `onboarding.guides.welcome.body` y `point1Title`/`point1`…`point3Title`/`point3` (textos de `spec.md` §6; los tres títulos son de Horacio: «Una tienda online para tus clientes», «Un lugar para vender en el mostrador», «Todo tu negocio ordenado en un solo panel»); `onboarding.guides.storeModel.{title,intro,cta}`; `onboarding.guides.concept.storeBranch.*` (`store`, `storeHint`, `branch`, `branchHint`, `register`, `registerHint`, `mainBadge`, nueva `optionalBadge`). Textos del diagrama: Tienda «Tu negocio en Lanzate: tu marca y tu tienda online.»; Sucursal «La parte operativa de tu tienda y su cara visible: la dirección, los horarios, el delivery y el retiro que ven tus clientes. Tu tienda arranca con una sucursal principal.»; Caja «Donde cobrás en el mostrador. Es opcional: podés vender sin caja y activarla cuando quieras.»
+- [x] Grep de claves huérfanas: ninguna clave de `welcome.*`, `concept.storeBranch.*` ni `storeModel.*` sin uso, en `es` y `en`.
+- [x] Si la pregunta Q-3b (spec §10) se resuelve con (b): `onboarding.guides.storeBranch.note` suma «(opcional)» tras «caja principal», en `es` y `en`. Sin respuesta, no se toca.
+- [x] `agent-os/legal/06-propuesta-de-cambios-en-la-app.md`: nombrar la marca nueva (`guide-store-model-dialog`) en la fila existente de marcas de `localStorage`, si esa fila las lista (mismo tipo de dato, sin texto legal nuevo).
+
+Criterio de terminado:
+- Cuenta sin tienda: bienvenida → «Crear mi tienda» → diálogo «Antes de crear tu tienda» → «Crear mi tienda» → formulario → «Tu tienda está lista». El formulario se abre una sola vez y nunca encima del diálogo.
+- «Ahora no», Esc, X y clic afuera del diálogo nuevo cierran sin abrir el formulario; la marca queda escrita y el próximo botón abre el formulario directo.
+- Los cuatro puntos de entrada (hero, `FirstStoreCTA` en `/stores`, tarjeta «Crear tienda» de la grilla y atajo N) pasan por el diálogo la primera vez.
+- No aparece con marca puesta, con un borrador empezado ni con tienda propia (segunda tienda en adelante).
+- La bienvenida muestra el texto general con los tres puntos nuevos, en es y en.
+- El diagrama es el mismo en el diálogo y en el «?» del paso 1, con la caja marcada como opcional.
+- `tsc` y `eslint` limpios; el contenido de la etapa 4 no cambió.
+
+Tests de la etapa (los escribe `feature-tester`):
+- `__tests__/features/stores/components/store-model-dialog.test.tsx` (mismos casos que `product-model-dialog.test.tsx`, adaptados a tienda): se abre al abrir el formulario solo con `!hasOwnStore`, sin marca y sin borrador; «Crear mi tienda» cierra la guía y abre el formulario **una sola vez**; «Ahora no», Esc, X y clic afuera no abren el formulario; la marca se escribe al cerrar de cualquier forma; no aparece con marca puesta, con borrador, con `hasOwnStore` ni sin usuario (`userId` vacío); no reclama el gestor (`activeId` sigue sin cambiar).
+- `__tests__/features/dashboard/welcome-to-store-model.test.tsx`: con `DashboardWelcomeDialog` y `CreateStoreForm` reales (un botón con el id `ONBOARDING_IDS.firstStoreButton` como trigger) **«Crear mi tienda» de la bienvenida abre el diálogo nuevo y no el formulario**; el segundo «Crear mi tienda» abre el formulario; con la marca puesta, la bienvenida lleva directo al formulario. Mocks de barrel con `__tests__/helpers/mock-barrel-exports.ts` si hacen falta.
+- `__tests__/features/dashboard/dashboard-welcome-dialog.test.tsx` (existente): textos nuevos de la bienvenida; los casos de marca, Esc y `click()` siguen.
+- `__tests__/features/onboarding/guides/concept-explainer.test.tsx`, `concept-help-button.test.tsx` y `__tests__/features/stores/create-store-steps-guidance.test.tsx` (existentes): textos y estructura nuevos de `storeBranch` (tres cajas, `Badge` «Opcional»).
+- Paridad de claves `es`/`en` de lo nuevo.
+- Siguen pasando: `create-store-form-content.test.tsx`, `store-basic-info-step.test.tsx`, `product-model-dialog.test.tsx` y los tests de las etapas 3 y 4.
+
+Prueba manual (la hace el usuario), en `es` y `en`, claro y oscuro:
+1. Cuenta nueva sin tienda: entrar al dashboard; ver la bienvenida con el texto general y los tres puntos nuevos. «Crear mi tienda»: aparece el diálogo «Antes de crear tu tienda» (tienda → sucursal → caja, con la caja opcional). Su «Crear mi tienda» abre el formulario; crear la tienda y llegar a «Tu tienda está lista».
+2. Repetir con otra cuenta sin tienda (o borrando las marcas `guide-welcome-dialog` y `guide-store-model-dialog` en `localStorage`): en el diálogo de la tienda apretar «Ahora no»: no abre el formulario; apretar de nuevo el botón del hero: abre el formulario directo, sin diálogo. Repetir con Esc, X y clic afuera.
+3. Los cuatro puntos de entrada, cada uno con la marca borrada: botón del hero, `FirstStoreCTA` en `/stores`, tarjeta «Crear tienda» de la grilla y atajo N (con una cuenta que no tenga tienda propia: un empleado sin tienda propia, por ejemplo). En todos, el diálogo y después el formulario.
+4. Cuenta con tienda propia: crear otra tienda desde `/stores` o el atajo N: abre el formulario directo, sin diálogo.
+5. Escribir el nombre en el formulario sin crear, cerrarlo y reabrirlo (con la marca borrada): va directo al formulario con el borrador, sin diálogo.
+6. En el paso 1 del formulario abrir el «?»: es el mismo diagrama (tienda → sucursal → caja opcional).
+7. Móvil (o DevTools): la bienvenida y el diálogo de la tienda entran bien (hoja inferior), el diagrama no se corta y «Crear mi tienda» queda visible.
+8. Tema claro y oscuro: esquinas rectas y contraste del diagrama; en `en`, textos completos sin cortes.
 
 ---
 
@@ -299,7 +360,8 @@ Supuestos: una etapa por sesión de trabajo; revisión de código y de tests en 
 | 3. G2 y G7 (incluye `ConceptExplainer` / `ConceptHelpButton`) | 1,25 jornadas | 0,5 | 1,75 |
 | 2B. G1: tour con gestor y «Repetir recorrido» desde otra ruta (va después de la 3) | 0,75 jornada | 0,5 | 1,25 |
 | 4. G3 (incluye acción «Ver producto» del toast) | 1,5 jornadas | 0,5 | 2 |
+| 3b. Bienvenida general y diálogo previo a crear la tienda (después de la 4; ~7 archivos de código más mensajes y tests) | 1 jornada | 0,5 | 1,5 |
 | 5. G4 y cierre | 0,5 jornada | 0,5 | 1 |
-| **Total** | **~6 jornadas** | **~3** | **~9 jornadas** (unos 10 a 11 días corridos con prueba manual y rebotes de revisión) |
+| **Total** | **~7 jornadas** | **~3,5** | **~10,5 jornadas** (unos 12 a 13 días corridos con prueba manual y rebotes de revisión) |
 
-Si hay que recortar para el lanzamiento: etapas 1 y 2A; **la 2B solo si ya está la 3** (sin ella reabre el tour sobre Operaciones al crear la primera tienda); más los textos de C y E de la etapa 4 (ver `spec.md` §11).
+Si hay que recortar para el lanzamiento: etapas 1 y 2A; **la 2B solo si ya está la 3** (sin ella reabre el tour sobre Operaciones al crear la primera tienda); más los textos de C y E de la etapa 4 (ver `spec.md` §11). La 3b (solo cliente, riesgo bajo) se corta antes que la 5 si hace falta: ninguna otra etapa depende de ella.
