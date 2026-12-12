@@ -384,6 +384,25 @@ Etapa 1 (revisión de código 1, 2026-12-12; informe `reviews/stage-1-code-revie
 - `GuideDialog` llama primero a `onDismiss()` y ejecuta `primaryAction.onClick()` ya cerrado el diálogo (en `onCloseAutoFocus`, con un temporizador de respaldo de 400 ms para el drawer móvil). Así el `click()` de «Crear mi tienda» (§4.5) no abre el formulario encima del diálogo.
 - `onboarding-storage.ts` tiene un respaldo en memoria (`Set` de módulo): sin `localStorage` utilizable la guía igual se cierra en la sesión y reaparece al recargar. Cerrado en la vuelta 2.
 
+Etapa 2A (revisión de código 1, 2026-12-12; informe `reviews/stage-2a-code-review-1.md`):
+
+- `welcome.title` quedó «Bienvenido a Lanzate» sin `{name}`: el contexto del onboarding solo lleva `userId` y sumar el nombre exige pasar un dato nuevo desde el shell. El spec §6 da los textos como base, así que no es una desviación del diseño; se puede sumar después si producto lo pide.
+- `OnboardingAutoStart` pierde la prop `hasAnyStore` y queda como placeholder que renderiza `null` hasta la 2B (a propósito, §4.2 de `tasks.md` 2A).
+- El primer paso del tour (`naviCard`) lleva `selectorRetryAttempts: 5` / `selectorRetryDelay: 250` tanto en escritorio como en móvil (es el primer paso de los dos tours).
+- El esqueleto `firstStore` no dibuja la tarjeta de Navi (el hero ya no la muestra con 0 tiendas, T10).
+
+Etapa 2A, ronda de mejora de interfaz tras la prueba manual (revisión de código 2, 2026-12-12; informe `reviews/stage-2a-code-review-2.md`):
+
+- El hero ya no es una celda de la grilla de tiendas: es una `IndustrialCard` que llena el alto del tablero (cadena `flex-1`/`min-h-0` en `app/[locale]/(private)/dashboard/page.tsx`), con encabezado, tres pasos numerados (lista ordenada) y el botón. Con tiendas la grilla no cambia.
+- Textos nuevos `onboarding.guides.hero.*` (`eyebrow`, `title`, `subtitle`, `stepTag`, `step1..3` y sus `Hint`, `ctaHint`) y `welcome.point1..3`; el diálogo muestra tres puntos (tienda online, caja, stock y pedidos) en vez de repetir los pasos.
+- La variante `firstStore` de `StoreCardsSkeleton` copia la forma del hero y deja de ser una celda de la grilla.
+
+Etapa 2A, segunda ronda de interfaz (revisión de código 3, 2026-12-12; informe `reviews/stage-2a-code-review-3.md`):
+
+- `GuideDialog` suma la prop `wide` (`sm:max-w-2xl` en escritorio en vez de `sm:max-w-md`; el cajón móvil no cambia). La usa el diálogo de bienvenida.
+- El diálogo de bienvenida pasa el cuerpo como `description` de `GuideDialog`, sin ícono grande, y muestra la ilustración `features/landing/assets/hero-section.svg` (`next/image`, decorativa) a la izquierda en escritorio y arriba, a mitad de ancho, en celular. Cada punto tiene título corto (`welcome.point1Title..3Title`) y una frase de apoyo (`welcome.point1..3`).
+- Pendiente de nota: la ilustración es de Freepik; revisar si pide crédito antes del lanzamiento.
+
 ---
 
 ## Cambios por revisión 4

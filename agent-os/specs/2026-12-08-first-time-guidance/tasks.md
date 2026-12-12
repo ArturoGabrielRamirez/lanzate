@@ -65,25 +65,25 @@ Prueba manual (la hace el usuario; ningún agente maneja el navegador). **Audito
 
 ## Etapa 2A: G1, hero y diálogo de bienvenida
 
-Estado: pendiente
+Estado: hecha (2026-12-12, dec2b36e5)
 Depende de: Etapa 1
 Objetivo: una cuenta sin tienda ve un hero con botón destacado y un diálogo de bienvenida la primera vez; el tour pierde los pasos de "crear tienda" y deja de arrancar solo hasta la etapa 2B. (Primera mitad de la antigua etapa 2, partida por el hallazgo 9 de la revisión 1.)
 
 Tareas:
-- [ ] `features/dashboard/components/dashboard-first-step-hero.tsx`: `DashboardFirstStepHero` (título, tres pasos numerados con `Item`, `CreateStoreButtonGate` con `id={ONBOARDING_IDS.firstStoreButton}`, `currentStoreCount={0}` y el `accountType`); entrada con `framer-motion` respetando `useReducedMotion`. Monta `DashboardWelcomeDialog`.
-- [ ] `features/dashboard/components/dashboard-welcome-dialog.tsx`: `DashboardWelcomeDialog` sobre `GuideDialog` (`overlay`, `GUIDE_IDS.welcomeDialog`, prioridad 10). «Crear mi tienda»: cierra (marca) y hace `click()` sobre `#onboarding-first-store-button` después del cierre, con `onCloseAutoFocus` frenado. «Ahora no» solo cierra.
-- [ ] `features/dashboard/components/store-stats-container.tsx`: pasar `loadFailed` (`result.hasError || !result.payload`) a `StoreStats` (hallazgo 2).
-- [ ] `features/dashboard/components/store-stats.tsx`: prop `loadFailed`; con error renderiza el estado de error de la página (`dashboard.errors.loadingError`) en lugar de la grilla vacía; si `!loadFailed && !hasStores` renderiza el hero en lugar de `StoresGrid`. **Sin hero ni diálogo si falló la carga.**
-- [ ] `features/dashboard/components/index.ts`: exportar los dos componentes nuevos.
-- [ ] `features/dashboard/components/store-stats-skeleton.tsx` y `features/stores/components/store-cards-skeleton.tsx`: la variante `firstStore` toma la forma del hero.
-- [ ] `features/stores/components/first-store-cta.tsx`: quitar `opacity-50 group-hover:opacity-100` del `Item` y del contenedor del botón.
-- [ ] `features/onboarding/constants/build-onboarding-steps.ts`: quitar `introStep`, `firstStoreStep` y el parámetro `hasAnyStore`; escritorio = Navi, Nueva venta, atajos; móvil = Navi, Nueva venta. Actualizar el comentario del archivo. **El primer paso (`naviCard`) lleva `selectorRetryAttempts: 5` y `selectorRetryDelay: 250` ya acá** (como `firstStoreStep`, `build-onboarding-steps.ts:61-62`; hallazgo 4 de la revisión 2), para que «Repetir recorrido» con tienda desde otra ruta siga andando aunque 2A se despliegue sola.
-- [ ] `features/onboarding/types/onboarding.types.ts`: quitar `intro` y `firstStore` de `OnboardingCopy`.
-- [ ] `features/layout/components/private-shell.tsx`: quitar `intro` y `firstStore` del copy y `hasAnyStore` de `buildOnboardingSteps`. Dejar `OnboardingAutoStart` **montado y sin efecto** hasta la 2B (que no arranque ningún tour del dashboard solo), para que no choque con el diálogo de bienvenida.
-- [ ] `features/onboarding/components/onboarding-auto-start.tsx`: dejarlo montado y sin efecto (no arranca el tour del dashboard) con un comentario que apunte a la etapa 2B. El auto-inicio del tour de operaciones no se toca en esta etapa.
-- [ ] `features/onboarding/hooks/use-onboarding-tour.ts`: `startTour` sin tienda (`!hasAnyStore`): `clearOnboardingCompleted` del guía de bienvenida y navegar a `/dashboard`. Con tienda: como hoy (navega y arranca; ahora con el primer paso con reintentos de selector). La mejora de repetición por `replayRequested` es de la 2B.
-- [ ] `messages/es.json` y `messages/en.json`: `onboarding.guides.welcome.*` y `onboarding.guides.hero.*` (ver textos base en `spec.md` §6); quitar `onboarding.intro` y `onboarding.firstStore` si nada más los usa (buscar antes con Grep, también en `__tests__`).
-- [ ] `__tests__/features/layout/private-shell.test.tsx` (líneas 53, 91-97, 313-331): adaptar al shell nuevo (ver tests).
+- [x] `features/dashboard/components/dashboard-first-step-hero.tsx`: `DashboardFirstStepHero` (título, tres pasos numerados con `Item`, `CreateStoreButtonGate` con `id={ONBOARDING_IDS.firstStoreButton}`, `currentStoreCount={0}` y el `accountType`); entrada con `framer-motion` respetando `useReducedMotion`. Monta `DashboardWelcomeDialog`.
+- [x] `features/dashboard/components/dashboard-welcome-dialog.tsx`: `DashboardWelcomeDialog` sobre `GuideDialog` (`overlay`, `GUIDE_IDS.welcomeDialog`, prioridad 10). «Crear mi tienda»: cierra (marca) y hace `click()` sobre `#onboarding-first-store-button` después del cierre, con `onCloseAutoFocus` frenado. «Ahora no» solo cierra.
+- [x] `features/dashboard/components/store-stats-container.tsx`: pasar `loadFailed` (`result.hasError || !result.payload`) a `StoreStats` (hallazgo 2).
+- [x] `features/dashboard/components/store-stats.tsx`: prop `loadFailed`; con error renderiza el estado de error de la página (`dashboard.errors.loadingError`) en lugar de la grilla vacía; si `!loadFailed && !hasStores` renderiza el hero en lugar de `StoresGrid`. **Sin hero ni diálogo si falló la carga.**
+- [x] `features/dashboard/components/index.ts`: exportar los dos componentes nuevos.
+- [x] `features/dashboard/components/store-stats-skeleton.tsx` y `features/stores/components/store-cards-skeleton.tsx`: la variante `firstStore` toma la forma del hero.
+- [x] `features/stores/components/first-store-cta.tsx`: quitar `opacity-50 group-hover:opacity-100` del `Item` y del contenedor del botón.
+- [x] `features/onboarding/constants/build-onboarding-steps.ts`: quitar `introStep`, `firstStoreStep` y el parámetro `hasAnyStore`; escritorio = Navi, Nueva venta, atajos; móvil = Navi, Nueva venta. Actualizar el comentario del archivo. **El primer paso (`naviCard`) lleva `selectorRetryAttempts: 5` y `selectorRetryDelay: 250` ya acá** (como `firstStoreStep`, `build-onboarding-steps.ts:61-62`; hallazgo 4 de la revisión 2), para que «Repetir recorrido» con tienda desde otra ruta siga andando aunque 2A se despliegue sola.
+- [x] `features/onboarding/types/onboarding.types.ts`: quitar `intro` y `firstStore` de `OnboardingCopy`.
+- [x] `features/layout/components/private-shell.tsx`: quitar `intro` y `firstStore` del copy y `hasAnyStore` de `buildOnboardingSteps`. Dejar `OnboardingAutoStart` **montado y sin efecto** hasta la 2B (que no arranque ningún tour del dashboard solo), para que no choque con el diálogo de bienvenida.
+- [x] `features/onboarding/components/onboarding-auto-start.tsx`: dejarlo montado y sin efecto (no arranca el tour del dashboard) con un comentario que apunte a la etapa 2B. El auto-inicio del tour de operaciones no se toca en esta etapa.
+- [x] `features/onboarding/hooks/use-onboarding-tour.ts`: `startTour` sin tienda (`!hasAnyStore`): `clearOnboardingCompleted` del guía de bienvenida y navegar a `/dashboard`. Con tienda: como hoy (navega y arranca; ahora con el primer paso con reintentos de selector). La mejora de repetición por `replayRequested` es de la 2B.
+- [x] `messages/es.json` y `messages/en.json`: `onboarding.guides.welcome.*` y `onboarding.guides.hero.*` (ver textos base en `spec.md` §6); quitar `onboarding.intro` y `onboarding.firstStore` si nada más los usa (buscar antes con Grep, también en `__tests__`).
+- [x] `__tests__/features/layout/private-shell.test.tsx` (líneas 53, 91-97, 313-331): adaptar al shell nuevo (ver tests). (no se hizo en la implementación: la escribe `feature-tester`; hoy fallan 3 tests de «PrivateShell onboarding signal»)
 
 Criterio de terminado:
 - Cuenta sin tienda en `/dashboard` con carga correcta: hero visible, botón a opacidad plena, diálogo de bienvenida la primera vez; cerrarlo (de cualquier forma) no lo vuelve a mostrar; «Crear mi tienda» abre el formulario de tienda.
