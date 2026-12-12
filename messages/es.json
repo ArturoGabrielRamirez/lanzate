@@ -3033,7 +3033,7 @@
           "disconnectConfirmAction": "Desconectar",
           "refreshError": "No pudimos actualizar el estado de la conexión. Intentá de nuevo.",
           "commissionLabel": "Comisión Lanzate",
-          "commissionNoFee": "Sin comisión (plan PRO)",
+          "commissionNoFee": "Sin comisión (plan PRO o superior)",
           "viewAccountButton": "Ver cuenta",
           "commissionTooltip": "Solo aplica al QR generado en caja. Efectivo, transferencia y alias no tienen comisión. Con plan PRO o ENTERPRISE esta comisión no aplica."
         },
@@ -3602,7 +3602,7 @@
             "tabsLabel": "Método de cobro de Mercado Pago",
             "aliasLabel": "Alias de MercadoPago",
             "paymentLinkLabel": "Link de pago",
-            "commissionNote": "+2% comisión Lanzate",
+            "commissionNote": "+1% comisión Lanzate",
             "noCommissionNote": "Sin comisión de Lanzate",
             "transfersTitle": "Transferencias recibidas",
             "transfersLoading": "Buscando transferencias...",

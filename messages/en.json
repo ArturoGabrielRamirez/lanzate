@@ -3024,7 +3024,7 @@
           "disconnectConfirmAction": "Disconnect",
           "refreshError": "We couldn't refresh the connection status. Please try again.",
           "commissionLabel": "Lanzate fee",
-          "commissionNoFee": "No fee (PRO plan)",
+          "commissionNoFee": "No fee (PRO plan or higher)",
           "viewAccountButton": "View account",
           "commissionTooltip": "Only applies to QR generated at checkout. Cash, transfers, and alias have no fee. PRO and ENTERPRISE plans are exempt from this commission."
         },
@@ -3593,7 +3593,7 @@
             "tabsLabel": "Mercado Pago payment method",
             "aliasLabel": "MercadoPago Alias",
             "paymentLinkLabel": "Payment link",
-            "commissionNote": "+2% Lanzate fee",
+            "commissionNote": "+1% Lanzate fee",
             "noCommissionNote": "No Lanzate fee",
             "transfersTitle": "Received transfers",
             "transfersLoading": "Looking for transfers...",
