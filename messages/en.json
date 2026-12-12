@@ -62,6 +62,11 @@
       "done": "Done",
       "stepOf": "{current} of {total}"
     },
+    "guides": {
+      "dialog": {
+        "later": "Not now"
+      }
+    },
     "intro": {
       "title": "Welcome to Lanzate!",
       "content": "Let's take a quick look around your dashboard."

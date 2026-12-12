@@ -30,6 +30,7 @@ import { OnboardingAutoStart } from '@/features/onboarding/components/onboarding
 import { OnboardingProvider } from '@/features/onboarding/components/onboarding-provider';
 import { buildOnboardingSteps } from '@/features/onboarding/constants/build-onboarding-steps';
 import { buildOperationsOnboardingSteps } from '@/features/onboarding/constants/build-operations-onboarding-steps';
+import { isRecentAccount } from '@/features/onboarding/guides/utils/is-recent-account';
 import { isPendingDeletion } from '@/features/profile/utils/deletion-calculator';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 import { getUserSubscriptionData } from '@/features/subscriptions/data';
@@ -123,6 +124,10 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
   ]);
   const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
   const hasAnyStore = !!defaultStoreId || hasEmployeeStore;
+  // An employee owns no store: only an owned one counts for the guides that are for store owners.
+  const hasOwnStore = !!defaultStoreId;
+  // Account younger than 14 days (decision D1). An unreadable date counts as not recent.
+  const recentAccount = isRecentAccount(dbUser.createdAt);
 
   // Build user session for AccessManagerProvider
   const userSession: UserSession = {
@@ -171,7 +176,13 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
             <OfflineFreshnessStamp />
             <BottomNavProvider>
               <PrivateHeaderProvider>
-                <OnboardingProvider steps={onboardingSteps} userId={dbUser.id}>
+                <OnboardingProvider
+                  steps={onboardingSteps}
+                  userId={dbUser.id}
+                  hasAnyStore={hasAnyStore}
+                  hasOwnStore={hasOwnStore}
+                  isRecentAccount={recentAccount}
+                >
                   <OnboardingAutoStart hasAnyStore={hasAnyStore} />
                   <DefaultFloatingNavRegistrar />
                   <PrivateHeader />

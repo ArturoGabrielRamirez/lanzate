@@ -66,6 +66,11 @@
       "done": "Listo",
       "stepOf": "{current} de {total}"
     },
+    "guides": {
+      "dialog": {
+        "later": "Ahora no"
+      }
+    },
     "intro": {
       "title": "¡Bienvenido a Lanzate!",
       "content": "Dale, hagamos un recorrido rápido por tu panel."

@@ -1,0 +1,60 @@
+import type { ReactNode } from 'react';
+
+interface UseFirstTimeGuideBaseArgs {
+  /** Which guide (one of `GUIDE_IDS`). Its flag is `guide-<guideId>`. */
+  guideId: string;
+  /** Computed by the caller from data already on the page (store count, product count...). */
+  eligible: boolean;
+}
+
+export type UseFirstTimeGuideArgs = UseFirstTimeGuideBaseArgs &
+  (
+    | { overlay?: false; priority?: never }
+    | {
+        /** True for guides that cover the screen: they go through the guide manager (one at a time). */
+        overlay: true;
+        /** Turn priority in the manager (lowest wins). Required: there is no safe default. */
+        priority: number;
+      }
+  );
+
+export interface UseFirstTimeGuideResult {
+  /** True only when the guide is ready, eligible, not seen and (if overlay) it has the turn. */
+  shouldShow: boolean;
+  /** The only thing that writes the "already seen" flag. */
+  dismiss: () => void;
+  /** Clears the flag (and every other component of the same guide hears about it). */
+  reset: () => void;
+  /** False on the server and on the first client render, so nothing is drawn before mounting. */
+  isReady: boolean;
+}
+
+export interface GuideManagerContextValue {
+  /** Id of the guide that has the turn, or null. */
+  activeId: string | null;
+  /** Asks for the turn. The lowest priority number wins; ties go to whoever came first. Idempotent per id. */
+  claim: (id: string, priority: number) => void;
+  /** Gives the turn back (also drops a claim that was never granted). */
+  release: (id: string) => void;
+}
+
+export interface GuideDialogPrimaryAction {
+  label: string;
+  /** Runs AFTER the dialog closed (the dialog calls `onDismiss` first), so it may open another one. */
+  onClick: () => void;
+}
+
+export interface GuideDialogProps {
+  /** `shouldShow` of the guide's `useFirstTimeGuide`. */
+  open: boolean;
+  /** `dismiss` of the guide: called when the dialog closes by Esc, the X, a click outside or a button. */
+  onDismiss: () => void;
+  title: string;
+  description?: string;
+  children?: ReactNode;
+  primaryAction?: GuideDialogPrimaryAction;
+  /** Overrides the "Not now" label. */
+  dismissLabel?: string;
+  /** Lets the caller stop Radix from returning the focus to the trigger (`event.preventDefault()`). */
+  onCloseAutoFocus?: (event: Event) => void;
+}
