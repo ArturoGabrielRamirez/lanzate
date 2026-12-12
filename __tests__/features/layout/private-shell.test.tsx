@@ -50,7 +50,7 @@ const state = {
   getSubscription: mock(async (): Promise<{ accountType: string } | null> => ({ accountType: 'FREE' })),
   getFirstStoreId: mock(async (): Promise<string | null> => 'store-1'),
   hasEmployeeStore: mock(async (): Promise<boolean> => false),
-  onboardingArgs: null as { hasAnyStore: boolean } | null,
+  onboardingArgs: null as { copy?: Record<string, unknown>; hasAnyStore?: unknown } | null,
 };
 
 mock.module('next/headers', () => ({ headers: (...args: unknown[]) => (state.headers as (...a: unknown[]) => unknown)(...args) }));
@@ -89,9 +89,12 @@ function OfflineQueueProviderFake() {
 mock.module('@/features/offline/providers/connectivity-provider', () => ({ ConnectivityProvider: ConnectivityProviderFake }));
 mock.module('@/features/offline/providers/offline-queue-provider', () => ({ OfflineQueueProvider: OfflineQueueProviderFake }));
 mock.module('@/features/onboarding/components/onboarding-auto-start', () => ({ OnboardingAutoStart: () => null }));
-mock.module('@/features/onboarding/components/onboarding-provider', () => ({ OnboardingProvider: () => null }));
+function OnboardingProviderFake() {
+  return null;
+}
+mock.module('@/features/onboarding/components/onboarding-provider', () => ({ OnboardingProvider: OnboardingProviderFake }));
 mock.module('@/features/onboarding/constants/build-onboarding-steps', () => ({
-  buildOnboardingSteps: (args: { hasAnyStore: boolean }) => {
+  buildOnboardingSteps: (args: { copy?: Record<string, unknown>; hasAnyStore?: unknown }) => {
     state.onboardingArgs = args;
     return [];
   },
@@ -306,29 +309,81 @@ describe('PrivateShell offline providers (stage 7)', () => {
   });
 });
 
-describe('PrivateShell onboarding signal (does the account have a store yet)', () => {
-  it('an account with an owned store has one', async () => {
-    await run();
+describe('PrivateShell onboarding signal (what the shell hands to OnboardingProvider)', () => {
+  interface OnboardingProviderProps {
+    userId: string;
+    hasAnyStore: boolean;
+    hasOwnStore: boolean;
+    isRecentAccount: boolean;
+  }
 
-    expect(state.onboardingArgs?.hasAnyStore).toBe(true);
+  /** First element of `target` in the tree the shell returns (it is never rendered), with its props. */
+  function findProps(node: unknown, target: unknown): OnboardingProviderProps | null {
+    if (Array.isArray(node)) {
+      for (const child of node) {
+        const found = findProps(child, target);
+        if (found) return found;
+      }
+      return null;
+    }
+    if (!node || typeof node !== 'object') return null;
+    const element = node as { type?: unknown; props?: { children?: unknown } };
+    if (element.type === target) return element.props as unknown as OnboardingProviderProps;
+    return findProps(element.props?.children, target);
+  }
+
+  async function providerProps(): Promise<OnboardingProviderProps> {
+    const props = findProps(await run(), OnboardingProviderFake);
+    expect(props).not.toBeNull();
+    return props as OnboardingProviderProps;
+  }
+
+  const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+
+  it('an account with an owned store: hasAnyStore and hasOwnStore are true', async () => {
+    const props = await providerProps();
+
+    expect(props.userId).toBe('user-1');
+    expect(props.hasAnyStore).toBe(true);
+    expect(props.hasOwnStore).toBe(true);
   });
 
-  it('a brand-new account (no owned store, no seat) has none: it gets the tour', async () => {
+  it('a brand-new account (no owned store, no seat): both are false', async () => {
     state.getFirstStoreId.mockImplementation(async () => null);
     state.hasEmployeeStore.mockImplementation(async () => false);
 
-    await run();
+    const props = await providerProps();
 
-    expect(state.onboardingArgs?.hasAnyStore).toBe(false);
+    expect(props.hasAnyStore).toBe(false);
+    expect(props.hasOwnStore).toBe(false);
   });
 
-  it('an employee who owns nothing but has an active seat counts as having a store (no tour redirect to /dashboard)', async () => {
+  it('an employee who owns nothing but has an active seat: hasAnyStore true, hasOwnStore false', async () => {
     state.getFirstStoreId.mockImplementation(async () => null);
     state.hasEmployeeStore.mockImplementation(async () => true);
 
+    const props = await providerProps();
+
+    expect(props.hasAnyStore).toBe(true);
+    expect(props.hasOwnStore).toBe(false);
+  });
+
+  it('isRecentAccount follows the creation date (14 day window; no date counts as not recent)', async () => {
+    state.requireAuth.mockImplementation(async () => ({ dbUser: { ...baseUser, createdAt: daysAgo(2) } as FakeUser }));
+    expect((await providerProps()).isRecentAccount).toBe(true);
+
+    state.requireAuth.mockImplementation(async () => ({ dbUser: { ...baseUser, createdAt: daysAgo(30) } as FakeUser }));
+    expect((await providerProps()).isRecentAccount).toBe(false);
+
+    state.requireAuth.mockImplementation(async () => ({ dbUser: { ...baseUser } }));
+    expect((await providerProps()).isRecentAccount).toBe(false);
+  });
+
+  it('buildOnboardingSteps gets only the copy of the three tour steps (no intro, no firstStore, no hasAnyStore)', async () => {
     await run();
 
-    expect(state.onboardingArgs?.hasAnyStore).toBe(true);
+    expect(state.onboardingArgs?.hasAnyStore).toBeUndefined();
+    expect(Object.keys(state.onboardingArgs?.copy ?? {}).sort()).toEqual(['naviCard', 'newSaleLink', 'shortcuts']);
   });
 
   it('reads the seat for the same user, together with the other reads and only after the gates', async () => {
