@@ -246,7 +246,7 @@ Estado: hecha (2026-12-12; falta segunda lectura del coordinador sobre L-09-01 a
 ---
 
 ## Etapa 13: Propuesta de textos
-Estado: pendiente
+Estado: hecha (2026-12-12; 6 textos y README; sin segunda lectura de un verificador, solo los chequeos de Grep y las 5 comprobaciones de cada redactor)
 **Depende de**: Etapa 12
 **Objetivo**: dejar textos provisorios mejorados, que digan solo lo que la app hace o se redacten como futuro.
 
