@@ -1,258 +1,403 @@
-# Guía para usuarios nuevos: catálogo de oportunidades y diseño de los tres casos
+# Guía para usuarios nuevos (G1 a G4): diseño técnico
 
-Estado: **borrador para revisión** (2026-12-08). Requisitos: `planning/requirements.md`. Todavía no hay `tasks.md` ni revisiones del plan. Responsable: Arturo.
+Estado: **plan corregido por la revisión 3** (2026-12-12; D1 a D4 decididas por el usuario; última vuelta de revisión). Orden de etapas: **1 → 2A → 3 → 2B → 4 → 5**. Requisitos: `planning/requirements.md` (§7 tiene las decisiones cerradas). Etapas: `tasks.md`. Rama: `feature/first-time-guidance`. Responsable de producto: Arturo.
 
-Convención: ✅ decidido, 💡 propuesta, ❓ abierto. "A verificar" = lo que se dedujo del código y hay que mirar en el navegador con una cuenta nueva antes de diseñar.
+Convención: ✅ decidido, ❓ para el usuario. Las citas `archivo:línea` son del código de hoy (2026-12-12, sobre `v0.117.0`).
+
+El catálogo completo de oportunidades (G1 a G16), los mecanismos M1 a M8 y la regla de elección salen del borrador anterior de este spec; quedan en el historial de git (`git log -p -- agent-os/specs/2026-12-08-first-time-guidance/spec.md`) y no se repiten acá. Este documento es el diseño de lo que se construye.
 
 ---
 
 ## 1. Resumen
 
-- **Qué es:** una auditoría de los momentos donde un usuario nuevo tiene que deducir cómo funciona la app, más el diseño de las ayudas para los tres casos que pidió Arturo: bienvenida en el dashboard, "la tienda trae una sucursal" y "el producto se vende por variantes".
-- **Qué se propone:** en vez de un formato único, un **menú de ocho mecanismos** (§3) y una **regla de primera vez** (§4) que se aplican caso por caso (§5).
-- **Idea central:** separar **dos tipos de explicación**.
-  - **Conceptos de modelo** (sucursal principal, producto vs variante, caja y turno): se explican **una vez con énfasis** (primera vez) y quedan **siempre disponibles en pequeño** (una nota fija o un "¿qué es esto?").
-  - **Próximos pasos** ("ahora creá tu primer producto"): se muestran **mientras falte hacerlo**, y desaparecen solas cuando hay datos. No necesitan marca guardada.
-- **Sin migración, sin servidor nuevo.** La marca "ya lo vio" sigue en `localStorage` (decidido).
-- **No se construye en este spec:** nada de código. Solo el catálogo y el diseño.
+- **Se construye:** la base común de guías (hook de "primera vez", un gestor que muestra **una guía superpuesta a la vez**, componentes comunes) y cuatro guías: **G1** dashboard de cuenta nueva (hero + diálogo de bienvenida + tour partido), **G2** crear tienda (nota fija + pantalla "tu tienda está lista", con **G7** adentro), **G3** crear producto (explicación B + C + D + E con un diagrama reutilizable) y **G4** "cargá tu primer producto".
+- **Idea central:** los *conceptos* (sucursal principal, producto vs variante) se explican con énfasis la primera vez y quedan siempre disponibles en pequeño (un "?"); los *próximos pasos* (G1 hero, G4) se muestran mientras falten y se van solos, sin marca guardada.
+- **Sin servidor nuevo:** ninguna acción, tabla ni migración. La marca "ya lo vio" sigue en `localStorage` (decidido). Prisma no se toca.
+- **Hallazgo que cambia el diseño original:** la pantalla "tienda lista" **no puede vivir dentro del diálogo de crear tienda**: al crear la tienda el servidor revalida el dashboard (`create-store.action.ts:63-64`), el hero deja de renderizarse y se lleva su diálogo con él. Se muestra desde un proveedor montado en el shell (§4.4).
+- **No se construye:** B y C del catálogo (G5 a G16), modo Comprar, empleados invitados, páginas Docs, analítica, guardar la marca en la base.
 
-## 2. Estado de partida
+## 2. Estado del código de partida
 
-Ver la tabla de `planning/requirements.md` §2. Los puntos que más condicionan el diseño:
-
-1. **Ya hay un tour** y una marca de completado. Hay que **extenderlos**, no duplicarlos.
-2. **El dashboard sin tienda** tiene el botón destacado solo por un tooltip descartable; la card está al 50% de opacidad hasta el hover.
-3. **El servicio de crear tienda crea tres cosas** (tienda, sucursal principal con el nombre de la tienda, caja principal) y **el usuario no se entera de ninguna aparte de la tienda**.
-4. **El producto simple crea una variante oculta.** Es justamente lo que hace que el modelo "el producto es el paraguas y la variante es lo que se vende" sea invisible para quien carga un producto simple.
-5. **Hay copy bueno pero mal ubicado:** el paso 3 del producto ya explica cuándo usar variantes (`pickHint`, `optionsHint`), pero llega después de cargar nombre e imágenes; y el texto de la sucursal para el formulario de la tienda (`branchSetupHint`) existe y **no se usa**.
-6. **Los datos para decidir "primera vez" ya llegan a las páginas:** `productCount` y `branchCount` en `getStoreDetailAction`, y la cantidad de tiendas en el dashboard. No hace falta una consulta nueva para la mayoría.
-
-## 3. Mecanismos disponibles
-
-| ID | Mecanismo | Cuándo conviene | Cuándo no | Frecuencia típica | Ya existe |
-|---|---|---|---|---|---|
-| M1 | **Diálogo de bienvenida** (1 a 3 pantallas, con un botón de acción al final) | Antes de una actividad nueva y grande. Cuando hay que contar *qué se va a hacer* | Si interrumpe una tarea en curso. Más de 3 pantallas | Primera vez | No (hay diálogos globales) |
-| M2 | **Tour con anclas** (NextStep) | Mostrar *dónde está* algo en una pantalla con muchos elementos | Explicar un concepto abstracto; pantallas con pocos elementos | Primera vez | Sí |
-| M3 | **Paso informativo dentro de un formulario** | Cuando el concepto cambia lo que el usuario va a escribir y el formulario ya es largo en pasos | Formularios de 4+ pasos (se alarga más) | Primera vez | No |
-| M4 | **Nota fija inline** (texto corto junto al campo o al título del paso, o un "¿qué es esto?") | Conceptos que conviene tener a mano siempre. Cuesta poco | Si el texto pasa de 2 líneas | **Siempre** | Parcial (tooltips y `hint`) |
-| M5 | **Aviso posterior** (pantalla de "listo", toast, banner en la página nueva) | Contar *qué se creó* y *qué sigue*. Es el momento en que el usuario más atiende | Repetirlo en cada alta | Primera vez completo; después, una línea | Parcial (toast y spinner) |
-| M6 | **Estado vacío que explica** (qué es esto, para qué sirve, primer paso, botón) | Listas que arrancan vacías | Listas que nunca están vacías | Mientras esté vacío | Sí, desparejo |
-| M7 | **Checklist de próximos pasos** | Varias tareas independientes para dejar la tienda lista | Una sola tarea (usar M6) | Hasta completar o descartar | Sí (solo sucursal) |
-| M8 | **Ayuda a pedido** (enlace a `/guide`, "Preguntale a Navi", "Repetir recorrido") | Todo lo demás: sirve de red de seguridad | Reemplazar a los anteriores: nadie la busca si no sabe que existe | Siempre | Sí |
-
-💡 **Regla de elección:** si es un *concepto* → M4 siempre + M1 o M5 la primera vez. Si es un *próximo paso* → M6 o M7, sin marca guardada. Si es *dónde está algo* → M2.
-
-## 4. Cuándo se muestra: regla de "primera vez"
-
-💡 Cada guía de "primera vez" necesita **las dos condiciones**:
-
-1. **Elegible por datos** (viene del servidor, ya en la página). Ejemplos: "la cuenta tiene 0 tiendas", "la tienda tiene 0 productos".
-2. **No descartada en este navegador** (`localStorage`).
-
-Efecto: en un dispositivo nuevo, una persona **con cuenta vieja y datos** no ve de nuevo la bienvenida (los datos dicen que ya no es nueva). Eso compensa la decisión de no guardar la marca en la base.
-
-Detalles propuestos:
-- **Marca:** se reutiliza `isOnboardingCompleted` / `markOnboardingCompleted` con un identificador por guía (`guide-<id>`), así comparte formato con el tour (`onboarding-tour-completed-guide-<id>-<userId>`).
-- **Aparece una sola vez por navegador** aunque la persona cierre la pestaña sin tocar nada: se marca al **mostrarla**, no al terminarla (como el tour de operaciones). ❓ Para M1 de G1 conviene marcar al **cerrar**, no al mostrar, para no perder la bienvenida por un refresco. A decidir en el plan.
-- **Hidratación:** `localStorage` no se lee en el servidor, así que las guías no se dibujan hasta montar el cliente (el mismo patrón que `OnboardingAutoStart`).
-- **Una por vez:** un pequeño gestor decide cuál se muestra si dos son elegibles a la vez (por ejemplo diálogo de bienvenida y tour del dashboard). Prioridad: M1, luego M2.
-- **Repetir:** cada guía tiene su entrada para volver a verla (el "?" de la nota fija o un ítem de "Repetir recorrido"). ❓ Pregunta 7 de los requisitos.
-- **Sin red:** nada de esto llama al servidor. 💡 Cuando la app está sin conexión (ver `agent-os/specs/2026-12-05-offline-pwa-compliance/`) las guías deberían mostrarse igual en las páginas que se ven desde la copia guardada. A comprobar cuando esa rama esté en `main`.
-- **Qué pasa con las pantallas de solo lectura sin red:** una guía **con botón que crea algo** (por ejemplo "Crear mi tienda") hereda el estado deshabilitado de ese botón en modo sin conexión.
-
-## 5. Catálogo de oportunidades
-
-Prioridad: **A** = pedido por Arturo o rompe el primer uso, **B** = ayuda mucho en la primera semana, **C** = pulido.
-
-Resumen:
-
-| ID | Momento | Qué falta | Mecanismo recomendado | Frecuencia | Prio |
-|---|---|---|---|---|---|
-| G1 | Dashboard de una cuenta nueva | Decir qué hacer primero | M6 (hero) + M1 corto | Hero: mientras no haya tienda. Diálogo: 1 vez | A |
-| G2 | Crear tienda | Que trae sucursal principal y caja | M4 + M5 | Nota: siempre. Aviso completo: 1 vez | A |
-| G3 | Crear producto | Producto = ficha; variante = lo que se vende | M4 con diagrama + M5 | Nota: siempre. Resto: 1 vez | A |
-| G4 | Tienda recién creada, sin productos | Próximo paso: cargar el primer producto | M6 / M7 | Mientras haya 0 productos | A |
-| G5 | Primera venta (POS) | Qué es abrir caja y un turno; modos pagada/impaga | M1 corto + M4 | Primera vez | B |
-| G6 | Medios de pago y Mercado Pago | Qué conviene activar al empezar | M7 + M4 | Mientras falte | B |
-| G7 | Tienda pública | Que existe, su dirección y cómo compartirla | M5 | 1 vez | B |
-| G8 | Sucursales | Qué es principal, para qué sirve una segunda, stock por sucursal | M4 + M6 | Siempre / vacío | B |
-| G9 | Vencimientos y lotes | Que activarlo cambia cómo se carga el stock | M4 antes del interruptor | Siempre | B |
-| G10 | Empleados | Qué significa cada permiso; qué ve quien es invitado | M4 + M5 | Siempre / 1 vez | B |
-| G11 | Modo Vender / Comprar | Qué es "Comprar" y por qué está vacío | Ocultar o M4 | Siempre | B |
-| G12 | Navi | Qué le puedo pedir | M1 corto o ejemplos en el chat | Primera vez | C |
-| G13 | Campañas, promociones, categorías | Para qué sirven | M6 | Mientras esté vacío | C |
-| G14 | Estados vacíos en general | Criterio único | Regla de §5.4 | — | B |
-| G15 | Ayuda y docs | Que existe `/guide`; páginas "Docs" que dicen "próximamente" | M8 | Siempre | C |
-| G16 | Registro, confirmación y primer ingreso | Qué pasa después de crear la cuenta | A verificar | — | B |
-
-Los detalles de cada una vienen abajo. Para G1, G2 y G3 hay diseño; para el resto, el hallazgo y la recomendación.
-
-### 5.1 G1: dashboard de una cuenta nueva
-
-**Hoy** (verificado en código): el tour arranca solo y señala el botón "Crear tienda" con un tooltip que se descarta. La card de la primera tienda (`FirstStoreCTA`) está al 50% de opacidad hasta el hover. El saludo dice "¡Hola, {nombre}!". Los "consejos" de abajo son decorativos y solo se ven desde `md`. El interruptor Vender/Comprar no se explica.
-
-**Falta:** una frase que diga "para empezar, creá tu tienda", un botón que se vea como la acción principal, y una idea de lo que viene después (cargar productos y vender).
-
-**Opciones**
-
-| Opción | Qué es | A favor | En contra |
-|---|---|---|---|
-| A | Solo el tour, pero con la card a opacidad plena y el botón primario | Mínimo cambio | El tooltip se cierra y la card vuelve a ser una más |
-| B | Diálogo de bienvenida (1 a 3 pantallas) antes del tour | Cuenta qué es Lanzate y qué se hace primero | Dos superposiciones seguidas; no deja nada fijo en pantalla |
-| C | **Hero** en lugar de la grilla mientras haya 0 tiendas: tres pasos numerados (1 Creá tu tienda, 2 Cargá tus productos, 3 Empezá a vender) y un botón grande | Siempre visible, no se descarta, **desaparece solo** al crear la tienda | Es más trabajo de interfaz |
-| D | C + una bienvenida corta (1 pantalla) la primera vez | Saludo y orientación al entrar | Si se suma al tour, se vuelve ruido |
-
-💡 **Recomendación: D, con el tour partido.**
-- **Hero (M6)** mientras la cuenta no tenga tienda. Es la respuesta a "no hay nada que le indique qué hacer". No usa marca guardada: el dato (0 tiendas) alcanza.
-- **Diálogo de 1 pantalla (M1)** solo la primera vez, que termina en **"Crear mi tienda"** (abre directamente el formulario) y un "Ahora no".
-- **Tour:** los pasos *intro* y *primera tienda* los reemplazan el diálogo y el hero. Los pasos de **Navi**, **Nueva venta** y **atajos** pasan a mostrarse cuando la cuenta ya tiene tienda (a verificar si "Nueva venta" sirve sin tienda; probablemente no). Así no hay dos superposiciones seguidas y cada paso apunta a algo que se puede usar.
-- **El tour sigue existiendo** y sigue repitiéndose desde el menú del avatar.
-
-Texto de ejemplo (es, a pulir):
-- Diálogo, título: «Bienvenido a Lanzate, {nombre}»
-- Diálogo, cuerpo: «En unos minutos vas a tener tu tienda online. Primero creás la tienda, después cargás tus productos y ya podés vender, en el mostrador o por internet.»
-- Botones: «Crear mi tienda» / «Ahora no»
-- Hero: «Empecemos por tu tienda» con los pasos «1. Creá tu tienda · 2. Cargá tus productos · 3. Empezá a vender».
-
-**Frecuencia:** hero mientras haya 0 tiendas; diálogo una vez; tour de las funciones, una vez cuando haya tienda.
-
-**A verificar:** cómo se ve la cuenta nueva en móvil y escritorio; si la cuenta FREE llega al límite de tiendas (`CreateStoreButtonGate`) y qué muestra el hero en ese caso; qué ve quien entra solo como empleado (no debería ver el hero).
-
-### 5.2 G2: crear una tienda (y qué trae)
-
-**Concepto a transmitir:** una tienda no es una sola cosa. Al crearla, Lanzate crea además:
-1. una **sucursal principal**, con el **mismo nombre que la tienda** (se puede renombrar; no se puede borrar, según `/guide`);
-2. su **Caja principal** (para cobrar en mostrador).
-Y varios datos que el formulario pide **pertenecen a la sucursal**, no a la tienda: contacto, dirección, horarios, delivery y retiro.
-
-**Hoy:** el paso "Entrega" dice «tu sucursal principal puede enviar pedidos…» sin definirla. El texto `branchSetupHint` ("Podés configurar la dirección y horarios de tu sucursal principal más tarde…") **no se usa en ninguna parte**. Después de crear, un spinner de "Redirigiendo" y el checklist de la sucursal en `/operations`, donde por primera vez aparece "tu sucursal principal".
-
-**Opciones**
-
-| Opción | Qué es | A favor | En contra |
-|---|---|---|---|
-| A | **Paso 0** informativo dentro del formulario | Difícil de no ver | Pasa de 5 a 6 pasos; frena a quien ya sabe |
-| B | **Diálogo previo** al abrir el formulario (primera vez) | Se ve antes de empezar | Una superposición más; se descarta sin leer |
-| C | **Nota fija** en el paso 1 y en el paso "Entrega" | Barata, siempre disponible, usa el texto que ya existe | Se puede no leer |
-| D | **Pantalla de "tu tienda está lista"** en lugar del spinner de "Redirigiendo" | Es el momento de más atención; cuenta lo que *se creó* en vez de lo que *se va a crear* | Hay que cambiar un estado del formulario |
-
-💡 **Recomendación: C + D.** No se agrega paso ni diálogo previo (el formulario ya avisa que "solo el nombre es obligatorio").
-- **C (siempre):** en el paso 1, bajo el nombre: «Tu tienda arranca con una **sucursal principal** (el local desde el que vendés). Después podés sumar más.». En el paso «Entrega», reutilizar `branchSetupHint` y aclarar que ese delivery y retiro son los de la sucursal.
-- **D (completo la primera vez, una línea después):** la pantalla que hoy muestra el spinner pasa a mostrar, antes de redirigir, tres líneas: «Tu tienda **{nombre}** está lista», «Creamos su sucursal principal **{nombre}** y su caja principal» y «Siguiente: completá la dirección y los horarios». Con botón «Ir a mi tienda» y redirección automática solo si el usuario no tocó nada (❓ ¿se justifica la espera? Alternativa: sin redirección automática la primera vez).
-- **Del segundo alta en adelante:** el toast dice «…con su sucursal principal».
-- **Nombrar bien:** en la lista de sucursales, la sucursal principal debería mostrar una **etiqueta "Principal"** visible (a verificar si ya existe).
-
-**Frecuencia:** nota fija siempre; pantalla completa la primera vez que *esa persona* crea una tienda (marca local + 0 tiendas previas); después, una línea.
-
-### 5.3 G3: crear un producto (producto vs variante)
-
-**Concepto a transmitir:**
-- El **producto** es la ficha: nombre, fotos, descripción, categoría.
-- La **variante** es lo que se **vende**: tiene su propio precio, stock, SKU y código de barras. En la caja y en un pedido, lo que aparece es la variante.
-- Un **producto simple** es un producto con **una sola variante** (que Lanzate crea sola y no se ve).
-- El **stock** se carga por variante y **por sucursal** (el formulario ya dice en qué sucursal entra el stock inicial).
-
-**Hoy:** un diálogo para elegir el método de carga; luego 4 pasos. El paso 3 ofrece «Producto simple / Con variantes» con ejemplos buenos («una lámpara», «una remera en talles S/M/L y varios colores»), pero **llega en el paso 3**, y solo dice *cuándo usar variantes*, no *qué es cada cosa*. En el paso 1 solo se sugiere usar variantes si el nombre ya existe. Después de crear: un toast.
-
-**Opciones**
-
-| Opción | Qué es | A favor | En contra |
-|---|---|---|---|
-| A | **Paso 0** informativo | Se ve antes | 5 pasos en vez de 4; no sirve a quien carga el décimo producto |
-| B | **Explicación en el diálogo de método** (la primera pantalla que se ve), con un diagrama chico y plegable | Es el primer lugar visible, antes de escribir nada, y no suma pasos | Si no se abre, no se lee |
-| C | **Nota fija con diagrama en el paso 3** («Producto → variantes») y un "¿qué es esto?" | Está donde se decide; siempre disponible | Tarde: el usuario ya cargó nombre e imágenes |
-| D | **Después de crear**, en el detalle del producto (primera vez): «Este producto tiene 1 variante: la que se vende. Podés agregar más desde Variantes» | El usuario ya vio el resultado real | Llega tarde para decidir bien |
-| E | **Reencuadrar los textos**: el paso 3 pasa a llamarse «¿Cómo lo vendés?», y la lista de variantes en el detalle se rotula «Variantes (lo que se vende)» | Sin componentes nuevos | No alcanza solo |
-
-💡 **Recomendación: B + C + D + E.** Sin pasos nuevos.
-- **B (primera vez, y solo si la tienda tiene 0 productos):** en el diálogo de método, una tarjeta plegable con el diagrama: *Remera* (producto) → *S · Rojo / M · Rojo / M · Azul* (variantes, cada una con precio y stock). Una línea: «Cargás el producto una vez y vendés sus variantes.»
-- **C (siempre):** el mismo diagrama en pequeño como "¿qué es esto?" junto al título del paso 3.
-- **D (primer producto):** banner descartable en el detalle del producto recién creado.
-- **E:** cambios de rótulos.
-- **El diagrama es un componente reutilizable**, no tres textos distintos.
-- **Descartar A**, salvo que la prueba con usuarios nuevos muestre que no se ve B.
-
-**A verificar:** si el flujo de **IA**, **escaneo** y **código de barras** pasan por los mismos 4 pasos o saltan alguno (el paso 3 podría no mostrarse); si la **importación de productos** (`features/product-import`) tiene su propia explicación; cómo se muestran variantes en el detalle (`product-admin-variants-list.tsx`).
-
-**Frecuencia:** B y D la primera vez (marca local + 0 productos); C y E siempre.
-
-### 5.4 G14: criterio común para estados vacíos
-
-💡 Un estado vacío bueno responde tres preguntas: **qué es esto**, **para qué sirve** y **cuál es el primer paso (con botón)**. Estado de los que se encontraron en `messages/es.json`:
-
-| Pantalla | Texto actual | Responde |
+| Qué | Dónde | Qué cambia |
 |---|---|---|
-| Campañas | «¡Todavía no tenés campañas! Creá una para empezar.» | Primer paso sí; qué es y para qué sirve no |
-| Temas de apariencia | «Sin temas configurados. Creá tu primer tema…» | Sí, con botón |
-| Lotes de vencimiento | «¡Todavía no tenés lotes registrados! Registrá lotes…» | Sí |
-| Reportes de vencimiento | Explica cómo se crea un reporte | Sí |
-| Cajas | «Esta tienda no tiene cajas activas.» | No |
-| Sucursales | «Todavía no tenés sucursales. Creá una…» | No pasa en una tienda del dueño (siempre hay una principal) |
-| Productos, Órdenes, Empleados, Proveedores, Órdenes de compra, Categorías, Promociones | **A verificar** | — |
+| Marca de "ya lo vio" en `localStorage` por usuario y por tour (`onboarding-tour-completed-{tour}-{userId}`); `isOnboardingCompleted` / `markOnboardingCompleted` | `features/onboarding/utils/onboarding-storage.ts:13-30` | Se **reutiliza**. Se suman `clearOnboardingCompleted` y una suscripción (para que dos componentes del mismo guía se enteren). Sin cambio de formato |
+| Proveedor del tour NextStep. `finish` deduce el tour por prefijo (`operations-onboarding` o dashboard) y marca completado en `onComplete` y `onSkip` | `features/onboarding/components/onboarding-provider.tsx:22-59` | Suma el gestor de guías y el proveedor de "tienda lista"; avisa al gestor cuando termina un tour |
+| Contexto con solo `userId` | `features/onboarding/contexts/onboarding-user-context.ts:5-9` | Suma `hasAnyStore`, `hasOwnStore`, `isRecentAccount` |
+| Auto-inicio del tour del dashboard: arranca en **cualquier** pantalla privada si la cuenta no tiene tienda y la marca no está puesta; `startTour` navega a `/dashboard` | `onboarding-auto-start.tsx:16-27`, `hooks/use-onboarding-tour.ts:25-41` | Se reescribe: solo en `/dashboard`, solo con tienda propia, a través del gestor, sin navegar |
+| Pasos del tour: `intro`, `firstStore` (solo sin tienda), `naviCard`, `newSaleLink`, `shortcuts` (solo escritorio). Dos tours (escritorio y móvil) | `constants/build-onboarding-steps.ts:41-115` (el `hasAnyStore` está en 91 y 106) | Se quitan `intro` y `firstStore`. Quedan Navi, Nueva venta y atajos; el primer paso lleva reintentos de selector (§4.2) |
+| Tour de operaciones: arranca solo la primera vez en `/operations` | `operations-onboarding-auto-start.tsx:17-33` | Pasa por el gestor (no se apila con otra guía) |
+| El shell calcula `hasAnyStore = !!defaultStoreId \|\| hasEmployeeStore` y arma los dos tours | `features/layout/components/private-shell.tsx:119-125`, `135-162`, `174-175` | Pasa más datos al proveedor; deja de pasar `hasAnyStore` a `buildOnboardingSteps` |
+| "Repetir recorrido" arranca el tour del dashboard | `features/layout/components/user-avatar-menu.tsx:128-131` (`startTour`) | No cambia el menú: cambia lo que hace `startTour` (§4.2) |
+| Dashboard de cuenta nueva: `StoresGrid` con `FirstStoreCTA` al lado de la tarjeta de Navi | `features/dashboard/components/store-stats.tsx:62-88`, `features/stores/components/stores-grid.tsx:114-121` | Con carga correcta y 0 tiendas, `StoreStats` muestra el hero en lugar de la grilla |
+| El contenedor del dashboard, ante un error de `getUserStoresAction`, renderiza `StoreStats` con `stores={[]}` y `userId=""` (no distingue el error de "0 tiendas") | `features/dashboard/components/store-stats-container.tsx:16-24` | Pasa `loadFailed`; con error no se pinta el hero ni el diálogo (§4.5) |
+| `FirstStoreCTA` al **50 % de opacidad** hasta el hover (en `Item` y en el botón) | `features/stores/components/first-store-cta.tsx:69,71` | Opacidad plena. Sigue usándose en `/stores` |
+| Esqueleto del dashboard sin tiendas | `features/dashboard/components/store-stats-skeleton.tsx:17-30`, `features/stores/components/store-cards-skeleton.tsx:92-107` | Una variante con la forma del hero |
+| Crear tienda: el éxito hace toast, `onCreated`, `reset()`, `setRedirecting(true)` y `router.push` **de inmediato**; la pantalla "Redirigiendo…" es un spinner | `features/stores/components/create-store-form/create-store-form-content.tsx:115-119`, `133-138` | Primera tienda: se cierra el diálogo y se abre la pantalla del shell (sin redirección sola). Las siguientes: igual que hoy, con otro toast |
+| El servicio crea tienda + **sucursal principal con el nombre de la tienda** + **"Caja principal"** en una transacción | `features/stores/services/create-store.service.ts:82-130` | Sin cambios. La acción devuelve la tienda (`name`, `subdomain`) y alcanza para el texto |
+| `branchSetupHint` existe en `es.json:1404` / `en.json:1400` y **no se usa** | `messages/` | Se usa (paso Entrega) |
+| Paso 1 de la tienda: `StoreStepHint` con `description` en variante `warning` y los campos | `create-store-form/steps/store-basic-info-step.tsx:58-107` | Se suma la nota fija con el "?" |
+| Paso Entrega: `StoreStepHint` y toggles; el texto dice "tu sucursal principal" sin definirla | `create-store-form/steps/store-fulfillment-step.tsx:178-209` | Suma `branchSetupHint` |
+| Sucursal principal en la lista: solo un ícono de estrella, sin texto. En el detalle sí hay `Badge` "principal" | `features/stores/components/branch-card-row.tsx:86-92`; `branch-details-card.tsx:104-108` | Badge "Principal" en la fila |
+| Método de creación de producto: diálogo con 5 opciones (código de barras, escanear, IA, importar, manual). Se monta en 3 lugares con `CreateProductForm` (+ el sidebar, que hoy está comentado) | `features/products/components/create-form/create-product-method-selection-content.tsx:58-204`; `add-product-button-gate.tsx:83-92`; `product-list-container.tsx:168-178`; `features/stores/components/store-header-toolbar.tsx:175,262` | Suma la tarjeta plegable de G3-B; nuevo prop `isFirstProduct` |
+| Todos los métodos (barras, escanear, IA, manual) terminan en la fase `form` de 4 pasos; importar tiene su propia fase y no pasa por el paso 3 | `create-product-form-dialog.tsx:128-139,142-171,233-238` | Resuelve el "a verificar" del borrador: el paso 3 siempre existe salvo en la importación |
+| Encabezado del diálogo de producto, por paso | `create-form/create-product-dialog-header.tsx:19-45`; textos `products.create.dialogHeader.3` = "Opciones, variantes y tipo" | Título nuevo y "?" en el paso 3 |
+| Paso 3: ya trae `pickHint` y `optionsHint` (copy bueno, pero tarde) | `create-form/steps/options-variants-step.tsx:1127-1280,1725` | **No se toca** este archivo (2.330 líneas, lo toca R-65) |
+| Tras crear el producto: toast y `closeDialog()`; no hay redirección al detalle | `create-form/create-product-form-content.tsx:90-99` | El toast del **primer** producto suma la acción «Ver producto» (D3, §4.6). G3-D vive en el detalle |
+| Detalle de producto: el fetcher conoce `storeId`; la lista de variantes se titula con `products.cardRow.variantsTitle` ("Variantes del producto"), que también usa la fila de la lista | `admin-detail/product-admin-detail-page-fetcher.tsx:13-46`; `product-admin-variants-list.tsx:36`; `product-card-row.tsx:438` | Banner de G3-D; título nuevo solo para el detalle |
+| Lista de productos vacía: `EmptyState` con "No se encontraron productos / Comienza agregando tu primer producto" y botón de crear | `product-list-container.tsx:157-182`; claves `products.ui.noProducts` y `noProductsDescription` | Texto de G4; el botón pasa `isFirstProduct` |
+| Inicio de Operaciones: ya tiene `productCount` y `branchCount` de `getStoreDetailAction` | `app/[locale]/(private)/stores/[subdomain]/operations/(home)/page.tsx:51`; `features/stores/actions/get-store-detail.action.ts:70-82` | Suma la tarjeta "cargá tu primer producto" |
+| Checklist de sucursal: no menciona productos | `features/stores/components/branch-setup-checklist.tsx:43-260` | No se toca (la tarjeta de G4 va aparte, ver §4.7) |
+| `ListBanner` (aviso con `onDismiss` y `children`), `Item`, `EmptyState`, `PopoverDrawer`, `Dialog`, `Badge`, `CopyButton` | `features/global/components/` (catálogo de `agent-os/refactor-log.md` §2) | Se usan tal cual |
+| Test del shell mockea `buildOnboardingSteps` con `{ hasAnyStore }` | `__tests__/features/layout/private-shell.test.tsx:91-97`, `313-331` | Se actualiza |
 
-La auditoría de cada una se hace en la primera etapa, con una cuenta nueva.
+## 3. Modelo de datos
 
-### 5.5 Resto del catálogo
+**Ninguno.** Sin modelos, enums, índices ni migración. Es una decisión de requisitos (§3 de `planning/requirements.md`): la marca vive en `localStorage` y Prisma está congelado en 7.2.0.
 
-**G4, tienda recién creada sin productos (A).** Hoy el checklist solo cubre la sucursal (contacto, dirección, horarios, imágenes) y el pago. **No dice "cargá tu primer producto"**, que es lo que destraba todo lo demás. 💡 M6 en la lista de productos vacía («Acá van a estar todos los productos que vendés. Cargá el primero.», botón «Crear producto») y una línea en el checklist mientras `productCount` sea 0. Sin marca guardada: desaparece al cargar el primero.
+Formato de las marcas nuevas (mismo prefijo que el tour, así que no hace falta tocar la limpieza de cuenta):
 
-**G5, primera venta (B).** «Abrir caja» pide contar el efectivo sin decir qué es una caja ni un turno ("¿por qué tengo que abrir algo para vender?"). Los modos de la venta (pagada/impaga) se explican en una línea cada uno. 💡 Una pantalla corta la primera vez que se abre la caja («Una caja es donde se registra el efectivo del día. Abrís un turno al empezar y lo cerrás al terminar») y una nota fija en el diálogo de apertura. **A verificar:** si el punto de venta obliga a abrir turno, y qué ve alguien sin productos cargados (la pantalla muestra «Carrito vacío» y «Escaneá un código, buscá un producto…»).
+| Clave de `localStorage` | Cuándo se pone | Qué decide |
+|---|---|---|
+| `onboarding-tour-completed-guide-welcome-dialog-{userId}` | Al **cerrar** el diálogo de bienvenida (por el botón, "Ahora no", Esc o clic afuera) | G1-diálogo |
+| `onboarding-tour-completed-dashboard-{userId}` | Ya existe: al terminar u omitir el tour del dashboard | G1-tour |
+| `onboarding-tour-completed-operations-{userId}` | Ya existe | Tour de operaciones |
+| `onboarding-tour-completed-guide-store-created-{userId}` | Al **cerrar** la pantalla "tienda lista" | G2-pantalla completa |
+| `onboarding-tour-completed-guide-product-model-dialog-{userId}` | Al apretar "Continuar" en el diálogo de método con la tarjeta visible | G3-B |
+| `onboarding-tour-completed-guide-product-created-callout-{userId}` | Al descartar el banner del detalle | G3-D |
 
-**G6, medios de pago y Mercado Pago (B).** El panel de cobros tiene muchas opciones (varios pagos, pagar después, reservas, fiado, límites) con descripciones largas. Para quien empieza falta saber **qué conviene activar primero**. 💡 Una variante de M7: «Para empezar a cobrar: 1. Elegí tus medios de pago 2. Conectá Mercado Pago (opcional)», y la agrupación de lo avanzado bajo un título «Opciones avanzadas». El aviso de "sin medios de pago" del checklist ya es no descartable: se mantiene.
+Sin marca (se van por datos): hero de G1 (0 tiendas), tarjeta de G4 (0 productos), nota fija y "?" de G2 y G3-C (siempre).
 
-**G7, tienda pública (B).** Al crear la tienda nadie dice que **ya existe una tienda online** en `{subdominio}.lanzate.app`, ni cómo verla o compartirla (hay un `ShareStoreDialog`). El paso "Tienda pública" del formulario la define, pero tampoco aclara que sin productos está vacía. 💡 La pantalla de G2 incluye la dirección con botones «Ver mi tienda» y «Copiar enlace».
+Detalle con consecuencia: las marcas del tour del dashboard que **ya existen** en navegadores de cuentas viejas no se tocan, así que quien ya terminó o omitió el tour no lo vuelve a ver.
 
-**G8, sucursales (B).** `/guide` dice qué es la principal y que recibe el stock inicial. Nada de eso está en la pantalla de sucursales. 💡 Etiqueta "Principal" y una nota fija: «La sucursal principal no se puede borrar. Sumá otras si tenés más locales; el stock se maneja por sucursal.»
+## 4. Reglas del servidor
 
-**G9, vencimientos y lotes (B).** El interruptor de "controlar vencimientos" del formulario cambia **cómo se carga el stock** (por lotes, desde Vencimientos). Ya hay dos specs de pulido (`2026-10-04-product-expiry-ux`, `2026-11-30-expiry-activation-with-lots`). 💡 No duplicar: revisar si cubren un aviso **antes** de activar y, si no, sumar una nota fija. Cruzar con ambos antes de planificar.
+**No hay acciones de servidor nuevas ni cambios en las existentes.** Lo que sigue es el contrato de cada pieza, porque la lógica de "cuándo se muestra" vive en el cliente y se apoya en datos que el servidor ya entrega. Las acciones que se usan sin modificarlas: `createStoreAction` (`features/stores/actions/create-store.action.ts:36-70`) y `createProductAction` (`features/products/actions/create-product.action.ts`); ambas validan con Yup, permisos y bloqueos propios (la tienda bloquea la fila del usuario con `FOR UPDATE`, `create-store.service.ts:84`). No se agrega ni se cambia ninguna validación.
 
-**G10, empleados (B).** El tour de operaciones menciona "Empleados" y el formulario de invitación existe. Falta (a verificar): qué significa cada permiso en lenguaje llano, qué recibe y ve la persona invitada la primera vez (`/invite/[token]` y `EmployeeStoreHome`). ❓ Pregunta 4 de los requisitos.
+Efectos que **no** se agregan: eventos, notificaciones y registro de actividad (no hay nada que registrar: ver una guía no es un hecho del negocio). Mensajes de error: ninguno nuevo.
 
-**G11, Vender / Comprar (B).** El interruptor está en el encabezado del dashboard sin explicación y "Comprar" lleva a «Comprar próximamente». Un usuario nuevo lo toca y encuentra una pantalla vacía. 💡 Ocultarlo hasta que exista, o mantenerlo con una nota. ❓ Pregunta 3.
+### 4.1 Regla de "primera vez" y hook `useFirstTimeGuide`
 
-**G12, Navi (C).** Está en el tour y en `/guide`. Falta saber **qué se le puede pedir**. 💡 Revisar si el chat inicial muestra ejemplos («Quiero crear un producto nuevo», «¿Cuánto vendí en los últimos 30 días?» ya existen en `/guide`); si no, reusarlos como sugerencias.
+- **Entrada:** `{ guideId, eligible, overlay? }`. `eligible` es un booleano que calcula quien llama a partir de datos que ya están en la página (cantidad de tiendas, de productos). `overlay` (`true` para el diálogo de bienvenida y los tours) lo mete en el gestor (§4.3).
+- **Salida:** `{ shouldShow, dismiss, reset, isReady }`.
+- **Regla:** `shouldShow = isReady && eligible && !dismissed && (!overlay || manager.activeId === guideId)`.
+- **Hidratación:** `isReady` es falso en el servidor y en el primer render del cliente; la marca se lee con `useSyncExternalStore` (snapshot del servidor = "ya visto", así no se dibuja nada hasta montar). Mismo efecto que el patrón de `OnboardingAutoStart` pero sin parpadeo.
+- **Marca al cerrar, no al mostrar** (decisión 8 de los requisitos): `dismiss()` es lo único que escribe. Un refresco con la guía abierta la vuelve a mostrar.
+- **`reset()`** borra la marca y avisa a los demás componentes del mismo guía.
+- **Sin red:** no hace ninguna llamada. Si `localStorage` falla (modo privado) `dismiss()` no persiste: la guía reaparece en la próxima visita, que es inocuo (mismo comportamiento que hoy, `onboarding-storage.ts:25-29`).
+- **Cuenta cambiada en el mismo navegador:** la clave lleva el `userId`.
 
-**G13, campañas, promociones, categorías (C).** Los vacíos de campañas y apariencia piden una acción sin decir para qué sirven. Va con G14.
+### 4.2 Tour partido y "Repetir recorrido"
 
-**G15, ayuda y docs (C).** `/guide` está en "Ayuda & Recursos", no donde el usuario se traba. Las páginas **Docs** (tienda y perfil) dicen "próximamente": son callejones sin salida en el menú. 💡 Cada guía de este spec termina con un enlace «Más ayuda» a la sección correspondiente de `/guide`, y las páginas Docs se sacan del menú o se llenan (❓ pregunta 5).
+- Los pasos `intro` y `firstStore` salen del tour (los reemplazan el diálogo y el hero). Quedan `naviCard`, `newSaleLink` y, en escritorio, `shortcuts`. `buildOnboardingSteps` deja de recibir `hasAnyStore` y deja de depender de él.
+- **Auto-inicio** del tour del dashboard (`dashboard-tour`, prioridad 20 en el gestor): solo si estamos en `/dashboard`, la cuenta tiene **tienda propia** (`hasOwnStore`, no un puesto de empleado), la marca `dashboard` no está puesta y `isRecentAccount` (✅ D1: cuenta de menos de 14 días). **No navega**: a diferencia de hoy no mueve a nadie a `/dashboard`. Arranca solo cuando el gestor le da el turno (`activeId === 'dashboard-tour'`): si la pantalla "tienda lista" está abierta o reservada (§4.4), espera.
+- **"Repetir recorrido"** (`startTour`): sin tienda (ni propia ni como empleado) reabre el diálogo de bienvenida (`reset()` del guía + navega a `/dashboard`); con tienda arranca el tour. Es la entrada de repetición de G1.
+  - **Desde `/dashboard`:** arranca de inmediato.
+  - **Desde otra ruta:** ya no se puede arrancar junto con la navegación (antes el paso `intro` se anclaba al logo del header, que sigue montado; el paso nuevo, `#naviCardDesktop` o `#naviBottomNav`, vive en la página del dashboard y puede no existir todavía). `startTour` navega a `/dashboard` y deja un pedido de repetición en el proveedor (`replayRequested`); un efecto de `OnboardingAutoStart` (montado en el shell, persiste entre rutas) reclama el gestor cuando `pathname === '/dashboard'` y arranca el tour cuando el gestor le da el turno (`activeId === 'dashboard-tour'`), aunque la cuenta no sea reciente ni dueña de la marca (es una acción explícita). **El pedido se consume solo cuando el tour efectivamente arranca** (revisión 3, hallazgo 3): si `store-created` o la bienvenida tienen el turno, el pedido se conserva hasta que lo tenga. Además, el primer paso del tour lleva `selectorRetryAttempts: 5` / `selectorRetryDelay: 250` (como `firstStoreStep` hoy, `build-onboarding-steps.ts:61-62`) para esperar a que la grilla pinte el destino.
+- Un empleado sin tienda propia no recibe el auto-inicio (conserva el arreglo de la fila 27 de `agent-os/branch-plan.md`).
 
-**G16, registro, confirmación y primer ingreso (B, a verificar).** No se revisó lo que ve la persona entre «crear cuenta», la confirmación de email, aceptar términos y el primer ingreso al dashboard. Si hay un salto confuso, es el primer lugar donde se pierde alguien. Se incluye en la auditoría de la primera etapa.
+### 4.3 Gestor de una guía a la vez
 
-## 6. Diseño técnico propuesto (a grandes rasgos)
+Proveedor `GuideManagerProvider` (cliente). **Cómo se monta (revisión 2, hallazgo 2):** `finish` (`onboarding-provider.tsx:23-30`) vive en el mismo componente que hoy renderiza `NextStep`, así que no podría leer un contexto que ese componente provee. Se parte `OnboardingProvider` en dos: el externo monta `GuideManagerProvider` y `StoreCreatedGuideProvider`; un componente interno hijo (`OnboardingTourHost`) llama a `useGuideManager()`, define `finish` (marca la marca del tour y libera la guía en el gestor) y renderiza `NextStep` con `onComplete`/`onSkip`. El contexto de `OnboardingUserContext` y `replayRequested` los provee el externo.
 
-💡 Sin código todavía. Es la forma esperada, para estimar.
+- **API:** `claim(id, priority)`, `release(id)`, `activeId`. Gana el reclamo de menor número de prioridad; si dos tienen la misma prioridad, el primero en llegar.
+- **Quién reclama:** las guías **superpuestas** (que tapan la pantalla): `store-created` (5), `welcome-dialog` (10), `dashboard-tour` (20), `operations-tour` (30). Las guías en línea (hero, banners, notas, tarjeta de G4) y las que el usuario abre a propósito dentro de un diálogo (tarjeta del diálogo de método, "?") **no** pasan por el gestor porque no se apilan con nada que se abra solo.
+  - **Corrección de la revisión 1 (hallazgo 1):** la pantalla "tienda lista" **sí** reclama el gestor, con la prioridad más alta (5). Motivo: al crear la primera tienda el servidor revalida `/dashboard` (`create-store.action.ts:63-64`), el shell recalcula `hasOwnStore` (pasa a verdadero, `private-shell.tsx:119-125`) y el auto-inicio del tour (cuenta reciente, marca no puesta) quedaría elegible justo cuando se abre "tienda lista": dos superposiciones apiladas (§5.2 de los requisitos).
+- **Liberación:** `dismiss()` del diálogo y de "tienda lista" cerrada con Esc/X/clic afuera, y `onComplete` / `onSkip` del tour (`finish` en `OnboardingTourHost`). **«Ir a mi tienda» y el camino corto de la primera tienda no liberan al instante** (revisión 2, hallazgos 1 y 3): el proveedor guarda una **liberación diferida** (`releaseOnNavigation`) y libera cuando `usePathname()` deja de ser `/dashboard` (efecto en `StoreCreatedGuideProvider`). **Precisiones (revisión 3, hallazgo 2):** al pedir `releaseOnNavigation()` el proveedor guarda la ruta de ese momento y libera cuando `usePathname()` **cambia respecto de ella** (no se compara contra el literal `/dashboard`: la primera tienda también se crea desde `/stores`, `FirstStoreCTA`). Red de seguridad: a los 10 s **libera siempre**, sin mirar la ruta (si el `router.push` falla, desde la pantalla que sea, la reserva no queda colgada); el tour puede arrancar entonces, que es el comportamiento de una cuenta que se quedó en el dashboard. El temporizador se cancela al liberar por cualquier camino (Esc/X/clic afuera, cambio de ruta, `cancelStoreCreated`) y al desmontar el proveedor.
+- **Orden de reclamos para "tienda lista" (cierra la carrera):** no alcanza con reclamar al abrir, porque la revalidación puede llegar al cliente antes que la respuesta de la acción y el tour ya habría arrancado. Por eso el proveedor expone tres funciones (§4.4): `reserveStoreCreated()` reclama el gestor **antes** de llamar a `createStoreAction`; `cancelStoreCreated()` libera si la acción falla; `showStoreCreated(...)` abre la pantalla (el reclamo ya está hecho). Y, como segunda barrera, ningún tour arranca si `activeId` no es el suyo.
+- **Después de cerrar "tienda lista" con Esc/X/clic afuera** (sin navegar): el gestor se libera y el tour de Navi / Nueva venta / atajos puede arrancar en ese momento, porque la cuenta es reciente, tiene tienda propia y no tiene la marca. Es el comportamiento buscado (D1), con una cosa a la vez.
+- **Sin cola persistente (revisión 2, hallazgo 5):** `OnboardingAutoStart` está montado en el shell y **no se desmonta** al navegar, así que el reclamo de `dashboard-tour` no depende del desmontaje: vive en un efecto cuyo cleanup hace `release('dashboard-tour')` cuando deja de cumplirse la condición (`pathname !== '/dashboard'`, perdió `hasOwnStore`, apareció la marca, etc.), **salvo mientras el tour está corriendo** (en ese caso lo libera `finish`). **Implementación (revisión 3, hallazgo 4):** (a) son **dos efectos**: el de reclamo depende solo de la condición y el de arranque depende de `activeId`; si uno solo reclamara y arrancara, al cambiar `activeId` a `dashboard-tour` correría el cleanup y soltaría el reclamo recién ganado. (b) «tour corriendo» sale de `useNextStep()` de `nextstepjs` (`isNextStepVisible` y `currentTour`, `node_modules/nextstepjs/dist/types/index.d.ts:5,9`), leídos por ref para que el cleanup no dependa de ellos. Para las guías que sí se desmontan (diálogo de bienvenida, tour de operaciones en su página) el cleanup del mismo efecto cubre también el desmontaje. Un reclamo nunca queda huérfano. Nada se guarda.
+- **Pérdida de enfoque:** mientras haya una guía activa, el gestor no arranca otra aunque se cumpla su condición.
 
-- **Dónde vive:** se amplía `features/onboarding/` (ya tiene el tour, el contexto de usuario y el almacenamiento). Una subcarpeta `guides/` con:
-  - `constants/guide-ids.ts`: los identificadores (`welcome-dialog`, `store-created`, `product-model`, etc.).
-  - `hooks/use-first-time-guide.ts`: recibe `guideId` y `eligible` (dato del servidor) y devuelve `{ shouldShow, dismiss, reset }`. Usa `isOnboardingCompleted` / `markOnboardingCompleted`.
-  - `components/`: `ConceptExplainer` (el diagrama producto → variantes y el de tienda → sucursal), `GuideDialog` (M1), `GuideCallout` (banner descartable M5), `NextStepHero` (M6 del dashboard).
-  - Un gestor mínimo (contexto) para mostrar una guía a la vez con el tour.
-- **Textos:** `messages/es.json` y `messages/en.json`, bajo `onboarding.guides.*` (los de producto y tienda pueden quedar junto a su formulario por consistencia: a decidir en el plan). Se elimina o se reutiliza `branchSetupHint`.
-- **Datos:** el servidor pasa `eligible` desde donde ya tiene el dato (cantidad de tiendas en el dashboard, `productCount` en operaciones). Sin acciones ni tablas nuevas.
-- **Tour:** `build-onboarding-steps.ts` se parte en dos para G1 (antes y después de tener tienda).
-- **Prisma:** sin cambios (queda congelado en 7.2.0).
-- **Pruebas:** unitarias con `bun run test` y `__tests__/helpers/render-with-intl.tsx` (sin mockear `next-intl`), nunca contra la base real. Cubren: el hook (elegible/no elegible, marca, reinicio), que cada guía se cierre con Esc, que no se apilen dos, y que no se muestren con la marca puesta. La prueba de que se *ve bien* es manual.
-- **Prueba manual (a escribir en el plan):** cuenta nueva en escritorio y móvil, en `es` y `en`, recorriendo G1 → G2 → G3 → G4, y repetir con una cuenta que ya tiene datos para comprobar que **no** aparece nada.
+### 4.4 Pantalla "tienda lista" (G2 + G7)
 
-## 7. Etapas sugeridas (sin tareas)
+- **Dónde vive:** `StoreCreatedGuideProvider`, montado en `OnboardingProvider` (shell). Expone `reserveStoreCreated()`, `cancelStoreCreated()` y `showStoreCreated({ name, subdomain })`. Renderiza un `Dialog` global propio, por eso **sobrevive a la revalidación** que desmonta el hero y su diálogo. Reclama el gestor (prioridad 5, §4.3).
+- **Quién la dispara:** `CreateStoreFormContent`, en el éxito de `createStoreAction`:
+  - decide `isFirstStore` **antes** de llamar a la acción, desde `OnboardingUserContext.hasOwnStore` (el valor del render previo, no el que llega con la revalidación). `handleComplete` es un `useCallback` cuyas dependencias hoy no incluyen el contexto (`create-store-form-content.tsx:63-127`): hay que sumar `hasOwnStore` y las funciones del proveedor a sus dependencias (o leerlos por ref) para no capturar un valor viejo;
+  - **si `!hasOwnStore`** (revisión 2, hallazgo 3: con o sin la marca `storeCreated`), llama a `reserveStoreCreated()` **antes** de `createStoreAction`; si la acción devuelve error o lanza, `cancelStoreCreated()` (el flujo de error no cambia). Se reserva siempre que sea la primera tienda porque la revalidación vuelve elegible al tour en cualquier caso;
+  - **primera tienda y marca `storeCreated` no puesta:** `onCreated()`, `reset()`, `closeDialog()` y `showStoreCreated(...)`; no navega;
+  - **primera tienda con la marca ya puesta (camino corto):** como hoy (`setRedirecting(true)` + `router.push`) con el toast nuevo, y llama a `releaseOnNavigation()` en vez de liberar: el proveedor suelta la reserva cuando la ruta deja de ser `/dashboard` (§4.3);
+  - **segunda tienda o posteriores** (`hasOwnStore`): como hoy (`setRedirecting(true)` + `router.push`), con el toast nuevo `store.create.form.messages.createdWithBranch` en lugar de `success.store.created` ("Tienda creada con su sucursal principal"). No reserva nada.
+  - **Verificación pendiente (revisión 2, hallazgo 6, ❓ a verificar en navegador, no es decisión de usuario):** todo lo anterior supone que, tras `revalidatePath('/[locale]/dashboard')` sin `type` (`features/stores/constants/routes.ts:1`), el **layout** del shell se vuelve a renderizar y `hasOwnStore` pasa a verdadero sin recargar. No está comprobado. Si no se re-renderiza, el tour no arranca hasta recargar (no rompe nada). Arreglo previsto si falla: `router.refresh()` al cerrar «tienda lista» con Esc/X/clic afuera.
+- **Contenido** (todo desde `messages`): título «Tu tienda {name} está lista»; «Creamos su sucursal principal {name} y su caja principal»; «Tu tienda online ya existe en {subdomain}.lanzate.app» con **Ver mi tienda** (enlace externo) y **Copiar enlace** (`CopyButton`, mismo patrón que `share-store-dialog.tsx:39-50`); «Siguiente: completá la dirección y los horarios de tu sucursal»; botón principal **Ir a mi tienda** (`router.push('/{locale}/stores/{subdomain}')`, como hoy `create-store-form-content.tsx:119`).
+- **Cerrar** con Esc, la X o clic afuera: marca el guía, **libera el gestor al instante**, no navega (el dashboard ya se revalidó y muestra la tienda nueva); el tour puede arrancar entonces (D1 buscado). **No redirige sola** (decisión 9).
+- **«Ir a mi tienda» (revisión 2, hallazgo 1):** marca el guía, cierra el diálogo, llama a `router.push` y pide la **liberación diferida** (`releaseOnNavigation`): el gestor sigue reservado hasta que `usePathname()` deja de ser `/dashboard` (o a los 10 s, §4.3). Sin esto, entre el clic y la llegada a Operaciones el shell ya tiene `hasOwnStore`, la cuenta es reciente y no hay marca del tour: el auto-inicio reclamaría el gestor y arrancaría el tour sobre una pantalla de la que la persona se está yendo, además de pelear el turno con el tour de operaciones (prioridad 30). Como segunda barrera, el efecto de `OnboardingAutoStart` solo reclama si la reserva diferida no está pendiente (lo ve por `activeId`).
+- **Sin repetición** (✅ D4): no hay enlace ni menú para volver a verla. Quien la cierra sin leerla conserva la información en el "?" del paso 1 y en el checklist de la sucursal.
+- **URL pública:** `https://{subdomain}.lanzate.app`, igual que `ShareStoreDialog` (`share-store-dialog.tsx:24`). ✅ Se mantiene esa cadena fija por consistencia; el día que se cambie, se cambia en los dos (es zona de la tienda pública, ver §11).
+- **Sin red:** crear la tienda ya está deshabilitado sin conexión (`create-store-button.tsx:30-37`); la pantalla no hace llamadas.
 
-1. **Etapa 1: auditoría con cuenta nueva + base de guías.** Recorrer todo con una cuenta limpia en el navegador, resolver los "a verificar" de §5, completar §5.4, y construir el hook y los componentes comunes. Sin cambios visibles todavía, salvo textos.
-2. **Etapa 2: G1 (dashboard).** Hero, diálogo corto y tour partido.
-3. **Etapa 3: G2 y G7 (tienda).** Notas fijas y pantalla de "tienda lista".
-4. **Etapa 4: G3 y G4 (producto y primer producto).** Diagrama, notas, banner y estado vacío.
-5. **Etapa 5 en adelante:** los ítems B y C que se decidan, de a uno.
+### 4.5 Hero y diálogo de bienvenida (G1)
 
-## 8. Riesgos
+- **Solo con carga correcta (revisión 1, hallazgo 2):** `StoreStatsContainer` hoy responde a un error de `getUserStoresAction` con `StoreStats stores={[]} userId=""` (`store-stats-container.tsx:16-24`), idéntico a "0 tiendas". Con el cambio eso pintaría el hero y el diálogo ("Empecemos por tu tienda") a una cuenta que sí tiene tiendas. El contenedor pasa a `StoreStats` un prop `loadFailed` (`true` si `hasError` o no hay `payload`). Con `loadFailed`, `StoreStats` **no** pinta el hero ni el diálogo: renderiza el estado de error de la página (`dashboard.errors.loadingError`) en lugar de la grilla vacía. El hero y el diálogo salen solo con `!loadFailed && stores.length === 0`.
+- **Hero (`DashboardFirstStepHero`):** reemplaza a `StoresGrid` en `StoreStats` cuando `!loadFailed && stores.length === 0`. Tres pasos numerados (1 Creá tu tienda, 2 Cargá tus productos, 3 Empezá a vender) y `CreateStoreButtonGate` a opacidad plena con `id={ONBOARDING_IDS.firstStoreButton}`. Hereda el límite del plan y el estado sin conexión del botón, que ya los resuelven.
+- **Diálogo (`DashboardWelcomeDialog`):** una pantalla, dentro del hero (se monta solo si el hero se muestra, así el dato "0 tiendas" ya está). `overlay: true`, prioridad 10. Botones «Crear mi tienda» y «Ahora no».
+  - «Crear mi tienda» cierra el diálogo (marca) y después hace `click()` sobre `#onboarding-first-store-button`. ✅ Se hace por el id compartido (el mismo que usaba el tour) y no subiendo el estado del diálogo de crear tienda al dashboard: `CreateStoreProvider` es privado de cada `CreateStoreForm` y no hay otro dueño razonable. El `click()` va después de `onCloseAutoFocus` con `preventDefault()` para que Radix no le devuelva el foco al botón y pise al diálogo nuevo. Si el botón está deshabilitado (sin conexión), el clic no hace nada y el hero lo explica con su tooltip.
+- **Quién no lo ve:** cuentas con una tienda propia o un puesto de empleado (`stores.length > 0`), y nadie cuando la carga de tiendas falló (`loadFailed`).
 
-- **Ruido:** demasiadas guías hacen que el usuario las cierre todas sin leer. Por eso la regla de una a la vez y de "solo la primera vez" para lo que no es un concepto.
-- **Repetición en otro dispositivo:** aceptado por la decisión de `localStorage`. La condición por datos lo reduce, pero no lo elimina para G5 y G12, que no tienen un dato que los acote. ❓ Si molesta en la práctica, la única salida limpia es guardar la marca en la base (migración, con Prisma congelado).
-- **Mantenimiento de los textos:** cada guía duplica copy en dos idiomas. 💡 Mantenerlas cortas y con un componente por concepto.
-- **Choque con trabajo en curso:** la rama `feature/offline-compliance` toca `private-shell.tsx` y `private-header-nav.tsx`, que también influyen en dónde se montan las guías globales. Desarrollar este spec sobre `main` ya actualizado.
-- **Specs vecinos:** `2026-10-04-product-expiry-ux`, `2026-11-30-expiry-activation-with-lots` y `2026-10-03-employee-permissions-ui` pueden cubrir parte de G9 y G10. Revisarlos antes de planificar.
+### 4.6 G3: crear producto
 
-## 9. Preguntas abiertas
+- **B, tarjeta del diálogo de método:** `ProductModelCard` (plegable, `Collapsible` global) con `ConceptExplainer variant="productVariants"`, arriba de las cinco opciones. Visible si `isFirstProduct` (prop nuevo) y la marca no está puesta. Abierta la primera vez. La marca se escribe al apretar «Continuar» con la tarjeta visible. Cualquiera de los cuatro métodos que pasa por el paso 3 ya vio la explicación; importar no la necesita.
+  - `isFirstProduct` entra por `CreateProductForm` → `CreateProductFormDialog` → `CreateProductMethodSelectionContent` (`types/create-product-form.types.ts:219-224` y `263-266`).
+  - Quién lo pasa: `AddProductButtonGate` (`currentProductCount === 0`, ya lo recibe, `add-product-button-gate.tsx:35-42`), el estado vacío de la lista (`products.length === 0` sin filtros y `total === 0`) y la tarjeta de G4. El botón de la barra de la tienda (`store-header-toolbar.tsx:175,262`) no conoce el conteo y **no lo pasa** (✅ D2: no se agrega; no se toca `getStoreLayoutDataAction` ni `store-header-toolbar`). Consecuencia aceptada: quien crea su primer producto desde ese botón no ve la tarjeta B ni la acción «Ver producto» del toast (D3), pero sí C, D (si abre el detalle) y E.
+- **C, "?" del paso 3:** `ConceptHelpButton` (ícono de ayuda → `PopoverDrawer` con `ConceptExplainer`, versión compacta) junto al título en `CreateProductDialogHeader` cuando `step === 3`. Siempre visible. Va en el encabezado y **no** en `options-variants-step.tsx` (lo modifica R-65 y es el archivo más grande del módulo). Es también la entrada de repetición de G3.
+- **D, banner en el detalle:** `ProductCreatedCallout` (sobre `ListBanner` con `onDismiss`) arriba del `DetailPageLayout` de `ProductAdminDetailContent`. Elegible si el producto es **el único** de la tienda (`countStoreProductsData(storeId) === 1`, que ya usa la lista, `products/(list)/page.tsx`) y la marca no está puesta. El fetcher del detalle hace esa cuenta (un `count` por visita al detalle, solo se usa para este caso) y pasa `isFirstProduct`. Texto: «Lo que se vende, se cobra y se cuenta en stock son las variantes. Este producto ya tiene la suya; sumá más desde Variantes.»
+  - **Alcance de la regla (hallazgo 5, aceptado):** el banner se decide solo por dato + marca, sin ventana de cuenta reciente: una tienda vieja con un único producto, abierta en un navegador sin marca, lo ve una vez. Es inocuo (descartable, sin acción) y se escribe en §8.
+  - **Camino principal (✅ D3):** el toast del **primer** producto lleva la acción «Ver producto» que abre su detalle, donde está el banner. Ver el siguiente punto.
+- **D3, acción «Ver producto» en el toast:** `CreateProductFormContent` recibe `isFirstProduct` (mismo prop que baja de `CreateProductForm`, ver arriba) y, en el éxito, si es `true`, llama a `toast.success(mensaje, { action: { label, onClick } })` (opción `action` de sonner). `onClick` hace `router.push` al detalle del producto con el `id` que devuelve `createProductAction` (`result.payload.id`, `create-product.action.ts:59-125`). El `subdomain` sale de `useParams()` (el formulario siempre corre bajo `/stores/[subdomain]/...`); si no hay `subdomain` en los parámetros, el toast sale sin acción. El implementador confirma la ruta del detalle (`/stores/{subdomain}/products/{id}`) leyendo `app/[locale]/(private)/stores/[subdomain]/products/`. Sin cambios en la acción del servidor. Texto: `onboarding.guides.productCreated.viewAction` «Ver producto».
+- **E, rótulos:** el título del paso 3 de la **creación** pasa de «Opciones, variantes y tipo» a «¿Cómo lo vendés?» (subtítulo y etiqueta del indicador ajustados: `products.create.dialogHeader.3`, `stepIndicator.optionsVariants`); la lista de variantes del **detalle** se titula «Variantes (lo que se vende)» con una clave **nueva** (la actual, `products.cardRow.variantsTitle`, la comparte la fila de la lista). El título del paso 3 de **edición** (`products.edit.dialogHeader`) no se toca: queda para después.
+- **`ConceptExplainer`:** un solo componente con dos variantes de contenido (`productVariants`: Remera → «S · Rojo / M · Rojo / M · Azul», cada una con precio y stock; `storeBranch`: Tienda → Sucursal principal + Caja principal) y dos tamaños (`full` para la tarjeta y la pantalla; `compact` para el "?"). Armado con `BaseSurface`, `Badge`, `Text` e íconos; sin imágenes y sin CSS propio más allá del layout. **Cuándo se crea (revisión 1, hallazgo 10):** no en la etapa 1 (no tendría consumidor). Se crea en la etapa 3 con la variante `storeBranch` (G2: nota fija y "?"), junto con `ConceptHelpButton`; la etapa 4 le suma `productVariants` y el tamaño `full`. Si la etapa 4 se hace antes que la 3 (orden de corte de §11), la 4 crea el componente con su variante y la 3 suma la suya: la dependencia es "quien llega primero lo crea".
 
-Las de `planning/requirements.md` §7, más:
-- ❓ G1: ¿marcar el diálogo al mostrarlo o al cerrarlo? (§4)
-- ❓ G2: ¿la pantalla de "tienda lista" redirige sola o espera un clic la primera vez?
-- ❓ G3: ¿se prueba primero la opción B sola, sin C ni D, para medir si alcanza?
+### 4.7 G4: tarjeta "cargá tu primer producto"
+
+- **Dónde:** inicio de Operaciones, arriba de la fila principal y debajo de `StaleShiftsHomeCard` (`operations/(home)/page.tsx:68-69`), a todo el ancho. **No** dentro de `BranchSetupChecklist` (es un componente de servidor por sucursal con su propio descarte; mezclar una tarea de la tienda ahí lo complica).
+- **Elegible:** `productCount === 0` (ya llega de `getStoreDetailAction`). Sin marca: desaparece sola al cargar el primero y no se puede descartar.
+- **Contenido:** `Item` informativo con texto «Todavía no cargaste productos. Es lo que falta para vender» y `CreateProductForm` con `isFirstProduct` y un botón «Crear producto». Respeta el límite del plan (con 0 productos nunca se alcanza).
+- **Lista vacía:** solo cambia el texto del `EmptyState` existente («Acá van a estar todos los productos que vendés. Cargá el primero.»). La clave `products.ui.noProducts` la usa también `product-data-table.tsx:95`, así que se agrega una clave nueva para el estado vacío de la lista y no se cambia la compartida.
+
+## 5. Cambios en código existente
+
+No hay cambios en pagos, reembolsos, órdenes, stock, vencimientos, precios, empleados ni permisos: ninguna acción de servidor ni consulta se toca, y se verificó que `createStoreAction` y `createProductAction` solo tienen un llamador cada uno (`create-store-form-content.tsx:87`, `create-product-form-content.tsx:76`; `import-products.action.ts` copia sus guardas pero no las llama). Lo único que se agrega del lado servidor es un `count` ya existente en el fetcher del detalle de producto.
+
+| Archivo | Qué cambia y por qué |
+|---|---|
+| `features/onboarding/utils/onboarding-storage.ts` | Suma `clearOnboardingCompleted` y `subscribeOnboardingCompleted` (evento propio + `storage`) para `useSyncExternalStore`. `isOnboardingCompleted` y `markOnboardingCompleted` notifican a los suscriptores. Firma de las dos existentes sin cambios |
+| `features/onboarding/contexts/onboarding-user-context.ts` | Valor `{ userId, hasAnyStore, hasOwnStore, isRecentAccount }` (valor por defecto con todo en falso) |
+| `features/onboarding/types/onboarding.types.ts` | `OnboardingProviderProps` suma los tres datos; `OnboardingCopy` pierde `intro` y `firstStore` |
+| `features/onboarding/components/onboarding-provider.tsx` | Se parte en un externo (monta `GuideManagerProvider` y `StoreCreatedGuideProvider`, pasa los datos al contexto, guarda `replayRequested`, §4.2) y un componente interno `OnboardingTourHost` que lee el gestor, define `finish` (marca + libera la guía) y renderiza `NextStep` (§4.3, revisión 2 hallazgo 2) |
+| `features/onboarding/components/onboarding-auto-start.tsx` | Reescrito: solo `/dashboard`, solo tienda propia y cuenta reciente (D1), a través del gestor y esperando el turno; el reclamo vive en un efecto con cleanup que libera al dejar de cumplirse la condición, salvo con el tour corriendo (§4.3); suma el efecto que arranca el tour pedido por «Repetir recorrido» desde otra ruta; ya no recibe `hasAnyStore` |
+| `features/onboarding/components/operations-onboarding-auto-start.tsx` | Reclama prioridad 30 en el gestor antes de `startNextStep`; libera al terminar |
+| `features/onboarding/hooks/use-onboarding-tour.ts` | `startTour` bifurca (§4.2): sin tienda reabre el diálogo; con tienda arranca ya en `/dashboard` o, desde otra ruta, navega y deja el pedido de repetición; `isCompleted` sin cambios |
+| `features/onboarding/constants/build-onboarding-steps.ts` | Sin `intro`, sin `firstStore`, sin `hasAnyStore`; primer paso con `selectorRetryAttempts`/`selectorRetryDelay` **ya en la etapa 2A** (revisión 2, hallazgo 4: «Repetir recorrido» con tienda desde otra ruta sigue andando aunque 2A se despliegue sola); `ONBOARDING_TOUR_NAMES` igual |
+| `features/onboarding/constants/onboarding-ids.ts` | Sin cambios (`introAnchor` queda por si se vuelve a usar; `firstStoreButton` lo usa el hero) |
+| `features/layout/components/private-shell.tsx` | Calcula `hasOwnStore = !!defaultStoreId` y `isRecentAccount` (cuenta creada hace menos de 14 días, ✅ D1, `dbUser.createdAt`); los pasa a `OnboardingProvider`; ya no pasa `hasAnyStore` a `buildOnboardingSteps` ni a `OnboardingAutoStart`; quita `intro` y `firstStore` del copy |
+| `__tests__/features/layout/private-shell.test.tsx` (líneas 53, 91-97, 313-331) | El mock de `buildOnboardingSteps` ya no recibe `hasAnyStore`; el test pasa a verificar que el shell pasa `hasAnyStore`, `hasOwnStore` e `isRecentAccount` al proveedor. Las 4 pruebas de la fila 27 siguen valiendo |
+| `features/dashboard/components/store-stats-container.tsx` | Pasa `loadFailed` a `StoreStats` (hallazgo 2) |
+| `features/dashboard/components/store-stats.tsx` | Prop `loadFailed`; con error, estado de error de la página; rama `!loadFailed && !hasStores` → `DashboardFirstStepHero`; si no, `StoresGrid` como hoy |
+| `features/dashboard/components/store-stats-skeleton.tsx`, `features/stores/components/store-cards-skeleton.tsx` | La variante `firstStore` del esqueleto toma la forma del hero (si no, el dashboard "salta" al cargar) |
+| `features/stores/components/first-store-cta.tsx` | Quita `opacity-50 group-hover:opacity-100` (en el `Item` y en el contenedor del botón) |
+| `features/stores/components/stores-grid.tsx` | Sin cambios: `FirstStoreCTA` sigue para `/stores` |
+| `features/stores/components/create-store-form/create-store-form-content.tsx` | Captura `isFirstStore` antes de la acción (sumando `hasOwnStore` y las funciones del proveedor a las dependencias del `useCallback`), reserva el gestor antes de llamar y lo libera si falla; éxito: primera tienda → `showStoreCreated`; resto igual con el toast nuevo |
+| `features/stores/components/create-store-form/steps/store-basic-info-step.tsx` | Nota fija bajo el nombre con `ConceptHelpButton variant="storeBranch"` |
+| `features/stores/components/create-store-form/steps/store-fulfillment-step.tsx` | Usa `branchSetupHint` (texto corregido, con tildes) como segunda línea |
+| `features/stores/components/branch-card-row.tsx` | `Badge` «Principal» junto al nombre si `branch.isMain` |
+| `features/products/components/create-form/create-product-method-selection-content.tsx` | Tarjeta de G3-B + marca al continuar |
+| `features/products/components/create-form/create-product-form-dialog.tsx`, `create-product-form.tsx`, `features/products/types/create-product-form.types.ts` | Prop `isFirstProduct` de punta a punta (hasta `CreateProductMethodSelectionContent` y `CreateProductFormContent`) |
+| `features/products/components/create-form/create-product-form-content.tsx` | D3: el toast del primer producto lleva la acción «Ver producto» (`router.push` al detalle con `result.payload.id`); sin cambios de validación ni de acción |
+| `features/products/components/create-form/create-product-dialog-header.tsx` | Título del paso 3 y `ConceptHelpButton` |
+| `features/products/components/add-product-button-gate.tsx` | Pasa `isFirstProduct={currentProductCount === 0}` |
+| `features/products/components/product-list-container.tsx` | Texto de G4 en el vacío y `isFirstProduct` en su botón |
+| `features/products/components/admin-detail/product-admin-detail-page-fetcher.tsx`, `product-admin-detail-content.tsx` | `isFirstProduct` y el banner de G3-D |
+| `features/products/components/admin-detail/product-admin-variants-list.tsx` | Título «Variantes (lo que se vende)» con clave nueva |
+| `app/[locale]/(private)/stores/[subdomain]/operations/(home)/page.tsx` | Monta la tarjeta de G4 |
+| `messages/es.json`, `messages/en.json` | Textos nuevos bajo `onboarding.guides.*`, `store.create.form.messages.createdWithBranch`, `products.ui.noProductsFirst*`, `products.cardRow.variantsSellTitle`; se corrigen `branchSetupHint` (es y en) y los títulos de E; se quitan `onboarding.intro` y `onboarding.firstStore` si nada más los usa |
+| `agent-os/legal/06-propuesta-de-cambios-en-la-app.md` | Fila nueva en el Registro (estado «anotado») |
+
+Nuevos archivos (todos bajo `features/onboarding/guides/` salvo el hero, el diálogo de bienvenida y los de producto): constantes de ids y prioridades, hook, gestor, `GuideDialog`, `ConceptExplainer`, `ConceptHelpButton`, `StoreCreatedGuideProvider` + diálogo, `DashboardFirstStepHero` y `DashboardWelcomeDialog` (en `features/dashboard/components/`), `ProductModelCard` y `ProductCreatedCallout` (en `features/products/components/guides/`), `FirstProductCallout` (en `features/stores/components/`). Detalle en `tasks.md`.
+
+## 6. Interfaz
+
+**Componentes globales** (según `agent-os/refactor-log.md` §2; nada de `<button>` ni badges a mano): `Dialog` + `DialogHeader/Body/Footer` y `ActionButton`/`Button` (diálogos), `Item` (tarjeta de G4, pasos del hero), `ListBanner` (banner de G3-D, con `onDismiss`), `EmptyState` (lista vacía), `Badge` (Principal), `Text`, `BaseSurface` (diagrama), `CopyButton`, `PopoverDrawer` (el "?" y su hoja de celular), `Collapsible` + `Button ghost` (tarjeta plegable). Sin CSS propio más allá de layout (`flex`, `gap`, `w-full`).
+
+| Pantalla | Qué se ve | Vacío / cargando / error |
+|---|---|---|
+| Dashboard, 0 tiendas | Hero «Empecemos por tu tienda» con 3 pasos y botón grande; la primera vez, además, el diálogo de bienvenida | Esqueleto con la forma del hero (`firstStore`). Error de datos (`loadFailed`): estado de error con `dashboard.errors.loadingError`, sin hero ni diálogo (§4.5) |
+| Dashboard, con tienda | Grilla como hoy; el tour (Navi, Nueva venta, atajos) la primera vez si la cuenta tiene menos de 14 días (D1) | — |
+| Crear tienda, paso 1 | Nota fija «Tu tienda arranca con una sucursal principal…» con "?" que abre el diagrama Tienda → Sucursal principal + Caja principal | — |
+| Crear tienda, paso Entrega | `branchSetupHint` | — |
+| "Tu tienda está lista" (diálogo global del shell) | Título, qué se creó, dirección con Ver / Copiar, siguiente paso y «Ir a mi tienda» | Sin estados de carga (no hace pedidos) |
+| Diálogo de método de producto | Tarjeta plegable con el diagrama (abierta la primera vez) | — |
+| Crear producto, paso 3 | Título «¿Cómo lo vendés?» y "?" | — |
+| Detalle de producto (primer producto) | Banner descartable arriba | — |
+| Operaciones (0 productos) | Tarjeta a todo el ancho con «Crear producto» | Desaparece sola con el primero |
+| Lista de productos vacía | `EmptyState` con el texto nuevo | Con filtros sigue el texto de «sin resultados» |
+| Lista de sucursales | Badge «Principal» | — |
+
+**Foco y teclado:** todo diálogo cierra con Esc y atrapa el foco (lo trae `Dialog`). No se agregan atajos nuevos, así que no hay choque con los existentes (D, N, atajos de lista); el diálogo de bienvenida bloquea los atajos mientras está abierto como cualquier `Dialog` (`modalDepth`). Movimiento reducido: el diagrama no anima; el hero usa la entrada de `framer-motion` que ya usa `FirstStoreCTA` (`first-store-cta.tsx:50-55`) respetando `useReducedMotion`.
+
+**Textos nuevos** (es con voseo; en inglés al lado, misma clave). Bajo `onboarding.guides`:
+- `welcome.title`: «Bienvenido a Lanzate, {name}» · `welcome.body`: «En unos minutos vas a tener tu tienda online. Primero creás la tienda, después cargás tus productos y ya podés vender, en el mostrador o por internet.» · `welcome.cta`: «Crear mi tienda» · `welcome.later`: «Ahora no».
+- `hero.title`: «Empecemos por tu tienda» · `hero.step1`: «Creá tu tienda» · `hero.step2`: «Cargá tus productos» · `hero.step3`: «Empezá a vender».
+- `storeBranch.note`: «Tu tienda arranca con una <b>sucursal principal</b> (el local desde el que vendés) y una caja principal. Después podés sumar más.» (en `en`, la misma etiqueta `<b>`). `next-intl` no interpreta Markdown: se renderiza con `t.rich('storeBranch.note', { b: (chunks) => <strong>{chunks}</strong> })` (✅ revisión 1, hallazgo 8; sin asteriscos en los textos). · `storeBranch.helpLabel`: «¿Qué es la sucursal principal?».
+- `storeCreated.title`: «Tu tienda {name} está lista» · `storeCreated.created`: «Creamos su sucursal principal {name} y su caja principal.» · `storeCreated.online`: «Tu tienda online ya existe en {url}.» · `storeCreated.next`: «Siguiente: completá la dirección y los horarios de tu sucursal.» · `storeCreated.go`: «Ir a mi tienda» · `storeCreated.view`: «Ver mi tienda» · `storeCreated.copy`: «Copiar enlace».
+- `productModel.title`: «Producto y variantes» · `productModel.body`: «Cargás el producto una vez y vendés sus variantes.» · `productModel.productLabel`: «Producto: la ficha (nombre, fotos, descripción)» · `productModel.variantLabel`: «Variante: lo que se vende (precio, stock y código propios)».
+- `productCreated.message`: ver §4.6. `productCreated.viewAction`: «Ver producto» (acción del toast del primer producto, D3).
+- `firstProduct.title`: «Cargá tu primer producto» · `firstProduct.message`: «Todavía no cargaste productos. Es lo que falta para empezar a vender.» · `firstProduct.cta`: «Crear producto».
+
+Los textos exactos los fija el implementador con estos como base; cada clave va en `es.json` y `en.json` a la vez, al lado de su clave hermana.
+
+## 7. Permisos
+
+| Pieza | Permiso |
+|---|---|
+| Hero y diálogo de bienvenida | Cualquier cuenta autenticada sin tienda; crear tienda sigue sujeto al límite del plan (`hasReachedStoreLimit`) y al estado sin conexión, que ya resuelve `CreateStoreButtonGate` |
+| Tour del dashboard | Solo dueños de tienda (`hasOwnStore`) |
+| Tour de operaciones | Sin cambios (la página ya redirige a los no dueños) |
+| Pantalla "tienda lista" | La ve quien acaba de crear la tienda (dueño por definición) |
+| Tarjeta de G4 | Inicio de Operaciones, que es solo del dueño (`operations/(home)/page.tsx:47-49`); crear producto exige `can_create_products` en el servidor como siempre |
+| Tarjeta de G3-B | Quien abre el diálogo de método: ya está filtrado por `canCreate` / dueño |
+| Banner de G3-D | Quien pueda abrir el detalle (informativo, sin acción) |
+| "?" y notas | Sin permiso |
+
+No se agrega ningún permiso nuevo a `ACCESS_PERMISSIONS`.
+
+## 8. Sin conexión, concurrencia y casos borde
+
+| Caso | Qué pasa | Dónde se maneja |
+|---|---|---|
+| Sin conexión, cuenta sin tienda | El hero y el diálogo se dibujan (no usan la red); «Crear mi tienda» y el botón del hero están deshabilitados con tooltip | `CreateStoreButton` + `useOfflineWriteGuard` (`create-store-button.tsx:30-37`); el `click()` programático no hace nada sobre un botón deshabilitado |
+| Página guardada en el aparato (`SavedCopyBanner`) | Las guías dependen de `localStorage` y de props del servidor ya renderizadas: se muestran igual | §4.1 |
+| Dos pestañas, una cierra la guía | La otra se entera por el evento `storage` y la oculta | `subscribeOnboardingCompleted` |
+| Refresco con el diálogo de bienvenida abierto | Vuelve a aparecer (marca al cerrar) | Decisión 8 |
+| Hero + tour al mismo tiempo (cuenta con tienda que borra datos) | No pasa: el tour exige tienda propia y el hero exige 0 tiendas | §4.2, §4.5 |
+| Diálogo de bienvenida y tour elegibles a la vez | Gana el diálogo (10) sobre el tour (20) | Gestor, §4.3 |
+| Tour de operaciones y tour del dashboard | Pantallas distintas; si una persona cae en una con la otra pendiente, gana la prioridad menor y la otra espera | Gestor |
+| Empleado sin tienda propia en `/dashboard` | No ve el tour ni, si tiene un puesto, el hero | `hasOwnStore`; `stores.length > 0` por el puesto |
+| Cuenta vieja con tienda en un navegador nuevo | No ve el diálogo (tiene tienda) ni el hero ni el tour solo (cuenta de más de 14 días, D1). Lo alcanza con «Repetir recorrido» | Regla de datos + marca + `isRecentAccount` |
+| Se crea la tienda y el servidor revalida el dashboard | La pantalla "lista" sigue abierta porque vive en el shell, no en el hero | §4.4 |
+| **Revalidación y tour al mismo tiempo (hallazgo 1):** la primera tienda hace que `hasOwnStore` pase a verdadero en `/dashboard`, con cuenta reciente y sin marca del tour | El tour **no** arranca encima de "tienda lista": el formulario reserva el gestor (prioridad 5) antes de llamar a la acción y ningún tour arranca si `activeId` no es el suyo. Al cerrar "tienda lista" sin navegar, el tour arranca (una cosa a la vez). Si la acción falla, se libera la reserva | §4.3, §4.4 (`reserveStoreCreated` / `cancelStoreCreated`) |
+| **«Ir a mi tienda» (revisión 2, hallazgo 1):** entre el clic y la llegada a Operaciones la persona sigue en `/dashboard`, con `hasOwnStore` en verdadero y cuenta reciente | El tour de Navi **no** arranca: el gestor sigue reservado y se libera cuando `pathname` deja de ser `/dashboard` (o a los 10 s si la navegación falló). El tour de operaciones (30) toma el turno recién entonces | §4.3 y §4.4 (`releaseOnNavigation`) |
+| **Primera tienda con la marca `storeCreated` ya puesta (revisión 2, hallazgo 3):** camino corto, `router.push` | Igual que arriba: se reservó antes de la acción y se libera al cambiar la ruta | §4.4 (reserva siempre que `!hasOwnStore`) |
+| **Reclamo huérfano de `dashboard-tour` (revisión 2, hallazgo 5):** la persona sale de `/dashboard` con el reclamo hecho y el auto-inicio sigue montado | El cleanup del efecto libera el reclamo; no bloquea al resto. Con el tour corriendo, lo libera `finish` | §4.3 (efecto con cleanup) |
+| **El layout del shell no se re-renderiza tras la revalidación (revisión 2, hallazgo 6)** | El tour no arranca hasta recargar; no rompe nada. A verificar en la prueba manual de la etapa **2B** (cuando el tour se reactiva; antes no se nota); si falla, `router.refresh()` al cerrar «tienda lista» (en el proveedor de la etapa 3) | §4.4 (verificación pendiente) |
+| **Error al cargar las tiendas del dashboard (hallazgo 2)** | Estado de error de la página; sin hero ni diálogo de bienvenida a una cuenta que sí tiene tiendas | `loadFailed` de `StoreStatsContainer` a `StoreStats` (§4.5) |
+| **«Repetir recorrido» desde otra pantalla (hallazgo 3)** | Navega a `/dashboard`; el tour arranca cuando la ruta cambió y con reintentos de selector hasta que existe el destino del primer paso | `replayRequested` + efecto de `OnboardingAutoStart` (§4.2) |
+| Tienda vieja con un único producto, en un navegador sin marca (hallazgo 5) | Ve el banner de G3-D una vez; es descartable y sin acción. Regla aceptada, sin ventana de cuenta reciente | §4.6-D |
+| Crear la tienda falla (subdominio repetido, límite) | Sin cambios: toast de error y el diálogo queda en el paso | `create-store-form-content.tsx:89-113` |
+| Dos tiendas creadas seguidas en la misma sesión | Solo la primera muestra la pantalla; la segunda toma el camino de siempre | `isFirstStore` capturado antes de la acción |
+| Cerrar la pantalla "lista" sin tocar nada | Marca puesta, no navega, el dashboard ya muestra la tienda; no hay forma de volver a verla (✅ D4) | §4.4 |
+| `localStorage` bloqueado | La guía reaparece en cada visita; no rompe nada | `onboarding-storage.ts` |
+| Primer producto creado desde el botón de la barra de la tienda | No ve la tarjeta de G3-B ni la acción «Ver producto» del toast (no conoce el conteo); sí C, D (si abre el detalle) y E | ✅ D2: no se toca `store-header-toolbar` |
+| Producto único borrado y otro creado | El banner de G3-D vuelve a ser elegible si no se descartó | Regla de datos |
+| Importar productos | No pasa por el paso 3: sin C; la tarjeta B ya se mostró en el diálogo de método | Fase `import` |
+| Idioma | Todo texto sale de `messages` (`es` y `en`) | Tests de paridad |
+| Limpieza al cerrar sesión o eliminar la cuenta | Las marcas están en `localStorage` con prefijo ya existente; la limpieza que hace offline al eliminar la cuenta las borra | Sin cambio (verificar en etapa 1) |
+
+## 9. Tests
+
+Unitarios con `bun run test`, **nunca con filtro sin listar** (ver `feature-pipeline.md` §4). Se usa `__tests__/helpers/render-with-intl.tsx` y no se mockea `next-intl`, `nuqs` ni `@/i18n/navigation`. Sin `*.dbtest.ts`: ninguna etapa toca la base. Carpeta nueva `__tests__/features/onboarding/guides/` más los lugares de cada feature.
+
+| Etapa | Qué se prueba |
+|---|---|
+| 1 | `onboarding-storage` (poner, leer, borrar, notificar, `localStorage` que falla); `useFirstTimeGuide` (elegible / no elegible, marca, `reset`, `isReady`, snapshot de servidor); gestor (prioridad incluida la 5, liberación, desmontaje, una activa a la vez); `GuideDialog` cierra con Esc y escribe la marca al cerrar |
+| 2A | `buildOnboardingSteps` (sin `intro` ni `firstStore`, móvil y escritorio); `StoreStats` (0 tiendas con carga correcta → hero; con tiendas → grilla; **`loadFailed` → error, sin hero ni diálogo**); `StoreStatsContainer` pasa `loadFailed`; hero (botón con el id, límite del plan); `DashboardWelcomeDialog` (marca al cerrar con botón, Esc y "Ahora no"; «Crear mi tienda» hace clic en el botón); `FirstStoreCTA` sin clases de opacidad; `startTour` sin tienda reabre el diálogo; **el primer paso del tour lleva reintentos de selector** (movido desde 2B, revisión 2 hallazgo 4); **`startTour` con tienda sigue funcionando desde otra ruta** (navega y arranca con reintentos); `private-shell.test.tsx` actualizado |
+| 3 | `ConceptExplainer` (`storeBranch`) y `ConceptHelpButton` se dibujan en `es`; `CreateStoreFormContent`: primera tienda → reserva el gestor, muestra la pantalla y no navega; falla la acción → libera la reserva; segunda → navega con el toast nuevo y no reserva; **primera tienda con marca puesta → reserva, camino corto y liberación al cambiar la ruta**; `StoreCreatedGuideProvider` sigue abierto aunque se desmonte el formulario y **reclama el gestor con prioridad 5 (a nivel gestor: un reclamo de prioridad 20 no gana mientras está abierto o reservado, y sí al cerrarlo)**; **«Ir a mi tienda»: el gestor sigue reservado hasta que `pathname` cambia respecto de la ruta del pedido (desde `/dashboard` y desde `/stores`) y se libera a los 10 s siempre; el temporizador se cancela al liberar y al desmontar**; botones Ver / Copiar / Ir a mi tienda; nota del paso 1 con `t.rich` y `branchSetupHint` en Entrega; Badge «Principal» en la fila |
+| 2B (va después de la 3) | Auto-inicio (solo `/dashboard`, solo dueño, solo cuenta reciente de menos de 14 días, no navega, **espera el turno del gestor**, **libera el reclamo al salir de `/dashboard` sin tour corriendo y no lo libera con el tour corriendo**, **el reclamo ganado no se suelta al cambiar `activeId` (dos efectos)**); **el pedido de repetición se conserva mientras otra guía tiene el turno y se consume solo cuando arranca el tour**; `startTour` con tienda (desde `/dashboard` arranca; **desde otra ruta navega y arranca al llegar a `/dashboard`**); tour de operaciones por el gestor; el tour **no** arranca si hay otra guía activa; **con el proveedor real de la 3: el tour no arranca mientras «tienda lista» está abierta o reservada y sí al cerrarla; con «Ir a mi tienda» no arranca (reservado hasta que cambia la ruta; 10 s si no cambia)**. (`OnboardingTourHost` libera en `onComplete` y `onSkip`: se prueba en la etapa 1, `onboarding-provider.test.tsx`, no acá.) |
+| 4 | `ConceptExplainer` (`productVariants`, `full`); tarjeta B (solo con `isFirstProduct` y sin marca; marca al continuar; plegable); `CreateProductDialogHeader` (título del paso 3 y "?", solo en el 3); `AddProductButtonGate` pasa `isFirstProduct`; toast del primer producto con la acción «Ver producto» (y sin acción si no es el primero o no hay `subdomain`); banner D (único producto, descartable, no se muestra con 2 productos); título nuevo de la lista de variantes del detalle |
+| 5 | Tarjeta de G4 (0 productos; no se dibuja con 1 o más; abre el diálogo con `isFirstProduct`); texto del vacío de la lista (y que `product-data-table` conserva su clave); paridad de claves `es`/`en` de todo lo nuevo |
+
+Tests existentes que **tienen que seguir pasando** (correrlos por archivo, sin filtro que arrastre `*.integration.test.ts`): `__tests__/features/layout/private-shell.test.tsx` (actualizado), `__tests__/features/layout/components/user-avatar-menu-logout.test.tsx` (mockea `useOnboardingTour`), `__tests__/features/cash-registers/stale-shifts-home-card.test.tsx` (mockea el auto-inicio de operaciones), `__tests__/features/dashboard/integration.test.tsx` (solo `it.todo`), los tests de `features/stores/components` y `features/products/components/create-form`. Si algún mock de barrel se rompe por un export nuevo, usar `__tests__/helpers/mock-barrel-exports.ts`.
+
+**Prueba manual** (no la corre un agente; ver `tasks.md`): cuenta nueva y cuenta con datos, escritorio y móvil, `es` y `en`.
+
+## 10. Decisiones técnicas
+
+| # | Decisión | Estado |
+|---|---|---|
+| T1 | Sin base de datos: marca en `localStorage` con el formato del tour (`guide-<id>`) | ✅ Requisito |
+| T2 | La marca se escribe **al cerrar**, no al mostrar | ✅ Decisión 8 |
+| T3 | Solo las guías **superpuestas** pasan por el gestor (bienvenida, tours y, desde la revisión 1, "tienda lista"); las guías en línea y las que el usuario abre dentro de un diálogo (tarjeta B, "?") no | ✅ Evita sobrediseñar: las otras no se apilan con nada que se abra solo |
+| T4 | La pantalla "tienda lista" vive en el shell, no en el diálogo de crear tienda | ✅ El diálogo se desmonta con la revalidación del dashboard (§4.4) |
+| T5 | «Crear mi tienda» del diálogo de bienvenida hace `click()` sobre el botón del hero por su id | ✅ Alternativa descartada: subir el estado de `CreateStoreProvider` al dashboard (provider privado de cada formulario, más cambios en una zona compartida) |
+| T6 | El "?" de G3-C va en `CreateProductDialogHeader`, no en el paso 3 | ✅ No tocar `options-variants-step.tsx` (R-65 lo modifica, 2.330 líneas) |
+| T7 | La tarjeta de G4 va aparte del checklist, a todo el ancho | ✅ El checklist es de sucursal, de servidor y con descarte propio |
+| T8 | URL pública de la tienda: `https://{subdomain}.lanzate.app` como `ShareStoreDialog` | ✅ Consistencia; ver hallazgo en §11 |
+| T9 | Título del paso 3 de **edición** no cambia | ✅ Fuera de la entrega; se puede alinear después |
+| T10 | Hero reemplaza a la grilla (y a la tarjeta de Navi) con 0 tiendas; `FirstStoreCTA` queda para `/stores` | ✅ Navi sin tienda no tiene contexto (`lanzatitoStoreId=''`); en móvil Navi sigue por el panel flotante |
+| T11 | Tarjeta de G3-B abierta la primera vez | ✅ A verificar en móvil en la prueba manual; si empuja demasiado las opciones, pasa a cerrada |
+| T12 | La pantalla "tienda lista" reclama el gestor (prioridad 5) y se reserva **antes** de llamar a `createStoreAction` | ✅ Revisión 1, hallazgo 1: evita que el tour se superponga tras la revalidación (§4.3, §4.4) |
+| T13 | «Repetir recorrido» desde otra ruta navega y arranca al llegar (pedido de repetición + reintentos de selector) | ✅ Revisión 1, hallazgo 3 (§4.2) |
+| T14 | `StoreStatsContainer` pasa `loadFailed`; sin hero ni diálogo si falló la carga | ✅ Revisión 1, hallazgo 2 (§4.5) |
+| T15 | `ConceptExplainer` y `ConceptHelpButton` se crean en la etapa 3, no en la 1 | ✅ Revisión 1, hallazgo 10: cada etapa deja código usado |
+| T16 | El texto con énfasis de `storeBranch.note` usa `t.rich` con `<b>` | ✅ Revisión 1, hallazgo 8 |
+| D1 | ✅ **Tour de Navi / Nueva venta / atajos solo en cuentas de menos de 14 días con tienda propia y sin la marca del tour** (decisión del usuario, 2026-12-12). `dbUser.createdAt`; constante nueva `GUIDE_NEW_ACCOUNT_WINDOW_MS` (no se reutiliza `isNewUser`, que dura 24 h). **Reinterpreta el punto 1 de §7 de los requisitos:** los pasos no se muestran a toda cuenta con tienda, solo a las recientes; las viejas los alcanzan por «Repetir recorrido» |
+| D2 | ✅ **No** se agrega la tarjeta de G3-B al botón de la barra de la tienda (decisión del usuario, 2026-12-12). No se toca `getStoreLayoutDataAction` ni `store-header-toolbar.tsx`. La tarjeta sale desde la lista, el estado vacío y la tarjeta de G4 |
+| D3 | ✅ **Acción «Ver producto» en el toast del primer producto** (decisión del usuario, 2026-12-12). Sonner `action` en `create-product-form-content.tsx`; sin redirección (no cambia la carga masiva) |
+| D4 | ✅ **Sin forma de volver a ver "tienda lista"** (decisión del usuario, 2026-12-12). La información queda en el "?" del paso 1 y el checklist de la sucursal |
+
+## 11. Coordinación con la hoja de ruta
+
+Fuente: `agent-os/audits/launch-roadmap-2026-11.md` (zonas: Horacio = POS y tienda pública; Arturo = el resto; compartido = migraciones, `isStockTracked`, variables de entorno, permisos de empleados).
+
+**Ítems que este trabajo resuelve, toca o choca**
+
+| Ítem | Relación |
+|---|---|
+| R-67 (offline y PWA) | **Toca.** Esta rama sale de `main` después de `v0.117.0` (offline mergeado). Comparte `private-shell.tsx`, `user-avatar-menu.tsx` y `create-store-button.tsx`: ya están con los cambios de offline; mi parte es mínima y sobre esa base. Sin conflicto de fondo, pero si R-67 se retoca antes del merge hay que rebasear |
+| R-65 (sucursal en el alta de producto) | **Choca potencialmente** en `create-form/steps/options-variants-step.tsx` e `initial-stock-branch-field.tsx`. Se evita no tocando esos archivos (T6) |
+| R-35 (aviso de nombre repetido) | **Vecino.** `duplicate-name-notice.tsx` y sus textos (`duplicateNoticeHint` habla de variantes) no se tocan; G3 y R-35 deberían usar la misma frase sobre variantes. Avisar a quien tome R-35 |
+| R-17 (carga masiva) | **Vecino.** La opción «Importar desde archivo» ya está en el diálogo de método; la tarjeta de G3-B va arriba de ese listado sin cambiar las opciones |
+| R-31 (padding header/main) | **Puede chocar** con el hero del dashboard (`BlueprintFrame` con `fixedPadding`): si R-31 cambia el padding, revisar el hero |
+| R-32 (hints y atajos) | **Vecino.** No se agregan atajos nuevos; los diálogos usan `Esc` y bloquean atajos con `modalDepth` |
+| R-30 (estilo industrial) | **Vecino.** Todo usa globales (`Item`, `Dialog`, `ListBanner`); sin tokens nuevos |
+| R-12, R-15, R-16 | Sin relación (pagos, Link de pago, caja) |
+| R-50 (legales) | **Toca:** la marca en `localStorage` cuenta como almacenamiento del navegador; fila en `agent-os/legal/06` (sección 15 ya cubre `localStorage` de offline; esta fila se apunta a ella). No se tocan `01` a `05` |
+
+**Archivos de zonas ajenas que se modifican (avisar antes).** Ninguno es de POS ni de la tienda pública (Horacio): no se toca `features/storefront`, `app/[locale]/s/`, `features/sales` ni `features/cash-registers`. Todo cae en la zona de Arturo o en lo compartido:
+
+| Zona | Archivos |
+|---|---|
+| Compartida: shell y menú (los toca R-67 y la fila 27 de `branch-plan.md`) | `features/layout/components/private-shell.tsx`; `__tests__/features/layout/private-shell.test.tsx` |
+| Compartida: textos | `messages/es.json`, `messages/en.json` (zona de conflicto frecuente: tocar solo al lado de las claves hermanas) |
+| Compartida: legales | `agent-os/legal/06-propuesta-de-cambios-en-la-app.md` |
+| Arturo: tiendas y sucursales | `create-store-form-content.tsx`, `store-basic-info-step.tsx`, `store-fulfillment-step.tsx`, `branch-card-row.tsx`, `first-store-cta.tsx`, `store-cards-skeleton.tsx`, `operations/(home)/page.tsx`, y `create-store-button.tsx` solo si se lee el contexto (no se espera tocarlo) |
+| Arturo: productos | `create-product-method-selection-content.tsx`, `create-product-form-dialog.tsx`, `create-product-form.tsx`, `create-product-dialog-header.tsx`, `create-product-form-content.tsx` (toast, D3), `add-product-button-gate.tsx`, `product-list-container.tsx`, `product-admin-detail-*.tsx`, `product-admin-variants-list.tsx`, `types/create-product-form.types.ts` |
+| Arturo: dashboard y onboarding | `features/dashboard/components/store-stats*.tsx` (incluye `store-stats-container.tsx`), todo `features/onboarding/` |
+| No se toca (pero se cita) | `share-store-dialog.tsx` (URL fija), `store-header-toolbar.tsx` y `getStoreLayoutDataAction` (✅ D2: no se tocan), `options-variants-step.tsx` (R-65), `duplicate-name-notice.tsx` (R-35) |
+
+**Hallazgo para Arturo:** `ShareStoreDialog` arma la dirección pública con `https://${subdomain}.lanzate.app` fijo (`share-store-dialog.tsx:24`), mientras `features/withdrawal-requests/utils/build-storefront-url.ts` usa `ROOT_DOMAIN`. G2 copia la primera para no abrir otra variante; conviene unificarlas en otra rama.
+
+**Encaje con las fechas.** El lanzamiento público estaba tentativo para el 14 al 18 de diciembre y la hoja de ruta ya lo corre hasta terminar R-67 (decisión D2 de la fase offline), así que este trabajo no debería ser lo que fije la fecha. La estimación (`tasks.md`) es de unas 6 jornadas de implementación más revisión y prueba manual. **Si no entra todo**, el orden de corte por valor:
+
+**Orden de etapas (revisión 3, hallazgo 1): 1 → 2A → 3 → 2B → 4 → 5.** La 2B reactiva el auto-inicio del tour para cuentas recientes con tienda propia; sin la reserva del gestor de la etapa 3, esa cuenta recibiría el tour sobre Operaciones al crear su primera tienda (el formulario aún redirige de inmediato). Por eso la 2B va después de la 3 y **no se mergea sin ella**. La 3 funciona sin la 2B (el auto-inicio está desactivado desde la 2A); lo que se prueba recién en la 2B es que el tour espera a «tienda lista».
+
+1. **Mínimo para el lanzamiento: etapa 1 (base) + etapa 2A** (G1: hero con botón destacado, diálogo, tour sin pasos de "crear tienda"). Resuelve el primer ejemplo de Arturo y el "no sé qué hacer" del primer ingreso. **La 2B solo si ya está la 3**: sin ella el tour no arranca solo, pero la app queda consistente.
+2. **Muy recomendable:** de la etapa 4 los textos de **C y E** (rótulos y "?", sin tarjeta ni banner): el segundo y tercer ejemplo de Arturo, casi sin riesgo.
+3. **Después:** etapa 3 (G2 con la pantalla "tienda lista"), luego la 2B, la etapa 4 completa (B y D) y por último la 5 (G4).
+
+Las etapas 3 y 4 dependen de la 1 y comparten `ConceptExplainer` / `ConceptHelpButton`: quien llega primero los crea y el otro suma su variante (T15). La 4 se puede reordenar respecto de la 3 y la 2B; la 2B, no respecto de la 3.
+
+## 12. Fuera de alcance
+
+- G5 a G16 del catálogo (y la auditoría de sus pantallas) (caja y turno, medios de pago, sucursales, vencimientos, empleados, Navi, campañas, estados vacíos en general, ayuda y docs, registro): quedan para ramas siguientes, de a una.
+- Modo **Comprar** del dashboard (decisión 3), onboarding de **empleados invitados** (decisión 4) y páginas **Docs** «próximamente» (decisión 5).
+- Guardar la marca en la base o sincronizarla entre dispositivos; analítica de uso de las guías.
+- Rehacer el tour completo; unificar la URL pública de la tienda (hallazgo de §11); cambiar el título del paso 3 de edición (T9).
+- Cambios en `options-variants-step.tsx` (T6) y en el aviso de nombre repetido (R-35).
+- Onboarding del comprador en la tienda pública.
+- La **auditoría manual con cuenta nueva** de la etapa 1 de `tasks.md` queda reducida a lo que resuelve un "a verificar" de G1 a G4; la hace el usuario (ningún agente maneja el navegador) y **no condiciona el cierre de la etapa 1**. Lo demás de la auditoría original (vacíos de nueve pantallas, alta de cuenta G16, tabla de G14) pasa a la rama de G5 a G16.
+- Forma de volver a ver "tienda lista" (D4) y tarjeta B desde la barra de la tienda (D2).
+
+## Cambios por revisión 3
+
+Informe: `reviews/plan-review-3.md`. Última vuelta de revisión. Sin decisiones de usuario nuevas.
+
+1. **Importante, 2B sin la 3 reabre el tour sobre Operaciones:** se eligió la alternativa (a): orden **1 → 2A → 3 → 2B** (más limpia que (b): no mueve la reserva ni `releaseOnNavigation` a la 2B, que quedarían partidas en dos etapas). La 2B depende de la 3 y no se mergea sin ella. §11: corte «1 + 2A; 2B solo si ya está la 3»; §9: filas reordenadas y las pruebas «el tour espera a tienda lista» y «Ir a mi tienda» pasan a la 2B; §8: la verificación del re-render del layout pasa a la prueba manual de la 2B. `tasks.md`: «Orden y dependencias», bloque de la 2B movido después de la 3 (con sus dependencias, criterio, tests y pruebas manuales 5 y 6), etapa 3 sin pruebas que necesiten el tour, estimación y nota de corte.
+2. **Menor, temporizador de 10 s y ruta de referencia:** a los 10 s se libera siempre; la liberación por ruta compara contra la ruta del momento del pedido (cubre la creación desde `/stores`); el temporizador se cancela al liberar y al desmontar (§4.3, etapa 3 de `tasks.md`, tests).
+3. **Menor, pedido de repetición sin turno:** se consume solo cuando `activeId === 'dashboard-tour'` y el tour arranca; mientras tanto se conserva (§4.2, etapa 2B, un test).
+4. **Menor, dos efectos y fuente de «tour corriendo»:** efecto de reclamo (depende de la condición) y efecto de arranque (depende de `activeId`); «tour corriendo» sale de `useNextStep()` (`isNextStepVisible`, `currentTour`), leído por ref (§4.3, etapa 2B, test).
+5. **Menor, test de `OnboardingTourHost` en dos lugares:** una sola ubicación, la etapa 1 (`onboarding-provider.test.tsx`); quitado de la fila 2B de §9 (queda la aclaración).
+
+## Cambios por revisión 2
+
+Informe: `reviews/plan-review-2.md`. Sin decisiones de usuario nuevas.
+
+1. **Importante, «Ir a mi tienda» libera el gestor antes de navegar:** liberación diferida (`releaseOnNavigation`): el gestor sigue reservado hasta que `pathname` deja de ser `/dashboard` (más red de seguridad de 10 s); la liberación inmediata queda solo para Esc/X/clic afuera. Cambios en §4.3, §4.4, §8 (fila nueva), §9 (etapa 3) y en `tasks.md` (etapa 3, tarea del proveedor, test y prueba manual 1).
+2. **Menor, `finish` no puede leer el gestor que monta su propio componente:** `OnboardingProvider` se parte en un externo (gestor y proveedores) y un `OnboardingTourHost` interno que define `finish` y renderiza `NextStep` (§4.3, §5, tarea de la etapa 1).
+3. **Menor, primera tienda con la marca `storeCreated` puesta:** se reserva siempre que `!hasOwnStore`; el camino corto libera al cambiar la ruta (§4.4, §8, §9, etapa 3).
+4. **Menor, 2A deja «Repetir recorrido» roto con tienda:** los reintentos de selector del primer paso pasan de 2B a 2A (§5, §9, `tasks.md` 2A y 2B).
+5. **Menor, `OnboardingAutoStart` no se desmonta:** el reclamo de `dashboard-tour` vive en un efecto con cleanup que libera al dejar de cumplirse la condición, salvo con el tour corriendo (§4.3, §5, §8, etapa 2B).
+6. **Menor, re-render del layout tras la revalidación sin verificar:** marcado «a verificar» en §4.4 y en la tabla de §8; el paso 3 de la prueba manual de la etapa 3 dice qué mirar; arreglo previsto `router.refresh()` al cerrar.
+
+## Cambios por revisión 1
+
+Informe: `reviews/plan-review-1.md`. Decisiones del usuario del 2026-12-12 (D1 a D4) pasadas a ✅ en §10 y registradas en `planning/requirements.md` §7 (decisiones 12 a 15; D1 reinterpreta el punto 1).
+
+1. **Importante, tour sobre "tienda lista":** "tienda lista" reclama el gestor con prioridad 5 y se reserva antes de llamar a `createStoreAction` (`reserveStoreCreated` / `cancelStoreCreated` / `showStoreCreated`); los tours no arrancan si no son la guía activa. Cambios en §4.3, §4.4, §5, §8 (fila nueva), §9 (etapas 2B y 3) y T12.
+2. **Importante, error de carga pintado como "0 tiendas":** `StoreStatsContainer` pasa `loadFailed`; con error, estado de error y sin hero ni diálogo. Cambios en §2 (fila nueva), §4.5, §5, §6, §8 y §9 (etapa 2A) y T14.
+3. **Importante, «Repetir recorrido» desde otra ruta:** pedido de repetición en el proveedor y arranque desde un efecto de `OnboardingAutoStart` al llegar a `/dashboard`; primer paso con reintentos de selector. Cambios en §4.2, §5, §8 y §9 (etapa 2B) y T13.
+4. **Menor, D1 a D4 abiertas:** cerradas como ✅ (§10) y en requisitos; D1 declarada como reinterpretación del punto 1 de §7. D2: sin cambios en `store-header-toolbar` ni `getStoreLayoutDataAction`. D3: acción «Ver producto» en el toast del primer producto (§4.6, §5, §9). D4: sin repetición (§4.4).
+5. **Menor, G3-D sin ventana de recencia:** se acepta y queda escrito en §4.6-D y §8.
+6. **Menor, dependencias del `useCallback` de `handleComplete`:** anotado en §4.4, §5 y en la tarea de la etapa 3.
+7. **Menor, auditoría manual fuera de alcance:** la etapa 1 conserva solo los puntos que resuelven un "a verificar" de G1 a G4 (puntos 2 a 8 y 10 del original); se quitan el alta de cuenta (G16) y los vacíos de nueve pantallas (G14); no condiciona el cierre de la etapa 1; no se crea archivo de auditoría obligatorio (§12).
+8. **Menor, Markdown en `storeBranch.note`:** `t.rich` con `<b>` en `es` y `en` (§6, T16).
+9. **Menor, tamaño de la etapa 2:** partida en 2A (hero, diálogo, esqueleto, `FirstStoreCTA`, `loadFailed`, pasos del tour sin `intro` ni `firstStore`, `startTour` sin tienda) y 2B (auto-inicio con gestor, tour de operaciones, `startTour` con tienda y repetición). Entre 2A y 2B el tour **no arranca solo** (el auto-inicio queda desactivado en 2A para que no choque con el diálogo); la app queda consistente. Corte mínimo de §11 actualizado.
+10. **Menor, `ConceptExplainer` sin consumidor:** se crea en la etapa 3 (`storeBranch`, con `ConceptHelpButton`) y la 4 le suma `productVariants` (§4.6, T15). Quien llegue primero lo crea.
