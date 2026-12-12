@@ -134,3 +134,13 @@ Correcciones al README: Google Maps es un `<iframe>` (`branch-hero-card.tsx:21`)
 |---|---|---|
 | 2026-12-08 | La comisión del plan FREE baja de 2% a 1%; se implementa en rama aparte | Arturo |
 | 2026-12-08 | Este archivo global se usa durante toda la auditoría y se consulta contra `branch-plan.md` y `refactor-log.md` | Arturo |
+
+## Correcciones de la verificación cruzada de la ola A (2026-12-12)
+
+Las cuatro áreas quedaron «aprobada con correcciones» (0% erróneas; 4,1% a 9,8% entre erróneas e imprecisas; umbral 15%/30%). Detalle en `verificacion/`. Cambios que afectan esta tabla (sin cambiar severidades):
+- L-07-03: el alcance queda en lista, detalle e impresión de pedidos (mail y teléfono del comprador); «últimos pedidos» solo devuelve el nombre (cambio opcional aparte).
+- L-07-11: se apoya en `launch-roadmap-2026-11.md:33, :81, :149, :180` (R-02 pendiente), no en código.
+- L-07-19: una acción exportada es alcanzable por POST aunque nadie la importe (doc de Next del repo); riesgo no probado.
+- L-01-31 / L-02-06: Google Maps solo corre en el panel interno de sucursales; los terceros que ven datos de visitantes son DiceBear, Unsplash y staticimgly.com. El enlace «Preferencias de cookies» está en un solo pie en uso.
+- L-05-03: confirmado por lectura; caso extra: checkout abandonado deja el id pisado. El único freno posible es que MP cancele el preapproval viejo (no comprobado).
+- Siguen «no verificado» (consolas): `cron.job` de anonimización, panel de Supabase Auth, cookies de BotID, buckets públicos, copias.

@@ -37,7 +37,7 @@ Estado: hecha (2026-12-08; README con línea base v0.116.0 sobre `c9ce2b8bf`, ac
 Cada etapa es el informe de un área; se lanzan juntas, se revisan una por una y se mergean por separado o en un mismo PR, como prefiera Arturo. Todas las etapas de área usan el **formato del spec sección 5** y el **criterio común de la sección 6**.
 
 ### Etapa 2: Área 1, datos personales y privacidad (dos pasadas: 1a y 1b)
-Estado: pendiente
+Estado: hecha (2026-12-12)
 **Depende de**: Etapa 1
 **Quién la hace**: un subagente (A1), en dos pasadas seguidas sobre el mismo archivo; el coordinador revisa 1a antes de lanzar 1b.
 **Tamaño**: 1 a 2 sesiones por pasada (la más larga de la ola A).
@@ -61,7 +61,7 @@ Estado: pendiente
 **Prueba manual (Arturo)**: leer el resumen ejecutivo y la sección 7 («Para la abogada») y decir si algún dato que sabe que se guarda falta; y mirar en la consola de Supabase (`cron.job`) si `anonymize-deletions` está programado en producción y si queda activo el de prueba, y pasárselo al coordinador para completar el «no verificado».
 
 ### Etapa 3: Área 2, cookies y almacenamiento del navegador
-Estado: pendiente
+Estado: hecha (2026-12-12)
 **Depende de**: Etapa 1
 **Objetivo**: inventario real y completo de cookies y almacenamiento local, cotejado con la Política de Cookies y el banner.
 
@@ -79,7 +79,7 @@ Estado: pendiente
 **Prueba manual (Arturo)**: abrir la tienda y la plataforma con las herramientas del navegador y comparar las cookies que ve con la tabla (anotar cualquiera que falte).
 
 ### Etapa 4: Área 5, pagos y facturación
-Estado: pendiente
+Estado: hecha (2026-12-12)
 **Depende de**: Etapa 1
 **Objetivo**: cotejar qué dicen los textos sobre planes, comisión, reembolsos y comprobantes con lo que hacen Mercado Pago y el sistema.
 
@@ -98,7 +98,7 @@ Estado: pendiente
 **Prueba manual (Arturo)**: mirar el PDF de un comprobante de prueba y confirmar que lo que el informe dice que aclara es lo que se ve.
 
 ### Etapa 5: Área 7, seguridad, sesiones y cuentas
-Estado: pendiente
+Estado: hecha (2026-12-12)
 **Depende de**: Etapa 1
 **Objetivo**: separar lo que los textos prometen sobre seguridad de lo que existe, sin pruebas de intrusión.
 
@@ -117,7 +117,7 @@ Estado: pendiente
 **Prueba manual (Arturo)**: confirmar con la consola de Vercel y de Supabase lo que quedó `no verificado` (copias, secretos cargados, buckets y **si el job `anonymize-deletions` de `pg_cron` está activo en producción**, y no solo el de prueba de `add_deletion_cron.sql:181-191`) y pasarlo al coordinador para completarlo.
 
 ### Etapa 6: Verificación cruzada de la ola A
-Estado: pendiente
+Estado: hecha (2026-12-12, verificadas las áreas 1, 2, 5 y 7: aprobadas con correcciones)
 **Depende de**: Etapas 2, 3, 4 y 5 (en el orden mínimo, de 2, 3 y 4)
 **Objetivo**: comprobar una muestra de cada informe de la ola A contra el código antes de que la ola B se apoye en ellos.
 
