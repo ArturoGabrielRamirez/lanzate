@@ -1,27 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-
-import { useOnboardingTour } from '@/features/onboarding/hooks/use-onboarding-tour';
-
-interface OnboardingAutoStartProps {
-  /** Whether the account already owns at least one store. */
-  hasAnyStore: boolean;
-}
-
 /**
- * Auto-starts the onboarding tour exactly once for a brand-new account
- * (no store yet, no localStorage completion flag). Renders nothing.
+ * Placeholder of the dashboard tour auto-start. Renders nothing and, for now, does nothing: the
+ * dashboard tour no longer starts by itself, so it cannot compete with the welcome dialog of an
+ * account with no store. It stays mounted in the shell on purpose, because stage 2B gives it its
+ * effects back (claim the turn in the guide manager, start for recent accounts with an own store,
+ * and the replay requested from another route).
  */
-export function OnboardingAutoStart({ hasAnyStore }: OnboardingAutoStartProps) {
-  const { startTour, isCompleted } = useOnboardingTour();
-  const hasAttempted = useRef(false);
-
-  useEffect(() => {
-    if (hasAttempted.current || hasAnyStore || isCompleted()) return;
-    hasAttempted.current = true;
-    startTour();
-  }, [hasAnyStore, isCompleted, startTour]);
-
+export function OnboardingAutoStart() {
   return null;
 }

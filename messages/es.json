@@ -69,15 +69,31 @@
     "guides": {
       "dialog": {
         "later": "Ahora no"
+      },
+      "welcome": {
+        "title": "¡Qué bueno tenerte en Lanzate!",
+        "body": "Vamos a armar tu tienda juntos, paso a paso. Te lleva unos minutos y después ya podés vender, en el mostrador o por internet.",
+        "point1Title": "Tu tienda online",
+        "point1": "Con tu propio link, lista para compartir.",
+        "point2Title": "Tu caja",
+        "point2": "Para cobrar en el mostrador con efectivo, transferencia o tarjeta.",
+        "point3Title": "Tu stock y tus pedidos",
+        "point3": "Ordenados en un solo lugar.",
+        "cta": "Crear mi tienda"
+      },
+      "hero": {
+        "eyebrow": "Tu primer paso",
+        "title": "Empecemos por tu tienda",
+        "subtitle": "Son solo tres pasos y tu negocio ya está en marcha.",
+        "stepTag": "PASO {number}",
+        "step1": "Creá tu tienda",
+        "step1Hint": "Elegí un nombre y dejala a tu gusto.",
+        "step2": "Cargá tus productos",
+        "step2Hint": "Sumá fotos, precios y stock.",
+        "step3": "Empezá a vender",
+        "step3Hint": "Cobrá en el mostrador o por internet.",
+        "ctaHint": "Te lleva menos de un minuto."
       }
-    },
-    "intro": {
-      "title": "¡Bienvenido a Lanzate!",
-      "content": "Dale, hagamos un recorrido rápido por tu panel."
-    },
-    "firstStore": {
-      "title": "Creá tu primera tienda",
-      "content": "Hacé clic aquí para configurar tu tienda y empezar a vender online."
     },
     "naviCard": {
       "title": "Conocé a Navi",

@@ -55,6 +55,8 @@ export interface GuideDialogProps {
   primaryAction?: GuideDialogPrimaryAction;
   /** Overrides the "Not now" label. */
   dismissLabel?: string;
+  /** Wider dialog on desktop (for a side illustration next to the content). The phone drawer is unchanged. */
+  wide?: boolean;
   /** Lets the caller stop Radix from returning the focus to the trigger (`event.preventDefault()`). */
   onCloseAutoFocus?: (event: Event) => void;
 }

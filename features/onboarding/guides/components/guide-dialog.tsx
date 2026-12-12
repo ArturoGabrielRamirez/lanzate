@@ -30,6 +30,7 @@ export function GuideDialog({
   children,
   primaryAction,
   dismissLabel,
+  wide = false,
   onCloseAutoFocus,
 }: GuideDialogProps) {
   const t = useTranslations('onboarding.guides.dialog');
@@ -62,7 +63,7 @@ export function GuideDialog({
 
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md" onCloseAutoFocus={handleCloseAutoFocus}>
+      <DialogContent className={wide ? 'sm:max-w-2xl' : 'sm:max-w-md'} onCloseAutoFocus={handleCloseAutoFocus}>
         <DialogHeader className="max-sm:mb-4">
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}

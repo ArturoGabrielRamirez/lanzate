@@ -115,8 +115,8 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
   // Subscription: determines the account type.
   // First owned store: default store context for the Lanzatito AI assistant panel on all admin
   // pages. Together with an active seat as an employee it is the "does this account have a store
-  // yet" signal for the onboarding tour (gates the auto-start and the "create your first store"
-  // step): an employee owns no store, but the tour must not hijack them to /dashboard.
+  // yet" signal for the onboarding tour (today it only decides whether "Repeat tour" sends the user
+  // to /dashboard): an employee owns no store, but the tour must not hijack them to /dashboard.
   const [subscription, defaultStoreId, hasEmployeeStore] = await Promise.all([
     getUserSubscriptionData(dbUser.id),
     getFirstStoreIdData(dbUser.id),
@@ -140,13 +140,10 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
   const onboardingT = await onboardingTPromise;
   const dashboardOnboardingSteps = buildOnboardingSteps({
     copy: {
-      intro: { title: onboardingT('intro.title'), content: onboardingT('intro.content') },
-      firstStore: { title: onboardingT('firstStore.title'), content: onboardingT('firstStore.content') },
       naviCard: { title: onboardingT('naviCard.title'), content: onboardingT('naviCard.content') },
       newSaleLink: { title: onboardingT('newSaleLink.title'), content: onboardingT('newSaleLink.content') },
       shortcuts: { title: onboardingT('shortcuts.title'), content: onboardingT('shortcuts.content') },
     },
-    hasAnyStore,
   });
   const operationsStepCopy = (key: string) => ({
     title: onboardingT(`operations.${key}.title`),
@@ -183,7 +180,7 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
                   hasOwnStore={hasOwnStore}
                   isRecentAccount={recentAccount}
                 >
-                  <OnboardingAutoStart hasAnyStore={hasAnyStore} />
+                  <OnboardingAutoStart />
                   <DefaultFloatingNavRegistrar />
                   <PrivateHeader />
                   <MainContent>

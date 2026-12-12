@@ -7,8 +7,6 @@ export interface OnboardingStepCopy {
 }
 
 export interface OnboardingCopy {
-  intro: OnboardingStepCopy;
-  firstStore: OnboardingStepCopy;
   naviCard: OnboardingStepCopy;
   newSaleLink: OnboardingStepCopy;
   shortcuts: OnboardingStepCopy;

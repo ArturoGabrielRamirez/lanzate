@@ -65,15 +65,31 @@
     "guides": {
       "dialog": {
         "later": "Not now"
+      },
+      "welcome": {
+        "title": "So glad you're here!",
+        "body": "Let's build your store together, one step at a time. It takes a few minutes, and then you can sell at the counter or online.",
+        "point1Title": "Your online store",
+        "point1": "With its own link, ready to share.",
+        "point2Title": "Your cash register",
+        "point2": "To charge at the counter with cash, transfer or card.",
+        "point3Title": "Your stock and orders",
+        "point3": "Organized in one place.",
+        "cta": "Create my store"
+      },
+      "hero": {
+        "eyebrow": "Your first step",
+        "title": "Let's start with your store",
+        "subtitle": "Just three steps and your business is up and running.",
+        "stepTag": "STEP {number}",
+        "step1": "Create your store",
+        "step1Hint": "Pick a name and make it yours.",
+        "step2": "Add your products",
+        "step2Hint": "Add photos, prices and stock.",
+        "step3": "Start selling",
+        "step3Hint": "Get paid at the counter or online.",
+        "ctaHint": "It takes less than a minute."
       }
-    },
-    "intro": {
-      "title": "Welcome to Lanzate!",
-      "content": "Let's take a quick look around your dashboard."
-    },
-    "firstStore": {
-      "title": "Create your first store",
-      "content": "Click here to set up your store and start selling online."
     },
     "naviCard": {
       "title": "Meet Navi",

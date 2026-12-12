@@ -81,7 +81,7 @@ export default async function DashboardPage() {
   return (
     <DashboardModeProvider>
       <BlueprintFrame tag={tag} rev={<DashboardModeToggle />} wide fillHeight fixedPadding>
-        <div className="flex flex-col gap-6 px-4 py-4">
+        <div className="flex flex-1 flex-col gap-6 px-4 py-4">
           {/* Only when this page is the copy saved on the device (offline stage 6) */}
           <SavedCopyBanner />
           <DashboardModeContent
@@ -93,7 +93,7 @@ export default async function DashboardPage() {
                 </Suspense>
 
                 {/* Store Statistics - Autonomous with Suspense */}
-                <section className="flex flex-col">
+                <section className="flex min-h-0 flex-1 flex-col">
                   <Suspense fallback={<StoreStatsSkeleton firstStore={storesCount === 0} />}>
                     <StoreStatsContainer />
                   </Suspense>
