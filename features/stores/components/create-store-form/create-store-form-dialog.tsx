@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 
 import {
     Dialog,
@@ -9,8 +9,12 @@ import {
 import { useDiscardUnsavedMediaOnClose } from "@/features/global/hooks/media/use-discard-unsaved-media-on-close";
 import type { MediaItem } from "@/features/global/types/media.types";
 import { getUploadedStorageUrls } from "@/features/global/utils/media/get-uploaded-storage-urls";
+import { OnboardingUserContext } from "@/features/onboarding/contexts/onboarding-user-context";
+import { GUIDE_IDS } from "@/features/onboarding/guides/constants/guide-ids.constants";
+import { useFirstTimeGuide } from "@/features/onboarding/guides/hooks/use-first-time-guide";
 import { CreateStoreFormContent } from "@/features/stores/components/create-store-form/create-store-form-content";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
+import { StoreModelDialog } from "@/features/stores/components/guides/store-model-dialog";
 import type { CreateStoreFormDialogProps } from "@/features/stores/types/components";
 
 export type { CreateStoreFormDialogProps };
@@ -39,10 +43,50 @@ export function CreateStoreFormDialog({
         onDiscarded: () => setValues({ media: { logo: [], banner: [] } }),
     });
 
+    // First own store, first time: the store / branch / cash register guide shows BEFORE this dialog.
+    // It opens from the user's own click on the trigger, so it does not go through the guide manager.
+    // `guideOpen` is local because the flag is written as soon as it closes, and `shouldShow` would
+    // drop the dialog before its exit animation.
+    const { hasOwnStore } = useContext(OnboardingUserContext);
+    const storeModelGuide = useFirstTimeGuide({
+        guideId: GUIDE_IDS.storeModelDialog,
+        eligible: !hasOwnStore,
+    });
+    const [guideOpen, setGuideOpen] = useState(false);
+    // Never on top of a form the user already started (the draft survives closing the dialog)
+    const hasDraft = values.basicInfo.name.trim() !== "";
+
+    const handleOpenChange = useCallback(
+        (open: boolean) => {
+            if (open) {
+                if (storeModelGuide.shouldShow && !hasDraft) {
+                    setGuideOpen(true);
+                    return;
+                }
+                openDialog();
+            } else {
+                closeDialog();
+            }
+        },
+        [openDialog, closeDialog, storeModelGuide.shouldShow, hasDraft]
+    );
+
+    // Every way of closing the guide (Esc, X, outside click, "Ahora no", the main button) writes the flag
+    const dismissGuide = storeModelGuide.dismiss;
+    const handleGuideDismiss = useCallback(() => {
+        setGuideOpen(false);
+        dismissGuide();
+    }, [dismissGuide]);
+
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => (open ? openDialog() : closeDialog())} responsive="drawer-mobile">
-            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-            <CreateStoreFormContent onCreated={markSaved} />
-        </Dialog>
+        <>
+            {!hasOwnStore && (
+                <StoreModelDialog open={guideOpen} onDismiss={handleGuideDismiss} onStart={openDialog} />
+            )}
+            <Dialog open={isOpen} onOpenChange={handleOpenChange} responsive="drawer-mobile">
+                {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+                <CreateStoreFormContent onCreated={markSaved} />
+            </Dialog>
+        </>
     );
 }

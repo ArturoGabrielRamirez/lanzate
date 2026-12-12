@@ -221,6 +221,8 @@ export interface CreateProductFormProps {
   trigger?: React.ReactNode;
   /** Store ID to create product in */
   storeId: string;
+  /** True when the store has no products yet: the first click on the trigger shows the product vs variant guide (first time only) and the toast offers to open the product. */
+  isFirstProduct?: boolean;
 }
 
 /**
@@ -231,6 +233,8 @@ export interface CreateProductFormDialogProps {
   trigger?: React.ReactNode;
   /** Store ID to create product in */
   storeId: string;
+  /** True when the store has no products yet: the first click on the trigger shows the product vs variant guide (first time only) and the toast offers to open the product. */
+  isFirstProduct?: boolean;
 }
 
 /**
@@ -245,6 +249,8 @@ export interface CreateProductFormContentProps {
   onCancel: () => void;
   /** Called once the product was created, before the dialog closes: its images are kept. */
   onCreated?: () => void;
+  /** True when the store has no products yet: the success toast offers to open the product. */
+  isFirstProduct?: boolean;
 }
 
 /**

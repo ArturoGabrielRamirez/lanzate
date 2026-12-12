@@ -61,19 +61,25 @@ export interface GuideDialogProps {
   onCloseAutoFocus?: (event: Event) => void;
 }
 
-/** Which concept a `ConceptExplainer` draws. The product-variants one is added by the "create product" stage. */
-export type ConceptVariant = 'storeBranch';
+/** Which concept a `ConceptExplainer` draws. */
+export type ConceptVariant = 'storeBranch' | 'productVariants' | 'productSimple';
 
 export interface ConceptExplainerProps {
   variant: ConceptVariant;
-  /** `full` shows a hint under every box; `compact` (the "?" panel) shows only the names. */
+  /** `full` for the card and screens, `compact` for the "?" panel. Both show the same hints today. */
   size?: 'full' | 'compact';
 }
 
-export interface ConceptHelpButtonProps {
-  variant: ConceptVariant;
-  /** Accessible name of the "?" button and title of its panel. */
+/** What the "?" panel explains: one diagram (`storeBranch`) or the two tabs of product vs variant (`productModel`). */
+export type ConceptHelpVariant = 'storeBranch' | 'productModel';
+
+export interface ConceptHelpToggleProps {
+  /** Accessible name of the "?" button. */
   label: string;
+}
+
+export interface ConceptHelpPanelProps {
+  variant: ConceptHelpVariant;
 }
 
 export interface StoreCreatedInfo {

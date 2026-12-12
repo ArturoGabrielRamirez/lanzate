@@ -83,6 +83,7 @@ export function AddProductButtonGate({
   return (
     <CreateProductForm
       storeId={storeId}
+      isFirstProduct={currentProductCount === 0}
       trigger={
         <Button size="field" className={className} startIcon={<PlusIcon />} hideTextOnMobile={hideTextOnMobile}>
           {t("button")}

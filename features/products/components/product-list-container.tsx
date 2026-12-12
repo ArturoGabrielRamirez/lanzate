@@ -170,6 +170,7 @@ export function ProductListContainer({
               ) : canCreate ? (
                 <CreateProductForm
                   storeId={storeId}
+                  isFirstProduct={!hasActiveFilters && _total === 0}
                   trigger={
                     <Button startIcon={<Package className="h-4 w-4" />}>
                       {t("store.toolbar.createProduct")}

@@ -61,6 +61,7 @@ export function GuideDialog({
     flushPrimary();
   };
 
+  // The main button has `autoFocus`: initial focus goes to the main action (Radix keeps focus that is already inside)
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={handleOpenChange}>
       <DialogContent className={wide ? 'sm:max-w-2xl' : 'sm:max-w-md'} onCloseAutoFocus={handleCloseAutoFocus}>
@@ -75,7 +76,7 @@ export function GuideDialog({
               {dismissLabel ?? t('later')}
             </Button>
             {primaryAction ? (
-              <Button type="button" onClick={handlePrimary}>
+              <Button type="button" onClick={handlePrimary} autoFocus>
                 {primaryAction.label}
               </Button>
             ) : null}

@@ -11,8 +11,11 @@ import {
 } from "@/features/global/components/dialog/dialog";
 import { useDiscardUnsavedMediaOnClose } from "@/features/global/hooks/media/use-discard-unsaved-media-on-close";
 import type { MediaItem } from "@/features/global/types/media.types";
+import { GUIDE_IDS } from "@/features/onboarding/guides/constants/guide-ids.constants";
+import { useFirstTimeGuide } from "@/features/onboarding/guides/hooks/use-first-time-guide";
 import { lookupBarcodeAction } from "@/features/products/actions/lookup-barcode.action";
 import { CreateProductDialogLoading } from "@/features/products/components/create-form/create-product-dialog-loading";
+import { ProductModelDialog } from "@/features/products/components/guides/product-model-dialog";
 import {
   CREATE_PRODUCT_INITIAL_VALUES,
 } from "@/features/products/constants/create-product-form";
@@ -88,6 +91,7 @@ const BarcodeManualEntryDialog = dynamic(
 export function CreateProductFormDialog({
   trigger,
   storeId,
+  isFirstProduct,
 }: CreateProductFormDialogProps) {
   const { isOpen, openDialog, closeDialog, setValues, values } = useCreateProductContext();
   const [phase, setPhase] = useState<CreateProductDialogPhase>("method");
@@ -113,17 +117,41 @@ export function CreateProductFormDialog({
     onDiscarded: () => setValues({ media: { images: [] } }),
   });
 
+  // First product of the store, first time: the product vs variant guide shows BEFORE this dialog.
+  // It is an on-demand guide (it opens from the user's own click on the trigger), so it does not go
+  // through the guide manager, which only arbitrates guides that appear on their own over a screen.
+  // `guideOpen` is local because the flag is written as soon as it closes, and `shouldShow` would
+  // drop the dialog before its exit animation.
+  const productModelGuide = useFirstTimeGuide({
+    guideId: GUIDE_IDS.productModelDialog,
+    eligible: isFirstProduct === true,
+  });
+  const [guideOpen, setGuideOpen] = useState(false);
+  // Never on top of a form the user already started (the draft survives closing the dialog)
+  const hasDraft = values.basicInfo.name.trim() !== "";
+
   const handleOpenChange = useCallback(
     (open: boolean) => {
       if (open) {
+        if (productModelGuide.shouldShow && !hasDraft) {
+          setGuideOpen(true);
+          return;
+        }
         openDialog();
       } else {
         closeDialog();
         setPhase("method");
       }
     },
-    [openDialog, closeDialog]
+    [openDialog, closeDialog, productModelGuide.shouldShow, hasDraft]
   );
+
+  // Every way of closing the guide (Esc, X, outside click, "Ahora no", the main button) writes the flag
+  const dismissGuide = productModelGuide.dismiss;
+  const handleGuideDismiss = useCallback(() => {
+    setGuideOpen(false);
+    dismissGuide();
+  }, [dismissGuide]);
 
   const handleMethodContinue = useCallback((method: CreateProductMethod) => {
     if (method === "barcode") {
@@ -239,6 +267,10 @@ export function CreateProductFormDialog({
   );
 
   return (
+    <>
+    {isFirstProduct === true && (
+      <ProductModelDialog open={guideOpen} onDismiss={handleGuideDismiss} onStart={openDialog} />
+    )}
     <Dialog open={isOpen} onOpenChange={handleOpenChange} responsive="drawer-mobile">
       {trigger && (
         <DialogTrigger
@@ -288,6 +320,7 @@ export function CreateProductFormDialog({
           onGoBack={() => setPhase("method")}
           onCancel={handleCancel}
           onCreated={markSaved}
+          isFirstProduct={isFirstProduct}
         />
       )}
 
@@ -315,5 +348,6 @@ export function CreateProductFormDialog({
         </>
       )}
     </Dialog>
+    </>
   );
 }

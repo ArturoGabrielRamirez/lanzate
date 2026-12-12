@@ -10,7 +10,8 @@ import { InputField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { slugify } from "@/features/global/utils";
-import { ConceptHelpButton } from "@/features/onboarding/guides/components/concept-help-button";
+import { ConceptHelpPanel, ConceptHelpToggle } from "@/features/onboarding/guides/components/concept-help-button";
+import { Collapsible } from "@/features/shadcn/components/ui/collapsible";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
 import { StoreStepHint } from "@/features/stores/components/create-store-form/store-step-hint";
@@ -73,19 +74,23 @@ export function StoreBasicInfoStep() {
                 />
 
                 {/* Always visible (not a first-time guide): the main branch is created with the store */}
-                <Item
-                    layout="horizontal"
-                    size="sm"
-                    padding="sm"
-                    rounded="none"
-                    iconRounded="none"
-                    variant="info"
-                    icon={<Building2 className="h-4 w-4" />}
-                    iconVariant="info"
-                    description={tBranch.rich("note", { b: (chunks) => <strong>{chunks}</strong> })}
-                    descriptionClassName="whitespace-normal overflow-visible"
-                    suffix={<ConceptHelpButton variant="storeBranch" label={tBranch("helpLabel")} />}
-                />
+                {/* The "?" opens its diagram right under the note (inline: a popover would be cut by the dialog) */}
+                <Collapsible className="flex min-w-0 flex-col gap-2">
+                    <Item
+                        layout="horizontal"
+                        size="sm"
+                        padding="sm"
+                        rounded="none"
+                        iconRounded="none"
+                        variant="info"
+                        icon={<Building2 className="h-4 w-4" />}
+                        iconVariant="info"
+                        description={tBranch.rich("note", { b: (chunks) => <strong>{chunks}</strong> })}
+                        descriptionClassName="whitespace-normal overflow-visible"
+                        suffix={<ConceptHelpToggle label={tBranch("helpLabel")} />}
+                    />
+                    <ConceptHelpPanel variant="storeBranch" />
+                </Collapsible>
 
                 <InputField
                     name="description"

@@ -1,6 +1,6 @@
 'use client';
 
-import { Globe, Package, Wallet } from 'lucide-react';
+import { Globe, LayoutDashboard, Store } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
@@ -32,8 +32,8 @@ export function DashboardWelcomeDialog() {
 
   const points = [
     { icon: <Globe />, label: t('welcome.point1Title'), hint: t('welcome.point1') },
-    { icon: <Wallet />, label: t('welcome.point2Title'), hint: t('welcome.point2') },
-    { icon: <Package />, label: t('welcome.point3Title'), hint: t('welcome.point3') },
+    { icon: <Store />, label: t('welcome.point2Title'), hint: t('welcome.point2') },
+    { icon: <LayoutDashboard />, label: t('welcome.point3Title'), hint: t('welcome.point3') },
   ];
 
   return (

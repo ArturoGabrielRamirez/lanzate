@@ -16,10 +16,10 @@ import type { CreateProductFormProps } from "@/features/products/types";
  * @example
  * <CreateProductForm storeId={store.id} trigger={<Button>Crear</Button>} />
  */
-export function CreateProductForm({ trigger, storeId }: CreateProductFormProps) {
+export function CreateProductForm({ trigger, storeId, isFirstProduct }: CreateProductFormProps) {
   return (
     <CreateProductProvider>
-      <CreateProductFormDialog trigger={trigger} storeId={storeId} />
+      <CreateProductFormDialog trigger={trigger} storeId={storeId} isFirstProduct={isFirstProduct} />
     </CreateProductProvider>
   );
 }

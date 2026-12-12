@@ -68,13 +68,13 @@
       },
       "welcome": {
         "title": "So glad you're here!",
-        "body": "Let's build your store together, one step at a time. It takes a few minutes, and then you can sell at the counter or online.",
-        "point1Title": "Your online store",
-        "point1": "With its own link, ready to share.",
-        "point2Title": "Your cash register",
-        "point2": "To charge at the counter with cash, transfer or card.",
-        "point3Title": "Your stock and orders",
-        "point3": "Organized in one place.",
+        "body": "Lanzate helps you sell online and at the counter, with your whole business in one place. Let us show you how to get started.",
+        "point1Title": "An online store for your customers",
+        "point1": "With your own link, ready to share.",
+        "point2Title": "A place to sell at the counter",
+        "point2": "Take cash, transfer or card payments.",
+        "point3Title": "Your whole business organized in one dashboard",
+        "point3": "Products, stock, orders and sales, one click away.",
         "cta": "Create my store"
       },
       "hero": {
@@ -91,18 +91,45 @@
         "ctaHint": "It takes less than a minute."
       },
       "storeBranch": {
-        "note": "Your store starts with a <b>main branch</b> (the place you sell from) and a main cash register. You can add more later.",
+        "note": "Your store starts with a <b>main branch</b> (the place you sell from) and a main cash register (optional). You can add more later.",
         "helpLabel": "What is the main branch?"
       },
       "concept": {
         "storeBranch": {
-          "store": "Your store",
-          "storeHint": "Your business on Lanzate: your products, your sales and your online store.",
+          "store": "Store",
+          "storeHint": "Your business on Lanzate: your brand and your online store.",
+          "branch": "Branch",
+          "branchHint": "The operational side of your store and its public face: the address, the opening hours, the delivery and the pickup your customers see. Your store starts with a main branch.",
           "mainBadge": "Main",
-          "branch": "Main branch",
-          "branchHint": "The place you sell from. It carries your store's name.",
-          "register": "Main cash register",
-          "registerHint": "Where you take payments at the counter."
+          "register": "Cash register",
+          "registerHint": "Where you take payments at the counter. It is optional: you can sell without one and turn it on whenever you want.",
+          "optionalBadge": "Optional"
+        },
+        "productSimple": {
+          "product": "Lamp",
+          "productHint": "The product is the sheet: name, photos and description. You enter it only once.",
+          "variantBadge": "Single variant (what you sell)",
+          "variantHint": "Lanzate creates it for you, with its price and stock. You don't have to do anything.",
+          "variantName": "Single",
+          "variantDetail": "$8,500 · 12 in stock"
+        },
+        "productVariants": {
+          "product": "T-shirt",
+          "productHint": "The product is the sheet: name, photos and description. You enter it only once.",
+          "variantsBadge": "Variants (what you sell)",
+          "variantsHint": "Each one has its own price, stock and code.",
+          "variant1": {
+            "name": "S · Red",
+            "detail": "$12,000 · 8 in stock"
+          },
+          "variant2": {
+            "name": "M · Red",
+            "detail": "$12,000 · 5 in stock"
+          },
+          "variant3": {
+            "name": "M · Blue",
+            "detail": "$13,500 · 3 in stock"
+          }
         }
       },
       "storeCreated": {
@@ -115,6 +142,25 @@
         "go": "Manage my store",
         "view": "View online store",
         "copy": "Copy link"
+      },
+      "storeModel": {
+        "title": "Before you create your store",
+        "intro": "This is how your business is organized in Lanzate. There are three pieces and the last one is optional.",
+        "cta": "Create my store"
+      },
+      "productModel": {
+        "title": "Before you start: products and variants",
+        "intro": "You enter the product once and sell its variants. Here is how it looks in each case.",
+        "tabSimple": "Simple product",
+        "tabVariants": "With variants",
+        "cta": "Create my first product",
+        "helpLabel": "What is a variant?"
+      },
+      "productCreated": {
+        "title": "You added your first product",
+        "message": "What is sold, charged and counted in stock are the variants. This product already has its own; you can add more whenever you like.",
+        "addVariantsAction": "Add variants",
+        "viewAction": "View product"
       }
     },
     "naviCard": {
@@ -6499,7 +6545,7 @@
           "description": "Images and video"
         },
         "optionsVariants": {
-          "label": "Options",
+          "label": "How you sell it",
           "description": "Variants, type, and SKUs"
         },
         "configurations": {
@@ -6744,8 +6790,8 @@
           "subtitle": "Upload your product images. The first image will be the main one."
         },
         "3": {
-          "title": "Options, Variants & Type",
-          "subtitle": "Configure product options (size, color, flavor, etc.), whether it's physical or digital, and generate variants with individual prices."
+          "title": "How do you sell it?",
+          "subtitle": "Choose whether it has options (size, color, flavor, etc.) and whether it's physical or digital. Each variant is what you sell, with its own price and stock."
         },
         "4": {
           "title": "Configurations",
@@ -6802,6 +6848,7 @@
       "outOfStock": "Out of stock",
       "unlimitedStock": "Unlimited",
       "variantsTitle": "Product variants",
+      "variantsSellTitle": "Variants (what you sell)",
       "stockLabel": "Stock",
       "priceLabel": "Price",
       "noVariants": "This product has no variants configured.",

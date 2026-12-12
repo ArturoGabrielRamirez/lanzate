@@ -5,6 +5,7 @@
 export const GUIDE_IDS = {
   welcomeDialog: 'welcome-dialog',
   storeCreated: 'store-created',
+  storeModelDialog: 'store-model-dialog',
   productModelDialog: 'product-model-dialog',
   productCreatedCallout: 'product-created-callout',
 } as const;

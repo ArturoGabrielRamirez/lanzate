@@ -285,6 +285,31 @@ export interface ProductAdminDetailContentProps {
   tracksExpiry: boolean;
   /** Whether the current user is the store owner or holds `can_approve_batch_adjustments` — gates Approve/Resolve-hold buttons in the batches tab */
   isOwnerOrAdmin: boolean;
+  /** True when this is the only product of the store: the page shows the product vs variant notice. */
+  isFirstProduct?: boolean;
+  /** Whether the user can edit products (the first-product notice offers to add variants). */
+  canEdit?: boolean;
+  canManageStock?: boolean;
+}
+
+/** Props for the first-time dialog of "Create product" (product vs variant, in two tabs). */
+export interface ProductModelDialogProps {
+  open: boolean;
+  /** Called by every way of closing it: writes the "seen" flag. */
+  onDismiss: () => void;
+  /** Opens the create product dialog; runs after the guide has closed. */
+  onStart: () => void;
+}
+
+/** Props for the product vs variant notice of the detail page of the store's first product. */
+export interface ProductCreatedCalloutProps {
+  isFirstProduct: boolean;
+  productId: string;
+  storeId: string;
+  subdomain: string;
+  /** Whether the user can edit the product: without it the notice has no "add variants" action. */
+  canEdit?: boolean;
+  canManageStock?: boolean;
 }
 
 /** Props for the call to action of the batches tab of a product that does not track expiry yet. */
