@@ -9055,6 +9055,9 @@
     "upgradeButton": "Ver planes",
     "quotaExceeded": "Alcanzaste el límite de mensajes de tu plan este mes. Para seguir usando Navi, actualizá tu plan desde la sección de perfil.",
     "networkError": "No se pudo conectar con el servidor. Intentá de nuevo.",
+    "history": {
+      "loadError": "No se pudo cargar. Probá de nuevo más tarde."
+    },
     "errors": {
       "processing": "Error al procesar tu mensaje.",
       "forbidden": "No tenés acceso a esta tienda.",

@@ -15,6 +15,7 @@
  */
 
 import { ArrowLeft } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { listConversationsAction } from '@/features/ai-assistant/actions/list-conversations.action';
@@ -74,23 +75,24 @@ export function ConversationListView({
   onSelectConversation,
   onBack,
 }: ConversationListViewProps) {
+  const t = useTranslations('aiAssistant');
   const [conversations, setConversations] = useState<ConversationListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
       setIsLoading(true);
-      setErrorMessage(null);
+      setHasError(false);
 
       const result = await listConversationsAction({ storeId });
 
       if (cancelled) return;
 
       if (result.hasError) {
-        setErrorMessage(result.message);
+        setHasError(true);
       } else {
         setConversations(result.payload!.conversations);
       }
@@ -128,14 +130,14 @@ export function ConversationListView({
         )}
 
         {/* Error state */}
-        {!isLoading && errorMessage && (
+        {!isLoading && hasError && (
           <div className="flex items-center justify-center h-full px-4">
-            <Text size="caption" tone="destructive" align="center">{errorMessage}</Text>
+            <Text size="caption" tone="destructive" align="center">{t('history.loadError')}</Text>
           </div>
         )}
 
         {/* Empty state */}
-        {!isLoading && !errorMessage && conversations.length === 0 && (
+        {!isLoading && !hasError && conversations.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full gap-3 text-center">
             <NaviMascot state="ready" size={64} />
             <Text size="caption" className="px-4">
@@ -145,7 +147,7 @@ export function ConversationListView({
         )}
 
         {/* Conversation list */}
-        {!isLoading && !errorMessage && conversations.length > 0 && (
+        {!isLoading && !hasError && conversations.length > 0 && (
           <div className="flex flex-col gap-2">
             {conversations.map((item) => (
               <ConversationListItemRow
