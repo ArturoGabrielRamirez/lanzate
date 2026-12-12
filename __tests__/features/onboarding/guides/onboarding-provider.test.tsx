@@ -4,12 +4,14 @@
  * NextStep is replaced by a stub that exposes the `onComplete` / `onSkip` props the host passes.
  * A probe claims the dashboard / operations tour turn in the guide manager; finishing the tour must
  * mark its completion flag AND release the turn. Also: the user context gets its new fields.
+ * The provider also mounts StoreCreatedGuideProvider (intl + router), so it renders through render-with-intl.
  */
 
-import { act, cleanup, render as rtlRender } from '@testing-library/react';
+import { act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { useContext, useEffect } from 'react';
 
+import { render as rtlRender } from '@/__tests__/helpers/render-with-intl';
 import { OnboardingUserContext } from '@/features/onboarding/contexts/onboarding-user-context';
 import { GUIDE_PRIORITY, TOUR_CLAIM_IDS } from '@/features/onboarding/guides/constants/guide-ids.constants';
 import { useGuideManager } from '@/features/onboarding/guides/providers/guide-manager-provider';

@@ -70,6 +70,18 @@ describe('buildBranchesBanner', () => {
   });
 });
 
+describe('BranchCardRow main badge', () => {
+  it('shows the "Principal" badge only on the main branch', () => {
+    renderRow({ isMain: true });
+    expect(screen.getByText(messages.store.branches.mainBadge)).toBeTruthy();
+  });
+
+  it('does not show the badge on a branch that is not the main one', () => {
+    renderRow({ isMain: false });
+    expect(screen.queryByText(messages.store.branches.mainBadge)).toBeNull();
+  });
+});
+
 describe('BranchCardRow actions', () => {
   it('compresses consecutive opening days into a range in the row', () => {
     renderRow({
