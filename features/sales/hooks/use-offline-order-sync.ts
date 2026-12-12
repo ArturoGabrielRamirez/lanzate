@@ -4,6 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { syncOfflineCashShiftOperationAction } from '@/features/cash-registers/actions/sync-offline-cash-shift-operation.action'
 import type { OfflineCashShiftOperationResult } from '@/features/cash-registers/types/cash-registers.types'
+import type { OfflineStoreScope } from '@/features/offline/constants/offline.constants'
+import type { OfflineRecentSyncedItem } from '@/features/offline/types/offline-storage.types'
+import { captureOfflineEpoch, isEpochCurrent } from '@/features/offline/utils/offline-lifecycle'
 import { createPosOrderAction } from '@/features/sales/actions'
 import {
   CASH_SHIFT_CLOSE_SUPERSEDED_ERROR,
@@ -36,6 +39,7 @@ import { computeNextRetryAt } from '@/features/sales/utils'
 import { classifyCashShiftSyncError } from '@/features/sales/utils/classify-cash-shift-sync-error'
 import { classifySyncError } from '@/features/sales/utils/classify-sync-error'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
+import { isNotAuthenticatedMessage } from '@/features/sales/utils/is-not-authenticated-message'
 import {
   isWaitingOnCashShift,
   planOfflineSync,
@@ -50,13 +54,37 @@ type ItemOutcome =
   | { kind: 'done'; result?: OfflineCashShiftOperationResult }
   | { kind: 'failed'; decision: SyncErrorDecision }
 
-/** A queued sale of this cashier and store (legacy sales without owner count as the current ones). */
-function isMySale(order: PendingOrder, userId: string | null, storeId: string | null): boolean {
-  return (!order.userId || order.userId === 'unknown' || order.userId === userId) && (!order.storeId || order.storeId === storeId)
+/**
+ * A queued sale of this cashier and store (legacy sales without owner count as the current ones). With the `any`
+ * scope (outside the POS) the store does not matter.
+ */
+function isMySale(order: PendingOrder, userId: string | null, storeId: string | null, scope: OfflineStoreScope): boolean {
+  return (
+    (!order.userId || order.userId === 'unknown' || order.userId === userId) &&
+    (scope === 'any' || !order.storeId || order.storeId === storeId)
+  )
 }
 
-function isMyOperation(operation: PendingCashShiftOperation, userId: string | null, storeId: string | null): boolean {
-  return operation.userId === userId && operation.storeId === storeId
+function isMyOperation(
+  operation: PendingCashShiftOperation,
+  userId: string | null,
+  storeId: string | null,
+  scope: OfflineStoreScope,
+): boolean {
+  return operation.userId === userId && (scope === 'any' || operation.storeId === storeId)
+}
+
+/** What the sync tells its owner (the global queue provider) after each item that reached the server. */
+export type OfflineItemSyncedHandler = (ownerId: string | null, item: OfflineRecentSyncedItem) => void
+
+export interface UseOfflineOrderSyncOptions {
+  /**
+   * `selected` (default; the POS): only the selected store. `any`: everything of the signed-in user, from any
+   * screen (spec 4.9, decision D1; the global provider passes `OUTSIDE_POS_STORE_SCOPE` when no POS is open).
+   */
+  storeScope?: OfflineStoreScope
+  /** Called once per sale or shift operation that went up, while the same session is still current. */
+  onItemSynced?: OfflineItemSyncedHandler
 }
 
 /** Tells the POS shift provider what happened to a shift operation. */
@@ -68,7 +96,8 @@ function announceCashShiftOperation(detail: CashShiftOperationSyncedDetail): voi
  * useOfflineOrderSync
  *
  * Uploads the sales the POS charged without connection (IndexedDB queue):
- * - only sales of the logged-in cashier and the selected store; others wait;
+ * - only sales of the logged-in cashier and the selected store; others wait
+ *   (with `storeScope: 'any'`, outside the POS, every store of the cashier);
  * - pending sales, failed sales whose retry is due, and sales left "syncing"
  *   when a tab closed mid-send (selectSyncCandidates);
  * - a send that throws (no server response) or returns a retryable error goes
@@ -90,25 +119,42 @@ function announceCashShiftOperation(detail: CashShiftOperationSyncedDetail): voi
  * to the queued items of its shift; every answer is announced to the POS
  * shift provider (`POS_CASH_SHIFT_OPERATION_SYNCED_EVENT`).
  */
-export function useOfflineOrderSync(storeId: string | null): OfflineQueueState {
+export function useOfflineOrderSync(
+  storeId: string | null,
+  { storeScope = 'selected', onItemSynced }: UseOfflineOrderSyncOptions = {},
+): OfflineQueueState {
   const [orders, setOrders] = useState<PendingOrder[]>([])
   const [cashShiftOperations, setCashShiftOperations] = useState<PendingCashShiftOperation[]>([])
   const [waitingOtherOwner, setWaitingOtherOwner] = useState(0)
+  const [needsLogin, setNeedsLogin] = useState(false)
   const isSyncingRef = useRef(false)
   const storeIdRef = useRef(storeId)
+  const storeScopeRef = useRef<OfflineStoreScope>(storeScope)
+  const onItemSyncedRef = useRef(onItemSynced)
   useEffect(() => {
     storeIdRef.current = storeId
+    storeScopeRef.current = storeScope
+    onItemSyncedRef.current = onItemSynced
   })
 
   const refreshState = useCallback(async (userId: string | null) => {
     const all = await listPendingOrders().catch(() => [] as PendingOrder[])
     const operations = await listPendingCashShiftOperations().catch(() => [] as PendingCashShiftOperation[])
     const currentStore = storeIdRef.current
-    setOrders(all.filter((o) => isMySale(o, userId, currentStore)))
-    setCashShiftOperations(operations.filter((o) => isMyOperation(o, userId, currentStore)))
-    setWaitingOtherOwner(
-      selectSyncCandidates(all, { now: new Date(), userId, storeId: currentStore }).waitingOtherOwner,
-    )
+    const scope = storeScopeRef.current
+    const mySales = all.filter((o) => isMySale(o, userId, currentStore, scope))
+    const myOperations = operations.filter((o) => isMyOperation(o, userId, currentStore, scope))
+    const waiting = selectSyncCandidates(all, {
+      now: new Date(),
+      userId,
+      storeId: currentStore,
+      storeScope: scope,
+    }).waitingOtherOwner
+    setOrders(mySales)
+    setCashShiftOperations(myOperations)
+    setWaitingOtherOwner(waiting)
+    // Nothing is left that could be waiting for a sign-in (for example the last one was discarded): drop the mark.
+    if (mySales.length + myOperations.length + waiting === 0) setNeedsLogin(false)
   }, [])
 
   const syncSale = useCallback(async (order: PendingOrder): Promise<ItemOutcome> => {
@@ -116,14 +162,30 @@ export function useOfflineOrderSync(storeId: string | null): OfflineQueueState {
       metadata: { ...order.metadata, status: 'syncing' satisfies SyncStatus, lastAttemptAt: new Date().toISOString() },
     })
 
+    // A sign-out while the request is in flight raises the epoch: then nothing is told about this upload.
+    const epoch = captureOfflineEpoch()
     let outcome: SyncAttemptOutcome
     try {
       const result = await createPosOrderAction({ ...order.orderData, offlineQueuedAt: order.metadata.timestamp })
       if (!result.hasError && result.payload?.orderId) {
         await deletePendingOrder(order.id)
+        setNeedsLogin(false)
+        if (isEpochCurrent(epoch)) {
+          onItemSyncedRef.current?.(order.userId && order.userId !== 'unknown' ? order.userId : null, {
+            id: order.id,
+            kind: 'sale',
+            storeId: order.storeId ?? order.orderData.storeId ?? null,
+            total: result.payload.total,
+            saleNumber: result.payload.saleNumber,
+            orderId: result.payload.orderId,
+            operationKind: null,
+            syncedAt: new Date().toISOString(),
+          })
+        }
         return { kind: 'done' }
       }
       outcome = { kind: 'response', message: result.message }
+      if (isNotAuthenticatedMessage(result.message)) setNeedsLogin(true)
     } catch {
       // No server response (connection dropped mid-send, server unreachable)
       outcome = { kind: 'no-response' }
@@ -149,6 +211,7 @@ export function useOfflineOrderSync(storeId: string | null): OfflineQueueState {
       metadata: { ...operation.metadata, status: 'syncing' satisfies SyncStatus, lastAttemptAt: new Date().toISOString() },
     })
 
+    const epoch = captureOfflineEpoch()
     let outcome: SyncAttemptOutcome
     try {
       const response = await syncOfflineCashShiftOperationAction({ ...operation.operation })
@@ -173,9 +236,33 @@ export function useOfflineOrderSync(storeId: string | null): OfflineQueueState {
       if (!response.hasError && response.payload) {
         await deletePendingCashShiftOperation(operation.id)
         announceCashShiftOperation({ operation: operation.operation, result: response.payload })
+        setNeedsLogin(false)
+        if (isEpochCurrent(epoch)) {
+          onItemSyncedRef.current?.(operation.userId, {
+            id: operation.id,
+            kind: 'cash-shift-operation',
+            storeId: operation.storeId,
+            total:
+              operation.operation.kind === 'close'
+                ? operation.operation.countedCash
+                : operation.operation.kind === 'open'
+                  ? null
+                  : operation.operation.amount,
+            saleNumber: null,
+            orderId: null,
+            operationKind:
+              operation.operation.kind === 'movement'
+                ? operation.operation.type === 'INCOME'
+                  ? 'income'
+                  : 'expense'
+                : operation.operation.kind,
+            syncedAt: new Date().toISOString(),
+          })
+        }
         return { kind: 'done', result: response.payload }
       }
       outcome = { kind: 'response', message: response.message }
+      if (isNotAuthenticatedMessage(response.message)) setNeedsLogin(true)
     } catch {
       outcome = { kind: 'no-response' }
     }
@@ -204,20 +291,24 @@ export function useOfflineOrderSync(storeId: string | null): OfflineQueueState {
     }
 
     const currentStore = storeIdRef.current
+    const scope = storeScopeRef.current
     const now = new Date()
     const all = await listPendingOrders().catch(() => [] as PendingOrder[])
     const operations = await listPendingCashShiftOperations().catch(() => [] as PendingCashShiftOperation[])
-    const { toSync } = selectSyncCandidates(all, { now, userId, storeId: currentStore })
-    const plan = planOfflineSync(toSync, selectCashShiftOperationCandidates(operations, { now, userId, storeId: currentStore }))
+    const { toSync } = selectSyncCandidates(all, { now, userId, storeId: currentStore, storeScope: scope })
+    const plan = planOfflineSync(
+      toSync,
+      selectCashShiftOperationCandidates(operations, { now, userId, storeId: currentStore, storeScope: scope }),
+    )
 
     // What an item may have to wait for: everything of this cashier and store
     // still on the device. Empty without shift operations (nothing ever waits).
-    const myOperations = operations.filter((o) => isMyOperation(o, userId, currentStore))
+    const myOperations = operations.filter((o) => isMyOperation(o, userId, currentStore, scope))
     let outstanding: OfflineSyncItem[] = myOperations.length === 0
       ? []
       : [
           ...myOperations.map((item): OfflineSyncItem => ({ type: 'cash-shift-operation', item })),
-          ...all.filter((o) => isMySale(o, userId, currentStore)).map((item): OfflineSyncItem => ({ type: 'sale', item })),
+          ...all.filter((o) => isMySale(o, userId, currentStore, scope)).map((item): OfflineSyncItem => ({ type: 'sale', item })),
         ]
     let uploaded = 0
 
@@ -288,7 +379,7 @@ export function useOfflineOrderSync(storeId: string | null): OfflineQueueState {
 
   useEffect(() => {
     void syncOnce()
-  }, [storeId, syncOnce])
+  }, [storeId, storeScope, syncOnce])
 
   useEffect(() => {
     const handleOnline = () => {
@@ -356,5 +447,6 @@ export function useOfflineOrderSync(storeId: string | null): OfflineQueueState {
     cashShiftOperations,
     retryCashShiftOperationNow,
     removeCashShiftOperation,
+    needsLogin,
   }
 }

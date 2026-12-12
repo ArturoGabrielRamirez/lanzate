@@ -2,8 +2,14 @@ import type { ServerResponse } from '@/features/global/types'
 import type { PosMethodsStatus } from '@/features/sales/types/checkout-form.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 
-/** What the request for the methods came back with (Promise.allSettled): the server's response, or a rejection. */
-export type PosMethodsLoadOutcome = PromiseSettledResult<ServerResponse<BranchPaymentMethodRow[]>>
+/**
+ * What the request for the methods came back with (Promise.allSettled): the server's response, or a rejection.
+ * `fromSavedAt` (ISO): the request got no response and this is the list saved on the device, built as a good
+ * response so it is used like one; the provider keeps it as old data and asks again when it can.
+ */
+export type PosMethodsLoadOutcome = PromiseSettledResult<ServerResponse<BranchPaymentMethodRow[]>> & {
+  fromSavedAt?: string
+}
 
 /**
  * Resolve POS Methods Load

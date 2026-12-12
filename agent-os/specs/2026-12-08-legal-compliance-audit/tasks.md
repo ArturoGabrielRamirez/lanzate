@@ -284,7 +284,7 @@ Estado: hecha (2026-12-12; falta la prueba manual de Arturo: pasarle el document
 ---
 
 ## Etapa 15: Registro de `06` y sección de cambios recomendados
-Estado: hecha (2026-12-12; 7 filas nuevas y sección 15 con 98 recomendaciones; el número de PR de la fila de Facebook no se pudo confirmar y quedó como observación)
+Estado: hecha (2026-12-12; 7 filas nuevas y sección 16 con 98 recomendaciones (la 15 pasó a ser la de offline de dev); el número de PR de la fila de Facebook no se pudo confirmar y quedó como observación)
 **Depende de**: Etapa 12 (la parte 1 no depende de la auditoría y puede hacerse antes)
 **Objetivo**: dejar el Registro al día con lo ya hecho y llevar lo que la auditoría recomienda a una sección propia, sin mezclar historial con recomendaciones.
 

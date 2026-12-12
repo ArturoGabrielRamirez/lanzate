@@ -22,7 +22,7 @@ Una fila por cambio, como el historial de `agent-os/refactor-log.md`. Estado: **
 | 07/12/2026 | PR #591, v0.115.0 | La tienda pública muestra a quien no inició sesión un menú «Iniciar sesión» | Privacidad (informar, sin cambio de texto) | anotado |
 | 08/12/2026 | PR #594, v0.116.0 | Perfil público `/u/[username]` con actividad social (compras completadas y seguimientos), me gusta por variante (tabla `LikeEvent`, sin plazo ni lector) y datos recortados al navegador | Privacidad (sección nueva de perfil público y me gusta) y Términos (contenido de usuarios); ver auditoría L-01-06, L-06-04, L-06-07 | anotado |
 | 12/12/2026 | PR #595, v0.117.0 | Offline y PWA: service worker, catálogo y cola de ventas guardados en el aparato, cierre de sesión local | Cookies (almacenamiento en el aparato) y Privacidad (datos en el aparato); ver auditoría informe 09, L-09-01 a L-09-07 | anotado |
-| 12/12/2026 | Auditoría legal 2026-12, recomendaciones | 98 brechas de código o de código y texto recomendadas, agrupadas en ramas tentativas; ninguna implementada | Todos los textos (ver §15) | anotado (§15) |
+| 12/12/2026 | Auditoría legal 2026-12, recomendaciones | 98 brechas de código o de código y texto recomendadas, agrupadas en ramas tentativas; ninguna implementada | Todos los textos (ver §16) | anotado (§16) |
 
 Observación (auditoría legal 2026-12, 12/12/2026): la fila de Facebook cita el PR #587, pero #587 es `fix/login-redirect-param`; no se pudo confirmar en el repositorio cuál es el PR correcto. Confirmarlo en GitHub. La fila existente no se reescribe. Las seis filas de arriba se agregaron el 12/12/2026 desde `git log --merges v0.108.1..origin/dev`; el PR #594 también recortó la fila de `User` que viajaba al navegador en el perfil público (commit `173e54710`), pero las páginas de empleados e invitaciones siguen enviando la fila completa (L-01-04).
 
@@ -191,7 +191,17 @@ Surgen de las ramas mergeadas en `dev` entre el 25/11 y el 29/11/2026 (traspaso 
 
 **7. Publicación.** Los textos publicados en `/es/legal` se cargan a mano y cada publicación obliga a reaceptar los Términos; juntar estos cambios en una sola versión.
 
-## 15. Cambios recomendados por la auditoría 2026-12
+## 15. Datos guardados en el aparato para trabajar sin conexión (08/12/2026)
+
+Surge de la rama `feature/offline-compliance` (spec `agent-os/specs/2026-12-05-offline-pwa-compliance/spec.md`, etapas 1 a 5). Estado: **anotado**. Los documentos 01 a 05 no se tocan; se le pasa a la abogada junto con la sección 14.
+
+**Qué se guarda en el navegador de la persona** (solo en el área privada, nada en la tienda pública): (1) una copia de las páginas del panel y del punto de venta (caché del service worker `lanzate-docs-v1`); (2) una base IndexedDB `lanzate_offline` con las tiendas a las que tiene acceso, medios de pago, productos y precios del catálogo y sus propias claves del punto de venta; (3) la cola de ventas y operaciones de caja sin subir (`lanzate_pos`), con datos del pedido y, si los hay, del cliente; (4) claves `pos:*` en `localStorage` (última tienda, sucursal y turno).
+
+**Cuándo se borra:** al cerrar sesión se borra todo menos la cola de ventas sin subir (esas ventas se conservan y se suben cuando la misma cuenta vuelve a entrar; otra cuenta no las ve, solo el número). Sin ventas pendientes se borra todo. Al eliminar la cuenta se borra todo, incluida la cola, y se vacían `localStorage` y `sessionStorage`. Si una persona pierde acceso a una tienda, se borran los datos de esa tienda al volver la red (hoy falta borrar su página guardada; pendiente de la etapa 5). Si el cierre de sesión se hace sin conexión (o sin respuesta del servidor a los 5 s), se cierra solo en el aparato: la sesión del servidor sigue vigente hasta que venza.
+
+**Propuesta de texto:** en Privacidad, sección de medidas de seguridad y almacenamiento: «Para que puedas vender sin conexión, la aplicación guarda en tu dispositivo una copia de las páginas, de los datos de tus tiendas y de las ventas que todavía no se subieron. Al cerrar sesión se borra lo guardado, salvo las ventas pendientes, que se conservan para subirlas cuando vuelvas a entrar con la misma cuenta.» En Cookies/almacenamiento (documento 03): sumar el almacenamiento local (IndexedDB, caché del service worker, `localStorage`) como necesario, sin datos de seguimiento y sin vencimiento propio (se borra al cerrar sesión). Pregunta para la abogada: confirmar que conservar la cola con datos del cliente tras cerrar sesión se justifica por ser necesario para cumplir el pedido ya tomado, y qué plazo máximo aceptar (hoy no vence).
+
+## 16. Cambios recomendados por la auditoría 2026-12
 
 Auditoría legal del 12/12/2026 sobre v0.116.0 y v0.117.0 (`agent-os/audits/legal-2026-12/00-consolidado.md`). Esta sección es una **lista de recomendaciones**, no historial: **ninguna de estas filas está hecha**. Cuando una rama se implemente, se agrega una fila al Registro (arriba) con su fecha y versión, y la fila de acá pasa a «hecho en <rama>». Una fila por brecha del consolidado cuyo tipo incluye código; las que son solo de texto, proceso o decisión están en `agent-os/audits/legal-2026-12/99-plan-de-ramas.md` sección 4. Los nombres de rama son tentativos (ver el plan, que fija el orden y las dependencias).
 
@@ -295,4 +305,3 @@ Auditoría legal del 12/12/2026 sobre v0.116.0 y v0.117.0 (`agent-os/audits/lega
 | L-09-05 | La precarga offline corre sola y pide almacenamiento persistente sin elección de la persona | Cookies (03) | corregir pronto | `fix/cookie-consent-and-device-storage` | recomendado |
 | L-09-06 | Al cerrar sesión quedan el chat de Navi, claves sin prefijo `pos:` y el caché de imágenes | Cookies (03) | corregir pronto | `fix/cookie-consent-and-device-storage` | recomendado |
 | L-09-07 | Datos del aparato en claro y acceso sin red decidido por una cookie sin validar | Privacidad (02), seguridad | puede esperar | `fix/cookie-consent-and-device-storage` | recomendado |
-

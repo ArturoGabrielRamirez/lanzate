@@ -11,6 +11,7 @@ import type { UserSession } from '@/features/access/types/access';
 import { AiAssistantPanel } from '@/features/ai-assistant/components/ai-assistant-panel/ai-assistant-panel';
 import { getFirstStoreIdData } from '@/features/ai-assistant/data';
 import { getPathnameWithoutLocale, isAllowedDuringPendingDeletion, requireAuth } from '@/features/auth/utils';
+import { hasActiveEmployeeStoreData } from '@/features/employees/data/has-active-employee-store.data';
 import { FloatingNavBar } from '@/features/global/components/floating-nav/floating-nav-bar';
 import { KeyboardShortcutsProvider } from '@/features/global/components/keyboard-shortcuts';
 import { MainContent } from '@/features/global/components/layout/main-content';
@@ -21,6 +22,10 @@ import { PrivateHeaderProvider } from '@/features/layout/providers/private-heade
 import type { PrivateShellProps } from '@/features/layout/types/private-shell.types';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
 import { needsTermsAcceptance } from '@/features/legal/utils/needs-terms-acceptance';
+import { OfflineBootstrap } from '@/features/offline/components/offline-bootstrap';
+import { OfflineFreshnessStamp } from '@/features/offline/components/offline-freshness-stamp';
+import { ConnectivityProvider } from '@/features/offline/providers/connectivity-provider';
+import { OfflineQueueProvider } from '@/features/offline/providers/offline-queue-provider';
 import { OnboardingAutoStart } from '@/features/onboarding/components/onboarding-auto-start';
 import { OnboardingProvider } from '@/features/onboarding/components/onboarding-provider';
 import { buildOnboardingSteps } from '@/features/onboarding/constants/build-onboarding-steps';
@@ -108,14 +113,16 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
   //
   // Subscription: determines the account type.
   // First owned store: default store context for the Lanzatito AI assistant panel on all admin
-  // pages. Also doubles as the "does this account have a store yet" signal for the onboarding
-  // tour (gates the auto-start and the "create your first store" step).
-  const [subscription, defaultStoreId] = await Promise.all([
+  // pages. Together with an active seat as an employee it is the "does this account have a store
+  // yet" signal for the onboarding tour (gates the auto-start and the "create your first store"
+  // step): an employee owns no store, but the tour must not hijack them to /dashboard.
+  const [subscription, defaultStoreId, hasEmployeeStore] = await Promise.all([
     getUserSubscriptionData(dbUser.id),
     getFirstStoreIdData(dbUser.id),
+    hasActiveEmployeeStoreData(dbUser.id),
   ]);
   const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
-  const hasAnyStore = !!defaultStoreId;
+  const hasAnyStore = !!defaultStoreId || hasEmployeeStore;
 
   // Build user session for AccessManagerProvider
   const userSession: UserSession = {
@@ -157,27 +164,34 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
   return (
     <AccessManagerProvider user={userSession} rolePermissionMap={ROLE_PERMISSION_MAP}>
       <TooltipProvider>
-        <BottomNavProvider>
-          <PrivateHeaderProvider>
-            <OnboardingProvider steps={onboardingSteps} userId={dbUser.id}>
-              <OnboardingAutoStart hasAnyStore={hasAnyStore} />
-              <DefaultFloatingNavRegistrar />
-              <PrivateHeader />
-              <MainContent>
-                <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
-                {children}
-              </MainContent>
-              <FloatingNavBar />
-              <KeyboardShortcutsProvider />
-              {/* Lanzatito AI assistant — fixed floating panel on all admin pages */}
-              <AiAssistantPanel
-                initialStoreId={defaultStoreId}
-                userId={dbUser.id}
-                planType={accountType}
-              />
-            </OnboardingProvider>
-          </PrivateHeaderProvider>
-        </BottomNavProvider>
+        {/* Connectivity and the queue of what was done without connection: one instance for the whole private area, above the header and the POS (spec 4.9, 4.10) */}
+        <ConnectivityProvider>
+          <OfflineQueueProvider>
+            <OfflineBootstrap />
+            <OfflineFreshnessStamp />
+            <BottomNavProvider>
+              <PrivateHeaderProvider>
+                <OnboardingProvider steps={onboardingSteps} userId={dbUser.id}>
+                  <OnboardingAutoStart hasAnyStore={hasAnyStore} />
+                  <DefaultFloatingNavRegistrar />
+                  <PrivateHeader />
+                  <MainContent>
+                    <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
+                    {children}
+                  </MainContent>
+                  <FloatingNavBar />
+                  <KeyboardShortcutsProvider />
+                  {/* Lanzatito AI assistant — fixed floating panel on all admin pages */}
+                  <AiAssistantPanel
+                    initialStoreId={defaultStoreId}
+                    userId={dbUser.id}
+                    planType={accountType}
+                  />
+                </OnboardingProvider>
+              </PrivateHeaderProvider>
+            </BottomNavProvider>
+          </OfflineQueueProvider>
+        </ConnectivityProvider>
       </TooltipProvider>
     </AccessManagerProvider>
   );

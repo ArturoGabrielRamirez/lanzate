@@ -174,14 +174,14 @@ describe('PosStartupProvider: startup', () => {
     expect(getPosStoreDataAction).not.toHaveBeenCalled()
   })
 
-  it('a startup that rejects (no network): "error", no stores, no store chosen, no unhandled rejection', async () => {
+  it('a startup that rejects (no network) with nothing saved: "empty", no stores, no store chosen, no unhandled rejection', async () => {
     const unhandled: unknown[] = []
     const onUnhandled = (reason: unknown) => { unhandled.push(reason) }
     process.on('unhandledRejection', onUnhandled)
     try {
       startupImpl = async () => { throw new Error('Failed to fetch') }
       const view = await renderProvider()
-      await waitFor(() => expect(view.result.current.startup.startup).toBe('error'))
+      await waitFor(() => expect(view.result.current.startup.startup).toBe('empty'))
 
       expect(view.result.current.startup.stores).toEqual([])
       expect(view.result.current.startup.storeData).toBeNull()

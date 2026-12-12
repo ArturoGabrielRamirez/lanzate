@@ -13,7 +13,6 @@ import type {
 import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
 import {
   readPosCashShiftDeviceRecord,
-  removePosCashShiftDeviceRecord,
   writePosCashShiftDeviceRecord,
 } from '@/features/cash-registers/utils/pos-cash-shift-device-storage';
 import { listQueuedCashShiftCloseKeys } from '@/features/cash-registers/utils/queue-offline-cash-shift-operation';
@@ -28,8 +27,8 @@ export function readLocalShift(userId: string | null, storeId: string): VisibleC
 /**
  * What the POS shows after a successful load, and what it keeps on the device
  * (stage 19, Horacio's decision 1): a device-local shift wins over the
- * server's answer until it is dropped; the answer is kept while it has a
- * shift, and the copy is removed when there is none.
+ * server's answer until it is dropped; the answer is kept on the device, with or
+ * without a shift (row 28: without one it still tells the mode, so "Abrir caja" shows on a cold offline start).
  *
  * Stage 19 correction (minor 2): a shift whose close is still in the device
  * queue (`queuedCloseKeys`, `id:<shiftId>` / `ref:<clientReferenceId>`) is
@@ -55,8 +54,9 @@ function mergeWithDevice(
   const local = closedOnServer || queued ? null : stored;
   const server = answer.shift && queuedCloseKeys.has(`id:${answer.shift.shiftId}`) ? null : answer.shift;
   const merged = local ? { ...answer, shift: local } : { ...answer, shift: server };
-  if (merged.shift) writePosCashShiftDeviceRecord(userId, storeId, merged);
-  else removePosCashShiftDeviceRecord(userId, storeId);
+  // Kept with no shift too (row 28): a POS that starts cold without connection still knows the mode of the store and
+  // can offer "Abrir caja"; the copy only goes away on sign-out (every `pos:*` key does)
+  writePosCashShiftDeviceRecord(userId, storeId, merged);
   return { merged, droppedClosedLocal: closedOnServer };
 }
 
@@ -85,7 +85,7 @@ const UNAVAILABLE: MyCashShiftState = { storeId: null, status: 'unavailable', da
  *   kept on the device per store and user (`pos-cash-shift-device-storage`),
  *   and a first load that fails uses that copy (`error`, with the data) — a
  *   POS that starts without connection still queues its sales with the shift.
- *   The copy goes away when the POS has no shift. A device-local shift
+ *   The copy is also kept when the POS has no shift. A device-local shift
  *   (`setLocalShift`: opened without connection, or answered CONFLICT) wins
  *   over the server's answer until it is dropped. A shift whose close is
  *   still in the queue is not shown (`mergeWithDevice`).
@@ -223,8 +223,7 @@ export function useMyCashShift(storeId: string | undefined, options?: UseMyCashS
     setState((prev) => {
       if (prev.storeId !== storeId || !prev.data) return prev;
       const data = { ...prev.data, shift };
-      if (shift) writePosCashShiftDeviceRecord(ownerIdRef.current, storeId, data);
-      else removePosCashShiftDeviceRecord(ownerIdRef.current, storeId);
+      writePosCashShiftDeviceRecord(ownerIdRef.current, storeId, data);
       return { ...prev, data };
     });
   }, [storeId]);

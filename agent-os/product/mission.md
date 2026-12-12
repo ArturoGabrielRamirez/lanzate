@@ -56,7 +56,7 @@ Unlike marketplace platforms where all stores look similar, we provide each merc
 Unlike single-channel platforms, Lanzate seamlessly integrates online ordering with walk-in sales and multi-branch management. This results in accurate inventory across all locations, streamlined order processing, and comprehensive analytics that reflect the entire business.
 
 ### Mobile-First POS with Camera Scanning
-Unlike traditional POS systems that require expensive hardware, Lanzate turns any smartphone into a fully functional cash register. Camera-based barcode and QR code scanning eliminates the need for dedicated scanners, while offline-capable mobile access ensures sales continue even during power outages.
+Unlike traditional POS systems that require expensive hardware, Lanzate turns any smartphone into a fully functional cash register. Camera-based barcode and QR code scanning eliminates the need for dedicated scanners, while offline-capable mobile access ensures sales continue even during power outages (phase 1 built: installable PWA, POS, cash shifts and both home screens open without a connection; device testing pending, see `agent-os/audits/offline-pwa.md`).
 
 ### Built for Growth
 While simple enough for a single-store owner, Lanzate scales to support multiple branches, employee management with role-based permissions, and advanced analytics. Businesses don't need to migrate platforms as they grow.
@@ -75,7 +75,7 @@ Native integration with MercadoPago provides seamless payment processing optimiz
 
 ### Mobile POS Features
 - **Camera Barcode Scanning:** Use phone cameras to scan product barcodes and QR codes for quick checkout
-- **Offline-Capable POS:** Process walk-in sales on mobile devices even during power outages
+- **Offline-Capable POS:** Process walk-in sales on mobile devices even during power outages. Done in phase 1 (POS, cash shifts and home screens; device testing pending). Later phases (new-version notice, offline reading and writing of the rest of the admin) in `agent-os/audits/offline-pwa.md`
 - **Mobile-First Interface:** Optimized for smartphones and tablets, eliminating need for dedicated hardware
 
 ### Collaboration Features

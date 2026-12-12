@@ -41,7 +41,7 @@ La comisión del plan FREE es hoy **2%** (`features/marketplace/constants/commis
 | `99-plan-de-ramas.md` | Orden propuesto de ramas, dependencias y lo que se resuelve sin código | propuesta, nada aprobado |
 | `hallazgos-corrientes.md` | Archivo global vivo con cruces contra `branch-plan.md` y `refactor-log.md` | al día |
 | `agent-os/legal/propuesta-2026-12/` | Textos provisorios mejorados (01 a 05, 07), requisitos para comentarios (06) y README | hecho; no publicado |
-| `agent-os/legal/06` | Registro con 7 filas nuevas y sección 15 de recomendaciones | hecho |
+| `agent-os/legal/06` | Registro con 7 filas nuevas y sección 16 de recomendaciones (la 15 es la de datos offline que entró con el PR #595) | hecho |
 | `agent-os/legal/00` y `07` | Actualizados en su lugar con caja «Actualizado el 2026-12-12»; preguntas nuevas desde la 59 | ver `tasks.md`, etapa 16 |
 
 La plantilla es `_plantilla-area.md` (formato de `spec.md` sección 5). No se usa tal cual `agent-os/audit-template.md` porque está pensada para funciones de código (permisos, POS, multi-sucursal) y no para cotejar textos legales con el sistema (decisión D-2 del plan).

@@ -54,7 +54,12 @@ export function StoresGrid({
     onSelectStore: (index) => {
       const targetStore = stores[index - 1]; // 1-index back to 0-index
       if (targetStore) {
-        router.push(`/stores/${targetStore.subdomain}`);
+        // Owners go straight to /operations (the store root only redirects there), so it also works offline
+        router.push(
+          targetStore.role === 'EMPLOYEE'
+            ? `/stores/${targetStore.subdomain}`
+            : `/stores/${targetStore.subdomain}/operations`
+        );
       }
     }
   });

@@ -49,6 +49,8 @@ const state = {
   getTranslations: mock(async () => (key: string) => key),
   getSubscription: mock(async (): Promise<{ accountType: string } | null> => ({ accountType: 'FREE' })),
   getFirstStoreId: mock(async (): Promise<string | null> => 'store-1'),
+  hasEmployeeStore: mock(async (): Promise<boolean> => false),
+  onboardingArgs: null as { hasAnyStore: boolean } | null,
 };
 
 mock.module('next/headers', () => ({ headers: (...args: unknown[]) => (state.headers as (...a: unknown[]) => unknown)(...args) }));
@@ -76,9 +78,27 @@ mock.module('@/features/layout/components', () => ({ DefaultFloatingNavRegistrar
 mock.module('@/features/layout/providers/private-header-provider', () => ({ PrivateHeaderProvider: () => null }));
 mock.module('@/features/legal/services/get-legal-content.service', () => ({ getLegalContentService: (...args: unknown[]) => (state.getLegalContent as (...a: unknown[]) => unknown)(...args) }));
 mock.module('@/features/legal/utils/needs-terms-acceptance', () => ({ needsTermsAcceptance: (user: FakeUser) => user.termsOutdated }));
+mock.module('@/features/offline/components/offline-bootstrap', () => ({ OfflineBootstrap: () => null }));
+mock.module('@/features/offline/components/offline-freshness-stamp', () => ({ OfflineFreshnessStamp: () => null }));
+function ConnectivityProviderFake() {
+  return null;
+}
+function OfflineQueueProviderFake() {
+  return null;
+}
+mock.module('@/features/offline/providers/connectivity-provider', () => ({ ConnectivityProvider: ConnectivityProviderFake }));
+mock.module('@/features/offline/providers/offline-queue-provider', () => ({ OfflineQueueProvider: OfflineQueueProviderFake }));
 mock.module('@/features/onboarding/components/onboarding-auto-start', () => ({ OnboardingAutoStart: () => null }));
 mock.module('@/features/onboarding/components/onboarding-provider', () => ({ OnboardingProvider: () => null }));
-mock.module('@/features/onboarding/constants/build-onboarding-steps', () => ({ buildOnboardingSteps: () => [] }));
+mock.module('@/features/onboarding/constants/build-onboarding-steps', () => ({
+  buildOnboardingSteps: (args: { hasAnyStore: boolean }) => {
+    state.onboardingArgs = args;
+    return [];
+  },
+}));
+mock.module('@/features/employees/data/has-active-employee-store.data', () => ({
+  hasActiveEmployeeStoreData: (...args: unknown[]) => (state.hasEmployeeStore as (...a: unknown[]) => unknown)(...args),
+}));
 mock.module('@/features/onboarding/constants/build-operations-onboarding-steps', () => ({ buildOperationsOnboardingSteps: () => [] }));
 mock.module('@/features/profile/utils/deletion-calculator', () => ({ isPendingDeletion: (user: FakeUser) => user.pendingDeletion }));
 mock.module('@/features/subscriptions/config', () => ({ DEFAULT_ACCOUNT_TYPE: 'FREE' }));
@@ -111,6 +131,8 @@ beforeEach(() => {
   state.getTranslations.mockClear();
   state.getSubscription.mockReset().mockImplementation(async () => ({ accountType: 'FREE' }));
   state.getFirstStoreId.mockReset().mockImplementation(async () => 'store-1');
+  state.hasEmployeeStore.mockReset().mockImplementation(async () => false);
+  state.onboardingArgs = null;
 });
 
 describe('PrivateShell gates', () => {
@@ -232,5 +254,90 @@ describe('PrivateShell parallel reads', () => {
     });
 
     await expect(run()).rejects.toThrow('terms read failed');
+  });
+});
+
+describe('PrivateShell offline providers (stage 7)', () => {
+  interface TreeNode {
+    type?: unknown;
+    props?: { children?: unknown };
+  }
+
+  /** Types from the root down to the first element of `target` (the path of ancestors), or `null` if it is not in the tree. */
+  function pathTo(node: unknown, target: unknown, path: unknown[] = []): unknown[] | null {
+    if (Array.isArray(node)) {
+      for (const child of node) {
+        const found = pathTo(child, target, path);
+        if (found) return found;
+      }
+      return null;
+    }
+    if (!node || typeof node !== 'object') return null;
+    const element = node as TreeNode;
+    if (element.type === target) return path;
+
+    return pathTo(element.props?.children, target, [...path, element.type]);
+  }
+
+  it('mounts ConnectivityProvider outside OfflineQueueProvider, and the header and the bootstrap inside both', async () => {
+    // Earlier tests leave their failing implementations on these two fakes.
+    state.getLegalContent.mockImplementation(async () => ({ version: '1' }));
+    state.getTranslations.mockImplementation(async () => (key: string) => key);
+
+    const tree = await run();
+    const queuePath = pathTo(tree, OfflineQueueProviderFake);
+
+    expect(queuePath).not.toBeNull();
+    expect(queuePath).toContain(ConnectivityProviderFake);
+
+    const bootstrapFake = (await import('@/features/offline/components/offline-bootstrap')).OfflineBootstrap;
+    const bootstrapPath = pathTo(tree, bootstrapFake);
+
+    expect(bootstrapPath).toContain(ConnectivityProviderFake);
+    expect(bootstrapPath).toContain(OfflineQueueProviderFake);
+
+    const headerFake = (await import('@/features/layout/components')).PrivateHeader;
+    const headerPath = pathTo(tree, headerFake);
+
+    expect(headerPath).toContain(ConnectivityProviderFake);
+    expect(headerPath).toContain(OfflineQueueProviderFake);
+    // The connectivity provider is above the queue provider (the queue reads the connection).
+    expect(headerPath!.indexOf(ConnectivityProviderFake)).toBeLessThan(headerPath!.indexOf(OfflineQueueProviderFake));
+  });
+});
+
+describe('PrivateShell onboarding signal (does the account have a store yet)', () => {
+  it('an account with an owned store has one', async () => {
+    await run();
+
+    expect(state.onboardingArgs?.hasAnyStore).toBe(true);
+  });
+
+  it('a brand-new account (no owned store, no seat) has none: it gets the tour', async () => {
+    state.getFirstStoreId.mockImplementation(async () => null);
+    state.hasEmployeeStore.mockImplementation(async () => false);
+
+    await run();
+
+    expect(state.onboardingArgs?.hasAnyStore).toBe(false);
+  });
+
+  it('an employee who owns nothing but has an active seat counts as having a store (no tour redirect to /dashboard)', async () => {
+    state.getFirstStoreId.mockImplementation(async () => null);
+    state.hasEmployeeStore.mockImplementation(async () => true);
+
+    await run();
+
+    expect(state.onboardingArgs?.hasAnyStore).toBe(true);
+  });
+
+  it('reads the seat for the same user, together with the other reads and only after the gates', async () => {
+    state.requireAuth.mockImplementation(async () => ({ dbUser: { ...baseUser, isAnonymized: true } }));
+    await redirectOf(run());
+    expect(state.hasEmployeeStore).not.toHaveBeenCalled();
+
+    state.requireAuth.mockImplementation(async () => ({ dbUser: { ...baseUser } }));
+    await run();
+    expect(state.hasEmployeeStore).toHaveBeenCalledWith('user-1');
   });
 });

@@ -256,7 +256,7 @@ describe('useMyCashShift with a seed', () => {
     await waitFor(() => expect(result.current.status).toBe('ready'))
     expect(result.current.data?.shift).toBeNull()
     expect(onLocalShiftClosed).toHaveBeenCalledTimes(1)
-    expect(window.localStorage.getItem(`pos:cashShift:${USER_ID}:${STORE_A.id}`)).toBeNull()
+    expect(JSON.parse(window.localStorage.getItem(`pos:cashShift:${USER_ID}:${STORE_A.id}`) ?? '{}').data?.shift ?? null).toBeNull() // the copy stays (row 28), without the shift
   })
 
   it('a seed with another `storeId` is discarded: it is treated as "pending" (no request, no data)', async () => {
@@ -431,7 +431,7 @@ describe('startup provider + shift provider (the sale gate)', () => {
     startupImpl = async () => { throw new Error('Failed to fetch') }
     const { last, handles } = await renderChain()
 
-    await waitFor(() => expect(handles.startup?.startup).toBe('error'))
+    await waitFor(() => expect(handles.startup?.startup).toBe('empty')) // no answer and nothing saved on the device
     expect(last().storeId).toBeUndefined()
     expect(last().shift.status).toBe('unavailable')
     expect(last().shift.isSaleGatePending).toBe(false)

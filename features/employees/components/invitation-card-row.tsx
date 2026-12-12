@@ -15,10 +15,10 @@ import {
   BaseCardFooter,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
-import { IndustrialTableRow } from "@/features/global/components/industrial-table";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
-import { ROW_ACTION_BUTTON_SIZE, ROW_ACTION_BUTTON_VARIANT } from "@/features/global/constants/row-actions.constants";
+import { IndustrialTableRow } from "@/features/global/components/industrial-table";
 import { StatusBadge } from "@/features/global/components/status-badge/status-badge";
+import { ROW_ACTION_BUTTON_SIZE, ROW_ACTION_BUTTON_VARIANT } from "@/features/global/constants/row-actions.constants";
 import { formatDisplayDate } from "@/features/global/utils/format-display-date";
 
 /**

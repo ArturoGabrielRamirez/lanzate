@@ -168,8 +168,11 @@ for (const [path, name] of [
   mock.module(`@/features/sales/components/${path}`, () => ({ [name]: Null }))
 }
 mock.module('@/features/sales/hooks/use-fullscreen', () => ({ useFullscreen: () => ({ isFullscreen: false, toggle: () => {} }) }))
-mock.module('@/features/sales/hooks/use-offline-order-sync', () => ({
-  useOfflineOrderSync: () => ({ orders: [], waitingOtherOwner: 0, retryNow: async () => {}, removeLocal: async () => {} }),
+// The queue lives in OfflineQueueProvider now; the page reads it with `usePosOfflineQueue` and hands it the store.
+const setActiveStoreId = mock((_storeId: string | null) => {})
+mock.module('@/features/offline/hooks/use-offline-queue', () => ({
+  usePosOfflineQueue: () => ({ orders: [], waitingOtherOwner: 0, retryNow: async () => {}, removeLocal: async () => {}, setActiveStoreId }),
+  useOfflineQueue: () => ({ queue: { orders: [], waitingOtherOwner: 0 }, needsLogin: false, lastSyncedAt: null, recentSynced: [], activeStoreId: null, setActiveStoreId, markNeedsLogin: () => {}, clearNeedsLogin: () => {} }),
 }))
 mock.module('@/features/sales/hooks/use-pos-barcode-handler', () => ({
   usePosBarcodeHandler: () => ({ isScanning: false, handleScan: () => {}, scanInputRef: { current: null } }),
@@ -229,6 +232,7 @@ beforeEach(() => {
   footerProps.length = 0
   requestStore = null
   getPosStartupAction.mockClear()
+  setActiveStoreId.mockClear()
   getPosStoreDataAction.mockClear()
   setCartItems.mockClear()
   startupImpl = async () => okResponse(makeStartup([STORE_A, STORE_B], STORE_A.id, { checkoutSettings: { minimumOrderAmount: 5000 } }))
@@ -332,5 +336,19 @@ describe('PosPageContent: store change with products in the cart (requirement 8)
     await waitFor(() => expect(view.getByTestId('selected-store').textContent).toBe('store-b'))
     await waitFor(() => expect(footerProps.at(-1)?.minimumOrderAmount).toBeNull())
     expect(setCartItems).toHaveBeenCalledWith([])
+  })
+})
+
+describe('PosPageContent: the selected store goes to the global queue (stage 7)', () => {
+  it('tells the provider the selected store, follows a store change, and releases it (null) when the page unmounts', async () => {
+    const view = await renderReadyPage()
+    await waitFor(() => expect(setActiveStoreId).toHaveBeenCalledWith(STORE_A.id))
+
+    requestChange(STORE_B)
+    await waitFor(() => expect(setActiveStoreId).toHaveBeenCalledWith(STORE_B.id))
+
+    view.unmount()
+
+    expect(setActiveStoreId.mock.calls.at(-1)?.[0]).toBeNull()
   })
 })

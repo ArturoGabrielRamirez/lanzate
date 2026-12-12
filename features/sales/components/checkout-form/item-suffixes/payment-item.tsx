@@ -31,9 +31,10 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 
 
-export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, methodLabels, multiplePaymentsEnabled, methodsStatus }: PaymentItemProps) {
+export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, methodLabels, multiplePaymentsEnabled, methodsStatus, mpOffline = false }: PaymentItemProps) {
   const isLoadingMethods = methodsStatus === 'loading'
   const tPay = useTranslations('store.sales.pos')
+  const tOffline = useTranslations('offline')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
@@ -83,17 +84,18 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
 
   return (
     <Item
+      role={mpOffline ? 'status' : undefined}
       size="sm"
-      variant="ghost"
+      variant={mpOffline ? 'info' : 'ghost'}
       hover="primary"
       padding="sm"
       rounded="md"
       className='py-1 px-1.5'
       icon={<PaymentIcon size={16} />}
-      iconVariant='primary'
+      iconVariant={mpOffline ? 'info' : 'primary'}
       layout="horizontal"
       label={tPay('checkout.paymentItemLabel')}
-      description={suffixLabel}
+      description={mpOffline ? `${suffixLabel} · ${tOffline('pos.mpOfflineShort')}` : suffixLabel}
       interactive={isMobile && activeMethods.length > 0}
       onClick={isMobile && activeMethods.length > 0 ? () => setOpen(true) : undefined}
       onMouseEnter={() => setHovered(true)}

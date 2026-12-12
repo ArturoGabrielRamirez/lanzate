@@ -12,7 +12,7 @@ import { usePosStartup } from '@/features/sales/hooks/use-pos-startup'
  */
 export function usePosCheckoutData(storeId: string) {
   const methods = usePosPaymentMethods()
-  const { storeData } = usePosStartup()
+  const { storeData, savedAt } = usePosStartup()
   const startupData = storeData && storeData.storeId === storeId ? storeData : null
   return {
     checkoutSettings: startupData?.checkoutSettings ?? null,
@@ -20,5 +20,7 @@ export function usePosCheckoutData(storeId: string) {
     branchPaymentMethods: methods.methods,
     methodsStatus: methods.status,
     reloadMethods: methods.reload,
+    // Something on screen comes from the copy saved on the device (no connection)
+    usingSavedData: !!savedAt,
   }
 }

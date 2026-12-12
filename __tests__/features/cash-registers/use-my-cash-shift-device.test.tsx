@@ -8,9 +8,9 @@
  * - A device-local shift (opened without connection) wins over the server's
  *   answer, and every load asks the server about it (`localClientReferenceId`).
  * - The server says it is already closed (`localShiftClosed`): it is dropped,
- *   the copy removed and `onLocalShiftClosed` called once.
+ *   the shift dropped from the copy and `onLocalShiftClosed` called once.
  * - A shift whose close is still in the queue is not shown (server `id:` or local `ref:`).
- * - `setLocalShift` writes the copy, and `setLocalShift(null)` removes it.
+ * - `setLocalShift` writes the copy, and `setLocalShift(null)` leaves it without the shift.
  *
  * The action, the release flag, the queue owner and the queue (IndexedDB) are mocked.
  */
@@ -120,7 +120,7 @@ afterEach(() => {
 })
 
 describe('useMyCashShift: the copy kept on the device (decision 1)', () => {
-  it('a load with a shift is kept on the device; a later load without one removes it', async () => {
+  it('a load with a shift is kept on the device; a later load without one keeps the copy without the shift', async () => {
     actionImpl = async () => ok(answer({ shift: SERVER_SHIFT }))
     const { result } = await renderShift()
 
@@ -130,7 +130,7 @@ describe('useMyCashShift: the copy kept on the device (decision 1)', () => {
     actionImpl = async () => ok(answer({ shift: null }))
     await act(async () => { await result.current.refresh() })
     expect(result.current.data?.shift).toBeNull()
-    expect(deviceCopy()).toBeNull()
+    expect(deviceCopy()?.shift ?? null).toBeNull() // the copy stays (row 28) but without the shift
   })
 
   it('a POS that starts without connection goes on with the copy: "error" with the kept shift (dates revived)', async () => {
@@ -160,7 +160,7 @@ describe('useMyCashShift: the copy kept on the device (decision 1)', () => {
     await waitFor(() => expect(result.current.status).toBe('unavailable'))
   })
 
-  it('setLocalShift writes the copy, and null removes it', async () => {
+  it('setLocalShift writes the copy, and null leaves it without the shift', async () => {
     const { result } = await renderShift()
     await waitFor(() => expect(result.current.status).toBe('ready'))
 
@@ -170,7 +170,7 @@ describe('useMyCashShift: the copy kept on the device (decision 1)', () => {
 
     act(() => result.current.setLocalShift?.(null))
     expect(result.current.data?.shift).toBeNull()
-    expect(deviceCopy()).toBeNull()
+    expect(deviceCopy()?.shift ?? null).toBeNull() // the copy stays (row 28) but without the shift
   })
 })
 
@@ -187,7 +187,7 @@ describe('useMyCashShift: the device-local shift', () => {
     expect(result.current.data).not.toHaveProperty('localShiftClosed')
   })
 
-  it('the server says it is already closed (localShiftClosed): dropped, copy removed, callback once (review 2, finding 1)', async () => {
+  it('the server says it is already closed (localShiftClosed): dropped from the copy, callback once (review 2, finding 1)', async () => {
     storeOnDevice(answer({ shift: LOCAL_SHIFT }))
     actionImpl = async () => ok(answer({ shift: null, localShiftClosed: true }))
     const onLocalShiftClosed = mock(() => {})
@@ -195,7 +195,7 @@ describe('useMyCashShift: the device-local shift', () => {
 
     await waitFor(() => expect(result.current.status).toBe('ready'))
     expect(result.current.data?.shift).toBeNull()
-    expect(deviceCopy()).toBeNull()
+    expect(deviceCopy()?.shift ?? null).toBeNull() // the copy stays (row 28) but without the shift
     expect(onLocalShiftClosed).toHaveBeenCalledTimes(1)
 
     // The next load no longer asks, and does not warn again
@@ -213,7 +213,7 @@ describe('useMyCashShift: the device-local shift', () => {
 
     await waitFor(() => expect(result.current.status).toBe('ready'))
     expect(result.current.data?.shift).toBeNull()
-    expect(deviceCopy()).toBeNull()
+    expect(deviceCopy()?.shift ?? null).toBeNull() // the copy stays (row 28) but without the shift
   })
 })
 
@@ -225,7 +225,7 @@ describe('useMyCashShift: a server shift whose close is still in the queue (mino
 
     await waitFor(() => expect(result.current.status).toBe('ready'))
     expect(result.current.data?.shift).toBeNull()
-    expect(deviceCopy()).toBeNull()
+    expect(deviceCopy()?.shift ?? null).toBeNull() // the copy stays (row 28) but without the shift
   })
 
   it('a close of another shift, or one superseded by someone else, hides nothing', async () => {

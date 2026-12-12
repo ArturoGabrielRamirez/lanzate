@@ -25,6 +25,7 @@ import { Typography } from '@/features/global/components/typography/typography/t
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { MpDynamicQrBlock } from '@/features/marketplace/components/mp-dynamic-qr-block'
 import { MpTransferCandidatesList } from '@/features/marketplace/components/mp-transfer-candidates-list'
+import { useIsOnline } from '@/features/offline/hooks/use-is-online'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
 import { AddressItem } from '@/features/sales/components/checkout-form/item-suffixes/address-item'
 import { BranchItem } from '@/features/sales/components/checkout-form/item-suffixes/branch-item'
@@ -61,10 +62,11 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 
 
-export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, showDeliveryError, hasDigital = false, allDigital = false, branchPaymentMethods, checkoutSettings, methodsStatus, onRetryMethods, selectedStore, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, showDeliveryError, hasDigital = false, allDigital = false, branchPaymentMethods, checkoutSettings, methodsStatus, usingSavedData = false, onRetryMethods, selectedStore, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const tMpQr = useTranslations('store.sales.pos.payment.mpQr')
+  const tOffline = useTranslations('offline')
   const { values, setValues } = usePosCheckoutContext()
   const mpPaymentMode = usePosUiStore((s) => s.mpPaymentMode)
   // No MP connection → no dynamic QR nor transfer matching, only the data the
@@ -340,6 +342,12 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
 
   const isDelivery = values.fulfillmentType === 'DELIVERY'
 
+  // Methods saved on the device: Mercado Pago cannot confirm a payment without a connection.
+  // The summary item says it in two words; the QR panel carries the full explanation.
+  const isOnline = useIsOnline()
+  const mpOffline = usingSavedData && !isOnline && values.payments.some((row) => row.method === 'MERCADOPAGO')
+  const mpOfflineNotice = mpOffline ? tOffline('pos.mpNeedsConnection') : undefined
+
   const [paymentOpen, setPaymentOpen] = useState(true)
 
   const justAddedRowIdRef = useRef<string | null>(null)
@@ -395,8 +403,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
             label={tCheckout('order.typeLabel')}
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
-          <PaymentItem orderTotal={orderTotal} branchPaymentMethods={branchPaymentMethods} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} methodsStatus={methodsStatus} />
-          {/* Outside PaymentItem's suffix: with no methods it renders no menu, so a notice there would never show */}
+          <PaymentItem orderTotal={orderTotal} branchPaymentMethods={branchPaymentMethods} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} methodsStatus={methodsStatus} mpOffline={mpOffline} />
           {(methodsStatus === 'error' || methodsStatus === 'offline') && (
             <Item
               role="alert"
@@ -661,7 +668,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                       )
                     }
                     if (!hasMpAlias || !mpData) {
-                      return <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />
+                      return <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} offlineNotice={mpOfflineNotice} />
                     }
                     return (
                       <div className="flex flex-col gap-2">
@@ -689,7 +696,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                         />
                         {/* Tab content */}
                         {mpPaymentMode === 'qr' ? (
-                          <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />
+                          <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} offlineNotice={mpOfflineNotice} />
                         ) : (
                           <div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-background p-3">
                             <Text size="caption">{tMpQr('aliasLabel')}</Text>

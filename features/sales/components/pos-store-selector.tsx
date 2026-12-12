@@ -63,6 +63,9 @@ export function PosStoreSelector() {
     )
   }
 
+  // Nothing saved and no connection: the screen says so; "create a store" would be wrong
+  if (startup === 'empty') return null
+
   if (!isPending && stores.length === 0) {
     return (
       <Link

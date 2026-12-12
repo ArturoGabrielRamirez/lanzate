@@ -17,7 +17,7 @@ import {
 } from '@/features/marketplace/constants/pos-qr.constants'
 import type { MpDynamicQrBlockProps, QrState } from '@/features/marketplace/types/components'
 
-export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpDynamicQrBlockProps) {
+export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid, offlineNotice }: MpDynamicQrBlockProps) {
   const t = useTranslations('store.sales.pos.payment.mpQr')
   const [state, setState] = useState<QrState>({ status: 'idle' })
   const [notConnected, setNotConnected] = useState(false)
@@ -224,7 +224,11 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
 
       {state.status === 'error' && (
         <div className="flex flex-col items-center gap-2 py-4">
-          <Text size="caption" tone="destructive">{t('error')}</Text>
+          {offlineNotice ? (
+            <Text size="caption" tone="info" align="center" role="status">{offlineNotice}</Text>
+          ) : (
+            <Text size="caption" tone="destructive">{t('error')}</Text>
+          )}
           <Button
             type="button"
             variant="outline"

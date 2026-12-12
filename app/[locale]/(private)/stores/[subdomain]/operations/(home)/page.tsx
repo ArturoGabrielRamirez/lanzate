@@ -6,6 +6,7 @@ import { STALE_CASH_SHIFT_AFTER_MS } from '@/features/cash-registers/constants/c
 import { listStaleCashShiftsData } from '@/features/cash-registers/data/list-stale-cash-shifts.data';
 import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
 import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data';
+import { SavedCopyBanner } from '@/features/offline/components/saved-copy-banner';
 import { OperationsOnboardingAutoStart } from '@/features/onboarding/components/operations-onboarding-auto-start';
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
 import { AdminPanelSection } from '@/features/stores/components/admin-panel-section';
@@ -60,6 +61,10 @@ export default async function OperationsPage({ params }: StorefrontPageProps) {
 
   return (
     <div className="@container w-full">
+      {/* Only when this page is the copy saved on the device (offline stage 6) */}
+      <div className="mb-4 empty:hidden">
+        <SavedCopyBanner />
+      </div>
       <StaleShiftsHomeCard shifts={staleShifts} storeId={store.id} subdomain={subdomain} />
       <div className="flex flex-col-reverse gap-4 @6xl:flex-row">
         <OperationsOnboardingAutoStart />

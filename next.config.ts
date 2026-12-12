@@ -76,6 +76,20 @@ const nextConfig: NextConfig = {
     ];
   },
 
+  // The service worker must always be revalidated so a new deploy reaches the devices.
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
+    ];
+  },
+
   // Transpile packages
   transpilePackages: ["yup", "react-icons"],
 

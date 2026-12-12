@@ -86,6 +86,9 @@ export function NaviChatCard({
         }
       }
       setStoresLoaded(true);
+    }).catch(() => {
+      // No connection: runs on mount, so a rejection must not escape, and the card must not spin forever.
+      if (!cancelled) setStoresLoaded(true);
     });
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps

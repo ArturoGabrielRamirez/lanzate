@@ -3,8 +3,8 @@ import { getTranslations } from 'next-intl/server';
 
 import { requireAuth } from '@/features/auth/utils';
 import { getSubscriptionByUserEmailData } from '@/features/billing/data/getSubscriptionByUserEmail.data';
-import { EmployeesPageContent } from '@/features/employees/components/employees-page-content';
 import { getEmployeeActivitySummariesAction } from '@/features/employees/actions/get-employee-activity-summaries.action';
+import { EmployeesPageContent } from '@/features/employees/components/employees-page-content';
 import { getStoreEmployeesData } from '@/features/employees/data/get-store-employees.data';
 import { getStoreInvitationsData } from '@/features/employees/data/get-store-invitations.data';
 import type { EmployeesPageProps } from '@/features/employees/types';

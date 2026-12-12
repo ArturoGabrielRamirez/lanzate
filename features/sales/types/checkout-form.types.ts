@@ -128,6 +128,8 @@ export interface CheckoutSingleStepProps {
   checkoutSettings?: CheckoutSettingsRow | null
   /** State of the methods request; `error` and `offline` show a notice with a retry. */
   methodsStatus: PosMethodsStatus
+  /** The POS shows data saved on the device (no connection): a Mercado Pago payment cannot be confirmed, the checkout says so. */
+  usingSavedData?: boolean
   /** Asks for the methods again (the notice's "Reintentar"). */
   onRetryMethods: () => void
   selectedStore?: PosStore

@@ -135,8 +135,11 @@ for (const [path, name] of [
   mock.module(`@/features/sales/components/${path}`, () => ({ [name]: Null }))
 }
 mock.module('@/features/sales/hooks/use-fullscreen', () => ({ useFullscreen: () => ({ isFullscreen: false, toggle: () => {} }) }))
-mock.module('@/features/sales/hooks/use-offline-order-sync', () => ({
-  useOfflineOrderSync: () => ({ orders: [], waitingOtherOwner: 0, retryNow: async () => {}, removeLocal: async () => {} }),
+// The queue lives in OfflineQueueProvider now; the page reads it with `usePosOfflineQueue` and hands it the store.
+const setActiveStoreId = mock((_storeId: string | null) => {})
+mock.module('@/features/offline/hooks/use-offline-queue', () => ({
+  usePosOfflineQueue: () => ({ orders: [], waitingOtherOwner: 0, retryNow: async () => {}, removeLocal: async () => {}, setActiveStoreId }),
+  useOfflineQueue: () => ({ queue: { orders: [], waitingOtherOwner: 0 }, needsLogin: false, lastSyncedAt: null, recentSynced: [], activeStoreId: null, setActiveStoreId, markNeedsLogin: () => {}, clearNeedsLogin: () => {} }),
 }))
 mock.module('@/features/sales/hooks/use-pos-barcode-handler', () => ({
   usePosBarcodeHandler: () => ({ isScanning: false, handleScan: () => {}, scanInputRef: { current: null } }),

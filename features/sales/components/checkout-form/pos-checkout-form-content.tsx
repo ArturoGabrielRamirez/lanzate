@@ -83,7 +83,7 @@ export function PosCheckoutFormContent({
   const [showConfirm, setShowConfirm] = useState(false)
   // Methods, settings and sale number come preloaded (nothing is requested from here). `error`
   // offers no methods, `offline` offers all six (spec 4.6)
-  const { checkoutSettings, orderNumber, branchPaymentMethods, methodsStatus, reloadMethods } = usePosCheckoutData(storeId)
+  const { checkoutSettings, orderNumber, branchPaymentMethods, methodsStatus, reloadMethods, usingSavedData } = usePosCheckoutData(storeId)
   // A row whose method is no longer offered moves to the first one that is
   useReconcilePaymentRows(branchPaymentMethods, checkoutSettings?.fiadoEnabled)
   // Expired-lot units the cashier is asked about / already agreed to sell (point 11)
@@ -222,6 +222,24 @@ export function PosCheckoutFormContent({
     && (!isCustomerRequired || hasCustomerData)
     && !waitsForMpQr
     && digitalEmailOk
+
+  // Why the confirm button is disabled, one reason at a time (the first that applies). Only the
+  // causes the cashier fixes in this dialog and that show no notice of their own are listed.
+  const blockedReasonKey = canSubmit
+    ? null
+    : isCustomerRequired && !hasCustomerData
+      ? 'customer'
+      : waitsForMpQr
+        ? 'waitingMpQr'
+        : !digitalEmailOk
+          ? 'digitalEmail'
+          : !isDeliveryValid
+            ? 'deliveryAddress'
+            : needsDeposit
+              ? 'deposit'
+              : !isPaymentValid
+              ? 'payment'
+              : null
 
   const handleComplete = useCallback(async (justConfirmedIds?: string[]) => {
     if (submittingRef.current) return
@@ -509,6 +527,7 @@ export function PosCheckoutFormContent({
             branchPaymentMethods={branchPaymentMethods}
             checkoutSettings={checkoutSettings}
             methodsStatus={methodsStatus}
+            usingSavedData={usingSavedData}
             onRetryMethods={reloadMethods}
             selectedStore={selectedStore ?? undefined}
             mpFeeRate={selectedStore?.mpFeeRate}
@@ -571,7 +590,10 @@ export function PosCheckoutFormContent({
               endIcon={<InlineShortcut keys={['Esc']} />}
               data-footer-align="start"
             />
-            <ActionButton action="next" size="lg" onClick={() => setShowConfirm(true)} disabled={!canSubmit}>
+            <ActionButton action="next" size="lg" onClick={() => setShowConfirm(true)}
+              disabled={!canSubmit}
+              tooltip={blockedReasonKey ? t(`store.sales.pos.checkout.blocked.${blockedReasonKey}`) : undefined}
+            >
               {waitsForMpQr
                 ? t('store.sales.pos.checkout.waitingMpQr')
                 : t('store.sales.pos.checkout.confirm')}
