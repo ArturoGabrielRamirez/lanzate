@@ -12,19 +12,19 @@ Diseño en `spec.md` (las referencias `§` apuntan a sus secciones). Cada etapa 
 
 ## Etapa 1 (1a): Navi, conversaciones (L-07-01, H-C-04)
 
-Estado: pendiente
+Estado: hecha (2026-12-12, commit de la etapa 1; prueba manual pendiente hasta decidir si Navi sale en el lanzamiento, ver reviews/stage-1-tests-1.md)
 Depende de: nada
 Objetivo: el historial y la lectura de conversaciones piden sesión y acceso a la tienda, y cada persona ve solo sus conversaciones.
 
 Tareas:
-- [ ] `features/ai-assistant/schemas/list-conversations.schema.ts` y `load-conversation-history.schema.ts` (nuevos): Yup de entrada (§4.1, §4.2).
-- [ ] `features/ai-assistant/data/find-conversation-for-user.data.ts` (nuevo) y su export en `features/ai-assistant/data/index.ts`.
-- [ ] `features/ai-assistant/data/list-conversations-for-store.data.ts`: recibir `userId` y filtrar `where: { storeId, userId }`.
-- [ ] `features/ai-assistant/types/ai-assistant.types.ts`: `ListConversationsForStoreParams` suma `userId`.
-- [ ] `features/ai-assistant/actions/list-conversations.action.ts`: `requireAuth`, `getNaviStoreAccessData`, `STORE_ERROR_MESSAGES.NOT_FOUND`.
-- [ ] `features/ai-assistant/actions/load-conversation-history.action.ts`: sesión, conversación propia, acceso vigente a su tienda.
-- [ ] `panel-views/conversation-list-view.tsx` y `conversation-read-view.tsx`: ante error, texto fijo traducido; clave `aiAssistant.history.loadError` en `messages/es.json` y `messages/en.json`, al lado de las claves hermanas.
-- [ ] Grep: no quedan llamadores con los argumentos viejos y `getConversationMessagesData` no se modificó.
+- [x] `features/ai-assistant/schemas/list-conversations.schema.ts` y `load-conversation-history.schema.ts` (nuevos): Yup de entrada (§4.1, §4.2).
+- [x] `features/ai-assistant/data/find-conversation-for-user.data.ts` (nuevo) y su export en `features/ai-assistant/data/index.ts`.
+- [x] `features/ai-assistant/data/list-conversations-for-store.data.ts`: recibir `userId` y filtrar `where: { storeId, userId }`.
+- [x] `features/ai-assistant/types/ai-assistant.types.ts`: `ListConversationsForStoreParams` suma `userId`.
+- [x] `features/ai-assistant/actions/list-conversations.action.ts`: `requireAuth`, `getNaviStoreAccessData`, `STORE_ERROR_MESSAGES.NOT_FOUND`.
+- [x] `features/ai-assistant/actions/load-conversation-history.action.ts`: sesión, conversación propia, acceso vigente a su tienda.
+- [x] `panel-views/conversation-list-view.tsx` y `conversation-read-view.tsx`: ante error, texto fijo traducido; clave `aiAssistant.history.loadError` en `messages/es.json` y `messages/en.json`, al lado de las claves hermanas.
+- [x] Grep: no quedan llamadores con los argumentos viejos y `getConversationMessagesData` no se modificó.
 
 Criterio de terminado:
 - Las 2 acciones devuelven `hasError` sin sesión; con otra tienda u otra persona dan `errors.store.notFound`.
