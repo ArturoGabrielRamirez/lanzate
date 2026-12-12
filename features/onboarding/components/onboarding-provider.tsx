@@ -1,10 +1,11 @@
 'use client';
 
 import { NextStep, NextStepProvider } from 'nextstepjs';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { OnboardingPointerSync } from '@/features/onboarding/components/onboarding-pointer-sync';
 import { OnboardingTourCard } from '@/features/onboarding/components/onboarding-tour-card';
+import { OnboardingReplayContext } from '@/features/onboarding/contexts/onboarding-replay-context';
 import { OnboardingUserContext } from '@/features/onboarding/contexts/onboarding-user-context';
 import { TOUR_CLAIM_IDS } from '@/features/onboarding/guides/constants/guide-ids.constants';
 import { GuideManagerProvider, useGuideManager } from '@/features/onboarding/guides/providers/guide-manager-provider';
@@ -87,16 +88,21 @@ export function OnboardingProvider({
     () => ({ userId, hasAnyStore, hasOwnStore, isRecentAccount }),
     [userId, hasAnyStore, hasOwnStore, isRecentAccount],
   );
+  // "Replay tour" request: set by startTour, consumed by OnboardingAutoStart once the tour starts.
+  const [replayRequested, setReplayRequested] = useState(false);
+  const replayValue = useMemo(() => ({ replayRequested, setReplayRequested }), [replayRequested]);
 
   return (
     <OnboardingUserContext.Provider value={userValue}>
-      <GuideManagerProvider>
-        <StoreCreatedGuideProvider>
-          <OnboardingTourHost steps={steps} userId={userId}>
-            {children}
-          </OnboardingTourHost>
-        </StoreCreatedGuideProvider>
-      </GuideManagerProvider>
+      <OnboardingReplayContext.Provider value={replayValue}>
+        <GuideManagerProvider>
+          <StoreCreatedGuideProvider>
+            <OnboardingTourHost steps={steps} userId={userId}>
+              {children}
+            </OnboardingTourHost>
+          </StoreCreatedGuideProvider>
+        </GuideManagerProvider>
+      </OnboardingReplayContext.Provider>
     </OnboardingUserContext.Provider>
   );
 }
