@@ -16,6 +16,7 @@ Una fila por cambio, como el historial de `agent-os/refactor-log.md`. Estado: **
 | 26/11/2026 | `order-confirmation-email` | Mail de confirmación de pedido al comprador, también invitado | Privacidad (finalidades y base legal de los mails transaccionales) | anotado (§14.4) |
 | 25/11/2026 | PR #568 y #570 | Formulario y panel de solicitudes de arrepentimiento | Doc. 05 y sección 13 | anotado (§13, §14.5) |
 | 02/12/2026 | PR #587 (sección 14) | Inicio de sesión con Facebook deshabilitado hasta verificar la empresa en Meta | Privacidad y Cookies (nombran a Facebook/Meta) | anotado (§14.6) |
+| 12/12/2026 | `2026-12-08-first-time-guidance` / `feature/first-time-guidance` | Marcas de "ya vi esta guía" en `localStorage` (almacenamiento del navegador, por usuario, sin datos personales más que el id de cuenta en el nombre de la clave). Siguen el formato de la marca del recorrido que ya existía (`onboarding-tour-completed-<guía>-<id>`). Verificado en el código: al **eliminar la cuenta** se vacía todo `localStorage` (`clear-device-after-account-deletion.ts`), así que se borran; al **cerrar sesión** solo se borran las claves `pos:*` (`list-clear-targets.ts`), así que estas marcas quedan en el aparato, igual que la del recorrido de hoy | Cookies/almacenamiento (doc. 03) y Privacidad; ver §15, que ya describe el almacenamiento local | anotado (§15) |
 
 ## 1. Nuevo tipo de documento por tienda: política de devoluciones (y arrepentimiento)
 

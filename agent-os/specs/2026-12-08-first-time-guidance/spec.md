@@ -373,6 +373,19 @@ Las etapas 3 y 4 dependen de la 1 y comparten `ConceptExplainer` / `ConceptHelpB
 - La **auditoría manual con cuenta nueva** de la etapa 1 de `tasks.md` queda reducida a lo que resuelve un "a verificar" de G1 a G4; la hace el usuario (ningún agente maneja el navegador) y **no condiciona el cierre de la etapa 1**. Lo demás de la auditoría original (vacíos de nueve pantallas, alta de cuenta G16, tabla de G14) pasa a la rama de G5 a G16.
 - Forma de volver a ver "tienda lista" (D4) y tarjeta B desde la barra de la tienda (D2).
 
+## Lo que cambió al implementar
+
+Etapa 1 (revisión de código 1, 2026-12-12; informe `reviews/stage-1-code-review-1.md`):
+
+- `TOUR_CLAIM_IDS` (`dashboard-tour`, `operations-tour`) en `guide-ids.constants.ts`: ids de reclamo de los dos tours, separados de `GUIDE_IDS` porque los tours conservan sus marcas (`dashboard`, `operations`) y no pasan por `guideStorageId`. Mismos ids que nombra §4.3.
+- `useFirstTimeGuide` recibe además `priority`, obligatoria cuando `overlay: true` (tipo unión; sin `overlay` no se pasa): el gestor necesita la prioridad de cada guía superpuesta y el hook es quien reclama. Sin valor por defecto (vuelta 2).
+- `isReady` también exige `userId !== ''` (el contexto por defecto no tiene usuario): sin usuario no hay marca que leer ni guía que mostrar.
+- `isRecentAccount(createdAt, now?)` vive en `features/onboarding/guides/utils/is-recent-account.ts` (puro, testeable); el shell lo llama.
+- `GuideDialog` llama primero a `onDismiss()` y ejecuta `primaryAction.onClick()` ya cerrado el diálogo (en `onCloseAutoFocus`, con un temporizador de respaldo de 400 ms para el drawer móvil). Así el `click()` de «Crear mi tienda» (§4.5) no abre el formulario encima del diálogo.
+- `onboarding-storage.ts` tiene un respaldo en memoria (`Set` de módulo): sin `localStorage` utilizable la guía igual se cierra en la sesión y reaparece al recargar. Cerrado en la vuelta 2.
+
+---
+
 ## Cambios por revisión 4
 
 Informe: `reviews/plan-review-4.md` (0 bloqueantes, 0 importantes, 4 menores). Sin decisiones de usuario nuevas; orden de etapas y D1 a D4 sin cambios.
