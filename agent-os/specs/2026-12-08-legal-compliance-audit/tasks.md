@@ -223,7 +223,7 @@ Estado: hecha (2026-12-12)
 ---
 
 ## Etapa 12: Consolidado
-Estado: pendiente
+Estado: hecha (2026-12-12; falta segunda lectura del coordinador sobre L-09-01 a L-09-07)
 **Depende de**: Etapas 6 y 11 (o de las áreas del orden mínimo, ver spec sección 12; en ese caso el consolidado corre parcial, solo con las áreas hechas)
 **Objetivo**: una matriz única «texto dice / app hace / brecha» con severidad y esfuerzo, sin contradicciones entre áreas.
 

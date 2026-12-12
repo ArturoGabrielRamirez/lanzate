@@ -263,3 +263,10 @@ Las cuatro áreas quedaron «aprobada con correcciones» (0% a 9,7% erróneas; 6
 - L-06-06: la edad se exige al dar sesión en el dominio de una tienda (`issue-store-session.service.ts:116-126`); la brecha se acota a `/u` y a las acciones con sesión del dominio raíz. Se mantiene «bloquea lanzar» para esos casos (decisión del coordinador).
 - L-06-03: el error de id de reseñas queda probado por el schema (`User.id` cuid vs `supabaseId`); falta solo prueba de ejecución.
 - L-08-08: «Mi plan» muestra «Tokens IA por mes» que solo el escaneo y «crear con IA» hacen cumplir; Navi y el bot solo cuentan. Refuerza «bloquea cobrar».
+
+## Consolidado y PR #595 (2026-12-12)
+
+- `00-consolidado.md` escrito: 131 brechas consolidadas de 146 (14 uniones), 33 «bloquea lanzar», 18 «bloquea cobrar». Subió el coordinador: L-01-02, L-01-09, L-01-25, L-05-07, L-08-01, L-08-03, L-08-06 (verificadas).
+- `dev` avanzó a v0.117.0 (PR #595, offline y PWA). Informe `09-cambios-posteriores-pr595-offline.md`: L-09-01 a L-09-07 (6 corregir pronto, 1 puede esperar); L-02-09 pasa a parcial; L-02-04 se agranda.
+- Decisión de Arturo (2026-12-12): las ramas de código se planean al final, con toda la auditoría hecha; el consolidado sección 13 las recuerda.
+
