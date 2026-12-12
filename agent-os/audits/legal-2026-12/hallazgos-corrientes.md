@@ -144,3 +144,110 @@ Las cuatro áreas quedaron «aprobada con correcciones» (0% erróneas; 4,1% a 9
 - L-01-31 / L-02-06: Google Maps solo corre en el panel interno de sucursales; los terceros que ven datos de visitantes son DiceBear, Unsplash y staticimgly.com. El enlace «Preferencias de cookies» está en un solo pie en uso.
 - L-05-03: confirmado por lectura; caso extra: checkout abandonado deja el id pisado. El único freno posible es que MP cancele el preapproval viejo (no comprobado).
 - Siguen «no verificado» (consolas): `cron.job` de anonimización, panel de Supabase Auth, cookies de BotID, buckets públicos, copias.
+
+## Ola B: área 8, IA y WhatsApp (informe `08-ia-y-whatsapp.md`, borrador)
+
+Qué va a Gemini: texto de Navi (hasta 4000 caracteres, últimos 15 mensajes), nombre e ID de tienda, permisos y resultados de herramientas (productos, sucursales, ventas e ingresos de 30 días, top 5). Sin datos de compradores. Foto solo en el escaneo de producto, en memoria. WhatsApp: texto del comprador, nunca el número; bot solo de lectura. Plan de Google y uso para entrenar: no verificado.
+
+| ID | Qué | Severidad propuesta | Estado |
+|---|---|---|---|
+| L-08-01 | Sin aviso de IA ni de errores en Navi; el prompt prohíbe decir «IA»; Navi edita precio y stock sin confirmar | corregir pronto (duda con bloquea lanzar) | nuevo |
+| L-08-02 | Bot de WhatsApp sin aviso de privacidad, IA ni terceros en el primer mensaje; sin consentimiento | bloquea lanzar (duda, condicionada; 07 #50) | nuevo |
+| L-08-03 | Número y mensajes de WhatsApp sin plazo ni STOP ni canal de derechos (`whatsapp.constants.ts:7-12`) | corregir pronto (duda con bloquea lanzar) | nuevo |
+| L-08-04 | «Cierre por inactividad y resumen» no existe; `/api/ai/evict` sin programar, 7 días para todos | corregir pronto | nuevo |
+| L-08-05 | Baja de cuenta y cierre de tienda no tocan conversaciones de Navi ni de WhatsApp | corregir pronto | nuevo |
+| L-08-06 | La landing promete horarios, envíos, alertas de stock y ventas «de la semana» que no existen | corregir pronto (duda con bloquea lanzar) | nuevo |
+| L-08-07 | El bot atiende cualquier subdominio, incluso tiendas cerradas, sin ajuste por tienda | corregir pronto | nuevo |
+| L-08-08 | Dos tablas de límites sobre el mismo contador (tarjeta 10/200/2000 vs Navi 20/100/1000); cualquiera agota la cuota del dueño por el bot | bloquea cobrar (duda) | nuevo |
+| L-08-09 | Plan de Google y uso para entrenar sin verificar; sin aviso en escaneo ni «crear con IA» (07 #51) | bloquea lanzar (duda, condicionada) | nuevo |
+| L-08-10 | Transferencia a Google y Meta sin mecanismo visible (extiende L-01-29) | corregir pronto (duda, condicionada) | nuevo |
+| L-08-11 | Un número de WhatsApp queda atado a la primera tienda | puede esperar | nuevo |
+| L-08-12 | Escaneo y «crear con IA» no figuran en las finalidades de Privacidad | corregir pronto | nuevo |
+| L-08-13 | El texto promete resúmenes de conversación que no se generan | puede esperar | nuevo |
+| L-08-14 | Cuatro modelos de Gemini con valores fijos y una sola variable que cambia dos | puede esperar | nuevo |
+| H-08-a | Webhook de WhatsApp sin límite por número y procesa en segundo plano sin `waitUntil` (lectura, no probado) | pasa al área 7 | nuevo |
+| H-08-b | El QR del bot precarga «Hola! Quisiera hacer una consulta sobre {subdominio}» y el resolvedor toma «quisiera» como subdominio (no es legal; no probado) | no legal, anotar | nuevo |
+
+Preguntas para Arturo: ¿la clave de Gemini es de plan gratuito o pago y qué modelo corre en producción? ¿cuánto conservar conversaciones? ¿ajuste por tienda para habilitar el bot o abierto a todas?
+
+## Ola B: área 4, Términos del titular (informe `04-terminos-titular-de-tienda.md`, borrador)
+
+Cotejadas las 20 cláusulas de `provisional/01` contra el código (sección 3.1). Referencia sin repetir: L-01-09, L-01-28, L-05-01, L-05-02, L-05-08, L-05-10, L-05-16, L-07-08, L-07-11.
+
+| ID | Qué | Severidad propuesta | Estado |
+|---|---|---|---|
+| L-04-08 | El titular de Lanzate no figura en pie, landing ni mails | bloquea lanzar (condicionada a la norma de identificación del proveedor) | nuevo |
+| L-04-09 | `provisional/01:88` conserva el marcador `[ver punto a validar]` aunque el README dice que no quedan | bloquea lanzar | nuevo |
+| L-04-01 | Cl. 7.2 promete aviso por mail y en la app con 30 días; no existe aviso masivo ni fecha de vigencia | bloquea cobrar | nuevo |
+| L-04-03 | `/accept-terms` no ofrece salida ni baja, aunque 7.3 lo promete | bloquea cobrar | nuevo |
+| L-04-04 | El porcentaje de comisión no se ve antes de operar; no hay página pública de planes (6.2 remite a ella) | bloquea cobrar | nuevo (une con L-05-08) |
+| L-04-05 | Dos tablas de tope de IA sobre el mismo contador (20/100/1000 vs 10/200/2000) | bloquea cobrar | une con L-08-08 |
+| L-04-13 | Cerrar una tienda no toca la suscripción; el cierre forzado no avisa a compradores con pedidos abiertos | bloquea cobrar | nuevo |
+| L-04-14 | Se vende «soporte prioritario» sin canal ni plazo | bloquea cobrar | nuevo |
+| L-04-02 | Sin historial del texto aceptado (`LegalContent` se pisa; `User` guarda solo el último) | corregir pronto | une con L-01-09 |
+| L-04-06 | «Mi plan» omite cajas por sucursal y atributos por producto; nombres de plan inconsistentes | corregir pronto | nuevo |
+| L-04-10 | Sin botón de denuncia, suspensión ni herramienta de agente | corregir pronto | nuevo |
+| L-04-11 | Subdominios `lanzate`, `mercadopago`, `google`, `facebook` no reservados | corregir pronto | nuevo |
+| L-04-16 | Un solo texto legal para todos los idiomas (falta columna `locale`, branch-plan:428) | corregir pronto | nuevo |
+| L-04-07 | Baja de comisión a 1% | puede esperar | decidido, rama aparte |
+| L-04-12 | Logos de terceros en la landing, incluido Facebook (login deshabilitado) | puede esperar | nuevo |
+| L-04-15 | No se pueden exportar productos, pedidos ni clientes | puede esperar | nuevo |
+| L-04-17 | El código no distingue país ni moneda | puede esperar | nuevo |
+
+Comisión 2%→1%: ningún texto legal de `agent-os/legal/` escribe el porcentaje (Términos sin cambio). A tocar en la app: constante `FREE` (`commission.constants.ts:14-18`), `commissionNote` (`es.json:3597`, `en.json:3588`), comentarios, `.env.example:167-171` y `commissionNoFee` (dice «plan PRO»). Cl. 7.4 permite aplicar de inmediato lo que solo beneficia al titular. Decidir desde cuándo rige para links de pago ya creados.
+
+Pendientes de branch-plan: legales sin historial (:427, a medias); comisión visible solo con MP conectado (:297); moderación de reseñas (:735-748, `createReviewAction` sin llamador); faltan columna `locale` (:428), limpieza de datos personales (:429), lista de espera con mail masivo (:435, :655), exportación CSV de pedidos (:391), base de pruebas para los 49 tests de integración (:666). Desactualizado: `branch-plan.md:301` marca notifications-ui pendiente y ya existe (`:60`). Sin rama en ningún archivo: cierre de tienda, aviso masivo, denuncias, marcas, página pública de planes, suspensión.
+
+Preguntas para Arturo: ¿qué texto y versión hay publicados hoy en `LegalContent` y en qué versión está cada titular (consola)? ¿qué tope de IA rige? ¿se promete «soporte prioritario» y con qué canal? ¿página pública de planes con comisión visible antes de registrarse?
+
+## Ola B: área 3, compra en tienda (informe `03-compra-en-tienda.md`, borrador)
+
+Zona de Horacio (tienda pública): todo cambio que la toque va marcado en la sección 8 del informe.
+
+| ID | Qué | Severidad propuesta | Estado |
+|---|---|---|---|
+| L-03-01 | Checkout no guarda versión ni fecha de las condiciones aceptadas (`checkout-form.tsx:415-420`, `:228-243`); las condiciones de la tienda se pisan sin historial | bloquea lanzar (duda, condicionada) | nuevo |
+| L-03-02 | Si la tienda no cargó condiciones, se «acepta» un texto genérico | bloquea lanzar (duda) | nuevo |
+| L-03-03 | El comprador no ve razón social, CUIT ni domicilio de la tienda; `Store` no tiene esos campos | bloquea lanzar (condicionada) | nuevo |
+| L-03-04 | Sin política de devoluciones por tienda (solo `SALES_TERMS`) ni marco general (cl. 20.4), sin enlace en pie ni checkout | bloquea lanzar (duda) | nuevo |
+| L-03-05 | Arrepentimiento solo en el pie o una franja; sin enlace desde seguimiento ni «Mis pedidos» | bloquea lanzar (condicionada a Disp. 954/2025) | nuevo |
+| L-03-06 | La tienda no puede responder ni cambiar el estado de un arrepentimiento (etapa 2b sin hacer); sin pedido verificado no avisa a la tienda; el comprador no recibe aviso de resolución | bloquea lanzar (duda) | nuevo |
+| L-03-16 | Plazo de arrepentimiento: la app y los textos dicen 10 días; la fuente abierta muestra el texto original de 1993 con 5 en el art. 34 (texto vigente no comprobado) | bloquea lanzar (condicionada a confirmar la norma) | nuevo |
+| L-03-07 | Seguimiento público con solo el `orderId` expone montos, ítems y datos de cobro (alias, CBU, titular), sin límite de consultas | corregir pronto | nuevo |
+| L-03-08 | Reclamo de pedidos por mail sin comprobar correo confirmado (igual a L-07-13) | corregir pronto (condicionada) | une con L-07-13 |
+| L-03-09 | Sin consentimiento ni renuncia al arrepentimiento para contenido digital; enlace real externo y compartible | corregir pronto (condicionada) | nuevo |
+| L-03-10 | «Quién responde», soporte de Lanzate, enlace a defensa del consumidor y privacidad solo en la página de arrepentimiento | corregir pronto | nuevo |
+| L-03-11 | Ticket «Comprobante de Venta» sin leyenda de no fiscal ni datos de la tienda | corregir pronto | nuevo |
+| L-03-12 | Sin mail al comprador al cancelar, reembolsar o resolver arrepentimiento | corregir pronto | nuevo |
+| L-03-13 | Ficha muestra precio sin IVA («+ IVA»), recargo por medio de pago y vigencia de oferta recién en el checkout | corregir pronto (condicionada) | nuevo |
+| L-03-14 | Sin plazos de entrega ni dónde cargarlos | corregir pronto (condicionada) | nuevo |
+| L-03-15 | Moneda fija en ARS y sin país en la dirección | puede esperar | nuevo |
+
+Cruces: `/withdrawal` sigue fuera de la lista `protect` de BotID (L-07-09); el mail de arrepentimiento a la tienda sale solo al dueño; no hay formulario de reseñas ni botón «Denunciar» (área 6). Desactualizados en planes: el reembolso parcial por ítem ya está hecho; `branch-plan.md` no menciona el arrepentimiento. No verificado: `sendEmail` en `app/api/mercadopago/route.ts:146`.
+
+Preguntas para Arturo: ¿se aprueba cargar una plantilla de condiciones y devoluciones por defecto en la app? (pisa zona de Horacio, requiere migración). Para la abogada: plazo vigente de arrepentimiento (5 o 10 días), si alcanza un enlace en el pie, email obligatorio en el formulario, consentimiento para contenido digital, datos de identificación del vendedor y plazo de entrega obligatorios.
+
+## Ola B: área 6, contenido de usuarios y capa social (informe `06-contenido-de-usuarios-y-capa-social.md`, borrador)
+
+Zona de Horacio (capa social, `/u`, tienda pública). El informe incluye 2.x (PS-01 a PS-19) y 9.2 «Decisiones de diseño previas a los comentarios» (D-C1 a D-C17). Sin acceso a la web: todas las normas «a confirmar».
+
+| ID | Qué | Severidad propuesta | Estado |
+|---|---|---|---|
+| L-06-01 | Sin canal de denuncia; el contacto de los textos es una casilla personal con plazo «razonable» (01 cl. 20.6 promete botón) | bloquea lanzar (duda, condicionada) | nuevo |
+| L-06-02 | Lanzate no tiene herramienta ni registro para retirar o suspender contenido; solo editando la base a mano | corregir pronto (duda con bloquea lanzar) | nuevo |
+| L-06-03 | Reseñas a medias: sin UI para crearlas, nadie mueve `ReviewStatus`; `createReviewAction` compara `authUser.id` con `order.userId` (lectura, no probado) | corregir pronto | nuevo |
+| L-06-04 | Interruptores no dicen que se publican compras y seguimientos; el contador de me gusta se ve aunque el interruptor esté apagado (suma a L-01-06 y L-01-07) | bloquea lanzar (duda, condicionada) | nuevo |
+| L-06-05 | Seguimientos incompletos: campana de solicitudes oculta (`SHOW_FOLLOW_REQUESTS_BELL = false`), rechazar borra y permite reenviar sin límite, sin quitar seguidor ni bloquear | corregir pronto | nuevo |
+| L-06-06 | La edad de 18 solo se comprueba al aceptar términos; me gusta, seguir y reseñar solo piden sesión y `/u` no la exige | bloquea lanzar (duda, condicionada) | nuevo |
+| L-06-07 | `LikeEvent` guarda quién dio me gusta a qué, sin plazo, lector ni purga, para una «reputación» que ningún texto declara | corregir pronto | nuevo (hablar con Horacio) |
+| L-06-08 | Reputación de compradores para dueños y empleados anunciada, no existe en el código | puede esperar | decidir antes de construirla |
+| L-06-09 | Ningún texto cubre el contenido de compradores ni la capa social (licencia, responsabilidad, feed, `LikeEvent`) | corregir pronto | nuevo |
+| L-06-10 | Interruptor y pestaña «Comentarios» prometen una función inexistente; `showComments` nace en `true` | corregir pronto | nuevo |
+| L-06-11 | La reseña viaja completa al navegador (`userId`, `orderId`); `limit` sin tope | puede esperar | nuevo |
+| L-06-12 | Mail de soporte lleva nombre, email y mensaje del visitante en la URL; mensaje sin máximo de largo | puede esperar | nuevo |
+| L-06-13 | Reseñas siguen públicas tras la baja; el perfil sigue público durante los 30 días de gracia | corregir pronto (condicionada) | nuevo |
+| L-06-14 | Flyer sin brecha firme; nota sobre el material descargado | puede esperar | nuevo |
+
+Notas: `branch-plan.md` no tiene entradas desde v0.105.38 ni nada de la capa social; no hay spec de Horacio para el PR #594; `launch-roadmap-2026-11.md:116` (R-37) dice «ya hay tablas de comentarios» y es falso (Grep de `Comment|Report|Block|Flag` en el modelo: 0); `legal/06` no tiene filas de la capa social. Lanzamiento público previsto para el 14 al 18 de diciembre.
+
+Decisiones para Arturo y Horacio: ¿perfil privado por defecto? ¿edad exigida en toda la capa social? ¿se oculta la pestaña e interruptor de «Comentarios» hasta que existan? ¿finalidad y plazo de `LikeEvent`? ¿qué se hace con la reputación anunciada? ¿hay reseñas o perfiles reales en producción?
