@@ -502,6 +502,13 @@ Etapa 3b (revisión de código 1, 2026-12-12; informe `reviews/stage-3b-code-rev
 - Con el «?» del paso 1 en el panel en línea de `max-h-[30dvh]`, el diagrama de tres cajas en columna ya no entra entero en la mayoría de las pantallas: el panel hace scroll interno (la nota del paso 1 ya dice «(opcional)»). Anotado como menor.
 - Si hay dos `CreateStoreForm` montados (por ejemplo el botón y el atajo N en `/stores`), cada uno monta su `StoreModelDialog` cerrado; solo se abre el del que recibió el clic.
 
+Etapa 5, correcciones de la prueba manual (revisión de código 3, 2026-12-13; informes `reviews/stage-5-manual-1.md` y `reviews/stage-5-code-review-3.md`):
+
+- El «?» del paso 1 de crear tienda vuelve a abrir contenido aparte, ahora en un `Dialog` global anidado (`StoreBranchHelpDialog`, `nested`), no en el panel en línea de la etapa 4 (`ConceptHelpToggle`/`ConceptHelpPanel` siguen solo en el paso 3 de crear producto). Clave nueva `onboarding.guides.dialog.close`.
+- El paso 1 tiene un solo aviso (`warning`) que fusiona «solo el nombre es obligatorio» con la nota de la sucursal principal (`storeBranch.note`); `StoreStepHint basicInfo description` ya no se usa en ese paso.
+- Paso 4: se quitó `fields.branchSetupHint` (repetía el aviso azul de `StoreStepHint`).
+- `BranchSetupChecklist` suma la prop `part` (`all` | `setup` | `payment`); Operaciones dibuja los avisos de medios de pago a todo ancho bajo la tarjeta de primer producto y las tarjetas de configuración en la fila de siempre.
+- Botón de la tarjeta de primer producto: `Button` global sin props de tamaño ni variante; acción del toast: `variant="outline"` con `ml-auto` y `classNames.content` `mr-4`.
 
 ---
 

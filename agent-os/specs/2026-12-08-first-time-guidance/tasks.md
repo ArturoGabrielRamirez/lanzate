@@ -315,7 +315,7 @@ Prueba manual (la hace el usuario), en `es` y `en`, claro y oscuro:
 
 ## Etapa 5: G4, "cargá tu primer producto" y cierre
 
-Estado: hecha (2026-12-12, 2862ccd35)
+Estado: hecha (2026-12-13, ver commits de la etapa 5)
 Depende de: Etapa 4
 Objetivo: una tienda sin productos le dice a su dueño que lo siguiente es cargar el primero, en Operaciones y en la lista vacía.
 
