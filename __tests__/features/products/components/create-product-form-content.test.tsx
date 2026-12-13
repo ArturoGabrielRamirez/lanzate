@@ -25,7 +25,7 @@ import messages from '@/messages/es.json';
 import type { ReactNode } from 'react';
 
 // The action is a React element (the global Button), not Sonner's {label, onClick}
-type ToastOptions = { action?: ReactNode };
+type ToastOptions = { action?: ReactNode; classNames?: { content?: string } };
 const TOAST_ID = 'toast-1';
 const toastSuccess = mock((_message: string, _options?: ToastOptions) => TOAST_ID);
 const toastError = mock((_message: string) => {});
@@ -165,7 +165,7 @@ describe('success toast of the first product', () => {
     expect(button.className).not.toBe('');
   });
 
-  it('the action is the outlined ghost small Button, no longer the primary one', async () => {
+  it('the action is the outline small Button with ml-auto (right side), no longer ghost or primary', async () => {
     setup(true);
     await submit();
     const button = renderToastAction();
@@ -178,14 +178,25 @@ describe('success toast of the first product', () => {
         <Button variant="ghost" size="sm" className="border border-border">
           ghost-ref
         </Button>
+        <Button variant="outline" size="sm" className="ml-auto">
+          outline-ref
+        </Button>
       </>,
     );
     const primaryClass = getByRole('button', { name: 'primary-ref' }).className;
     const ghostClass = getByRole('button', { name: 'ghost-ref' }).className;
+    const outlineClass = getByRole('button', { name: 'outline-ref' }).className;
 
-    expect(button.className).toBe(ghostClass);
+    expect(button.className).toBe(outlineClass);
     expect(button.className).not.toBe(primaryClass);
-    expect(button.className).toContain('border-border');
+    expect(button.className).not.toBe(ghostClass);
+    expect(button.className.split(/\s+/)).toContain('ml-auto');
+  });
+
+  it('the toast text gets a right margin (classNames.content = mr-4) so it does not touch the button', async () => {
+    setup(true);
+    await submit();
+    expect(toastSuccess.mock.calls[0][1]?.classNames?.content).toBe('mr-4');
   });
 
   it('pressing the action closes the toast it lives in (by its id) and then navigates', async () => {

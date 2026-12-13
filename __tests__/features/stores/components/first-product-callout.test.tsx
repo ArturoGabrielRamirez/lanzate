@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 
 import { NavigationHarness } from '@/__tests__/helpers/navigation-harness';
 import { render } from '@/__tests__/helpers/render-with-intl';
+import { Button } from '@/features/global/components/button/button';
 import messages from '@/messages/es.json';
 
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
@@ -92,6 +93,22 @@ describe('FirstProductCallout', () => {
     expect(refresh).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'simulate-created' }));
     expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('the create button is the default-size global Button (no xs, no hand-written classes)', () => {
+    setup(0);
+    const button = screen.getByRole('button', { name: copy.cta });
+    cleanup();
+    const { getByRole } = render(
+      <>
+        <Button>default-ref</Button>
+        <Button size="xs">xs-ref</Button>
+      </>,
+    );
+    const defaultClass = getByRole('button', { name: 'default-ref' }).className;
+    const xsClass = getByRole('button', { name: 'xs-ref' }).className;
+    expect(xsClass).not.toBe(defaultClass);
+    expect(button.className).toBe(defaultClass);
   });
 
   it('re-rendered with productCount 1 (after the refresh) it disappears', () => {

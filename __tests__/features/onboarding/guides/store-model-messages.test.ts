@@ -109,3 +109,33 @@ describe('texts the stage 3b must set', () => {
     expect(en.onboarding.guides.storeCreated.created).toBe('We created its main branch {name} and its main cash register.');
   });
 });
+
+describe('stage 5 round 2: removed and new keys (es / en)', () => {
+  const get = (tree: unknown, path: string): unknown =>
+    path.split('.').reduce<unknown>((node, key) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[key] : undefined), tree);
+
+  it.each([
+    ['store.create.form.fields.branchSetupHint'],
+    ['store.create.form.steps.basicInfo.description'],
+  ])('%s is gone from es and en', (path) => {
+    expect(get(es, path)).toBeUndefined();
+    expect(get(en, path)).toBeUndefined();
+  });
+
+  it('the basicInfo step keeps its title in both languages', () => {
+    expect(get(es, 'store.create.form.steps.basicInfo.title')).toBe('Información Básica');
+    expect(get(en, 'store.create.form.steps.basicInfo.title')).toBe('Basic Information');
+  });
+
+  it('onboarding.guides.dialog.close exists: "Entendido" / "Got it", next to "later"', () => {
+    expect(es.onboarding.guides.dialog.close).toBe('Entendido');
+    expect(en.onboarding.guides.dialog.close).toBe('Got it');
+    expect(Object.keys(es.onboarding.guides.dialog).sort()).toEqual(['close', 'later']);
+    expect(Object.keys(en.onboarding.guides.dialog).sort()).toEqual(['close', 'later']);
+  });
+
+  it('the fused note starts with the "only the name is required" idea and keeps the <b> tag, es and en', () => {
+    expect(es.onboarding.guides.storeBranch.note.startsWith('Solo el nombre es obligatorio')).toBe(true);
+    expect(en.onboarding.guides.storeBranch.note.startsWith('Only the name is required')).toBe(true);
+  });
+});
