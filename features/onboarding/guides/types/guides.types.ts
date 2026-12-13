@@ -68,6 +68,29 @@ export interface ConceptExplainerProps {
   variant: ConceptVariant;
 }
 
+/** One of the three parts of the store model diagram; the tour lights them in this order. */
+export type StoreModelPart = 'store' | 'branch' | 'register';
+
+/** One of the six things a branch holds, each with its spot and its own hint. */
+export type StoreModelBranchItem = 'address' | 'hours' | 'stock' | 'delivery' | 'pickup' | 'counter';
+
+export interface PanaSpotProps {
+  className?: string;
+}
+
+export interface PanaSpotTileProps {
+  children: ReactNode;
+  /** Larger tile (the store card); the branch and register ones are the small size. */
+  size?: 'sm' | 'md';
+  /** Coral outline: marks the one that is always on (the counter). */
+  highlighted?: boolean;
+}
+
+export interface StoreModelBranchItemConfig {
+  key: StoreModelBranchItem;
+  Spot: (props: PanaSpotProps) => ReactNode;
+}
+
 /** What the "?" panel explains: one diagram (`storeBranch`) or the two tabs of product vs variant (`productModel`). */
 export type ConceptHelpVariant = 'storeBranch' | 'productModel';
 

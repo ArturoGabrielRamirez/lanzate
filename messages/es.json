@@ -100,14 +100,55 @@
       },
       "concept": {
         "storeBranch": {
+          "customersTag": "Lo que ven tus clientes",
           "store": "Tienda",
-          "storeHint": "Tu negocio en Lanzate: tu marca y tu tienda online.",
+          "storeUrl": "tumarca.lanzate.app",
+          "storeHint": "Es la cara visible: tu marca, tu catálogo y tu dirección online. Ahí te compran tus clientes.",
           "branch": "Sucursal",
-          "branchHint": "La parte operativa de tu tienda y su cara visible: la dirección, los horarios, el delivery y el retiro que ven tus clientes. Tu tienda arranca con una sucursal principal.",
           "mainBadge": "Principal",
+          "branchSubtitle": "Lo que manejás vos",
+          "branchHint": "Es lo operativo: de dónde sale el stock, cuándo atendés y cómo entregás. Tu tienda arranca con una sucursal principal.",
           "register": "Caja",
-          "registerHint": "Donde cobrás en el mostrador. Es opcional: podés vender sin caja y activarla cuando quieras.",
-          "optionalBadge": "Opcional"
+          "optionalBadge": "Opcional",
+          "registerSubtitle": "La abre quien cobra",
+          "registerHint": "Es opcional y lleva la cuenta de la plata: la abre quien cobra, registra lo que entra y sale, y al cerrar te dice cuánto debería haber.",
+          "registerOffTitle": "Sin caja",
+          "registerOffHint": "Vendés igual, online y en el mostrador. Solo no llevás la cuenta de la plata.",
+          "registerToggle": "Ver el ejemplo con caja o sin caja",
+          "exploreHint": "Pasá el mouse o tocá cada parte para ver qué es.",
+          "ledger": {
+            "opening": "Apertura",
+            "sales": "+ Ventas",
+            "supplier": "− Gastos",
+            "expected": "Hay"
+          },
+          "items": {
+            "address": {
+              "name": "Dirección",
+              "hint": "Dónde está la sucursal y dónde te encuentran tus clientes."
+            },
+            "hours": {
+              "name": "Horarios",
+              "hint": "Los días y las horas en que atiende la sucursal."
+            },
+            "stock": {
+              "name": "Stock",
+              "hint": "Cuánto tenés de cada producto en esta sucursal."
+            },
+            "delivery": {
+              "name": "Delivery",
+              "hint": "Si enviás los pedidos a domicilio."
+            },
+            "pickup": {
+              "name": "Retiro",
+              "hint": "Si tus clientes pueden pasar a buscar su pedido."
+            },
+            "counter": {
+              "name": "Mostrador",
+              "hint": "El punto de venta para cobrar en persona. Siempre está activo, con caja o sin caja.",
+              "always": "Siempre"
+            }
+          }
         },
         "productSimple": {
           "product": "Lámpara",

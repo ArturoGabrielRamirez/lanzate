@@ -96,14 +96,55 @@
       },
       "concept": {
         "storeBranch": {
+          "customersTag": "What your customers see",
           "store": "Store",
-          "storeHint": "Your business on Lanzate: your brand and your online store.",
+          "storeUrl": "yourbrand.lanzate.app",
+          "storeHint": "It is the public face: your brand, your catalog and your online address. That is where your customers buy.",
           "branch": "Branch",
-          "branchHint": "The operational side of your store and its public face: the address, the opening hours, the delivery and the pickup your customers see. Your store starts with a main branch.",
           "mainBadge": "Main",
+          "branchSubtitle": "What you run",
+          "branchHint": "It is the operational side: where the stock comes from, when you are open and how you deliver. Your store starts with a main branch.",
           "register": "Cash register",
-          "registerHint": "Where you take payments at the counter. It is optional: you can sell without one and turn it on whenever you want.",
-          "optionalBadge": "Optional"
+          "optionalBadge": "Optional",
+          "registerSubtitle": "Opened by whoever takes payments",
+          "registerHint": "It is optional and keeps track of the money: whoever takes payments opens it, it records what comes in and goes out, and when you close it, it tells you how much should be there.",
+          "registerOffTitle": "Without a cash register",
+          "registerOffHint": "You still sell, online and at the counter. You just do not keep track of the money.",
+          "registerToggle": "See the example with or without a cash register",
+          "exploreHint": "Hover or tap each part to see what it is.",
+          "ledger": {
+            "opening": "Opening",
+            "sales": "+ Sales",
+            "supplier": "− Costs",
+            "expected": "Total"
+          },
+          "items": {
+            "address": {
+              "name": "Address",
+              "hint": "Where the branch is and where your customers find you."
+            },
+            "hours": {
+              "name": "Hours",
+              "hint": "The days and hours the branch is open."
+            },
+            "stock": {
+              "name": "Stock",
+              "hint": "How much you have of each product at this branch."
+            },
+            "delivery": {
+              "name": "Delivery",
+              "hint": "Whether you deliver orders to your customers."
+            },
+            "pickup": {
+              "name": "Pickup",
+              "hint": "Whether your customers can come and pick up their order."
+            },
+            "counter": {
+              "name": "Counter",
+              "hint": "The point of sale to take payments in person. It is always on, with or without a cash register.",
+              "always": "Always"
+            }
+          }
         },
         "productSimple": {
           "product": "Lamp",

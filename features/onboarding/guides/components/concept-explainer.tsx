@@ -1,47 +1,13 @@
 'use client';
 
-import { ArrowDown, Banknote, Building2, Lamp, Shirt, Store, Tag } from 'lucide-react';
+import { ArrowDown, Lamp, Shirt, Tag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Text } from '@/features/global/components/typography/text/text';
+import { StoreModelDiagram } from '@/features/onboarding/guides/components/store-model-diagram';
 import type { ConceptExplainerProps } from '@/features/onboarding/guides/types/guides.types';
-
-/** Store -> branch (the main one, which Lanzate creates) -> cash register (optional). */
-function StoreBranchDiagram() {
-  const t = useTranslations('onboarding.guides.concept.storeBranch');
-
-  return (
-    <div className="flex min-w-0 flex-col items-center gap-2">
-      <BaseSurface variant="outline" padding="sm" rounded="none" className="flex w-full min-w-0 flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <Store className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <Text size="sm" weight="medium">{t('store')}</Text>
-        </div>
-        <Text size="caption">{t('storeHint')}</Text>
-      </BaseSurface>
-      <ArrowDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-      <BaseSurface variant="primary" padding="sm" rounded="none" className="flex w-full min-w-0 flex-col gap-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <Building2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <Text size="sm" weight="medium">{t('branch')}</Text>
-          <Badge variant="primary" size="sm">{t('mainBadge')}</Badge>
-        </div>
-        <Text size="caption">{t('branchHint')}</Text>
-      </BaseSurface>
-      <ArrowDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-      <BaseSurface variant="outline" padding="sm" rounded="none" className="flex w-full min-w-0 flex-col gap-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <Banknote className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <Text size="sm" weight="medium">{t('register')}</Text>
-          <Badge variant="muted" size="sm">{t('optionalBadge')}</Badge>
-        </div>
-        <Text size="caption">{t('registerHint')}</Text>
-      </BaseSurface>
-    </div>
-  );
-}
 
 const PRODUCT_VARIANT_KEYS = ['variant1', 'variant2', 'variant3'] as const;
 
@@ -109,12 +75,13 @@ function ProductSimpleDiagram() {
 
 /**
  * Small diagram that explains one concept of the app. One variant per concept, the same wherever it is
- * used (dialogs and the "?" panel). No animation (it is a drawing, not a hint that moves).
+ * used (dialogs and the "?" panel). The product ones are still drawings; the store one
+ * (`StoreModelDiagram`) runs a short tour and answers to hover, focus and tap.
  */
 export function ConceptExplainer({ variant }: ConceptExplainerProps) {
   switch (variant) {
     case 'storeBranch':
-      return <StoreBranchDiagram />;
+      return <StoreModelDiagram />;
     case 'productVariants':
       return <ProductVariantsDiagram />;
     case 'productSimple':
