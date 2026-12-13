@@ -13,8 +13,8 @@ import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 /**
  * POS Cash Shift Bar
  *
- * The cash shift next to the branch and the sale number (spec §6.1), in the
- * blueprint bar or in `PosHeader`. Reads `PosCashShiftProvider`, so it never
+ * The cash shift next to the store and branch (spec §6.1), in the POS
+ * context bar. Reads `PosCashShiftProvider`, so it never
  * fetches on its own:
  * - outside the flag, in "Sin cajas", or with the first load failed: nothing;
  * - loading: a skeleton;
@@ -24,6 +24,10 @@ import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
  * - a reload failed and there is no shift: "Sin turno" and "Abrir caja" next to "Reintentar"; with a shift on the device (opened
  *   without connection), the shift stays in "warning" next to "Reintentar" so it can still be closed.
  * No shortcut of its own (hallazgo 24).
+ *
+ * It lives in the POS context bar (`@container/pos-bar`), which decides how much text fits: the
+ * "desde ..." part only in a wide bar, the "Sin turno" tag from a medium one. "Abrir caja" and the
+ * register's name always stay.
  */
 export function PosCashShiftBar() {
   const t = useTranslations('store.cashRegisters.posBar');
@@ -49,7 +53,7 @@ export function PosCashShiftBar() {
   if (status === 'error' && !shift) {
     return (
       <div className="flex items-center gap-1.5">
-        <Badge size="sm" variant="warning" tooltip={t('loadError')}>{t('noShift')}</Badge>
+        <Badge size="sm" variant="warning" tooltip={t('loadError')} className="hidden @2xl/pos-bar:inline-flex">{t('noShift')}</Badge>
         {data?.canOperate && (
           <Button type="button" size="xs" startIcon={<Wallet className="size-3.5" />} onClick={() => setOpenDialogOpen(true)}>
             {t('openRegister')}
@@ -82,7 +86,10 @@ export function PosCashShiftBar() {
             className="max-w-56 truncate"
             tooltip={hasLoadError ? `${tooltip} · ${t('loadError')}` : tooltip}
           >
-            {t('withShift', { register: shift.register.name, openedAt: formatShiftOpenedAt(shift.openedAt) })}
+            <span className="@6xl/pos-bar:hidden">{shift.register.name}</span>
+            <span className="hidden @6xl/pos-bar:inline">
+              {t('withShift', { register: shift.register.name, openedAt: formatShiftOpenedAt(shift.openedAt) })}
+            </span>
           </Badge>
         </Button>
         {hasLoadError && (
@@ -96,7 +103,7 @@ export function PosCashShiftBar() {
 
   return (
     <div className="flex items-center gap-1.5">
-      <Badge size="sm" variant="warning">{t('noShift')}</Badge>
+      <Badge size="sm" variant="warning" className="hidden @2xl/pos-bar:inline-flex">{t('noShift')}</Badge>
       {data?.canOperate && (
         <Button type="button" size="xs" startIcon={<Wallet className="size-3.5" />} onClick={() => setOpenDialogOpen(true)}>
           {t('openRegister')}

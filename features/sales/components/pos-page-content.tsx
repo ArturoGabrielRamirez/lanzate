@@ -1,12 +1,11 @@
 'use client'
 
-import { Maximize2, ShoppingCart } from 'lucide-react'
+import { ShoppingCart } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
-import { PosCashShiftBar } from '@/features/cash-registers/components/pos/pos-cash-shift-bar'
 import { PosCashShiftGatePending } from '@/features/cash-registers/components/pos/pos-cash-shift-gate-pending'
 import { PosCashShiftRequiredState } from '@/features/cash-registers/components/pos/pos-cash-shift-required-state'
 import { PosCashShiftProvider } from '@/features/cash-registers/context/pos-cash-shift-context'
@@ -14,7 +13,6 @@ import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-sh
 import { usePosCashShiftDialogs } from '@/features/cash-registers/hooks/use-pos-cash-shift-dialogs'
 import type { OpenCashShiftResult } from '@/features/cash-registers/types/cash-registers.types'
 import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available'
-import { Button } from '@/features/global/components/button/button'
 import { Container } from '@/features/global/components/container'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import { IndustrialCard } from '@/features/global/components/industrial-card'
@@ -27,12 +25,10 @@ import { SavedDataBanner } from '@/features/offline/components/saved-data-banner
 import { usePosOfflineQueue } from '@/features/offline/hooks/use-offline-queue'
 import { getPosStockAvailabilityAction } from '@/features/sales/actions/get-pos-stock-availability.action'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
-import { PosBranchSelector } from '@/features/sales/components/pos-branch-selector'
 import { PosCartItems } from '@/features/sales/components/pos-cart-items'
 import { PosCheckoutFooter } from '@/features/sales/components/pos-checkout-footer'
+import { PosContextBar } from '@/features/sales/components/pos-context-bar'
 import { PosEmptyState } from '@/features/sales/components/pos-empty-state'
-import { PosHeader } from '@/features/sales/components/pos-header'
-import { PosHeaderIndicators } from '@/features/sales/components/pos-header-indicators'
 import { PosHideBottomNav } from '@/features/sales/components/pos-hide-bottom-nav'
 import { PosLastOrders } from '@/features/sales/components/pos-last-orders'
 import {
@@ -47,10 +43,8 @@ import {
   preloadPosLazyDialogs,
 } from '@/features/sales/components/pos-lazy-dialogs'
 import { PosOfflineQueueBanner } from '@/features/sales/components/pos-offline-queue-banner'
-import { PosSaleNumber } from '@/features/sales/components/pos-sale-number'
 import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
-import { PosStoreSelector } from '@/features/sales/components/pos-store-selector'
 import { PosTopProducts } from '@/features/sales/components/pos-top-products'
 import { POS_SALE_COMPLETED_EVENT } from '@/features/sales/constants/pos'
 import { useDeferredReady } from '@/features/sales/hooks/use-deferred-ready'
@@ -199,7 +193,7 @@ function PosPageContentInner() {
     setQuery,
   })
 
-  // Intercept store changes dispatched by PosStoreSelector.
+  // Intercept store changes dispatched by the context bar's selector (`usePosStoreChoice`).
   // If cart is empty, apply immediately. If not, show confirmation dialog.
   useEffect(() => {
     const handler = (e: Event) => {
@@ -431,48 +425,19 @@ function PosPageContentInner() {
     onOpenLastOrders: () => setLastOrdersOpen(true),
   })
 
-  // Non-fullscreen desktop: the store/branch/sale-number selectors and the
-  // connectivity + today's sales + fullscreen controls move into the
-  // blueprint's tag/rev bar instead of PosHeader, so they're null here to
-  // avoid mounting each selector's own data fetch twice (once in the bar,
-  // once in PosHeader) — see the header rendering below.
-  const showBlueprintBar = !isFullscreen && !isMobile
-  const blueprintTag = showBlueprintBar ? (
-    <>
-      <PosStoreSelector />
-      <PosBranchSelector />
-      <PosSaleNumber />
-      <PosCashShiftBar />
-    </>
-  ) : null
-  const blueprintRev = showBlueprintBar ? (
-    <>
-      <PosHeaderIndicators />
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        onClick={toggleFullscreen}
-        tooltip={t('enterFullscreen')}
-        className="text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800"
-        shortcutKey="F"
-      >
-        <Maximize2 className="w-4 h-4" />
-      </Button>
-    </>
-  ) : null
+  // Full screen and phone draw the page without the blueprint sheet; the context bar is the same in every mode
+  const showBlueprintFrame = !isFullscreen && !isMobile
 
   const mainContent = (
     <div className='flex flex-col gap-4 grow min-h-0'>
+      <PosContextBar
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={toggleFullscreen}
+        onOpenLastOrders={() => setLastOrdersOpen(true)}
+      />
       <PosOfflineQueueBanner queue={offlineQueue} onOpen={() => setOfflineQueueOpen(true)} />
       {/* Something on screen comes from the copy saved on the device: it disappears by itself when the server answers */}
       {savedAt && <SavedDataBanner savedAt={savedAt} />}
-      {(isFullscreen || isMobile) && (
-        <PosHeader
-          isFullscreen={isFullscreen}
-          onToggleFullscreen={toggleFullscreen}
-          onOpenLastOrders={isMobile ? () => setLastOrdersOpen(true) : undefined}
-        />
-      )}
       {startup === 'empty' ? (
         <PosNoSavedDataState onRetry={async () => {
             if (reloadStartup) return reloadStartup()
@@ -602,8 +567,8 @@ function PosPageContentInner() {
       {/* Holds page focus so OS-level scanner keystrokes reach the DOM, not browser chrome */}
       <input ref={scanInputRef} readOnly tabIndex={-1} className="sr-only" data-scan-input />
       <PosHideBottomNav />
-      {showBlueprintBar ? (
-        <BlueprintFrame tag={blueprintTag} rev={blueprintRev} wide fixedPadding fillHeight>
+      {showBlueprintFrame ? (
+        <BlueprintFrame wide fixedPadding fillHeight>
           <Container className='grow flex p-0' innerClassName='grow flex flex-col'>
             {mainContent}
           </Container>
@@ -714,9 +679,8 @@ function PosPageContentInner() {
 
 /**
  * The POS screen with its cash shift (cash registers §6.1): the provider is
- * mounted once here, above every piece that reads it — the bar and the
- * branch selector remount between the blueprint bar and `PosHeader`, the
- * shift does not.
+ * mounted once here, above every piece that reads it — the context bar
+ * remounts between the blueprint sheet and full screen, the shift does not.
  */
 function PosPageContentBody() {
   const { selectedStore } = useSelectedStore()

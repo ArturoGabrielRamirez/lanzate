@@ -3,8 +3,8 @@
  *
  * The REAL `PosStartupProvider`, `SelectedStoreProvider`, `SelectedBranchProvider`, the real
  * `usePosSelectionSync` and the real confirm dialog; the two server actions are replaced and
- * every other child of the page is a stub (as in pos-page-content-sale-event.test.tsx). The
- * store selector stub only shows which store the screen is on and dispatches the same
+ * every other child of the page is a stub (as in pos-page-content-sale-event.test.tsx). The context
+ * bar stub only shows which store the screen is on and dispatches the same
  * `pos:requestStoreChange` event the real one does.
  *
  * - empty cart: the change applies at once and asks only `getPosStoreDataAction`;
@@ -82,8 +82,8 @@ mock.module('@/features/sales/components/pos-checkout-footer', () => ({
 }))
 // Reads the screen's store through the real context and asks for a change as the real selector does
 let requestStore: ((store: PosStore) => void) | null = null
-mock.module('@/features/sales/components/pos-store-selector', () => ({
-  PosStoreSelector: () => {
+mock.module('@/features/sales/components/pos-context-bar', () => ({
+  PosContextBar: () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { useSelectedStore } = require('@/features/sales/hooks/use-selected-store')
     const { selectedStore } = useSelectedStore() as { selectedStore: PosStore | null }
@@ -152,15 +152,11 @@ mock.module('@/features/sales/components/checkout-form/pos-checkout-provider', (
   }),
 }))
 for (const [path, name] of [
-  ['pos-branch-selector', 'PosBranchSelector'],
   ['pos-cart-items', 'PosCartItems'],
   ['pos-empty-state', 'PosEmptyState'],
-  ['pos-header', 'PosHeader'],
-  ['pos-header-indicators', 'PosHeaderIndicators'],
   ['pos-hide-bottom-nav', 'PosHideBottomNav'],
   ['pos-offline-queue-banner', 'PosOfflineQueueBanner'],
   ['pos-offline-queue-drawer', 'PosOfflineQueueDrawer'],
-  ['pos-sale-number', 'PosSaleNumber'],
   ['pos-scan-fab', 'PosScanFab'],
   ['pos-search-results', 'PosSearchResults'],
   ['pos-top-products', 'PosTopProducts'],

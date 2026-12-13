@@ -118,18 +118,14 @@ mock.module('@/features/sales/components/checkout-form/pos-checkout-provider', (
   }),
 }))
 for (const [path, name] of [
-  ['pos-branch-selector', 'PosBranchSelector'],
   ['pos-cart-items', 'PosCartItems'],
+  ['pos-context-bar', 'PosContextBar'],
   ['pos-checkout-footer', 'PosCheckoutFooter'],
   ['pos-empty-state', 'PosEmptyState'],
-  ['pos-header', 'PosHeader'],
-  ['pos-header-indicators', 'PosHeaderIndicators'],
   ['pos-hide-bottom-nav', 'PosHideBottomNav'],
   ['pos-offline-queue-banner', 'PosOfflineQueueBanner'],
-  ['pos-sale-number', 'PosSaleNumber'],
   ['pos-scan-fab', 'PosScanFab'],
   ['pos-search-results', 'PosSearchResults'],
-  ['pos-store-selector', 'PosStoreSelector'],
   ['pos-top-products', 'PosTopProducts'],
 ] as const) {
   mock.module(`@/features/sales/components/${path}`, () => ({ [name]: Null }))

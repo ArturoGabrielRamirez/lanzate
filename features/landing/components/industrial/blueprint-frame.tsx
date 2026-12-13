@@ -22,6 +22,8 @@ export function BlueprintFrame({ children, tag, rev, fillHeight, wide, fixedPadd
         <span aria-hidden="true" className="absolute -bottom-px -left-px z-10 h-3 w-3 border-b border-l border-primary/60" />
         <span aria-hidden="true" className="absolute -bottom-px -right-px z-10 h-3 w-3 border-b border-r border-primary/60" />
 
+        {/* No tag and no rev (the POS draws its own bar): no empty strip */}
+        {(tag || rev) && (
         <div
           className={cn(
             'items-center justify-between gap-3 border-b border-border px-4 py-1.5 font-mono text-[11px] tracking-wide text-muted-foreground md:flex',
@@ -33,6 +35,7 @@ export function BlueprintFrame({ children, tag, rev, fillHeight, wide, fixedPadd
           <div className="flex min-w-0 shrink items-center gap-2 truncate">{tag}</div>
           <div className="flex shrink-0 items-center gap-2">{rev}</div>
         </div>
+        )}
 
         {children}
       </div>

@@ -31,6 +31,8 @@ export const avatarVariants = cva(
     {
         variants: {
             size: {
+                // xs: inside a 32px control (the store in the POS bar)
+                xs: "h-6 w-6 min-h-6 min-w-6",
                 sm: "h-8 w-8 min-h-8 min-w-8",
                 md: "h-12 w-12 min-h-12 min-w-12",
                 lg: "h-20 w-20 min-h-20 min-w-20",

@@ -36,4 +36,12 @@ export interface ButtonProps
      * variants would let the button show through the number.
      */
     badge?: number
+    /**
+     * A small status dot on the button's corner (an icon button that also says how something is:
+     * the connection in the POS bar). The button's `aria-label` must say the state in words too:
+     * the dot is decoration for sighted users.
+     */
+    statusDot?: ButtonStatusDot
 }
+
+export type ButtonStatusDot = "success" | "warning" | "muted"

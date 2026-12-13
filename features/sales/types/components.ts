@@ -57,10 +57,16 @@ export interface PaymentRow {
   amount: string
 }
 
-export interface PosHeaderProps {
+export interface PosContextBarProps {
   isFullscreen: boolean
   onToggleFullscreen: () => void
-  onOpenLastOrders?: () => void
+  onOpenLastOrders: () => void
+}
+
+export interface PosMoreMenuProps {
+  isFullscreen: boolean
+  onToggleFullscreen: () => void
+  onOpenLastOrders: () => void
 }
 
 export interface PosLastOrdersDrawerProps {
