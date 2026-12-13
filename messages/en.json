@@ -3177,7 +3177,7 @@
           "disconnectConfirmAction": "Disconnect",
           "refreshError": "We couldn't refresh the connection status. Please try again.",
           "commissionLabel": "Lanzate fee",
-          "commissionNoFee": "No fee (PRO plan)",
+          "commissionNoFee": "No fee (PRO plan or higher)",
           "viewAccountButton": "View account",
           "commissionTooltip": "Only applies to QR generated at checkout. Cash, transfers, and alias have no fee. PRO and ENTERPRISE plans are exempt from this commission."
         },
@@ -3746,7 +3746,7 @@
             "tabsLabel": "Mercado Pago payment method",
             "aliasLabel": "MercadoPago Alias",
             "paymentLinkLabel": "Payment link",
-            "commissionNote": "+2% Lanzate fee",
+            "commissionNote": "+1% Lanzate fee",
             "noCommissionNote": "No Lanzate fee",
             "transfersTitle": "Received transfers",
             "transfersLoading": "Looking for transfers...",
@@ -9211,6 +9211,9 @@
     "upgradeButton": "View plans",
     "quotaExceeded": "You have reached your plan's message limit for this month. To keep using Navi, upgrade your plan from the profile section.",
     "networkError": "Could not connect to the server. Please try again.",
+    "history": {
+      "loadError": "Couldn't load. Please try again later."
+    },
     "errors": {
       "processing": "Something went wrong processing your message.",
       "forbidden": "You don't have access to this store.",

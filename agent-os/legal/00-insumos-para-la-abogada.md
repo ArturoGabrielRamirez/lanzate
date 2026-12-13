@@ -3,6 +3,16 @@
 > **BORRADOR sin revisión legal; no publicar hasta que lo revise un profesional matriculado.**
 > Documento interno de trabajo. Preparado el 21/11/2026 a partir del código del producto (versión 0.108.1). Quien lo redactó no es abogado.
 
+> **Actualizado el 2026-12-12 (auditoría legal 2026-12, etapa 16).** Versión provisoria, sin revisión profesional. No es asesoramiento legal.
+>
+> - **Qué es la auditoría:** una revisión del código y de los textos hecha sobre `dev` v0.116.0, con un informe adicional sobre el PR #595 (v0.117.0, offline y PWA). Las severidades son valoración de riesgo del proyecto, no dictamen jurídico. Quien la hizo no es abogado.
+> - **Dónde está:** el consolidado está en `agent-os/audits/legal-2026-12/00-consolidado.md`. Los textos de `agent-os/legal/propuesta-2026-12/` son versiones provisorias para su revisión, no están publicados.
+> - **Números clave del consolidado:** 131 brechas unidas (de 146 propuestas) más 7 del informe 09 del PR #595. Entre las 131: 33 «bloquea lanzar», 18 «bloquea cobrar», 51 «corregir pronto» y 29 «puede esperar». Las 7 del informe 09 no bloquean ni lanzar ni cobrar y no tuvieron segunda lectura todavía.
+> - **Normas:** solo se comprobaron como fragmentos los arts. 2, 4, 5, 6, 9, 12, 14, 16 y 21 de la Ley 25.326 (consultados el 2026-12-08) y el art. 34 de la Ley 24.240, 10 días corridos (InfoLEG, 2026-12-12, vía resumidor; reconfirmar). Todo lo demás que se mencione queda «a confirmar».
+> - **Cambios de la app desde v0.108.1 que importan** (seis filas nuevas del Registro de `06`): PR #560 (v0.109.1, banner de cookies guarda la elección y el aviso del checkout), PR #563 (v0.110.1, mail de restablecer contraseña por `/auth/confirm`), PR #590 y #592 (v0.115.0 y v0.115.1, redirecciones de login y cookie técnica `lz-auth-redirect-hop`), PR #591 (v0.115.0, menú «Iniciar sesión» en la tienda pública), PR #594 (v0.116.0, perfil público `/u/[username]` con actividad social, me gusta por variante y tabla `LikeEvent`) y PR #595 (v0.117.0, service worker, catálogo y cola de ventas en el aparato, cierre de sesión local).
+> - **Qué se corrigió en este documento** (todo lo previo se conserva; lo que cambió lleva «antes decía» o «agregado el 2026-12-12»): §3 y §5 con los datos y terceros que faltaban (capa social, registro de baja, terceros desde el navegador); §6 con el banner de cookies de hoy (hallazgo L-02-11), con el arrepentimiento que ya existe y con el estado real de la anonimización y de los 7 años. No se reescribió ningún párrafo: el texto original de §6 sigue igual y cada corrección va en una nota debajo («antes decía» o «aclaración»). Las preguntas nuevas están en `07` (59 a 97).
+> - **Sigue sin actualizarse** (se mantiene como estaba el 21/11/2026): §1, §2, §4, §7 y la tabla de plazos. El inventario no se reescribió completo; los datos listados abajo en «Agregado el 2026-12-12» se suman al de §3.
+
 ## 1. Qué es Lanzate
 
 Lanzate es una plataforma web (SaaS) argentina para que comercios y emprendedores armen su tienda online y su punto de venta. Cada comercio ("la Tienda") crea una o más tiendas con subdominio propio, carga productos y stock por sucursal, vende por la tienda pública (online) y por el punto de venta en el local (POS, que funciona también sin conexión), maneja cajas y turnos de caja, pedidos, reembolsos, cancelaciones y empleados con permisos. Incluye un asistente con inteligencia artificial ("Navi") dentro de la app y un bot de WhatsApp que atiende consultas de los compradores sobre productos, precios y stock de una tienda.
@@ -28,6 +38,16 @@ Titular: [COMPLETAR: razón social, CUIT, domicilio legal, mail de contacto lega
 - **Registros:** registro de actividad con IP y navegador; registro del proceso de baja de cuenta.
 - **Suscripciones de Lanzate:** plan, estado, pagos, comprobantes internos con nombre, email y CUIT opcional del dueño.
 
+**Agregado el 2026-12-12 (v0.116.0 y v0.117.0):**
+
+- **Capa social:** seguidores y seguidos (`UserFollow`), me gusta de productos y de tiendas (`ProductLike`, ahora por variante, y `StoreLike`) y reseñas de productos (`ProductReview`: título, texto, puntaje). La página pública `/u/[username]` muestra el perfil con un feed de actividad armado en el servidor, que incluye compras completadas (tienda y fecha). El perfil nace público; los interruptores de privacidad tienen todos valor `true` por defecto (L-01-06, L-06-04).
+- **`LikeEvent`:** historial de quién dio me gusta a qué (usuario, tienda, producto, variante, acción, fecha), sin IP ni navegador, **sin clave foránea a propósito**, sin plazo ni purga, anunciado en el código para analítica y una futura «reputación» (L-06-07).
+- **Registro de baja (`user_deletion_logs`):** IP, navegador y motivo escrito por la persona; no se borran (L-01-01, L-01-02). También quedan emails en `otp_codes` y `email_change_requests` (L-01-20, L-07-06).
+- **Datos que viajan al navegador:** las páginas de empleados e invitaciones envían la fila completa de `User` (fecha de nacimiento, IP de alta) a quien las abre (L-01-04, L-01-05); el email de quienes eligieron un avatar de DiceBear queda en una URL de ese tercero (L-01-26). El PR #594 recortó la fila de `User` solo en el perfil público.
+- **Mails sin baja:** bienvenida y primer producto, enviados sin forma de darse de baja (L-01-33); mail de confirmación de pedido al comprador, también invitado (PR `order-confirmation-email`, ver `06` §14.4).
+- **En el aparato del local (PR #595):** service worker con páginas del panel guardadas, catálogo y medios de pago en el aparato, cola de ventas pendientes con nombre, email, teléfono, dirección y notas del comprador sin vencimiento, y cierre de sesión local sin revocación en el servidor (informe 09, L-09-01 a L-09-07).
+- Sobre IA y WhatsApp: se guardan conversaciones y mensajes (`AiConversation`, `AiMessage`, `WhatsappSession`, `WhatsappMessage`) sin plazo ni uso declarado (L-08-03 a L-08-05).
+
 ## 4. Flujos de dinero
 
 1. **Suscripción del dueño a Lanzate (planes pagos):** débito recurrente mensual vía suscripciones de Mercado Pago, cobrado por Lanzate. Hoy no hay botón para que el dueño cancele la suscripción dentro de la app.
@@ -40,12 +60,17 @@ Titular: [COMPLETAR: razón social, CUIT, domicilio legal, mail de contacto lega
 
 Supabase (base de datos, autenticación, archivos), Vercel (alojamiento, ejecución y verificación anti-bots "BotID" en el checkout), Mercado Pago (pagos, suscripciones, cuentas de vendedores), Google (modelos Gemini para el asistente y el bot; inicio de sesión con Google), Meta (WhatsApp Cloud API; inicio de sesión con Facebook), Resend (envío de mails), Open Food Facts, UPCitemdb y ez-catalog (solo reciben códigos de barras, sin datos personales). Varios están fuera de Argentina: hay **transferencia internacional de datos**. Región de los servidores de Supabase: [COMPLETAR].
 
+**Agregado el 2026-12-12 (área 1 de la auditoría, L-01-29, L-01-31):** además de los listados, reciben datos desde el navegador del visitante DiceBear (avatares, con el email como semilla), Unsplash y `staticimgly.com`; Google Maps solo en el panel interno del personal; y los mails de Supabase Auth y la casilla de soporte. La Política de Privacidad (`02` §5) tampoco los nombra. No hay en el repositorio la región de los servidores, cláusulas ni consentimiento para estas transferencias (L-01-29).
+
 ## 6. Qué existe hoy en la app
 
 - Términos, Privacidad y Cookies de la plataforma: páginas públicas que muestran el texto cargado desde un editor interno. Cada publicación de Términos sube la versión y obliga a todos los usuarios a re-aceptar antes de seguir.
 - Por tienda existe un solo tipo de documento: "Condiciones de venta", que el comprador ve y acepta en el checkout y en el pie de la tienda. No existen todavía política de devoluciones por tienda ni botón de arrepentimiento.
+  - *Actualizado el 2026-12-12, antes decía:* «No existen todavía política de devoluciones por tienda ni botón de arrepentimiento.» Desde los PR #568 y #570 (25/11/2026) existe un formulario de solicitudes de arrepentimiento y un panel de la tienda para verlas; el enlace está solo en el pie o en una franja de la tienda, no en el encabezado ni desde el seguimiento del pedido (L-03-05). La política de devoluciones por tienda como documento aparte no se volvió a verificar en esta actualización.
 - Banner de cookies con cuatro categorías (necesarias, funcionales, analíticas, marketing). Hoy la elección se guarda pero **no condiciona nada**: la app no carga cookies analíticas ni de marketing.
+  - *Actualizado el 2026-12-12, antes decía:* «Hoy la elección se guarda pero no condiciona nada.» Hoy (L-02-11, A-02-41, A-02-42): el banner dice «Usamos cookies y almacenamiento local necesarios para que el sitio funcione (sesión, seguridad, idioma y carrito) y para recordar algunas preferencias. Hoy no usamos cookies de analítica ni de publicidad.»; analíticas y marketing figuran bloqueadas con «No se usan por ahora»; «Aceptar todo» guarda necesarias y funcionales; cerrar con la X guarda solo las necesarias y marca la elección como hecha, y el banner no vuelve a aparecer. La casilla «Funcionales» sigue sin controlar nada (L-02-02). La tienda pública no tiene banner aunque guarda carrito, sesión por tienda y marca de cierre (L-02-01). La app guarda además claves del navegador y del aparato que la Política de Cookies no lista (L-02-03, L-02-04; PR #595 en el informe 09).
 - Baja de cuenta con 30 días de gracia y anonimización automática del usuario; se conserva un registro por 7 años. Los pedidos conservan nombre, email y teléfono del comprador.
+  - *Aclaración del 2026-12-12 (sin cambiar lo anterior):* la anonimización depende de una función SQL (`anonymize_pending_deletions()`) cuya programación de producción está comentada en el repositorio y la de prueba figura activa; si corre en producción no está verificado y depende de la consola de Supabase (L-01-22). Los 7 años son solo una fecha de bloqueo que nada aplica, y el código y el mail la atribuyen al RGPD sin base verificada (L-01-21). Las pantallas y el mail de baja dicen «eliminados permanentemente» o «anonimizada» pero se conservan datos (L-01-20).
 
 ## 7. Preguntas abiertas prioritarias
 
