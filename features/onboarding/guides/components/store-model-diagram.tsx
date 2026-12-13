@@ -1,6 +1,5 @@
 'use client';
 
-import { Info } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { type FocusEvent, useEffect, useState } from 'react';
@@ -11,7 +10,10 @@ import { SwitchField } from '@/features/global/components/form/switch-field';
 import { Money } from '@/features/global/components/money/money';
 import { Text } from '@/features/global/components/typography/text/text';
 import { useReducedMotion } from '@/features/global/hooks/use-reduced-motion';
+import { ConceptCaption } from '@/features/onboarding/guides/components/concept-caption';
+import { ConnectorLines } from '@/features/onboarding/guides/components/connector-lines';
 import { PanaSpotTile, RegisterSpot, StoreSpot } from '@/features/onboarding/guides/components/pana-spots';
+import { CONCEPT_DIMMED_CLASSNAME, CONCEPT_FOCUS_RING_CLASSNAME } from '@/features/onboarding/guides/constants/concept-diagram.constants';
 import {
   STORE_MODEL_BRANCH_ITEMS,
   STORE_MODEL_CARDS_GRID_CLASSNAME,
@@ -23,8 +25,6 @@ import {
 } from '@/features/onboarding/guides/constants/store-model-diagram.constants';
 import type { StoreModelBranchItem, StoreModelPart } from '@/features/onboarding/guides/types/guides.types';
 import { cn } from '@/features/shadcn/utils/cn';
-
-const FOCUS_RING_CLASSNAME = 'outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /**
  * Store -> branch and register, the two hanging from the store (the register belongs to the store and
@@ -75,7 +75,6 @@ export function StoreModelDiagram() {
   });
   const dimmed = (part: StoreModelPart) => highlighting && active !== part;
 
-  const moving = autoplay;
   const trunkLit = !highlighting || active !== 'store';
   const branchLit = !highlighting || active === 'branch';
   const registerLit = registerOn && (!highlighting || active === 'register');
@@ -103,7 +102,7 @@ export function StoreModelDiagram() {
         variant="primary"
         padding="sm"
         rounded="none"
-        className={cn('mt-2 flex items-center gap-3 transition-opacity', dimmed('store') && 'opacity-40', FOCUS_RING_CLASSNAME)}
+        className={cn('mt-2 flex items-center gap-3 transition-opacity', dimmed('store') && CONCEPT_DIMMED_CLASSNAME, CONCEPT_FOCUS_RING_CLASSNAME)}
         {...partHandlers('store')}
       >
         <PanaSpotTile size="md">
@@ -115,32 +114,21 @@ export function StoreModelDiagram() {
         </div>
       </BaseSurface>
 
-      <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="block h-10 w-full" aria-hidden="true" focusable="false">
-        {[
-          { key: 'trunk', d: 'M50 0V16', lit: trunkLit, stroke: trunkStroke },
-          { key: 'branch', d: `M50 16H${STORE_MODEL_LINE_X.branch}V40`, lit: branchLit, stroke: 'stroke-primary' },
-          { key: 'register', d: `M50 16H${STORE_MODEL_LINE_X.register}V40`, lit: registerLit, stroke: 'stroke-muted-foreground' },
-        ].map((line) => (
-          <motion.path
-            key={line.key}
-            d={line.d}
-            fill="none"
-            strokeWidth={2}
-            strokeDasharray="4 4"
-            vectorEffect="non-scaling-stroke"
-            className={cn('transition-colors', line.lit ? line.stroke : 'stroke-border')}
-            animate={{ strokeDashoffset: moving && line.lit ? [0, -8] : 0 }}
-            transition={moving && line.lit ? { duration: 0.8, repeat: Infinity, ease: 'linear' } : { duration: 0 }}
-          />
-        ))}
-      </svg>
+      <ConnectorLines
+        moving={autoplay}
+        trunk={{ lit: trunkLit, stroke: trunkStroke }}
+        branches={[
+          { key: 'branch', x: STORE_MODEL_LINE_X.branch, lit: branchLit, stroke: 'stroke-primary' },
+          { key: 'register', x: STORE_MODEL_LINE_X.register, lit: registerLit, stroke: 'stroke-muted-foreground' },
+        ]}
+      />
 
       <div className={STORE_MODEL_CARDS_GRID_CLASSNAME}>
         <BaseSurface
           variant="outline"
           padding="sm"
           rounded="none"
-          className={cn('flex min-w-0 flex-col gap-1 transition-opacity', dimmed('branch') && 'opacity-40', FOCUS_RING_CLASSNAME)}
+          className={cn('flex min-w-0 flex-col gap-1 transition-opacity', dimmed('branch') && CONCEPT_DIMMED_CLASSNAME, CONCEPT_FOCUS_RING_CLASSNAME)}
           {...partHandlers('branch')}
         >
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -153,7 +141,7 @@ export function StoreModelDiagram() {
               <div
                 key={key}
                 tabIndex={0}
-                className={cn('flex flex-col items-center gap-1 rounded-sm', FOCUS_RING_CLASSNAME)}
+                className={cn('flex flex-col items-center gap-1 rounded-sm', CONCEPT_FOCUS_RING_CLASSNAME)}
                 onMouseEnter={() => setDetail(key)}
                 onMouseLeave={() => setDetail(null)}
                 onFocus={() => setDetail(key)}
@@ -177,8 +165,8 @@ export function StoreModelDiagram() {
           className={cn(
             'flex min-w-0 flex-col gap-1 transition-opacity',
             !registerOn && 'border-dashed',
-            dimmed('register') && 'opacity-40',
-            FOCUS_RING_CLASSNAME,
+            dimmed('register') && CONCEPT_DIMMED_CLASSNAME,
+            CONCEPT_FOCUS_RING_CLASSNAME,
           )}
           {...partHandlers('register')}
         >
@@ -217,13 +205,7 @@ export function StoreModelDiagram() {
         </BaseSurface>
       </div>
 
-      <div className="mt-3 flex min-h-14 gap-2 border-t border-border pt-2.5" aria-live={autoplay ? 'off' : 'polite'}>
-        <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-        <div className="min-w-0">
-          {caption.title && <Text size="sm" weight="medium">{caption.title}</Text>}
-          <Text size="caption">{caption.body}</Text>
-        </div>
-      </div>
+      <ConceptCaption title={caption.title} body={caption.body} live={!autoplay} />
     </div>
   );
 }

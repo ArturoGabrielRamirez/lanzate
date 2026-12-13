@@ -4,7 +4,7 @@ import { CircleHelp } from 'lucide-react';
 
 import { Button } from '@/features/global/components/button/button';
 import { ConceptExplainer } from '@/features/onboarding/guides/components/concept-explainer';
-import { ProductModelExplainer } from '@/features/onboarding/guides/components/product-model-explainer';
+import { ProductModelDiagram } from '@/features/onboarding/guides/components/product-model-diagram';
 import type { ConceptHelpPanelProps, ConceptHelpToggleProps } from '@/features/onboarding/guides/types/guides.types';
 import { CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible';
 
@@ -29,12 +29,12 @@ export function ConceptHelpToggle({ label }: ConceptHelpToggleProps) {
   );
 }
 
-/** The explanation the `ConceptHelpToggle` opens: one diagram, or the two tabs of product vs variant. */
+/** The explanation the `ConceptHelpToggle` opens: the store model or the product model diagram. */
 export function ConceptHelpPanel({ variant }: ConceptHelpPanelProps) {
   return (
     <CollapsibleContent>
       <div className="max-h-[30dvh] min-w-0 overflow-y-auto pt-1">
-        {variant === 'productModel' ? <ProductModelExplainer /> : <ConceptExplainer variant={variant} />}
+        {variant === 'productModel' ? <ProductModelDiagram /> : <ConceptExplainer variant={variant} />}
       </div>
     </CollapsibleContent>
   );

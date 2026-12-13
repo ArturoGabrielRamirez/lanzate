@@ -150,31 +150,47 @@
             }
           }
         },
-        "productSimple": {
-          "product": "Lámpara",
-          "productHint": "El producto es la ficha: nombre, fotos y descripción. La cargás una sola vez.",
-          "variantBadge": "Variante única (lo que se vende)",
-          "variantHint": "La crea Lanzate sola, con su precio y su stock. No tenés que hacer nada.",
-          "variantName": "Única",
-          "variantDetail": "$ 8.500 · 12 en stock"
-        },
-        "productVariants": {
+        "productModel": {
+          "customersTag": "Lo que ve tu cliente",
           "product": "Remera",
-          "productHint": "El producto es la ficha: nombre, fotos y descripción. La cargás una sola vez.",
-          "variantsBadge": "Variantes (lo que se vende)",
-          "variantsHint": "Cada una tiene su propio precio, stock y código.",
-          "variant1": {
-            "name": "S · Rojo",
-            "detail": "$ 12.000 · 8 en stock"
+          "productBadge": "Producto",
+          "productDescription": "Foto, nombre y descripción",
+          "shelfTag": "Lo que vendés y contás en stock",
+          "variantCount": "{count, plural, one {# variante} other {# variantes}}",
+          "singleVariant": "Única",
+          "createdByLanzate": "La crea Lanzate",
+          "inStock": "{count} en stock",
+          "options": {
+            "size": {
+              "off": "+ Talle",
+              "on": "Talle: S, M"
+            },
+            "color": {
+              "off": "+ Color",
+              "on": "Color: Rojo, Azul"
+            }
           },
-          "variant2": {
-            "name": "M · Rojo",
-            "detail": "$ 12.000 · 5 en stock"
+          "colors": {
+            "red": "Rojo",
+            "blue": "Azul"
           },
-          "variant3": {
-            "name": "M · Azul",
-            "detail": "$ 13.500 · 3 en stock"
-          }
+          "productTitle": "Producto: la ficha",
+          "productHint": "Es la cara visible: foto, nombre y descripción. La cargás una sola vez y no tiene stock propio.",
+          "simpleTitle": "Producto simple: una variante",
+          "simpleHint": "Sin opciones, Lanzate crea una variante sola, «Única». Es la que se vende y la que lleva el stock.",
+          "addingOption": "Le sumás una opción al producto…",
+          "sizeTitle": "Sumás el talle",
+          "sizeHint": "La variante única se abre en una por talle: S y M, cada una con su propio stock.",
+          "colorTitle": "Y después el color",
+          "colorHint": "Cada combinación de talle y color es una variante: 2 × 2 = 4, cada una con su propio precio y su propio stock.",
+          "saleTitle": "Vendiste una remera {variant}",
+          "saleHint": "Baja el stock de esa variante ({from} → {to}), no el de las otras ni el del producto.",
+          "singleVariantHint": "La variante que Lanzate creó sola: {price} y {stock} en stock. Si le sumás opciones, se abre en varias.",
+          "variantHint": "Su propio precio ({price}) y su propio stock ({stock}). Se vende y se cuenta por separado.",
+          "idleSimpleTitle": "Producto simple",
+          "idleSimpleHint": "Sin opciones tiene una sola variante, «Única», que crea Lanzate. Tocá Talle o Color para sumarle opciones.",
+          "idleVariantsTitle": "{count} variantes",
+          "idleVariantsHint": "Cada combinación de las opciones prendidas es una variante con su precio y su stock. Tocá las opciones para sacarlas o sumarlas."
         }
       },
       "storeCreated": {
@@ -195,9 +211,7 @@
       },
       "productModel": {
         "title": "Antes de empezar: producto y variantes",
-        "intro": "Cargás el producto una sola vez y vendés sus variantes. Así se ve en cada caso.",
-        "tabSimple": "Producto simple",
-        "tabVariants": "Con variantes",
+        "intro": "Cargás el producto una sola vez y vendés sus variantes.",
         "cta": "Crear mi primer producto",
         "helpLabel": "¿Qué es una variante?"
       },

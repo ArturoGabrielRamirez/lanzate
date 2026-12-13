@@ -1,4 +1,4 @@
-import { PANA_COLORS as C, PANA_SPOT_TILE_CLASSNAME } from '@/features/onboarding/guides/constants/pana-spots.constants';
+import { PANA_COLORS as C, PANA_SPOT_TILE_CLASSNAME, PANA_SPOT_TILE_SIZE_CLASSNAME } from '@/features/onboarding/guides/constants/pana-spots.constants';
 import type { PanaSpotProps, PanaSpotTileProps } from '@/features/onboarding/guides/types/guides.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -124,6 +124,28 @@ export function RegisterSpot({ className }: PanaSpotProps) {
   );
 }
 
+export function TshirtSpot({ className }: PanaSpotProps) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true" focusable="false">
+      <path d="M16 9l-10 6 4 8 5-2v19h18V21l5 2 4-8-10-6c-2 3-5 4-8 4s-6-1-8-4z" fill={C.coral} />
+      <path d="M16 9c2 3 5 4 8 4s6-1 8-4" stroke={C.ink} strokeWidth="2" fill="none" />
+      <path d="M15 21v4M33 21v4" stroke={C.ink} strokeWidth="1.5" opacity=".4" />
+      <rect x="20" y="27" width="8" height="2" fill={C.white} opacity=".7" />
+    </svg>
+  );
+}
+
+/** A closed cardboard box: the single variant, the one Lanzate creates by itself. */
+export function VariantBoxSpot({ className }: PanaSpotProps) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true" focusable="false">
+      <path d="M8 16l16-8 16 8v18l-16 8-16-8z" fill={C.cardboard} />
+      <path d="M8 16l16 8 16-8M24 24v18" stroke={C.cardboardDark} strokeWidth="1.5" fill="none" />
+      <path d="M16 12l16 8v6" stroke={C.white} strokeWidth="3" fill="none" opacity=".7" />
+    </svg>
+  );
+}
+
 /** The light square a spot sits on (the paper of the illustration), in both themes. */
 export function PanaSpotTile({ children, size = 'sm', highlighted = false }: PanaSpotTileProps) {
   return (
@@ -131,7 +153,7 @@ export function PanaSpotTile({ children, size = 'sm', highlighted = false }: Pan
       className={cn(
         'flex shrink-0 items-center justify-center rounded-md',
         PANA_SPOT_TILE_CLASSNAME,
-        size === 'md' ? 'size-11 [&>svg]:size-9' : 'size-9 [&>svg]:size-7',
+        PANA_SPOT_TILE_SIZE_CLASSNAME[size],
         highlighted && 'outline-2 outline-offset-2 outline-primary',
       )}
     >

@@ -62,7 +62,7 @@ export interface GuideDialogProps {
 }
 
 /** Which concept a `ConceptExplainer` draws. */
-export type ConceptVariant = 'storeBranch' | 'productVariants' | 'productSimple';
+export type ConceptVariant = 'storeBranch';
 
 export interface ConceptExplainerProps {
   variant: ConceptVariant;
@@ -80,8 +80,8 @@ export interface PanaSpotProps {
 
 export interface PanaSpotTileProps {
   children: ReactNode;
-  /** Larger tile (the store card); the branch and register ones are the small size. */
-  size?: 'sm' | 'md';
+  /** `md` for the main card (store, product), `sm` for the spots below, `xs` inside a variant box. */
+  size?: 'xs' | 'sm' | 'md';
   /** Coral outline: marks the one that is always on (the counter). */
   highlighted?: boolean;
 }
@@ -91,7 +91,48 @@ export interface StoreModelBranchItemConfig {
   Spot: (props: PanaSpotProps) => ReactNode;
 }
 
-/** What the "?" panel explains: one diagram (`storeBranch`) or the two tabs of product vs variant (`productModel`). */
+/** One dashed line of a concept diagram: it goes down from the trunk to `x` (0..100 of the width). */
+export interface ConnectorBranch {
+  key: string;
+  x: number;
+  lit: boolean;
+  /** Tailwind stroke class while lit (`stroke-primary`, `stroke-muted-foreground`). */
+  stroke: string;
+}
+
+export interface ConnectorLinesProps {
+  trunk: { lit: boolean; stroke: string };
+  branches: ConnectorBranch[];
+  /** The lit lines run (dashes moving); off with reduced motion and while the tour is paused. */
+  moving: boolean;
+}
+
+export interface ConceptCaptionProps {
+  title?: string | null;
+  body: string;
+  /** Announce changes to screen readers (off while the tour runs by itself). */
+  live: boolean;
+}
+
+/** One step of the product model tour, in order. */
+export type ProductModelStep = 'product' | 'simple' | 'size' | 'color' | 'sale';
+
+/** The two options of the sample product; each one, turned on, splits the variants. */
+export type ProductModelOption = 'size' | 'color';
+
+/** One variant of the sample product: a combination of the options that are on (or the single one). */
+export interface ProductModelVariant {
+  /** Stable key (`single`, `S`, `red`, `S-red`...). */
+  key: string;
+  /** Label parts, already translated by the caller: `S · Rojo`. */
+  label: string;
+  /** Color of the swatch when the variant has a color. */
+  swatch?: string;
+  price: number;
+  stock: number;
+}
+
+/** What the "?" panel explains: the store model (`storeBranch`) or the product model (`productModel`). */
 export type ConceptHelpVariant = 'storeBranch' | 'productModel';
 
 export interface ConceptHelpToggleProps {

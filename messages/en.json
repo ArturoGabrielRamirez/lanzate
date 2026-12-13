@@ -146,31 +146,47 @@
             }
           }
         },
-        "productSimple": {
-          "product": "Lamp",
-          "productHint": "The product is the sheet: name, photos and description. You enter it only once.",
-          "variantBadge": "Single variant (what you sell)",
-          "variantHint": "Lanzate creates it for you, with its price and stock. You don't have to do anything.",
-          "variantName": "Single",
-          "variantDetail": "$8,500 · 12 in stock"
-        },
-        "productVariants": {
+        "productModel": {
+          "customersTag": "What your customer sees",
           "product": "T-shirt",
-          "productHint": "The product is the sheet: name, photos and description. You enter it only once.",
-          "variantsBadge": "Variants (what you sell)",
-          "variantsHint": "Each one has its own price, stock and code.",
-          "variant1": {
-            "name": "S · Red",
-            "detail": "$12,000 · 8 in stock"
+          "productBadge": "Product",
+          "productDescription": "Photo, name and description",
+          "shelfTag": "What you sell and count in stock",
+          "variantCount": "{count, plural, one {# variant} other {# variants}}",
+          "singleVariant": "Single",
+          "createdByLanzate": "Made by Lanzate",
+          "inStock": "{count} in stock",
+          "options": {
+            "size": {
+              "off": "+ Size",
+              "on": "Size: S, M"
+            },
+            "color": {
+              "off": "+ Color",
+              "on": "Color: Red, Blue"
+            }
           },
-          "variant2": {
-            "name": "M · Red",
-            "detail": "$12,000 · 5 in stock"
+          "colors": {
+            "red": "Red",
+            "blue": "Blue"
           },
-          "variant3": {
-            "name": "M · Blue",
-            "detail": "$13,500 · 3 in stock"
-          }
+          "productTitle": "Product: the listing",
+          "productHint": "It is the public face: photo, name and description. You enter it once and it has no stock of its own.",
+          "simpleTitle": "Simple product: one variant",
+          "simpleHint": "With no options, Lanzate creates a single variant by itself. That is the one you sell and the one that carries the stock.",
+          "addingOption": "You add an option to the product…",
+          "sizeTitle": "You add the size",
+          "sizeHint": "The single variant splits into one per size: S and M, each with its own stock.",
+          "colorTitle": "And then the color",
+          "colorHint": "Each combination of size and color is a variant: 2 × 2 = 4, each with its own price and its own stock.",
+          "saleTitle": "You sold a {variant} t-shirt",
+          "saleHint": "The stock of that variant goes down ({from} → {to}), not the others' or the product's.",
+          "singleVariantHint": "The variant Lanzate created by itself: {price} and {stock} in stock. If you add options, it splits into several.",
+          "variantHint": "Its own price ({price}) and its own stock ({stock}). It is sold and counted on its own.",
+          "idleSimpleTitle": "Simple product",
+          "idleSimpleHint": "With no options it has a single variant, made by Lanzate. Tap Size or Color to add options.",
+          "idleVariantsTitle": "{count} variants",
+          "idleVariantsHint": "Each combination of the options that are on is a variant with its own price and stock. Tap the options to remove or add them."
         }
       },
       "storeCreated": {
@@ -191,9 +207,7 @@
       },
       "productModel": {
         "title": "Before you start: products and variants",
-        "intro": "You enter the product once and sell its variants. Here is how it looks in each case.",
-        "tabSimple": "Simple product",
-        "tabVariants": "With variants",
+        "intro": "You enter the product once and sell its variants.",
         "cta": "Create my first product",
         "helpLabel": "What is a variant?"
       },
