@@ -23,7 +23,7 @@ Decisiones del usuario (2026-12-12), ya cerradas: **D1** el tour de Navi / Nueva
 | 2B | G1: tour de las funciones | hecha |
 | 4 | G3: crear producto (B, C, D, E) | hecha (2026-12-12, d90a51eaa) |
 | 3b | Bienvenida general y diálogo previo a crear la tienda (decisión 16) | hecha (2026-12-12, d90a51eaa) |
-| 5 | G4: «cargá tu primer producto» y cierre | pendiente |
+| 5 | G4: «cargá tu primer producto» y cierre | hecha (2026-12-12, 2862ccd35) |
 
 Orden y dependencias (revisión 3, hallazgo 1; sumada la 3b): **1 → 2A → 3 → 2B → 4 → 3b → 5**. La **3b** depende de la 3 (diagrama `storeBranch` y «?») y de la 4 (`ConceptExplainer`, `GuideDialog` y el patrón `ProductModelDialog`, con cambios de la 4 todavía sin commitear): se implementa **después de commitear la 4**, y antes de la 5 porque el recorrido completo de la 5 (prueba manual 5) pasa por el diálogo nuevo. Orden previo: **1 → 2A → 3 → 2B**. La 2B va **después** de la 3 porque reactiva el auto-inicio del tour para cuentas recientes con tienda propia: sin la reserva del gestor de la etapa 3, una cuenta que crea su primera tienda recibiría el tour sobre Operaciones. Mientras la 2B no esté, el tour no arranca solo (la 2A deja el auto-inicio desactivado) y la 3 funciona igual; el hecho de que el tour **espera** a «tienda lista» se prueba en la 2B. **Regla de corte: la 2B no se mergea si la 3 no está.** Las etapas 3 y 4 dependen de la 1 y comparten `ConceptExplainer` / `ConceptHelpButton`: quien llega primero los crea y el otro suma su variante. La 5 depende de la 4. Los bloques de abajo están escritos en ese orden (la 2B aparece después de la 3, pero conserva su nombre).
 
@@ -315,18 +315,18 @@ Prueba manual (la hace el usuario), en `es` y `en`, claro y oscuro:
 
 ## Etapa 5: G4, "cargá tu primer producto" y cierre
 
-Estado: pendiente
+Estado: hecha (2026-12-12, 2862ccd35)
 Depende de: Etapa 4
 Objetivo: una tienda sin productos le dice a su dueño que lo siguiente es cargar el primero, en Operaciones y en la lista vacía.
 
 Tareas:
-- [ ] `features/stores/components/first-product-callout.tsx`: `FirstProductCallout` (cliente) con `Item` informativo y `CreateProductForm` con `isFirstProduct` y un `Button` «Crear producto». Props: `storeId`, `productCount`. No se dibuja con `productCount > 0`. Sin descarte.
-- [ ] `app/[locale]/(private)/stores/[subdomain]/operations/(home)/page.tsx`: montar `FirstProductCallout` a todo el ancho entre `StaleShiftsHomeCard` y la fila principal, con `store.id` y `productCount` (ya disponibles en la línea 51).
-- [ ] `features/products/components/product-list-container.tsx`: texto nuevo del estado vacío cuando no hay filtros, con una clave nueva en `products.ui` (no cambiar `products.ui.noProducts`, que usa también `product-data-table.tsx:95`).
-- [ ] `features/products/constants/messages.ts`: constante de la clave nueva en `PRODUCT_UI_MESSAGES`.
-- [ ] `messages/es.json` y `messages/en.json`: `onboarding.guides.firstProduct.*` y la clave nueva del vacío.
-- [ ] Revisión de cierre: Grep de claves huérfanas (`onboarding.intro`, `onboarding.firstStore`), consistencia `es`/`en` de todo `onboarding.guides`, y actualizar `agent-os/legal/06` si algún dato de la fila cambió durante el trabajo.
-- [ ] En el informe de cierre, anotar qué quedó resuelto y qué pasa a las ramas siguientes (G5 a G16, incluidos el alta de cuenta G16 y los vacíos de las nueve pantallas G14, que ya no se auditan en la etapa 1).
+- [x] `features/stores/components/first-product-callout.tsx`: `FirstProductCallout` (cliente) con `Item` informativo y `CreateProductForm` con `isFirstProduct` y un `Button` «Crear producto». Props: `storeId`, `productCount`. No se dibuja con `productCount > 0`. Sin descarte.
+- [x] `app/[locale]/(private)/stores/[subdomain]/operations/(home)/page.tsx`: montar `FirstProductCallout` a todo el ancho entre `StaleShiftsHomeCard` y la fila principal, con `store.id` y `productCount` (ya disponibles en la línea 51).
+- [x] `features/products/components/product-list-container.tsx`: texto nuevo del estado vacío cuando no hay filtros, con una clave nueva en `products.ui` (no cambiar `products.ui.noProducts`, que usa también `product-data-table.tsx:95`).
+- [x] `features/products/constants/messages.ts`: constante de la clave nueva en `PRODUCT_UI_MESSAGES`.
+- [x] `messages/es.json` y `messages/en.json`: `onboarding.guides.firstProduct.*` y la clave nueva del vacío.
+- [x] Revisión de cierre: Grep de claves huérfanas (`onboarding.intro`, `onboarding.firstStore`), consistencia `es`/`en` de todo `onboarding.guides`, y actualizar `agent-os/legal/06` si algún dato de la fila cambió durante el trabajo.
+- [x] En el informe de cierre, anotar qué quedó resuelto y qué pasa a las ramas siguientes (G5 a G16, incluidos el alta de cuenta G16 y los vacíos de las nueve pantallas G14, que ya no se auditan en la etapa 1).
 
 Criterio de terminado:
 - Tienda con 0 productos: tarjeta visible en Operaciones; al crear el primer producto desaparece sola (sin recargar a mano).

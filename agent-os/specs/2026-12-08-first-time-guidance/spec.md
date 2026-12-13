@@ -557,3 +557,8 @@ Informe: `reviews/plan-review-1.md`. Decisiones del usuario del 2026-12-12 (D1 a
 8. **Menor, Markdown en `storeBranch.note`:** `t.rich` con `<b>` en `es` y `en` (§6, T16).
 9. **Menor, tamaño de la etapa 2:** partida en 2A (hero, diálogo, esqueleto, `FirstStoreCTA`, `loadFailed`, pasos del tour sin `intro` ni `firstStore`, `startTour` sin tienda) y 2B (auto-inicio con gestor, tour de operaciones, `startTour` con tienda y repetición). Entre 2A y 2B el tour **no arranca solo** (el auto-inicio queda desactivado en 2A para que no choque con el diálogo); la app queda consistente. Corte mínimo de §11 actualizado.
 10. **Menor, `ConceptExplainer` sin consumidor:** se crea en la etapa 3 (`storeBranch`, con `ConceptHelpButton`) y la 4 le suma `productVariants` (§4.6, T15). Quien llegue primero lo crea.
+
+Etapa 5 (revisión de código 1, 2026-12-12; informe `reviews/stage-5-code-review-1.md`):
+
+- `ConceptExplainer` ya no tiene la prop `size` (`full`/`compact`): las dos variantes se dibujaban igual, así que se quitó junto con sus usos en `concept-help-button.tsx` y `product-model-explainer.tsx`. Los tests existentes que la pasan quedan para la etapa de tests (errores de tipos, no de ejecución).
+- La tarjeta de G4 es un `Item` con `suffix` (como las líneas del checklist), con `rounded="none"`, y el texto es «Cargá tu primer producto» + «Todavía no cargaste productos, y es lo que le falta a tu tienda para empezar a vender» (el spec decía «Es lo que falta para vender»).
