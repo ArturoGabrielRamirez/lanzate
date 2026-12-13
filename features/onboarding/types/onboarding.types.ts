@@ -7,8 +7,6 @@ export interface OnboardingStepCopy {
 }
 
 export interface OnboardingCopy {
-  intro: OnboardingStepCopy;
-  firstStore: OnboardingStepCopy;
   naviCard: OnboardingStepCopy;
   newSaleLink: OnboardingStepCopy;
   shortcuts: OnboardingStepCopy;
@@ -34,4 +32,10 @@ export interface OnboardingProviderProps {
   children: ReactNode;
   steps: Tour[];
   userId: string;
+  /** The account owns a store or has an active seat as an employee. Defaults to false. */
+  hasAnyStore?: boolean;
+  /** The account owns at least one store. Defaults to false. */
+  hasOwnStore?: boolean;
+  /** The account is less than 14 days old. Defaults to false. */
+  isRecentAccount?: boolean;
 }

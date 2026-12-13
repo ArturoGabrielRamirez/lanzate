@@ -1,6 +1,6 @@
 # Guía para usuarios nuevos (descubribilidad y explicación de conceptos): requisitos
 
-Estado: **requisitos de producto cerrados en lo esencial** (2026-12-08). Falta revisar el catálogo de oportunidades (`spec.md` §5) y decidir cuáles entran en la primera entrega. No hay `tasks.md` todavía, a propósito. Responsable: Arturo. Rama de desarrollo: una propia, a crear más adelante (este spec se escribió en `feature/offline-compliance` y no toca código).
+Estado: **requisitos cerrados** (2026-12-12): primera entrega G1 a G4, ver §7. No hay `tasks.md` todavía, a propósito. Responsable: Arturo. Rama de desarrollo: una propia, a crear más adelante (este spec se escribió en `feature/offline-compliance` y no toca código).
 
 Convención:
 - ✅ **Decidido**: lo respondió Arturo.
@@ -88,12 +88,37 @@ Se leyó el código; **no se probó la app en un navegador**. Lo que dependa de 
 - Onboarding del **comprador** en la tienda pública, salvo que se decida sumarlo después.
 - Llenar las páginas "Docs" (hoy "próximamente"); sí se discute qué hacer con ellas (§7, pregunta 5).
 
-## 7. Preguntas abiertas
+## 7. Decisiones de la revisión (2026-12-12, Horacio)
 
-1. ❓ **Tour y diálogo de bienvenida:** si se agrega un diálogo de bienvenida, ¿el tour del dashboard se parte? 💡 Propuesta: antes de crear la primera tienda quedan solo el diálogo y un botón destacado; los pasos de Navi, "Nueva venta" y atajos pasan a mostrarse cuando ya hay una tienda (hoy apuntan a cosas que sin tienda no sirven; a verificar).
-2. ❓ **Qué ítems del catálogo entran en la primera entrega.** 💡 Propuesta: los tres de Arturo (G1, G2, G3) más el estado vacío del primer producto (G4).
-3. ❓ **Modo "Comprar":** hoy es un interruptor que lleva a "próximamente". ¿Se oculta hasta que exista o se explica?
-4. ❓ **Empleados invitados:** ¿entran en el alcance las guías para quien entra como empleado (`/invite/[token]` y `EmployeeStoreHome`)?
-5. ❓ **Páginas Docs "próximamente":** ¿se sacan del menú, se llenan o se dejan?
-6. ❓ **Cómo saber si funcionó.** Sin analítica, solo queda la prueba manual con una cuenta nueva. ¿Alcanza?
-7. ❓ **"Volver a ver las guías":** hoy existe "Repetir recorrido" solo para el tour. ¿Se amplía a todas las guías o cada una se repite desde su lugar?
+Se confirmaron las recomendaciones del spec. Rama: `feature/first-time-guidance`.
+
+1. ✅ **Tour partido.** Antes de tener tienda quedan solo el diálogo de bienvenida y el hero con botón destacado. Los pasos de Navi, "Nueva venta" y atajos pasan a mostrarse cuando ya hay una tienda. *(Reinterpretado por la decisión 12 / D1: se muestran solos solo a cuentas de menos de 14 días con tienda propia; ver abajo.)*
+2. ✅ **Primera entrega: G1, G2, G3 y G4** (G7 va dentro de la pantalla de "tienda lista" de G2). Los ítems B y C quedan para después, de a uno.
+3. ✅ **Modo Comprar:** fuera de esta entrega.
+4. ✅ **Empleados invitados:** fuera de esta entrega.
+5. ✅ **Páginas Docs "próximamente":** fuera de esta entrega.
+6. ✅ **Cómo saber si funcionó:** prueba manual con cuenta nueva y con cuenta con datos; sin analítica.
+7. ✅ **Repetir guías:** cada guía se repite desde su propio lugar (el "?" de la nota fija); el detalle se cierra en el plan.
+8. ✅ **G1, diálogo de bienvenida:** se marca como visto **al cerrarlo**, no al mostrarlo.
+9. ✅ **G2, pantalla "tienda lista":** **no** redirige sola; espera un clic en «Ir a mi tienda».
+10. ✅ **G3:** se implementan B + C + D + E juntas (diagrama como un único componente reutilizable); A descartada.
+11. 💡 **Legal:** la marca en `localStorage` cuenta como almacenamiento del navegador. El plan debe incluir la fila en `agent-os/legal/06` (estado «anotado»), sin tocar `01` a `05`.
+
+### Decisiones de la revisión del plan (2026-12-12, usuario)
+
+Cierran las cuatro preguntas que dejó la vuelta 1 de revisión del plan (`reviews/plan-review-1.md`).
+
+12. ✅ **D1, cuándo arranca solo el tour de Navi, Nueva venta y atajos:** solo en cuentas **de menos de 14 días, con tienda propia y sin la marca del tour**. **Esto reinterpreta el punto 1 de arriba:** allí se decía que los pasos "pasan a mostrarse cuando ya hay una tienda"; con D1 se muestran solos únicamente a esas cuentas recientes. Una cuenta vieja con tienda no los ve sola (los alcanza por «Repetir recorrido»). Vale la regla "dato + marca", sin base de datos.
+13. ✅ **D2, tarjeta de G3-B en el botón de la barra de la tienda:** **no**. No se toca `getStoreLayoutDataAction` ni `store-header-toolbar`. La tarjeta aparece desde la lista de productos, el estado vacío y la tarjeta de G4.
+14. ✅ **D3, cómo llegar al banner de G3-D:** el toast del **primer producto** lleva una acción «Ver producto» que abre su detalle.
+15. ✅ **D4, volver a ver la pantalla "tienda lista":** **no** hay forma de volver a verla. La información queda en el "?" del paso 1 y en el checklist de la sucursal.
+
+### Decisión nueva (2026-12-12, Horacio, tras la prueba manual de las etapas 2A a 4)
+
+16. ✅ **Etapa 3b: bienvenida más general y diálogo previo a crear la tienda.** Cambia G1 y G2 (no reabre D1 a D4):
+    - **Bienvenida (G1):** el diálogo cuenta qué es Lanzate, no los detalles de la tienda. Los tres puntos pasan a ser generales: «Una tienda online para tus clientes», «Un lugar para vender en el mostrador» y «Todo tu negocio ordenado en un solo panel» (título corto y una frase de apoyo cada uno; es y en).
+    - **Diálogo nuevo antes de crear la tienda (G2):** mismo patrón y mismas reglas que el primer diálogo de «Crear producto» (G3-B). Aparece al abrir el formulario de crear tienda, desde cualquier botón, solo si la cuenta no tiene tienda propia, la marca no está puesta y no hay un borrador empezado. «Crear mi tienda» cierra la guía y abre el formulario; «Ahora no», Esc, X y clic afuera solo cierran. La marca se escribe al cerrar de cualquier forma. No pasa por el gestor de guías. Orden de una cuenta nueva: bienvenida → diálogo de la tienda → formulario → «Tu tienda está lista». Quien ya tiene una tienda no lo ve.
+    - **Contenido del diálogo nuevo:** describe solo tienda → sucursal → caja, con una frase por elemento y esquinas rectas; la caja se presenta como opcional (en el código, el modo de cajas arranca en «Sin cajas»: se vende sin abrir turno).
+    - **Diagrama:** el de la variante `storeBranch` (nota del paso 1 y su «?») pasa a la misma jerarquía tienda → sucursal → caja, con la caja opcional. El diálogo nuevo y el «?» usan el mismo componente.
+
+Sin ❓ abiertos para la primera entrega.

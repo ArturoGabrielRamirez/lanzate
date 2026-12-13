@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useCallback, useState } from "react";
+import { startTransition, useCallback, useContext, useState } from "react";
 import { toast } from "sonner";
 
 import { DialogContent } from "@/features/global/components/dialog/dialog";
@@ -11,6 +11,10 @@ import { Stepper, Step } from "@/features/global/components/stepper";
 import { Text } from "@/features/global/components/typography/text/text";
 import { GLOBAL_PRISMA_MESSAGES } from "@/features/global/constants";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
+import { OnboardingUserContext } from "@/features/onboarding/contexts/onboarding-user-context";
+import { GUIDE_IDS, guideStorageId } from "@/features/onboarding/guides/constants/guide-ids.constants";
+import { useStoreCreatedGuide } from "@/features/onboarding/guides/providers/store-created-guide-provider";
+import { isOnboardingCompleted } from "@/features/onboarding/utils/onboarding-storage";
 import { createStoreAction } from "@/features/stores/actions/create-store.action";
 import { CreateStoreDialogHeader } from "@/features/stores/components/create-store-form/create-store-dialog-header";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
@@ -22,7 +26,7 @@ import {
     StoreFulfillmentStep,
     StoreSettingsStep,
 } from "@/features/stores/components/create-store-form/steps";
-import { STORE_SUCCESS_MESSAGES, STORE_ERROR_MESSAGES } from "@/features/stores/constants";
+import { STORE_ERROR_MESSAGES } from "@/features/stores/constants";
 import type { CreateStoreFormContentProps } from "@/features/stores/types/components";
 
 /**
@@ -43,6 +47,9 @@ export function CreateStoreFormContent({ onCreated }: CreateStoreFormContentProp
         values,
     } = useCreateStoreContext();
 
+    const { userId, hasOwnStore } = useContext(OnboardingUserContext);
+    const { reserveStoreCreated, cancelStoreCreated, showStoreCreated, releaseOnNavigation } = useStoreCreatedGuide();
+
     const [redirecting, setRedirecting] = useState(false);
 
     /**
@@ -62,6 +69,13 @@ export function CreateStoreFormContent({ onCreated }: CreateStoreFormContentProp
      */
     const handleComplete = useCallback(async () => {
         if (!validateAllSteps()) return;
+
+        // Decided BEFORE the action: creating the store revalidates the dashboard and `hasOwnStore`
+        // turns true with it. The first store takes the turn in the guide manager up front, so no
+        // tour starts on top of the "store ready" screen; with the flag set it takes the short path.
+        const isFirstStore = !hasOwnStore;
+        const showScreen = isFirstStore && !isOnboardingCompleted(guideStorageId(GUIDE_IDS.storeCreated), userId);
+        if (isFirstStore) reserveStoreCreated();
 
         setIsSubmitting(true);
 
@@ -95,6 +109,8 @@ export function CreateStoreFormContent({ onCreated }: CreateStoreFormContentProp
                         result.message === GLOBAL_PRISMA_MESSAGES.UNIQUE_CONSTRAINT &&
                         result.messageValues?.field === "subdomain";
 
+                    if (isFirstStore) cancelStoreCreated();
+
                     if (isDuplicateSubdomain) {
                         setStep(1);
                         toast.error(t("validation.store.subdomain.taken"));
@@ -112,19 +128,34 @@ export function CreateStoreFormContent({ onCreated }: CreateStoreFormContentProp
                     return;
                 }
 
-                toast.success(t(STORE_SUCCESS_MESSAGES.CREATED));
                 onCreated?.();
                 reset();
+
+                if (showScreen && result.payload) {
+                    // First store: the screen lives in the shell (it survives the revalidation) and
+                    // does not redirect by itself.
+                    closeDialog();
+                    showStoreCreated({ name: result.payload.name, subdomain: result.payload.subdomain });
+                    return;
+                }
+
+                toast.success(t("store.create.form.messages.createdWithBranch"));
                 setRedirecting(true);
                 router.push(`/${locale}/stores/${result.payload?.subdomain}`);
+                // Short path of the first store: keep the turn until the route changes.
+                if (isFirstStore) releaseOnNavigation();
             } catch (error) {
                 console.error("Error creating store:", error);
+                if (isFirstStore) cancelStoreCreated();
                 toast.error(t(STORE_ERROR_MESSAGES.GENERIC_ERROR));
             } finally {
                 setIsSubmitting(false);
             }
         });
-    }, [values, setIsSubmitting, closeDialog, reset, validateAllSteps, setStep, t, onCreated]);
+    }, [
+        values, setIsSubmitting, closeDialog, reset, validateAllSteps, setStep, t, onCreated, router, locale,
+        hasOwnStore, userId, reserveStoreCreated, cancelStoreCreated, showStoreCreated, releaseOnNavigation,
+    ]);
 
     return (
         <DialogContent size="lg" scroll="own" className="p-0">

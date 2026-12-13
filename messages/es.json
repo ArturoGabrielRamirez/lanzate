@@ -66,13 +66,167 @@
       "done": "Listo",
       "stepOf": "{current} de {total}"
     },
-    "intro": {
-      "title": "¡Bienvenido a Lanzate!",
-      "content": "Dale, hagamos un recorrido rápido por tu panel."
-    },
-    "firstStore": {
-      "title": "Creá tu primera tienda",
-      "content": "Hacé clic aquí para configurar tu tienda y empezar a vender online."
+    "guides": {
+      "dialog": {
+        "later": "Ahora no",
+        "close": "Entendido"
+      },
+      "welcome": {
+        "title": "¡Qué bueno tenerte en Lanzate!",
+        "body": "Lanzate te ayuda a vender online y en el mostrador, con todo tu negocio en un mismo lugar. Te mostramos cómo empezar.",
+        "point1Title": "Una tienda online para tus clientes",
+        "point1": "Con tu propio link, lista para compartir.",
+        "point2Title": "Un lugar para vender en el mostrador",
+        "point2": "Cobrá en efectivo, con transferencia o con tarjeta.",
+        "point3Title": "Todo tu negocio ordenado en un solo panel",
+        "point3": "Productos, stock, pedidos y ventas, a un clic.",
+        "cta": "Crear mi tienda"
+      },
+      "hero": {
+        "eyebrow": "Tu primer paso",
+        "title": "Empecemos por tu tienda",
+        "subtitle": "Son solo tres pasos y tu negocio ya está en marcha.",
+        "stepTag": "PASO {number}",
+        "step1": "Creá tu tienda",
+        "step1Hint": "Elegí un nombre y dejala a tu gusto.",
+        "step2": "Cargá tus productos",
+        "step2Hint": "Sumá fotos, precios y stock.",
+        "step3": "Empezá a vender",
+        "step3Hint": "Cobrá en el mostrador o por internet.",
+        "ctaHint": "Te lleva menos de un minuto."
+      },
+      "storeBranch": {
+        "note": "Solo el nombre es obligatorio: lo demás lo configurás después desde tu panel. Tu tienda arranca con una <b>sucursal principal</b> (el local desde el que vendés) y una caja principal (opcional). Después podés sumar más.",
+        "helpLabel": "¿Qué es la sucursal principal?"
+      },
+      "concept": {
+        "storeBranch": {
+          "customersTag": "Lo que ven tus clientes",
+          "store": "Tienda",
+          "storeUrl": "tumarca.lanzate.app",
+          "storeHint": "Es la cara visible: tu marca, tu catálogo y tu dirección online. Ahí te compran tus clientes.",
+          "branch": "Sucursal",
+          "mainBadge": "Principal",
+          "branchSubtitle": "Lo que manejás vos",
+          "branchHint": "Es lo operativo: de dónde sale el stock, cuándo atendés y cómo entregás. Tu tienda arranca con una sucursal principal.",
+          "register": "Caja",
+          "optionalBadge": "Opcional",
+          "registerSubtitle": "La abre quien cobra",
+          "registerHint": "Es opcional y lleva la cuenta de la plata: la abre quien cobra, registra lo que entra y sale, y al cerrar te dice cuánto debería haber.",
+          "registerOffTitle": "Sin caja",
+          "registerOffHint": "Vendés igual, online y en el mostrador. Solo no llevás la cuenta de la plata.",
+          "registerToggle": "Ver el ejemplo con caja o sin caja",
+          "exploreHint": "Pasá el mouse o tocá cada parte para ver qué es.",
+          "ledger": {
+            "opening": "Apertura",
+            "sales": "+ Ventas",
+            "supplier": "− Gastos",
+            "expected": "Hay"
+          },
+          "items": {
+            "address": {
+              "name": "Dirección",
+              "hint": "Dónde está la sucursal y dónde te encuentran tus clientes."
+            },
+            "hours": {
+              "name": "Horarios",
+              "hint": "Los días y las horas en que atiende la sucursal."
+            },
+            "stock": {
+              "name": "Stock",
+              "hint": "Cuánto tenés de cada producto en esta sucursal."
+            },
+            "delivery": {
+              "name": "Delivery",
+              "hint": "Si enviás los pedidos a domicilio."
+            },
+            "pickup": {
+              "name": "Retiro",
+              "hint": "Si tus clientes pueden pasar a buscar su pedido."
+            },
+            "counter": {
+              "name": "Mostrador",
+              "hint": "El punto de venta para cobrar en persona. Siempre está activo, con caja o sin caja.",
+              "always": "Siempre"
+            }
+          }
+        },
+        "productModel": {
+          "customersTag": "Lo que ve tu cliente",
+          "product": "Remera",
+          "productBadge": "Producto",
+          "productDescription": "Foto, nombre y descripción",
+          "shelfTag": "Lo que vendés y contás en stock",
+          "variantCount": "{count, plural, one {# variante} other {# variantes}}",
+          "singleVariant": "Única",
+          "createdByLanzate": "La crea Lanzate",
+          "inStock": "{count} en stock",
+          "options": {
+            "size": {
+              "off": "+ Talle",
+              "on": "Talle: S, M"
+            },
+            "color": {
+              "off": "+ Color",
+              "on": "Color: Rojo, Azul"
+            }
+          },
+          "colors": {
+            "red": "Rojo",
+            "blue": "Azul"
+          },
+          "productTitle": "Producto: la ficha",
+          "productHint": "Es la cara visible: foto, nombre y descripción. La cargás una sola vez y no tiene stock propio.",
+          "simpleTitle": "Producto simple: una variante",
+          "simpleHint": "Sin opciones, Lanzate crea una variante sola, «Única». Es la que se vende y la que lleva el stock.",
+          "addingOption": "Le sumás una opción al producto…",
+          "sizeTitle": "Sumás el talle",
+          "sizeHint": "La variante única se abre en una por talle: S y M, cada una con su propio stock.",
+          "colorTitle": "Y después el color",
+          "colorHint": "Cada combinación de talle y color es una variante: 2 × 2 = 4, cada una con su propio precio y su propio stock.",
+          "saleTitle": "Vendiste una remera {variant}",
+          "saleHint": "Baja el stock de esa variante ({from} → {to}), no el de las otras ni el del producto.",
+          "singleVariantHint": "La variante que Lanzate creó sola: {price} y {stock} en stock. Si le sumás opciones, se abre en varias.",
+          "variantHint": "Su propio precio ({price}) y su propio stock ({stock}). Se vende y se cuenta por separado.",
+          "idleSimpleTitle": "Producto simple",
+          "idleSimpleHint": "Sin opciones tiene una sola variante, «Única», que crea Lanzate. Tocá Talle o Color para sumarle opciones.",
+          "idleVariantsTitle": "{count} variantes",
+          "idleVariantsHint": "Cada combinación de las opciones prendidas es una variante con su precio y su stock. Tocá las opciones para sacarlas o sumarlas."
+        }
+      },
+      "storeCreated": {
+        "title": "Tu tienda {name} está lista",
+        "created": "Creamos su sucursal principal {name} y su caja principal.",
+        "onlineTitle": "Tu tienda online",
+        "online": "Ya existe en {url}.",
+        "nextTitle": "Siguiente paso",
+        "next": "Completá la dirección y los horarios de tu sucursal.",
+        "go": "Administrar mi tienda",
+        "view": "Ver tienda online",
+        "copy": "Copiar enlace"
+      },
+      "storeModel": {
+        "title": "Antes de crear tu tienda",
+        "intro": "Así se organiza tu negocio en Lanzate. Son tres piezas y la última es opcional.",
+        "cta": "Crear mi tienda"
+      },
+      "productModel": {
+        "title": "Antes de empezar: producto y variantes",
+        "intro": "Cargás el producto una sola vez y vendés sus variantes.",
+        "cta": "Crear mi primer producto",
+        "helpLabel": "¿Qué es una variante?"
+      },
+      "productCreated": {
+        "title": "Ya cargaste tu primer producto",
+        "message": "Lo que se vende, se cobra y se cuenta en stock son las variantes. Este producto ya tiene la suya; podés sumar más cuando quieras.",
+        "addVariantsAction": "Agregar variantes",
+        "viewAction": "Ver producto"
+      },
+      "firstProduct": {
+        "title": "Cargá tu primer producto",
+        "message": "Todavía no cargaste productos, y es lo que le falta a tu tienda para empezar a vender.",
+        "cta": "Crear producto"
+      }
     },
     "naviCard": {
       "title": "Conocé a Navi",
@@ -1400,8 +1554,7 @@
           "taxRate": {
             "label": "Cobrar impuestos",
             "description": "Aplica un porcentaje de impuesto sobre tus ventas. Podés dejarlo apagado y activarlo más tarde desde el panel."
-          },
-          "branchSetupHint": "Podés configurar la direccion y horarios de tu sucursal principal mas tarde desde el panel de tu tienda."
+          }
         },
         "fulfillment": {
           "delivery": {
@@ -1427,6 +1580,7 @@
         },
         "messages": {
           "success": "Tienda creada exitosamente. Redirigiendo a tu tienda...",
+          "createdWithBranch": "Tienda creada con su sucursal principal",
           "loading": "Creando tu tienda...",
           "redirecting": "Redirigiendo a tu tienda..."
         },
@@ -1453,8 +1607,7 @@
         },
         "steps": {
           "basicInfo": {
-            "title": "Información Básica",
-            "description": "Solo el nombre de la tienda es obligatorio — todo lo demás se puede configurar después desde tu panel."
+            "title": "Información Básica"
           },
           "media": {
             "title": "Imagen de Tienda",
@@ -6413,6 +6566,8 @@
       "stepConfigurations": "Configuraciones",
       "noProducts": "No se encontraron productos",
       "noProductsDescription": "Comienza agregando tu primer producto",
+      "noProductsFirstTitle": "Todavía no cargaste productos",
+      "noProductsFirstDescription": "Acá van a estar todos los productos que vendés. Cargá el primero y tu tienda ya puede empezar a vender.",
       "noVariants": "Aun no hay variantes agregadas",
       "noImages": "Aun no hay imagenes agregadas",
       "confirmDelete": "¿Estas seguro que deseas eliminar este producto?",
@@ -6455,7 +6610,7 @@
           "description": "Imágenes y video"
         },
         "optionsVariants": {
-          "label": "Opciones",
+          "label": "Cómo lo vendés",
           "description": "Variantes, tipo y SKUs"
         },
         "configurations": {
@@ -6700,8 +6855,8 @@
           "subtitle": "Subí las imágenes de tu producto. La primera imagen será la principal."
         },
         "3": {
-          "title": "Opciones, variantes y tipo",
-          "subtitle": "Configurá las opciones del producto (talle, color, sabor, etc.), si es físico o digital, y generá variantes con precios individuales."
+          "title": "¿Cómo lo vendés?",
+          "subtitle": "Elegí si tiene opciones (talle, color, sabor, etc.) y si es físico o digital. Cada variante es lo que vendés, con su propio precio y stock."
         },
         "4": {
           "title": "Configuraciones",
@@ -6758,6 +6913,7 @@
       "outOfStock": "Sin stock",
       "unlimitedStock": "Ilimitado",
       "variantsTitle": "Variantes del producto",
+      "variantsSellTitle": "Variantes (lo que se vende)",
       "stockLabel": "Stock",
       "priceLabel": "Precio",
       "noVariants": "Este producto no tiene variantes configuradas.",

@@ -20,6 +20,7 @@ export async function StoreStatsContainer() {
         accountType={DEFAULT_ACCOUNT_TYPE}
         totalCount={0}
         userId=""
+        loadFailed
       />
     );
   }

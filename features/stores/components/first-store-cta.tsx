@@ -53,7 +53,7 @@ export function FirstStoreCTA({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, delay: index * animationDelay }}
     >
-      <IndustrialCard tone="raised" tag={t('heading').toUpperCase()} hover grainy className="group h-full min-h-30">
+      <IndustrialCard tone="raised" tag={t('heading').toUpperCase()} hover grainy className="h-full min-h-30">
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4">
           <Item
             rounded="none"
@@ -66,15 +66,13 @@ export function FirstStoreCTA({
             size={isMobile ? 'sm' : 'lg'}
             label={t('heading')}
             description={t('description')}
-            className="opacity-50 group-hover:opacity-100 text-center bg-transparent"
+            className="text-center bg-transparent"
           />
-          <div className="opacity-50 group-hover:opacity-100">
-            <CreateStoreButtonGate
-              currentStoreCount={currentStoreCount}
-              accountType={accountType}
-              id={ONBOARDING_IDS.firstStoreButton}
-            />
-          </div>
+          <CreateStoreButtonGate
+            currentStoreCount={currentStoreCount}
+            accountType={accountType}
+            id={ONBOARDING_IDS.firstStoreButton}
+          />
         </div>
       </IndustrialCard>
     </motion.div>

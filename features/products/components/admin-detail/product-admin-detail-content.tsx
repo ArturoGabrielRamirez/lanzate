@@ -14,6 +14,7 @@ import { ProductSummaryFetcher } from "@/features/products/components/admin-deta
 import { ProductAdminImagesSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-images-skeleton";
 import { ProductAdminInfoSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-info-skeleton";
 import { ProductAdminVariantsSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-variants-skeleton";
+import { ProductCreatedCallout } from "@/features/products/components/guides/product-created-callout";
 import type { ProductAdminDetailContentProps } from "@/features/products/types/components";
 import { StoreDetailPageHeader } from "@/features/stores/components/store-detail-page-header";
 
@@ -33,6 +34,9 @@ export function ProductAdminDetailContent({
   storeId,
   tracksExpiry,
   isOwnerOrAdmin,
+  isFirstProduct = false,
+  canEdit = false,
+  canManageStock = false,
 }: ProductAdminDetailContentProps) {
   const variantsContent = (
     <Suspense fallback={<ProductAdminVariantsSkeleton />}>
@@ -66,32 +70,42 @@ export function ProductAdminDetailContent({
         additionalCrumbs={additionalCrumbs}
       />
 
-      <DetailPageLayout
-        topSection={
-          <Suspense fallback={<DetailSummaryCardSkeleton />}>
-            <ProductSummaryFetcher productId={productId} subdomain={subdomain} />
-          </Suspense>
-        }
-        leftColumn={
-          <Suspense fallback={<ProductAdminInfoSkeleton />}>
-            <ProductAdminInfoFetcher productId={productId} subdomain={subdomain} />
-          </Suspense>
-        }
-        rightColumn={
-          <Suspense fallback={<ProductAdminImagesSkeleton />}>
-            <ProductAdminImagesFetcher productId={productId} subdomain={subdomain} />
-          </Suspense>
-        }
-        bottomSection={
-          <ProductAdminDetailTabs
-            productId={productId}
-            subdomain={subdomain}
-            variantsContent={variantsContent}
-            batchesContent={batchesContent}
-            tracksExpiry={tracksExpiry}
-          />
-        }
-      />
+      <div className="flex flex-col gap-5">
+        <ProductCreatedCallout
+          isFirstProduct={isFirstProduct}
+          productId={productId}
+          storeId={storeId}
+          subdomain={subdomain}
+          canEdit={canEdit}
+          canManageStock={canManageStock}
+        />
+        <DetailPageLayout
+          topSection={
+            <Suspense fallback={<DetailSummaryCardSkeleton />}>
+              <ProductSummaryFetcher productId={productId} subdomain={subdomain} />
+            </Suspense>
+          }
+          leftColumn={
+            <Suspense fallback={<ProductAdminInfoSkeleton />}>
+              <ProductAdminInfoFetcher productId={productId} subdomain={subdomain} />
+            </Suspense>
+          }
+          rightColumn={
+            <Suspense fallback={<ProductAdminImagesSkeleton />}>
+              <ProductAdminImagesFetcher productId={productId} subdomain={subdomain} />
+            </Suspense>
+          }
+          bottomSection={
+            <ProductAdminDetailTabs
+              productId={productId}
+              subdomain={subdomain}
+              variantsContent={variantsContent}
+              batchesContent={batchesContent}
+              tracksExpiry={tracksExpiry}
+            />
+          }
+        />
+      </div>
     </>
   );
 }

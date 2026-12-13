@@ -33,7 +33,7 @@ export function ProductAdminVariantsList({ variants, storeId, productId, subdoma
   return (
     <DetailListSection
       icon={<Package />}
-      title={t(PRODUCT_CARD_ROW_MESSAGES.VARIANTS_TITLE)}
+      title={t(PRODUCT_CARD_ROW_MESSAGES.VARIANTS_SELL_TITLE)}
       count={displayedVariants.length}
       action={
         canAddVariant ? (

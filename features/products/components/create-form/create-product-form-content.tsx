@@ -1,9 +1,11 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { startTransition, useCallback } from "react";
+import { startTransition, useCallback, useState } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/features/global/components/button/button";
 import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { useMultiStepFormKeyboard } from "@/features/global/hooks/use-multi-step-form-keyboard";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
@@ -14,6 +16,7 @@ import { PRODUCT_SUCCESS_MESSAGES, PRODUCT_ERROR_MESSAGES } from "@/features/pro
 import { useCreateProductContext } from "@/features/products/hooks";
 import type { CreateProductFormContentProps } from "@/features/products/types";
 import { mapFormStateToActionInput } from "@/features/products/utils";
+import { useRouter } from "@/i18n/navigation";
 
 /**
  * CreateProductFormContent - Form content for the create product dialog.
@@ -22,8 +25,10 @@ import { mapFormStateToActionInput } from "@/features/products/utils";
  * Initial lotes of a product that tracks expiry travel inside that same call
  * and are created in the product's transaction (A9) — nothing is created after it.
  */
-export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreated }: CreateProductFormContentProps) {
+export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreated, isFirstProduct = false }: CreateProductFormContentProps) {
   const t = useTranslations();
+  const router = useRouter();
+  const { subdomain } = useParams<{ subdomain?: string }>();
   const {
     step,
     isStepValid,
@@ -35,6 +40,15 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreate
     setStep,
     totalSteps,
   } = useCreateProductContext();
+
+  // Open state of the "?" panel in the header. It lives here so Esc can close just the panel (not go back a step).
+  // It closes when the step changes (adjusted during render, like the header's `key={step}` did).
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [helpStep, setHelpStep] = useState(step);
+  if (helpStep !== step) {
+    setHelpStep(step);
+    setHelpOpen(false);
+  }
 
   const handleKeyboardNext = useCallback(() => {
     const next = step + 1;
@@ -89,11 +103,34 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreate
 
         // A store with several branches is told which one got the stock
         const stockBranch = result.messageValues?.branch;
-        toast.success(
-          stockBranch
-            ? t(PRODUCT_SUCCESS_MESSAGES.CREATE_WITH_BRANCH, { branch: String(stockBranch) })
-            : t(PRODUCT_SUCCESS_MESSAGES.CREATE)
-        );
+        const createdMessage = stockBranch
+          ? t(PRODUCT_SUCCESS_MESSAGES.CREATE_WITH_BRANCH, { branch: String(stockBranch) })
+          : t(PRODUCT_SUCCESS_MESSAGES.CREATE);
+        // The store's first product offers to open its detail (where the product vs variant note is)
+        const createdProductId = result.payload?.id;
+        if (isFirstProduct && subdomain && createdProductId) {
+          // The action is the global Button (Sonner's own action button is unstyled grey); it closes the toast it lives in.
+          // Sonner draws a React action as is (no wrapper), so `ml-auto` sends it to the right and the text gets a margin
+          const toastId = toast.success(createdMessage, {
+            classNames: { content: "mr-4" },
+            action: (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="ml-auto"
+                onClick={() => {
+                  toast.dismiss(toastId);
+                  router.push(`/stores/${subdomain}/products/${createdProductId}`);
+                }}
+              >
+                {t("onboarding.guides.productCreated.viewAction")}
+              </Button>
+            ),
+          });
+        } else {
+          toast.success(createdMessage);
+        }
         onCreated?.();
         closeDialog();
         reset();
@@ -104,7 +141,7 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreate
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [values, storeId, setIsSubmitting, closeDialog, reset, validateAllSteps, onCreated]);
+  }, [values, storeId, setIsSubmitting, closeDialog, reset, validateAllSteps, onCreated, isFirstProduct, subdomain, router]);
 
   useMultiStepFormKeyboard({
     step,
@@ -114,11 +151,28 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreate
     onBack: handleKeyboardBack,
     onClose: closeDialog,
     onSubmit: handleComplete,
-    disabled: isSubmitting,
+    // With the "?" panel open, Esc belongs to the panel (see onEscapeKeyDown below)
+    disabled: isSubmitting || helpOpen,
   });
 
+  const handleEscapeKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (!helpOpen) return;
+      // Keep the dialog open; the first Esc only closes the panel
+      event.preventDefault();
+      // Deferred so the step hotkey (same keydown) still sees `disabled` and does not go back a step
+      window.setTimeout(() => setHelpOpen(false), 0);
+    },
+    [helpOpen],
+  );
+
   return (
-    <DialogContent size="xl" scroll="own" className="[--dialog-gutter:2.25rem] max-lg:[--dialog-gutter:0.75rem]">
+    <DialogContent
+      size="xl"
+      scroll="own"
+      className="[--dialog-gutter:2.25rem] max-lg:[--dialog-gutter:0.75rem]"
+      onEscapeKeyDown={handleEscapeKeyDown}
+    >
       <ProductFormContent
         entityId={storeId}
         onExitFlow={onGoBack}
@@ -134,7 +188,7 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreate
           exitTooltip: t("products.create.navigation.cancel"),
           destructiveCancel: t("products.create.navigation.cancelFlow"),
         }}
-        headerComponent={<CreateProductDialogHeader />}
+        headerComponent={<CreateProductDialogHeader helpOpen={helpOpen} onHelpOpenChange={setHelpOpen} />}
       />
     </DialogContent>
   );

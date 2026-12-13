@@ -22,6 +22,8 @@ export interface StoreStatsProps {
   accountType: AccountType;
   totalCount: number;
   userId: string;
+  /** The stores could not be loaded: show an error instead of the (empty) list or the first-step hero. */
+  loadFailed?: boolean;
 }
 
 /**

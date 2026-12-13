@@ -367,6 +367,8 @@ export const PRODUCT_UI_MESSAGES = {
   // Empty states
   NO_PRODUCTS: 'products.ui.noProducts',
   NO_PRODUCTS_DESCRIPTION: 'products.ui.noProductsDescription',
+  NO_PRODUCTS_FIRST_TITLE: 'products.ui.noProductsFirstTitle',
+  NO_PRODUCTS_FIRST_DESCRIPTION: 'products.ui.noProductsFirstDescription',
   NO_VARIANTS: 'products.ui.noVariants',
   NO_IMAGES: 'products.ui.noImages',
 
@@ -402,6 +404,8 @@ export const PRODUCT_CARD_ROW_MESSAGES = {
   DELETE_BUTTON: 'products.cardRow.deleteButton',
   OUT_OF_STOCK: 'products.cardRow.outOfStock',
   VARIANTS_TITLE: 'products.cardRow.variantsTitle',
+  /** Title of the variants list of the product detail (the product row keeps VARIANTS_TITLE) */
+  VARIANTS_SELL_TITLE: 'products.cardRow.variantsSellTitle',
   NO_VARIANTS: 'products.cardRow.noVariants',
   SELECT_ARIA: 'products.cardRow.selectAria',
   UNITS_ABBR: 'products.cardRow.unitsAbbr',

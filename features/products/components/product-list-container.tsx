@@ -94,6 +94,9 @@ export function ProductListContainer({
     searchParams.sort !== "createdAt-desc",
   ].filter(Boolean).length > 0;
 
+  // No filters and not a single product: the store is new, so the empty list explains the first step
+  const isStoreWithoutProducts = !hasActiveFilters && _total === 0;
+
   const handlePageChange = (newPage: number) => {
     if (newPage < 1 || newPage > totalPages) return;
     startTransition(() => {
@@ -156,11 +159,11 @@ export function ProductListContainer({
         {products.length === 0 ? (
           <EmptyState
             icon={<Package className="h-4 w-4" />}
-            title={t(PRODUCT_UI_MESSAGES.NO_PRODUCTS)}
+            title={t(isStoreWithoutProducts ? PRODUCT_UI_MESSAGES.NO_PRODUCTS_FIRST_TITLE : PRODUCT_UI_MESSAGES.NO_PRODUCTS)}
             description={
               searchParams.search || searchParams.status
                 ? t("products.list.noResultsFiltered")
-                : t(PRODUCT_UI_MESSAGES.NO_PRODUCTS_DESCRIPTION)
+                : t(isStoreWithoutProducts ? PRODUCT_UI_MESSAGES.NO_PRODUCTS_FIRST_DESCRIPTION : PRODUCT_UI_MESSAGES.NO_PRODUCTS_DESCRIPTION)
             }
             action={
               hasActiveFilters ? (
@@ -170,6 +173,7 @@ export function ProductListContainer({
               ) : canCreate ? (
                 <CreateProductForm
                   storeId={storeId}
+                  isFirstProduct={isStoreWithoutProducts}
                   trigger={
                     <Button startIcon={<Package className="h-4 w-4" />}>
                       {t("store.toolbar.createProduct")}

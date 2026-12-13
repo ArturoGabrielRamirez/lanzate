@@ -244,6 +244,22 @@ export interface CreateStoreFormDialogProps {
     trigger?: React.ReactNode;
 }
 
+/** Props for the first dialog of "Create store": store, branch and cash register. */
+export interface StoreModelDialogProps {
+    open: boolean;
+    /** Called by every way of closing it: writes the "seen" flag. */
+    onDismiss: () => void;
+    /** Opens the create store dialog; runs after the guide has closed. */
+    onStart: () => void;
+}
+
+/** Props for the "load your first product" line of the store's Operations home. */
+export interface FirstProductCalloutProps {
+    storeId: string;
+    /** Products the store has now; the line draws only with 0. */
+    productCount: number;
+}
+
 export interface StoreSegmentConfig {
     title: string;
     label: string;
