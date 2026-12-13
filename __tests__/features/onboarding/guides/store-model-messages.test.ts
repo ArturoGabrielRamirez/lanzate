@@ -30,7 +30,15 @@ const SCOPES = {
 const EXPECTED_KEYS: Record<keyof typeof SCOPES, string[]> = {
   welcome: ['title', 'body', 'point1Title', 'point1', 'point2Title', 'point2', 'point3Title', 'point3', 'cta'],
   storeModel: ['title', 'intro', 'cta'],
-  'concept.storeBranch': ['store', 'storeHint', 'branch', 'branchHint', 'mainBadge', 'register', 'registerHint', 'optionalBadge'],
+  'concept.storeBranch': [
+    'customersTag', 'store', 'storeUrl', 'storeHint',
+    'branch', 'mainBadge', 'branchSubtitle', 'branchHint',
+    'register', 'optionalBadge', 'registerSubtitle', 'registerHint', 'registerOffTitle', 'registerOffHint', 'registerToggle',
+    'exploreHint',
+    'ledger.opening', 'ledger.sales', 'ledger.supplier', 'ledger.expected',
+    ...['address', 'hours', 'stock', 'delivery', 'pickup', 'counter'].flatMap((item) => [`items.${item}.name`, `items.${item}.hint`]),
+    'items.counter.always',
+  ],
   storeBranch: ['note', 'helpLabel'],
 };
 
@@ -82,6 +90,13 @@ describe('texts the stage 3b must set', () => {
     expect(es.onboarding.guides.concept.storeBranch.optionalBadge).toBe('Opcional');
     expect(en.onboarding.guides.concept.storeBranch.mainBadge).toBe('Main');
     expect(en.onboarding.guides.concept.storeBranch.optionalBadge).toBe('Optional');
+  });
+
+  it('without a register you still sell at the counter (the register only keeps track of the money), es and en', () => {
+    expect(es.onboarding.guides.concept.storeBranch.registerOffHint).toContain('mostrador');
+    expect(en.onboarding.guides.concept.storeBranch.registerOffHint).toContain('counter');
+    expect(es.onboarding.guides.concept.storeBranch.items.counter.hint).toContain('Siempre está activo');
+    expect(en.onboarding.guides.concept.storeBranch.items.counter.hint).toContain('always on');
   });
 
   it('the register hint says it is optional', () => {

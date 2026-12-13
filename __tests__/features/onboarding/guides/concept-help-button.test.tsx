@@ -87,22 +87,24 @@ describe('ConceptHelpToggle', () => {
 describe('ConceptHelpPanel', () => {
   it('storeBranch: one diagram (store, branch, register), no tabs', async () => {
     setup('storeBranch', { defaultOpen: true });
-    await waitFor(() => expect(screen.getByText(branch.store)).toBeTruthy());
-    expect(screen.getByText(branch.register)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText(branch.customersTag)).toBeTruthy());
+    expect(screen.getByText(branch.branchSubtitle)).toBeTruthy();
+    expect(screen.getByText(branch.registerSubtitle)).toBeTruthy();
     expect(screen.queryByRole('tablist')).toBeNull();
   });
 
-  it('storeBranch: the three boxes in a column, with "Principal" and "Opcional" and one hint per box', async () => {
+  it('storeBranch: the store model diagram, with "Principal", "Opcional", the six spots and the hint below', async () => {
     setup('storeBranch', { defaultOpen: true });
-    await waitFor(() => expect(screen.getByText(branch.store)).toBeTruthy());
-    for (const label of [branch.store, branch.branch, branch.register, branch.mainBadge, branch.optionalBadge, branch.storeHint, branch.branchHint, branch.registerHint]) {
+    await waitFor(() => expect(screen.getByText(branch.customersTag)).toBeTruthy());
+    for (const label of [branch.storeUrl, branch.mainBadge, branch.optionalBadge, branch.storeHint]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
+    for (const item of Object.values(branch.items)) expect(screen.getByText(item.name)).toBeTruthy();
   });
 
-  it('storeBranch is capped at 30dvh and scrolls too (the Optional box can sit below the first view on short screens)', async () => {
+  it('storeBranch is capped at 30dvh and scrolls too (the register can sit below the first view on short screens)', async () => {
     setup('storeBranch', { defaultOpen: true });
-    const box = (await screen.findByText(branch.register)).closest('.max-h-\\[30dvh\\]');
+    const box = (await screen.findByText(branch.registerSubtitle)).closest('.max-h-\\[30dvh\\]');
     expect(box).toBeTruthy();
     expect(box?.classList.contains('overflow-y-auto')).toBe(true);
     expect(box?.classList.contains('min-w-0')).toBe(true);
@@ -127,8 +129,8 @@ describe('ConceptHelpPanel', () => {
 
   it('renders inline, in the same place as the toggle (no portal)', async () => {
     const { container } = setup('storeBranch', { defaultOpen: true });
-    await waitFor(() => expect(screen.getByText(branch.store)).toBeTruthy());
-    expect(container.contains(screen.getByText(branch.store))).toBe(true);
+    await waitFor(() => expect(screen.getByText(branch.customersTag)).toBeTruthy());
+    expect(container.contains(screen.getByText(branch.customersTag))).toBe(true);
   });
 
   it('draws nothing while closed', () => {

@@ -272,15 +272,15 @@ describe('the dialog and its diagram', () => {
     expect(screen.getByText(guide.intro)).toBeTruthy();
   });
 
-  it('the three boxes with one hint each, in order store, branch, register', () => {
+  it('the diagram: store on top, then branch and register in that order, with the store hint below', () => {
     renderGuide();
-    for (const label of [c.store, c.storeHint, c.branch, c.branchHint, c.register, c.registerHint]) {
-      expect(screen.getByText(label)).toBeTruthy();
+    for (const label of [c.customersTag, c.storeUrl, c.branch, c.branchSubtitle, c.register, c.registerSubtitle, c.storeHint]) {
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
     const position = (label: string) => screen.getByText(label);
-    const before = (a: HTMLElement, b: HTMLElement) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(before(position(c.store), position(c.branch))).toBe(true);
-    expect(before(position(c.branch), position(c.register))).toBe(true);
+    const before = (x: HTMLElement, y: HTMLElement) => Boolean(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(before(position(c.storeUrl), position(c.branchSubtitle))).toBe(true);
+    expect(before(position(c.branchSubtitle), position(c.registerSubtitle))).toBe(true);
   });
 
   it('the "Principal" badge is on the branch box and the "Opcional" badge on the register box', () => {
@@ -293,19 +293,15 @@ describe('the dialog and its diagram', () => {
     expect(registerBox?.textContent).not.toContain(c.mainBadge);
   });
 
-  it('each box has square corners and holds its own hint (and not the others)', () => {
+  it('store, branch and register are square-cornered cards; branch and register side by side, not one inside the other', () => {
     renderGuide();
-    const pairs: Array<[string, string, string[]]> = [
-      [c.store, c.storeHint, [c.branchHint, c.registerHint]],
-      [c.branch, c.branchHint, [c.storeHint, c.registerHint]],
-      [c.register, c.registerHint, [c.storeHint, c.branchHint]],
-    ];
-    for (const [name, hint, others] of pairs) {
-      const box = screen.getByText(name).closest('.rounded-none');
-      expect(box).toBeTruthy();
-      expect(box?.textContent).toContain(hint);
-      for (const other of others) expect(box?.textContent).not.toContain(other);
-    }
+    const card = (text: string) => screen.getByText(text).closest('.rounded-none') as HTMLElement;
+    const store = card(c.storeUrl);
+    const branch = card(c.branchSubtitle);
+    const register = card(c.registerSubtitle);
+    for (const box of [store, branch, register]) expect(box).toBeTruthy();
+    expect(branch.contains(register)).toBe(false);
+    expect(branch.parentElement).toBe(register.parentElement);
   });
 
   it('the main button has the focus when it opens', () => {
