@@ -11,6 +11,7 @@ import { OperationsOnboardingAutoStart } from '@/features/onboarding/components/
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
 import { AdminPanelSection } from '@/features/stores/components/admin-panel-section';
 import { BranchSetupChecklist } from '@/features/stores/components/branch-setup-checklist';
+import { FirstProductCallout } from '@/features/stores/components/first-product-callout';
 import type { StorefrontPageProps } from '@/features/stores/types';
 
 import type { Metadata } from 'next';
@@ -66,6 +67,7 @@ export default async function OperationsPage({ params }: StorefrontPageProps) {
         <SavedCopyBanner />
       </div>
       <StaleShiftsHomeCard shifts={staleShifts} storeId={store.id} subdomain={subdomain} />
+      <FirstProductCallout storeId={store.id} productCount={productCount} />
       <div className="flex flex-col-reverse gap-4 @6xl:flex-row">
         <OperationsOnboardingAutoStart />
         <AdminPanelSection

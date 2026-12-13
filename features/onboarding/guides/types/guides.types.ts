@@ -66,8 +66,6 @@ export type ConceptVariant = 'storeBranch' | 'productVariants' | 'productSimple'
 
 export interface ConceptExplainerProps {
   variant: ConceptVariant;
-  /** `full` for the card and screens, `compact` for the "?" panel. Both show the same hints today. */
-  size?: 'full' | 'compact';
 }
 
 /** What the "?" panel explains: one diagram (`storeBranch`) or the two tabs of product vs variant (`productModel`). */

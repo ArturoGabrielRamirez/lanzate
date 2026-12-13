@@ -92,6 +92,7 @@ export function CreateProductFormDialog({
   trigger,
   storeId,
   isFirstProduct,
+  onCreated,
 }: CreateProductFormDialogProps) {
   const { isOpen, openDialog, closeDialog, setValues, values } = useCreateProductContext();
   const [phase, setPhase] = useState<CreateProductDialogPhase>("method");
@@ -319,7 +320,10 @@ export function CreateProductFormDialog({
           storeId={storeId}
           onGoBack={() => setPhase("method")}
           onCancel={handleCancel}
-          onCreated={markSaved}
+          onCreated={() => {
+            markSaved();
+            onCreated?.();
+          }}
           isFirstProduct={isFirstProduct}
         />
       )}

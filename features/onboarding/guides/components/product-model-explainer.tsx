@@ -20,10 +20,10 @@ export function ProductModelExplainer() {
         <TabsTrigger value="variants">{t('tabVariants')}</TabsTrigger>
       </TabsList>
       <TabsContent value="simple">
-        <ConceptExplainer variant="productSimple" size="compact" />
+        <ConceptExplainer variant="productSimple" />
       </TabsContent>
       <TabsContent value="variants">
-        <ConceptExplainer variant="productVariants" size="compact" />
+        <ConceptExplainer variant="productVariants" />
       </TabsContent>
     </Tabs>
   );

@@ -367,6 +367,8 @@ export const PRODUCT_UI_MESSAGES = {
   // Empty states
   NO_PRODUCTS: 'products.ui.noProducts',
   NO_PRODUCTS_DESCRIPTION: 'products.ui.noProductsDescription',
+  NO_PRODUCTS_FIRST_TITLE: 'products.ui.noProductsFirstTitle',
+  NO_PRODUCTS_FIRST_DESCRIPTION: 'products.ui.noProductsFirstDescription',
   NO_VARIANTS: 'products.ui.noVariants',
   NO_IMAGES: 'products.ui.noImages',
 

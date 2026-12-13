@@ -161,6 +161,11 @@
         "message": "What is sold, charged and counted in stock are the variants. This product already has its own; you can add more whenever you like.",
         "addVariantsAction": "Add variants",
         "viewAction": "View product"
+      },
+      "firstProduct": {
+        "title": "Add your first product",
+        "message": "You haven't added any products yet, and that's all your store needs to start selling.",
+        "cta": "Create product"
       }
     },
     "naviCard": {
@@ -6503,6 +6508,8 @@
       "stepConfigurations": "Configurations",
       "noProducts": "No products found",
       "noProductsDescription": "Start by adding your first product",
+      "noProductsFirstTitle": "You haven't added any products yet",
+      "noProductsFirstDescription": "Every product you sell will live here. Add the first one and your store can start selling.",
       "noVariants": "No variants added yet",
       "noImages": "No images added yet",
       "confirmDelete": "Are you sure you want to delete this product?",

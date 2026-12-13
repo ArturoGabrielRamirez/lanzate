@@ -108,8 +108,8 @@ function ProductSimpleDiagram() {
 }
 
 /**
- * Small diagram that explains one concept of the app. One variant per concept; `size` is accepted for
- * the "?" panel but both sizes show the same hints. No animation (it is a drawing, not a hint that moves).
+ * Small diagram that explains one concept of the app. One variant per concept, the same wherever it is
+ * used (dialogs and the "?" panel). No animation (it is a drawing, not a hint that moves).
  */
 export function ConceptExplainer({ variant }: ConceptExplainerProps) {
   switch (variant) {

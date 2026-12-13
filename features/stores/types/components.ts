@@ -253,6 +253,13 @@ export interface StoreModelDialogProps {
     onStart: () => void;
 }
 
+/** Props for the "load your first product" line of the store's Operations home. */
+export interface FirstProductCalloutProps {
+    storeId: string;
+    /** Products the store has now; the line draws only with 0. */
+    productCount: number;
+}
+
 export interface StoreSegmentConfig {
     title: string;
     label: string;

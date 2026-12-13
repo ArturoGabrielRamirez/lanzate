@@ -165,6 +165,11 @@
         "message": "Lo que se vende, se cobra y se cuenta en stock son las variantes. Este producto ya tiene la suya; podés sumar más cuando quieras.",
         "addVariantsAction": "Agregar variantes",
         "viewAction": "Ver producto"
+      },
+      "firstProduct": {
+        "title": "Cargá tu primer producto",
+        "message": "Todavía no cargaste productos, y es lo que le falta a tu tienda para empezar a vender.",
+        "cta": "Crear producto"
       }
     },
     "naviCard": {
@@ -6507,6 +6512,8 @@
       "stepConfigurations": "Configuraciones",
       "noProducts": "No se encontraron productos",
       "noProductsDescription": "Comienza agregando tu primer producto",
+      "noProductsFirstTitle": "Todavía no cargaste productos",
+      "noProductsFirstDescription": "Acá van a estar todos los productos que vendés. Cargá el primero y tu tienda ya puede empezar a vender.",
       "noVariants": "Aun no hay variantes agregadas",
       "noImages": "Aun no hay imagenes agregadas",
       "confirmDelete": "¿Estas seguro que deseas eliminar este producto?",

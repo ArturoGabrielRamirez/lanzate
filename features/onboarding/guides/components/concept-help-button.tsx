@@ -34,7 +34,7 @@ export function ConceptHelpPanel({ variant }: ConceptHelpPanelProps) {
   return (
     <CollapsibleContent>
       <div className="max-h-[30dvh] min-w-0 overflow-y-auto pt-1">
-        {variant === 'productModel' ? <ProductModelExplainer /> : <ConceptExplainer variant={variant} size="compact" />}
+        {variant === 'productModel' ? <ProductModelExplainer /> : <ConceptExplainer variant={variant} />}
       </div>
     </CollapsibleContent>
   );
