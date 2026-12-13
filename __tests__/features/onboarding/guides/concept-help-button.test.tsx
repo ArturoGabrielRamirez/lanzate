@@ -24,8 +24,7 @@ afterEach(cleanup);
 
 const LABEL = 'Qué es esto';
 const branch = messages.onboarding.guides.concept.storeBranch;
-const model = messages.onboarding.guides.productModel;
-const simple = messages.onboarding.guides.concept.productSimple;
+const product = messages.onboarding.guides.concept.productModel;
 
 function setup(variant: ConceptHelpVariant, rootProps: Record<string, unknown> = {}) {
   return render(
@@ -110,18 +109,17 @@ describe('ConceptHelpPanel', () => {
     expect(box?.classList.contains('min-w-0')).toBe(true);
   });
 
-  it('productModel: the two tabs, simple first', async () => {
+  it('productModel: the product model diagram (the product card and its single variant)', async () => {
     setup('productModel', { defaultOpen: true });
-    await waitFor(() => expect(screen.getByRole('tablist')).toBeTruthy());
-    expect(screen.getByRole('tab', { name: model.tabSimple }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('tab', { name: model.tabVariants })).toBeTruthy();
-    expect(screen.getByText(simple.product)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText(product.shelfTag)).toBeTruthy());
+    expect(screen.getByText(product.productDescription)).toBeTruthy();
+    expect(screen.getByText(product.createdByLanzate)).toBeTruthy();
+    expect(screen.queryByRole('tablist')).toBeNull();
   });
 
   it('is capped at 30dvh and scrolls (short screens)', async () => {
     setup('productModel', { defaultOpen: true });
-    const tablist = await screen.findByRole('tablist');
-    const box = tablist.closest('.max-h-\\[30dvh\\]');
+    const box = (await screen.findByText(product.shelfTag)).closest('.max-h-\\[30dvh\\]');
     expect(box).toBeTruthy();
     expect(box?.classList.contains('overflow-y-auto')).toBe(true);
     expect(box?.classList.contains('min-w-0')).toBe(true);

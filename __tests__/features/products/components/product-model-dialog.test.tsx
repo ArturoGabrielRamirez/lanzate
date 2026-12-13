@@ -49,8 +49,7 @@ const USER = 'user-product-model';
 const FLAG = guideStorageId(GUIDE_IDS.productModelDialog);
 const guide = messages.onboarding.guides.productModel;
 const dialogMsg = messages.onboarding.guides.dialog;
-const simple = messages.onboarding.guides.concept.productSimple;
-const variants = messages.onboarding.guides.concept.productVariants;
+const concept = messages.onboarding.guides.concept.productModel;
 
 let opened = 0;
 function Probe() {
@@ -255,42 +254,24 @@ describe('every other way of closing only closes (and writes the flag)', () => {
   });
 });
 
-describe('the dialog and its two tabs', () => {
+describe('the dialog and its diagram', () => {
   const renderGuide = () => render(<ProductModelDialog open onDismiss={() => {}} onStart={() => {}} />);
 
-  it('title, intro and the two tabs, with the simple product first', () => {
+  it('title, intro and the product model diagram, with no tabs (simple and variants are the same drawing)', () => {
     renderGuide();
     expect(screen.getByText(guide.title)).toBeTruthy();
     expect(screen.getByText(guide.intro)).toBeTruthy();
-    const simpleTab = screen.getByRole('tab', { name: guide.tabSimple });
-    const variantsTab = screen.getByRole('tab', { name: guide.tabVariants });
-    expect(simpleTab.getAttribute('aria-selected')).toBe('true');
-    expect(variantsTab.getAttribute('aria-selected')).toBe('false');
+    expect(screen.queryByRole('tablist')).toBeNull();
+    for (const label of [concept.customersTag, concept.productDescription, concept.shelfTag, concept.singleVariant, concept.createdByLanzate]) {
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+    }
   });
 
-  it('the simple product tab: a hint for the product and for its only variant, square corners', () => {
+  it('starts as a simple product: one variant and no options on the product yet', () => {
     renderGuide();
-    for (const label of [simple.product, simple.productHint, simple.variantBadge, simple.variantHint, simple.variantName, simple.variantDetail]) {
-      expect(screen.getByText(label)).toBeTruthy();
-    }
-    expect(screen.queryByText(variants.product)).toBeNull();
-    expect(screen.getByText(simple.product).closest('.rounded-none')).toBeTruthy();
-    expect(screen.getByText(simple.variantHint).closest('.rounded-none')).toBeTruthy();
-  });
-
-  it('the variants tab: product, the three variants, one hint per element, square corners', () => {
-    renderGuide();
-    fireEvent.mouseDown(screen.getByRole('tab', { name: guide.tabVariants }), { button: 0 });
-    for (const label of [
-      variants.product, variants.productHint, variants.variantsBadge, variants.variantsHint,
-      variants.variant1.name, variants.variant2.name, variants.variant3.name,
-      variants.variant1.detail, variants.variant2.detail, variants.variant3.detail,
-    ]) {
-      expect(screen.getByText(label)).toBeTruthy();
-    }
-    expect(screen.queryByText(simple.product)).toBeNull();
-    expect(screen.getByText(variants.product).closest('.rounded-none')).toBeTruthy();
-    expect(screen.getByText(variants.variantsHint).closest('.rounded-none')).toBeTruthy();
+    expect(screen.getByText('1 variante')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: concept.options.size.off })).toBeNull();
+    expect(screen.queryByRole('button', { name: concept.options.color.off })).toBeNull();
   });
 
   it('the main button has the focus when it opens', () => {

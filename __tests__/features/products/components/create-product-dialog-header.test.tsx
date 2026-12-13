@@ -31,9 +31,7 @@ afterEach(cleanup);
 
 const header = messages.products.create.dialogHeader;
 const help = messages.onboarding.guides.productModel.helpLabel;
-const concept = messages.onboarding.guides.concept.productVariants;
-const simple = messages.onboarding.guides.concept.productSimple;
-const model = messages.onboarding.guides.productModel;
+const concept = messages.onboarding.guides.concept.productModel;
 
 function GoTo({ step }: { step: number }) {
   const { setStep } = useCreateProductContext();
@@ -82,53 +80,38 @@ describe('the "?" of the variants step', () => {
     expect(screen.queryByRole('button', { name: help })).toBeNull();
   });
 
-  it('is closed at first and, when clicked, opens an inline panel with the two tabs', async () => {
+  it('is closed at first and, when clicked, opens an inline panel with the product model diagram', async () => {
     const { container } = setup(3);
     const button = await screen.findByRole('button', { name: help });
     expect(button.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByText(concept.shelfTag)).toBeNull();
 
     fireEvent.click(button);
 
-    await waitFor(() => expect(screen.getByRole('tablist')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(concept.shelfTag)).toBeTruthy());
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByRole('tab', { name: model.tabSimple })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: model.tabVariants })).toBeTruthy();
+    expect(screen.getByText(concept.productDescription)).toBeTruthy();
+    expect(screen.queryByRole('tablist')).toBeNull();
     // inline: rendered in place inside the header, not in a portal a dialog could clip away
-    expect(container.contains(screen.getByRole('tablist'))).toBe(true);
-  });
-
-  it('the panel starts on the simple product tab and the other tab shows the variants diagram', async () => {
-    setup(3);
-    fireEvent.click(await screen.findByRole('button', { name: help }));
-    await waitFor(() => expect(screen.getByText(simple.product)).toBeTruthy());
-    expect(screen.queryByText(concept.product)).toBeNull();
-
-    fireEvent.mouseDown(screen.getByRole('tab', { name: model.tabVariants }), { button: 0 });
-
-    await waitFor(() => expect(screen.getByText(concept.product)).toBeTruthy());
-    for (const label of [concept.variantsBadge, concept.variant1.name, concept.variant2.name, concept.variant3.name, concept.productHint]) {
-      expect(screen.getByText(label)).toBeTruthy();
-    }
-    expect(screen.queryByText(simple.product)).toBeNull();
+    expect(container.contains(screen.getByText(concept.shelfTag))).toBe(true);
   });
 
   it('the toggle closes the panel again', async () => {
     setup(3);
     const button = await screen.findByRole('button', { name: help });
     fireEvent.click(button);
-    await waitFor(() => expect(screen.getByRole('tablist')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(concept.shelfTag)).toBeTruthy());
     fireEvent.click(button);
-    await waitFor(() => expect(screen.queryByRole('tablist')).toBeNull());
+    await waitFor(() => expect(screen.queryByText(concept.shelfTag)).toBeNull());
     expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('the panel is capped to 30dvh and scrolls', async () => {
     setup(3);
     fireEvent.click(await screen.findByRole('button', { name: help }));
-    const tablist = await screen.findByRole('tablist');
-    expect(tablist.closest('.max-h-\\[30dvh\\]')).toBeTruthy();
-    expect(tablist.closest('.overflow-y-auto')).toBeTruthy();
+    const shelf = await screen.findByText(concept.shelfTag);
+    expect(shelf.closest('.max-h-\\[30dvh\\]')).toBeTruthy();
+    expect(shelf.closest('.overflow-y-auto')).toBeTruthy();
   });
 
   it('has no tooltip of its own (only the accessible name)', async () => {
@@ -153,14 +136,14 @@ describe('the "?" of the variants step', () => {
 describe('the open state of the "?" panel', () => {
   it('controlled: helpOpen=true shows the panel and helpOpen=false hides it', async () => {
     const { unmount } = setup(3, { helpOpen: true, onHelpOpenChange: () => {} });
-    await waitFor(() => expect(screen.getByRole('tablist')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(concept.shelfTag)).toBeTruthy());
     expect(screen.getByRole('button', { name: help }).getAttribute('aria-expanded')).toBe('true');
     unmount();
 
     setup(3, { helpOpen: false, onHelpOpenChange: () => {} });
     const button = await screen.findByRole('button', { name: help });
     expect(button.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByText(concept.shelfTag)).toBeNull();
   });
 
   it('controlled: clicking the toggle calls onHelpOpenChange with the next value and does not open by itself', async () => {
@@ -169,7 +152,7 @@ describe('the open state of the "?" panel', () => {
     fireEvent.click(await screen.findByRole('button', { name: help }));
     expect(onHelpOpenChange).toHaveBeenCalledTimes(1);
     expect(onHelpOpenChange).toHaveBeenCalledWith(true);
-    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByText(concept.shelfTag)).toBeNull();
   });
 
   it('controlled: clicking the toggle of an open panel asks to close it', async () => {
@@ -194,16 +177,16 @@ describe('the open state of the "?" panel', () => {
     );
     const button = await screen.findByRole('button', { name: help });
     fireEvent.click(button);
-    await waitFor(() => expect(screen.getByRole('tablist')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(concept.shelfTag)).toBeTruthy());
     fireEvent.click(button);
-    await waitFor(() => expect(screen.queryByRole('tablist')).toBeNull());
+    await waitFor(() => expect(screen.queryByText(concept.shelfTag)).toBeNull());
   });
 
   it('without props it works on its own', async () => {
     setup(3);
     const button = await screen.findByRole('button', { name: help });
     fireEvent.click(button);
-    await waitFor(() => expect(screen.getByRole('tablist')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(concept.shelfTag)).toBeTruthy());
   });
 
   it('without props the panel closes when the step changes (and is closed when coming back to 3)', async () => {
@@ -232,13 +215,13 @@ describe('the open state of the "?" panel', () => {
       </CreateProductProvider>,
     );
     fireEvent.click(await screen.findByRole('button', { name: help }));
-    await waitFor(() => expect(screen.getByRole('tablist')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(concept.shelfTag)).toBeTruthy());
 
     fireEvent.click(screen.getByRole('button', { name: 'to-2' }));
     await waitFor(() => expect(screen.getByText(header['2'].title)).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'to-3' }));
     const button = await screen.findByRole('button', { name: help });
     expect(button.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByText(concept.shelfTag)).toBeNull();
   });
 });

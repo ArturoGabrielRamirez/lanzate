@@ -100,7 +100,7 @@ describe('no product vs variant card here any more', () => {
     expect(screen.queryByText(guide.title)).toBeNull();
     expect(screen.queryByRole('button', { name: guide.title })).toBeNull();
     expect(screen.queryByRole('button', { name: guide.cta })).toBeNull();
-    expect(screen.queryByText(messages.onboarding.guides.concept.productVariants.variantsBadge)).toBeNull();
+    expect(screen.queryByText(messages.onboarding.guides.concept.productModel.shelfTag)).toBeNull();
   });
 
   it('"Continuar" does not write the guide flag (the dialog guide owns it)', () => {
