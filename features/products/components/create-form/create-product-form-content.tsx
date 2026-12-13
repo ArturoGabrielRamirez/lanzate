@@ -110,14 +110,15 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreate
         const createdProductId = result.payload?.id;
         if (isFirstProduct && subdomain && createdProductId) {
           // The action is the global Button (Sonner's own action button is unstyled grey); it closes the toast it lives in.
-          // Ghost: it keeps the toast's own text colour instead of a filled primary; the border is the toast's border
+          // Sonner draws a React action as is (no wrapper), so `ml-auto` sends it to the right and the text gets a margin
           const toastId = toast.success(createdMessage, {
+            classNames: { content: "mr-4" },
             action: (
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                className="border border-border"
+                className="ml-auto"
                 onClick={() => {
                   toast.dismiss(toastId);
                   router.push(`/stores/${subdomain}/products/${createdProductId}`);

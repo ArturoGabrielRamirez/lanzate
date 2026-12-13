@@ -40,7 +40,7 @@ export function FirstProductCallout({ storeId, productCount }: FirstProductCallo
             isFirstProduct
             onCreated={() => router.refresh()}
             trigger={
-              <Button size="xs" variant="default" startIcon={<Package />}>
+              <Button startIcon={<Package />}>
                 {t('cta')}
               </Button>
             }

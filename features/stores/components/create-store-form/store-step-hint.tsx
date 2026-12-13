@@ -8,8 +8,6 @@ import { Item } from "@/features/global/components/item/item";
 interface StoreStepHintProps {
     /** Key under `store.create.form.steps` whose text is shown */
     stepKey: "basicInfo" | "media" | "contact" | "fulfillment" | "settings";
-    /** Which text of the step is shown: the hint, or the description (used by the first step) */
-    text?: "hint" | "description";
     variant?: "info" | "warning";
 }
 
@@ -17,7 +15,7 @@ interface StoreStepHintProps {
  * StoreStepHint - Alert shown inside each step, between the step dots and the first field,
  * so it takes the same width as the fields.
  */
-export function StoreStepHint({ stepKey, text = "hint", variant = "info" }: StoreStepHintProps) {
+export function StoreStepHint({ stepKey, variant = "info" }: StoreStepHintProps) {
     const t = useTranslations("store.create.form.steps");
 
     return (
@@ -30,7 +28,7 @@ export function StoreStepHint({ stepKey, text = "hint", variant = "info" }: Stor
             variant={variant}
             icon={<Info className="h-4 w-4" />}
             iconVariant={variant}
-            description={t(`${stepKey}.${text}`)}
+            description={t(`${stepKey}.hint`)}
         />
     );
 }

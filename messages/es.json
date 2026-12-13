@@ -68,7 +68,8 @@
     },
     "guides": {
       "dialog": {
-        "later": "Ahora no"
+        "later": "Ahora no",
+        "close": "Entendido"
       },
       "welcome": {
         "title": "¡Qué bueno tenerte en Lanzate!",
@@ -95,7 +96,7 @@
         "ctaHint": "Te lleva menos de un minuto."
       },
       "storeBranch": {
-        "note": "Tu tienda arranca con una <b>sucursal principal</b> (el local desde el que vendés) y una caja principal (opcional). Después podés sumar más.",
+        "note": "Solo el nombre es obligatorio: lo demás lo configurás después desde tu panel. Tu tienda arranca con una <b>sucursal principal</b> (el local desde el que vendés) y una caja principal (opcional). Después podés sumar más.",
         "helpLabel": "¿Qué es la sucursal principal?"
       },
       "concept": {
@@ -1553,8 +1554,7 @@
           "taxRate": {
             "label": "Cobrar impuestos",
             "description": "Aplica un porcentaje de impuesto sobre tus ventas. Podés dejarlo apagado y activarlo más tarde desde el panel."
-          },
-          "branchSetupHint": "Podés configurar la dirección y los horarios de tu sucursal principal más tarde desde el panel de tu tienda."
+          }
         },
         "fulfillment": {
           "delivery": {
@@ -1607,8 +1607,7 @@
         },
         "steps": {
           "basicInfo": {
-            "title": "Información Básica",
-            "description": "Solo el nombre de la tienda es obligatorio — todo lo demás se puede configurar después desde tu panel."
+            "title": "Información Básica"
           },
           "media": {
             "title": "Imagen de Tienda",

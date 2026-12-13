@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Building2, Lock, Pencil, StoreIcon } from "lucide-react";
+import { Info, Lock, Pencil, StoreIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form";
@@ -10,11 +10,9 @@ import { InputField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { slugify } from "@/features/global/utils";
-import { ConceptHelpPanel, ConceptHelpToggle } from "@/features/onboarding/guides/components/concept-help-button";
-import { Collapsible } from "@/features/shadcn/components/ui/collapsible";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
-import { StoreStepHint } from "@/features/stores/components/create-store-form/store-step-hint";
+import { StoreBranchHelpDialog } from "@/features/stores/components/create-store-form/store-branch-help-dialog";
 import { createStoreSchema } from "@/features/stores/schemas/schemaFactory";
 import type { CreateStoreBasicInfo } from "@/features/stores/types/create-store-form.types";
 
@@ -62,7 +60,20 @@ export function StoreBasicInfoStep() {
     return (
         <FormProvider {...methods}>
             <div className="space-y-4">
-                <StoreStepHint stepKey="basicInfo" text="description" variant="warning" />
+                {/* One alert: the "only the name is required" note and the main branch note, with the "?" of the branch */}
+                <Item
+                    layout="horizontal"
+                    size="sm"
+                    padding="sm"
+                    rounded="none"
+                    iconRounded="none"
+                    variant="warning"
+                    icon={<Info className="h-4 w-4" />}
+                    iconVariant="warning"
+                    description={tBranch.rich("note", { b: (chunks) => <strong>{chunks}</strong> })}
+                    descriptionClassName="whitespace-normal overflow-visible"
+                    suffix={<StoreBranchHelpDialog />}
+                />
 
                 <InputField
                     name="name"
@@ -72,25 +83,6 @@ export function StoreBasicInfoStep() {
                     startIcon={<StoreIcon className="h-4 w-4" />}
                     isRequired
                 />
-
-                {/* Always visible (not a first-time guide): the main branch is created with the store */}
-                {/* The "?" opens its diagram right under the note (inline: a popover would be cut by the dialog) */}
-                <Collapsible className="flex min-w-0 flex-col gap-2">
-                    <Item
-                        layout="horizontal"
-                        size="sm"
-                        padding="sm"
-                        rounded="none"
-                        iconRounded="none"
-                        variant="info"
-                        icon={<Building2 className="h-4 w-4" />}
-                        iconVariant="info"
-                        description={tBranch.rich("note", { b: (chunks) => <strong>{chunks}</strong> })}
-                        descriptionClassName="whitespace-normal overflow-visible"
-                        suffix={<ConceptHelpToggle label={tBranch("helpLabel")} />}
-                    />
-                    <ConceptHelpPanel variant="storeBranch" />
-                </Collapsible>
 
                 <InputField
                     name="description"

@@ -16,6 +16,7 @@ import { BranchSetupChecklistGroup } from "@/features/stores/components/branch-s
 import { BranchSetupChecklistShell } from "@/features/stores/components/branch-setup-checklist-shell";
 import { EditStoreImagesButton } from "@/features/stores/components/edit-store-images-button";
 import type {
+  BranchSetupChecklistPart,
   BranchSetupChecklistProps,
   BranchSetupStatus,
   ChecklistItemConfig,
@@ -42,25 +43,35 @@ const PAYMENT_METHODS_STEP = 6;
  */
 export async function BranchSetupChecklist({
   storeId,
+  part = "all",
+  statuses,
 }: BranchSetupChecklistProps) {
   const t = await getTranslations("store.branchSetup");
 
-  const result = await getBranchesSetupStatusAction(storeId);
-
-  if (result.hasError || !result.payload) {
-    return null;
+  let loaded = statuses;
+  if (!loaded) {
+    const result = await getBranchesSetupStatusAction(storeId);
+    if (result.hasError || !result.payload) {
+      return null;
+    }
+    loaded = result.payload;
   }
 
   const ctaLabel = t("items.cta");
 
-  const results = result.payload.map((status) =>
-    renderBranchSetupCards(status, storeId, ctaLabel, t)
+  const results = loaded.map((status) =>
+    renderBranchSetupCards(status, storeId, ctaLabel, t, part)
   );
 
   const cards = results.map((r) => r.element);
 
   if (!cards.some(Boolean)) {
     return null;
+  }
+
+  // Payment warnings alone: never dismissible, so no group (nothing to hide), just a full width stack
+  if (part === "payment") {
+    return <div className="mb-4 flex flex-col gap-4">{cards}</div>;
   }
 
   const dismissKeys = results
@@ -82,7 +93,8 @@ function renderBranchSetupCards(
   status: BranchSetupStatus,
   storeId: string,
   ctaLabel: string,
-  t: Awaited<ReturnType<typeof getTranslations>>
+  t: Awaited<ReturnType<typeof getTranslations>>,
+  part: BranchSetupChecklistPart
 ): {
   element: React.ReactNode;
   dismissKey: string | null;
@@ -135,7 +147,7 @@ function renderBranchSetupCards(
 
   const dismissKey = `${storeId}:${branchId}`;
 
-  const checklistCard = checklistComplete ? null : (
+  const checklistCard = checklistComplete || part === "payment" ? null : (
     <BranchSetupChecklistShell
       key={`checklist-${branchId}`}
       title={t("titleNamed", { name: branchName })}
@@ -218,7 +230,7 @@ function renderBranchSetupCards(
     </BranchSetupChecklistShell>
   );
 
-  const paymentWarning = hasPaymentMethods ? null : (
+  const paymentWarning = hasPaymentMethods || part === "setup" ? null : (
     <Item
       key={`payment-warning-${branchId}`}
       layout="horizontal"

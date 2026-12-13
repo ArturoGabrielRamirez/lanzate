@@ -64,7 +64,8 @@
     },
     "guides": {
       "dialog": {
-        "later": "Not now"
+        "later": "Not now",
+        "close": "Got it"
       },
       "welcome": {
         "title": "So glad you're here!",
@@ -91,7 +92,7 @@
         "ctaHint": "It takes less than a minute."
       },
       "storeBranch": {
-        "note": "Your store starts with a <b>main branch</b> (the place you sell from) and a main cash register (optional). You can add more later.",
+        "note": "Only the name is required: you can set up everything else later from your dashboard. Your store starts with a <b>main branch</b> (the place you sell from) and a main cash register (optional). You can add more later.",
         "helpLabel": "What is the main branch?"
       },
       "concept": {
@@ -1549,8 +1550,7 @@
           "taxRate": {
             "label": "Charge tax",
             "description": "Applies a tax percentage on top of your sales. You can leave it off and turn it on later from your dashboard."
-          },
-          "branchSetupHint": "You can configure your main branch address and opening hours later from your store dashboard."
+          }
         },
         "fulfillment": {
           "delivery": {
@@ -1603,8 +1603,7 @@
         },
         "steps": {
           "basicInfo": {
-            "title": "Basic Information",
-            "description": "Only the store name is required — everything else can be configured later from your dashboard."
+            "title": "Basic Information"
           },
           "media": {
             "title": "Store Images",
