@@ -370,8 +370,8 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
 
       <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] gap-6 border-b pb-4 md:pb-6">
 
-        {/* Left col: Modalidad · Sucursal · Fecha · Cliente */}
-        <div>
+        {/* Left col: Modalidad · Sucursal · Fecha · Cliente. A line between items (not above the notes under them) */}
+        <div className="[&>[data-slot=item]~[data-slot=item]]:border-t-border">
           {allDigital ? (
             <Text size="caption" className="px-1.5 py-1">{tCheckout('digital.onlyDigital')}</Text>
           ) : (
@@ -389,11 +389,11 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
         <div className="h-full grow w-0.5 bg-border hidden md:block" />
 
         {/* Right col: Notas · Tipo de orden · Pago · Total */}
-        <div>
+        <div className="[&>[data-slot=item]~[data-slot=item]]:border-t-border">
           <NotesItem />
           <Item
             size="sm"
-            variant="ghost"
+            variant="plain"
             className='py-1 px-1.5'
             hover="none"
             padding="sm"
@@ -481,7 +481,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
           })()}
           <Item
             size="sm"
-            variant="ghost"
+            variant="plain"
             className='py-1 px-1.5'
             hover="none"
             padding="sm"

@@ -15,6 +15,9 @@ export const baseSurfaceVariants = cva("relative transition-colors", {
                 "bg-transparent border border-border",
             ghost:
                 "bg-primary/5 border border-transparent shadow-none dark:bg-transparent",
+            // Like ghost without the light-mode tint: the surface under it shows through (white in a dialog)
+            plain:
+                "bg-transparent border border-transparent shadow-none",
             destructive:
                 "bg-destructive/15 border border-destructive/30 backdrop-blur-sm",
             primary:

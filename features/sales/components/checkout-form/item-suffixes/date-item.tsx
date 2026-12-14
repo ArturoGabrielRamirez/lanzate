@@ -93,7 +93,7 @@ export function DateItem() {
   return (
     <Item
       size="sm"
-      variant="ghost"
+      variant="plain"
       hover="primary"
       padding="sm"
       rounded="control"

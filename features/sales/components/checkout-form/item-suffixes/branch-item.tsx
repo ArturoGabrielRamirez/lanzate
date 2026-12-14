@@ -41,7 +41,7 @@ export function BranchItem({ branches, currentBranchId }: BranchItemProps) {
   return (
     <Item
       size="sm"
-      variant="ghost"
+      variant="plain"
       hover="primary"
       padding="sm"
       rounded="control"

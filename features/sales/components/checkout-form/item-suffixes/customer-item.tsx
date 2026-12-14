@@ -42,7 +42,7 @@ export function CustomerItem() {
   return (
     <Item
       size="sm"
-      variant={isMissing ? 'destructive' : 'ghost'}
+      variant={isMissing ? 'destructive' : 'plain'}
       hover="primary"
       padding="sm"
       rounded="control"

@@ -86,7 +86,7 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
     <Item
       role={mpOffline ? 'status' : undefined}
       size="sm"
-      variant={mpOffline ? 'info' : 'ghost'}
+      variant={mpOffline ? 'info' : 'plain'}
       hover="primary"
       padding="sm"
       rounded="control"
