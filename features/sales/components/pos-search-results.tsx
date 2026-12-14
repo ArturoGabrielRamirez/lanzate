@@ -73,6 +73,7 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
           </span>
         ) : null
       }
+      headerSize="control"
       className="w-full flex-1 min-h-0"
       contentClassName={cn('gap-3 p-3 overflow-y-auto', isCentered && 'items-center justify-center')}
     >

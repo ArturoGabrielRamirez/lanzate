@@ -506,6 +506,7 @@ function PosPageContentInner() {
                     </Button>
                   ) : undefined
                 }
+                headerSize="control"
                 className="flex-1 min-h-0"
                 contentClassName="gap-2 p-3 overflow-y-auto"
               >
