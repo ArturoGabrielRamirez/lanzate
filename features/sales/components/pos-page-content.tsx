@@ -1,6 +1,6 @@
 'use client'
 
-import { ShoppingCart } from 'lucide-react'
+import { ShoppingCart, X } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -13,6 +13,7 @@ import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-sh
 import { usePosCashShiftDialogs } from '@/features/cash-registers/hooks/use-pos-cash-shift-dialogs'
 import type { OpenCashShiftResult } from '@/features/cash-registers/types/cash-registers.types'
 import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available'
+import { Button } from '@/features/global/components/button/button'
 import { Container } from '@/features/global/components/container'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import { IndustrialCard } from '@/features/global/components/industrial-card'
@@ -257,11 +258,9 @@ function PosPageContentInner() {
     isCheckoutOpen,
   })
 
-  const handleToolbarAction = useCallback((actionId: string) => {
-    if (actionId === 'void') {
-      setCartItems([])
-      toast(t('cartCleared'))
-    }
+  const handleVoidCart = useCallback(() => {
+    setCartItems([])
+    toast(t('cartCleared'))
   }, [t, setCartItems])
 
   const handleCheckout = useCallback(() => {
@@ -327,7 +326,7 @@ function PosPageContentInner() {
     hasSearchResults: variantResults.length > 0,
     onCheckout: handleCheckout,
     onScan: () => setScanOpen(true),
-    onVoidCart: () => handleToolbarAction('void'),
+    onVoidCart: handleVoidCart,
     onFocusSearch: () => {
       document.querySelector<HTMLInputElement>('[data-pos-search-container] input')?.focus()
     },
@@ -521,6 +520,20 @@ function PosPageContentInner() {
                     {isScanning && <Spinner size="xs" />}
                   </span>
                 }
+                action={
+                  // Only with something to void: an empty cart has nothing to undo
+                  cartItems.length > 0 ? (
+                    <Button
+                      variant="destructive"
+                      size="xs"
+                      onClick={handleVoidCart}
+                      startIcon={<X />}
+                      shortcutKey="X"
+                    >
+                      {t('voidCart')}
+                    </Button>
+                  ) : undefined
+                }
                 className="flex-1 min-h-0"
                 contentClassName="gap-2 p-3 overflow-y-auto"
               >
@@ -550,7 +563,6 @@ function PosPageContentInner() {
                   onFulfillmentToggle={() => setFulfillmentType((p) => p === 'PICKUP' ? 'DELIVERY' : 'PICKUP')}
                   onCheckout={handleCheckout}
                   onCheckoutIntent={() => ensureFresh('intent')}
-                  onToolbarAction={handleToolbarAction}
                 />
               </IndustrialCard>
             </div>

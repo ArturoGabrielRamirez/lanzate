@@ -88,10 +88,6 @@ export interface PosSearchBarProps {
   onScan?: () => void
 }
 
-export interface PosToolbarProps {
-  onAction: (actionId: string) => void
-}
-
 export interface PosCheckoutFooterProps {
   cartItems: CartItem[]
   taxRate: number
@@ -105,7 +101,6 @@ export interface PosCheckoutFooterProps {
   onCheckout: () => void
   /** The pointer reached «Cobrar» or it got the focus: the person is about to open the checkout. */
   onCheckoutIntent?: () => void
-  onToolbarAction: (actionId: string) => void
 }
 
 export interface PosScanFabProps {

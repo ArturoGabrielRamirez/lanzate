@@ -3543,12 +3543,7 @@
         "checkoutQueued": "Guardada offline. Se sincronizará al conectarse.",
         "exitFullscreen": "Salir de pantalla completa",
         "enterFullscreen": "Pantalla completa",
-        "toolbar": {
-          "customer": "Cliente",
-          "discount": "Descuento",
-          "hold": "En espera",
-          "void": "Anular"
-        },
+        "voidCart": "Anular",
         "checkout": {
           "title": "Confirmar venta",
           "total": "Total",

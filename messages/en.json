@@ -3534,12 +3534,7 @@
         "checkoutQueued": "Saved offline. Will sync when online.",
         "exitFullscreen": "Exit fullscreen",
         "enterFullscreen": "Fullscreen",
-        "toolbar": {
-          "customer": "Customer",
-          "discount": "Discount",
-          "hold": "Hold",
-          "void": "Void"
-        },
+        "voidCart": "Void",
         "checkout": {
           "title": "Confirm sale",
           "total": "Total",
