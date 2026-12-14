@@ -50,22 +50,24 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                 default: { duration: prefersReducedMotion ? 0 : 0.25, ease: 'easeOut', delay: staggerDelay(index) },
               }}
               className={cn(
-                selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined,
+                selectedIndex === index ? 'ring-2 ring-primary rounded-[4px]' : undefined,
                 item.outOfStock ? 'opacity-60' : undefined,
               )}
               onClick={() => onSelectIndex?.(index)}
             >
               <Item
                 variant={item.outOfStock ? 'destructive' : 'primary'}
+                // 4px and mono amounts: a hand-made industrial trial before a global component
+                rounded="control"
                 hover="default"
                 interactive
                 icon={
                   item.imageUrl ? (
-                    <div className="relative size-10 shrink-0 overflow-hidden rounded-md">
+                    <div className="relative size-10 shrink-0 overflow-hidden rounded-xs">
                       <Image src={item.imageUrl} alt={item.name} fill className="object-cover" sizes="40px" />
                     </div>
                   ) : (
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-zinc-500">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xs bg-zinc-800 text-zinc-500">
                       <Package className="size-4" />
                     </div>
                   )
@@ -75,7 +77,7 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                     <span>{item.name}</span>
                     {/* Event badge — shown below item name when an event price applies */}
                     {hasEventPrice && item.activeEventName && (
-                      <span className="rounded-full bg-orange-500/20 text-orange-600 px-1.5 py-0.5 text-xs font-medium w-fit">
+                      <span className="rounded-xs bg-orange-500/20 text-orange-600 px-1.5 py-0.5 text-xs font-medium w-fit">
                         {item.activeEventName}
                       </span>
                     )}
@@ -96,7 +98,7 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                     ? t('outOfStockBadge')
                     : hasEventPrice
                       ? (
-                        <span className="flex flex-col gap-0">
+                        <span className="flex flex-col gap-0 font-mono tabular-nums">
                           {/* Original price crossed out */}
                           <span className="text-xs line-through text-muted-foreground">
                             {formatCurrency(item.price * item.quantity)}
@@ -107,7 +109,7 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                           </span>
                         </span>
                       )
-                      : formatCurrency(item.price * item.quantity)
+                      : <span className="font-mono tabular-nums">{formatCurrency(item.price * item.quantity)}</span>
                 }
                 meta={
                   showProductCost && item.cost > 0 ? (

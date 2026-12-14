@@ -136,7 +136,7 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                   const isAutoHighlighted = index === autoHighlightIndex
                   const thumb = variant.imageUrl ? (
                         <div className={cn(
-                          "relative shrink-0 overflow-hidden rounded-md",
+                          "relative shrink-0 overflow-hidden rounded-xs",
                           isMobile ? "w-12 h-12" : "w-full aspect-video"
                         )}>
                           <Image
@@ -148,7 +148,7 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                         </div>
                       ) : (
                         <div className={cn(
-                          "flex shrink-0 items-center justify-center rounded-md bg-zinc-800 text-zinc-500",
+                          "flex shrink-0 items-center justify-center rounded-xs bg-zinc-800 text-zinc-500",
                           isMobile ? "w-12 h-12" : "w-full aspect-video"
                         )}>
                           <Package className={cn(isMobile && "size-4")} />
@@ -163,17 +163,18 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -8, scale: 0.98 }}
                       transition={{ ...itemTransition, delay: staggerDelay(index) }}
-                      className={(isSelected || isAutoHighlighted) ? 'ring-2 ring-primary rounded-md' : undefined}
+                      className={(isSelected || isAutoHighlighted) ? 'ring-2 ring-primary rounded-[4px]' : undefined}
                       onClick={() => onSelectIndex?.(index)}
                     >
                       <BaseCard
-                        rounded="md"
+                        rounded="control"
                         padding="none"
                         size="sm"
                         grainy
                         hover={"primary"}
-                        // Fills its grid cell: every card in a row as tall as the tallest
-                        className="h-full gap-0 transition-opacity cursor-pointer"
+                        // Fills its grid cell: every card in a row as tall as the tallest. Flat, like the
+                        // industrial surfaces (a hand-made trial before a global industrial card)
+                        className="h-full gap-0 shadow-none transition-opacity cursor-pointer"
                         layout={isMobile ? 'row' : 'column'}
                       >
                         <BaseCardHeader
@@ -182,7 +183,7 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                           title={variant.productName}
                           description={
                             <span className="flex flex-col gap-0.5">
-                              <span className="flex flex-wrap items-center gap-1">
+                              <span className="flex flex-wrap items-center gap-1 font-mono tabular-nums">
                                 {variant.eventPrice !== undefined ? (
                                   <>
                                     <span>{formatCurrency(variant.eventPrice)}</span>
