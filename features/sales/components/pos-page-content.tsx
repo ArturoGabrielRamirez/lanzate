@@ -425,7 +425,7 @@ function PosPageContentInner() {
   const showBlueprintFrame = !isFullscreen
 
   const mainContent = (
-    <div className='flex flex-col gap-4 grow min-h-0'>
+    <div className='flex flex-col grow min-h-0'>
       <PosContextBar
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
@@ -446,7 +446,7 @@ function PosPageContentInner() {
         <PosCashShiftGatePending />
       ) : (
         <div className="grid grid-cols-1 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
-          <div className="hidden lg:flex flex-col gap-4 min-h-0 lg:max-h-[calc(100dvh-8rem)]">
+          <div className="hidden lg:flex flex-col min-h-0 lg:max-h-[calc(100dvh-8rem)]">
             <div className="flex-1 min-h-0 flex flex-col">
               <PosSearchResults
                 query={query}
@@ -465,12 +465,13 @@ function PosPageContentInner() {
             </div>
           </div>
 
-          <div className="relative flex flex-col gap-4 min-h-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)]">
+          <div className="relative flex flex-col min-h-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)]">
             {/*
               Phone and tablet only (lg:hidden: from lg the left column holds the search). Just the
               search bar above the cart; the results float over the cart while there is a query
             */}
-            <div className="shrink-0 lg:hidden">
+            {/* A strip like the context bar above it: no gap, its own border */}
+            <div className="shrink-0 border-b border-border px-3 py-2 lg:hidden">
               <PosSearchBar value={query} onChange={setQuery} onScan={() => setScanOpen(true)} />
             </div>
             <div className="relative flex-1 min-h-0 flex">
