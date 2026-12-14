@@ -49,7 +49,6 @@ export function NaviChatCard({
   storeId,
   storeSubdomain = '',
   userId,
-  planType,
   animationDelay = 0.05,
   className,
 }: NaviChatCardProps) {
@@ -65,7 +64,7 @@ export function NaviChatCard({
 
   useEffect(() => {
     let cancelled = false;
-    getNaviStoreListAction(userId).then((result) => {
+    getNaviStoreListAction().then((result) => {
       if (cancelled) return;
       if (!result.hasError && result.payload) {
         const list = result.payload;
@@ -109,7 +108,6 @@ export function NaviChatCard({
   } = useNaviChat({
     storeId: activeStoreId,
     userId,
-    planType,
   });
 
   const handleStoreChange = useCallback((newStoreId: string) => {

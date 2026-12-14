@@ -35,7 +35,6 @@ export type {
   ProductCardArtifactProps,
   NaviChatCardProps,
   ConversationFullViewProps,
-  GetQuotaStatusParams,
   LoadConversationHistoryParams,
   LoadConversationHistoryResult,
   ResetConversationParams,

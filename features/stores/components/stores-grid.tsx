@@ -104,7 +104,6 @@ export function StoresGrid({
           storeId={lanzatitoStoreId}
           storeSubdomain={lanzatitoStoreSubdomain}
           userId={lanzatitoUserId}
-          planType={accountType}
           className="lg:col-start-3 lg:[grid-row:1]"
         />
       )}

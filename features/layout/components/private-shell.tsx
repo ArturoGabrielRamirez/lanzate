@@ -185,7 +185,6 @@ export async function PrivateShell({ locale, children }: PrivateShellProps) {
                   <AiAssistantPanel
                     initialStoreId={defaultStoreId}
                     userId={dbUser.id}
-                    planType={accountType}
                   />
                 </OnboardingProvider>
               </PrivateHeaderProvider>
