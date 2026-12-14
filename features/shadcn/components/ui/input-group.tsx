@@ -43,8 +43,10 @@ const inputGroupAddonVariants = cva(
       align: {
         "inline-start":
           "order-first pl-3 has-[>button]:ml-[-0.45rem] has-[>kbd]:ml-[-0.35rem]",
+        // `input-group-actions`: a wrapper of several buttons (each one in its tooltip's wrapper, so
+        // not a direct `>button`) that opts into the same pull to the edge as a lone button
         "inline-end":
-          "order-last pr-3 has-[>button]:mr-[-0.45rem] has-[>kbd]:mr-[-0.35rem]",
+          "order-last pr-3 has-[>button]:mr-[-0.45rem] has-[>[data-slot=input-group-actions]]:mr-[-0.45rem] has-[>kbd]:mr-[-0.35rem]",
         "block-start":
           "order-first w-full justify-start px-3 pt-3 [.border-b]:pb-3 group-has-[>input]/input-group:pt-2.5",
         "block-end":
