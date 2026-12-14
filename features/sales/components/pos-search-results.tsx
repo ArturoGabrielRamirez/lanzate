@@ -172,7 +172,8 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                         size="sm"
                         grainy
                         hover={"primary"}
-                        className="gap-0 transition-opacity cursor-pointer"
+                        // Fills its grid cell: every card in a row as tall as the tallest
+                        className="h-full gap-0 transition-opacity cursor-pointer"
                         layout={isMobile ? 'row' : 'column'}
                       >
                         <BaseCardHeader
@@ -216,7 +217,8 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                           ) : undefined}
                         />
                         {!isMobile && <BaseCardContent className="py-0">{thumb}</BaseCardContent>}
-                        <BaseCardFooter align='end'>
+                        {/* At the bottom, so the buttons of a row line up whatever the text above */}
+                        <BaseCardFooter align='end' className={isMobile ? undefined : 'mt-auto'}>
                           <Button
                             size={isMobile ? "icon-sm" : "sm"}
                             variant="default"
