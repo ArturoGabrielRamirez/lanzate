@@ -572,13 +572,20 @@ function PosPageContentInner() {
       <input ref={scanInputRef} readOnly tabIndex={-1} className="sr-only" data-scan-input />
       <PosHideBottomNav />
       {showBlueprintFrame ? (
-        <BlueprintFrame wide fixedPadding fillHeight>
-          <Container className='grow flex p-0' innerClassName='grow flex flex-col'>
+        // Below xl the frame is the full width minus the 1rem side padding of the mobile layout
+        // (Tailwind's `container` would cap it at 640/768/1024 px instead)
+        <BlueprintFrame
+          wide
+          fixedPadding
+          fillHeight
+          className='max-xl:w-[calc(100%-2rem)] max-xl:max-w-none!'
+        >
+          <Container className='grow flex p-0' innerClassName='grow flex flex-col max-xl:max-w-none!'>
             {mainContent}
           </Container>
         </BlueprintFrame>
       ) : (
-        <Container className='grow flex pb-4 pt-4' innerClassName='grow flex flex-col'>
+        <Container className='grow flex pb-4 pt-4' innerClassName='grow flex flex-col max-xl:max-w-none!'>
           {mainContent}
         </Container>
       )}
