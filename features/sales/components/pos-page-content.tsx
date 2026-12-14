@@ -31,7 +31,6 @@ import { PosCheckoutFooter } from '@/features/sales/components/pos-checkout-foot
 import { PosContextBar } from '@/features/sales/components/pos-context-bar'
 import { PosEmptyState } from '@/features/sales/components/pos-empty-state'
 import { PosHideBottomNav } from '@/features/sales/components/pos-hide-bottom-nav'
-import { PosLastOrders } from '@/features/sales/components/pos-last-orders'
 import {
   CashMovementDialog,
   CloseCashShiftDialog,
@@ -461,16 +460,9 @@ function PosPageContentInner() {
                 onClearSearch={() => setQuery('')}
                 selectedIndex={selectedSearchIndex}
                 onSelectIndex={setSelectedSearchIndex}
-              />
-            </div>
-            <div className="grid grid-cols-2 shrink-0 border-t border-border">
-              <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} enabled={widgetsEnabled} />
-              <PosLastOrders
-                storeId={storeId ?? ''}
-                subdomain={subdomain}
-                onViewMore={() => setLastOrdersOpen(true)}
-                cashShiftId={cashShift?.shiftId ?? null}
-                enabled={widgetsEnabled}
+                suggestions={
+                  <PosTopProducts storeId={storeId ?? ''} onProductClick={setQuery} enabled={widgetsEnabled} />
+                }
               />
             </div>
           </div>

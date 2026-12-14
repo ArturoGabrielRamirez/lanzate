@@ -119,7 +119,6 @@ mock.module('@/features/cash-registers/context/pos-cash-shift-context', () => ({
 
 // --- Stubs for everything else on the page ---
 mock.module('@/features/sales/components/checkout-form/pos-checkout-form-dialog', () => ({ PosCheckoutFormDialog: Null }))
-mock.module('@/features/sales/components/pos-last-orders', () => ({ PosLastOrders: Null }))
 mock.module('@/features/sales/components/pos-last-orders-drawer', () => ({ PosLastOrdersDrawer: Null }))
 mock.module('@/features/cash-registers/components/pos/cash-movement-dialog', () => ({ CashMovementDialog: Null }))
 mock.module('@/features/cash-registers/components/pos/close-cash-shift-dialog', () => ({ CloseCashShiftDialog: Null }))

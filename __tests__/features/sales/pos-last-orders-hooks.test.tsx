@@ -1,8 +1,8 @@
 /**
- * usePosLastOrders + usePosLastOrdersDrawer (cash registers stage 12, spec
+ * usePosLastOrdersDrawer (cash registers stage 12, spec
  * §6.1, R-11; hallazgo 1 of stage-12-code-review-1)
  *
- * - Both reload on `POS_SALE_COMPLETED_EVENT`; the drawer only while open
+ * - It reloads on `POS_SALE_COMPLETED_EVENT`, only while open
  *   (closed: no request, neither on mount nor on the event).
  * - Changing `cashShiftId` reloads (it is only a reload key: the action takes
  *   only the store id).
@@ -17,16 +17,12 @@ import { Component, type ReactNode } from 'react'
 
 import type { ServerResponse } from '@/features/global/types/action-wrapper.types'
 import { POS_SALE_COMPLETED_EVENT } from '@/features/sales/constants/pos'
-import type { PosLastOrder, PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
+import type { PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
 
-type WidgetImpl = (storeId: string) => Promise<ServerResponse<PosLastOrder[]>>
 type DrawerImpl = (storeId: string) => Promise<ServerResponse<PosLastOrderDrawerRow[]>>
 
-let widgetImpl: WidgetImpl = async () => ok([widgetRow('w-1')])
 let drawerImpl: DrawerImpl = async () => ok([drawerRow('d-1')])
-const getLastOrdersAction = mock((storeId: string) => widgetImpl(storeId))
 const getPosLastOrdersForDrawerAction = mock((storeId: string) => drawerImpl(storeId))
-mock.module('@/features/sales/actions/get-last-orders.action', () => ({ getLastOrdersAction }))
 mock.module('@/features/sales/actions/get-last-orders-for-drawer.action', () => ({ getPosLastOrdersForDrawerAction }))
 
 function ok<T>(payload: T): ServerResponse<T> {
@@ -34,21 +30,6 @@ function ok<T>(payload: T): ServerResponse<T> {
 }
 function fail<T>(): ServerResponse<T> {
   return { hasError: true, message: 'global.errors.unexpected', payload: null }
-}
-
-function widgetRow(id: string): PosLastOrder {
-  return {
-    id,
-    saleNumber: 1,
-    customerName: null,
-    total: 100,
-    currency: 'ARS',
-    lifecycleStatus: 'COMPLETED',
-    paymentStatus: 'PAID',
-    channel: 'POS',
-    itemCount: 1,
-    createdAt: new Date().toISOString(),
-  } as PosLastOrder
 }
 
 function drawerRow(id: string): PosLastOrderDrawerRow {
@@ -87,152 +68,12 @@ function fireSaleCompleted() {
 }
 
 beforeEach(() => {
-  getLastOrdersAction.mockClear()
   getPosLastOrdersForDrawerAction.mockClear()
-  widgetImpl = async () => ok([widgetRow('w-1')])
   drawerImpl = async () => ok([drawerRow('d-1')])
   boundaryErrors.length = 0
 })
 
 afterEach(cleanup)
-
-describe('usePosLastOrders (widget)', () => {
-  async function load() {
-    const { usePosLastOrders } = await import('@/features/sales/hooks/use-pos-last-orders')
-    return usePosLastOrders
-  }
-
-  it('loads on mount for the store', async () => {
-    const usePosLastOrders = await load()
-    const { result } = renderHook(() => usePosLastOrders('store-1'), { wrapper })
-
-    await waitFor(() => expect(result.current.lastOrders.map((o) => o.id)).toEqual(['w-1']))
-    expect(getLastOrdersAction).toHaveBeenCalledTimes(1)
-    expect(getLastOrdersAction).toHaveBeenCalledWith('store-1')
-  })
-
-  it('reloads on POS_SALE_COMPLETED_EVENT', async () => {
-    const usePosLastOrders = await load()
-    const { result } = renderHook(() => usePosLastOrders('store-1'), { wrapper })
-    await waitFor(() => expect(result.current.lastOrders).toHaveLength(1))
-
-    widgetImpl = async () => ok([widgetRow('w-2'), widgetRow('w-1')])
-    act(() => fireSaleCompleted())
-
-    await waitFor(() => expect(result.current.lastOrders.map((o) => o.id)).toEqual(['w-2', 'w-1']))
-    expect(getLastOrdersAction).toHaveBeenCalledTimes(2)
-  })
-
-  it('changing cashShiftId reloads; the action still gets only the store id', async () => {
-    const usePosLastOrders = await load()
-    const { rerender } = renderHook(({ shiftId }) => usePosLastOrders('store-1', shiftId), {
-      wrapper,
-      initialProps: { shiftId: null as string | null },
-    })
-    await waitFor(() => expect(getLastOrdersAction).toHaveBeenCalledTimes(1))
-
-    rerender({ shiftId: 'shift-1' })
-    await waitFor(() => expect(getLastOrdersAction).toHaveBeenCalledTimes(2))
-    expect(getLastOrdersAction.mock.calls.every((call) => call.length === 1 && call[0] === 'store-1')).toBe(true)
-  })
-
-  it('drops an answer that arrives after a newer request', async () => {
-    const first = deferred<ServerResponse<PosLastOrder[]>>()
-    const second = deferred<ServerResponse<PosLastOrder[]>>()
-    const queue = [first.promise, second.promise]
-    widgetImpl = () => queue.shift() ?? Promise.resolve(ok([]))
-
-    const usePosLastOrders = await load()
-    const { result } = renderHook(() => usePosLastOrders('store-1'), { wrapper })
-    await waitFor(() => expect(getLastOrdersAction).toHaveBeenCalledTimes(1))
-    act(() => fireSaleCompleted())
-    await waitFor(() => expect(getLastOrdersAction).toHaveBeenCalledTimes(2))
-
-    await act(async () => { second.resolve(ok([widgetRow('new')])) })
-    await waitFor(() => expect(result.current.lastOrders.map((o) => o.id)).toEqual(['new']))
-    await act(async () => { first.resolve(ok([widgetRow('old')])) })
-
-    await waitFor(() => expect(result.current.isPending).toBe(false))
-    expect(result.current.lastOrders.map((o) => o.id)).toEqual(['new'])
-  })
-
-  it('the action rejecting (no network) does not throw and keeps the rows', async () => {
-    const usePosLastOrders = await load()
-    const { result } = renderHook(() => usePosLastOrders('store-1'), { wrapper })
-    await waitFor(() => expect(result.current.lastOrders.map((o) => o.id)).toEqual(['w-1']))
-
-    widgetImpl = async () => { throw new TypeError('Failed to fetch') }
-    act(() => fireSaleCompleted())
-    await waitFor(() => expect(getLastOrdersAction).toHaveBeenCalledTimes(2))
-    await waitFor(() => expect(result.current.isPending).toBe(false))
-
-    expect(boundaryErrors).toHaveLength(0)
-    expect(result.current.lastOrders.map((o) => o.id)).toEqual(['w-1'])
-  })
-
-  it('an error answer (hasError) keeps the rows', async () => {
-    const usePosLastOrders = await load()
-    const { result } = renderHook(() => usePosLastOrders('store-1'), { wrapper })
-    await waitFor(() => expect(result.current.lastOrders).toHaveLength(1))
-
-    widgetImpl = async () => fail()
-    act(() => fireSaleCompleted())
-    await waitFor(() => expect(getLastOrdersAction).toHaveBeenCalledTimes(2))
-    await waitFor(() => expect(result.current.isPending).toBe(false))
-
-    expect(boundaryErrors).toHaveLength(0)
-    expect(result.current.lastOrders.map((o) => o.id)).toEqual(['w-1'])
-  })
-
-  it('a first load that rejects leaves an empty list, without throwing', async () => {
-    widgetImpl = async () => { throw new TypeError('Failed to fetch') }
-    const usePosLastOrders = await load()
-    const { result } = renderHook(() => usePosLastOrders('store-1'), { wrapper })
-
-    await waitFor(() => expect(getLastOrdersAction).toHaveBeenCalledTimes(1))
-    await waitFor(() => expect(result.current.isPending).toBe(false))
-    expect(boundaryErrors).toHaveLength(0)
-    expect(result.current.lastOrders).toEqual([])
-  })
-
-  it('without a store never calls the action', async () => {
-    const usePosLastOrders = await load()
-    const { result } = renderHook(() => usePosLastOrders(null), { wrapper })
-    act(() => fireSaleCompleted())
-
-    expect(getLastOrdersAction).not.toHaveBeenCalled()
-    expect(result.current.lastOrders).toEqual([])
-  })
-
-  it('not enabled: no request on mount nor on POS_SALE_COMPLETED_EVENT; enabling it loads', async () => {
-    const usePosLastOrders = await load()
-    const { result, rerender } = renderHook(({ enabled }) => usePosLastOrders('store-1', null, enabled), {
-      wrapper,
-      initialProps: { enabled: false },
-    })
-
-    act(() => fireSaleCompleted())
-    await new Promise((r) => setTimeout(r, 20))
-    expect(getLastOrdersAction).not.toHaveBeenCalled()
-
-    rerender({ enabled: true })
-    await waitFor(() => expect(result.current.lastOrders.map((o) => o.id)).toEqual(['w-1']))
-    expect(getLastOrdersAction).toHaveBeenCalledTimes(1)
-
-    act(() => fireSaleCompleted())
-    await waitFor(() => expect(getLastOrdersAction).toHaveBeenCalledTimes(2))
-  })
-
-  it('stops listening after unmount', async () => {
-    const usePosLastOrders = await load()
-    const { unmount } = renderHook(() => usePosLastOrders('store-1'), { wrapper })
-    await waitFor(() => expect(getLastOrdersAction).toHaveBeenCalledTimes(1))
-
-    unmount()
-    fireSaleCompleted()
-    expect(getLastOrdersAction).toHaveBeenCalledTimes(1)
-  })
-})
 
 describe('usePosLastOrdersDrawer', () => {
   async function load() {

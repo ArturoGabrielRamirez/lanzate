@@ -91,7 +91,6 @@ mock.module('sonner', () => ({
     },
   },
 }))
-mock.module('@/features/sales/components/pos-last-orders', () => ({ PosLastOrders: Null }))
 // The lazy dialogs of the page (`next/dynamic` chunks in the app) as synchronous components: only the
 // pay dialog is the real one. Imported after the mocks it depends on (its action and the toasts).
 const { PaySupplierPaymentDialog } = await import(

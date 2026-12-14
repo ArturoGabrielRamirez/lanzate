@@ -129,6 +129,8 @@ export interface PosSearchResultsProps {
   onClearSearch: () => void
   selectedIndex?: number | null
   onSelectIndex?: (index: number) => void
+  /** Under the search bar while nothing is typed (the POS passes its best sellers as chips). */
+  suggestions?: ReactNode
 }
 
 export interface UseSurchargedPaymentRowsInput {

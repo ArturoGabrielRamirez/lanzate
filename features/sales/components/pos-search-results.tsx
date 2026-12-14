@@ -21,7 +21,7 @@ import type { PosSearchResultsProps } from '@/features/sales/types'
 import { isPosVariantOutOfStock } from '@/features/sales/utils/is-pos-variant-out-of-stock'
 import { cn } from '@/features/shadcn/utils/cn'
 
-export function PosSearchResults({ query, onChange, onScan, results, isPending, onAddToCart, onClearSearch, selectedIndex, onSelectIndex }: PosSearchResultsProps) {
+export function PosSearchResults({ query, onChange, onScan, results, isPending, onAddToCart, onClearSearch, selectedIndex, onSelectIndex, suggestions }: PosSearchResultsProps) {
   const isMobile = useIsMobile()
   const t = useTranslations('store.sales.pos')
   const prefersReducedMotion = useReducedMotion()
@@ -74,9 +74,11 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
       <motion.div
         layout
         transition={barTransition}
-        className={cn('sticky top-0 z-10 w-full bg-card', isCentered && 'max-w-md')}
+        className={cn('sticky top-0 z-10 flex w-full flex-col gap-2 bg-card', isCentered && 'max-w-md')}
       >
         <PosSearchBar value={query} onChange={onChange} onScan={onScan} />
+        {/* Shortcuts to search (the best sellers) only before typing */}
+        {view === 'idle' && suggestions}
       </motion.div>
 
       <AnimatePresence initial={false} mode="popLayout">

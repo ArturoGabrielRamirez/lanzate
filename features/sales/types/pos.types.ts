@@ -140,7 +140,6 @@ export interface ProductThumbProps {
 
 export interface PosTopProductsProps {
   storeId: string
-  subdomain: string
   onProductClick?: (productName: string) => void
   /** False until the POS is ready to sell (`useDeferredReady`): no request yet. Defaults to true. */
   enabled?: boolean
@@ -157,16 +156,6 @@ export interface PosLastOrder {
   channel: string
   itemCount: number
   createdAt: string
-}
-
-export interface PosLastOrdersProps {
-  storeId: string
-  subdomain: string
-  onViewMore: () => void
-  /** The POS's open shift, only to reload when it changes (the server decides the scope). */
-  cashShiftId?: string | null
-  /** False until the POS is ready to sell (`useDeferredReady`): no request yet, the skeleton shows. Defaults to true. */
-  enabled?: boolean
 }
 
 /** The store part of the POS context selector (`usePosStoreChoice`). */
