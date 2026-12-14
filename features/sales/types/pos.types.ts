@@ -145,19 +145,6 @@ export interface PosTopProductsProps {
   enabled?: boolean
 }
 
-export interface PosLastOrder {
-  id: string
-  saleNumber: number
-  customerName: string | null
-  total: number
-  currency: string
-  lifecycleStatus: string
-  paymentStatus: string
-  channel: string
-  itemCount: number
-  createdAt: string
-}
-
 /** The store part of the POS context selector (`usePosStoreChoice`). */
 export interface PosStoreChoice {
   status: 'loading' | 'empty' | 'none' | 'ready'
