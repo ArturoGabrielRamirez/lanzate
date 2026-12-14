@@ -84,7 +84,7 @@ export function CheckoutConfirmView({
           variant="ghost"
           hover="none"
           padding="sm"
-          rounded="md"
+          rounded="control"
           icon={<ModeIcon size={15} />}
           iconVariant="primary"
           layout="horizontal"
@@ -97,7 +97,7 @@ export function CheckoutConfirmView({
           variant="ghost"
           hover="none"
           padding="sm"
-          rounded="md"
+          rounded="control"
           icon={<PaymentIconComponent size={15} />}
           iconVariant="primary"
           layout="horizontal"
@@ -110,7 +110,7 @@ export function CheckoutConfirmView({
           variant="ghost"
           hover="none"
           padding="sm"
-          rounded="md"
+          rounded="control"
           icon={<FulfillmentIcon size={15} />}
           iconVariant="primary"
           layout="horizontal"
@@ -124,7 +124,7 @@ export function CheckoutConfirmView({
             variant="ghost"
             hover="none"
             padding="sm"
-            rounded="md"
+            rounded="control"
             icon={<UserRound size={15} />}
             iconVariant="primary"
             layout="horizontal"
@@ -139,7 +139,7 @@ export function CheckoutConfirmView({
             variant="ghost"
             hover="none"
             padding="sm"
-            rounded="md"
+            rounded="control"
             icon={<FileText size={15} />}
             iconVariant="primary"
             layout="horizontal"

@@ -22,6 +22,7 @@ import { PopoverDrawer } from '@/features/global/components/popover-drawer/popov
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group'
 import { Text } from '@/features/global/components/typography/text/text'
 import { Typography } from '@/features/global/components/typography/typography/typography'
+import { FIELD_RADIUS_CLASSNAME } from '@/features/global/constants/form-field.constants'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { MpDynamicQrBlock } from '@/features/marketplace/components/mp-dynamic-qr-block'
 import { MpTransferCandidatesList } from '@/features/marketplace/components/mp-transfer-candidates-list'
@@ -396,7 +397,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
             className='py-1 px-1.5'
             hover="none"
             padding="sm"
-            rounded="md"
+            rounded="control"
             icon={<CurrentModeIcon size={16} />}
             iconVariant='primary'
             layout="horizontal"
@@ -411,7 +412,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
               variant={methodsStatus === 'error' ? 'destructive' : 'info'}
               hover="none"
               padding="sm"
-              rounded="md"
+              rounded="control"
               className="px-1.5"
               icon={methodsStatus === 'error' ? <AlertTriangle size={16} /> : <Info size={16} />}
               iconVariant={methodsStatus === 'error' ? 'destructive' : 'info'}
@@ -484,7 +485,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
             className='py-1 px-1.5'
             hover="none"
             padding="sm"
-            rounded="md"
+            rounded="control"
             icon={<DollarSign size={16} />}
             iconVariant='primary'
             layout="horizontal"
@@ -597,7 +598,8 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                       }
                     }}
                     className={cn(
-                      'grid items-center gap-2 rounded-xl border-2 p-1.5 transition-colors',
+                      'grid items-center gap-2 border-2 p-1.5 transition-colors',
+                      FIELD_RADIUS_CLASSNAME,
                       values.payments.length > 1 ? 'grid-cols-[1fr_1fr_auto] md:grid-cols-[1fr_auto_auto]' : 'grid-cols-2',
                       isHighlighted ? 'border-primary' : 'border-border/50'
                     )}
@@ -698,7 +700,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                         {mpPaymentMode === 'qr' ? (
                           <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} offlineNotice={mpOfflineNotice} />
                         ) : (
-                          <div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-background p-3">
+                          <div className={cn('flex flex-col gap-2 border border-border/60 bg-background p-3', FIELD_RADIUS_CLASSNAME)}>
                             <Text size="caption">{tMpQr('aliasLabel')}</Text>
                             <div className="flex items-center gap-1.5">
                               <Text as="span" size="xs" mono tone="inherit">{mpData.aliasMp}</Text>

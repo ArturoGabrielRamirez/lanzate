@@ -45,7 +45,7 @@ export function CustomerItem() {
       variant={isMissing ? 'destructive' : 'ghost'}
       hover="primary"
       padding="sm"
-      rounded="md"
+      rounded="control"
       iconVariant={isMissing ? 'destructive' : 'primary'}
       icon={<User size={16} />}
       className='py-1 px-1.5'

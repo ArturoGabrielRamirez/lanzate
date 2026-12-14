@@ -157,7 +157,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid, offli
   if (state.status === 'idle') return null
 
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-border/60 bg-background p-3">
+    <div className="flex flex-col items-center gap-2 rounded-[4px] border border-border/60 bg-background p-3">
       {state.status === 'loading' && (
         <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
           <RefreshCw size={14} className="animate-spin" />
@@ -173,7 +173,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid, offli
             alt={t('scanHint')}
             width={200}
             height={200}
-            className="rounded-lg"
+            className="rounded-xs"
           />
           <Text size="caption">{t('scanHint')}</Text>
           <Button
