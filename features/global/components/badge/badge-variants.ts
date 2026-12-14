@@ -28,6 +28,8 @@ export const badgeVariants = cva(
                 lg: "px-3 py-2 text-sm leading-none",
                 /** Height of the filter-row controls (36px, like Button `field`); takes the field radius below. */
                 field: "h-9 px-3 text-xs leading-none",
+                /** Height of a default Button (32px), to sit in a row of them (the POS bar). */
+                control: "h-8 px-2.5 text-xs leading-none",
             },
             shape: {
                 rectangle: "rounded-none",

@@ -50,11 +50,11 @@ export function PosSystemStatus() {
       trigger={
         <Button
           variant="ghost"
+          size="icon"
           statusDot={network.dot}
           aria-label={t('contextBar.system.trigger', { status: networkLabel })}
         >
           <NetworkIcon />
-          <span className="hidden @6xl/pos-bar:inline">{networkLabel}</span>
         </Button>
       }
     >

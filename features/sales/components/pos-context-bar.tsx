@@ -19,8 +19,8 @@ import type { PosContextBarProps } from '@/features/sales/types'
  * full screen and the "more" menu. It is a size container (`@container/pos-bar`): its pieces
  * shorten by the bar's own width, not the window's, so it behaves the same inside the blueprint
  * frame, in full screen and on a phone:
- * - wide (`@6xl`, 1152px): every label;
- * - medium (`@2xl`, 672px): the branch under the store, icon buttons without words;
+ * - wide (`@6xl`, 1152px): store and branch on one line, the shift with its opening time;
+ * - medium (`@2xl`, 672px): the branch under the store; the buttons on the right are square icons;
  * - narrow: the store's logo, the shift and the icons that matter; last sales and full screen
  *   stay in the "more" menu, which always lists everything.
  * The sale number is not here: it is on the cart card.
@@ -47,28 +47,32 @@ export function PosContextBar({ isFullscreen, onToggleFullscreen, onOpenLastOrde
       </div>
 
       <PosSystemStatus />
-      <Button
-        variant="ghost"
-        onClick={onOpenLastOrders}
-        tooltip={t('lastOrdersDrawer.openButton')}
-        aria-label={t('lastOrdersDrawer.openButton')}
-        shortcutKey="L"
-        className="hidden @2xl/pos-bar:inline-flex"
-      >
-        <ClipboardList />
-        <span className="hidden @6xl/pos-bar:inline">{t('lastOrdersDrawer.openButton')}</span>
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onToggleFullscreen}
-        tooltip={isFullscreen ? t('exitFullscreen') : t('enterFullscreen')}
-        aria-label={isFullscreen ? t('exitFullscreen') : t('enterFullscreen')}
-        shortcutKey="F"
-        className="hidden @2xl/pos-bar:inline-flex"
-      >
-        {isFullscreen ? <Minimize2 /> : <Maximize2 />}
-      </Button>
+      {/*
+        Hidden as one group: a button with a tooltip or a shortcut sits in its own wrapper, so hiding
+        only the button left the empty wrappers taking the bar's gap on a phone
+      */}
+      <div className="hidden items-center gap-2 @2xl/pos-bar:flex">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onOpenLastOrders}
+          tooltip={t('lastOrdersDrawer.openButton')}
+          aria-label={t('lastOrdersDrawer.openButton')}
+          shortcutKey="L"
+        >
+          <ClipboardList />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onToggleFullscreen}
+          tooltip={isFullscreen ? t('exitFullscreen') : t('enterFullscreen')}
+          aria-label={isFullscreen ? t('exitFullscreen') : t('enterFullscreen')}
+          shortcutKey="F"
+        >
+          {isFullscreen ? <Minimize2 /> : <Maximize2 />}
+        </Button>
+      </div>
       <PosMoreMenu
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}

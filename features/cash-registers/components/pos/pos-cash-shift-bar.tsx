@@ -53,13 +53,13 @@ export function PosCashShiftBar() {
   if (status === 'error' && !shift) {
     return (
       <div className="flex items-center gap-1.5">
-        <Badge size="sm" variant="warning" tooltip={t('loadError')} className="hidden @2xl/pos-bar:inline-flex">{t('noShift')}</Badge>
+        <Badge size="control" variant="warning" tooltip={t('loadError')} className="hidden @2xl/pos-bar:inline-flex">{t('noShift')}</Badge>
         {data?.canOperate && (
-          <Button type="button" size="xs" startIcon={<Wallet className="size-3.5" />} onClick={() => setOpenDialogOpen(true)}>
+          <Button type="button" startIcon={<Wallet />} onClick={() => setOpenDialogOpen(true)}>
             {t('openRegister')}
           </Button>
         )}
-        <Button type="button" variant="ghost" size="xs" onClick={() => void refresh()}>
+        <Button type="button" variant="ghost" onClick={() => void refresh()}>
           {t('retry')}
         </Button>
       </div>
@@ -75,13 +75,12 @@ export function PosCashShiftBar() {
         <Button
           type="button"
           variant="ghost"
-          size="xs"
-          className="h-auto px-1 py-0.5"
+          className="h-auto p-0"
           aria-label={t('openPanel', { register: shift.register.name })}
           onClick={() => setPanelOpen(true)}
         >
           <Badge
-            size="sm"
+            size="control"
             variant={hasLoadError ? 'warning' : 'success'}
             className="max-w-56 truncate"
             tooltip={hasLoadError ? `${tooltip} · ${t('loadError')}` : tooltip}
@@ -93,7 +92,7 @@ export function PosCashShiftBar() {
           </Badge>
         </Button>
         {hasLoadError && (
-          <Button type="button" variant="ghost" size="xs" onClick={() => void refresh()}>
+          <Button type="button" variant="ghost" onClick={() => void refresh()}>
             {t('retry')}
           </Button>
         )}
@@ -103,9 +102,9 @@ export function PosCashShiftBar() {
 
   return (
     <div className="flex items-center gap-1.5">
-      <Badge size="sm" variant="warning" className="hidden @2xl/pos-bar:inline-flex">{t('noShift')}</Badge>
+      <Badge size="control" variant="warning" className="hidden @2xl/pos-bar:inline-flex">{t('noShift')}</Badge>
       {data?.canOperate && (
-        <Button type="button" size="xs" startIcon={<Wallet className="size-3.5" />} onClick={() => setOpenDialogOpen(true)}>
+        <Button type="button" startIcon={<Wallet />} onClick={() => setOpenDialogOpen(true)}>
           {t('openRegister')}
         </Button>
       )}
