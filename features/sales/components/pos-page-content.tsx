@@ -71,7 +71,6 @@ import { isPosVariantOutOfStock } from '@/features/sales/utils/is-pos-variant-ou
 import { rememberPosBranchId } from '@/features/sales/utils/pos-branch-memory'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { resolvePosCashShiftSeed } from '@/features/sales/utils/resolve-pos-cash-shift-seed'
-import { useIsMobile } from '@/features/shadcn/hooks/use-mobile'
 import { useRouter } from '@/i18n/navigation'
 
 function PosPageContentInner() {
@@ -79,7 +78,6 @@ function PosPageContentInner() {
   const router = useRouter()
   const t = useTranslations('store.sales.pos')
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
-  const isMobile = useIsMobile()
   const { selectedStore, setSelectedStore } = useSelectedStore()
   // The two widgets under the search (lg+ only) ask for their data once the POS can sell and the
   // browser is idle, so they do not queue behind the startup requests. 1024 px hook: the same
@@ -423,8 +421,8 @@ function PosPageContentInner() {
     onOpenLastOrders: () => setLastOrdersOpen(true),
   })
 
-  // Full screen and phone draw the page without the blueprint sheet; the context bar is the same in every mode
-  const showBlueprintFrame = !isFullscreen && !isMobile
+  // The blueprint sheet at every width (on a phone too); only full screen draws the page without it
+  const showBlueprintFrame = !isFullscreen
 
   const mainContent = (
     <div className='flex flex-col gap-4 grow min-h-0'>
