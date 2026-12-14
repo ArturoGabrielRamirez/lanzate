@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@/__tests__/helpers/render-with-intl';
 
 const getQuotaStatusAction = mock(async (_input?: unknown): Promise<unknown> => ({ hasError: false, payload: null }));
-const getNaviStoreListAction = mock(async (_userId?: string): Promise<unknown> => ({ hasError: false, payload: [] }));
+const getNaviStoreListAction = mock(async (): Promise<unknown> => ({ hasError: false, payload: [] }));
 const resetConversationAction = mock(async (_input?: unknown): Promise<unknown> => ({ hasError: false }));
 
 mock.module('@/features/ai-assistant/actions/get-quota-status.action', () => ({ getQuotaStatusAction }));
@@ -51,7 +51,7 @@ afterEach(() => {
 });
 
 function QuotaProbe() {
-  const { quotaStatus } = useNaviChat({ storeId: null, userId: 'user-1', planType: 'FREE' as never });
+  const { quotaStatus } = useNaviChat({ storeId: null, userId: 'user-1' });
 
   return <div data-testid="quota">{quotaStatus ? `quota:${JSON.stringify(quotaStatus)}` : 'no-quota'}</div>;
 }
@@ -126,7 +126,7 @@ describe('useNaviStores: store list on mount', () => {
 });
 
 describe('NaviChatCard: stores list on mount', () => {
-  const props = { index: 0, storeId: 'store-1', userId: 'user-1', planType: 'FREE' as never };
+  const props = { index: 0, storeId: 'store-1', userId: 'user-1' };
   const spinner = () => document.querySelector('[data-slot="spinner"]');
 
   function expand() {
