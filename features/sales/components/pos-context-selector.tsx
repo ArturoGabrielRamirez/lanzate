@@ -86,7 +86,7 @@ export function PosContextSelector() {
       <div className="relative min-w-0">
         <DropDrawerTrigger asChild>
           <Button
-            variant="outline"
+            variant="ghost"
             aria-label={t('contextBar.selectorLabel', { store: store?.name ?? '', branch: branchName })}
             endIcon={<ChevronDown />}
             className="max-w-full"

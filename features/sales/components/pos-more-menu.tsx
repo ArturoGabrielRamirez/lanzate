@@ -28,7 +28,7 @@ export function PosMoreMenu({ isFullscreen, onToggleFullscreen, onOpenLastOrders
   return (
     <DropDrawer>
       <DropDrawerTrigger asChild>
-        <Button variant="outline" size="icon" aria-label={t('contextBar.more.trigger')}>
+        <Button variant="ghost" size="icon" aria-label={t('contextBar.more.trigger')}>
           <EllipsisVertical />
         </Button>
       </DropDrawerTrigger>
