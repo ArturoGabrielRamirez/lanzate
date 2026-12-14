@@ -131,6 +131,8 @@ export interface PosSearchResultsProps {
   onSelectIndex?: (index: number) => void
   /** Under the search bar while nothing is typed (the POS passes its best sellers as chips). */
   suggestions?: ReactNode
+  /** False when the bar lives outside (the phone's results float over the cart under its own bar). Defaults to true. */
+  showSearchBar?: boolean
 }
 
 export interface UseSurchargedPaymentRowsInput {

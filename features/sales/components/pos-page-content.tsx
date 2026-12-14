@@ -44,6 +44,7 @@ import {
 } from '@/features/sales/components/pos-lazy-dialogs'
 import { PosOfflineQueueBanner } from '@/features/sales/components/pos-offline-queue-banner'
 import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
+import { PosSearchBar } from '@/features/sales/components/pos-search-bar'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
 import { PosTopProducts } from '@/features/sales/components/pos-top-products'
 import { POS_SALE_COMPLETED_EVENT } from '@/features/sales/constants/pos'
@@ -71,7 +72,6 @@ import { rememberPosBranchId } from '@/features/sales/utils/pos-branch-memory'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { resolvePosCashShiftSeed } from '@/features/sales/utils/resolve-pos-cash-shift-seed'
 import { useIsMobile } from '@/features/shadcn/hooks/use-mobile'
-import { cn } from '@/features/shadcn/utils/cn'
 import { useRouter } from '@/i18n/navigation'
 
 function PosPageContentInner() {
@@ -469,32 +469,13 @@ function PosPageContentInner() {
 
           <div className="relative flex flex-col gap-4 min-h-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)]">
             {/*
-              Mobile only (lg:hidden — the lg+ left column covers search there).
-              Idle/empty: a normal in-flow panel capped to 40dvh, stacked above
-              the cart, so the search bar is always reachable. Once there's an
-              active query, it switches to a focused overlay on top of the cart.
+              Phone and tablet only (lg:hidden: from lg the left column holds the search). Just the
+              search bar above the cart; the results float over the cart while there is a query
             */}
-            <div
-              className={cn(
-                'flex flex-col lg:hidden',
-                query.length > 0
-                  ? 'absolute inset-0 z-10 rounded-md bg-background/85 backdrop-blur-md'
-                  : 'shrink-0 max-h-[40dvh]',
-              )}
-            >
-              <PosSearchResults
-                query={query}
-                onChange={setQuery}
-                onScan={() => setScanOpen(true)}
-                results={variantResults}
-                isPending={isPending}
-                onAddToCart={handleAddToCart}
-                onClearSearch={() => setQuery('')}
-                selectedIndex={selectedSearchIndex}
-                onSelectIndex={setSelectedSearchIndex}
-              />
+            <div className="shrink-0 lg:hidden">
+              <PosSearchBar value={query} onChange={setQuery} onScan={() => setScanOpen(true)} />
             </div>
-            <div className="flex-1 min-h-0 flex">
+            <div className="relative flex-1 min-h-0 flex">
               <IndustrialCard
                 tag={
                   <span className="inline-flex items-center gap-1.5">
@@ -557,6 +538,21 @@ function PosPageContentInner() {
                   onCheckoutIntent={() => ensureFresh('intent')}
                 />
               </IndustrialCard>
+              {query.length > 0 && (
+                <div className="absolute inset-0 z-10 flex flex-col rounded-md bg-background/85 backdrop-blur-md lg:hidden">
+                  <PosSearchResults
+                    query={query}
+                    onChange={setQuery}
+                    results={variantResults}
+                    isPending={isPending}
+                    onAddToCart={handleAddToCart}
+                    onClearSearch={() => setQuery('')}
+                    selectedIndex={selectedSearchIndex}
+                    onSelectIndex={setSelectedSearchIndex}
+                    showSearchBar={false}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>

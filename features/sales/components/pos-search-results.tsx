@@ -21,7 +21,7 @@ import type { PosSearchResultsProps } from '@/features/sales/types'
 import { isPosVariantOutOfStock } from '@/features/sales/utils/is-pos-variant-out-of-stock'
 import { cn } from '@/features/shadcn/utils/cn'
 
-export function PosSearchResults({ query, onChange, onScan, results, isPending, onAddToCart, onClearSearch, selectedIndex, onSelectIndex, suggestions }: PosSearchResultsProps) {
+export function PosSearchResults({ query, onChange, onScan, results, isPending, onAddToCart, onClearSearch, selectedIndex, onSelectIndex, suggestions, showSearchBar = true }: PosSearchResultsProps) {
   const isMobile = useIsMobile()
   const t = useTranslations('store.sales.pos')
   const prefersReducedMotion = useReducedMotion()
@@ -47,6 +47,11 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
   // Micro-cascade stagger for result cards, capped so a large grid never
   // drags the reveal out past ~200ms end to end.
   const staggerDelay = (index: number) => (prefersReducedMotion ? 0 : Math.min(index, 8) * 0.025)
+  // As many columns as fit the results' own width (the left column, not the window): at 1024 px
+  // the column is narrow and four fixed columns squeezed every card. On a phone, one row per result
+  const resultsGridClassName = isMobile
+    ? 'grid grid-cols-1 gap-2'
+    : 'grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2'
 
   return (
     <IndustrialCard
@@ -71,6 +76,7 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
       className="w-full flex-1 min-h-0"
       contentClassName={cn('gap-3 p-3 overflow-y-auto', isCentered && 'items-center justify-center')}
     >
+      {showSearchBar && (
       <motion.div
         layout
         transition={barTransition}
@@ -80,6 +86,7 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
         {/* Shortcuts to search (the best sellers) only before typing */}
         {view === 'idle' && suggestions}
       </motion.div>
+      )}
 
       <AnimatePresence initial={false} mode="popLayout">
         <motion.div
@@ -91,7 +98,7 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
           className={cn('w-full', isCentered ? 'flex justify-center' : 'grow')}
         >
           {view === 'loading' ? (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className={resultsGridClassName}>
               {Array.from({ length: POS_SEARCH_SKELETON_TILES }).map((_, i) => (
                 <PosSearchResultSkeleton key={i} />
               ))}
@@ -117,7 +124,7 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
               className="w-full max-w-md opacity-50 hover:opacity-100 transition-opacity"
             />
           ) : (
-            <div data-pos-results-grid className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div data-pos-results-grid className={resultsGridClassName}>
               <AnimatePresence initial={false}>
                 {(() => {
                   // When no explicit selection, auto-highlight the first in-stock card so the ↵ badge and ring stay in sync
@@ -126,6 +133,26 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                   const isOutOfStock = isPosVariantOutOfStock(variant)
                   const isSelected = selectedIndex === index
                   const isAutoHighlighted = index === autoHighlightIndex
+                  const thumb = variant.imageUrl ? (
+                        <div className={cn(
+                          "relative shrink-0 overflow-hidden rounded-md",
+                          isMobile ? "w-12 h-12" : "w-full aspect-video"
+                        )}>
+                          <Image
+                            src={variant.imageUrl}
+                            alt={variant.productName}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <div className={cn(
+                          "flex shrink-0 items-center justify-center rounded-md bg-zinc-800 text-zinc-500",
+                          isMobile ? "w-12 h-12" : "w-full aspect-video"
+                        )}>
+                          <Package className={cn(isMobile && "size-4")} />
+                        </div>
+                      )
 
                   return (
                     <motion.div
@@ -146,9 +173,10 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                         hover={"primary"}
                         className="gap-0 transition-opacity cursor-pointer"
                         layout={isMobile ? 'row' : 'column'}
-                        divided={isMobile}
                       >
                         <BaseCardHeader
+                          // On a phone the picture is the row's leading icon, next to the text
+                          icon={isMobile ? thumb : undefined}
                           title={variant.productName}
                           description={
                             <span className="flex flex-col gap-0.5">
@@ -186,28 +214,7 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                             <Badge variant="default" size="sm" tooltip={t('outOfStock')}>{t('outOfStock')}</Badge>
                           ) : undefined}
                         />
-                        <BaseCardContent className={isMobile ? 'shrink-0 p-2 order-first' : 'py-0'}>
-                          {variant.imageUrl ? (
-                            <div className={cn(
-                              "relative shrink-0 overflow-hidden rounded-md",
-                              isMobile ? "w-12 h-12" : "w-full aspect-video"
-                            )}>
-                              <Image
-                                src={variant.imageUrl}
-                                alt={variant.productName}
-                                fill
-                                className="object-cover"
-                              />
-                            </div>
-                          ) : (
-                            <div className={cn(
-                              "flex shrink-0 items-center justify-center rounded-md bg-zinc-800 text-zinc-500",
-                              isMobile ? "w-12 h-12" : "w-full aspect-video"
-                            )}>
-                              <Package className={cn(isMobile && "size-4")} />
-                            </div>
-                          )}
-                        </BaseCardContent>
+                        {!isMobile && <BaseCardContent className="py-0">{thumb}</BaseCardContent>}
                         <BaseCardFooter align='end'>
                           <Button
                             size={isMobile ? "icon-sm" : "sm"}
