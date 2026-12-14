@@ -41,19 +41,21 @@ export function PosSearchBar({ value, onChange, onScan }: PosSearchBarProps) {
             {onScan && (
               <Button
                 variant="outline"
+                size="icon-sm"
                 onClick={onScan}
                 tooltip={t('scanProducts')}
                 aria-label={t('scanBarcode')}
+                shortcutKey="S"
               >
                 <ScanLine />
-                <InlineShortcut keys={['S']} />
               </Button>
             )}
             {value.length > 0 ? (
               <Button
-                onClick={() => onChange('')}
-                aria-label="Clear search"
                 variant="destructive"
+                size="icon-sm"
+                onClick={() => onChange('')}
+                aria-label={t('clearSearch')}
               >
                 <X />
               </Button>
