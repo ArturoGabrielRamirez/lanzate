@@ -81,7 +81,6 @@ function saveMessages(storeId: string, messages: ChatMessage[]) {
 export function useNaviChat({
   storeId,
   userId,
-  planType,
 }: UseNaviChatParams): UseNaviChatResult {
   const t = useTranslations('aiAssistant');
 
@@ -90,12 +89,6 @@ export function useNaviChat({
   const [isLoading, setIsLoading] = useState(false);
   const [quotaStatus, setQuotaStatus] = useState<QuotaStatus | null>(null);
   const [isConversationFull, setIsConversationFull] = useState(false);
-
-  // Refs to hold current values for use inside async callbacks without stale closures
-  const userIdRef = useRef(userId);
-  const planTypeRef = useRef(planType);
-  userIdRef.current = userId;
-  planTypeRef.current = planType;
 
   // Abort controller for cancelling in-flight requests
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -109,10 +102,7 @@ export function useNaviChat({
 
   const fetchQuota = useCallback(async () => {
     try {
-      const result = await getQuotaStatusAction({
-        userId: userIdRef.current,
-        planType: planTypeRef.current,
-      });
+      const result = await getQuotaStatusAction();
       if (!result.hasError && result.payload) {
         setQuotaStatus(result.payload);
       }

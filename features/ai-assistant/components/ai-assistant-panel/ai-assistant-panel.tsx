@@ -60,7 +60,7 @@ const ConversationReadView = dynamic(() => loadConversationReadView().then((m) =
 const ConversationFullView = dynamic(() => loadConversationFullView().then((m) => m.ConversationFullView), { ssr: false, loading });
 const QuotaExhaustedView = dynamic(() => loadQuotaExhaustedView().then((m) => m.QuotaExhaustedView), { ssr: false, loading });
 
-export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssistantPanelProps) {
+export function AiAssistantPanel({ initialStoreId, userId }: AiAssistantPanelProps) {
   const t = useTranslations('aiAssistant');
   const { isOpen, toggle, close } = useNaviPanel();
   const isMobile = useIsMobile();
@@ -92,7 +92,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
     startNewConversation,
     isConversationFull,
     syncFromStorage,
-  } = useNaviChat({ storeId: activeStoreId, userId, planType });
+  } = useNaviChat({ storeId: activeStoreId, userId });
 
   useEffect(() => {
     if (isOpen) syncFromStorage();

@@ -48,18 +48,18 @@ Prueba manual (Arturo, Chrome en local):
 
 ## Etapa 2 (1b): Navi, lista de tiendas y cuota (L-07-01, H-C-05)
 
-Estado: pendiente
+Estado: hecha (2026-12-14, b90e847a2; prueba manual de Navi pendiente hasta decidir si sale en el lanzamiento, ver reviews/stage-2-tests-1.md)
 Depende de: etapa 1 mergeada. Las etapas 1 y 2 editan los mismos archivos (`features/ai-assistant/types/ai-assistant.types.ts` y `features/ai-assistant/data/index.ts`): **se mergean en orden, primero la 1 y después la 2**, no en paralelo (💡 rev. 2).
 Objetivo: `getNaviStoreListAction` y `getQuotaStatusAction` sacan todo de la sesión.
 
 Tareas:
-- [ ] `features/ai-assistant/actions/get-navi-store-list.action.ts`: sin parámetro, `requireAuth` y `findUserStoresData(dbUser.id)`.
-- [ ] `features/ai-assistant/actions/get-quota-status.action.ts`: sin parámetros, plan desde `getSubscriptionByUserIdData` (FREE por defecto).
-- [ ] `features/ai-assistant/types/ai-assistant.types.ts`: borrar `GetQuotaStatusParams` (`:273`) **y del barrel `features/ai-assistant/types/index.ts:38`**.
-- [ ] Adaptar los llamadores: `hooks/use-navi-chat.ts:112-115`, `hooks/use-navi-stores.ts:19`, `components/lanzatito-chat-card/navi-chat-card.tsx:68`.
-- [ ] `hooks/use-navi-chat.ts`: quitar `planTypeRef`, `userIdRef` y el parámetro `planType` (quedan sin leer; `userId` se queda, lo usa `:131-134`).
-- [ ] 💡 (10.13) quitar `planType` de `UseNaviChatParams` (`:131`), `AiAssistantPanelProps` (`:242`), `NaviChatCardProps` (`:470`), de `ai-assistant-panel.tsx:63,95`, `navi-chat-card.tsx:52,112` y de quienes lo pasan: `features/layout/components/private-shell.tsx:188`, `features/stores/components/stores-grid.tsx:107`. Adaptar `navi-offline-rejections.test.tsx:54,129` y `panel.test.tsx:144`. Si se decide dejarlo como prop ignorada, saltar esta tarea y no desestructurarlo.
-- [ ] Grep final: no quedan llamadores con los argumentos viejos.
+- [x] `features/ai-assistant/actions/get-navi-store-list.action.ts`: sin parámetro, `requireAuth` y `findUserStoresData(dbUser.id)`.
+- [x] `features/ai-assistant/actions/get-quota-status.action.ts`: sin parámetros, plan desde `getSubscriptionByUserIdData` (FREE por defecto).
+- [x] `features/ai-assistant/types/ai-assistant.types.ts`: borrar `GetQuotaStatusParams` (`:273`) **y del barrel `features/ai-assistant/types/index.ts:38`**.
+- [x] Adaptar los llamadores: `hooks/use-navi-chat.ts:112-115`, `hooks/use-navi-stores.ts:19`, `components/lanzatito-chat-card/navi-chat-card.tsx:68`.
+- [x] `hooks/use-navi-chat.ts`: quitar `planTypeRef`, `userIdRef` y el parámetro `planType` (quedan sin leer; `userId` se queda, lo usa `:131-134`).
+- [x] 💡 (10.13) quitar `planType` de `UseNaviChatParams` (`:131`), `AiAssistantPanelProps` (`:242`), `NaviChatCardProps` (`:470`), de `ai-assistant-panel.tsx:63,95`, `navi-chat-card.tsx:52,112` y de quienes lo pasan: `features/layout/components/private-shell.tsx:188`, `features/stores/components/stores-grid.tsx:107`. Adaptar `navi-offline-rejections.test.tsx:54,129` y `panel.test.tsx:144`. Si se decide dejarlo como prop ignorada, saltar esta tarea y no desestructurarlo.
+- [x] Grep final: no quedan llamadores con los argumentos viejos.
 
 Criterio de terminado:
 - Las 2 acciones devuelven `hasError` sin sesión; `userId` y `planType` del cliente ya no existen.

@@ -16,7 +16,7 @@ export function useNaviStores(userId: string, activeStoreId: string | null, onFa
 
   useEffect(() => {
     let cancelled = false;
-    getNaviStoreListAction(userId).then((result) => {
+    getNaviStoreListAction().then((result) => {
       if (cancelled) return;
       if (!result.hasError && result.payload) {
         const list = result.payload;

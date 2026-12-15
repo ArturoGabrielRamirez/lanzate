@@ -7,7 +7,7 @@
 
 import type { SidebarAccessContext, StoreEmployeePermissions } from '@/features/employees/types/employee.types';
 
-import type { AccountType, AiMessage, AiMessageRole } from '@prisma/client';
+import type { AiMessage, AiMessageRole } from '@prisma/client';
 
 export type { SidebarAccessContext as NaviAccessContext, StoreEmployeePermissions };
 
@@ -128,7 +128,6 @@ export type UIMessageChunk =
 export interface UseNaviChatParams {
   storeId: string | null;
   userId: string;
-  planType: string;
 }
 
 export interface UseNaviChatResult {
@@ -239,7 +238,6 @@ export interface QuotaCounterProps {
 export interface AiAssistantPanelProps {
   initialStoreId: string | null;
   userId: string;
-  planType: string;
 }
 
 /**
@@ -265,14 +263,6 @@ export type NaviAccessContextResult =
  */
 export interface ConversationFullViewProps {
   onStartNew: () => void;
-}
-
-/**
- * Params for the getQuotaStatusAction server action.
- */
-export interface GetQuotaStatusParams {
-  userId: string;
-  planType: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -467,7 +457,6 @@ export interface NaviChatCardProps {
   storeId: string | null;
   storeSubdomain?: string;
   userId: string;
-  planType: AccountType;
   animationDelay?: number;
   className?: string;
 }

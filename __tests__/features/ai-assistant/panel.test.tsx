@@ -141,7 +141,6 @@ describe('AiAssistantPanel', () => {
   const defaultProps = {
     initialStoreId: 'store-abc123',
     userId: 'user-xyz789',
-    planType: 'FREE',
   };
 
   /**
