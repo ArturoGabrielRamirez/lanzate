@@ -74,17 +74,18 @@ export function CheckoutConfirmView({
         <DialogDescription>{tCheckout('confirmDescription')}</DialogDescription>
       </DialogHeader>
 
-      <div className="px-3 md:px-6 py-5 flex flex-col gap-0.5">
+      {/* A line between items, as in the form */}
+      <div className="px-3 md:px-6 py-5 flex flex-col [&>[data-slot=item]~[data-slot=item]]:border-t-border">
         <Typography as="p" variant="eyebrow" weight="medium" className="text-xs tracking-widest mb-3 px-1">
           {tCheckout('confirmView.summary')}
         </Typography>
 
         <Item
           size="sm"
-          variant="ghost"
+          variant="plain"
           hover="none"
           padding="sm"
-          rounded="md"
+          rounded="control"
           icon={<ModeIcon size={15} />}
           iconVariant="primary"
           layout="horizontal"
@@ -94,10 +95,10 @@ export function CheckoutConfirmView({
 
         <Item
           size="sm"
-          variant="ghost"
+          variant="plain"
           hover="none"
           padding="sm"
-          rounded="md"
+          rounded="control"
           icon={<PaymentIconComponent size={15} />}
           iconVariant="primary"
           layout="horizontal"
@@ -107,10 +108,10 @@ export function CheckoutConfirmView({
 
         <Item
           size="sm"
-          variant="ghost"
+          variant="plain"
           hover="none"
           padding="sm"
-          rounded="md"
+          rounded="control"
           icon={<FulfillmentIcon size={15} />}
           iconVariant="primary"
           layout="horizontal"
@@ -121,10 +122,10 @@ export function CheckoutConfirmView({
         {displayName && (
           <Item
             size="sm"
-            variant="ghost"
+            variant="plain"
             hover="none"
             padding="sm"
-            rounded="md"
+            rounded="control"
             icon={<UserRound size={15} />}
             iconVariant="primary"
             layout="horizontal"
@@ -136,10 +137,10 @@ export function CheckoutConfirmView({
         {hasNotes && (
           <Item
             size="sm"
-            variant="ghost"
+            variant="plain"
             hover="none"
             padding="sm"
-            rounded="md"
+            rounded="control"
             icon={<FileText size={15} />}
             iconVariant="primary"
             layout="horizontal"

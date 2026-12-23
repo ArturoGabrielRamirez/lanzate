@@ -140,36 +140,29 @@ export interface ProductThumbProps {
 
 export interface PosTopProductsProps {
   storeId: string
-  subdomain: string
   onProductClick?: (productName: string) => void
   /** False until the POS is ready to sell (`useDeferredReady`): no request yet. Defaults to true. */
   enabled?: boolean
 }
 
-export interface PosLastOrder {
-  id: string
-  saleNumber: number
-  customerName: string | null
-  total: number
-  currency: string
-  lifecycleStatus: string
-  paymentStatus: string
-  channel: string
-  itemCount: number
-  createdAt: string
+/** The store part of the POS context selector (`usePosStoreChoice`). */
+export interface PosStoreChoice {
+  status: 'loading' | 'empty' | 'none' | 'ready'
+  stores: PosStore[]
+  current: PosStore | null
+  choose: (store: PosStore) => void
 }
 
-export interface PosLastOrdersProps {
-  storeId: string
-  subdomain: string
-  onViewMore: () => void
-  /** The POS's open shift, only to reload when it changes (the server decides the scope). */
-  cashShiftId?: string | null
-  /** False until the POS is ready to sell (`useDeferredReady`): no request yet, the skeleton shows. Defaults to true. */
-  enabled?: boolean
+/** The branch part of the POS context selector (`usePosBranchChoice`). */
+export interface PosBranchChoice {
+  /** `hidden`: no store chosen yet. */
+  status: 'hidden' | 'loading' | 'ready'
+  branches: PosBranch[]
+  current: PosBranch | null
+  /** An open shift fixes the branch: its register and branch, else null. */
+  lockedBy: { register: string; branchName: string } | null
+  choose: (branch: PosBranch) => void
 }
-
-export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'
 export type TerminalPaymentStatus = typeof TERMINAL_PAYMENT_STATUSES[number]
 
 /**

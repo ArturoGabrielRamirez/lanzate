@@ -57,10 +57,16 @@ export interface PaymentRow {
   amount: string
 }
 
-export interface PosHeaderProps {
+export interface PosContextBarProps {
   isFullscreen: boolean
   onToggleFullscreen: () => void
-  onOpenLastOrders?: () => void
+  onOpenLastOrders: () => void
+}
+
+export interface PosMoreMenuProps {
+  isFullscreen: boolean
+  onToggleFullscreen: () => void
+  onOpenLastOrders: () => void
 }
 
 export interface PosLastOrdersDrawerProps {
@@ -82,10 +88,6 @@ export interface PosSearchBarProps {
   onScan?: () => void
 }
 
-export interface PosToolbarProps {
-  onAction: (actionId: string) => void
-}
-
 export interface PosCheckoutFooterProps {
   cartItems: CartItem[]
   taxRate: number
@@ -99,7 +101,6 @@ export interface PosCheckoutFooterProps {
   onCheckout: () => void
   /** The pointer reached «Cobrar» or it got the focus: the person is about to open the checkout. */
   onCheckoutIntent?: () => void
-  onToolbarAction: (actionId: string) => void
 }
 
 export interface PosScanFabProps {
@@ -128,6 +129,10 @@ export interface PosSearchResultsProps {
   onClearSearch: () => void
   selectedIndex?: number | null
   onSelectIndex?: (index: number) => void
+  /** Under the search bar while nothing is typed (the POS passes its best sellers as chips). */
+  suggestions?: ReactNode
+  /** False when the bar lives outside (the phone's results float over the cart under its own bar). Defaults to true. */
+  showSearchBar?: boolean
 }
 
 export interface UseSurchargedPaymentRowsInput {

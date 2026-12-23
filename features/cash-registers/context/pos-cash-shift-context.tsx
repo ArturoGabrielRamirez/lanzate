@@ -25,10 +25,9 @@ export const PosCashShiftContext = createContext<PosCashShiftContextValue | null
  *
  * Holds the POS's cash shift once for the whole screen (spec §6.1, stage 9):
  * the bar, the open-shift dialog, the "abrí una caja" state, the branch
- * selector and the checkout all read it from here. The branch selector and
- * the sale number remount when the POS switches between the blueprint bar and
- * `PosHeader` (fullscreen, phone); the shift must survive that without a
- * second request.
+ * selector and the checkout all read it from here. The context bar remounts
+ * when the POS switches between the blueprint sheet and full screen; the
+ * shift must survive that without a second request.
  */
 export function PosCashShiftProvider({ storeId, seed, children }: PosCashShiftProviderProps) {
   const t = useTranslations('store.cashRegisters.requiredState');

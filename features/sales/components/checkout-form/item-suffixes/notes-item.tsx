@@ -39,10 +39,10 @@ export function NotesItem() {
   return (
     <Item
       size="sm"
-      variant="ghost"
+      variant="plain"
       hover="primary"
       padding="sm"
-      rounded="md"
+      rounded="control"
       className='py-1 px-1.5'
       icon={<FileText size={16} />}
       iconVariant='primary'

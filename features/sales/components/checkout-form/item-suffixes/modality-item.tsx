@@ -44,10 +44,10 @@ export function ModalityItem() {
   return (
     <Item
       size="sm"
-      variant="ghost"
+      variant="plain"
       hover="primary"
       padding="sm"
-      rounded="md"
+      rounded="control"
       icon={<CurrentIcon size={16} />}
       className='py-1 px-1.5'
       iconVariant='primary'

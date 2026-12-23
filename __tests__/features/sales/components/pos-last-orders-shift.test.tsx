@@ -3,11 +3,8 @@
  *
  * - The drawer, empty: "Todavía no hay ventas en este turno" with a shift,
  *   "No hay ventas hoy" without one; it passes `cashShiftId` to its hook.
- * - The widget: skeletons only on the first load (pending and no rows); a
- *   reload after a sale keeps the rows on screen. It passes `cashShiftId` to
- *   its hook.
  *
- * The hooks are mocked (their own tests are in pos-last-orders-hooks.test.tsx);
+ * The hook is mocked (its own tests are in pos-last-orders-hooks.test.tsx);
  * the sheet/drawer shell is replaced by a pass-through (Radix needs DOM APIs
  * happy-dom lacks). Texts come from the real messages.
  */
@@ -17,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
 
 import { render } from '@/__tests__/helpers/render-with-intl'
-import type { PosLastOrder, PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
+import type { PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
 
 import type { ReactNode } from 'react'
 
@@ -45,32 +42,9 @@ mock.module('@/features/sales/hooks/use-pos-last-orders-drawer', () => ({
   usePosLastOrdersDrawer: (...args: unknown[]) => { drawerHookCalls.push(args); return drawerHook },
 }))
 
-let widgetHook: { lastOrders: PosLastOrder[]; isPending: boolean; refresh: () => void } = { lastOrders: [], isPending: false, refresh: () => {} }
-const widgetHookCalls: unknown[][] = []
-mock.module('@/features/sales/hooks/use-pos-last-orders', () => ({
-  usePosLastOrders: (...args: unknown[]) => { widgetHookCalls.push(args); return widgetHook },
-}))
-
-function widgetRow(id: string, saleNumber: number): PosLastOrder {
-  return {
-    id,
-    saleNumber,
-    customerName: null,
-    total: 1500,
-    currency: 'ARS',
-    lifecycleStatus: 'COMPLETED',
-    paymentStatus: 'PAID',
-    channel: 'POS',
-    itemCount: 1,
-    createdAt: new Date().toISOString(),
-  } as PosLastOrder
-}
-
 beforeEach(() => {
   drawerHook = { orders: [], isPending: false, refresh: () => {} }
-  widgetHook = { lastOrders: [], isPending: false, refresh: () => {} }
   drawerHookCalls.length = 0
-  widgetHookCalls.length = 0
 })
 
 afterEach(cleanup)
@@ -103,50 +77,5 @@ describe('PosLastOrdersDrawer — empty state', () => {
   it('without the prop, the shift id is null', async () => {
     await renderDrawer(undefined)
     expect(drawerHookCalls.at(-1)).toEqual(['store-1', true, null])
-  })
-})
-
-describe('PosLastOrders (widget) — skeletons only on the first load', () => {
-  async function renderWidget(cashShiftId?: string | null) {
-    const { PosLastOrders } = await import('@/features/sales/components/pos-last-orders')
-    return render(<PosLastOrders storeId="store-1" subdomain="tienda" onViewMore={() => {}} cashShiftId={cashShiftId} />)
-  }
-
-  it('first load (pending, no rows): skeletons', async () => {
-    widgetHook = { lastOrders: [], isPending: true, refresh: () => {} }
-    const { container } = await renderWidget()
-
-    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0)
-  })
-
-  it('reloading after a sale (pending, with rows): the rows stay, no skeletons', async () => {
-    widgetHook = { lastOrders: [widgetRow('o-1', 42)], isPending: true, refresh: () => {} }
-    const { container } = await renderWidget()
-
-    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBe(0)
-    expect(container.textContent).toContain('#0042')
-  })
-
-  it('loaded and empty: the empty text', async () => {
-    const { container } = await renderWidget()
-
-    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBe(0)
-    expect(container.textContent).toContain('Próximamente vas a ver las últimas ventas.')
-  })
-
-  it('hands the store and the shift id to its hook', async () => {
-    await renderWidget('shift-1')
-    expect(widgetHookCalls.at(-1)).toEqual(['store-1', 'shift-1', true])
-  })
-
-  it('not enabled yet (the POS is not ready): skeletons, and the hook is told so', async () => {
-    const { PosLastOrders } = await import('@/features/sales/components/pos-last-orders')
-    const { container } = render(
-      <PosLastOrders storeId="store-1" subdomain="tienda" onViewMore={() => {}} cashShiftId="shift-1" enabled={false} />,
-    )
-
-    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0)
-    expect(container.textContent).not.toContain('Próximamente vas a ver las últimas ventas.')
-    expect(widgetHookCalls.at(-1)).toEqual(['store-1', 'shift-1', false])
   })
 })

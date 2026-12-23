@@ -51,7 +51,7 @@ export function PaymentCollectionCard({
 
         return (
             <div
-                className="mt-1.5 rounded-md border bg-muted/30 p-2.5 space-y-1.5 text-xs"
+                className="mt-1.5 rounded-[4px] border bg-muted/30 p-2.5 space-y-1.5 text-xs"
                 data-testid="payment-collection-card-transfer"
             >
                 {data.alias && (
@@ -148,7 +148,7 @@ export function PaymentCollectionCard({
 
     return (
         <div
-            className="mt-1.5 rounded-md border bg-muted/30 p-2.5 space-y-1.5 text-xs"
+            className="mt-1.5 rounded-[4px] border bg-muted/30 p-2.5 space-y-1.5 text-xs"
             data-testid="payment-collection-card-mercadopago"
         >
             {/* QR image block — above alias/paymentLink rows */}
@@ -193,7 +193,7 @@ export function PaymentCollectionCard({
                             target="_blank"
                             rel="noreferrer"
                             aria-label={t("openLink")}
-                            className="inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-accent transition-colors"
+                            className="inline-flex items-center justify-center h-7 w-7 rounded-[4px] hover:bg-accent transition-colors"
                         >
                             <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
                         </a>

@@ -64,8 +64,8 @@ function toStoreDataState(storeId: string, data: PosStoreData): PosStoreDataStat
  *
  * Asks once, when the POS opens, for everything it needs to sell (`getPosStartupAction`: stores
  * and, for the chosen store, branches, cash shift, checkout settings and next sale number) and
- * hands it to the whole screen. It lives above everything that remounts (the selectors move
- * between the blueprint bar and `PosHeader`), so remounting asks for nothing.
+ * hands it to the whole screen. It lives above everything that remounts (the context bar moves
+ * between the blueprint sheet and full screen), so remounting asks for nothing.
  *
  * A store change asks only for that store's parts (`getPosStoreDataAction`); the list of stores
  * is not asked again. Fast-load spec 6.1.

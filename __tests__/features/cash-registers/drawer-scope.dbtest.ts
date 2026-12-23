@@ -2,15 +2,14 @@
  * "Últimas ventas" del POS por turno y ticket de cierre — contra la base de
  * pruebas (spec §6.1, §6.3, S1, S12, requisitos §13.4; tasks.md etapa 12)
  *
- * Alcance (`getPosOrdersScopeData` + `getLastOrdersForDrawerData` /
- * `getLastOrdersByStoreData`, las funciones reales que llaman las acciones):
+ * Alcance (`getPosOrdersScopeData` + `getLastOrdersForDrawerData`, las
+ * funciones reales que llama la acción):
  * - con turno abierto: las órdenes con un pago de ese turno, o creadas por el
  *   cajero desde la apertura (también una sin pagar); no las de otro cajero,
  *   de otra tienda, ni las del cajero de antes de la apertura. Un turno que
  *   abrió ayer sigue mostrando sus ventas de ayer (sin corte de día);
  * - sin turno: todas las sucursales desde la medianoche argentina; una de las
- *   23:30 del día anterior (hora argentina) no aparece en el cajón. El widget
- *   sigue sin corte de día, como antes;
+ *   23:30 del día anterior (hora argentina) no aparece en el cajón;
  * - "Sin cajas" con un turno viejo abierto en la tabla: toda la tienda;
  * - tienda fuera de la bandera: toda la tienda.
  *
@@ -34,7 +33,6 @@ import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from 'bu
 import { CASH_REGISTERS_PREVIEW_STORE_IDS } from '@/features/cash-registers/constants/cash-registers-release.constants';
 import { getCashShiftReceiptData } from '@/features/cash-registers/data/get-cash-shift-receipt.data';
 import { getPosOrdersScopeData } from '@/features/cash-registers/data/get-pos-orders-scope.data';
-import { getLastOrdersByStoreData } from '@/features/sales/data/get-last-orders-by-store.data';
 import { getLastOrdersForDrawerData } from '@/features/sales/data/get-last-orders-for-drawer.data';
 import { startOfArgentineToday } from '@/features/sales/utils/build-pos-orders-where';
 import { prisma } from '@/lib/prisma';
@@ -177,12 +175,6 @@ async function drawerIdsFor(userId: string, storeId = STORE_ID) {
   return { scope, ids: rows.map((row) => row.id), rows };
 }
 
-async function widgetIdsFor(userId: string, storeId = STORE_ID) {
-  const scope = await getPosOrdersScopeData(storeId, userId);
-  const rows = await getLastOrdersByStoreData(storeId, scope);
-  return rows.map((row) => row.id);
-}
-
 beforeAll(async () => {
   await cleanup();
 
@@ -288,12 +280,6 @@ describe('con turno abierto: solo las ventas del turno', () => {
     expect(drawer).not.toContain(ids.beforeOpening);
   });
 
-  it('el widget usa el mismo alcance', async () => {
-    await seed();
-    const widget = await widgetIdsFor(userIds.cashier);
-    expect([...widget].sort()).toEqual([ids.paidInShift, ids.unpaidSinceOpening, ids.otherPaidHere].sort());
-  });
-
   it('el otro cajero ve las suyas: su venta y la que creó y se cobró en el turno ajeno', async () => {
     await seed();
     const { ids: drawer } = await drawerIdsFor(userIds.other);
@@ -361,12 +347,6 @@ describe('sin turno: toda la tienda desde la medianoche argentina', () => {
     expect(drawer).not.toContain(ids.yesterday2330);
     expect(drawer).not.toContain(ids.otherStore);
     expect([...drawer].sort()).toEqual([ids.mainToday, ids.secondToday].sort());
-  });
-
-  it('el widget sigue sin corte de día, como antes: también trae la de anoche', async () => {
-    await seed();
-    const widget = await widgetIdsFor(userIds.cashier);
-    expect(widget).toEqual([ids.secondToday, ids.mainToday, ids.yesterday2330]);
   });
 
   it('la tienda fuera de la bandera: toda la tienda, aunque el cajero tenga un turno abierto ahí', async () => {

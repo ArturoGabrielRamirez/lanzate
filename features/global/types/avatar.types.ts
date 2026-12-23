@@ -1,7 +1,7 @@
 import type { BadgeProps } from "@/features/global/types/badge.types"
 import type { CropCoords } from "@/features/global/types/media.types"
 
-export type AvatarSize = "sm" | "md" | "lg" | "xl"
+export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl"
 export type AvatarShape = "circle" | "square"
 export type AvatarStatus = "none" | "success" | "error" | "custom"
 export type AvatarVariant = "default" | "primary" | "muted" | "warning" | "info" | "success" | "destructive"
