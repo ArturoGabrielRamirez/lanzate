@@ -1,4 +1,3 @@
-"use server";
 /**
  * Get AI Usage Data Function
  *
