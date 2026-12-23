@@ -280,11 +280,40 @@ export type { LoginFormData, SignupFormData } from './types';
 - **Authentication**: Use Supabase Auth properly
 - **Environment variables**: Never expose secrets to client
 
+## Dependencias congeladas: NO actualizar sin acordarlo (Arturo y Horacio)
+
+**Prisma queda en la versión 7.2.0** (`prisma`, `@prisma/client`, `@prisma/adapter-pg` y `@prisma/nextjs-monorepo-workaround-plugin`). Salió una versión nueva que cambia comportamientos que el proyecto usa, y la actualización se decide entre Arturo y Horacio; hasta entonces **no se sube**.
+
+- No correr `bun update`, `bun add prisma@latest`, `bun add @prisma/client@latest` ni `bunx prisma@latest ...`.
+- No aceptar ni abrir PRs de Renovate, Dependabot o similares que toquen estos paquetes, ni cambiar sus versiones en `package.json` o `bun.lock`.
+- Si un mensaje de la terminal sugiere actualizar Prisma (por ejemplo "npm i @prisma/client@latest"), **ignorarlo**.
+- Los comandos de siempre siguen valiendo con la versión actual: `bunx prisma generate`, `bunx prisma migrate status` y `bunx prisma migrate deploy` (nunca `migrate dev` ni `migrate reset`, ver `agent-os/refactor-log.md`).
+- Si una tarea parece necesitar una versión nueva de Prisma, **parar y avisar** en lugar de actualizar.
+
+Cuando se decida actualizar, se hace en una rama propia, con la lista de cambios de esa versión revisada antes y la suite de tests corrida en un entorno sin la base real. Después se quita esta sección.
+
 ## UI: componentes globales y refactor en curso
 
-Antes de escribir o cambiar interfaz, leé `agent-os/refactor-log.md`: tiene el catálogo "si necesitás X, usá Y" (botones, badges, chips, toggles, tablas, campos), el historial de qué se reemplazó y por qué, las excepciones y lo que viene. No hagas a mano un `<button>`, un badge o una fila de tabla si ya hay un componente global, y no toques la tienda pública (`features/storefront`, `app/[locale]/s/`). Si mergeás una rama de refactor, sumá una fila al historial de ese archivo.
+Antes de escribir o cambiar interfaz, leé `agent-os/refactor-log.md`: tiene el catálogo "si necesitás X, usá Y" (botones, badges, chips, toggles, tablas, campos), el historial de qué se reemplazó y por qué, las excepciones y lo que viene. No hagas a mano un `<button>`, un badge o una fila de tabla si ya hay un componente global. **La tienda pública** (`features/storefront`, `app/[locale]/s/`) tiene sus propios componentes `Storefront*` en `features/storefront/components/ui/`: ahí se usan solo esos (nada de globales del admin ni de shadcn directo, ni elementos nativos), y el color apagado sale de `STOREFRONT_MUTED_TEXT_COLOR`. El catálogo "si necesitás X en la tienda, usá Y" está en el refactor-log y las comprobaciones con grep en la sección 8 de `agent-os/audits/storefront-ui-components.md`. Si mergeás una rama de refactor, sumá una fila al historial de ese archivo.
 
 <!-- BEGIN:nextjs-agent-rules -->
+
+## Cambios que tocan lo legal: anotarlos en `agent-os/legal/06`
+
+Si un cambio de la app afecta lo que los textos legales dicen o deberían decir, agregá una fila al **Registro** de `agent-os/legal/06-propuesta-de-cambios-en-la-app.md` (fecha, versión o rama, qué cambió, qué texto legal toca, estado «anotado»); si necesita explicación, sumá una sección numerada abajo y apuntala desde la fila. Va en el mismo PR del cambio o en uno de docs. Funciona como el historial de `agent-os/refactor-log.md`: ahí se consulta qué cambió y qué falta pasarle a la abogada. Cuenta como legal, por ejemplo:
+
+- datos personales que se guardan o dejan de guardarse;
+- cookies o almacenamiento del navegador;
+- sesiones, cuentas y avisos de seguridad;
+- emails que se envían;
+- pagos, comisiones, devoluciones y arrepentimiento;
+- proveedores externos y plazos de conservación.
+
+Reglas:
+
+- Si el cambio no toca nada de eso, no se anota nada.
+- No editar `01` a `05` ni `provisional/` por cuenta propia: la abogada ya tiene esas versiones y se le pasa de una vez la lista de diferencias, no cada versión nueva.
+- No publicar textos en `/es/legal` desde código ni desde agentes: se cargan a mano y cada publicación obliga a reaceptar.
 
 # This is NOT the Next.js you know
 

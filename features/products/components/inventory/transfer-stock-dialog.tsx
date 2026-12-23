@@ -7,16 +7,20 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 
+import { Button } from "@/features/global/components/button/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/features/global/components/dialog/dialog";
+import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { Form } from "@/features/global/components/form/Form";
 import { NumberField } from "@/features/global/components/form/number-field";
+import { Text } from "@/features/global/components/typography/text/text";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { getStoreInventoryAction } from "@/features/products/actions/get-store-inventory.action";
@@ -30,30 +34,9 @@ import { inventoryTransferSchema } from "@/features/products/schemas/product.sch
 import type {
   InventoryTransferInput,
   ProductListItem,
+  TransferStockDialogProps,
   VariantWithInventory,
 } from "@/features/products/types";
-import { Button } from "@/features/shadcn/components/ui/button";
-
-/**
- * What the dialog was opened from. Whichever dimension is named here (the
- * variant, or the source branch) is fixed and rendered as a locked field —
- * everything else stays an interactive picker.
- */
-export type TransferStockContext =
-  | { type: "variant"; variantId: string; variantLabel: string; defaultSourceBranchId?: string }
-  | { type: "product"; product: ProductListItem }
-  | { type: "branch"; branchId: string; branchName: string };
-
-interface TransferStockDialogProps {
-  storeId: string;
-  context: TransferStockContext;
-  /** Custom trigger button (uncontrolled mode) */
-  trigger?: React.ReactNode;
-  onTransferComplete?: () => void;
-  /** Controlled open state — when provided, DialogTrigger is not rendered */
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}
 
 function formatProductVariantLabel(variant: ProductListItem["variants"][number]): string {
   const attrs = variant.attributeValues
@@ -193,233 +176,232 @@ export function TransferStockDialog({
         <DialogTrigger asChild>
           {trigger || (
             <Button variant="outline" size="sm">
-              <ArrowRightLeft className="size-4" />
+              <ArrowRightLeft />
               {t("transferButton")}
             </Button>
           )}
         </DialogTrigger>
       )}
       <DialogContent size="md">
-        <DialogHeader className="border-b bg-linear-to-r from-background via-background to-muted/20 pb-4">
-          <div className="flex items-start gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10">
-              <ArrowRightLeft className="size-5 text-primary" />
-            </div>
-            <div className="flex-1">
-              <DialogTitle className="text-xl">{dialogTitle}</DialogTitle>
-              <DialogDescription className="mt-1 leading-relaxed">
-                {t("description")}
-              </DialogDescription>
-            </div>
-          </div>
+        <DialogHeader>
+          <DialogTitle>{dialogTitle}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        {/* What to transfer */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <div className="flex size-6 items-center justify-center rounded-lg bg-muted/50">
-              <Package className="size-3.5" />
-            </div>
-            <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
-              {t("variantSectionLabel")}
-            </Typography>
-          </div>
-          <TransferOptionField
-            label={t("variantLabel")}
-            value={fixedVariant ? fixedVariant.id : pickedVariantId}
-            onChange={setPickedVariantId}
-            options={variantOptions}
-            placeholder={t("selectVariantPlaceholder")}
-            loading={context.type === "branch" ? isPendingBranchVariants : false}
-            disabled={context.type === "branch" && variantOptions.length === 0}
-            lockedLabel={fixedVariant?.label}
-            showHint
-          />
-          {context.type === "branch" &&
-            !isPendingBranchVariants &&
-            variantOptions.length === 0 && (
-              <p className="text-sm text-muted-foreground">{t("noVariantsWithStock")}</p>
-            )}
-        </div>
-
-        {selectedVariantId && (
-          <Form
-            methods={methods}
-            formAction={async (data: InventoryTransferInput) => {
-              return await transferInventoryAction({ ...data, variantId: selectedVariantId });
-            }}
-            contentButton={t("transferButton")}
-            successMessage={t("transferSuccess")}
-            loadingMessage={tGlobal("form.loading")}
-            onSuccess={handleSuccess}
-            className="gap-4"
-            submitButton={true}
-            disabled={isOutOfStock}
-          >
-            {/* Transfer Direction Section */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <div className="flex size-6 items-center justify-center rounded-lg bg-muted/50">
-                  <ArrowRightLeft className="size-3.5" />
-                </div>
-                <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
-                  {t("transferSectionLabel")}
-                </Typography>
+          {/* What to transfer */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <div className="flex size-6 items-center justify-center rounded-lg bg-muted/50">
+                <Package className="size-3.5" />
               </div>
+              <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
+                {t("variantSectionLabel")}
+              </Typography>
+            </div>
+            <TransferOptionField
+              label={t("variantLabel")}
+              value={fixedVariant ? fixedVariant.id : pickedVariantId}
+              onChange={setPickedVariantId}
+              options={variantOptions}
+              placeholder={t("selectVariantPlaceholder")}
+              loading={context.type === "branch" ? isPendingBranchVariants : false}
+              disabled={context.type === "branch" && variantOptions.length === 0}
+              lockedLabel={fixedVariant?.label}
+              showHint
+            />
+            {context.type === "branch" &&
+              !isPendingBranchVariants &&
+              variantOptions.length === 0 && (
+                <Text size="xs">{t("noVariantsWithStock")}</Text>
+              )}
+          </div>
 
-              {/* Horizontal branch selectors with arrow */}
-              <motion.div
-                className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_auto_1fr]"
-                initial={prefersReducedMotion ? {} : { opacity: 0 }}
-                animate={prefersReducedMotion ? {} : { opacity: 1 }}
-                transition={{ staggerChildren: 0.1 }}
-              >
-                {/* Source Branch */}
+          {selectedVariantId && (
+            <Form
+              methods={methods}
+              formAction={async (data: InventoryTransferInput) => {
+                return await transferInventoryAction({ ...data, variantId: selectedVariantId });
+              }}
+              contentButton={t("transferButton")}
+              footer="dialog"
+              submitAction="confirm"
+              successMessage={t("transferSuccess")}
+              loadingMessage={tGlobal("form.loading")}
+              onSuccess={handleSuccess}
+              className="gap-4"
+              submitButton={true}
+              disabled={isOutOfStock}
+            >
+              {/* Transfer Direction Section */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <div className="flex size-6 items-center justify-center rounded-lg bg-muted/50">
+                    <ArrowRightLeft className="size-3.5" />
+                  </div>
+                  <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
+                    {t("transferSectionLabel")}
+                  </Typography>
+                </div>
+
+                {/* Horizontal branch selectors with arrow */}
                 <motion.div
-                  className="min-w-0"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, x: -20 }}
-                  animate={prefersReducedMotion ? {} : { opacity: 1, x: 0 }}
-                  transition={{ delay: 0.1 }}
+                  className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_auto_1fr]"
+                  initial={prefersReducedMotion ? {} : { opacity: 0 }}
+                  animate={prefersReducedMotion ? {} : { opacity: 1 }}
+                  transition={{ staggerChildren: 0.1 }}
                 >
-                  {fixedSourceBranchId ? (
-                    <TransferOptionField
-                      label={t("sourceLabel")}
-                      lockedLabel={context.type === "branch" ? context.branchName : ""}
-                    />
-                  ) : (
+                  {/* Source Branch */}
+                  <motion.div
+                    className="min-w-0"
+                    initial={prefersReducedMotion ? {} : { opacity: 0, x: -20 }}
+                    animate={prefersReducedMotion ? {} : { opacity: 1, x: 0 }}
+                    transition={{ delay: 0.1 }}
+                  >
+                    {fixedSourceBranchId ? (
+                      <TransferOptionField
+                        label={t("sourceLabel")}
+                        lockedLabel={context.type === "branch" ? context.branchName : ""}
+                      />
+                    ) : (
+                      <Controller
+                        name="sourceBranchId"
+                        control={control}
+                        render={({ field, fieldState }) => (
+                          <TransferOptionField
+                            label={t("sourceLabel")}
+                            value={field.value}
+                            onChange={field.onChange}
+                            options={branches.map((b) => ({ id: b.id, label: b.name, hint: b.address ?? undefined }))}
+                            placeholder={branches.length === 0 ? tGlobal("form.noOptions") : tGlobal("form.selectOption")}
+                            loading={isPendingBranches}
+                            disabled={branches.length === 0}
+                            invalid={fieldState.invalid}
+                            errorMessage={fieldState.error?.message ? t(fieldState.error.message as Parameters<typeof t>[0]) : undefined}
+                            showHint
+                          />
+                        )}
+                      />
+                    )}
+                  </motion.div>
+
+                  {/* Direction Arrow - visible only on desktop */}
+                  <motion.div
+                    className="hidden h-11 items-center justify-center sm:flex"
+                    initial={prefersReducedMotion ? {} : { opacity: 0, scale: 0.8 }}
+                    animate={
+                      prefersReducedMotion
+                        ? {}
+                        : {
+                          opacity: 1,
+                          scale: 1,
+                          x: [0, 3, 0], // Pulse animation
+                        }
+                    }
+                    transition={{
+                      scale: { delay: 0.2 },
+                      x: {
+                        repeat: Infinity,
+                        duration: 2,
+                        ease: "easeInOut",
+                      },
+                    }}
+                  >
+                    <ArrowRight className="size-5 text-primary" />
+                  </motion.div>
+
+                  {/* Destination Branch */}
+                  <motion.div
+                    className="min-w-0"
+                    initial={prefersReducedMotion ? {} : { opacity: 0, x: 20 }}
+                    animate={prefersReducedMotion ? {} : { opacity: 1, x: 0 }}
+                    transition={{ delay: 0.2 }}
+                  >
                     <Controller
-                      name="sourceBranchId"
+                      name="destinationBranchId"
                       control={control}
                       render={({ field, fieldState }) => (
                         <TransferOptionField
-                          label={t("sourceLabel")}
+                          label={t("destinationLabel")}
                           value={field.value}
                           onChange={field.onChange}
-                          options={branches.map((b) => ({ id: b.id, label: b.name, hint: b.address ?? undefined }))}
-                          placeholder={branches.length === 0 ? tGlobal("form.noOptions") : tGlobal("form.selectOption")}
+                          options={branches
+                            .filter((b) => b.id !== sourceBranchId)
+                            .map((b) => ({ id: b.id, label: b.name }))}
+                          placeholder={
+                            !sourceBranchId
+                              ? t("selectSourceFirst")
+                              : isOutOfStock
+                                ? t("noStockInSource")
+                                : tGlobal("form.selectOption")
+                          }
                           loading={isPendingBranches}
-                          disabled={branches.length === 0}
+                          disabled={!sourceBranchId || branches.length === 0 || isPendingStock || isOutOfStock}
                           invalid={fieldState.invalid}
                           errorMessage={fieldState.error?.message ? t(fieldState.error.message as Parameters<typeof t>[0]) : undefined}
-                          showHint
                         />
                       )}
                     />
-                  )}
+                  </motion.div>
                 </motion.div>
-
-                {/* Direction Arrow - visible only on desktop */}
-                <motion.div
-                  className="hidden h-11 items-center justify-center sm:flex"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, scale: 0.8 }}
-                  animate={
-                    prefersReducedMotion
-                      ? {}
-                      : {
-                        opacity: 1,
-                        scale: 1,
-                        x: [0, 3, 0], // Pulse animation
-                      }
-                  }
-                  transition={{
-                    scale: { delay: 0.2 },
-                    x: {
-                      repeat: Infinity,
-                      duration: 2,
-                      ease: "easeInOut",
-                    },
-                  }}
-                >
-                  <ArrowRight className="size-5 text-primary" />
-                </motion.div>
-
-                {/* Destination Branch */}
-                <motion.div
-                  className="min-w-0"
-                  initial={prefersReducedMotion ? {} : { opacity: 0, x: 20 }}
-                  animate={prefersReducedMotion ? {} : { opacity: 1, x: 0 }}
-                  transition={{ delay: 0.2 }}
-                >
-                  <Controller
-                    name="destinationBranchId"
-                    control={control}
-                    render={({ field, fieldState }) => (
-                      <TransferOptionField
-                        label={t("destinationLabel")}
-                        value={field.value}
-                        onChange={field.onChange}
-                        options={branches
-                          .filter((b) => b.id !== sourceBranchId)
-                          .map((b) => ({ id: b.id, label: b.name }))}
-                        placeholder={
-                          !sourceBranchId
-                            ? t("selectSourceFirst")
-                            : isOutOfStock
-                              ? t("noStockInSource")
-                              : tGlobal("form.selectOption")
-                        }
-                        loading={isPendingBranches}
-                        disabled={!sourceBranchId || branches.length === 0 || isPendingStock || isOutOfStock}
-                        invalid={fieldState.invalid}
-                        errorMessage={fieldState.error?.message ? t(fieldState.error.message as Parameters<typeof t>[0]) : undefined}
-                      />
-                    )}
-                  />
-                </motion.div>
-              </motion.div>
-            </div>
-
-            {/* Stock Availability Card - Attached to source field */}
-            {sourceBranchId && (
-              <StockAvailabilityCard stock={optimisticStock} isLoading={isPendingStock} />
-            )}
-
-            {/* Quantity with section header */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <div className="flex size-6 items-center justify-center rounded-lg bg-muted/50">
-                  <Hash className="size-3.5" />
-                </div>
-                <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
-                  {t("quantitySectionLabel")}
-                </Typography>
               </div>
 
-              <NumberField
-                name="quantity"
-                showStepper
-                label={t("quantity")}
-                min={1}
-                max={sourceStock > 0 ? sourceStock : undefined}
-                step={1}
-                allowDecimals={false}
-                isRequired={true}
-                disabled={!sourceBranchId || isPendingStock || isOutOfStock}
-                translateError={(key) => t(key as Parameters<typeof t>[0])}
-                description={
-                  isOutOfStock
-                    ? t("noStockDescription")
-                    : sourceStock > 0
-                      ? `máx. ${sourceStock}`
-                      : undefined
-                }
-                className="[&_input]:h-11 [&_input]:rounded-xl [&_input]:border-2"
-              />
-            </div>
-
-            {/* Transfer confirmation summary */}
-            {sourceBranchId &&
-              destinationBranchId &&
-              quantity > 0 &&
-              !isOutOfStock && (
-                <TransferConfirmationSummary
-                  quantity={quantity}
-                  source={getSourceBranchName()}
-                  destination={getDestinationBranchName()}
-                />
+              {/* Stock Availability Card - Attached to source field */}
+              {sourceBranchId && (
+                <StockAvailabilityCard stock={optimisticStock} isLoading={isPendingStock} />
               )}
-          </Form>
-        )}
+
+              {/* Quantity with section header */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <div className="flex size-6 items-center justify-center rounded-lg bg-muted/50">
+                    <Hash className="size-3.5" />
+                  </div>
+                  <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
+                    {t("quantitySectionLabel")}
+                  </Typography>
+                </div>
+
+                <NumberField
+                  name="quantity"
+                  showStepper
+                  label={t("quantity")}
+                  min={1}
+                  max={sourceStock > 0 ? sourceStock : undefined}
+                  step={1}
+                  allowDecimals={false}
+                  isRequired={true}
+                  disabled={!sourceBranchId || isPendingStock || isOutOfStock}
+                  translateError={(key) => t(key as Parameters<typeof t>[0])}
+                  description={
+                    isOutOfStock
+                      ? t("noStockDescription")
+                      : sourceStock > 0
+                        ? `máx. ${sourceStock}`
+                        : undefined
+                  }
+                  className="[&_input]:h-11 [&_input]:rounded-xl [&_input]:border-2"
+                />
+              </div>
+
+              {/* Transfer confirmation summary */}
+              {sourceBranchId &&
+                destinationBranchId &&
+                quantity > 0 &&
+                !isOutOfStock && (
+                  <TransferConfirmationSummary
+                    quantity={quantity}
+                    source={getSourceBranchName()}
+                    destination={getDestinationBranchName()}
+                  />
+                )}
+            </Form>
+          )}
+          {/* Until a variant is picked there is no form yet: the same footer, with the transfer disabled */}
+          {!selectedVariantId && (
+            <DialogFormFooter submit="confirm" submitLabel={t("transferButton")} submitDisabled onSubmit={() => {}} />
+          )}
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

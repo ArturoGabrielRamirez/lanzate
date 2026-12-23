@@ -11,6 +11,7 @@
 import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { getStorePublicDataData } from '@/features/stores/data';
 import type { StorePublicData } from '@/features/stores/types';
+import { isStorefrontPublic } from '@/features/stores/utils/is-storefront-public';
 
 export async function getStorePublicDataService(
     subdomain: string
@@ -24,7 +25,7 @@ export async function getStorePublicDataService(
     // storefrontEnabled === false means the owner hid the public storefront,
     // and deletedAt set means the store has been closed — either way, treat
     // it the same as a non-existent store for anonymous visitors
-    if (!data.store.storefrontEnabled || data.store.deletedAt) {
+    if (!isStorefrontPublic(data.store)) {
         throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 

@@ -9,11 +9,13 @@ import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { getBatchAdjustmentsByStoreAction } from '@/features/product-expiry/actions/get-batch-adjustments-by-store.action';
 import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
@@ -70,33 +72,36 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
 
   return (
     <>
-      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <ClipboardList className="size-4 mr-2" />
+      <Button
+        type="button"
+        variant="outline"
+        size="field"
+        startIcon={<ClipboardList className="size-4" />}
+        hideTextOnMobile
+        badge={pendingCount}
+        aria-label={t('recentReports.triggerLabel')}
+        onClick={() => setOpen(true)}
+      >
         {t('recentReports.triggerLabel')}
-        {pendingCount > 0 && (
-          <Badge size="sm" variant="info" className="ml-2">
-            {pendingCount}
-          </Badge>
-        )}
       </Button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={setOpen} responsive="drawer-mobile">
         <DialogContent size="lg">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <ClipboardList className="size-5" />
+            <DialogTitle>
               {t('recentReports.dialogTitle')}
             </DialogTitle>
             <DialogDescription>{t('recentReports.dialogDescription')}</DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-col gap-2 py-2 max-h-[60vh] overflow-y-auto">
+          <DialogBody>
+          <div className="flex flex-col gap-2 py-2 max-h-[60dvh] overflow-y-auto">
             {isLoading && (
-              <p className="py-6 text-center text-sm text-muted-foreground">{t('recentReports.loading')}</p>
+              <Text size="xs" align="center" className="py-6">{t('recentReports.loading')}</Text>
             )}
 
             {!isLoading && adjustments?.length === 0 && (
-              <p className="py-6 text-center text-sm text-muted-foreground">{t('recentReports.empty')}</p>
+              <Text size="xs" align="center" className="py-6">{t('recentReports.empty')}</Text>
             )}
 
             {!isLoading && adjustments?.map((adjustment) => {
@@ -133,12 +138,14 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
                     </span>
                   </div>
 
-                  <ReportRowActions
-                    adjustment={adjustment}
-                    batch={batchRef}
-                    subdomain={subdomain}
-                    isOwnerOrAdmin={isOwnerOrAdmin}
-                  />
+                  <div className="flex items-center gap-1.5">
+                    <ReportRowActions
+                      adjustment={adjustment}
+                      batch={batchRef}
+                      subdomain={subdomain}
+                      isOwnerOrAdmin={isOwnerOrAdmin}
+                    />
+                  </div>
                 </div>
               );
             })}
@@ -150,6 +157,7 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
           >
             {t('recentReports.viewAllLink')}
           </Link>
+          </DialogBody>
         </DialogContent>
       </Dialog>
     </>

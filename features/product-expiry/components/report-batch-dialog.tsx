@@ -11,22 +11,22 @@
  * - CARGA_ERRONEA: entry error, no financial impact, costAmount hidden
  */
 
-import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
+import { InputField } from '@/features/global/components/form';
 import { SelectField } from '@/features/global/components/form/select-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
@@ -37,9 +37,6 @@ import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '
 import { useExpiryPermissions } from '@/features/product-expiry/hooks/use-expiry-permissions';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchDialogProps } from '@/features/product-expiry/types';
-import { Input } from '@/features/shadcn/components/ui/input';
-import { Label } from '@/features/shadcn/components/ui/label';
-import { Textarea } from '@/features/shadcn/components/ui/textarea';
 import { useRouter } from '@/i18n/navigation';
 
 export function ReportBatchDialog({
@@ -169,104 +166,95 @@ export function ReportBatchDialog({
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="size-5" />
+          <DialogTitle>
             {existingAdjustment ? t('report.dialogTitleEdit') : t('report.dialogTitle')}
           </DialogTitle>
           <DialogDescription>
             {existingAdjustment ? t('report.dialogDescriptionEdit') : t('report.dialogDescription')}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <div className="flex flex-col gap-4 py-2">
-          {/* Adjustment type */}
-          <div className="flex flex-col gap-1.5">
-            <SelectField
-              label={t('report.typeLabel')}
-              value={type ?? ''}
-              placeholder={t('report.typePlaceholder')}
-              onChange={(value) => handleTypeChange(value as BatchAdjustmentType)}
-              options={[
-                { value: BatchAdjustmentType.PERDIDA_TOTAL, label: t('report.typePerdidaTotal') },
-                { value: BatchAdjustmentType.RECLAMO_PROVEEDOR, label: t('report.typeReclamoProveedor') },
-                { value: BatchAdjustmentType.RENOVADO, label: t('report.typeRenovado') },
-                { value: BatchAdjustmentType.CARGA_ERRONEA, label: t('report.typeCargaErronea') },
-                { value: BatchAdjustmentType.CORRECCION_CANTIDAD, label: t('report.typeCorreccionCantidad') },
-              ]}
-              disabled={isPending}
-            />
-            {/* What approving this type does, so nobody has to guess the consequence of the one they pick */}
-            {type && (
-              <p className="text-xs text-muted-foreground">
-                {t(REPORT_TYPE_DESCRIPTION_KEYS[type] as Parameters<typeof t>[0])}
-              </p>
-            )}
-          </div>
+          <div className="flex flex-col gap-4 py-2">
+            {/* Adjustment type */}
+            <div className="flex flex-col gap-1.5">
+              <SelectField
+                label={t('report.typeLabel')}
+                value={type ?? ''}
+                placeholder={t('report.typePlaceholder')}
+                onChange={(value) => handleTypeChange(value as BatchAdjustmentType)}
+                options={[
+                  { value: BatchAdjustmentType.PERDIDA_TOTAL, label: t('report.typePerdidaTotal') },
+                  { value: BatchAdjustmentType.RECLAMO_PROVEEDOR, label: t('report.typeReclamoProveedor') },
+                  { value: BatchAdjustmentType.RENOVADO, label: t('report.typeRenovado') },
+                  { value: BatchAdjustmentType.CARGA_ERRONEA, label: t('report.typeCargaErronea') },
+                  { value: BatchAdjustmentType.CORRECCION_CANTIDAD, label: t('report.typeCorreccionCantidad') },
+                ]}
+                disabled={isPending}
+              />
+              {/* What approving this type does, so nobody has to guess the consequence of the one they pick */}
+              {type && (
+                <Text size="caption">
+                  {t(REPORT_TYPE_DESCRIPTION_KEYS[type] as Parameters<typeof t>[0])}
+                </Text>
+              )}
+            </div>
 
-          {/* Reason */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="report-reason">{t('report.reasonLabel')}</Label>
-            <Textarea
-              id="report-reason"
+            {/* Reason */}
+            <InputField
+              as="textarea"
+              label={t('report.reasonLabel')}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder={t('report.reasonPlaceholder')}
               disabled={isPending}
               rows={3}
             />
-          </div>
 
-          {/* Cost amount — only shown for PERDIDA_TOTAL */}
-          {showCostAmount && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="report-cost">{t('report.costAmountLabel')}</Label>
-              <Input
-                id="report-cost"
+            {/* Cost amount — only shown for PERDIDA_TOTAL */}
+            {showCostAmount && (
+              <InputField
+                label={t('report.costAmountLabel')}
                 type="text"
                 inputMode="decimal"
                 value={costAmount}
                 onChange={(e) => setCostAmount(e.target.value)}
                 placeholder="0,00"
                 disabled={isPending}
+                description={
+                  suggestedAmount > 0
+                    ? t('report.costAmountHint', {
+                        qty: formatNumber(batch.quantity),
+                        price: formatCurrency(unitValue),
+                        total: formatCurrency(suggestedAmount),
+                      })
+                    : undefined
+                }
               />
-              {suggestedAmount > 0 && (
-                <p className="text-xs text-muted-foreground">
-                  {t('report.costAmountHint', {
-                    qty: formatNumber(batch.quantity),
-                    price: formatCurrency(unitValue),
-                    total: formatCurrency(suggestedAmount),
-                  })}
-                </p>
-              )}
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
-        <DialogFooter>
-          <CancelButton
-            type="button"
-            onClick={() => onOpenChange(false)}
-            disabled={isPending}
-            label={t('report.cancel')}
+          <DialogFormFooter
+            submit="confirm"
+            submitLabel={t('report.submit')}
+            onSubmit={handleSubmit}
+            submitDisabled={!type}
+            cancelLabel={t('report.cancel')}
+            onCancel={() => onOpenChange(false)}
+            isPending={isPending}
+            start={
+              existingAdjustment && canWithdraw ? (
+                <CloseReportButton
+                  adjustmentId={existingAdjustment.id}
+                  subdomain={subdomain}
+                  mode="withdraw"
+                  disabled={isPending}
+                  onClosed={() => onOpenChange(false)}
+                />
+              ) : undefined
+            }
           />
-          {existingAdjustment && canWithdraw && (
-            <CloseReportButton
-              adjustmentId={existingAdjustment.id}
-              subdomain={subdomain}
-              mode="withdraw"
-              disabled={isPending}
-              onClosed={() => onOpenChange(false)}
-            />
-          )}
-          <Button
-            type="button"
-            onClick={handleSubmit}
-            isLoading={isPending}
-            disabled={!type}
-          >
-            {t('report.submit')}
-          </Button>
-        </DialogFooter>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

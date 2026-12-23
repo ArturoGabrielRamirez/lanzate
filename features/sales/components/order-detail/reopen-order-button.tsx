@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
+import { Text } from '@/features/global/components/typography/text/text';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { reopenCancelledOrderAction } from '@/features/sales/actions/reopen-cancelled-order.action';
 import type { ReopenOrderButtonProps } from '@/features/sales/types/order-reopen.types';
@@ -45,14 +46,13 @@ export function ReopenOrderButton({ orderId, blocker }: ReopenOrderButtonProps) 
       <Button
         variant="outline"
         size="sm"
-        className="justify-start"
         startIcon={<RotateCcw className="size-3.5" />}
         disabled={blocker !== null}
         onClick={() => setOpen(true)}
       >
         {t('button')}
       </Button>
-      {blocker && <p className="px-1 text-xs text-muted-foreground">{t(`blocked.${blocker}`)}</p>}
+      {blocker && <Text size="caption" className="px-1">{t(`blocked.${blocker}`)}</Text>}
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}

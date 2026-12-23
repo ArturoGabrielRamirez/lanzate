@@ -1,7 +1,7 @@
 /**
  * Store Header Visual Component
  *
- * Visual adapter that maps a Store record to EntityBanner props.
+ * Visual adapter that maps a Store record to the shared SectionHeaderBanner.
  * Receives store data via props (no data fetching).
  * Used by StoreHeaderBar which handles data fetching.
  *
@@ -13,7 +13,6 @@
 
 "use client";
 
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Crop, Store as StoreIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -22,11 +21,11 @@ import { toast } from "sonner";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
-import { EntityBanner } from "@/features/global/components/entity-banner/entity-banner";
 import { CameraDialog } from "@/features/global/components/media/camera/camera-dialog";
 import { ImageEditorDialog } from "@/features/global/components/media/editor/image-editor-dialog";
-import { Text } from "@/features/global/components/typography/text/text";
-import { Title } from "@/features/global/components/typography/title/title";
+import { SectionHeaderBanner } from "@/features/global/components/section-header/section-header-banner";
+import { SectionHeaderDescription } from "@/features/global/components/section-header/section-header-description";
+import { SectionHeaderTitle } from "@/features/global/components/section-header/section-header-title";
 import { MEDIA_CONFIGS } from "@/features/global/types/media.types";
 import type { CropCoords } from "@/features/global/types/media.types";
 import { updateStoreMediaAction } from "@/features/stores/actions/update-store-media.action";
@@ -62,30 +61,6 @@ export function StoreHeaderVisual({
   const variantId = variantIdMatch?.[1];
   const t = useTranslations("store.header");
   const tMedia = useTranslations("store.media");
-  const compactOnScrollThreshold = 48;
-
-  const { scrollY } = useScroll();
-  const rawProgress = useTransform(
-    scrollY,
-    [0, compactOnScrollThreshold],
-    [0, 1],
-    { clamp: true },
-  );
-  const progress = useSpring(rawProgress, {
-    stiffness: 600,
-    damping: 15,
-    mass: 0.5,
-  });
-
-  const titleScale = useTransform(progress, [0, 1], [1, 0.85]);
-  const titleY = useTransform(progress, [0, 1], [0, 5]);
-
-  const ownerBadgeOpacity = useTransform(progress, [0, 0.55, 1], [1, 1, 0]);
-  const ownerBadgeScale = useTransform(progress, [0, 1], [1, 0.85]);
-  const ownerBadgeMaxWidth = useTransform(progress, [0, 1], [160, 0]);
-
-  const descriptionOpacity = useTransform(progress, [0, 0.6, 1], [1, 1, 0]);
-  const descriptionMaxHeight = useTransform(progress, [0, 1], [24, 0]);
 
   const initials = store.name
     .split(" ")
@@ -164,63 +139,48 @@ export function StoreHeaderVisual({
     });
   };
 
-  // ── Title / Description nodes ──────────────────────────────────────────────
-  const titleNode = (
-    // One row that never wraps: when the toolbar leaves little room, the name is cut with an
-    // ellipsis (min-w-0) and the badges keep their size (shrink-0) instead of dropping under it
-    <div className="flex items-end gap-2">
-      <motion.div
-        className="min-w-0 origin-left truncate"
-        style={{ scale: titleScale, y: titleY }}
-      >
-        <Title
-          size="lg"
-          className="border-none leading-none pb-0 truncate mb-0"
-        >
-          {store.name}
-        </Title>
-      </motion.div>
-      {isOwner ? (
-        <motion.div
-          className="shrink-0 overflow-hidden"
-          style={{
-            opacity: ownerBadgeOpacity,
-            scale: ownerBadgeScale,
-            maxWidth: ownerBadgeMaxWidth,
-          }}
-        >
-          <Badge variant="outline" size="sm" tooltip={t("ownerTooltip")}>
-            {t("ownerBadge")}
-          </Badge>
-        </motion.div>
-      ) : null}
-      {isOwner && !store.isEnabled ? (
-        <Badge variant="destructive" size="sm" tooltip={t("disabledTooltip")} className="shrink-0">
-          {t("disabledBadge")}
-        </Badge>
-      ) : null}
-    </div>
-  );
-
-  const descriptionNode = (
-    <motion.div
-      style={{
-        opacity: descriptionOpacity,
-        maxHeight: descriptionMaxHeight,
-        overflow: "hidden",
-      }}
-    >
-      <Text
-        size="xs"
-        className="truncate leading-snug text-muted-foreground/90"
-      >
-        {store.description ?? t("noDescription")}
-      </Text>
-    </motion.div>
-  );
-
   return (
-    <header className="sticky top-0 z-10">
+    <SectionHeaderBanner
+      titleNode={
+        <SectionHeaderTitle
+          title={store.name}
+          fadingBadges={
+            isOwner ? (
+              <Badge variant="outline" size="sm" tooltip={t("ownerTooltip")}>
+                {t("ownerBadge")}
+              </Badge>
+            ) : undefined
+          }
+          persistentBadges={
+            isOwner && !store.isEnabled ? (
+              <Badge variant="destructive" size="sm" tooltip={t("pausedTooltip")}>
+                {t("pausedBadge")}
+              </Badge>
+            ) : undefined
+          }
+        />
+      }
+      descriptionNode={<SectionHeaderDescription>{store.description ?? t("noDescription")}</SectionHeaderDescription>}
+      avatarSrc={store.logoUrl ?? undefined}
+      avatarAlt={store.name}
+      avatarFallback={initials || <StoreIcon className="h-10 w-10" />}
+      actions={
+        <StoreHeaderToolbar
+          store={store}
+          isOwner={isOwner}
+          productId={productId}
+          variantId={variantId}
+          subdomain={subdomain}
+          onEditCover={isOwner ? () => handleOpenPicker("cover") : undefined}
+          notificationsData={notificationsData}
+        />
+      }
+      coverSrc={store.coverImage ?? undefined}
+      coverAlt={`${store.name} cover`}
+      coverCropCoords={parseCropCoords(store.bannerCrop) ?? undefined}
+      avatarCropCoords={parseCropCoords(store.logoCrop) ?? undefined}
+      onEditAvatar={isOwner ? () => handleOpenPicker("logo") : undefined}
+    >
       {/* Hidden file inputs for programmatic file selection */}
       {isOwner && (
         <>
@@ -228,39 +188,6 @@ export function StoreHeaderVisual({
           <input {...bannerSlot.fileInputProps} />
         </>
       )}
-
-      <EntityBanner
-        // At lg the StoreTopNav below draws this rule itself, so its active tab can sit on it
-        bannerClassName="rounded-none lg:border-b-0"
-        className="rounded-none group"
-        innerClassName="rounded-none mx-auto container border-x border-border sm:px-4"
-        contentClassName="rounded-none"
-        grainy={false}
-        titleNode={titleNode}
-        descriptionNode={descriptionNode}
-        avatarSrc={store.logoUrl ?? undefined}
-        avatarAlt={store.name}
-        avatarFallback={initials || <StoreIcon className="h-10 w-10" />}
-        actions={
-          <StoreHeaderToolbar
-            store={store}
-            isOwner={isOwner}
-            productId={productId}
-            variantId={variantId}
-            subdomain={subdomain}
-            onEditCover={isOwner ? () => handleOpenPicker("cover") : undefined}
-            notificationsData={notificationsData}
-          />
-        }
-        autoCompactOnScroll
-        coverSrc={store.coverImage ?? undefined}
-        coverAlt={`${store.name} cover`}
-        coverCropCoords={parseCropCoords(store.bannerCrop) ?? undefined}
-        avatarCropCoords={parseCropCoords(store.logoCrop) ?? undefined}
-        avatarPosition="inside"
-        size="base"
-        onEditAvatar={isOwner ? () => handleOpenPicker("logo") : undefined}
-      />
 
       {/* Re-crop buttons — shown as floating action buttons adjacent to images when owner */}
       {isOwner && store.logoUrl && (
@@ -345,6 +272,6 @@ export function StoreHeaderVisual({
           aspectRatio={BANNER_CONFIG.aspectRatio}
         />
       )}
-    </header>
+    </SectionHeaderBanner>
   );
 }

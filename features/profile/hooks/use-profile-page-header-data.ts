@@ -3,7 +3,8 @@
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 
-import type { BreadcrumbEntry } from "@/features/global/types/page-header.types"
+import type { BreadcrumbEntry } from "@/features/global/types/breadcrumb.types"
+import type { SectionPageHeaderData } from "@/features/global/types/section-page-frame.types"
 import { PROFILE_LEADING_SLASH_REGEX } from "@/features/profile/constants"
 import { getProfileSegmentConfig } from "@/features/profile/constants/profile-page-header.constants"
 
@@ -13,17 +14,12 @@ const SUB_SEGMENT_LABELS: Record<string, Record<string, string>> = {
   },
 }
 
-export interface ProfilePageHeaderData {
-  title: string
-  breadcrumbs: BreadcrumbEntry[]
-}
-
 /**
  * Computes the current profile sub-route's title + breadcrumb trail from the
  * pathname. Feeds the BlueprintFrame tag/rev wired up in the profile layout —
  * mirrors useStorePageHeaderData.
  */
-export function useProfilePageHeaderData(): ProfilePageHeaderData {
+export function useProfilePageHeaderData(): SectionPageHeaderData {
   const t = useTranslations('profile.pageHeader')
   const pathname = usePathname()
 

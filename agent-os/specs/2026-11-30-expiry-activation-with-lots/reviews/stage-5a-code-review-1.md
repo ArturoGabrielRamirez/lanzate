@@ -1,0 +1,54 @@
+# Revisión de código, etapa 5a (hook común y toggle del detalle), vuelta 1
+
+## Resultado
+
+CON OBSERVACIONES. La lógica de decisión, los permisos y el cableado están bien. Hay 1 hallazgo importante (la vista previa o la activación que fallan por red) y 3 menores. `bunx tsc --noEmit`: único error es el test viejo `__tests__/features/products/product-expiry-toggle.test.tsx:49` (falta `subdomain`), esperado y para el tester. `bunx eslint` sobre los archivos de la etapa: sin avisos. Estado de la etapa: `en revisión`.
+
+## Hallazgos
+
+1. **Importante.** `features/product-expiry/hooks/use-expiry-activation.ts:101-105` (y `:51`, `:85`). `start()` corre `run()` dentro de `startTransition(async ...)` sin `try/catch`. Si la acción de servidor falla por red (sin conexión, corte), la promesa se rechaza; en React 19 un error lanzado dentro de una acción de transición sube al límite de error más cercano y rompe la pantalla del detalle. El spec 8 (primera fila) pide `toast.error` genérico `ACTION_FAILED` y nada guardado. Cambiar: envolver `await run(true)` en `try/catch` y mostrar `showError(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED)` (con `tGlobal`, que ya existe en el hook). Si `activateDirect()` rechaza después de que el servidor lo aplicó, el `router.refresh()` posterior no corre: en el `catch` conviene también `router.refresh()`. El mismo hueco existe en `useExpiryActivationForm.confirm` (etapa 4, `startTransition` sin catch); no se pide acá pero conviene anotarlo para el implementador.
+2. **Menor.** `use-expiry-activation.ts:101`. `start()` no se protege: si se llama con `isPending` o con el asistente abierto (la fila de Vencimientos y la pestaña de la 5b usan el mismo hook), pide otra vista previa y, si abre, `openings` cambia y se vuelve a montar el asistente, perdiendo lo escrito. En el toggle no pasa (switch deshabilitado con `activation.isPending`, y el diálogo modal tapa la pantalla), pero el hook es compartido. Cambiar: `if (isPending || open) return;` al principio de `start()`.
+3. **Menor.** `features/product-expiry/components/expiry-activation-wizard.tsx:33-34`. El comentario dice «It is not connected to any screen yet»: ya está conectado. Actualizarlo.
+4. **Menor (documentación).** `refactor-log.md` no tiene fila del asistente de la etapa 4 (`ExpiryActivationWizard`, `...-gap-card`, `...-blocked-step`, `...-orders-step`): esta etapa lo conecta, así que conviene que el coordinador pida la fila antes de cerrar la 5a. No la agregué: describe componentes que no son de esta etapa y no tengo las opciones usadas a mano más allá de lo anotado en «Lo que cambió al implementar» (etapa 4).
+
+## Verificación punto por punto
+
+**1. Orden de decisión (`use-expiry-activation.ts:59-83`).** Correcto: `tooManyGaps || blockingGaps` primero (con `tooManyGaps` las listas vienen vacías, el servicio lo confirma en `get-expiry-activation-preview.service.ts:55`), después `alreadyTracking` (el servicio devuelve las listas vacías en ese caso, línea 50, así que no puede mostrarse el aviso sobre un producto que ya controla), después `gaps` (exige `canDeclareLots` y `canActivateDirect`), y por último la activación directa con el permiso de `directPermission`. `canDeclareLots` = `can_manage_stock`, `canActivateDirect` = `can_update_products` (acción de vista previa).
+
+Matriz (toggle, `directPermission = can_update_products`). «Aviso» = asistente en modo aviso, sin tarjetas; «Asistente» = tarjetas (con paso de pedidos si hay pedidos; los pedidos solo vienen con `canDeclareLots`):
+
+| Usuario | Sin desfases | Desfases declarables | Bloqueantes o `tooManyGaps` | Ya controla |
+|---|---|---|---|---|
+| Dueño | activa directo, toast.success, refresh | Asistente | Aviso | refresh |
+| Ambos permisos | activa directo | Asistente | Aviso | refresh |
+| Solo `can_update_products` | activa directo | toast `noPermission` | Aviso | refresh |
+| Solo `can_manage_stock` | toast `noPermission` | toast `noPermission` | Aviso | refresh |
+| Ninguno | la acción lanza `NO_PERMISSION`: `showError` (clave traducida) en todas las columnas | igual | igual | igual |
+
+Ninguna celda queda sin respuesta (todas dan toast, asistente o refresh). El aviso con un solo permiso es lo que dice el spec 7 (solo muestra variante, sucursal y causa; quien tiene `can_manage_stock` ya ve el stock). No hay celda en la que alguien sin permiso ejecute algo: la activación directa del toggle la revalida `updateProductAction` (`can_update_products`) y la de lotes la revalida el servidor (ambos permisos). El único caso en que el aviso se ve sin el permiso «de la entrada» es solo `can_manage_stock` en el toggle; es decisión del spec, no un hallazgo.
+
+**2. Toast y refresh.** Con asistente (rutas `openWizard`) el hook no hace toast de éxito ni refresh; lo hace el asistente (`use-expiry-activation-form.ts`: `toast.success`, `onActivated?.()`, `closeAndRefresh()`), una sola vez. Activación directa: un `toast.success`, un `onActivated`, un `router.refresh()`. `alreadyTracking`: un refresh y sin `onActivated` (el switch lo sigue por la sincronización del toggle, punto 4). Sin doble toast ni doble refresh. Nota: el asistente llama `onActivated` antes de `closeAndRefresh` (el spec decía refresh y luego `onActivated`); sin consecuencia para el toggle.
+
+**3. Cada `start()`.** Pide vista previa nueva; `openings` sube en cada apertura y `key={openings}` remonta el asistente. Doble clic: el switch queda deshabilitado en el render siguiente al primer clic (React vacía los eventos discretos de forma síncrona), así que el segundo no entra. `start()` con el asistente abierto: no se da en el toggle (ver hallazgo 2 para otros puntos de entrada). Cerrar sin activar y volver a empezar: remonta con la vista previa nueva, sin datos de la vez anterior. Error de la vista previa: `showError` y retorno; el asistente viejo queda montado pero con `open = false` (`onOpenChange(false)` siempre corrió al cerrar), invisible. Reintento por `PRODUCT_HAS_UNTRACKED_STOCK`: `run(false)` lo limita a una vez; en el segundo intento, si la activación vuelve a fallar con lo mismo, cae en `showError`. La comparación `activation.message === PRODUCT_HAS_UNTRACKED_STOCK` es correcta: `update-full-product.data.ts:104` lanza `new Error(PRODUCT_HAS_UNTRACKED_STOCK)` (la clave), `actionWrapper` devuelve `formatError(error.message)` sin cambiarlo y `updateProductAction` lo propaga.
+
+**4. Toggle.** Encender no toca `tracksExpiry`: solo `onActivated`. Cerrar, rechazar o error: queda apagado. Apagar va directo a `updateProductAction`, igual que antes; con lotes activos el servidor (fix de la etapa 0) devuelve el motivo real y se muestra. La sincronización durante el render (`syncedInitial`) es el patrón de estado derivado de la documentación de React (estado propio, se compara con la prop y se iguala): válido en React 19, no hace bucle (después de igualar, `syncedInitial === initialTracksExpiry`) y no toca `alertDays`, así que no descarta lo que el usuario escribe. Si el refresh trae `tracksExpiry = true` mientras el asistente cierra: pone el switch en encendido, igual que `onActivated`, sin conflicto. `expiryAlertDaysOverride` y su guardado por `onBlur` no cambiaron (una sola llamada por salida de foco).
+
+**5. Tipos y cableado.** `subdomain` sale de `ProductDetailsCard` (prop `subdomain: string` que ya usaba en `:52`, `:133`); no puede ser `undefined`. `product-admin-detail-content.tsx` no necesitaba cambio (ya pasaba `subdomain` a la tarjeta); `ProductExpiryToggle` solo se usa en `product-details-card.tsx`. El barril `hooks/index.ts` exporta el hook nuevo; el toggle importa el archivo directo. `'use client'` está en el hook. Sin ciclos: el hook importa el asistente, que importa `hooks/use-expiry-activation-form` directo. Importar acciones desde `@/features/product-expiry/actions` en un hook cliente es lo que ya hace `use-expiry-activation-form.ts`: es el patrón de la feature.
+
+**6. Textos.** `noPermission` existe en es y en (y en `store.productExpiry.activation`), aparece solo en el hook (grep: dos usos), es la única clave de «falta permiso de stock». Claro y menciona los dos permisos. JSON válido (tsc importa ambos archivos). El diff de es/en agrega solo esa línea.
+
+**7. Test existente (`__tests__/features/products/product-expiry-toggle.test.tsx`).** Confirmado, para el tester (no se corrigió): `renderToggle` (`:49`) no pasa `subdomain` (error de tipos) y el toggle ahora pide primero `getExpiryActivationPreviewAction`, que no se mockea (importaría la acción real). Fallan los 3 de `ProductExpiryToggle`; los 2 de `BatchTabEnableState` no cambian. Mocks que necesita: `@/features/product-expiry/actions` con `getExpiryActivationPreviewAction` devolviendo `{ hasError: false, message: '', payload: { alreadyTracking: false, tooManyGaps: false, gaps: [], blockingGaps: [], openOrders: null, canActivateDirect: true, canDeclareLots: true, today: '2026-12-01' } }` (más `activateExpiryWithLotsAction` por si el barril se importa entero) y pasar `subdomain="s"`. `useRouter` de `next/navigation` hay que revisar que lo cubra el helper. Cambios de expectativa: (a) el rechazo `productHasUntrackedStock` ahora reintenta una vez (la vista previa se pide dos veces y `updateProductAction` dos veces; el toast sale una sola vez); (b) con mensaje vacío el texto del toast ahora es `ACTION_FAILED` (no `loadError`); (c) tras aceptar, el switch se enciende por `onActivated` (después del `await`), usar `waitFor`. El `mock.module('sonner')` ya tiene `success`.
+
+**8. Zonas compartidas.** `git status` muestra solo archivos de la lista de la sección 11 (toggle, `product-details-card.tsx`, `types/components.ts`, mensajes, `features/product-expiry/`). Nada ajeno. No hay que avisar a Arturo de nada nuevo; la 5b repite el recordatorio por `options-variants-step.tsx` como dice el plan.
+
+**9. Documentación.** `tasks.md`: casillas marcadas y verificadas, `Estado: en revisión` con referencia a esta revisión, nota de que `product-admin-detail-content.tsx` no hizo falta. `spec.md`: nueva sección «Lo que cambió al implementar > Etapa 5a» (switch no optimista al encender, sincronización con la prop, texto de error genérico y toast de éxito, archivo no tocado). `refactor-log.md`: esta etapa no agrega componentes de UI propios (ver hallazgo 4 por la fila del asistente de la 4). No hay notas en `agent-os/audits/*.md` ni `docs/*.md` que esta etapa cierre (grep sin coincidencias relevantes). Convenciones del toggle: usa `SwitchField`, `DetailsItem`, `NumberField` globales; sin elementos nativos nuevos; el único `className` es el `flex flex-col` que ya estaba.
+
+## Preguntas
+
+Ninguna.
+
+## Archivos tocados por esta revisión
+
+- `C:\dev\lanzate\agent-os\specs\2026-11-30-expiry-activation-with-lots\reviews\stage-5a-code-review-1.md` (nuevo)
+- `C:\dev\lanzate\agent-os\specs\2026-11-30-expiry-activation-with-lots\tasks.md`
+- `C:\dev\lanzate\agent-os\specs\2026-11-30-expiry-activation-with-lots\spec.md`

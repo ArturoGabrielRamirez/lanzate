@@ -6,21 +6,46 @@ export type RecentReportRow = SerializableBatchAdjustmentWithContext;
 export interface ExpiryReportsContainerProps {
   adjustments: SerializableBatchAdjustmentWithContext[];
   total: number;
+  /** Page and page size the server read (`parseExpiryReportsParams`), for the footer. */
+  page: number;
+  pageSize: number;
   subdomain: string;
   isOwnerOrAdmin: boolean;
 }
 
-export interface ExpiryPendingReportsNoticeProps {
-  /** Reports of the store waiting for approval; the notice is not drawn without any. */
-  count: number;
-  subdomain: string;
-  /** Who can approve is told the reports wait for them; the rest, that they wait for who approves. */
-  canApprove: boolean;
+export interface ExpiryReportsFooterProps {
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
-export interface ExpiryReportsIntroProps {
+export interface ExpiryReportCardRowProps {
+  adjustment: SerializableBatchAdjustmentWithContext;
   subdomain: string;
-  canApprove: boolean;
+  isOwnerOrAdmin: boolean;
+}
+
+export interface ExpiryReportDetailProps {
+  adjustment: SerializableBatchAdjustmentWithContext;
+}
+
+export interface ParsedExpiryReportsParams {
+  page: number;
+  pageSize: number;
+  /** The search params with `page` and `pageSize` replaced by the parsed values. */
+  query: Record<string, string | string[] | undefined>;
+}
+
+export interface LoadedExpiryReportsPage {
+  /** The action's response (of the clamped page when the asked one was past the end). */
+  result: Awaited<ReturnType<typeof import('@/features/product-expiry/actions/get-batch-adjustments-by-store.action').getBatchAdjustmentsByStoreAction>>;
+  /** Effective page: the asked one, or the last when it was past the end. */
+  page: number;
+  pageSize: number;
+}
+
+export interface ExpiryReportsBatchBannerProps {
+  batchId?: string;
 }
 
 export interface RecentReportsDialogProps {

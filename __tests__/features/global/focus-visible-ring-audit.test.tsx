@@ -45,9 +45,9 @@ describe('focus-visible ring audit', () => {
     expect(classes).not.toContain(' focus:ring ')
   })
 
-  it('CheckoutSuccessOverlay container receives programmatic focus on mount', () => {
-    const { container } = render(<CheckoutSuccessOverlay result={result} onClose={mock()} />)
-    const dialog = container.querySelector('[role="dialog"]')
-    expect(document.activeElement).toBe(dialog)
+  it('CheckoutSuccessOverlay moves focus inside its dialog on mount', () => {
+    render(<CheckoutSuccessOverlay result={result} onClose={mock()} />)
+    const dialog = document.body.querySelector('[role="dialog"]')
+    expect(dialog?.contains(document.activeElement)).toBe(true)
   })
 })

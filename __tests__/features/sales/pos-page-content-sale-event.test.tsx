@@ -11,6 +11,10 @@
  *
  * Every child component and hook of the page is replaced by a stub: the test
  * only reads the props the page hands to the checkout dialog and the lists.
+ *
+ * Since fast-load stage 5 the checkout and the drawer mount on their first request (not before),
+ * and come from `pos-lazy-dialogs` (replaced here by synchronous stubs): the checkout context
+ * says it is open, and the "ver más" of the widget opens the drawer, before the props are read.
  */
 
 import { act, cleanup } from '@testing-library/react'
@@ -34,19 +38,30 @@ function Pass({ children }: { children?: ReactNode }) {
 // --- What the page hands to its children ---
 let checkoutOnSuccess: ((result?: PosOrderResult) => void) | null = null
 const lastOrdersProps: Array<{ cashShiftId?: string | null }> = []
+let lastOrdersViewMore: (() => void) | null = null
 const drawerProps: Array<{ cashShiftId?: string | null }> = []
 
-mock.module('@/features/sales/components/checkout-form/pos-checkout-form-dialog', () => ({
+// The lazy dialogs of the page, as synchronous stubs (the real ones are `next/dynamic` chunks)
+mock.module('@/features/sales/components/pos-lazy-dialogs', () => ({
   PosCheckoutFormDialog: (props: { onSuccess: (result?: PosOrderResult) => void }) => {
     checkoutOnSuccess = props.onSuccess
     return null
   },
+  PosLastOrdersDrawer: (props: { cashShiftId?: string | null }) => { drawerProps.push(props); return null },
+  PosOfflineQueueDrawer: Null,
+  PosCashShiftPanel: Null,
+  OpenCashShiftDialog: Null,
+  CloseCashShiftDialog: Null,
+  CashMovementDialog: Null,
+  PaySupplierPaymentDialog: Null,
+  preloadPosLazyDialogs: () => {},
 }))
 mock.module('@/features/sales/components/pos-last-orders', () => ({
-  PosLastOrders: (props: { cashShiftId?: string | null }) => { lastOrdersProps.push(props); return null },
-}))
-mock.module('@/features/sales/components/pos-last-orders-drawer', () => ({
-  PosLastOrdersDrawer: (props: { cashShiftId?: string | null }) => { drawerProps.push(props); return null },
+  PosLastOrders: (props: { cashShiftId?: string | null; onViewMore?: () => void }) => {
+    lastOrdersProps.push(props)
+    lastOrdersViewMore = props.onViewMore ?? null
+    return null
+  },
 }))
 
 // --- The POS's open shift ---
@@ -76,11 +91,7 @@ mock.module('@/features/cash-registers/context/pos-cash-shift-context', () => ({
 }))
 
 // --- Stubs for everything else on the page ---
-mock.module('@/features/cash-registers/components/pos/cash-movement-dialog', () => ({ CashMovementDialog: Null }))
-mock.module('@/features/cash-registers/components/pos/close-cash-shift-dialog', () => ({ CloseCashShiftDialog: Null }))
-mock.module('@/features/cash-registers/components/pos/open-cash-shift-dialog', () => ({ OpenCashShiftDialog: Null }))
 mock.module('@/features/cash-registers/components/pos/pos-cash-shift-bar', () => ({ PosCashShiftBar: Null }))
-mock.module('@/features/cash-registers/components/pos/pos-cash-shift-panel', () => ({ PosCashShiftPanel: Null }))
 mock.module('@/features/cash-registers/components/pos/pos-cash-shift-required-state', () => ({ PosCashShiftRequiredState: Null }))
 mock.module('@/features/global/components/button/button', () => ({ Button: Pass }))
 mock.module('@/features/global/components/container', () =>
@@ -99,7 +110,8 @@ mock.module('@/features/sales/actions/get-pos-stock-availability.action', () => 
 mock.module('@/features/sales/components/checkout-form/pos-checkout-provider', () => ({
   PosCheckoutProvider: Pass,
   usePosCheckoutContext: () => ({
-    isOpen: false,
+    // Open, so the page mounts the (lazy) checkout dialog
+    isOpen: true,
     openDialog: () => {},
     setValues: () => {},
     values: { payments: [], fulfillmentType: 'PICKUP' },
@@ -114,7 +126,6 @@ for (const [path, name] of [
   ['pos-header-indicators', 'PosHeaderIndicators'],
   ['pos-hide-bottom-nav', 'PosHideBottomNav'],
   ['pos-offline-queue-banner', 'PosOfflineQueueBanner'],
-  ['pos-offline-queue-drawer', 'PosOfflineQueueDrawer'],
   ['pos-sale-number', 'PosSaleNumber'],
   ['pos-scan-fab', 'PosScanFab'],
   ['pos-search-results', 'PosSearchResults'],
@@ -124,8 +135,11 @@ for (const [path, name] of [
   mock.module(`@/features/sales/components/${path}`, () => ({ [name]: Null }))
 }
 mock.module('@/features/sales/hooks/use-fullscreen', () => ({ useFullscreen: () => ({ isFullscreen: false, toggle: () => {} }) }))
-mock.module('@/features/sales/hooks/use-offline-order-sync', () => ({
-  useOfflineOrderSync: () => ({ orders: [], waitingOtherOwner: 0, retryNow: async () => {}, removeLocal: async () => {} }),
+// The queue lives in OfflineQueueProvider now; the page reads it with `usePosOfflineQueue` and hands it the store.
+const setActiveStoreId = mock((_storeId: string | null) => {})
+mock.module('@/features/offline/hooks/use-offline-queue', () => ({
+  usePosOfflineQueue: () => ({ orders: [], waitingOtherOwner: 0, retryNow: async () => {}, removeLocal: async () => {}, setActiveStoreId }),
+  useOfflineQueue: () => ({ queue: { orders: [], waitingOtherOwner: 0 }, needsLogin: false, lastSyncedAt: null, recentSynced: [], activeStoreId: null, setActiveStoreId, markNeedsLogin: () => {}, clearNeedsLogin: () => {} }),
 }))
 mock.module('@/features/sales/hooks/use-pos-barcode-handler', () => ({
   usePosBarcodeHandler: () => ({ isScanning: false, handleScan: () => {}, scanInputRef: { current: null } }),
@@ -148,7 +162,7 @@ mock.module('@/features/sales/hooks/use-pos-cart-pricing', () => ({
   usePosCartPricing: () => ({ totals: { total: 0 }, isEstimated: false, refresh: async () => null }),
 }))
 mock.module('@/features/sales/hooks/use-pos-product-search', () => ({
-  usePosProductSearch: () => ({ query: '', setQuery: () => {}, results: [], prices: {}, stock: {}, isPending: false }),
+  usePosProductSearch: () => ({ query: '', setQuery: () => {}, results: [], isPending: false }),
 }))
 const fetchNextSaleNumber = mock(() => {})
 mock.module('@/features/sales/hooks/use-pos-sale-number', () => ({
@@ -163,20 +177,46 @@ mock.module('@/features/sales/hooks/use-selected-store', () => ({
 }))
 mock.module('@/features/sales/utils/get-queue-owner-id', () => ({ getQueueOwnerId: async () => 'user-1' }))
 mock.module('@/features/shadcn/hooks/use-mobile', () => ({ useIsMobile: () => false }))
-mock.module('@/features/stores/actions/get-store-checkout-settings.action', () => ({
-  getStoreCheckoutSettingsAction: async () => ({ hasError: true, message: '', payload: null }),
+// The startup (stores, branches, settings, sale number) comes from the provider; the page only reads it
+mock.module('@/features/sales/hooks/use-pos-startup', () => ({
+  usePosStartup: () => ({
+    startup: 'ready',
+    stores: [],
+    ownerId: 'user-1',
+    storeData: null,
+    reloadBranches: () => {},
+    refreshSaleNumber: async () => {},
+    refreshCheckoutData: async () => null,
+  }),
 }))
+// The checkout data (methods, settings, number) comes from its provider; the page only asks it to refresh
+mock.module('@/features/sales/hooks/use-pos-payment-methods', () => ({
+  usePosPaymentMethods: () => ({
+    key: null,
+    status: 'ready',
+    methods: null,
+    loadedAt: null,
+    ensureFresh: (_reason?: string) => {},
+    reload: () => {},
+  }),
+}))
+// Which branch the POS sells from is decided by this hook; it has its own test (use-pos-selection-sync.test.tsx)
+mock.module('@/features/sales/hooks/use-pos-selection-sync', () => ({ usePosSelectionSync: () => {} }))
 
 let events = 0
 const onEvent = () => { events += 1 }
 
 async function renderPage() {
   const { PosPageContentBody } = await import('@/features/sales/components/pos-page-content')
-  return render(<PosPageContentBody />)
+  const view = render(<PosPageContentBody />)
+  // The drawer mounts on its first request: the widget's "ver más"
+  act(() => lastOrdersViewMore?.())
+  return view
 }
 
 beforeEach(() => {
   checkoutOnSuccess = null
+  lastOrdersViewMore = null
   lastOrdersProps.length = 0
   drawerProps.length = 0
   shift = null

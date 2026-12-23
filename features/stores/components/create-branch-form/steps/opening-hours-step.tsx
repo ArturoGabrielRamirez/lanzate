@@ -6,8 +6,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/features/global/components/button/button";
+import { SwitchField } from '@/features/global/components/form';
+import { Text } from "@/features/global/components/typography/text/text";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { ScheduleCard } from "@/features/stores/components/create-branch-form/schedule-card";
 import { ScheduleEditDialog } from "@/features/stores/components/create-branch-form/schedule-edit-dialog";
@@ -109,9 +110,11 @@ export function OpeningHoursStep() {
                         <Clock className="size-4 text-muted-foreground" />
                         <span className="text-sm font-medium">{t("open24Hours")}</span>
                     </div>
-                    <p className="text-xs text-muted-foreground pl-6">{t("open24HoursHelper")}</p>
+                    <Text size="caption" className="pl-6">{t("open24HoursHelper")}</Text>
                 </div>
-                <Switch
+                <SwitchField
+                    hideLabel
+                    label={t("open24Hours")}
                     checked={openingHours.isOpen24Hours}
                     onCheckedChange={handleToggle24Hours}
                 />
@@ -121,9 +124,9 @@ export function OpeningHoursStep() {
             {!openingHours.isOpen24Hours && (
                 <div className="space-y-3">
                     {openingHours.schedules.length === 0 && (
-                        <p className="text-sm text-muted-foreground text-center py-4">
+                        <Text size="xs" align="center" className="py-4">
                             {t("noSchedule")}
-                        </p>
+                        </Text>
                     )}
 
                     <div className={openingHours.schedules.length >= 2 ? "grid grid-cols-1 md:grid-cols-2 gap-3" : "space-y-3"}>

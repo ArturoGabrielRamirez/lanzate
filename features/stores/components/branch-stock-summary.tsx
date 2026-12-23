@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
-import { BranchStockSummaryStats } from "@/features/stores/components/branch-stock-summary-stats";
 import { getBranchStockSummaryAction } from "@/features/stores/actions/get-branch-stock-summary.action";
+import { BranchStockSummaryStats } from "@/features/stores/components/branch-stock-summary-stats";
 import type { BranchStockSummaryProps } from "@/features/stores/types";
 
 export async function BranchStockSummary({ branchId, storeId, subdomain }: BranchStockSummaryProps) {

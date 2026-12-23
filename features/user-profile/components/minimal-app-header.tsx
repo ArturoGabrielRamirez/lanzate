@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { AUTH_DASHBOARD_ROUTE } from '@/features/auth/constants';
+import { ScrollAutoHideHeader } from '@/features/global/components/auto-hide-header/scroll-auto-hide-header';
 import { Brand } from '@/features/global/components/brand/brand';
 import { LanguageSwitcher } from '@/features/layout/components/language-switcher';
 import { ThemeToggle } from '@/features/layout/components/theme-toggle';
@@ -18,7 +19,7 @@ import { Link } from '@/i18n/navigation';
  * Brand links to the dashboard instead of the landing home for the same
  * reason. Visually matches IndustrialLandingHeader/PrivateHeaderShell
  * (sticky, border-b, bg-card/95, backdrop-blur) to keep the chrome swap
- * unobtrusive.
+ * unobtrusive, and slides away on scroll like PrivateHeaderShell (ScrollAutoHideHeader).
  *
  * Uses the `container mx-auto px-4` pattern (same as the page body below —
  * see user-profile-header.tsx / page.tsx) rather than IndustrialLandingHeader's
@@ -27,8 +28,8 @@ import { Link } from '@/i18n/navigation';
  */
 export function MinimalAppHeader() {
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur-sm">
-      <div className="container mx-auto flex w-full items-center justify-between gap-4 px-4 py-4">
+    <ScrollAutoHideHeader className="border-b border-border bg-card/95 backdrop-blur-sm">
+      <div className="container mx-auto flex w-full items-center justify-between gap-4 border-x border-border px-4 py-4">
         <Link href={AUTH_DASHBOARD_ROUTE} className="shrink-0">
           <Brand size="sm" />
         </Link>
@@ -43,6 +44,6 @@ export function MinimalAppHeader() {
           </Suspense>
         </div>
       </div>
-    </header>
+    </ScrollAutoHideHeader>
   );
 }

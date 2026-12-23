@@ -42,6 +42,8 @@ const extraDomGlobals = [
   'HTMLAnchorElement',
   'HTMLSelectElement',
   'HTMLFormElement',
+  // @ui-sdk (floating toolbar) walks up looking for a disabled fieldset
+  'HTMLFieldSetElement',
   'InputEvent',
   'FocusEvent',
   'PointerEvent',

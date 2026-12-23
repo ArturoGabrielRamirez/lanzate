@@ -39,8 +39,11 @@ interface RenderWithIntlOptions extends Omit<RenderOptions, 'wrapper'> {
   pathname?: string;
   /** What `useSearchParams()` returns from next/navigation (default none). */
   searchParams?: URLSearchParams;
-  /** URL state for nuqs: the search params the page starts with and a callback for each URL update. */
-  nuqs?: { searchParams?: Record<string, string>; onUrlUpdate?: (event: { queryString: string }) => void };
+  /**
+   * URL state for nuqs: the search params the page starts with, a callback for each URL update, and
+   * `hasMemory` to keep the updates (like a real URL) instead of going back to `searchParams`.
+   */
+  nuqs?: { searchParams?: Record<string, string>; onUrlUpdate?: (event: { queryString: string }) => void; hasMemory?: boolean };
 }
 
 type WrapperOptions = Pick<RenderWithIntlOptions, 'nuqs' | 'pathname' | 'searchParams'>;
@@ -61,7 +64,7 @@ function IntlProviders({
     <AppRouterContext.Provider value={testRouter}>
       <PathnameContext.Provider value={pathname}>
         <SearchParamsContext.Provider value={searchParams}>
-          <NuqsTestingAdapter searchParams={nuqs?.searchParams} onUrlUpdate={nuqs?.onUrlUpdate}>
+          <NuqsTestingAdapter searchParams={nuqs?.searchParams} onUrlUpdate={nuqs?.onUrlUpdate} hasMemory={nuqs?.hasMemory}>
             <NextIntlClientProvider locale="es" messages={messages} timeZone="America/Argentina/Buenos_Aires">
               {children}
             </NextIntlClientProvider>

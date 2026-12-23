@@ -1,17 +1,3 @@
-import {
-  BadgeCheck,
-  Building2,
-  Calendar,
-  Mail,
-  Package,
-  Percent,
-  Phone,
-  Receipt,
-  ReceiptText,
-  ShoppingBag,
-  Tag,
-  UserRound,
-} from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/features/global/components/badge/badge";
@@ -19,13 +5,20 @@ import { DetailsCard } from "@/features/global/components/details-card/details-c
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
+import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
+import { OrderFulfillmentWidget } from "@/features/sales/components/order-detail/order-fulfillment-widget";
 import type { OrderDetailsCardProps } from "@/features/sales/types/order-detail.types";
-import { fulfillmentTypeIcon } from "@/features/sales/utils/fulfillment-display";
+import { toIso } from "@/features/sales/utils";
+import { buildOrderItemRows } from "@/features/sales/utils/build-order-item-rows";
+import { buildOrderStepTiles } from "@/features/sales/utils/build-order-step-tiles";
+import { buildOrderTimelineItems } from "@/features/sales/utils/build-order-timeline-items";
 import { lifecycleBadgeVariant, paymentBadgeVariant } from "@/features/sales/utils/order-status-display";
 
-export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCardProps) {
+export async function OrderDetailsCard({ order }: OrderDetailsCardProps) {
   const t = await getTranslations("orders");
+
+  const itemRows = buildOrderItemRows(order.items, order.currency);
 
   const {
     subtotal,
@@ -38,22 +31,23 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
     currency,
   } = order;
 
-  const placedDate = order.placedAt
-    ? new Date(order.placedAt).toLocaleDateString("es-AR")
-    : new Date(order.createdAt).toLocaleDateString("es-AR");
-
-  const uniqueProductCount = order.items.length;
-  const totalUnits = order.items.reduce((sum, item) => sum + item.quantity, 0);
-
-  const fulfillmentType = order.fulfillments[0]?.type ?? null;
-  const fulfillmentStatus = order.fulfillments[0]?.status ?? null;
-
   return (
     <DetailsCard
       className="h-full"
-      icon={<Receipt className="size-4" />}
       title={t("detail.detailsCardTitle")}
-      subheaderSlot={subheaderSlot}
+      // The progress of the order (created, payment, fulfillment, complete) as tiles, in place of its
+      // activity timeline, which is hidden for now (OrderStatusTimeline stays in place)
+      tiles={buildOrderStepTiles(
+        buildOrderTimelineItems({
+          events: order.events,
+          lifecycleStatus: order.lifecycleStatus,
+          paymentStatus: order.paymentStatus,
+          createdAt: order.createdAt instanceof Date ? order.createdAt.toISOString() : String(order.createdAt),
+          completedAt: toIso(order.completedAt),
+          fulfillments: order.fulfillments.map((f) => ({ type: f.type, status: f.status, completedAt: toIso(f.completedAt) })),
+        }),
+        (key) => t(key as Parameters<typeof t>[0]),
+      )}
       badge={
         <DetailsCardBadges>
           <Badge variant={lifecycleBadgeVariant(order.lifecycleStatus)} size="sm">
@@ -64,84 +58,64 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
           </Badge>
         </DetailsCardBadges>
       }
-      entityTitle={`${t("detail.saleNumber")}${order.saleNumber}`}
-      entitySubtitle={order.customerName ?? t("cardRow.unknownCustomer")}
-      metaLabel={t("detail.total")}
-      metaValue={formatCurrency(total, "es-AR", currency)}
     >
-      {/* Datos de la orden */}
-      <DetailsSection title={t("detail.orderInfo")} first>
-        <DetailsItem
-          icon={<ShoppingBag className="size-3.5" />}
-          iconVariant="primary"
-          label={t("detail.channel")}
-          value={
-            <Badge variant="outline" size="sm">
-              {t(`channel.${order.channel}` as Parameters<typeof t>[0])}
-            </Badge>
-          }
-          hideEditButton
-        />
-        <DetailsItem
-          icon={<Calendar className="size-3.5" />}
-          iconVariant="primary"
-          label={t("detail.date")}
-          value={placedDate}
-          hideEditButton
-        />
-        {order.branch && (
-          <DetailsItem
-            icon={<Building2 className="size-3.5" />}
-            iconVariant="primary"
-            label={t("detail.branch")}
-            value={order.branch.name}
-            hideEditButton
-          />
+      {/* Productos comprados, uno debajo del otro */}
+      <DetailsSection title={t("detail.itemsSection")} first>
+        {itemRows.length > 0 ? (
+          itemRows.map((row) => (
+            <DetailsItem
+              key={row.key}
+              label={
+                <>
+                  {row.name}
+                  {row.variant && (
+                    <Text as="span" size="inherit" tone="foreground">
+                      {" · "}
+                      {row.variant}
+                    </Text>
+                  )}
+                </>
+              }
+              value={row.value}
+              hideEditButton
+            />
+          ))
+        ) : (
+          <DetailsItem muted label={t("detail.itemsSection")} value={t("detail.noItems")} hideEditButton />
         )}
       </DetailsSection>
 
       {/* Cliente */}
       <DetailsSection title={t("detail.customerSection")}>
         <DetailsItem
-          icon={<UserRound className="size-3.5" />}
-          iconVariant={order.customerName ? "primary" : "muted"}
+          muted={!(order.customerName)}
           label={t("detail.customerName")}
           value={order.customerName ?? t("cardRow.unknownCustomer")}
           hideEditButton
         />
-        {order.customerEmail && (
-          <DetailsItem
-            icon={<Mail className="size-3.5" />}
-            iconVariant="primary"
-            label={t("detail.customerEmail")}
-            value={order.customerEmail}
-            hideEditButton
-          />
-        )}
-        {order.customerPhone && (
-          <DetailsItem
-            icon={<Phone className="size-3.5" />}
-            iconVariant="primary"
-            label={t("detail.customerPhone")}
-            value={order.customerPhone}
-            hideEditButton
-          />
-        )}
+        <DetailsItem
+          muted={!order.customerEmail}
+          label={t("detail.customerEmail")}
+          value={order.customerEmail ?? t("detail.noCustomerEmail")}
+          hideEditButton
+        />
+        <DetailsItem
+          muted={!order.customerPhone}
+          label={t("detail.customerPhone")}
+          value={order.customerPhone ?? t("detail.noCustomerPhone")}
+          hideEditButton
+        />
       </DetailsSection>
 
       {/* Resumen financiero */}
       <DetailsSection title={t("detail.financials")}>
         <DetailsItem
-          icon={<ReceiptText className="size-3.5" />}
-          iconVariant="primary"
           label={t("detail.subtotal")}
           value={formatCurrency(subtotal, "es-AR", currency)}
           hideEditButton
         />
         {discountTotal > 0 && (
           <DetailsItem
-            icon={<Tag className="size-3.5" />}
-            iconVariant="muted"
             label={t("detail.discount")}
             value={`- ${formatCurrency(discountTotal, "es-AR", currency)}`}
             hideEditButton
@@ -149,8 +123,6 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
         )}
         {taxTotal > 0 && (
           <DetailsItem
-            icon={<BadgeCheck className="size-3.5" />}
-            iconVariant="muted"
             label={t("detail.tax")}
             value={formatCurrency(taxTotal, "es-AR", currency)}
             hideEditButton
@@ -158,8 +130,6 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
         )}
         {shippingTotal > 0 && (
           <DetailsItem
-            icon={<ShoppingBag className="size-3.5" />}
-            iconVariant="muted"
             label={t("detail.shipping")}
             value={formatCurrency(shippingTotal, "es-AR", currency)}
             hideEditButton
@@ -168,41 +138,23 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
         {/* Payment-method surcharge (point 14) */}
         {surchargeTotal > 0 && (
           <DetailsItem
-            icon={<Percent className="size-3.5" />}
-            iconVariant="muted"
             label={t("detail.surcharge")}
             value={formatCurrency(surchargeTotal, "es-AR", currency)}
             hideEditButton
           />
         )}
         {paidTotal > 0 && paidTotal < total && (
-          <DetailsItem
-            icon={<Package className="size-3.5" />}
-            iconVariant="primary"
-            label={t("detail.paid")}
-            value={formatCurrency(paidTotal, "es-AR", currency)}
-            hideEditButton
-          />
+          <DetailsItem label={t("detail.paid")} value={formatCurrency(paidTotal, "es-AR", currency)} hideEditButton />
         )}
       </DetailsSection>
 
-      {/* Fulfillment */}
-      <DetailsSection title={t("detail.fulfillmentSection")}>
-        <DetailsItem
-          icon={fulfillmentType ? fulfillmentTypeIcon(fulfillmentType) : <Package className="size-3.5" />}
-          iconVariant={fulfillmentStatus === "PENDING" || !fulfillmentStatus ? "muted" : "primary"}
-          label={fulfillmentType ? t(`fulfillmentType.${fulfillmentType}` as Parameters<typeof t>[0]) : t("detail.fulfillmentSection")}
-          value={fulfillmentStatus ? t(`fulfillmentStatus.${fulfillmentStatus}` as Parameters<typeof t>[0]) : "—"}
-          hideEditButton
-        />
-        <DetailsItem
-          icon={<Package className="size-3.5" />}
-          iconVariant="primary"
-          label={t("detail.itemsSection")}
-          value={`${uniqueProductCount} · ${totalUnits} u.`}
-          hideEditButton
-        />
-      </DetailsSection>
+      {/* Where the order goes, as a widget under everything */}
+      <OrderFulfillmentWidget
+        fulfillments={order.fulfillments}
+        channel={order.channel}
+        // The fulfillment's branch: a POS sale may be picked up at another branch (M3)
+        branchName={order.fulfillments[0]?.branch?.name ?? order.branch?.name ?? null}
+      />
     </DetailsCard>
   );
 }

@@ -1,5 +1,5 @@
+import { parseListPagination } from '@/features/global/utils/parse-list-pagination';
 import {
-  PRODUCT_DEFAULT_PAGE,
   PRODUCT_DEFAULT_PAGE_SIZE,
   PRODUCT_DEFAULT_SORT,
   PRODUCT_STATUSES,
@@ -29,16 +29,11 @@ export function parseProductQueryParams(searchParams: Record<string, string | st
 
     const sortOrder = sortOrderPart === 'asc' ? 'asc' : 'desc';
 
-    const page = typeof searchParams.page === 'string' ? parseInt(searchParams.page, 10) : PRODUCT_DEFAULT_PAGE;
-    const pageSizeParam = typeof searchParams.pageSize === 'string' ? parseInt(searchParams.pageSize, 10) : PRODUCT_DEFAULT_PAGE_SIZE;
-    const pageSize = !isNaN(pageSizeParam) && pageSizeParam > 0 ? pageSizeParam : PRODUCT_DEFAULT_PAGE_SIZE;
-
     return {
         search,
         status,
         sortBy,
         sortOrder,
-        page: !isNaN(page) && page > 0 ? page : PRODUCT_DEFAULT_PAGE,
-        pageSize: !isNaN(pageSize) && pageSize > 0 ? pageSize : PRODUCT_DEFAULT_PAGE_SIZE,
+        ...parseListPagination(searchParams, PRODUCT_DEFAULT_PAGE_SIZE),
     };
 }

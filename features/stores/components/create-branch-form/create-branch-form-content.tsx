@@ -169,15 +169,15 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
     });
 
     return (
-        <DialogContent size="lg" className="overflow-hidden flex flex-col p-0 max-h-[90vh]">
+        <DialogContent size="lg" scroll="own" className="p-0">
             <CreateBranchDialogHeader />
 
-            <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0">
+            <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 lg:pb-6 min-h-0">
                 <Stepper
                     currentStep={step}
                     onStepChange={setStep}
                     onFinalStepCompleted={handleComplete}
-                    onExitFlow={handleExitFlow}
+                    onCancel={handleExitFlow}
                     stepValidation={isStepValid}
                     isSubmitting={isSubmitting}
                     allowStepClick
@@ -186,8 +186,7 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
                         backButtonText: t("store.create.branch.navigation.back"),
                         nextButtonText: t("store.create.branch.navigation.next"),
                         completeButtonText: isSubmitting ? t("store.create.branch.navigation.creating") : t("store.create.branch.navigation.submit"),
-                        showBackOnFirstStep: true,
-                        exitFlowTooltip: t("store.create.branch.navigation.cancel"),
+                        cancelButtonText: t("store.create.branch.navigation.cancel"),
                     }}
                     classNames={{
                         root: "h-full",

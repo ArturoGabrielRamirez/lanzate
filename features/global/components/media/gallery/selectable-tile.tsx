@@ -2,6 +2,7 @@
 
 import { Check, Trash2 } from 'lucide-react';
 
+import { Button } from '@/features/global/components/button/button';
 import { Spinner } from '@/features/global/components/spinner/spinner';
 import type { SelectableTileProps } from '@/features/profile/types/media-selector.types';
 import { cn } from '@/features/shadcn/utils/cn';
@@ -18,6 +19,7 @@ export function SelectableTile({
 }: SelectableTileProps) {
   return (
     <div className="relative group">
+      {/* Exception: an image tile that selects itself, not a labelled button */}
       <button
         type="button"
         onClick={() => onSelect(url)}
@@ -46,19 +48,19 @@ export function SelectableTile({
       </button>
 
       {onDelete && (
-        <button
+        <Button
           type="button"
+          variant="destructive"
+          size="icon-xs"
+          rounded
           onClick={() => onDelete(url)}
           disabled={deleting}
-          className="absolute top-1 left-1 flex h-7 w-7 items-center justify-center rounded-full bg-destructive/80 text-white transition-opacity disabled:pointer-events-none md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+          // Laid over the image, so opaque; on desktop it only shows while hovering the tile
+          className="absolute top-1 left-1 bg-background! md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
           aria-label="Delete"
         >
-          {deleting ? (
-            <Spinner size="xs" />
-          ) : (
-            <Trash2 className="h-3 w-3" />
-          )}
-        </button>
+          {deleting ? <Spinner size="xs" /> : <Trash2 />}
+        </Button>
       )}
     </div>
   );

@@ -8,11 +8,11 @@
  *
  * When deletion is NOT requested:
  *   Shows a description and an "Eliminar cuenta" button that opens
- *   DeleteConfirmationModal.
+ *   DeleteConfirmationDialog.
  *
  * When deletion IS requested:
  *   Shows DeletionCountdown with a "Cancelar eliminación" trigger.
- *   Also mounts CancelDeletionModal (controlled by local state).
+ *   Also mounts CancelDeletionDialog (controlled by local state).
  *
  * While deletion is pending: useDeletionPoll polls every 30 seconds.
  * On anonymization: the poll hook signs the user out and redirects.
@@ -20,25 +20,22 @@
 
 'use client';
 
-import { AlertTriangle } from 'lucide-react';
+import { Hourglass, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
 import { getCurrentUserAction } from '@/features/auth/actions';
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardFooter,
-  BaseCardHeader,
-} from '@/features/global/components/base-card';
+import { Button } from '@/features/global/components/button/button';
+import { Item } from '@/features/global/components/item/item';
+import { SettingsSection } from '@/features/global/components/settings-section';
+import { clearDeviceAfterAccountDeletion } from '@/features/offline/services/clear-device-after-account-deletion';
 import { finalizeAccountDeletionAction } from '@/features/profile/actions/finalize-account-deletion.action';
 import { getDeletionStatusAction } from '@/features/profile/actions/get-deletion-status.action';
-import { CancelDeletionModal } from '@/features/profile/components/cancel-deletion-modal';
-import { DeleteConfirmationModal } from '@/features/profile/components/delete-confirmation-modal';
+import { CancelDeletionDialog } from '@/features/profile/components/cancel-deletion-dialog';
+import { DeleteConfirmationDialog } from '@/features/profile/components/delete-confirmation-dialog';
 import { DeletionCountdown } from '@/features/profile/components/deletion-countdown';
 import { useDeletionPoll } from '@/features/profile/hooks/use-deletion-poll';
 import type { DeletionStatus } from '@/features/profile/types/deletion.types';
-import { Button } from '@/features/shadcn/components/ui/button';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -63,8 +60,7 @@ export function DangerZoneContainer() {
     await finalizeAccountDeletionAction();
     const supabase = createClient();
     await supabase.auth.signOut();
-    localStorage.clear();
-    sessionStorage.clear();
+    await clearDeviceAfterAccountDeletion();
     setTimeout(() => router.push('/login?message=account_deleted'), REDIRECT_DELAY_MS);
   }, [router]);
 
@@ -128,12 +124,10 @@ export function DangerZoneContainer() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4 max-w-lg">
-        <Skeleton className="h-6 w-48" />
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-10 w-40" />
-      </div>
+      <SettingsSection destructive tag={t('tag')} title={t('title')} description={t('subtitle')}>
+        <Skeleton className="my-3 h-8 w-full" />
+        <Skeleton className="my-3 h-8 w-full" />
+      </SettingsSection>
     );
   }
 
@@ -141,14 +135,14 @@ export function DangerZoneContainer() {
 
   if (status?.isDeletionRequested && status.deletionScheduledAt) {
     return (
-      <div className="space-y-4 max-w-lg">
+      <div className="pt-2">
         <DeletionCountdown
           deletionScheduledAt={new Date(status.deletionScheduledAt)}
           onCancelClick={() => setCancelModalOpen(true)}
           onExpired={loadStatus}
         />
 
-        <CancelDeletionModal
+        <CancelDeletionDialog
           open={cancelModalOpen}
           onOpenChange={setCancelModalOpen}
           onSuccess={handleCancelSuccess}
@@ -160,30 +154,36 @@ export function DangerZoneContainer() {
   // ── Default — no pending deletion ───────────────────────────────────────────
 
   return (
-    <div className="space-y-6">
-      <BaseCard variant="destructive" rounded="md" size="lg">
-        <BaseCardHeader
-          icon={<AlertTriangle className="size-5 text-destructive" />}
-          title={<span className="text-destructive">{t('title')}</span>}
+    <div className="pt-2">
+      <SettingsSection destructive tag={t('tag')} title={t('title')} description={t('subtitle')}>
+        <Item
+          variant="ghost"
+          rounded="none"
+          padding="none"
+          size="sm"
+          icon={<Hourglass />}
+          iconVariant="destructive" iconSize="xs" iconRounded="control"
+          label={t('graceTitle')}
+          description={t('deleteModal.gracePeriodInfo')}
         />
+        <Item
+          variant="destructive"
+          rounded="none"
+          padding="md"
+          size="sm"
+          icon={<Trash2 />}
+          iconVariant="destructive" iconSize="xs" iconRounded="control"
+          label={t('deleteTitle')}
+          description={t('description')}
+          suffix={
+            <Button variant="destructive" size="sm" onClick={() => setDeleteModalOpen(true)}>
+              {t('deleteButton')}
+            </Button>
+          }
+        />
+      </SettingsSection>
 
-        <BaseCardContent className="border-t border-destructive/30">
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            {t('description')}
-          </p>
-        </BaseCardContent>
-
-        <BaseCardFooter align="end" divided className="border-destructive/30">
-          <Button
-            variant="destructive"
-            onClick={() => setDeleteModalOpen(true)}
-          >
-            {t('deleteButton')}
-          </Button>
-        </BaseCardFooter>
-      </BaseCard>
-
-      <DeleteConfirmationModal
+      <DeleteConfirmationDialog
         open={deleteModalOpen}
         onOpenChange={setDeleteModalOpen}
         hasPassword={hasPassword}

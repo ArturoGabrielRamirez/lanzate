@@ -4,13 +4,14 @@ import { PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
-import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
-import type { AddProductButtonGateProps } from "@/features/products/types/gate";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
+import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
+import type { AddProductButtonGateProps } from "@/features/products/types/gate";
 import { ACCOUNT_TYPES, hasReachedProductsPerStoreLimit } from "@/features/subscriptions/config";
 
 /**
@@ -66,13 +67,13 @@ export function AddProductButtonGate({
       <Tooltip>
         <TooltipTrigger asChild>
           <span tabIndex={0} className="cursor-not-allowed">
-            <Button disabled className={className} startIcon={<PlusIcon />} hideTextOnMobile={hideTextOnMobile}>
+            <Button disabled size="field" className={className} startIcon={<PlusIcon />} hideTextOnMobile={hideTextOnMobile}>
               {t("button")}
             </Button>
           </span>
         </TooltipTrigger>
         <TooltipContent>
-          <p>{getUpgradeTooltip()}</p>
+          <Text size="inherit" tone="inherit">{getUpgradeTooltip()}</Text>
         </TooltipContent>
       </Tooltip>
     );
@@ -82,8 +83,9 @@ export function AddProductButtonGate({
   return (
     <CreateProductForm
       storeId={storeId}
+      isFirstProduct={currentProductCount === 0}
       trigger={
-        <Button className={className} startIcon={<PlusIcon />} hideTextOnMobile={hideTextOnMobile}>
+        <Button size="field" className={className} startIcon={<PlusIcon />} hideTextOnMobile={hideTextOnMobile}>
           {t("button")}
         </Button>
       }

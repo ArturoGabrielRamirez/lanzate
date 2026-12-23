@@ -9,7 +9,7 @@ export default async function LegalLayout({ children, params }: AppLayoutPropsWi
     redirect(`/${locale}/login`);
   });
   return (
-    <main className="min-h-dvh flex flex-col items-center justify-center px-4 py-8">
+    <main className="min-h-dvh flex flex-col items-stretch md:items-center justify-center md:px-4 md:py-8">
       {children}
     </main>
   );

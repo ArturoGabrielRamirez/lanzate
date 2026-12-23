@@ -63,12 +63,12 @@ export function useSurchargedPaymentRows({ orderTotal, branchPaymentMethods, mod
     [amountToCover, allocation.remainingBase, branchPaymentMethods]
   )
 
-  /** A single row of the method `key` covering the whole sale. */
+  /** A single row of the method `key` covering `base` of the sale (the whole sale by default). */
   const singlePaymentRow = useCallback(
-    (key: PaymentMethodKey): CheckoutPaymentRow => ({
+    (key: PaymentMethodKey, base: number = orderTotal): CheckoutPaymentRow => ({
       id: nanoid(),
       ...paymentRowMethod(key, branchPaymentMethods),
-      amount: amountToCover(key, orderTotal).toFixed(2),
+      amount: amountToCover(key, base).toFixed(2),
     }),
     [amountToCover, orderTotal, branchPaymentMethods]
   )

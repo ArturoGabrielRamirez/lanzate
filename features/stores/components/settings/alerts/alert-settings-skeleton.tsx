@@ -3,12 +3,8 @@
 import { Bell, CalendarClock } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import {
-    BaseCard,
-    BaseCardContent,
-    BaseCardHeader,
-} from "@/features/global/components/base-card";
 import { Item } from "@/features/global/components/item/item";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { ALERT_SKELETON_ITEMS } from "@/features/stores/constants/alert-settings.constants";
 
@@ -16,29 +12,27 @@ export function AlertSettingsSkeleton() {
     const t = useTranslations("store.settings.alerts");
 
     return (
-        <BaseCard variant="default" rounded="md" grainy divided>
-            <BaseCardHeader title={t("title")} description={t("description")} icon={<Bell />} />
-            <BaseCardContent className="flex flex-col gap-3">
+        <SettingsSection tag={t("tag")} title={t("title")} description={t("description")}>
                 <Item
-                    variant="warning" rounded="md" padding="md" size="sm" grainy
+                    variant="warning" rounded="none" padding="none" size="sm"
                     icon={<Bell />} iconVariant="warning"
                     label={t("comingSoon")}
                 />
                 <Item
-                    variant="ghost" rounded="md" padding="md" size="sm" grainy
-                    icon={<Bell />} iconVariant="primary"
+                    variant="ghost" rounded="none" padding="none" size="sm"
+                    icon={<Bell />} iconVariant="primary" iconSize="xs" iconRounded="control"
                     label={t("master.label")}
                     description={<Skeleton className="h-3 w-48 mt-0.5" />}
-                    suffix={<Skeleton className="h-6 w-11 rounded-full" />}
+                    suffix={<Skeleton className="h-5 w-10" />}
                 />
                 {ALERT_SKELETON_ITEMS.map(({ key, icon: Icon, showsEmailField }) => (
                     <div key={key} className="flex flex-col gap-2">
                         <Item
-                            variant="ghost" rounded="md" padding="md" size="sm" grainy className="opacity-50"
-                            icon={<Icon />} iconVariant="primary"
+                            variant="ghost" rounded="none" padding="none" size="sm" className="opacity-50"
+                            icon={<Icon />} iconVariant="primary" iconSize="xs" iconRounded="control"
                             label={t(`${key}.title`)}
                             description={<Skeleton className="h-3 w-48 mt-0.5" />}
-                            suffix={<Skeleton className="h-6 w-11 rounded-full" />}
+                            suffix={<Skeleton className="h-5 w-10" />}
                         />
                         {showsEmailField && (
                             <div className="flex items-center justify-between gap-4 px-3 pb-1">
@@ -49,13 +43,12 @@ export function AlertSettingsSkeleton() {
                     </div>
                 ))}
                 <Item
-                    variant="ghost" rounded="md" padding="md" size="sm" grainy
-                    icon={<CalendarClock />} iconVariant="primary"
+                    variant="ghost" rounded="none" padding="none" size="sm"
+                    icon={<CalendarClock />} iconVariant="primary" iconSize="xs" iconRounded="control"
                     label={t("expiryThreshold.label")}
                     description={t("expiryThreshold.description")}
                     suffix={<Skeleton className="h-9 w-24" />}
                 />
-            </BaseCardContent>
-        </BaseCard>
+        </SettingsSection>
     );
 }

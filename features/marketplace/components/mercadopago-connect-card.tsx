@@ -5,22 +5,21 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { SiMercadopago } from 'react-icons/si'
 import { toast } from 'sonner'
 
 import { Badge } from '@/features/global/components/badge/badge'
-import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card'
 import { Button } from '@/features/global/components/button/button'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
+import { SettingsSection } from '@/features/global/components/settings-section'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/global/components/tooltip/tooltip'
+import { Text } from '@/features/global/components/typography/text/text'
 import { disconnectMercadoPagoAction } from '@/features/marketplace/actions/disconnect-mercadopago.action'
 import { getMercadoPagoConnectionStatusAction } from '@/features/marketplace/actions/get-mercadopago-connection-status.action'
 import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions/initiate-mercadopago-connect.action'
 import { MARKETPLACE_COMMISSION_BY_PLAN } from '@/features/marketplace/constants/commission.constants'
 import { MP_CONNECTION_BADGE_VARIANTS } from '@/features/marketplace/constants/mp-connection.constants'
 import type { MercadoPagoConnectCardProps } from '@/features/marketplace/types/components'
-import { buttonVariants } from '@/features/shadcn/components/ui/button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
-import { cn } from '@/features/shadcn/utils/cn'
+import { STORE_SETTINGS_ANCHORS } from '@/features/stores/constants/settings-navigation.constants';
 
 
 
@@ -92,31 +91,26 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
   const isBusy = isConnecting || isDisconnecting || isRefreshing
 
   return (
-    <BaseCard variant="default" rounded="md" grainy>
-      <BaseCardHeader
-        title={t('title')}
-        description={t('description')}
-        icon={
-  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#009EE3]">
-    <SiMercadopago className="size-7 text-white" />
-  </div>
-}
-        action={
-          status.status === 'CONNECTED' ? (
-            <Badge className="bg-[#009EE3] text-white hover:bg-[#0085c3] border-transparent">
-              {t(`status.${status.status}`)}
-            </Badge>
-          ) : (
-            <Badge variant={MP_CONNECTION_BADGE_VARIANTS[status.status]}>
-              {t(`status.${status.status}`)}
-            </Badge>
-          )
-        }
-      />
-      <BaseCardContent className="flex flex-col gap-3">
-        <p className="text-sm text-muted-foreground">
+    <>
+    <SettingsSection id={STORE_SETTINGS_ANCHORS.MERCADOPAGO}
+      tag={t('tag')}
+      title={t('title')}
+      description={t('description')}
+      status={
+        status.status === 'CONNECTED' ? (
+          <Badge className="bg-[#009EE3] text-white hover:bg-[#0085c3] border-transparent">
+            {t(`status.${status.status}`)}
+          </Badge>
+        ) : (
+          <Badge variant={MP_CONNECTION_BADGE_VARIANTS[status.status]}>
+            {t(`status.${status.status}`)}
+          </Badge>
+        )
+      }
+    >
+        <Text size="xs">
           {t(`statusDescription.${status.status}`)}
-        </p>
+        </Text>
 
         {status.status === 'CONNECTED' && (
           <div className="flex flex-col gap-1 text-sm">
@@ -167,16 +161,15 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {status.status === 'CONNECTED' ? (
             <>
-              <Link
-                href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}
-                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-1.5')}
-              >
-                <ExternalLink className="size-4" />
-                {t('viewAccountButton')}
-              </Link>
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}>
+                  <ExternalLink />
+                  {t('viewAccountButton')}
+                </Link>
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -205,7 +198,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
             </Button>
           )}
         </div>
-      </BaseCardContent>
+    </SettingsSection>
 
       <ConfirmDialog
         open={isDisconnectOpen}
@@ -217,6 +210,6 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
         isPending={isDisconnecting}
         onConfirm={handleDisconnect}
       />
-    </BaseCard>
+    </>
   )
 }

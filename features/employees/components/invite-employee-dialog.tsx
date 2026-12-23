@@ -10,11 +10,9 @@
 
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useTransition } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
 import { inviteEmployeeAction } from '@/features/employees/actions/invite-employee.action';
@@ -22,24 +20,23 @@ import { CASH_PERMISSION_KEYS, EMPLOYEE_PERMISSION_DEFAULTS, PERMISSION_LABELS }
 import { inviteEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import type { InviteEmployeeInput } from '@/features/employees/schemas/employee.schema';
 import { StoreEmployeeRole } from '@/features/employees/types';
-import type { InviteEmployeeDialogProps } from '@/features/employees/types';
+import type { InviteEmployeeDialogProps, PermissionKey } from '@/features/employees/types';
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
 import { CheckboxField } from '@/features/global/components/form/checkbox-field';
+import { Form } from '@/features/global/components/form/Form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { SelectField } from '@/features/global/components/form/select-field';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
+import { Text } from '@/features/global/components/typography/text/text';
 
-type PermissionKey = Exclude<keyof InviteEmployeeInput, 'email' | 'role' | 'position' | 'department' | 'salary'>;
 const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS) as Array<PermissionKey>;
 const CASH_PERMISSION_KEY_SET = new Set<string>(CASH_PERMISSION_KEYS);
 
@@ -51,7 +48,6 @@ export function InviteEmployeeDialog({
   trigger,
 }: InviteEmployeeDialogProps) {
   const t = useTranslations();
-  const [isPending, startTransition] = useTransition();
 
   const methods = useForm<InviteEmployeeInput>({
     resolver: yupResolver(inviteEmployeeSchema),
@@ -61,7 +57,7 @@ export function InviteEmployeeDialog({
       ...EMPLOYEE_PERMISSION_DEFAULTS[StoreEmployeeRole.EMPLOYEE],
     },
   });
-  const { handleSubmit, watch, setValue, reset } = methods;
+  const { watch, setValue } = methods;
 
   const cashRegistersAvailable = isCashRegistersAvailable(storeId);
   const visiblePermissionKeys = cashRegistersAvailable
@@ -86,19 +82,6 @@ export function InviteEmployeeDialog({
     }
   }, [selectedRole, setValue]);
 
-  function onSubmit(data: InviteEmployeeInput) {
-    startTransition(async () => {
-      const result = await inviteEmployeeAction(storeId, subdomain, data);
-      if (result.hasError) {
-        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
-        return;
-      }
-      toast.success(t('success.employees.invitationSent'));
-      reset();
-      onOpenChange?.(false);
-    });
-  }
-
   const tInvD = useTranslations('store.employees.inviteDialog');
 
   return (
@@ -106,64 +89,63 @@ export function InviteEmployeeDialog({
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <UserPlus className="size-5" />
+          <DialogTitle>
             {tInvD('title')}
           </DialogTitle>
           <DialogDescription>
             {tInvD('description')}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
-          <InputField
-            name="email"
-            type="email"
-            inputMode="email"
-            label={tInvD('emailLabel')}
-            placeholder="empleado@ejemplo.com"
-          />
-
-          <SelectField
-            name="role"
-            label={tInvD('roleLabel')}
-            options={[
-              { value: StoreEmployeeRole.EMPLOYEE, label: tInvD('roleEmployee') },
-              { value: StoreEmployeeRole.MANAGER, label: tInvD('roleManager') },
-            ]}
-          />
-
-          <fieldset className="space-y-2">
-            <div className="flex items-center justify-between">
-              <legend className="text-sm font-medium">{tInvD('permissionsLabel')}</legend>
-              <Button type="button" variant="link" size="xs" onClick={toggleAll}>
-                {allChecked ? 'Quitar todos' : 'Seleccionar todos'}
-              </Button>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {visiblePermissionKeys.map((key) => (
-                <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {tInvD('permissionsHint')}
-            </p>
-          </fieldset>
-
-          <DialogFooter>
-            <CancelButton
-              type="button"
-              onClick={() => onOpenChange?.(false)}
-              disabled={isPending}
-              label={tInvD('cancel')}
+          <Form<InviteEmployeeInput>
+            methods={methods}
+            className="py-2"
+            formAction={(data) => inviteEmployeeAction(storeId, subdomain, data)}
+            successMessage={t('success.employees.invitationSent')}
+            resetOnSuccess
+            onSuccess={() => onOpenChange?.(false)}
+            footer="dialog"
+            submitAction="confirm"
+            contentButton={tInvD('send')}
+            cancelLabel={tInvD('cancel')}
+            onCancel={() => onOpenChange?.(false)}
+          >
+            <InputField
+              name="email"
+              type="email"
+              inputMode="email"
+              label={tInvD('emailLabel')}
+              placeholder={tInvD('emailPlaceholder')}
             />
-            <Button type="submit" disabled={isPending}>
-              {isPending ? tInvD('sendingPending') : tInvD('send')}
-            </Button>
-          </DialogFooter>
-        </form>
-        </FormProvider>
+
+            <SelectField
+              name="role"
+              label={tInvD('roleLabel')}
+              options={[
+                { value: StoreEmployeeRole.EMPLOYEE, label: tInvD('roleEmployee') },
+                { value: StoreEmployeeRole.MANAGER, label: tInvD('roleManager') },
+              ]}
+            />
+
+            <fieldset className="space-y-2">
+              <div className="flex items-center justify-between">
+                <legend className="text-sm font-medium">{tInvD('permissionsLabel')}</legend>
+                <Button type="button" variant="link" size="xs" onClick={toggleAll}>
+                  {allChecked ? tInvD('clearAll') : tInvD('selectAll')}
+                </Button>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {visiblePermissionKeys.map((key) => (
+                  <CheckboxField key={key} name={key} label={t(`store.employees.permissions.${key}` as never)} />
+                ))}
+              </div>
+              <Text size="caption">
+                {tInvD('permissionsHint')}
+              </Text>
+            </fieldset>
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

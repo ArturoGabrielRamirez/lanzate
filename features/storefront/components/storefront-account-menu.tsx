@@ -17,16 +17,11 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useTransition } from 'react'
 
-import { handleLogoutAction } from '@/features/auth/actions'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/features/shadcn/components/ui/dropdown-menu'
+import { handleStoreLogoutAction } from '@/features/auth/actions'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontDropdownMenu, StorefrontDropdownMenuContent, StorefrontDropdownMenuItem, StorefrontDropdownMenuSeparator, StorefrontDropdownMenuTrigger } from '@/features/storefront/components/ui/storefront-dropdown-menu'
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link'
 import type { StorefrontAccountMenuProps } from '@/features/storefront/types/storefront.types'
-import { Link } from '@/i18n/navigation'
 
 export function StorefrontAccountMenu({
   subdomain,
@@ -39,20 +34,20 @@ export function StorefrontAccountMenu({
 
   function handleLogout() {
     startTransition(async () => {
-      await handleLogoutAction()
+      await handleStoreLogoutAction()
       router.push(`/s/${subdomain}`)
       router.refresh()
     })
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
+    <StorefrontDropdownMenu>
+      <StorefrontDropdownMenuTrigger asChild>
+        <StorefrontButton
           type="button"
+          size="icon"
           aria-label={t('title')}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full overflow-hidden text-sm font-bold text-white transition-opacity hover:opacity-80"
-          style={!avatarUrl ? { backgroundColor: 'var(--sf-primary)' } : undefined}
+          className="overflow-hidden rounded-full font-bold"
         >
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -60,23 +55,23 @@ export function StorefrontAccountMenu({
           ) : (
             accountInitial ?? <UserRound className="h-4 w-4" />
           )}
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuItem asChild>
-          <Link href={`/s/${subdomain}/my-orders`} className="cursor-pointer">
+        </StorefrontButton>
+      </StorefrontDropdownMenuTrigger>
+      <StorefrontDropdownMenuContent align="end" className="w-48">
+        <StorefrontDropdownMenuItem asChild>
+          <StorefrontLink variant="plain" href={`/s/${subdomain}/my-orders`} className="cursor-pointer">
             <Package className="h-4 w-4" />
             {t('myOrders')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href={`/s/${subdomain}/profile`} className="cursor-pointer">
+          </StorefrontLink>
+        </StorefrontDropdownMenuItem>
+        <StorefrontDropdownMenuItem asChild>
+          <StorefrontLink variant="plain" href={`/s/${subdomain}/profile`} className="cursor-pointer">
             <UserIcon className="h-4 w-4" />
             {t('profile')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
+          </StorefrontLink>
+        </StorefrontDropdownMenuItem>
+        <StorefrontDropdownMenuSeparator />
+        <StorefrontDropdownMenuItem
           variant="destructive"
           disabled={isPending}
           onClick={handleLogout}
@@ -84,8 +79,8 @@ export function StorefrontAccountMenu({
         >
           <LogOut className="h-4 w-4" />
           {t('logout')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </StorefrontDropdownMenuItem>
+      </StorefrontDropdownMenuContent>
+    </StorefrontDropdownMenu>
   )
 }

@@ -11,22 +11,24 @@ export const ONBOARDING_TOUR_NAMES = {
 
 interface BuildOnboardingStepsArgs {
   copy: OnboardingCopy;
-  hasAnyStore: boolean;
 }
 
 /**
  * Builds both the desktop and mobile step sets from the same translated
  * copy. The whole tour stays on /dashboard — StoreStatsContainer already
- * renders the same StoresGrid there (with the create-store card and the
- * Navi card) that the stores list page does, and the header/bottom-nav are
- * shared across every private route, so no step needs to navigate anywhere.
- * useOnboardingTour.startTour() navigates to /dashboard first if the tour
- * is replayed from elsewhere, before any step is shown.
+ * renders the same StoresGrid there (with the Navi card) that the stores list
+ * page does, and the header/bottom-nav are shared across every private route,
+ * so no step needs to navigate anywhere. useOnboardingTour.startTour()
+ * navigates to /dashboard first if the tour is replayed from elsewhere.
  *
- * The "create your first store" step is omitted entirely (not just hidden)
- * when the account already has a store — e.g. a manual "replay tour" for an
- * existing user — because its target won't be in the DOM in that case, and
- * NextStep has no auto-skip for a selector that never appears.
+ * The tour is only about the features: Navi, new sale and (desktop) the
+ * shortcuts. "Create your first store" lives in the dashboard hero and its
+ * welcome dialog, not here, so an account with no store never gets this tour.
+ *
+ * The first step's target (the Navi card) lives in the dashboard page body,
+ * which may not be painted yet when the tour starts after a navigation, so it
+ * retries the selector for a moment instead of failing (NextStep has no
+ * auto-skip for a selector that never appears).
  *
  * Returns BOTH tour definitions in one flat array — this is passed to
  * `<NextStep steps={...}>` as-is and never changes based on viewport.
@@ -38,36 +40,15 @@ interface BuildOnboardingStepsArgs {
  * that race entirely; only the tour *name* passed to startNextStep() needs
  * isMobile, which is a one-time read with no shared-state fallout if stale.
  */
-export function buildOnboardingSteps({ copy, hasAnyStore }: BuildOnboardingStepsArgs): Tour[] {
-  const introStep: Tour['steps'][number] = {
-    icon: '👋',
-    title: copy.intro.title,
-    content: copy.intro.content,
-    selector: `#${ONBOARDING_IDS.introAnchor}`,
-    // The brand logo sits at the far left of the header. NextStep's plain
-    // 'bottom' side horizontally CENTERS the card on the target with no
-    // viewport-edge clamping, which pushes most of a ~90vw-wide card off
-    // the left edge on narrow viewports. 'bottom-left' aligns the card's
-    // left edge with the target's left edge instead, extending rightward.
-    side: 'bottom-left',
-  };
-
-  const firstStoreStep = (side: Tour['steps'][number]['side']): Tour['steps'][number] => ({
-    icon: '🏬',
-    title: copy.firstStore.title,
-    content: copy.firstStore.content,
-    selector: `#${ONBOARDING_IDS.firstStoreButton}`,
-    side,
-    selectorRetryAttempts: 5,
-    selectorRetryDelay: 250,
-  });
-
+export function buildOnboardingSteps({ copy }: BuildOnboardingStepsArgs): Tour[] {
   const naviCardStep = (selector: string, side: Tour['steps'][number]['side']): Tour['steps'][number] => ({
     icon: '✨',
     title: copy.naviCard.title,
     content: copy.naviCard.content,
     selector,
     side,
+    selectorRetryAttempts: 5,
+    selectorRetryDelay: 250,
   });
 
   const newSaleLinkStep = (selector: string, side: Tour['steps'][number]['side']): Tour['steps'][number] => ({
@@ -87,25 +68,19 @@ export function buildOnboardingSteps({ copy, hasAnyStore }: BuildOnboardingSteps
   };
 
   const desktopSteps: Tour['steps'] = [
-    introStep,
-    ...(hasAnyStore ? [] : [firstStoreStep('bottom')]),
     naviCardStep(`#${ONBOARDING_IDS.naviCardDesktop}`, 'left'),
     newSaleLinkStep(`#${ONBOARDING_IDS.newSaleDesktopLink}`, 'bottom'),
     shortcutsStep,
   ];
 
-  // Same horizontal-centering caveat as introStep applies to every mobile
-  // step: NextStep centers 'top'/'bottom' cards on the target with no
+  // NextStep centers 'top'/'bottom' cards on the target with no
   // viewport-edge clamping, so each target's actual screen position decides
-  // which side to use. The create-store card spans most of the viewport
-  // width with its button left-of-center — bottom-left. In the bottom nav,
-  // "new sale" is the 2nd of 5 evenly-spaced icons (left-of-center) —
-  // top-left; Navi is the last icon (near the right edge) — top-right.
+  // which side to use. In the bottom nav,
+  // "new sale" is the middle icon, so a plain centered 'top' keeps the card
+  // inside the viewport; Navi is the last icon (near the right edge) — top-right.
   const mobileSteps: Tour['steps'] = [
-    introStep,
-    ...(hasAnyStore ? [] : [firstStoreStep('bottom-left')]),
     naviCardStep(`#${ONBOARDING_IDS.naviBottomNav}`, 'top-right'),
-    newSaleLinkStep(`#${ONBOARDING_IDS.newSaleBottomNav}`, 'top-left'),
+    newSaleLinkStep(`#${ONBOARDING_IDS.newSaleBottomNav}`, 'top'),
   ];
 
   return [

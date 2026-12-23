@@ -66,10 +66,6 @@ export interface StepperNavigationConfig {
   nextButtonText?: string;
   completeButtonText?: string;
   cancelButtonText?: string;
-  /** Label for the destructive cancel button shown next to Next/Complete. Defaults to cancelButtonText. */
-  destructiveCancelButtonText?: string;
-  showBackOnFirstStep?: boolean;
-  exitFlowTooltip?: string;
   /** Suppresses the generic "fill required fields" hint — for steps that already show their own, more specific inline validation message. */
   hideRequiredHint?: boolean;
 }
@@ -86,12 +82,10 @@ export interface StepperProps extends HTMLAttributes<HTMLDivElement> {
   onStepChange?: (step: number) => void;
   /** Callback when final step is completed */
   onFinalStepCompleted?: () => void;
-  /** Callback when user exits the flow (back on first step) */
+  /** A previous screen before step 1: with it, Back shows on step 1 and goes there */
   onExitFlow?: () => void;
-  /** Callback for the cancel button (closes the flow entirely) */
+  /** Cancel, shown on the left on every step (closes or discards the flow) */
   onCancel?: () => void;
-  /** Callback for the destructive cancel button shown next to Next/Complete, on every step */
-  onDestructiveCancel?: () => void;
   /** Step configurations for labels, icons, etc. */
   steps?: StepConfig[];
   /** Step numbers (1-indexed) to skip entirely — hidden from the indicator row, jumped over by Next/Back */
@@ -172,7 +166,6 @@ export interface StepNavigationProps {
   onNext: () => void;
   onComplete: () => void;
   onCancel?: () => void;
-  onDestructiveCancel?: () => void;
   canGoBack: boolean;
   canGoNext: boolean;
   isLastStep: boolean;

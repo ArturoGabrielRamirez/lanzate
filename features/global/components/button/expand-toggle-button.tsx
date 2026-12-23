@@ -27,7 +27,7 @@ export function ExpandToggleButton({
             aria-label={ariaLabel ?? (isExpanded ? t("collapse") : t("expand"))}
             {...rest}
         >
-            <ChevronDown className={cn("size-4 transition-transform duration-300", isExpanded && "rotate-180")} />
+            <ChevronDown className={cn("transition-transform duration-300", isExpanded && "rotate-180")} />
         </Button>
     );
 }

@@ -9,8 +9,10 @@ import { DashboardQuickTips } from "@/features/dashboard/components/dashboard-qu
 import { StoreStatsContainer } from "@/features/dashboard/components/store-stats-container";
 import { StoreStatsSkeleton } from "@/features/dashboard/components/store-stats-skeleton";
 import { DashboardModeProvider } from "@/features/dashboard/providers/dashboard-mode-provider";
+import { Text } from "@/features/global/components/typography/text/text";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { MpReauthAlertBanner } from "@/features/marketplace/components/mp-reauth-alert-banner";
+import { SavedCopyBanner } from "@/features/offline/components/saved-copy-banner";
 
 import type { Metadata } from "next";
 
@@ -60,9 +62,9 @@ export default async function DashboardPage() {
             <h2 className="text-lg font-semibold text-destructive">
               {t("errors.loadingError")}
             </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <Text size="xs" className="mt-2">
               {result.message}
-            </p>
+            </Text>
           </div>
         </main>
       </div>
@@ -70,7 +72,7 @@ export default async function DashboardPage() {
   }
 
   // Extract data from response
-  const { userName, userEmail } = result.payload;
+  const { userName, userEmail, storesCount } = result.payload;
 
   // The greeting formula becomes the sheet tag, and the mode toggle (instead
   // of a static revision string) becomes the rev slot.
@@ -79,7 +81,9 @@ export default async function DashboardPage() {
   return (
     <DashboardModeProvider>
       <BlueprintFrame tag={tag} rev={<DashboardModeToggle />} wide fillHeight fixedPadding>
-        <div className="flex flex-col gap-6 px-4 py-2">
+        <div className="flex flex-1 flex-col gap-6 px-4 py-4">
+          {/* Only when this page is the copy saved on the device (offline stage 6) */}
+          <SavedCopyBanner />
           <DashboardModeContent
             sellingContent={
               <>
@@ -89,8 +93,8 @@ export default async function DashboardPage() {
                 </Suspense>
 
                 {/* Store Statistics - Autonomous with Suspense */}
-                <section className="flex flex-col">
-                  <Suspense fallback={<StoreStatsSkeleton />}>
+                <section className="flex min-h-0 flex-1 flex-col">
+                  <Suspense fallback={<StoreStatsSkeleton firstStore={storesCount === 0} />}>
                     <StoreStatsContainer />
                   </Suspense>
                 </section>

@@ -1,15 +1,16 @@
 'use client';
 
-import { ChevronDown, Eye, FileText } from 'lucide-react';
+import { ChevronDown, Eye } from 'lucide-react';
 import { useRef } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { useMarkdownOutline } from '@/features/global/hooks/use-markdown-outline';
@@ -55,44 +56,43 @@ function MarkdownEditor({
                             {sections.map(({ h2, children: subsections }) => (
                                 <div key={h2.slug}>
                                     {/* h2 — always clickable; chevron indicates expandable subtopics */}
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant={openSection === h2.slug ? 'secondary' : 'ghost'}
+                                        size="xs"
+                                        className="w-full justify-between"
                                         onClick={() => {
                                             jumpToHeading(h2.line);
                                             if (subsections.length > 0) toggleSection(h2.slug);
                                         }}
-                                        className={cn(
-                                            'flex items-center justify-between gap-1 w-full text-left text-xs leading-snug px-2 py-1 rounded hover:bg-accent hover:text-accent-foreground transition-colors',
-                                            openSection === h2.slug
-                                                ? 'text-foreground bg-accent/50'
-                                                : 'text-muted-foreground',
-                                        )}
-                                        title={h2.text}
+                                        tooltip={h2.text}
                                     >
                                         <span className="truncate">{h2.text}</span>
                                         {subsections.length > 0 && (
                                             <ChevronDown
                                                 className={cn(
-                                                    'h-3 w-3 shrink-0 transition-transform duration-200',
+                                                    'transition-transform duration-200',
                                                     openSection === h2.slug && 'rotate-180',
                                                 )}
                                             />
                                         )}
-                                    </button>
+                                    </Button>
 
                                     {/* h3 children — visible only when section is open */}
                                     {subsections.length > 0 && openSection === h2.slug && (
                                         <div className="mt-0.5 ml-2 border-l border-border pl-1.5 flex flex-col gap-0.5">
                                             {subsections.map((h3) => (
-                                                <button
+                                                <Button
                                                     key={h3.slug}
                                                     type="button"
+                                                    variant="ghost"
+                                                    size="xs"
+                                                    className="w-full justify-start"
                                                     onClick={() => jumpToHeading(h3.line)}
-                                                    className="text-left text-xs leading-snug px-2 py-0.5 rounded hover:bg-accent hover:text-accent-foreground text-muted-foreground/70 transition-colors w-full truncate"
-                                                    title={h3.text}
+                                                    tooltip={h3.text}
                                                 >
-                                                    {h3.text}
-                                                </button>
+                                                    <span className="truncate">{h3.text}</span>
+                                                </Button>
                                             ))}
                                         </div>
                                     )}
@@ -128,12 +128,12 @@ function MarkdownEditor({
                                 {labels.previewButton}
                             </Button>
                         </DialogTrigger>
-                        <DialogContent size="full" className="max-h-[90vh] flex flex-col">
+                        <DialogContent size="full" scroll="own">
                             <DialogHeader>
-                                <DialogTitle className="flex items-center gap-2 text-base">
-                                    <FileText className="h-4 w-4 text-primary" />
+                                <DialogTitle>
                                     {labels.previewDialogTitle}
                                 </DialogTitle>
+                                <DialogDescription>{labels.previewDialogDescription}</DialogDescription>
                             </DialogHeader>
 
                             {/* Simulated public page layout — scrollable body */}
@@ -146,18 +146,20 @@ function MarkdownEditor({
                                             </Typography>
                                             <ul className="space-y-1.5">
                                                 {headings.map((h) => (
-                                                    <li key={h.slug}>
-                                                        <button
+                                                    <li key={h.slug} className={h.level === 3 ? 'pl-3 border-l border-border' : undefined}>
+                                                        <Button
                                                             type="button"
+                                                            variant="ghost"
+                                                            size="xs"
+                                                            className="w-full justify-start"
                                                             onClick={() =>
                                                                 document
                                                                     .getElementById(`preview-${h.slug}`)
                                                                     ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                                                             }
-                                                            className={`block w-full text-left text-xs leading-snug transition-colors hover:text-primary text-muted-foreground ${h.level === 3 ? 'pl-3 border-l border-border' : ''}`}
                                                         >
                                                             {h.text}
-                                                        </button>
+                                                        </Button>
                                                     </li>
                                                 ))}
                                             </ul>

@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Tailwind scans every non-gitignored file under the project root. Classes only live in app/ and
+   features/, so skip the dead weight (backup/ alone is ~1500 tracked files) to keep CSS rebuilds fast. */
+@source not "../backup";
+@source not "../agent-os";
+@source not "../docs";
+@source not "../__tests__";
+@source not "../stories";
+@source not "../.agents";
+@source not "../.claude";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -48,6 +58,30 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+
+  /* Lanzate UI registry tokens (features/global/components/floating-toolbar).
+     Only names the app didn't have: the app's own type scale, radii and
+     primary/secondary colors stay as they are. The intent colors (--error,
+     --info...) are plain variables below, not color utilities, so existing
+     `bg-success`-style classes keep rendering as before. */
+  --color-primary-text: var(--primary-text);
+  --color-secondary-text: var(--secondary-text);
+  --color-muted-text: var(--muted-text);
+  --color-error-text: var(--error-text);
+  --color-info-text: var(--info-text);
+  --color-warning-text: var(--warning-text);
+  --color-success-text: var(--success-text);
+  --text-display: clamp(2rem, calc(1.417rem + 2.917vw), 3.75rem);
+  --shadow-elevated: 0 4px 12px oklch(0 0 0 / 0.15);
+  --shadow-elevated-hover: 0 6px 20px oklch(0 0 0 / 0.2);
+  --shadow-elevated-active: 0 2px 6px oklch(0 0 0 / 0.12);
+  --shadow-button-glow: 0 0 8px 2px color-mix(in oklch, var(--btn-color) 50%, transparent), 0 0 24px 6px color-mix(in oklch, var(--btn-color) 22%, transparent);
+  --shadow-button-glow-hover: 0 0 12px 4px color-mix(in oklch, var(--btn-color) 65%, transparent), 0 0 36px 10px color-mix(in oklch, var(--btn-color) 30%, transparent);
+  --shadow-button-glow-active: 0 0 5px 1px color-mix(in oklch, var(--btn-color) 40%, transparent), 0 0 14px 3px color-mix(in oklch, var(--btn-color) 18%, transparent);
+  --shadow-button-surface: inset 0 1px 0 oklch(1 0 0 / 0.35), inset 0 -1px 0 oklch(0 0 0 / 0.25), inset 1px 0 0 oklch(1 0 0 / 0.15), inset -1px 0 0 oklch(0 0 0 / 0.12);
+  --shadow-button-surface-active: inset 0 2px 1px oklch(0 0 0 / 0.15), inset 0 -1px 0 oklch(1 0 0 / 0.08);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --font-heading: var(--font-sans);
 }
 
 :root {
@@ -100,6 +134,25 @@
   --sidebar-accent-foreground: oklch(0.15 0.004 49.25);
   --sidebar-border: oklch(0.90 0.01 80);
   --sidebar-ring: oklch(0.68 0.18 35);
+
+  /* Lanzate UI registry tokens (see @theme above) */
+  --primary-text: oklch(0.50 0.18 35);
+  --secondary-text: oklch(0.205 0 0);
+  --muted-text: oklch(0.49 0 0);
+  --error: oklch(0.577 0.245 27.325);
+  --error-foreground: oklch(1 0 0);
+  --error-text: oklch(0.46 0.245 27.325);
+  --info: oklch(0.555 0.15 240);
+  --info-foreground: oklch(1 0 0);
+  --info-text: oklch(0.47 0.15 240);
+  --warning: oklch(0.70 0.15 85);
+  --warning-foreground: oklch(0 0 0);
+  --warning-text: oklch(0.485 0.15 85);
+  --success: oklch(0.55 0.15 142);
+  --success-foreground: oklch(1 0 0);
+  --success-text: oklch(0.47 0.15 142);
+  --button-surface-gradient: linear-gradient(to bottom, oklch(1 0 0 / 0.12), oklch(0 0 0 / 0.1));
+  --button-surface-gradient-active: linear-gradient(to bottom, oklch(0 0 0 / 0.08), oklch(1 0 0 / 0.04));
 }
 
 .dark {
@@ -146,6 +199,23 @@
   --sidebar-accent-foreground: oklch(0.985 0.001 106.423);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.70 0.18 35);
+
+  /* Lanzate UI registry tokens (see @theme above) */
+  --primary-text: oklch(0.74 0.18 35);
+  --secondary-text: oklch(0.985 0 0);
+  --muted-text: oklch(0.708 0 0);
+  --error: oklch(0.704 0.191 22.216);
+  --error-foreground: oklch(0.145 0 0);
+  --error-text: oklch(0.765 0.191 22.216);
+  --info: oklch(0.70 0.15 240);
+  --info-foreground: oklch(0.145 0 0);
+  --info-text: oklch(0.70 0.15 240);
+  --warning: oklch(0.75 0.14 85);
+  --warning-foreground: oklch(0 0 0);
+  --warning-text: oklch(0.75 0.14 85);
+  --success: oklch(0.65 0.14 142);
+  --success-foreground: oklch(0.145 0 0);
+  --success-text: oklch(0.70 0.14 142);
 }
 
 @layer base {
@@ -158,19 +228,56 @@
   }
 }
 
-/* Storefront inputs: Chromium paints autofilled fields with its own
-   yellow/blue background (internally `:-internal-autofill-selected`) that
-   can only be overridden via the `:-webkit-autofill` inset box-shadow
-   trick — forces it back to white regardless of theme or browser. */
-.storefront-shell input:-webkit-autofill,
-.storefront-shell input:-webkit-autofill:hover,
-.storefront-shell input:-webkit-autofill:focus,
-.storefront-shell input:-webkit-autofill:active {
-  box-shadow: 0 0 0 1000px white inset !important;
-  -webkit-box-shadow: 0 0 0 1000px white inset !important;
-  -webkit-text-fill-color: var(--sf-text, #000) !important;
-  caret-color: var(--sf-text, #000);
-  transition: background-color 9999s ease-in-out 0s;
+/* Tooltip (features/global/components/tooltip): directional enter with a small wiggle, and an exit.
+   --tt-x / --tt-y point from the tooltip back to its trigger, so it grows out of the element it
+   describes. Only opacity, translate, scale and rotate move: they stay on the compositor. Radix
+   waits for the closing animation to end before it unmounts the content. */
+.tooltip-content {
+  --tt-x: 0px;
+  --tt-y: 0px;
+  &[data-side="top"] { --tt-y: 6px; }
+  &[data-side="bottom"] { --tt-y: -6px; }
+  &[data-side="left"] { --tt-x: 6px; }
+  &[data-side="right"] { --tt-x: -6px; }
+
+  /* Reduced motion (and the base): a plain fade, no movement */
+  &[data-state="delayed-open"],
+  &[data-state="instant-open"] {
+    animation: tooltip-fade-in 120ms ease-out;
+  }
+  &[data-state="closed"] {
+    animation: tooltip-fade-out 100ms ease-in forwards;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-state="delayed-open"],
+    &[data-state="instant-open"] {
+      animation: tooltip-wiggle-in 340ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    &[data-state="closed"] {
+      animation: tooltip-slide-out 130ms ease-in forwards;
+    }
+  }
+}
+
+@keyframes tooltip-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tooltip-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes tooltip-wiggle-in {
+  0% { opacity: 0; translate: var(--tt-x) var(--tt-y); scale: 0.92; rotate: 0deg; }
+  45% { opacity: 1; translate: calc(var(--tt-x) * -0.2) calc(var(--tt-y) * -0.2); scale: 1.03; rotate: -3deg; }
+  70% { scale: 1; rotate: 2deg; }
+  100% { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; }
+}
+
+@keyframes tooltip-slide-out {
+  to { opacity: 0; translate: var(--tt-x) var(--tt-y); scale: 0.95; }
 }
 
 /* Barcode scanner scan line animation */
@@ -296,11 +403,92 @@
   display: contents !important;
 }
 
-/* Grid background pattern keyed to the per-store storefront theme color
-   instead of the app's fixed --primary, so it stays on-brand for each tenant. */
-.bg-grid-pattern-sf {
+/* Checkout success (features/sales/components/checkout-success-overlay): the check pops in, and the
+   bar shows how long is left before the dialog closes by itself (its duration is set inline). */
+@keyframes checkout-success-pop {
+  0% { opacity: 0; scale: 0.6; }
+  60% { opacity: 1; scale: 1.08; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes checkout-success-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+.checkout-success-pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: checkout-success-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+}
+
+.checkout-success-countdown {
+  transform-origin: left;
+  animation-name: checkout-success-countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* Industrial corner marks (global Dialog / bottom sheet): four primary ticks, 10px long, drawn as
+   background gradients so they stay put when the box scrolls (background-attachment: scroll is
+   relative to the box, not to its content). The pinned header and footer of a dialog are opaque
+   and cover the box's own marks, so they repeat their half (-top on the header, -bottom on the
+   footer) but only when they are direct children of the dialog, i.e. when they really reach its
+   edge (the Dialog adds them with a `[[data-slot=dialog-content]>&]:` variant, hence @utility).
+   Same motif as IndustrialCard / BlueprintFrame, sitting just inside the border. */
+@utility industrial-corners-top {
+  --corner-color: color-mix(in oklch, var(--color-primary) 60%, transparent);
+  --corner-length: 10px;
+  background-repeat: no-repeat;
   background-image:
-    linear-gradient(to right, oklch(from var(--sf-primary) l c h / 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(from var(--sf-primary) l c h / 0.1) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color));
+  background-size:
+    var(--corner-length) 1px, 1px var(--corner-length), var(--corner-length) 1px, 1px var(--corner-length);
+  background-position:
+    top left, top left,
+    top right, top right;
+}
+
+@utility industrial-corners-bottom {
+  --corner-color: color-mix(in oklch, var(--color-primary) 60%, transparent);
+  --corner-length: 10px;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color));
+  background-size:
+    var(--corner-length) 1px, 1px var(--corner-length), var(--corner-length) 1px, 1px var(--corner-length);
+  background-position:
+    bottom left, bottom left,
+    bottom right, bottom right;
+}
+
+@utility industrial-corners {
+  --corner-color: color-mix(in oklch, var(--color-primary) 60%, transparent);
+  --corner-length: 10px;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color)),
+    linear-gradient(var(--corner-color), var(--corner-color));
+  background-size:
+    var(--corner-length) 1px, 1px var(--corner-length),
+    var(--corner-length) 1px, 1px var(--corner-length),
+    var(--corner-length) 1px, 1px var(--corner-length),
+    var(--corner-length) 1px, 1px var(--corner-length);
+  background-position:
+    top left, top left,
+    top right, top right,
+    bottom left, bottom left,
+    bottom right, bottom right;
 }

@@ -9,7 +9,9 @@
  *   anything — also the cashier of their own open shift (Horacio's decision
  *   of 2026-11-14, option (c)).
  * - `listCashShiftsService`: the filter's days become the Argentine day's
- *   bounds, the page becomes skip/take, and an empty filter means "all".
+ *   bounds, the page becomes skip/take, and an empty filter means "all". The
+ *   search goes to the query as text and as the ids of the cashiers whose
+ *   name contains it (without a search the cashiers aren't read).
  * - `notifyCashEvent` `COUNT_CORRECTED`: logs `CASH_SHIFT_COUNT_CORRECTED`
  *   with the correction id and both counts.
  * - `correctCashShiftCountSchema` / `listCashShiftsSchema`: shape only.
@@ -30,6 +32,16 @@ const listCashShiftsData = mock(async (query: ListCashShiftsDataQuery) => {
 });
 mock.module('@/features/cash-registers/data/list-cash-shifts.data', () => ({ listCashShiftsData }));
 
+const listCashShiftCashiersData = mock(async (storeId: string) => {
+  void storeId;
+  return [
+    { userId: 'user-ana', name: 'Ana Pérez' },
+    { userId: 'user-bruno', name: 'Bruno Díaz' },
+    { userId: 'user-gone', name: null },
+  ];
+});
+mock.module('@/features/cash-registers/data/list-cash-shift-cashiers.data', () => ({ listCashShiftCashiersData }));
+
 const fireLog = mock((params: Record<string, unknown>) => {
   void params;
 });
@@ -48,6 +60,7 @@ const { ACTIVITY_ACTIONS, ENTITY_TYPES } = await import('@/features/global/const
 beforeEach(() => {
   getCashShiftDetailData.mockClear();
   listCashShiftsData.mockClear();
+  listCashShiftCashiersData.mockClear();
   fireLog.mockClear();
 });
 
@@ -90,10 +103,26 @@ describe('listCashShiftsService: the query', () => {
     expect(query.take).toBe(20);
   });
 
+  it('a search is passed trimmed, with the cashiers whose name contains it (ignoring case)', async () => {
+    await listCashShiftsService({ storeId: 'store-1', search: '  ANA ', page: 1, pageSize: 20 });
+    const query = listCashShiftsData.mock.calls[0][0];
+    expect(query.search).toBe('ANA');
+    expect(query.searchCashierUserIds).toEqual(['user-ana']);
+    expect(listCashShiftCashiersData).toHaveBeenCalledWith('store-1');
+  });
+
+  it('without a search the cashiers are not read', async () => {
+    await listCashShiftsService({ storeId: 'store-1', search: '   ', page: 1, pageSize: 20 });
+    expect(listCashShiftsData.mock.calls[0][0].search).toBeNull();
+    expect(listCashShiftCashiersData).not.toHaveBeenCalled();
+  });
+
   it('empty or missing filters mean "all" (null, never undefined: an undefined key would drop the where)', async () => {
     await listCashShiftsService({ storeId: 'store-1', branchId: '', registerId: null, page: 1, pageSize: 20 });
     expect(listCashShiftsData.mock.calls[0][0]).toEqual({
       storeId: 'store-1',
+      search: null,
+      searchCashierUserIds: [],
       branchId: null,
       registerId: null,
       cashierUserId: null,
@@ -168,7 +197,7 @@ describe('correctCashShiftCountSchema', () => {
 describe('listCashShiftsSchema', () => {
   it('empty filters become null, and page and size get their defaults', async () => {
     const value = await listCashShiftsSchema.validate({ storeId: 's', branchId: '', registerId: '', cashierUserId: '', from: '', to: '' });
-    expect(value).toMatchObject({ branchId: null, registerId: null, cashierUserId: null, from: null, to: null, page: 1, pageSize: 20 });
+    expect(value).toMatchObject({ branchId: null, registerId: null, cashierUserId: null, from: null, to: null, page: 1, pageSize: 10 });
   });
 
   it('a malformed day, a page below 1 or a size above the cap is rejected', async () => {

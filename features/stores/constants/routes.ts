@@ -4,6 +4,7 @@ export const STORES_REVALIDATE_PATH = '/[locale]/stores';
 export const STORE_SETTINGS_SECTIONS = {
   GENERAL: 'general',
   PAYMENTS: 'payments',
+  SHIPPING: 'shipping',
   POS: 'pos',
   ALERTS: 'alerts',
   APPEARANCE: 'appearance',

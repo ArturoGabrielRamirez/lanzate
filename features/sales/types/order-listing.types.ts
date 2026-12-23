@@ -24,6 +24,10 @@ export interface OrderListItem {
   placedAt: string | null;
   createdAt: string;
   itemCount: number;
+  unitCount?: number;
+  paidTotal?: number;
+  customerPhone?: string | null;
+  customerEmail?: string | null;
   fulfillmentStatus: string | null;
   branchName: string | null;
   /** Charged offline and uploaded later with warnings (price difference, missing payment…). */

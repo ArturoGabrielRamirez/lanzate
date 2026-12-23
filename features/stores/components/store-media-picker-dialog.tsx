@@ -5,9 +5,10 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
-import { Button } from "@/features/global/components/button/button";
+import { ActionButton } from "@/features/global/components/button/action-button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -43,10 +44,15 @@ export function StoreMediaPickerDialog({
                     <DialogDescription>{t("description")}</DialogDescription>
                 </DialogHeader>
 
-                <div className="px-1 py-2 flex flex-col gap-3">
+                <DialogBody>
+                <div className="py-2 flex flex-col gap-3">
                     <Item
+                        rounded="none"
+                        iconRounded="none"
+                        hoverCorners
                         layout="horizontal"
-                        size="md"
+                        size="sm"
+                        padding="sm"
                         icon={<FolderOpen className="size-5" />}
                         iconVariant="primary"
                         label={t("uploadLabel")}
@@ -57,8 +63,12 @@ export function StoreMediaPickerDialog({
                         onClick={() => setSelected("upload")}
                     />
                     <Item
+                        rounded="none"
+                        iconRounded="none"
+                        hoverCorners
                         layout="horizontal"
-                        size="md"
+                        size="sm"
+                        padding="sm"
                         icon={<Camera className="size-5" />}
                         iconVariant="primary"
                         label={t("cameraLabel")}
@@ -70,8 +80,12 @@ export function StoreMediaPickerDialog({
                     />
                     {currentImageUrl && (
                         <Item
+                            rounded="none"
+                            iconRounded="none"
+                            hoverCorners
                             layout="horizontal"
-                            size="md"
+                            size="sm"
+                            padding="sm"
                             icon={<Pencil className="size-5" />}
                             iconVariant="primary"
                             label={t("editLabel")}
@@ -83,8 +97,11 @@ export function StoreMediaPickerDialog({
                         />
                     )}
                     <Item
+                        rounded="none"
+                        iconRounded="none"
                         layout="horizontal"
-                        size="md"
+                        size="sm"
+                        padding="sm"
                         icon={<Sparkles className="size-5" />}
                         iconVariant="muted"
                         label={t("aiLabel")}
@@ -92,15 +109,11 @@ export function StoreMediaPickerDialog({
                         suffix={<Badge variant="outline" size="sm">{t("aiComingSoon")}</Badge>}
                     />
                 </div>
+                </DialogBody>
 
-                <DialogFooter className="flex flex-row justify-between">
-                    <CancelButton
-                        onClick={() => onOpenChange(false)}
-                        label={t("cancel")}
-                    />
-                    <Button onClick={handleContinue}>
-                        {t("continue")}
-                    </Button>
+                <DialogFooter>
+                    <CancelButton onClick={() => onOpenChange(false)} label={t("cancel")} data-footer-align="start" />
+                    <ActionButton action="next" label={t("continue")} onClick={handleContinue} />
                 </DialogFooter>
             </DialogContent>
         </Dialog>

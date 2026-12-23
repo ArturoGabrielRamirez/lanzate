@@ -5,33 +5,21 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardExpandable,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
+import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
-import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
+import { OptionSelect } from "@/features/global/components/option-select/option-select";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { updateStorePosCheckoutSettingsAction } from "@/features/stores/actions/update-store-pos-checkout-settings.action";
 import { POS_CHECKOUT_MODES, POS_FULFILLMENT_TYPES } from "@/features/stores/constants/pos-settings.constants";
-import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
+import { STORE_SETTINGS_ANCHORS } from "@/features/stores/constants/settings-navigation.constants";
 import type { PosCheckoutCardProps } from "@/features/stores/types/components";
 import type { PosCheckoutFormState } from "@/features/stores/types/pos-settings.types";
 
 export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
   const t = useTranslations("store.settings.pos");
   const [isPending, startTransition] = useTransition();
-  const { isExpanded, toggle } = usePosAccordionSection("checkout");
 
   const [form, setForm] = useState<PosCheckoutFormState>({
     defaultCheckoutMode: settings.defaultCheckoutMode,
@@ -57,71 +45,56 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
   }
 
   return (
-    <BaseCard variant="default" rounded="md" grainy expandable expanded={isExpanded}>
-      <BaseCardHeader
-        title={t("checkout.title")}
-        description={t("checkout.description")}
-        icon={<ShoppingCart />}
-        action={
-          <div className="flex items-center gap-2">
-            {isDirty && (
-              <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
-                {t("save")}
-              </Button>
-            )}
-            <ExpandToggleButton isExpanded={isExpanded} onToggle={toggle} className="text-muted-foreground" />
+    <SettingsSection id={STORE_SETTINGS_ANCHORS.POS_CHECKOUT}
+      tag={t("checkout.tag")}
+      title={t("checkout.title")}
+      description={t("checkout.description")}
+      status={isDirty ? <Badge variant="warning">{t("unsaved")}</Badge> : undefined}
+      footer={
+        isDirty ? (
+          <div className="flex justify-end p-3">
+            <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
+              {t("save")}
+            </Button>
           </div>
-        }
-      />
-      <BaseCardExpandable className="border-t border-border">
-        <BaseCardContent className="flex flex-col gap-3">
+        ) : undefined
+      }
+    >
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<ShoppingCart />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"
+            icon={<ShoppingCart />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("checkout.defaultMode.label")}
             description={t("checkout.defaultMode.description")}
             suffix={
-              <Select
+              <OptionSelect
+                className="w-44"
+                aria-label={t("checkout.defaultMode.label")}
                 value={form.defaultCheckoutMode}
-                onValueChange={(v) => set("defaultCheckoutMode", v)}
+                onChange={(v) => set("defaultCheckoutMode", v)}
                 disabled={isPending}
-              >
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {POS_CHECKOUT_MODES.map((mode) => (
-                    <SelectItem key={mode} value={mode}>
-                      {t(`checkout.modes.${mode}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                options={POS_CHECKOUT_MODES.map((mode) => ({ value: mode, label: t(`checkout.modes.${mode}`) }))}
+              />
             }
           />
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<Truck />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"
+            icon={<Truck />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("checkout.defaultFulfillment.label")}
             description={t("checkout.defaultFulfillment.description")}
             suffix={
-              <Select
+              <OptionSelect
+                className="w-44"
+                aria-label={t("checkout.defaultFulfillment.label")}
                 value={form.defaultFulfillmentType}
-                onValueChange={(v) => set("defaultFulfillmentType", v)}
+                onChange={(v) => set("defaultFulfillmentType", v)}
                 disabled={isPending}
-              >
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {POS_FULFILLMENT_TYPES.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {t(`checkout.fulfillmentTypes.${type}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                options={POS_FULFILLMENT_TYPES.map((type) => ({ value: type, label: t(`checkout.fulfillmentTypes.${type}`) }))}
+              />
             }
           />
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<Percent />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"
+            icon={<Percent />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("checkout.depositPercent.label")}
             description={t("checkout.depositPercent.description")}
             suffix={
@@ -137,8 +110,6 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
               </div>
             }
           />
-        </BaseCardContent>
-      </BaseCardExpandable>
-    </BaseCard>
+    </SettingsSection>
   );
 }

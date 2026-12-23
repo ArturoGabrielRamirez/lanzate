@@ -13,30 +13,27 @@
 
 
 import { format } from 'date-fns';
-import { Boxes } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
+import { InputField } from '@/features/global/components/form';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { createBatchAction } from '@/features/product-expiry/actions/create-batch.action';
 import { getProductVariantsForBatchAction } from '@/features/product-expiry/actions/get-product-variants-for-batch.action';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import type { CreateBatchDialogProps, ProductExpiryVariantOption } from '@/features/product-expiry/types';
-import { Input } from '@/features/shadcn/components/ui/input';
-import { Label } from '@/features/shadcn/components/ui/label';
 import { getBranchesAction } from '@/features/stores/actions/get-branches.action';
 
 /** Today's local date as YYYY-MM-DD — toISOString() is UTC and gave tomorrow after 21:00 in Argentina. */
@@ -191,93 +188,77 @@ export function CreateBatchDialog({
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Boxes className="size-5" />
+          <DialogTitle>
             {t('create.dialogTitle')}
           </DialogTitle>
           <DialogDescription>
             {t('create.dialogDescription')}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <div className="flex flex-col gap-4 py-2">
-          {/* Variant — only shown when the product has more than one active variant */}
-          {needsVariantPicker && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="batch-variant">{t('create.variantLabel')}</Label>
-              <select
-                id="batch-variant"
+          <div className="flex flex-col gap-4 py-2">
+            {/* Variant — only shown when the product has more than one active variant */}
+            {needsVariantPicker && (
+              <SelectField
+                label={t('create.variantLabel')}
                 value={selectedVariantId}
-                onChange={(e) => setSelectedVariantId(e.target.value)}
+                onChange={setSelectedVariantId}
+                placeholder={t('create.variantPlaceholder')}
+                options={effectiveVariants!.map((v) => ({ value: v.id, label: formatVariantLabel(v) }))}
                 disabled={isPending}
-                className="rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
-              >
-                <option value="">{t('create.variantPlaceholder')}</option>
-                {effectiveVariants!.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {formatVariantLabel(v)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+              />
+            )}
 
-          {/* Branch */}
-          <SelectField
-            label={t('create.branchLabel')}
-            value={branchId}
-            onChange={setBranchId}
-            placeholder={t('create.branchPlaceholder')}
-            options={branches.map((b) => ({ value: b.id, label: b.name }))}
-            disabled={isPending || branches.length === 0}
-          />
+            {/* Branch */}
+            <SelectField
+              label={t('create.branchLabel')}
+              value={branchId}
+              onChange={setBranchId}
+              placeholder={t('create.branchPlaceholder')}
+              options={branches.map((b) => ({ value: b.id, label: b.name }))}
+              disabled={isPending || branches.length === 0}
+            />
 
-          {/* Quantity */}
-          <NumberField
-            showStepper
-            label={t('create.quantityLabel')}
-            value={quantity}
-            controlledOnChange={(val) => setQuantity(val)}
-            min={1}
-            step={1}
-            allowDecimals={false}
-            disabled={isPending}
-          />
+            {/* Quantity */}
+            <NumberField
+              showStepper
+              label={t('create.quantityLabel')}
+              value={quantity}
+              controlledOnChange={(val) => setQuantity(val)}
+              min={1}
+              step={1}
+              allowDecimals={false}
+              disabled={isPending}
+            />
 
-          {/* Expiry date */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="batch-expiry">{t('create.expiryDateLabel')}</Label>
-            <Input
-              id="batch-expiry"
+            {/* Expiry date */}
+            <InputField
+              label={t('create.expiryDateLabel')}
+              placeholder=""
               type="date"
               value={expiryDate}
               onChange={(e) => handleExpiryDateChange(e.target.value)}
               disabled={isPending}
             />
-          </div>
 
-          {/* Received at */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="batch-received">{t('create.receivedAtLabel')}</Label>
-            <Input
-              id="batch-received"
+            {/* Received at */}
+            <InputField
+              label={t('create.receivedAtLabel')}
+              placeholder=""
               type="date"
               value={receivedAt}
               onChange={(e) => setReceivedAt(e.target.value)}
               disabled={isPending}
             />
-          </div>
 
-          {/* Batch code (auto-filled, editable) */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="batch-code">
-              {t('create.batchCodeLabel')}
-              {batchCode && batchCode === autoCodeFromDate(expiryDate) && (
-                <span className="ml-1.5 text-[10px] font-normal text-muted-foreground">(auto)</span>
-              )}
-            </Label>
-            <Input
-              id="batch-code"
+            {/* Batch code (auto-filled, editable) */}
+            <InputField
+              label={
+                batchCode && batchCode === autoCodeFromDate(expiryDate)
+                  ? `${t('create.batchCodeLabel')} (auto)`
+                  : t('create.batchCodeLabel')
+              }
               type="text"
               value={batchCode}
               onChange={(e) => handleBatchCodeChange(e.target.value)}
@@ -285,24 +266,17 @@ export function CreateBatchDialog({
               disabled={isPending}
             />
           </div>
-        </div>
 
-        <DialogFooter>
-          <CancelButton
-            type="button"
-            onClick={() => onOpenChange(false)}
-            disabled={isPending}
-            label={t('create.cancel')}
+          <DialogFormFooter
+            submit="create"
+            submitLabel={t('create.submit')}
+            onSubmit={handleSubmit}
+            submitDisabled={variantsLoading}
+            cancelLabel={t('create.cancel')}
+            onCancel={() => onOpenChange(false)}
+            isPending={isPending}
           />
-          <Button
-            type="button"
-            onClick={handleSubmit}
-            isLoading={isPending}
-            disabled={variantsLoading}
-          >
-            {t('create.submit')}
-          </Button>
-        </DialogFooter>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

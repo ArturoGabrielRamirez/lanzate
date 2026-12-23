@@ -59,7 +59,13 @@ export interface BranchForEdit {
 export interface EditBranchFormProps {
     branchId: string;
     storeId: string;
-    trigger: ReactNode;
+    /** Optional when the dialog is controlled with `open`. */
+    trigger?: ReactNode;
+    /** Controlled mode: whether the dialog is open. Without it the dialog opens from `trigger`. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    /** Runs when the dialog closes; call `event.preventDefault()` to place the focus yourself (controlled mode has no trigger to return it to). */
+    onCloseAutoFocus?: (event: Event) => void;
     /** Optional step to open the form on (1-5). Defaults to step 1. */
     initialStep?: number;
 }

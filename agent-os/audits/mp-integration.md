@@ -334,7 +334,7 @@ Si el comprador inicia el checkout pero nunca paga, queda un `OrderPayment` en e
 
 | Elemento | Ubicación | Estado |
 |---|---|---|
-| Conectar/desconectar cuenta MP | Settings → Pagos → sección MercadoPago | ✅ |
+| Conectar/desconectar cuenta MP | Settings → Cobros (antes "Pagos"; renombrado el 2026-12-03, etapa 6b de [settings-reorganization](../specs/2026-12-01-settings-reorganization/spec.md)) → sección MercadoPago | ✅ |
 | Estado de conexión (badge CONNECTED/NEEDS_REAUTH) | `MercadoPagoConnectCard` | ✅ |
 | Fecha de conexión y seller ID | `MercadoPagoConnectCard` — solo cuando CONNECTED | ✅ |
 | Configurar recargo para MercadoPago (% o fijo) | Settings → Pagos → sucursal → configurar → Avanzado | ✅ |

@@ -18,12 +18,12 @@ import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
 import { getUserBySupabaseId } from '@/features/auth/data'
-import { Container } from '@/features/global/components/container'
-import { Text } from '@/features/global/components/typography/text/text'
-import { Title } from '@/features/global/components/typography/title/title'
 import { BuyerOrdersContainer } from '@/features/storefront/components/buyer-orders-container'
 import { StorefrontClaimOrdersPanel } from '@/features/storefront/components/storefront-claim-orders-panel'
 import { StorefrontClaimedOrdersBanner } from '@/features/storefront/components/storefront-claimed-orders-banner'
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title'
 import { getClaimableOrdersByEmailData } from '@/features/storefront/orders/data/get-claimable-orders-by-email.data'
 import type { MyOrdersPageParams } from '@/features/storefront/types/buyer-orders.types'
 import { getStorefrontLoginUrlForRequest } from '@/features/storefront/utils/get-request-origin'
@@ -63,7 +63,8 @@ export default async function MyOrdersPage({ params, searchParams }: MyOrdersPag
   try {
     dbUser = await getUserBySupabaseId(user.id)
   } catch {
-    redirect(await getStorefrontLoginUrlForRequest(locale, `/s/${subdomain}/my-orders`))
+    // Signed in but no DB row: the login would hand the session straight back to this page (loop)
+    redirect(`/${locale}/s/${subdomain}`)
   }
 
   // ── Claimable guest orders (same email, still unlinked, this store) ────────
@@ -73,18 +74,17 @@ export default async function MyOrdersPage({ params, searchParams }: MyOrdersPag
   const claimedCount = Number.isFinite(claimedRaw) && claimedRaw > 0 ? claimedRaw : 0
 
   return (
-    <Container innerClassName="py-8">
+    <StorefrontContainer innerClassName="py-8">
       <div className="space-y-6">
         <div>
-          <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+          <StorefrontTitle as="h1" size="lg">
             {t('pageTitle')}
-          </Title>
-          <Text
-            className="mt-1"
-            style={{ color: 'color-mix(in srgb, var(--sf-text) 65%, transparent)' }}
+          </StorefrontTitle>
+          <StorefrontText
+            className="mt-1" muted
           >
             {t('subtitle', { name: store.name })}
-          </Text>
+          </StorefrontText>
         </div>
 
         {claimedCount > 0 && <StorefrontClaimedOrdersBanner claimedCount={claimedCount} />}
@@ -98,6 +98,6 @@ export default async function MyOrdersPage({ params, searchParams }: MyOrdersPag
           subdomain={subdomain}
         />
       </div>
-    </Container>
+    </StorefrontContainer>
   )
 }

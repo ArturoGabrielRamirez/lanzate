@@ -1,7 +1,7 @@
+import { DEFAULT_APP_URL } from '@/features/auth/constants/routes';
 import type { AuthRedirect, ResolveAuthRedirectOptions } from '@/features/auth/types/types';
 import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
 
-const DEFAULT_APP_URL = 'https://lanzate.app';
 const LOCAL_HOSTNAMES = ['localhost', '127.0.0.1'];
 
 /**

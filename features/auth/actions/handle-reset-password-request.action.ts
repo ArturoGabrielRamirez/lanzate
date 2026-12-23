@@ -1,10 +1,11 @@
 'use server';
 
 import { headers } from 'next/headers';
+import { getLocale } from 'next-intl/server';
 
 import {
   AUTH_ERROR_MESSAGES,
-  AUTH_RESET_PASSWORD_UPDATE_ROUTE,
+  AUTH_CONFIRM_ROUTE,
   AUTH_SUCCESS_MESSAGES,
 } from '@/features/auth/constants';
 import { findUserByEmailData } from '@/features/auth/data';
@@ -68,10 +69,13 @@ export async function handleResetPasswordRequestAction(
     const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
     const baseUrl = `${protocol}://${host}`;
 
+    const locale = await getLocale();
+
     const supabase = await createClient();
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${baseUrl}${AUTH_RESET_PASSWORD_UPDATE_ROUTE}`,
+      // The email template appends `&token_hash=..&type=recovery` to this address (see the Reset password template)
+      redirectTo: `${baseUrl}${AUTH_CONFIRM_ROUTE}?locale=${locale}`,
     });
 
     if (error) {

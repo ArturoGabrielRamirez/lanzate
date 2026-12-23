@@ -3,12 +3,12 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
-import { ContainerInner } from '@/features/global/components/container';
+import { ListPageLayout } from '@/features/global/components/list-page-layout/list-page-layout';
 import { getPendingBatchAdjustmentsCountAction } from '@/features/product-expiry/actions/get-pending-batch-adjustments-count.action';
 import { ExpiryPermissionsProvider } from '@/features/product-expiry/components/expiry-permissions-provider';
+import { ExpiryReportsBatchBanner } from '@/features/product-expiry/components/expiry-reports-batch-banner';
 import { ExpiryReportsFetcher } from '@/features/product-expiry/components/expiry-reports-fetcher';
 import { ExpiryReportsFilters } from '@/features/product-expiry/components/expiry-reports-filters';
-import { ExpiryReportsIntro } from '@/features/product-expiry/components/expiry-reports-intro';
 import { ExpiryReportsSkeleton } from '@/features/product-expiry/components/expiry-reports-skeleton';
 import type { ProductsExpiryPageProps } from '@/features/product-expiry/types';
 import { getExpiryPermissions } from '@/features/product-expiry/utils/get-expiry-permissions';
@@ -28,7 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * Full history of BatchAdjustment reports for the store — the destination of
  * "Ver todos los reportes" (recent-reports-dialog.tsx) and "Ver historial de
  * este lote" (batch-row-actions.tsx, via the `batchId` filter). Same access
- * gate as /products/expiry/page.tsx.
+ * gate as /products/expiry/(list)/page.tsx. Built on ListPageLayout (toolbar, list,
+ * footer); filters and paging are read from the URL and applied on the server.
  */
 export default async function ExpiryReportsPage({
   params,
@@ -61,13 +62,18 @@ export default async function ExpiryReportsPage({
   const pendingReportsResult = await getPendingBatchAdjustmentsCountAction(subdomain);
   const pendingReportsCount = pendingReportsResult.payload ?? 0;
 
+  const batchFilter = Array.isArray(resolvedSearchParams.batchId)
+    ? resolvedSearchParams.batchId[0]
+    : resolvedSearchParams.batchId;
+
   return (
-    <ContainerInner className="grow flex flex-col gap-4">
-      <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)} currentUserId={dbUser.id}>
-        <ExpiryReportsIntro subdomain={subdomain} canApprove={isOwnerOrAdmin} />
-
-        <ExpiryReportsFilters pendingCount={pendingReportsCount} />
-
+    <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)} currentUserId={dbUser.id}>
+      <ListPageLayout
+        // The one notice the page has: the list is scoped to a single batch (the link to clear it is in the toolbar)
+        banner={<ExpiryReportsBatchBanner batchId={batchFilter} />}
+        toolbar={<ExpiryReportsFilters pendingCount={pendingReportsCount} />}
+      >
+        {/* The footer (paginator) is the last child of the fetched list: it needs the fetched total */}
         <Suspense fallback={<ExpiryReportsSkeleton />}>
           <ExpiryReportsFetcher
             subdomain={subdomain}
@@ -75,7 +81,7 @@ export default async function ExpiryReportsPage({
             searchParams={resolvedSearchParams}
           />
         </Suspense>
-      </ExpiryPermissionsProvider>
-    </ContainerInner>
+      </ListPageLayout>
+    </ExpiryPermissionsProvider>
   );
 }

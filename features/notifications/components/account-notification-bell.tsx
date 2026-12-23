@@ -7,6 +7,7 @@ import { useState, useTransition } from 'react';
 import { BellPopover } from '@/features/global/components/bell-popover/bell-popover';
 import { NotificationListRow } from '@/features/global/components/bell-popover/notification-list-row';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { markNotificationReadAction } from '@/features/notifications/actions/mark-notification-read.action';
 import { markNotificationsReadAction } from '@/features/notifications/actions/mark-notifications-read.action';
 import type { AccountNotificationBellProps, NotificationItem, NotificationsData } from '@/features/notifications/types/notification.types';
@@ -68,7 +69,7 @@ function NotificationsPanel({
   };
 
   if (data.items.length === 0) {
-    return <p className="text-sm text-muted-foreground text-center py-4">{t('empty')}</p>;
+    return <Text size="xs" align="center" className="py-4">{t('empty')}</Text>;
   }
 
   return (
@@ -109,7 +110,7 @@ export function AccountNotificationBell({ data: initialData }: AccountNotificati
     : t('ariaLabel');
 
   return (
-    <BellPopover count={data.unreadCount} ariaLabel={ariaLabel} title={t('title')} closeLabel={t('close')}>
+    <BellPopover count={data.unreadCount} ariaLabel={ariaLabel} title={t('title')} description={t('description')} closeLabel={t('close')}>
       {(close) => <NotificationsPanel data={data} onDataChange={setData} onClose={close} t={t} />}
     </BellPopover>
   );

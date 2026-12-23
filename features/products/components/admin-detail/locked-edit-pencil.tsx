@@ -39,10 +39,9 @@ export function LockedEditPencil({ title, description, action }: LockedEditPenci
 
   return (
     <>
-      <PopoverDrawer title={title} closeLabel={t("close")} contentClassName="w-80" trigger={pencil}>
+      <PopoverDrawer title={title} description={description} closeLabel={t("close")} contentClassName="w-80" trigger={pencil}>
         {(close) => (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">{description}</p>
             {action && (
               <Button
                 onClick={() => {
@@ -63,6 +62,7 @@ export function LockedEditPencil({ title, description, action }: LockedEditPenci
           subdomain={action.subdomain}
           canManageStock={action.canManageStock}
           section={action.section}
+          // Exception: hidden trigger (no UI) that the code clicks to open the form, like the keyboard-shortcuts one
           trigger={<button ref={formTriggerRef} type="button" hidden aria-hidden tabIndex={-1} />}
         />
       )}

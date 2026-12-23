@@ -1,45 +1,35 @@
-import { getActivityLogsAction } from '@/features/activity-log/actions';
+import { unstable_rethrow } from 'next/navigation';
+
 import { ActivityLogContainer } from '@/features/activity-log/components/activity-log-container';
-import type { ActivityLogFetcherProps } from '@/features/activity-log/types';
-import { parseActivityLogParams } from '@/features/activity-log/utils';
+import type { ActivityLogFetcherProps, LoadedActivityLogPage } from '@/features/activity-log/types';
+import { loadActivityLogPage } from '@/features/activity-log/utils/load-activity-log-page';
 import { ErrorState } from '@/features/global/components/error-state/error-state';
 
 /**
  * ActivityLogFetcher Component
  *
- * Async Server Component that parses URL search params, calls the
- * getActivityLogsAction, and renders ActivityLogContainer with initial
- * data. Designed to be wrapped in a <Suspense> boundary.
+ * Async Server Component that reads the list URL (search, type, dates, page, page size), loads
+ * that page of activity (`loadActivityLogPage`: valid page sizes only, a stale page clamped to the
+ * last one) and renders ActivityLogContainer with it and the effective page. Designed to be
+ * wrapped in a <Suspense> boundary.
  *
  * On error, renders the global ErrorState with a retry button.
  */
-export async function ActivityLogFetcher({
-  storeId,
-  subdomain,
-  searchParams,
-}: ActivityLogFetcherProps) {
-  const { search, entityType, dateFrom, dateTo, page, pageSize } =
-    parseActivityLogParams(searchParams);
-
-  const result = await getActivityLogsAction({
-    storeId,
-    search: search || undefined,
-    entityType: entityType || undefined,
-    dateFrom: dateFrom || undefined,
-    dateTo: dateTo || undefined,
-    page,
-    pageSize,
-  });
-
-  if (result.hasError || !result.payload) {
+export async function ActivityLogFetcher({ storeId, subdomain, searchParams }: ActivityLogFetcherProps) {
+  let loaded: LoadedActivityLogPage;
+  try {
+    loaded = await loadActivityLogPage(storeId, searchParams);
+  } catch (error) {
+    unstable_rethrow(error);
     return <ErrorState />;
   }
 
   return (
     <ActivityLogContainer
-      initialEntries={result.payload.entries}
-      initialTotal={result.payload.total}
-      storeId={storeId}
+      initialEntries={loaded.entries}
+      initialTotal={loaded.total}
+      page={loaded.page}
+      pageSize={loaded.pageSize}
       subdomain={subdomain}
     />
   );

@@ -19,7 +19,8 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import type { ClaimedOrdersBannerProps } from '@/features/auth/types/components'
-import { Button } from '@/features/shadcn/components/ui/button'
+import { Button } from '@/features/global/components/button/button'
+import { Text } from '@/features/global/components/typography/text/text'
 
 export function ClaimedOrdersBanner({ claimedCount }: ClaimedOrdersBannerProps) {
   const t = useTranslations('storefront.myOrders.claimedOrdersBanner')
@@ -32,23 +33,23 @@ export function ClaimedOrdersBanner({ claimedCount }: ClaimedOrdersBannerProps) 
       {/* Dismiss button */}
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-sm"
         onClick={() => setDismissed(true)}
         aria-label={t('closeAria')}
-        className="absolute right-2 top-2 h-7 w-7 text-muted-foreground hover:text-foreground"
+        className="absolute right-2 top-2"
       >
-        <X className="h-4 w-4" />
+        <X />
       </Button>
 
       <div className="flex flex-col gap-3 pr-8 sm:flex-row sm:items-center sm:justify-between">
         {/* Message */}
         <div className="space-y-0.5">
-          <p className="text-sm font-semibold">
+          <Text size="xs" tone="inherit" weight="semibold">
             {t('message', { count: claimedCount })}
-          </p>
-          <p className="text-xs text-muted-foreground">
+          </Text>
+          <Text size="caption">
             {t('description')}
-          </p>
+          </Text>
         </div>
 
         {/* CTA — scrolls to the order list section */}

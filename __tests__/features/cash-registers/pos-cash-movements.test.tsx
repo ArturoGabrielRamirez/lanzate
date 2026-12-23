@@ -53,7 +53,7 @@ let suppliersImpl: (storeId: string, query: string) => Promise<ServerResponse<st
 const listCashSupplierNamesAction = mock((storeId: string, query: string) => suppliersImpl(storeId, query))
 mock.module('@/features/cash-registers/actions/list-cash-supplier-names.action', () => ({ listCashSupplierNamesAction }))
 
-mock.module('sonner', () => ({ toast: { error: () => {}, success: () => {}, warning: () => {} } }))
+mock.module('sonner', () => ({ toast: { error: () => {}, success: () => {}, warning: () => {}, promise: (p: Promise<unknown>, opts: { success?: (r: unknown) => string; error?: (e: Error) => string }) => { p.then((r) => { opts.success?.(r); }).catch((e) => { opts.error?.(e); }); return p }, } }))
 
 const money = (amount: number) => formatCurrency(amount).replace(/\s+/g, ' ')
 const tDialog = messages.store.cashRegisters.movementDialog
@@ -418,6 +418,8 @@ describe('CashMovementList', () => {
     expect(voidCashMovementAction).not.toHaveBeenCalled()
 
     fireEvent.change(view.getByLabelText(/^Motivo/), { target: { value: 'Duplicado' } })
+    // The global Form keeps the submit disabled while a field has an error: wait for it to clear
+    await waitFor(() => expect(view.queryByText(messages.errors.required)).toBeNull())
     fireEvent.click(view.getByRole('button', { name: messages.store.cashRegisters.voidMovementDialog.submit }))
     await waitFor(() => expect(voidCashMovementAction).toHaveBeenCalledTimes(1))
     expect(voidCashMovementAction.mock.calls[0][0]).toEqual({ movementId: 'm1', reason: 'Duplicado' })

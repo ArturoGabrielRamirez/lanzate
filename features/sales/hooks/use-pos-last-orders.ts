@@ -10,10 +10,11 @@ import type { PosLastOrder } from '@/features/sales/types/pos.types'
  * The POS's "últimas órdenes" widget (cash registers §6.1, R-11). Reloads when
  * the store changes, when the POS's shift changes (`cashShiftId`, only a
  * reload key: the server decides the scope on its own) and after every sale
- * (`POS_SALE_COMPLETED_EVENT`). An answer that arrives after a newer request
+ * (`POS_SALE_COMPLETED_EVENT`). While `enabled` is false nothing is requested and the event is
+ * not listened to (the POS turns it on once it is ready to sell; it then loads fresh). An answer that arrives after a newer request
  * is dropped; a failed one (no network, server error) keeps the rows shown.
  */
-export function usePosLastOrders(storeId: string | null, cashShiftId: string | null = null) {
+export function usePosLastOrders(storeId: string | null, cashShiftId: string | null = null, enabled = true) {
   const [lastOrders, setLastOrders] = useState<PosLastOrder[]>([])
   const [isPending, startTransition] = useTransition()
   const requestRef = useRef(0)
@@ -33,12 +34,15 @@ export function usePosLastOrders(storeId: string | null, cashShiftId: string | n
     })
   }, [storeId])
 
-  useEffect(() => { fetch() }, [fetch, cashShiftId])
+  useEffect(() => {
+    if (enabled) fetch()
+  }, [fetch, cashShiftId, enabled])
 
   useEffect(() => {
+    if (!enabled) return
     window.addEventListener(POS_SALE_COMPLETED_EVENT, fetch)
     return () => window.removeEventListener(POS_SALE_COMPLETED_EVENT, fetch)
-  }, [fetch])
+  }, [fetch, enabled])
 
   return { lastOrders, isPending, refresh: fetch }
 }

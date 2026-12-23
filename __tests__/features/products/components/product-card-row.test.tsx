@@ -135,3 +135,14 @@ describe('ProductCardRow pencils', () => {
     expect(stockPencil().length).toBe(2);
   });
 });
+
+describe('ProductCardRow variants title (stage 4: it keeps its own title)', () => {
+  const talle = (value: string) => [{ value, attribute: { name: 'Talle', type: 'TEXT' } }];
+
+  it('the part that unfolds says "Variantes del producto · N", not the detail title', () => {
+    renderRow(makeProduct([makeVariant('v1', { attributeValues: talle('S') }), makeVariant('v2', { attributeValues: talle('M') })]));
+
+    expect(screen.getByText('Variantes del producto · 2')).toBeTruthy();
+    expect(screen.queryByText(/lo que se vende/)).toBeNull();
+  });
+});

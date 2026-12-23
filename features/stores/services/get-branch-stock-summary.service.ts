@@ -8,10 +8,12 @@
  * requiring JS-level comparison since lowStockThreshold varies per inventory record.
  */
 
+import { cache } from "react";
+
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 import type { BranchStockSummaryData } from '@/features/stores/types/branch-detail.types';
 
-export async function getBranchStockSummaryService(branchId: string): Promise<BranchStockSummaryData> {
+async function loadBranchStockSummary(branchId: string): Promise<BranchStockSummaryData> {
     const rows = await getBranchStockSummaryData(branchId);
 
     let totalUnits = 0;
@@ -37,3 +39,6 @@ export async function getBranchStockSummaryService(branchId: string): Promise<Br
         outOfStockItems,
     };
 }
+
+/** Cached per request: the details card and the summary card of the branch page both ask for it. */
+export const getBranchStockSummaryService = cache(loadBranchStockSummary);

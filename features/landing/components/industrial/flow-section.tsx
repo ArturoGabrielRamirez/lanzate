@@ -4,6 +4,7 @@ import { Check } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
+import { Text } from '@/features/global/components/typography/text/text';
 import { Reveal } from '@/features/landing/components/industrial/reveal';
 import { SectionShell } from '@/features/landing/components/industrial/section-shell';
 import type { FlowSectionProps } from '@/features/landing/types/industrial-landing.types';
@@ -46,7 +47,7 @@ export function FlowSection({ flow }: FlowSectionProps) {
     <SectionShell id="flujo" eyebrow={flow.eyebrow}>
       <Reveal className="mb-16 max-w-2xl">
         <h2 className="text-balance text-3xl font-semibold text-foreground md:text-4xl">{flow.title}</h2>
-        <p className="mt-3 text-muted-foreground">{flow.subtitle}</p>
+        <Text size="inherit" tone="muted" className="mt-3">{flow.subtitle}</Text>
       </Reveal>
 
       <div
@@ -66,9 +67,9 @@ export function FlowSection({ flow }: FlowSectionProps) {
               <h3 className={cn('text-lg font-semibold text-foreground transition-opacity duration-500', lit ? 'opacity-100' : 'opacity-40')}>
                 {step.title}
               </h3>
-              <p className={cn('text-sm text-muted-foreground transition-opacity duration-500', lit ? 'opacity-100' : 'opacity-40')}>
+              <Text size="xs" className={cn('transition-opacity duration-500', lit ? 'opacity-100' : 'opacity-40')}>
                 {step.description}
-              </p>
+              </Text>
             </Reveal>
           );
         })}

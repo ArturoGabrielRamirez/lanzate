@@ -1,16 +1,18 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Lock, Pencil, StoreIcon } from "lucide-react";
+import { Info, Lock, Pencil, StoreIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
+import { Item } from "@/features/global/components/item/item";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { slugify } from "@/features/global/utils";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
+import { StoreBranchHelpDialog } from "@/features/stores/components/create-store-form/store-branch-help-dialog";
 import { createStoreSchema } from "@/features/stores/schemas/schemaFactory";
 import type { CreateStoreBasicInfo } from "@/features/stores/types/create-store-form.types";
 
@@ -22,6 +24,7 @@ import type { CreateStoreBasicInfo } from "@/features/stores/types/create-store-
  */
 export function StoreBasicInfoStep() {
     const tForm = useTranslations("store.create.form");
+    const tBranch = useTranslations("onboarding.guides.storeBranch");
     const { values, setValues, setStepValid } = useCreateStoreContext();
     const { basicInfo } = values;
 
@@ -57,6 +60,21 @@ export function StoreBasicInfoStep() {
     return (
         <FormProvider {...methods}>
             <div className="space-y-4">
+                {/* One alert: the "only the name is required" note and the main branch note, with the "?" of the branch */}
+                <Item
+                    layout="horizontal"
+                    size="sm"
+                    padding="sm"
+                    rounded="none"
+                    iconRounded="none"
+                    variant="warning"
+                    icon={<Info className="h-4 w-4" />}
+                    iconVariant="warning"
+                    description={tBranch.rich("note", { b: (chunks) => <strong>{chunks}</strong> })}
+                    descriptionClassName="whitespace-normal overflow-visible"
+                    suffix={<StoreBranchHelpDialog />}
+                />
+
                 <InputField
                     name="name"
                     label={tForm("fields.name.label")}

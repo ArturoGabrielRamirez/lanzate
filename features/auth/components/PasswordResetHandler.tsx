@@ -9,10 +9,10 @@ import type {
   PasswordResetHandlerState,
   PasswordResetHandlerErrorInfo,
 } from "@/features/auth/types/components";
+import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import { Spinner } from "@/features/global/components/spinner/spinner";
 import { Text } from "@/features/global/components/typography/text/text";
-import { Button } from "@/features/shadcn/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -43,6 +43,29 @@ export function PasswordResetHandler() {
 
   useEffect(() => {
     async function handleHash() {
+      // New flow: /auth/confirm already verified the link and left the session in cookies
+      const search = new URLSearchParams(window.location.search);
+      const queryError = search.get("error");
+      if (queryError) {
+        setErrorInfo({
+          message: queryError === "expired" ? t("error.expiredLink") : t("error.invalidToken"),
+          showRequestLink: true,
+        });
+        setState("error");
+        return;
+      }
+      if (search.get("recovery") === "1") {
+        const { data } = await createClient().auth.getSession();
+        if (data.session) {
+          setState("success");
+        } else {
+          setErrorInfo({ message: t("error.expiredLink"), showRequestLink: true });
+          setState("error");
+        }
+        return;
+      }
+
+      // Older links: tokens come in the URL hash
       const hash = window.location.hash.slice(1); // remove leading '#'
 
       if (!hash) {
@@ -131,7 +154,7 @@ export function PasswordResetHandler() {
         aria-label={t("loading")}
       >
         <Spinner size="lg" className="text-primary" />
-        <Text size="sm" className="text-muted-foreground">
+        <Text size="sm" weight="normal" tone="muted">
           {t("loading")}
         </Text>
       </div>

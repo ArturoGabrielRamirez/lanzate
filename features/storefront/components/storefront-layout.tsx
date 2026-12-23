@@ -15,6 +15,7 @@ import {
     THEME_BORDER_RADIUS_MAP,
     THEME_FONT_FAMILY_MAP,
 } from '@/features/storefront/constants/theme-css-maps.constants';
+import '@/features/storefront/styles/storefront.css';
 import type { StorefrontLayoutProps } from '@/features/storefront/types/storefront.types';
 
 export function StorefrontLayout({

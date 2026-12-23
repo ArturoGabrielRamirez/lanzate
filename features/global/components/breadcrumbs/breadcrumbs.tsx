@@ -1,7 +1,7 @@
 import Link from "next/link"
 import * as React from "react"
 
-import type { BreadcrumbEntry } from "@/features/global/types/page-header.types"
+import type { BreadcrumbEntry } from "@/features/global/types/breadcrumb.types"
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -69,7 +69,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
             {/* Ellipsis — mobile only */}
             <BreadcrumbSeparator className="sm:hidden" />
             <BreadcrumbItem className="sm:hidden">
-              <BreadcrumbEllipsis />
+              <BreadcrumbEllipsis className="size-3.5 [&>svg]:size-3.5" />
             </BreadcrumbItem>
 
             {/* Last item — always visible */}

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, mock } from 'bun:test';
 import { PREVIEW_STORE_ID_FOR_TESTS } from '@/__tests__/helpers/cash-release-flag';
 import { render } from '@/__tests__/helpers/render-with-intl';
 import type { SidebarAccessContext, StoreEmployeePermissions } from '@/features/employees/types/employee.types';
+import type { SubNavLabels } from '@/features/stores/types/sidebar.types';
 
 mock.module('react-hotkeys-hook', () => ({
   useHotkeys: () => {},
@@ -17,7 +18,7 @@ mock.module('@/features/landing/components/industrial/blueprint-frame', () => ({
   BlueprintFrame: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-mock.module('@/features/shadcn/components/ui/tooltip', () => ({
+mock.module('@/features/global/components/tooltip/tooltip', () => ({
   TooltipProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   Tooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   TooltipTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -25,7 +26,7 @@ mock.module('@/features/shadcn/components/ui/tooltip', () => ({
 }));
 
 mock.module('@/features/global/hooks/use-bottom-nav', () => ({
-  useBottomNav: () => ({ setActivePanel: mock() }),
+  useBottomNav: () => ({}),
 }));
 
 const previewStoreId = PREVIEW_STORE_ID_FOR_TESTS;
@@ -42,15 +43,15 @@ function employeeAccess(
 }
 
 async function renderDesktopNav(storeId: string, accessContext: SidebarAccessContext) {
-  const [{ StoreSideNav }, { StoreSidebarLayout }] = await Promise.all([
+  const [{ StoreSideNav }, { SectionSidebarLayout }] = await Promise.all([
     import('@/features/stores/components/store-side-nav'),
-    import('@/features/stores/components/store-sidebar-layout'),
+    import('@/features/global/components/section-sidebar-layout/section-sidebar-layout'),
   ]);
 
   return render(
-    <StoreSidebarLayout initialCollapsed={false}>
+    <SectionSidebarLayout initialCollapsed={false}>
       <StoreSideNav subdomain="tienda" storeId={storeId} accessContext={accessContext} />
-    </StoreSidebarLayout>,
+    </SectionSidebarLayout>,
     { pathname: '/stores/tienda/operations' },
   );
 }
@@ -78,6 +79,28 @@ describe('cash-registers menu visibility', () => {
     expect(getAllByRole('link', { name: 'Cajas' }).length).toBeGreaterThan(0);
   });
 
+  it('shows "Historial de turnos" to a supervisor, linking to its own page', async () => {
+    const { getAllByRole } = await renderDesktopNav(
+      previewStoreId,
+      employeeAccess({ can_manage_branches: false, can_supervise_cash_registers: true }),
+    );
+
+    expect(
+      getAllByRole('link', { name: 'Historial de turnos' }).some(
+        (link) => link.getAttribute('href') === '/es/stores/tienda/operations/cash-shifts',
+      ),
+    ).toBe(true);
+  });
+
+  it('hides "Historial de turnos" from a branch manager who does not supervise (the history is for supervisors)', async () => {
+    const { queryAllByRole } = await renderDesktopNav(
+      previewStoreId,
+      employeeAccess({ can_manage_branches: true, can_supervise_cash_registers: false }),
+    );
+
+    expect(queryAllByRole('link', { name: 'Historial de turnos' })).toHaveLength(0);
+  });
+
   it('shows the desktop entry to the owner of a preview store', async () => {
     const { getAllByRole } = await renderDesktopNav(previewStoreId, {
       isOwner: true,
@@ -101,31 +124,30 @@ describe('cash-registers menu visibility', () => {
     expect(ownerOutsidePreview.queryAllByRole('link', { name: 'Cajas' })).toHaveLength(0);
   });
 
-  it('shows the mobile entry only when its permission-and-flag gate is enabled', async () => {
-    const { OperationsActionsPanel } = await import(
-      '@/features/stores/components/bottom-nav/operations-actions-panel'
-    );
+  it('shows the mobile toolbar entry only when its permission-and-flag gate is enabled', async () => {
+    const { buildStoreFloatingNavConfig } = await import('@/features/stores/constants/floating-nav-store.config');
+    const subNav = new Proxy({}, { get: (_t, key) => String(key) }) as SubNavLabels;
     const labels = {
-      home: 'Inicio',
-      branches: 'Sucursales',
-      cashRegisters: 'Cajas',
-      suppliers: 'Proveedores',
-      supplierOrders: 'Pedidos a proveedores',
+      myStore: 'myStore', products: 'products', orders: 'orders', history: 'history',
+      analytics: 'analytics', settings: 'settings', newSale: 'newSale', subNav,
+    };
+    const myStoreHrefs = (storeId: string, accessContext: SidebarAccessContext) => {
+      const { options } = buildStoreFloatingNavConfig({
+        storeBase: '/stores/tienda', segment: 'operations', subsegment: '', subsubsegment: '',
+        labels, storeId, accessContext,
+      });
+      const myStore = options.find((o) => o.id === 'store-operations');
+      return myStore?.kind === 'menu' ? myStore.entries.map((e) => (e.kind === 'link' ? e.href : undefined)) : [];
     };
 
-    const visible = render(
-      <OperationsActionsPanel storeBase="/stores/tienda" labels={labels} showCashRegisters />,
-      { pathname: '/stores/tienda/operations' },
+    expect(
+      myStoreHrefs(previewStoreId, employeeAccess({ can_manage_branches: false, can_supervise_cash_registers: true })),
+    ).toContain('/stores/tienda/operations/cash-registers');
+    expect(
+      myStoreHrefs(previewStoreId, employeeAccess({ can_manage_branches: false, can_supervise_cash_registers: false })),
+    ).not.toContain('/stores/tienda/operations/cash-registers');
+    expect(myStoreHrefs('store-outside-preview', { isOwner: true, permissions: null })).not.toContain(
+      '/stores/tienda/operations/cash-registers',
     );
-    expect(visible.getByRole('link', { name: 'Cajas' }).getAttribute('href')).toBe(
-      '/es/stores/tienda/operations/cash-registers',
-    );
-    visible.unmount();
-
-    const hidden = render(
-      <OperationsActionsPanel storeBase="/stores/tienda" labels={labels} showCashRegisters={false} />,
-      { pathname: '/stores/tienda/operations' },
-    );
-    expect(hidden.queryByRole('link', { name: 'Cajas' })).toBeNull();
   });
 });

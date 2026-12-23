@@ -1,5 +1,6 @@
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
+import { DEFAULT_PAGE_SIZE } from '@/features/global/constants';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 export function NotificationsPageSkeleton() {
@@ -29,7 +30,7 @@ export function NotificationsPageSkeleton() {
       </IndustrialTableShell>
 
       <div className="mt-auto pt-4 border-t border-border/40">
-        <ListPagination currentPage={1} pageSize={20} totalItems={0} isLoading={true} />
+        <ListPagination currentPage={1} pageSize={DEFAULT_PAGE_SIZE} totalItems={0} isLoading={true} />
       </div>
     </div>
   );

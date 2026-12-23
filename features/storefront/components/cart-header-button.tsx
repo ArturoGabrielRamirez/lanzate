@@ -11,8 +11,8 @@
 import { ShoppingCart } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { Badge } from '@/features/shadcn/components/ui/badge'
-import { Button } from '@/features/shadcn/components/ui/button'
+import { StorefrontBadge } from '@/features/storefront/components/ui/storefront-badge'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
 import { useCart } from '@/features/storefront/context/cart-context'
 import type { CartHeaderButtonProps } from '@/features/storefront/types/cart.types'
 
@@ -23,26 +23,22 @@ export function CartHeaderButton({ className }: CartHeaderButtonProps) {
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
 
   return (
-    <Button
+    <StorefrontButton
       variant="ghost"
       size="icon"
       className={`relative ${className ?? ''}`}
       onClick={openCart}
       aria-label={t('title')}
     >
-      <ShoppingCart className="h-5 w-5" style={{ color: 'var(--sf-text)' }} />
+      <ShoppingCart className="h-5 w-5" />
       {totalItems > 0 && (
-        <Badge
+        <StorefrontBadge
           className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full p-0 text-xs"
-          style={{
-            backgroundColor: 'var(--sf-primary)',
-            color: '#fff',
-          }}
           aria-hidden="true"
         >
           {totalItems > 99 ? '99+' : totalItems}
-        </Badge>
+        </StorefrontBadge>
       )}
-    </Button>
+    </StorefrontButton>
   )
 }

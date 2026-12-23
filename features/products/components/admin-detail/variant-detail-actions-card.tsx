@@ -1,18 +1,14 @@
 "use client";
 
-import { ArrowLeftRight, ExternalLink, Pencil, PackagePlus, SlidersHorizontal, Trash2, Zap } from "lucide-react";
+import { ArrowLeftRight, ExternalLink, Pencil, PackagePlus, SlidersHorizontal, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { DetailActionsCard } from "@/features/global/components/detail-actions-card";
 import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
 import { PopoverDrawer } from "@/features/global/components/popover-drawer/popover-drawer";
 import { CreateBatchDialog } from "@/features/product-expiry/components/create-batch-dialog";
@@ -106,154 +102,146 @@ export function VariantDetailActionsCard({
   }
 
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided className="group">
-      <BaseCardHeader
-        icon={
-          <span className="opacity-70 transition-opacity group-hover:opacity-100">
-            <Zap className="size-4" />
-          </span>
-        }
-        title={
-          <span className="opacity-70 transition-opacity group-hover:opacity-100">
-            {t(VARIANT_DETAIL_MESSAGES.ACTIONS_TITLE)}
-          </span>
-        }
-      />
-      <BaseCardContent className="flex flex-col gap-2">
-        {/* An archived variant can't be edited or deleted again (its SKU was freed) */}
-        {canEdit && !variant.isArchived && (
-          <EditVariantDialog
-            variantId={variant.id}
-            storeId={product.storeId}
-            productId={product.id}
-            trigger={
-              <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<Pencil className="size-3.5" />}>
-                {t(VARIANT_DETAIL_MESSAGES.EDIT_BUTTON)}
-              </Button>
+    <DetailActionsCard
+      title={t(VARIANT_DETAIL_MESSAGES.ACTIONS_TITLE)}
+      dialogs={
+        <>
+          {/* Eliminar variante / convertir a producto simple */}
+          <ConfirmDialog
+            open={isDeleteOpen}
+            onOpenChange={setIsDeleteOpen}
+            title={
+              variant.isLastVariant
+                ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_TITLE)
+                : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_TITLE)
             }
-          />
-        )}
-        {/* An unlimited variant has no stock to move; an archived one keeps it at 0 */}
-        {canManageStock && variant.isStockTracked && !variant.isArchived && (
-          <TransferStockDialog
-            context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
-            storeId={product.storeId}
-            trigger={
-              <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<ArrowLeftRight className="size-3.5" />}>
-                {t(VARIANT_DETAIL_MESSAGES.TRANSFER_BUTTON)}
-              </Button>
-            }
-          />
-        )}
-        {/* Lotes-tracked stock moves through "Cargar lote", never a direct adjustment */}
-        {canManageStock && !product.tracksExpiry && variant.isStockTracked && !variant.isArchived && (
-          <PopoverDrawer
-            title={t("products.stockAdjust.title")}
-            trigger={
-              <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<SlidersHorizontal className="size-3.5" />}>
-                {t("products.stockAdjust.edit")}
-              </Button>
-            }
-          >
-            {(close) => (
-              <StockAdjustForm
-                variant={variant}
-                storeId={product.storeId}
-                onAdjusted={() => router.refresh()}
-                onDone={close}
-              />
+            description={withSaleEventNotice(
+              variant.isLastVariant
+                ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_DESCRIPTION)
+                : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_DESCRIPTION),
+              variantSaleEventNotice,
             )}
-          </PopoverDrawer>
-        )}
-        {canManageStock && product.tracksExpiry && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="justify-start w-full"
-            startIcon={<PackagePlus className="size-3.5" />}
-            onClick={() => setIsAddBatchOpen(true)}
-          >
-            {t(VARIANT_DETAIL_MESSAGES.ADD_BATCH_BUTTON)}
-          </Button>
-        )}
-        <Button variant="outline" size="sm" className="justify-start" startIcon={<ExternalLink className="size-3.5" />} asChild>
-          <Link href={productHref}>{t(VARIANT_DETAIL_MESSAGES.VIEW_PRODUCT_BUTTON)}</Link>
-        </Button>
-        {canEdit && (
-          <EditProductForm
-            productId={product.id}
-            storeId={product.storeId}
-            subdomain={subdomain}
-            canManageStock={canManageStock}
-            trigger={
-              <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<Pencil className="size-3.5" />}>
-                {t(VARIANT_DETAIL_MESSAGES.EDIT_PRODUCT_BUTTON)}
-              </Button>
+            cancelLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
+            confirmLabel={
+              variant.isLastVariant
+                ? t(VARIANT_DETAIL_MESSAGES.CONVERT_TO_SIMPLE_ACTION)
+                : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)
             }
+            variant={variant.isLastVariant ? "default" : "destructive"}
+            isPending={isDeleting}
+            onConfirm={handleDelete}
           />
-        )}
-        {canDelete && !variant.isArchived && (
-          <Button
+
+          {/* Eliminar producto (caso producto simple) */}
+          <ConfirmDialog
+            open={isDeleteProductOpen}
+            onOpenChange={setIsDeleteProductOpen}
+            title={t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_TITLE)}
+            description={withSaleEventNotice(t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION), productSaleEventNotice)}
+            cancelLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
+            confirmLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)} confirmAction="delete"
             variant="destructive"
-            size="sm"
-            className="justify-start"
-            startIcon={<Trash2 className="size-3.5" />}
-            onClick={openDeleteDialog}
-          >
-            {deleteLabel}
-          </Button>
-        )}
-      </BaseCardContent>
+            isPending={isPendingDelete || isOptimisticallyDeleting}
+            onConfirm={handleDeleteProduct}
+          />
 
-      {/* Eliminar variante / convertir a producto simple */}
-      <ConfirmDialog
-        open={isDeleteOpen}
-        onOpenChange={setIsDeleteOpen}
-        title={
-          variant.isLastVariant
-            ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_TITLE)
-            : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_TITLE)
-        }
-        description={withSaleEventNotice(
-          variant.isLastVariant
-            ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_DESCRIPTION)
-            : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_DESCRIPTION),
-          variantSaleEventNotice,
-        )}
-        cancelLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
-        confirmLabel={
-          variant.isLastVariant
-            ? t(VARIANT_DETAIL_MESSAGES.CONVERT_TO_SIMPLE_ACTION)
-            : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)
-        }
-        variant={variant.isLastVariant ? "default" : "destructive"}
-        isPending={isDeleting}
-        onConfirm={handleDelete}
-      />
-
-      {/* Eliminar producto (caso producto simple) */}
-      <ConfirmDialog
-        open={isDeleteProductOpen}
-        onOpenChange={setIsDeleteProductOpen}
-        title={t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_TITLE)}
-        description={withSaleEventNotice(t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION), productSaleEventNotice)}
-        cancelLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
-        confirmLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)}
-        variant="destructive"
-        isPending={isPendingDelete || isOptimisticallyDeleting}
-        onConfirm={handleDeleteProduct}
-      />
-
-      {canManageStock && product.tracksExpiry && (
-        <CreateBatchDialog
-          storeId={product.storeId}
-          subdomain={subdomain}
-          productId={product.id}
+          {canManageStock && product.tracksExpiry && (
+            <CreateBatchDialog
+              storeId={product.storeId}
+              subdomain={subdomain}
+              productId={product.id}
+              variantId={variant.id}
+              open={isAddBatchOpen}
+              onOpenChange={setIsAddBatchOpen}
+            />
+          )}
+        </>
+      }
+    >
+      {/* An archived variant can't be edited or deleted again (its SKU was freed) */}
+      {canEdit && !variant.isArchived && (
+        <EditVariantDialog
           variantId={variant.id}
-          open={isAddBatchOpen}
-          onOpenChange={setIsAddBatchOpen}
+          storeId={product.storeId}
+          productId={product.id}
+          trigger={
+            <Button variant="outline" size="sm" startIcon={<Pencil className="size-3.5" />}>
+              {t(VARIANT_DETAIL_MESSAGES.EDIT_BUTTON)}
+            </Button>
+          }
         />
       )}
-    </BaseCard>
+      {/* An unlimited variant has no stock to move; an archived one keeps it at 0 */}
+      {canManageStock && variant.isStockTracked && !variant.isArchived && (
+        <TransferStockDialog
+          context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
+          storeId={product.storeId}
+          trigger={
+            <Button variant="outline" size="sm" startIcon={<ArrowLeftRight className="size-3.5" />}>
+              {t(VARIANT_DETAIL_MESSAGES.TRANSFER_BUTTON)}
+            </Button>
+          }
+        />
+      )}
+      {/* Lotes-tracked stock moves through "Cargar lote", never a direct adjustment */}
+      {canManageStock && !product.tracksExpiry && variant.isStockTracked && !variant.isArchived && (
+        <PopoverDrawer
+          title={t("products.stockAdjust.title")}
+          description={t("products.stockAdjust.description")}
+          trigger={
+            <Button variant="outline" size="sm" startIcon={<SlidersHorizontal className="size-3.5" />}>
+              {t("products.stockAdjust.edit")}
+            </Button>
+          }
+        >
+          {(close) => (
+            <StockAdjustForm
+              variant={variant}
+              storeId={product.storeId}
+              onAdjusted={() => router.refresh()}
+              onDone={close}
+            />
+          )}
+        </PopoverDrawer>
+      )}
+      {canManageStock && product.tracksExpiry && (
+        <Button
+          variant="outline"
+          size="sm"
+         
+          startIcon={<PackagePlus className="size-3.5" />}
+          onClick={() => setIsAddBatchOpen(true)}
+        >
+          {t(VARIANT_DETAIL_MESSAGES.ADD_BATCH_BUTTON)}
+        </Button>
+      )}
+      <Button variant="outline" size="sm" startIcon={<ExternalLink className="size-3.5" />} asChild>
+        <Link href={productHref}>{t(VARIANT_DETAIL_MESSAGES.VIEW_PRODUCT_BUTTON)}</Link>
+      </Button>
+      {canEdit && (
+        <EditProductForm
+          productId={product.id}
+          storeId={product.storeId}
+          subdomain={subdomain}
+          canManageStock={canManageStock}
+          trigger={
+            <Button variant="outline" size="sm" startIcon={<Pencil className="size-3.5" />}>
+              {t(VARIANT_DETAIL_MESSAGES.EDIT_PRODUCT_BUTTON)}
+            </Button>
+          }
+        />
+      )}
+      {canDelete && !variant.isArchived && (
+        <Button
+          variant="destructive"
+          size="sm"
+         
+          startIcon={<Trash2 className="size-3.5" />}
+          onClick={openDeleteDialog}
+        >
+          {deleteLabel}
+        </Button>
+      )}
+    </DetailActionsCard>
   );
 }

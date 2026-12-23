@@ -97,9 +97,10 @@ export function ProductFormContent({
           currentStep={step}
           onStepChange={setStep}
           onFinalStepCompleted={onComplete}
-          onExitFlow={handleExitFlow}
-          onCancel={onCancelFlow}
-          onDestructiveCancel={onDestructiveCancel}
+          // Only a real previous screen makes Back show on step 1 (create: back to the method choice);
+          // editing has none, so step 1 has no Back. Cancel: discard the flow when creating, close when editing
+          onExitFlow={onExitFlow}
+          onCancel={onCancelFlow ?? onDestructiveCancel ?? closeDialog}
           stepValidation={isStepValid}
           isSubmitting={isSubmitting}
           allowStepClick
@@ -108,10 +109,7 @@ export function ProductFormContent({
             backButtonText: navigationLabels.back,
             nextButtonText: navigationLabels.next,
             completeButtonText: isSubmitting ? navigationLabels.submitting : navigationLabels.submit,
-            cancelButtonText: navigationLabels.cancel,
-            destructiveCancelButtonText: navigationLabels.destructiveCancel,
-            showBackOnFirstStep: true,
-            exitFlowTooltip: navigationLabels.exitTooltip,
+            cancelButtonText: onCancelFlow ? navigationLabels.cancel : navigationLabels.destructiveCancel ?? navigationLabels.cancel,
             hideRequiredHint: step === 3 && isPickingProductKind,
           }}
           classNames={{

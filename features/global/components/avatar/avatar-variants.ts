@@ -15,7 +15,8 @@ export const avatarContentVariants = cva(
             },
             shape: {
                 circle: "rounded-full",
-                square: "rounded-lg",
+                // Same 4px as the form fields and buttons (see baseSurfaceSizeVariants "control")
+                square: "rounded-[4px]",
             },
         },
         defaultVariants: {
@@ -37,7 +38,7 @@ export const avatarVariants = cva(
             },
             shape: {
                 circle: "rounded-full",
-                square: "rounded-xl",
+                square: "rounded-[4px]",
             },
             status: {
                 none: "",

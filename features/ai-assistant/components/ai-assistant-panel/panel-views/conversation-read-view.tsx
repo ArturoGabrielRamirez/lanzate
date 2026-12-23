@@ -17,6 +17,7 @@
  */
 
 import { ArrowLeft } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { loadConversationHistoryAction } from '@/features/ai-assistant/actions/load-conversation-history.action';
@@ -25,25 +26,27 @@ import type { ChatMessage, ConversationReadViewProps } from '@/features/ai-assis
 import { mapAiMessageToChatMessage } from '@/features/ai-assistant/utils';
 import { Button } from '@/features/global/components/button/button';
 import { Spinner } from '@/features/global/components/spinner/spinner';
+import { Text } from '@/features/global/components/typography/text/text';
 
 export function ConversationReadView({ conversationId, onBack }: ConversationReadViewProps) {
+  const t = useTranslations('aiAssistant');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
       setIsLoading(true);
-      setErrorMessage(null);
+      setHasError(false);
 
       const result = await loadConversationHistoryAction({ conversationId });
 
       if (cancelled) return;
 
       if (result.hasError) {
-        setErrorMessage(result.message);
+        setHasError(true);
       } else {
         setMessages(result.payload!.messages.map(mapAiMessageToChatMessage));
       }
@@ -78,14 +81,14 @@ export function ConversationReadView({ conversationId, onBack }: ConversationRea
         </div>
       )}
 
-      {!isLoading && errorMessage && (
+      {!isLoading && hasError && (
         <div className="flex flex-1 items-center justify-center px-4">
-          <p className="text-xs text-destructive text-center">{errorMessage}</p>
+          <Text size="caption" tone="destructive" align="center">{t('history.loadError')}</Text>
         </div>
       )}
 
       {/* Read-only message list — no onSend callback, so no input is shown */}
-      {!isLoading && !errorMessage && (
+      {!isLoading && !hasError && (
         <ChatMessageList
           messages={messages}
           isLoading={false}

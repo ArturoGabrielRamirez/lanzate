@@ -2,18 +2,16 @@
 
 import { Mail } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 
+import { InputField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
+import { PopoverDrawer } from '@/features/global/components/popover-drawer/popover-drawer'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
+import { FocusFirstField } from '@/features/sales/components/checkout-form/item-suffixes/focus-first-field'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { isValidEmail } from '@/features/sales/utils/is-valid-email'
-import {
-  DropDrawer,
-  DropDrawerContent,
-  DropDrawerTrigger,
-} from '@/features/shadcn/components/ui/dropdrawer'
 
 /**
  * The buyer's email, required when the cart has digital products
@@ -25,7 +23,6 @@ export function DigitalEmailItem() {
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
   const [open, setOpen] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
 
   const email = values.customerEmail.trim()
   const valid = isValidEmail(email)
@@ -46,27 +43,28 @@ export function DigitalEmailItem() {
       interactive={isMobile}
       onClick={isMobile ? () => setOpen(true) : undefined}
       suffix={
-        <DropDrawer open={open} onOpenChange={setOpen}>
-          <DropDrawerTrigger asChild>
-            <SummaryEditButton aria-label={tCheckout('digital.emailLabel')} />
-          </DropDrawerTrigger>
-          <DropDrawerContent
-            onOpenAutoFocus={(e) => { e.preventDefault(); inputRef.current?.focus() }}
-            onCloseAutoFocus={(e) => e.preventDefault()}
-          >
-            <p className="mb-2 text-xs text-muted-foreground">{tCheckout('digital.emailHelp')}</p>
-            <input
-              ref={inputRef}
+        <PopoverDrawer
+          trigger={<SummaryEditButton aria-label={tCheckout('digital.emailLabel')} />}
+          title={tCheckout('digital.emailLabel')}
+          description={tCheckout('digital.emailHelp')}
+          contentClassName="w-72"
+          portal={false}
+          open={open}
+          onOpenChange={setOpen}
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={(e) => e.preventDefault()}
+        >
+          <FocusFirstField>
+            <InputField
               type="email"
               inputMode="email"
-              autoComplete="email"
+              label={tCheckout('customer.email')}
+              placeholder={tCheckout('customer.emailPlaceholder')}
               value={values.customerEmail}
               onChange={(e) => setValues({ customerEmail: e.target.value })}
-              placeholder={tCheckout('customer.emailPlaceholder')}
-              className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground outline-none focus:border-ring focus:ring-1 focus:ring-ring"
             />
-          </DropDrawerContent>
-        </DropDrawer>
+          </FocusFirstField>
+        </PopoverDrawer>
       }
     />
   )

@@ -6,9 +6,10 @@ import { useEffect, useState } from "react";
 
 import { AccessGate } from "@/features/access/components";
 import { ACCESS_PERMISSIONS } from "@/features/access/constants";
-import { Button } from "@/features/global/components/button/button";
+import { ActionButton } from "@/features/global/components/button/action-button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -63,7 +64,8 @@ export function CreateProductMethodSelectionContent({
         </DialogDescription>
       </DialogHeader>
 
-      <div className="px-1 py-2 flex flex-col gap-3">
+      <DialogBody>
+      <div className="py-2 flex flex-col gap-3">
         <RadioGroup
           value={selectedMethod}
           onValueChange={(v) => setSelectedMethod(v as CreateProductMethod)}
@@ -73,7 +75,11 @@ export function CreateProductMethodSelectionContent({
           <RadioGroupItem value="barcode" asChild>
             <Item
               layout="horizontal"
-              size="md"
+              size="sm"
+              rounded="none"
+              iconRounded="none"
+              hoverCorners
+              padding="sm"
               icon={<ScanLine className="size-5" />}
               iconVariant="primary"
               label={t("barcodeLabel")}
@@ -97,7 +103,11 @@ export function CreateProductMethodSelectionContent({
             >
               <Item
                 layout="horizontal"
-                size="md"
+                size="sm"
+                padding="sm"
+                rounded="none"
+                iconRounded="none"
+                hoverCorners
                 icon={<Camera className="size-5" />}
                 iconVariant="primary"
                 label={t("scanLabel")}
@@ -122,7 +132,11 @@ export function CreateProductMethodSelectionContent({
             >
               <Item
                 layout="horizontal"
-                size="md"
+                size="sm"
+                padding="sm"
+                rounded="none"
+                iconRounded="none"
+                hoverCorners
                 icon={<Sparkles className="size-5" />}
                 iconVariant="primary"
                 label={t("aiLabel")}
@@ -140,7 +154,11 @@ export function CreateProductMethodSelectionContent({
           <RadioGroupItem value="import" asChild>
             <Item
               layout="horizontal"
-              size="md"
+              size="sm"
+              padding="sm"
+              rounded="none"
+              iconRounded="none"
+              hoverCorners
               icon={<FileSpreadsheet className="size-5" />}
               iconVariant="primary"
               label={t("importLabel")}
@@ -157,7 +175,11 @@ export function CreateProductMethodSelectionContent({
           <RadioGroupItem value="manual" asChild>
             <Item
               layout="horizontal"
-              size="md"
+              size="sm"
+              padding="sm"
+              rounded="none"
+              iconRounded="none"
+              hoverCorners
               icon={<ClipboardList className="size-5" />}
               iconVariant="primary"
               label={t("manualLabel")}
@@ -171,12 +193,11 @@ export function CreateProductMethodSelectionContent({
           </RadioGroupItem>
         </RadioGroup>
       </div>
+      </DialogBody>
 
-      <DialogFooter className="flex justify-between flex-row">
-        <CancelButton onClick={onCancel} label={t("cancel")} />
-        <Button onClick={() => onContinue(selectedMethod)}>
-          {t("continue")}
-        </Button>
+      <DialogFooter>
+        <CancelButton onClick={onCancel} label={t("cancel")} data-footer-align="start" />
+        <ActionButton action="next" label={t("continue")} onClick={() => onContinue(selectedMethod)} />
       </DialogFooter>
     </DialogContent>
   );

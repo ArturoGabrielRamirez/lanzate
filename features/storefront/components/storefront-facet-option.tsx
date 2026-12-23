@@ -15,6 +15,7 @@
 
 import Image from 'next/image';
 
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
 import type { StorefrontFacetOptionProps } from '@/features/storefront/types/storefront.types';
 
 const BORDER = 'color-mix(in srgb, var(--sf-text) 18%, transparent)';
@@ -27,17 +28,14 @@ export function StorefrontFacetOption({ value, count, selected, type = 'TEXT', o
         role: 'checkbox' as const,
         'aria-checked': selected,
         onClick,
-        className: 'transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95',
-        style: { outlineColor: 'var(--sf-primary)' },
     };
 
     if (type === 'COLOR') {
         return (
-            <button {...sharedProps} title={`${value} (${count})`} className="flex items-center gap-2">
+            <StorefrontButton variant="bare" {...sharedProps} title={`${value} (${count})`} className="flex items-center gap-2">
                 <span
-                    className={`${sharedProps.className} h-6 w-6 rounded-full border-2`}
+                    className="h-6 w-6 rounded-full border-2"
                     style={{
-                        ...sharedProps.style,
                         backgroundColor: value,
                         borderColor: selected ? 'var(--sf-primary)' : BORDER,
                         ...selectedRing,
@@ -45,31 +43,31 @@ export function StorefrontFacetOption({ value, count, selected, type = 'TEXT', o
                 />
                 <span className="text-sm" style={{ color: 'var(--sf-text)' }}>{value}</span>
                 <span className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}>({count})</span>
-            </button>
+            </StorefrontButton>
         );
     }
 
     if (type === 'IMAGE') {
         return (
-            <button {...sharedProps} className="flex items-center gap-2">
+            <StorefrontButton variant="bare" {...sharedProps} className="flex items-center gap-2">
                 <span
-                    className={`${sharedProps.className} relative h-8 w-8 overflow-hidden border-2 p-0.5`}
-                    style={{ ...sharedProps.style, borderColor: selected ? 'var(--sf-primary)' : BORDER, borderRadius: 'var(--sf-radius)', ...selectedRing }}
+                    className="relative h-8 w-8 overflow-hidden border-2 p-0.5"
+                    style={{ borderColor: selected ? 'var(--sf-primary)' : BORDER, borderRadius: 'var(--sf-radius)', ...selectedRing }}
                 >
                     <Image src={value} alt="" fill sizes="32px" className="object-cover" />
                 </span>
                 <span className="text-sm" style={{ color: 'var(--sf-text)' }}>{value}</span>
                 <span className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}>({count})</span>
-            </button>
+            </StorefrontButton>
         );
     }
 
     return (
-        <button
+        <StorefrontButton
+            variant="bare"
             {...sharedProps}
-            className={`${sharedProps.className} flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm`}
+            className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm"
             style={{
-                ...sharedProps.style,
                 backgroundColor: selected ? 'color-mix(in srgb, var(--sf-primary) 12%, transparent)' : 'transparent',
                 color: 'var(--sf-text)',
             }}
@@ -91,6 +89,6 @@ export function StorefrontFacetOption({ value, count, selected, type = 'TEXT', o
                 {value}
             </span>
             <span className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}>{count}</span>
-        </button>
+        </StorefrontButton>
     );
 }

@@ -5,6 +5,7 @@ import resetPasswordImage from "@/features/auth/assets/reset-password-pana.svg";
 import { AuthCard } from "@/features/auth/components/AuthCard";
 import { PasswordResetRequestForm } from "@/features/auth/components/PasswordResetRequestForm";
 import { Text } from "@/features/global/components/typography/text/text";
+import { Title } from "@/features/global/components/typography/title/title";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { Exhibit } from "@/features/landing/components/industrial/exhibit";
 import { MotionScope } from "@/features/landing/components/industrial/motion-scope";
@@ -33,10 +34,10 @@ export default async function ResetPasswordPage() {
       <BlueprintFrame tag={`LANZATE — ${pageTitle.toUpperCase()}`} rev="REV. A">
         <SectionShell id="reset-password" eyebrow={`01 / ${pageTitle}`} last>
           <Reveal className="max-w-xl">
-            <h1 className="text-balance text-3xl font-semibold text-foreground md:text-4xl">
+            <Title size="display">
               {t("panel.title")}
-            </h1>
-            <p className="mt-3 text-muted-foreground">{t("panel.subtitle")}</p>
+            </Title>
+            <Text size="inherit" tone="muted" className="mt-3">{t("panel.subtitle")}</Text>
           </Reveal>
 
           <div className="mt-10 grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-stretch">

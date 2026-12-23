@@ -14,16 +14,15 @@ import {
 } from '@/features/cash-registers/constants/cash-registers.constants';
 import { storeExpenseFormSchema } from '@/features/cash-registers/schemas/store-expense.schema';
 import type { StoreExpenseDialogProps, StoreExpenseFormValues } from '@/features/cash-registers/types/cash-registers.types';
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
@@ -140,69 +139,71 @@ export function StoreExpenseDialog({ storeId, branches, onOpenChange, onDone }: 
           <DialogTitle>{tDialog('title')}</DialogTitle>
           <DialogDescription>{tDialog('description')}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <SelectField name="branchId" label={tDialog('branchLabel')} options={branchOptions} isRequired />
-              <SelectField
-                name="category"
-                label={tDialog('categoryLabel')}
-                placeholder={tDialog('categoryPlaceholder')}
-                options={categoryOptions}
-                isRequired
-              />
-              <NumberField
-                name="amount"
-                label={tDialog('amountLabel')}
-                prefix="$"
-                min={0}
-                max={ORDER_MAX_TOTAL}
-                step={0.01}
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <SelectField name="branchId" label={tDialog('branchLabel')} options={branchOptions} isRequired />
+                <SelectField
+                  name="category"
+                  label={tDialog('categoryLabel')}
+                  placeholder={tDialog('categoryPlaceholder')}
+                  options={categoryOptions}
+                  isRequired
+                />
+                <NumberField
+                  name="amount"
+                  label={tDialog('amountLabel')}
+                  prefix="$"
+                  min={0}
+                  max={ORDER_MAX_TOTAL}
+                  step={0.01}
+                  isRequired
+                />
+                <InputField
+                  name="spentAt"
+                  type="date"
+                  max={today}
+                  label={tDialog('spentAtLabel')}
+                  placeholder={tDialog('spentAtLabel')}
+                  description={tDialog('spentAtDescription')}
+                  isRequired
+                />
+              </div>
+              <InputField
+                name="reason"
+                label={tDialog('reasonLabel')}
+                placeholder={tDialog('reasonPlaceholder')}
+                maxLength={500}
                 isRequired
               />
               <InputField
-                name="spentAt"
-                type="date"
-                max={today}
-                label={tDialog('spentAtLabel')}
-                placeholder={tDialog('spentAtLabel')}
-                description={tDialog('spentAtDescription')}
-                isRequired
+                name="description"
+                label={tDialog('descriptionLabel')}
+                placeholder={tDialog('descriptionPlaceholder')}
+                as="textarea"
+                rows={2}
+                maxLength={STORE_EXPENSE_DESCRIPTION_MAX_LENGTH}
               />
-            </div>
-            <InputField
-              name="reason"
-              label={tDialog('reasonLabel')}
-              placeholder={tDialog('reasonPlaceholder')}
-              maxLength={500}
-              isRequired
-            />
-            <InputField
-              name="description"
-              label={tDialog('descriptionLabel')}
-              placeholder={tDialog('descriptionPlaceholder')}
-              as="textarea"
-              rows={2}
-              maxLength={STORE_EXPENSE_DESCRIPTION_MAX_LENGTH}
-            />
-            <MediaField
-              name="receipt"
-              control={methods.control}
-              config={{ ...MEDIA_CONFIGS.receipt, entityId: storeId }}
-              enableCamera
-              disabled={isPending}
-              label={tDialog('receiptLabel')}
-            />
+              <MediaField
+                name="receipt"
+                control={methods.control}
+                config={{ ...MEDIA_CONFIGS.receipt, entityId: storeId }}
+                enableCamera
+                disabled={isPending}
+                label={tDialog('receiptLabel')}
+              />
 
-            <DialogFooter>
-              <CancelButton type="button" onClick={() => handleOpenChange(false)} disabled={isPending} />
-              <Button type="submit" disabled={isPending} isLoading={isPending}>
-                {tDialog('submit')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </FormProvider>
+              <DialogFormFooter
+                submit="confirm"
+                submitLabel={tDialog('submit')}
+                onCancel={() => handleOpenChange(false)}
+                isPending={isPending}
+              />
+            </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

@@ -1,0 +1,134 @@
+'use client';
+
+import { Filter } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
+
+import { ActionButton } from '@/features/global/components/button/action-button';
+import { Button } from '@/features/global/components/button/button';
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/features/global/components/dialog/dialog';
+import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
+import { Typography } from '@/features/global/components/typography/typography/typography';
+import { FILTERS_DIALOG_HOTKEY } from '@/features/global/constants/keyboard-shortcuts';
+import { modalDepth } from '@/features/global/stores/modal-depth';
+import type { FiltersDialogFieldProps, FiltersDialogProps } from '@/features/global/types/filters-dialog.types';
+import { isTypingInInput } from '@/features/global/utils/is-typing-in-input';
+
+/**
+ * The "Filters" button of a filter row and the dialog it opens (a bottom drawer on
+ * mobile). The button shows how many filters are on; the dialog lists the filters
+ * passed as children (one FiltersDialogField each) and ends with "Clear filters" and
+ * "Done" (filters apply as they change, so both close and there is no Cancel).
+ *
+ * Goes right after the SearchField of the row, before ActiveFiltersBadge. While it is
+ * open, the list's keyboard shortcuts are blocked (modalDepth).
+ *
+ * F opens it on any page that has one (FILTERS_DIALOG_HOTKEY; the badge on the button
+ * shows it in the inline hint mode), except while typing or with another dialog open.
+ * A page shows one FiltersDialog at most, so the key is never ambiguous.
+ */
+export function FiltersDialog({
+  count,
+  onClear,
+  isPending = false,
+  open: controlledOpen,
+  onOpenChange,
+  children,
+}: FiltersDialogProps) {
+  const t = useTranslations('global.filtersDialog');
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
+
+  useHotkeys(FILTERS_DIALOG_HOTKEY, (event) => {
+    if (open || isTypingInInput() || modalDepth.get() > 0) return;
+    event.preventDefault();
+    setOpen(true);
+  });
+
+  // Block list navigation shortcuts while the dialog is open
+  useEffect(() => {
+    if (!open) return;
+    modalDepth.push();
+    return () => {
+      modalDepth.pop();
+    };
+  }, [open]);
+
+  const handleClear = () => {
+    onClear();
+    setOpen(false);
+  };
+
+  const trigger = (
+    <DialogTrigger asChild>
+      <Button
+        variant="outline"
+        size="field"
+        startIcon={<Filter className="size-4" />}
+        hideTextOnMobile
+        badge={count}
+        aria-label={t('buttonAria')}
+      >
+        <span className="text-xs font-medium">{t('button')}</span>
+      </Button>
+    </DialogTrigger>
+  );
+
+  return (
+    <Dialog responsive="drawer-mobile" open={open} onOpenChange={setOpen}>
+      <WithShortcut letter={FILTERS_DIALOG_HOTKEY.toUpperCase()}>{trigger}</WithShortcut>
+
+      <DialogContent size="sm">
+        <DialogHeader>
+          <DialogTitle>{t('title')}</DialogTitle>
+          <DialogDescription>{count > 0 ? t('active', { count }) : t('none')}</DialogDescription>
+        </DialogHeader>
+
+        <DialogBody>
+          <div className="flex flex-col gap-3">{children}</div>
+        </DialogBody>
+
+        {/* Filters apply as they change: both buttons close. No Cancel, there is nothing to undo */}
+        {/* Clear on the left on desktop, and in the same row as Done on a phone (only two buttons) */}
+        <DialogFooter>
+          <ActionButton
+            action="clear"
+            size="field"
+            label={t('clear')}
+            onClick={handleClear}
+            disabled={count === 0 || isPending}
+            data-footer-align="start"
+          />
+          <ActionButton action="done" size="field" label={t('done')} disabled={isPending} />
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** One filter inside FiltersDialog: its label and its control, full width. */
+export function FiltersDialogField({ label, children }: FiltersDialogFieldProps) {
+  return (
+    <div className="flex flex-col gap-1.5 md:[&>button]:w-full">
+      <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
+        {label}
+      </Typography>
+      {children}
+    </div>
+  );
+}

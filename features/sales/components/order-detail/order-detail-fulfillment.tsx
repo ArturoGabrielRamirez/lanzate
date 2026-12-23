@@ -1,21 +1,16 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { Package } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Fragment } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardFooter,
-  BaseCardHeader,
-} from '@/features/global/components/base-card';
+import { DetailHeroCard } from '@/features/global/components/detail-hero-card';
+import { DetailsItem } from '@/features/global/components/details-card/details-item';
 import { FulfillmentActionButtons } from '@/features/sales/components/order-detail/fulfillment-action-buttons';
 import { FulfillmentCard } from '@/features/sales/components/order-detail/fulfillment-card';
-import { OrderDetailEmptyState } from '@/features/sales/components/order-detail/order-detail-empty-state';
 import type { OrderDetailFulfillmentProps } from '@/features/sales/types/order-detail.types';
-import { fulfillmentStatusVariant, fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
+import { fulfillmentStatusVariant } from '@/features/sales/utils/fulfillment-display';
 import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 
 type FulfillmentItem = OrderDetailFulfillmentProps['fulfillments'][number];
@@ -77,9 +72,13 @@ export function OrderDetailFulfillment({ fulfillments, subdomain, customerEmail 
   // The "E" shortcut opens one dispatch dialog: the first delivery still to dispatch
   const dispatchShortcutId = fulfillments.find((f) => f.type === 'DELIVERY' && f.status === 'PENDING')?.id;
 
-  // A single fulfillment keeps its buttons in the card's footer, as before
-  const footerActions =
-    !isMulti && mainFulfillment ? renderActionButtons(mainFulfillment, undoableFulfillmentIds, true) : null;
+  // The buttons of every fulfillment go in the footer of the card (not inside each one)
+  const footerActions = fulfillments
+    .map((fulfillment) => ({
+      id: fulfillment.id,
+      buttons: renderActionButtons(fulfillment, undoableFulfillmentIds, isMulti ? fulfillment.id === dispatchShortcutId : true),
+    }))
+    .filter(({ buttons }) => buttons !== null);
 
   // If all fulfillments share the same type, we use that type for the card title
   const firstType = mainFulfillment?.type;
@@ -90,53 +89,22 @@ export function OrderDetailFulfillment({ fulfillments, subdomain, customerEmail 
       ? t(`fulfillmentType.${mainFulfillment.type}`)
       : t('detail.fulfillmentSection');
 
-  const sectionIcon =
-    mainFulfillment && isUniformType ? (
-      fulfillmentTypeIcon(mainFulfillment.type)
-    ) : (
-      <Package className="size-4" />
-    );
-
-  const sectionDescription =
-    fulfillments.length === 1 && mainFulfillment.scheduledFor
-      ? new Date(mainFulfillment.scheduledFor).toLocaleDateString('es-AR')
-      : null;
-
   return (
-    <BaseCard
-      rounded="md"
-      size="sm"
-      padding="none"
-      grainy
-      divided
-      className={isFulfillmentActive ? 'group bg-linear-to-br from-blue-200/60 via-blue-100/30 to-transparent dark:from-blue-950/40 dark:via-blue-950/10' : 'group'}
+    <DetailHeroCard
+      title={sectionTitle}
+      className={isFulfillmentActive ? 'bg-linear-to-br from-blue-200/60 via-blue-100/30 to-transparent dark:from-blue-950/40 dark:via-blue-950/10' : undefined}
+      action={
+        mainFulfillment && statusVariant && (
+          <Badge variant={statusVariant} size="sm">
+            {t(`fulfillmentStatus.${mainFulfillment.status}`)}
+          </Badge>
+        )
+      }
+      footer={footerActions.length > 0 ? footerActions.map(({ id, buttons }) => <Fragment key={id}>{buttons}</Fragment>) : null}
     >
-      <BaseCardHeader
-        icon={
-          <span className="opacity-70 transition-opacity group-hover:opacity-100">
-            {sectionIcon}
-          </span>
-        }
-        title={
-          <span className="opacity-70 transition-opacity group-hover:opacity-100">
-            {sectionTitle}
-          </span>
-        }
-        description={sectionDescription}
-        action={
-          mainFulfillment && statusVariant && (
-            <Badge variant={statusVariant} size="sm">
-              {t(`fulfillmentStatus.${mainFulfillment.status}`)}
-            </Badge>
-          )
-        }
-      />
-      <BaseCardContent className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2">
         {fulfillments.length === 0 ? (
-          <OrderDetailEmptyState
-            icon={<Package className="h-6 w-6 text-muted-foreground" />}
-            text={t('detail.noFulfillment')}
-          />
+          <DetailsItem muted label={t('detail.fulfillmentSection')} value={t('detail.noFulfillment')} hideEditButton />
         ) : (
           <motion.div
             variants={containerVariants}
@@ -152,19 +120,13 @@ export function OrderDetailFulfillment({ fulfillments, subdomain, customerEmail 
                     subdomain={subdomain}
                     customerEmail={customerEmail}
                     hideHeader={!isMulti}
-                    actions={
-                      isMulti
-                        ? renderActionButtons(fulfillment, undoableFulfillmentIds, fulfillment.id === dispatchShortcutId)
-                        : undefined
-                    }
                   />
                 </motion.div>
               ))}
             </AnimatePresence>
           </motion.div>
         )}
-      </BaseCardContent>
-      {footerActions && <BaseCardFooter align="end">{footerActions}</BaseCardFooter>}
-    </BaseCard>
+      </div>
+    </DetailHeroCard>
   );
 }

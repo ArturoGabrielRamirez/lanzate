@@ -363,7 +363,11 @@ export type StorefrontAuthPage = 'login' | 'signup';
 export interface BuildStorefrontAuthUrlInput {
     page: StorefrontAuthPage;
     locale: string;
-    /** Full address of the store page the buyer is on (the way back). */
+    /**
+     * Full address of the store page the buyer is on (the way back). Its host
+     * decides the link: same host as the app, a store subdomain (store session
+     * handoff) or any other host (the link as it always worked).
+     */
     currentUrl: string;
     /** Base URL of the app (defaults to NEXT_PUBLIC_APP_URL). */
     appUrl?: string;
@@ -377,4 +381,36 @@ export interface StorefrontAuthLinkProps extends Omit<React.AnchorHTMLAttributes
     page: StorefrontAuthPage;
     /** Store path to come back to (e.g. /s/shop/checkout); default: the current page. */
     returnPath?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Likes
+// ---------------------------------------------------------------------------
+
+export interface StorefrontLikesProviderProps {
+    storeId: string;
+    children: React.ReactNode;
+}
+
+export interface StorefrontLikesContextValue {
+    /** True once the first read of what the person already liked has finished */
+    ready: boolean;
+    /** False for a visitor without session: a click on a heart sends them to log in */
+    authenticated: boolean;
+    storeLiked: boolean;
+    isVariantLiked: (variantId: string) => boolean;
+    /** Latest total of a variant after a toggle in this visit, or undefined if there was none */
+    variantCount: (variantId: string) => number | undefined;
+    toggleVariant: (variantId: string) => Promise<void>;
+    toggleStore: () => Promise<void>;
+}
+
+export interface StorefrontLikeButtonProps {
+    kind: 'variant' | 'store';
+    /** Required when kind is 'variant' */
+    variantId?: string;
+    /** Total shown next to a variant heart until the first toggle (cached page: it can be a bit old) */
+    initialCount?: number;
+    className?: string;
+    style?: React.CSSProperties;
 }

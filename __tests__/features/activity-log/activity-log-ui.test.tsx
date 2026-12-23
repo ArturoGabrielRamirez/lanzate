@@ -42,7 +42,7 @@ describe('ActivityLogContainer – entry rendering', () => {
     const entries = [makeEntry('a'), makeEntry('b'), makeEntry('c')];
 
     const { container } = render(
-      <ActivityLogContainer initialEntries={entries} initialTotal={3} storeId="store-1" subdomain="my-store" />,
+      <ActivityLogContainer initialEntries={entries} initialTotal={3} page={1} pageSize={10} subdomain="my-store" />,
     );
 
     const text = container.textContent ?? '';
@@ -53,7 +53,7 @@ describe('ActivityLogContainer – entry rendering', () => {
 
   it('shows the empty state when initialEntries is an empty array', () => {
     const { container } = render(
-      <ActivityLogContainer initialEntries={[]} initialTotal={0} storeId="store-1" subdomain="my-store" />,
+      <ActivityLogContainer initialEntries={[]} initialTotal={0} page={1} pageSize={10} subdomain="my-store" />,
     );
 
     expect(container.textContent).toContain(messages.activityLog.emptyTitle);
@@ -66,7 +66,8 @@ describe('ActivityLogContainer – pagination', () => {
       <ActivityLogContainer
         initialEntries={[makeEntry('x')]}
         initialTotal={100}
-        storeId="store-1"
+        page={1}
+        pageSize={ACTIVITY_LOG_DEFAULTS.PAGE_SIZE}
         subdomain="my-store"
       />,
     );

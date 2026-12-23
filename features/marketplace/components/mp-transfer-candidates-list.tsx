@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
+import { Button } from '@/features/global/components/button/button'
+import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { getPosMpTransferCandidatesAction } from '@/features/marketplace/actions/get-pos-mp-transfer-candidates.action'
 import type { MpTransferCandidatesListProps } from '@/features/marketplace/types/components'
@@ -44,31 +46,34 @@ export function MpTransferCandidatesList({ storeId, onSelect }: MpTransferCandid
   }, [storeId])
 
   if (loading) {
-    return <p className="text-xs text-muted-foreground">{t('transfersLoading')}</p>
+    return <Text size="caption">{t('transfersLoading')}</Text>
   }
 
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-medium text-muted-foreground">{t('transfersTitle')}</p>
+      <Text size="caption" weight="medium">{t('transfersTitle')}</Text>
       {candidates.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{t('transfersEmpty')}</p>
+        <Text size="caption">{t('transfersEmpty')}</Text>
       ) : (
         <div className="flex flex-col gap-1">
           {candidates.map((candidate) => (
-            <button
+            <Button
               key={candidate.mpPaymentId}
               type="button"
+              variant="row"
+              size="row"
               onClick={() => onSelect(candidate)}
-              className="flex items-center justify-between rounded-lg border border-border/60 bg-background px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted/50"
             >
-              <span className="flex flex-col">
-                <span className="font-mono font-semibold tabular-nums">{formatCurrency(candidate.amount)}</span>
-                <span className="text-muted-foreground">{candidate.payerEmail ?? t('transfersUnknownPayer')}</span>
+              <span className="flex w-full items-center justify-between gap-2">
+                <span className="flex flex-col">
+                  <Text as="span" size="inherit" mono tone="inherit" weight="semibold">{formatCurrency(candidate.amount)}</Text>
+                  <span className="text-muted-foreground">{candidate.payerEmail ?? t('transfersUnknownPayer')}</span>
+                </span>
+                <span className="text-muted-foreground">
+                  {new Date(candidate.dateApproved).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
+                </span>
               </span>
-              <span className="text-muted-foreground">
-                {new Date(candidate.dateApproved).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            </button>
+            </Button>
           ))}
         </div>
       )}

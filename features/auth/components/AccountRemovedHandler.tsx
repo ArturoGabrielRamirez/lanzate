@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 
 import { Spinner } from '@/features/global/components/spinner/spinner';
 import { Text } from '@/features/global/components/typography/text/text';
+import { clearDeviceAfterAccountDeletion } from '@/features/offline/services/clear-device-after-account-deletion';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 
@@ -36,8 +37,7 @@ export function AccountRemovedHandler() {
     (async () => {
       const supabase = createClient();
       await supabase.auth.signOut();
-      localStorage.clear();
-      sessionStorage.clear();
+      await clearDeviceAfterAccountDeletion();
       router.replace('/login?message=account_deleted');
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -50,7 +50,7 @@ export function AccountRemovedHandler() {
       aria-label={t('loading')}
     >
       <Spinner size="lg" className="text-primary" />
-      <Text size="sm" className="text-muted-foreground">
+      <Text size="sm" weight="normal" tone="muted">
         {t('loading')}
       </Text>
     </div>

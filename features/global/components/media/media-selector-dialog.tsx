@@ -8,12 +8,13 @@ import { toast } from 'sonner';
 import { deleteMediaAction } from '@/features/global/actions/media/delete-media.action';
 import { getUserMediaAction } from '@/features/global/actions/media/get-user-media.action';
 import { uploadMediaAction } from '@/features/global/actions/media/upload-media.action';
-import { Button } from '@/features/global/components/button/button';
+import { ActionButton } from '@/features/global/components/button/action-button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -21,6 +22,7 @@ import {
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone';
 import { SelectableTile } from '@/features/global/components/media/gallery/selectable-tile';
 import { Spinner } from '@/features/global/components/spinner/spinner';
+import { Text } from '@/features/global/components/typography/text/text';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { AVATAR_UPLOAD_LIMIT, DICEBEAR_STYLES } from '@/features/global/constants/dicebear.constants';
 import { buildDicebearUrl } from '@/features/global/utils/dicebear';
@@ -136,9 +138,11 @@ export function MediaSelectorDialog({
 
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="xl" className="max-h-[90vh] flex flex-col gap-0 p-0">
+      {/* No padding of its own (each part has px-6): the footer lines up through the gutter vars */}
+      <DialogContent size="xl" scroll="own" className="gap-0 p-0 [--dialog-bleed:0px] [--dialog-gutter:1.5rem]">
         <DialogHeader className="px-6 pt-6 pb-4">
           <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
         <Tabs defaultValue="my-files" className="flex flex-col min-h-0 flex-1">
@@ -186,9 +190,9 @@ export function MediaSelectorDialog({
                 {t('loadingFiles')}
               </div>
             ) : uploadedUrls.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">
+              <Text size="xs" align="center" className="py-6">
                 {t('noFilesUploaded')}
-              </p>
+              </Text>
             ) : (
               <div
                 className={cn(
@@ -268,9 +272,9 @@ export function MediaSelectorDialog({
                       isAvatar={false}
                       onSelect={setSelectedUrl}
                     />
-                    <p className="mt-1 text-center text-xs text-muted-foreground truncate">
+                    <Text size="caption" align="center" truncate className="mt-1">
                       {preset.label}
-                    </p>
+                    </Text>
                   </div>
                 ))}
               </div>
@@ -278,47 +282,35 @@ export function MediaSelectorDialog({
           </TabsContent>
         </Tabs>
 
-        {/* ── Footer: preview + confirm ─────────────────────────────────── */}
-        <DialogFooter className="flex-row items-center justify-between gap-3 border-t px-6 py-4">
-          {selectedUrl ? (
-            <div className="flex items-center gap-2 min-w-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={selectedUrl}
-                alt="Selected preview"
-                className={cn(
-                  'shrink-0 rounded-md object-cover border bg-muted',
-                  isAvatarMode ? 'h-10 w-10' : 'h-8 w-14',
-                )}
-              />
-              <span className="truncate text-sm text-muted-foreground">
-                {t('selectToPreview')}
-              </span>
-            </div>
-          ) : (
-            <span className="text-sm text-muted-foreground">
-              {t('selectToPreview')}
-            </span>
-          )}
-
-          <div className="flex shrink-0 items-center gap-2">
-            <CancelButton
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={isPending}
-            />
-            <Button
-              type="button"
-              onClick={handleConfirm}
-              disabled={!selectedUrl || isPending}
-              className="shrink-0"
-            >
-              {isPending ? (
-                <Spinner size="sm" className="mr-2" />
-              ) : null}
-              {t('confirm')}
-            </Button>
-          </div>
+        {/* ── Footer: preview on the left, Cancel + Use on the right ───────── */}
+        <DialogFooter
+          start={
+            <>
+              {selectedUrl ? (
+                <div className="flex items-center gap-2 min-w-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={selectedUrl}
+                    alt="Selected preview"
+                    className={cn(
+                      'shrink-0 rounded-md object-cover border bg-muted',
+                      isAvatarMode ? 'h-10 w-10' : 'h-8 w-14',
+                    )}
+                  />
+                  <span className="truncate text-sm text-muted-foreground">
+                    {t('selectToPreview')}
+                  </span>
+                </div>
+              ) : (
+                <span className="text-sm text-muted-foreground">
+                  {t('selectToPreview')}
+                </span>
+              )}
+            </>
+          }
+        >
+          <CancelButton onClick={() => onOpenChange(false)} disabled={isPending} />
+          <ActionButton action="confirm" label={t('confirm')} onClick={handleConfirm} disabled={!selectedUrl} isLoading={isPending} />
         </DialogFooter>
       </DialogContent>
 
@@ -329,7 +321,7 @@ export function MediaSelectorDialog({
         }}
         title={t('deleteConfirmTitle')}
         description={t('deleteConfirmDescription')}
-        confirmLabel={t('deleteConfirmAction')}
+        confirmLabel={t('deleteConfirmAction')} confirmAction="delete"
         variant="destructive"
         isPending={isPending}
         onConfirm={() => {

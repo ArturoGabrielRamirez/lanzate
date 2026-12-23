@@ -119,6 +119,11 @@ export interface PosVariantResult {
   variantLabel: string | null
   /** A digital product (Product.isDigital): one per sale, and the sale needs the buyer's email. */
   isDigital: boolean
+  /**
+   * The stock comes from the catalog saved on the device (no connection), not from the server: it may be old, so it
+   * is shown but never used to refuse a sale (the server re-checks when the sale uploads).
+   */
+  isStockFromSaved?: boolean
 }
 
 export interface PosTopProduct {
@@ -137,6 +142,8 @@ export interface PosTopProductsProps {
   storeId: string
   subdomain: string
   onProductClick?: (productName: string) => void
+  /** False until the POS is ready to sell (`useDeferredReady`): no request yet. Defaults to true. */
+  enabled?: boolean
 }
 
 export interface PosLastOrder {
@@ -158,6 +165,8 @@ export interface PosLastOrdersProps {
   onViewMore: () => void
   /** The POS's open shift, only to reload when it changes (the server decides the scope). */
   cashShiftId?: string | null
+  /** False until the POS is ready to sell (`useDeferredReady`): no request yet, the skeleton shows. Defaults to true. */
+  enabled?: boolean
 }
 
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'

@@ -14,8 +14,8 @@
 import { useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 
-import { Button } from '@/features/shadcn/components/ui/button'
 import { StorefrontOrderCard } from '@/features/storefront/components/storefront-order-card'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
 import { getBuyerOrdersAction } from '@/features/storefront/orders/actions/get-buyer-orders.action'
 import type { BuyerOrder, BuyerOrdersListProps } from '@/features/storefront/types/buyer-orders.types'
 
@@ -51,17 +51,13 @@ export function BuyerOrdersList({
 
       {hasMore && (
         <div className="flex justify-center pt-2">
-          <Button
+          <StorefrontButton
             variant="outline"
             onClick={handleLoadMore}
             disabled={isPending}
-            style={{
-              color: 'var(--sf-text)',
-              borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
-            }}
           >
             {isPending ? t('loading') : t('loadMore')}
-          </Button>
+          </StorefrontButton>
         </div>
       )}
     </div>

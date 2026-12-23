@@ -40,10 +40,11 @@ export function NewStoreCard({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, delay: index * animationDelay }}
     >
-      <IndustrialCard tag={t('title').toUpperCase()} hover grainy className="group h-full min-h-30">
+      <IndustrialCard tone="raised" tag={t('title').toUpperCase()} hover grainy className="group h-full min-h-30">
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4">
           <Item
-            rounded="sm"
+            rounded="none"
+            iconRounded="none"
             layout="vertical"
             variant="ghost"
             icon={<Store />}

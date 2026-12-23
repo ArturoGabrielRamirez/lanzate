@@ -7,16 +7,19 @@ import { getBillingHistoryAction } from '@/features/billing/actions';
 import { BillingFilters } from '@/features/billing/components/billing-filters';
 import { BillingHistoryPaginator } from '@/features/billing/components/billing-history-paginator';
 import { BillingHistoryTable } from '@/features/billing/components/billing-history-table';
-import { BillingPageHeader } from '@/features/billing/components/billing-page-header';
-import { MembershipSummaryCard } from '@/features/billing/components/membership-summary-card';
 import { PostPaymentBanner } from '@/features/billing/components/post-payment-banner';
 import { BILLING_PAYMENT_STATUS_FILTER_VALUES } from '@/features/billing/constants/billing-filters.constants';
 import { BILLING_DEFAULT_PAGE_SIZE } from '@/features/billing/constants/invoice.constants';
+import { SUBSCRIPTION_STATUS_TRANSLATION_KEYS } from '@/features/billing/constants/payment-status.constants';
 import { getSubscriptionByUserEmailData } from '@/features/billing/data';
 import type { PaymentStatus, SubscriptionStatus } from '@/features/billing/types/billing';
 import type { BillingPageProps } from '@/features/billing/types/components';
+import { buildMembershipBanner } from '@/features/billing/utils/build-membership-banner';
 import { ErrorState } from '@/features/global/components/error-state/error-state';
-/* import { ACCOUNT_TYPES } from '@/features/subscriptions/config'; */
+import { ListBanner } from '@/features/global/components/list-banner/list-banner';
+import { ListPageLayout } from '@/features/global/components/list-page-layout/list-page-layout';
+import { PAGE_SIZE_OPTIONS } from '@/features/global/constants';
+import { formatDisplayDate } from '@/features/global/utils';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('billing.history');
@@ -28,7 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function BillingPage({ searchParams }: BillingPageProps) {
   const t = await getTranslations('billing.history');
-  const tHistory = await getTranslations('billing.history');
+  const tCard = await getTranslations('billing.card');
+  const tStatus = await getTranslations('billing.subscriptionStatus');
 
   const { dbUser: user } = await requireAuth();
 
@@ -38,7 +42,7 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
   const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
 
   const pageSizeRaw = parseInt(pageSizeParam ?? String(BILLING_DEFAULT_PAGE_SIZE), 10);
-  const pageSize = [5, 10, 20, 50, 100].includes(pageSizeRaw) ? pageSizeRaw : BILLING_DEFAULT_PAGE_SIZE;
+  const pageSize = (PAGE_SIZE_OPTIONS as readonly string[]).includes(String(pageSizeRaw)) ? pageSizeRaw : BILLING_DEFAULT_PAGE_SIZE;
 
   const status =
     statusParam && (BILLING_PAYMENT_STATUS_FILTER_VALUES as readonly string[]).includes(statusParam)
@@ -47,90 +51,25 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
 
   const subscription = await getSubscriptionByUserEmailData(user.email);
 
+  // Title and breadcrumb come from the section's top bar, so the page starts at the toolbar.
+  const postPaymentBanner = (
+    <Suspense fallback={null}>
+      <PostPaymentBanner />
+    </Suspense>
+  );
+
   if (!subscription) {
-    // FREE path: synthesize a FREE subscription status and show empty history
-    /* const freeStatus: SubscriptionStatus = {
-      planType: ACCOUNT_TYPES.FREE,
-      status: 'PENDING',
-      nextBillingDate: null,
-      mercadopagoId: null,
-      lastPayment: null,
-    }; */
-
+    // FREE path: no subscription, so no plan notice and an empty history
     return (
-      <div className="flex grow min-h-0 flex-col gap-6">
-        {/* Post-payment banner — self-hides when collection_status param is absent */}
-        <Suspense fallback={null}>
-          <PostPaymentBanner />
-        </Suspense>
-
-        <BillingPageHeader
-          title={t('pageTitle')}
-          subtitle={t('pageDescription')}
-        />
-
-        <BillingFilters />
-
-        <div className="flex flex-1 min-h-0 flex-col gap-4">
-          <div className="flex flex-1 min-h-0 flex-col">
-            <BillingHistoryTable
-              payments={[]}
-              emptyMessage={tHistory('emptyMessage')}
-            />
-          </div>
-
-          <BillingHistoryPaginator
-            currentPage={page}
-            pageSize={pageSize}
-            totalItems={0}
-          />
-        </div>
-        {/* <MembershipSummaryCard subscriptionStatus={freeStatus} /> */}
-
-      </div>
+      <ListPageLayout
+        banner={postPaymentBanner}
+        toolbar={<BillingFilters />}
+        footer={<BillingHistoryPaginator currentPage={page} pageSize={pageSize} totalItems={0} />}
+      >
+        <BillingHistoryTable payments={[]} emptyMessage={t('emptyMessage')} />
+      </ListPageLayout>
     );
   }
-
-  const billingResult = await getBillingHistoryAction(subscription.id, {
-    page,
-    pageSize,
-    status,
-  });
-
-  if (billingResult.hasError || !billingResult.payload) {
-    const errorStatus: SubscriptionStatus = {
-      planType: subscription.accountType,
-      status: subscription.status,
-      nextBillingDate: subscription.nextBillingDate,
-      mercadopagoId: subscription.mercadopagoPreapprovalId,
-      lastPayment: null,
-    };
-
-    return (
-      <div className="space-y-6">
-        {/* Post-payment banner — self-hides when collection_status param is absent */}
-        <Suspense fallback={null}>
-          <PostPaymentBanner />
-        </Suspense>
-
-        <BillingPageHeader
-          title={t('pageTitle')}
-          subtitle={t('pageDescription')}
-        />
-
-        <MembershipSummaryCard subscriptionStatus={errorStatus} />
-
-        <ErrorState
-          size="compact"
-          title={t('error')}
-          description={billingResult.message || t('errorDescription')}
-        />
-      </div>
-    );
-  }
-
-  // PRO / ENTERPRISE path: full billing history
-  const { data: payments, total } = billingResult.payload;
 
   const subscriptionStatus: SubscriptionStatus = {
     planType: subscription.accountType,
@@ -140,34 +79,59 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
     lastPayment: null,
   };
 
-  return (
-    <div className="flex grow min-h-0 flex-col gap-6">
-      {/* Post-payment banner — self-hides when collection_status param is absent */}
-      <Suspense fallback={null}>
-        <PostPaymentBanner />
-      </Suspense>
+  const statusKey = SUBSCRIPTION_STATUS_TRANSLATION_KEYS[subscriptionStatus.status];
+  const membershipBanner = (
+    <ListBanner
+      {...buildMembershipBanner(subscriptionStatus, {
+        statusLabel: statusKey ? tStatus(statusKey) : subscriptionStatus.status,
+        nextBilling: tCard('nextBilling'),
+        nextBillingDate: formatDisplayDate(subscriptionStatus.nextBillingDate),
+        noBilling: tCard('nextBillingNone'),
+        viewPlan: tCard('viewPlanLink'),
+      })}
+    />
+  );
 
-      <BillingPageHeader
-        title={t('pageTitle')}
-        subtitle={t('pageDescription')}
-      />
+  const billingResult = await getBillingHistoryAction(subscription.id, {
+    page,
+    pageSize,
+    status,
+  });
 
-      <MembershipSummaryCard subscriptionStatus={subscriptionStatus} />
-
-      <BillingFilters />
-
-      <div className="flex flex-1 min-h-0 flex-col">
-        <BillingHistoryTable
-          payments={payments}
-          emptyMessage={tHistory('emptyMessage')}
+  if (billingResult.hasError || !billingResult.payload) {
+    return (
+      <ListPageLayout
+        banner={
+          <>
+            {postPaymentBanner}
+            {membershipBanner}
+          </>
+        }
+      >
+        <ErrorState
+          size="compact"
+          title={t('error')}
+          description={billingResult.message || t('errorDescription')}
         />
-      </div>
+      </ListPageLayout>
+    );
+  }
 
-      <BillingHistoryPaginator
-        currentPage={page}
-        pageSize={pageSize}
-        totalItems={total}
-      />
-    </div>
+  // PRO / ENTERPRISE path: full billing history
+  const { data: payments, total } = billingResult.payload;
+
+  return (
+    <ListPageLayout
+      banner={
+        <>
+          {postPaymentBanner}
+          {membershipBanner}
+        </>
+      }
+      toolbar={<BillingFilters />}
+      footer={<BillingHistoryPaginator currentPage={page} pageSize={pageSize} totalItems={total} />}
+    >
+      <BillingHistoryTable payments={payments} emptyMessage={t('emptyMessage')} />
+    </ListPageLayout>
   );
 }

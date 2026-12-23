@@ -195,6 +195,55 @@ export interface OrderExpiredEmailProps {
   orderUrl: string;
 }
 
+/** How the order stands on payment, as the confirmation mail tells it. */
+export type OrderConfirmationPayment =
+  | { kind: 'PAID' }
+  /** Pay on Mercado Pago from the order page. `deadline` is when the reservation ends (formatted), if it does. */
+  | { kind: 'MERCADOPAGO'; amount: string; deadline: string | null }
+  /** Transfer to the store's account: label/value rows with the account data. */
+  | { kind: 'TRANSFER'; amount: string; deadline: string | null; rows: { label: string; value: string }[] }
+  /** Cash, card at the counter or any other method settled in person. */
+  | { kind: 'ON_DELIVERY'; amount: string };
+
+export interface OrderConfirmationEmailProps {
+  customerName: string | null;
+  storeName: string;
+  /** Sale number, padded (0012). */
+  orderNumber: string;
+  items: { label: string; amount: string }[];
+  totals: { label: string; value: string; highlight?: boolean }[];
+  payment: OrderConfirmationPayment;
+  /** Pickup or delivery sentence; null for an all-digital order. */
+  fulfillmentNote: string | null;
+  /** Sentence about digital products when the order has some; null otherwise. */
+  digitalNote: string | null;
+  contactPhone: string | null;
+  orderUrl: string;
+  /** The store's withdrawal page with this order already filled in. */
+  withdrawalUrl: string;
+}
+
+export interface WithdrawalRequestReceivedEmailProps {
+  customerName: string | null;
+  storeName: string;
+  /** The code that proves the request (ARR-XXXXXXXX). */
+  code: string;
+  /** The store's page for the buyer to come back to. */
+  storeUrl: string;
+}
+
+export interface WithdrawalRequestStoreEmailProps {
+  storeName: string;
+  code: string;
+  customerName: string;
+  customerEmail: string;
+  /** Sale number of the buyer's order, when one was found. */
+  orderNumber: number | null;
+  isLate: boolean;
+  /** The store's panel, on the withdrawal requests. */
+  panelUrl: string;
+}
+
 export interface DigitalDownloadEmailProps {
   customerName: string | null;
   storeName: string;

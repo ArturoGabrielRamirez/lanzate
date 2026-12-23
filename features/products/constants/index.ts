@@ -18,6 +18,8 @@ export {
   PRODUCT_LIST_MESSAGES,
   PRODUCT_DETAIL_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
+  VARIANT_SUMMARY_MESSAGES,
+  PRODUCT_SUMMARY_MESSAGES,
   PRODUCT_METADATA_MESSAGES,
 } from "@/features/products/constants/messages";
 
@@ -53,7 +55,6 @@ export {
   PRODUCT_DEFAULT_PAGE,
   PRODUCT_DEFAULT_PAGE_SIZE,
   PRODUCT_LIST_SKELETON_ROWS,
-  PRODUCT_PAGE_SIZE_OPTIONS,
 } from "@/features/products/constants/product-pagination.constants";
 
 export {
@@ -66,9 +67,10 @@ export {
   PRODUCT_SALES_CHART_DAYS_ES,
 } from "@/features/products/constants/product-sales-chart.constants";
 
+export { VARIANT_SUMMARY_MAX_VALUES_WITH_PRODUCT_TITLE } from "@/features/products/constants/variant-summary.constants";
 export { LOW_STOCK_DEFAULT_THRESHOLD } from "@/features/products/constants/product-inventory.constants";
 
-export { PRODUCT_ROW_GRID_CLASSNAME } from "@/features/products/constants/product-table.constants";
+export { PRODUCT_ROW_GRID_CLASSNAME, VARIANT_ROW_GRID_CLASSNAME } from "@/features/products/constants/product-table.constants";
 
 export {
   FACET_MIN_COVERAGE,
@@ -84,4 +86,4 @@ export {
   STOCK_ADJUSTMENT_NOTE_MAX_LENGTH,
   NAVI_STOCK_ADJUSTMENT_NOTE,
 } from "@/features/products/constants/product-inventory-adjust.constants";
-export { PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TAB_TRIGGER_CLASS, PRODUCT_DETAIL_TABS } from "@/features/products/constants/product-detail-tabs.constants";
+export { PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from "@/features/products/constants/product-detail-tabs.constants";

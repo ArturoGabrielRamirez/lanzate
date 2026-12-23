@@ -7,6 +7,7 @@
 import type { UserStoreItem } from '@/features/employees/types/employee.types';
 
 import type { AccountType } from '@prisma/client';
+import type { ReactNode } from 'react';
 
 
 /**
@@ -21,6 +22,8 @@ export interface StoreStatsProps {
   accountType: AccountType;
   totalCount: number;
   userId: string;
+  /** The stores could not be loaded: show an error instead of the (empty) list or the first-step hero. */
+  loadFailed?: boolean;
 }
 
 /**
@@ -39,6 +42,8 @@ export interface UserStoresData {
 export interface StoreStatsSkeletonProps {
   /** Number of store cards to show before the "new store" card */
   storeCards?: number;
+  /** The user has no stores yet: show the single "first store" card skeleton */
+  firstStore?: boolean;
 }
 
 /**
@@ -49,10 +54,14 @@ export interface SectionHeaderProps {
   title: string;
   /** Optional count to display in parentheses */
   count?: number;
+  /** Loading state: the title is real, the count shows as a gray bar inside the parentheses */
+  loading?: boolean;
   /** Optional link destination - shows "Ver más" link if provided */
   href?: string;
   /** Custom link text (default: "Ver más →") */
   linkText?: string;
+  /** Shown instead of the link on mobile (below md); the link stays on desktop */
+  mobileAction?: ReactNode;
   /** Additional CSS classes */
   className?: string;
 }

@@ -5,11 +5,13 @@ import { revalidatePath } from 'next/cache';
 import {
   AUTH_ERROR_MESSAGES,
   AUTH_SUCCESS_MESSAGES,
+  SUPABASE_SAME_PASSWORD_CODE,
 } from '@/features/auth/constants';
 import {
   changePasswordSchema,
   type ChangePasswordInput,
 } from '@/features/auth/schemas/auth.schema';
+import { closeOtherSessionsService } from '@/features/auth/services/close-other-sessions.service';
 import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
@@ -24,13 +26,16 @@ import { createClient } from '@/lib/supabase/server';
  * Reauthenticates the user with their current password before applying the update.
  *
  * Flow:
- * 1. Validate input with changePasswordSchema (currentPassword, password, confirmPassword)
+ * 1. Validate input with changePasswordSchema (currentPassword, password, confirmPassword;
+ *    the new password must differ from the current one, checked before any Supabase call)
  * 2. Call requireAuth() to get the authenticated user
  * 3. Reauthenticate: verify currentPassword via signInWithPassword
- * 4. Update password via Supabase Auth updateUser method
- * 5. Fire-and-forget: log PASSWORD_CHANGE activity
- * 6. Revalidate /profile/password path
- * 7. Return success response
+ * 4. Update password via Supabase Auth updateUser method (a `same_password` rejection
+ *    becomes the clear "must differ" message; any other error is generic)
+ * 5. Close the account's other sessions (signOut scope 'others', same client)
+ * 6. Fire-and-forget: log PASSWORD_CHANGE activity
+ * 7. Revalidate /profile/password path
+ * 8. Return success response (short message if closing the other sessions failed)
  *
  * Security Note:
  * - Reauthentication ensures the current password is known before changing it
@@ -79,8 +84,17 @@ export async function handleChangePasswordAction(input: ChangePasswordInput) {
 
     if (updateError) {
       console.error('[handleChangePasswordAction] Supabase update error:', updateError);
-      throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
+      // Fallback: another session changed the password between reauth and update
+      throw new Error(
+        updateError.code === SUPABASE_SAME_PASSWORD_CODE
+          ? AUTH_ERROR_MESSAGES.SAME_PASSWORD
+          : AUTH_ERROR_MESSAGES.GENERIC_ERROR,
+      );
     }
+
+    // Same client: others = every session except the one this client holds.
+    // A failure here never fails the action (the password already changed).
+    const othersClosed = await closeOtherSessionsService(supabase);
 
     // Fire-and-forget: log password change activity — never block response
     fireLog({
@@ -92,6 +106,11 @@ export async function handleChangePasswordAction(input: ChangePasswordInput) {
 
     revalidatePath('/profile/password');
 
-    return formatSuccess(AUTH_SUCCESS_MESSAGES.PASSWORD_CHANGE, null);
+    return formatSuccess(
+      othersClosed
+        ? AUTH_SUCCESS_MESSAGES.PASSWORD_CHANGE
+        : AUTH_SUCCESS_MESSAGES.PASSWORD_CHANGE_SHORT,
+      null,
+    );
   });
 }

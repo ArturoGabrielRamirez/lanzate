@@ -7,6 +7,8 @@ export {
   updateBatchAdjustmentReportSchema,
   approveBatchAdjustmentSchema,
   resolveBatchHoldSchema,
+  getExpiryActivationPreviewSchema,
+  activateExpiryWithLotsSchema,
 } from '@/features/product-expiry/schemas/product-expiry.schema';
 
 export type {
@@ -18,4 +20,6 @@ export type {
   UpdateBatchAdjustmentReportInput,
   ApproveBatchAdjustmentInput,
   ResolveBatchHoldInput,
+  GetExpiryActivationPreviewInput,
+  ActivateExpiryWithLotsInput,
 } from '@/features/product-expiry/schemas/product-expiry.schema';

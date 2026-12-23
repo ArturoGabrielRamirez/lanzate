@@ -1,5 +1,7 @@
 # Análisis: historial de actividad legible
 
+> **Estado: terminado** (revisado el 2026-11-25). Las tres ramas están hechas: v0.105.16 (etiquetas y fechas en el idioma de la interfaz), v0.105.17 y v0.105.18 (`activity-log-details`).
+
 Informe del 2026-10-28, sobre `dev` v0.105.15. Nació de una captura del historial (`/stores/<tienda>/history`) en español con textos en inglés y columnas poco útiles.
 
 ## 1. Qué se ve hoy y por qué

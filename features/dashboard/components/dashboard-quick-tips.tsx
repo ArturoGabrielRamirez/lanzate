@@ -36,14 +36,14 @@ export function DashboardQuickTips() {
             layout="vertical"
             variant="outline"
             padding="sm"
-            rounded="sm"
+            rounded="none"
             /* grainy */
             hover="default"
             className="group items-start text-left opacity-50 transition-all hover:opacity-100 hover:scale-[1.025] hover:-translate-y-1 hover:shadow"
           >
             <div
               className={cn(
-                itemIconContainerVariants({ iconVariant: 'outline' }),
+                itemIconContainerVariants({ iconVariant: 'outline', rounded: 'none' }),
                 'transition-colors group-hover:border-primary/30 group-hover:bg-primary/10 group-hover:text-primary',
               )}
             >

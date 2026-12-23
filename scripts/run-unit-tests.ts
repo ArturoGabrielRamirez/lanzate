@@ -11,7 +11,8 @@
  *   bun run test billing orders       # several filters (any of them)
  *   bun run test -- --jobs 4          # how many files run at the same time (default: half of the CPUs)
  *
- * Database tests (`*.dbtest.ts`) are not matched here; see `bun run test:db`.
+ * Database tests (`*.dbtest.ts`) are not matched here; see `bun run test:db`. Neither are the old
+ * `*.integration.test.ts`: they write to the real database, so they are skipped even when a filter matches them.
  */
 
 import { cpus } from "node:os";
@@ -75,6 +76,8 @@ const files: string[] = [];
 for (const entry of new Glob(TEST_GLOB).scanSync({ cwd: process.cwd() })) {
   const path = entry.replaceAll("\\", "/");
   if (IGNORED_DIRECTORIES.some((directory) => path.startsWith(`${directory}/`))) continue;
+  // `*.integration.test.ts` write to the real database (the dev one is production): never run them from here.
+  if (/\.integration\.test\.tsx?$/.test(path)) continue;
   if (filters.length > 0 && !filters.some((filter) => path.includes(filter))) continue;
   files.push(`./${path}`);
 }

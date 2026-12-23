@@ -4,10 +4,11 @@ import { format } from 'date-fns';
 import { WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import type { OfflineSaleAlertProps } from '@/features/sales/types/order-detail.types';
 import { describeOfflineWarnings } from '@/features/sales/utils/describe-offline-warnings';
-import { cn } from '@/features/shadcn/utils/cn';
 
 const MONEY_KEYS = new Set(['expected', 'charged', 'missing', 'excess', 'minimum']);
 
@@ -33,35 +34,38 @@ export function OfflineSaleAlert({ info, currency }: OfflineSaleAlertProps) {
   };
 
   return (
-    <div
-      className={cn(
-        'rounded-lg border p-4 flex items-start gap-3',
-        hasWarnings ? 'border-amber-500/40 bg-amber-500/5' : 'border-border bg-muted/30',
-      )}
+    <BaseSurface
+      variant={hasWarnings ? 'warning' : 'muted'}
+      padding="md"
+      rounded="control"
+      role="status"
+      className="flex items-start gap-3"
     >
-      <WifiOff className={cn('size-5 mt-0.5 shrink-0', hasWarnings ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground')} />
+      <WifiOff className={hasWarnings ? 'size-5 mt-0.5 shrink-0 text-warning-text' : 'size-5 mt-0.5 shrink-0 text-muted-foreground'} />
       <div className="flex flex-col gap-1 min-w-0">
-        <p className="font-semibold text-sm">{t('alertTitle')}</p>
-        <p className="text-sm text-muted-foreground">
+        <Text size="xs" tone="inherit" weight="semibold">{t('alertTitle')}</Text>
+        <Text size="xs">
           {info.queuedAt
             ? t('alertWhen', {
                 queuedAt: formatMoment(info.queuedAt),
                 syncedAt: formatMoment(info.syncedAt),
               })
             : t('alertSynced', { syncedAt: formatMoment(info.syncedAt) })}
-        </p>
+        </Text>
         {hasWarnings && (
-          <ul className="list-disc pl-4 text-sm text-amber-700 dark:text-amber-400 flex flex-col gap-0.5">
+          <ul className="list-disc pl-4 flex flex-col gap-0.5">
             {describeOfflineWarnings(info.warnings).map((message, index) => (
               <li key={index}>
-                {t(`warnings.${message.key}`, Object.fromEntries(
-                  Object.entries(message.values).map(([key, value]) => [key, formatValue(key, value)]),
-                ))}
+                <Text as="span" size="sm" tone="warning">
+                  {t(`warnings.${message.key}`, Object.fromEntries(
+                    Object.entries(message.values).map(([key, value]) => [key, formatValue(key, value)]),
+                  ))}
+                </Text>
               </li>
             ))}
           </ul>
         )}
       </div>
-    </div>
+    </BaseSurface>
   );
 }

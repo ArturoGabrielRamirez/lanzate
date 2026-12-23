@@ -16,15 +16,15 @@ afterEach(() => {
 
 describe('CollapsedSettingsCardSkeleton', () => {
   it('shows the title and description of the card', () => {
-    render(<CollapsedSettingsCardSkeleton title="Permisos" description="Quién puede qué" icon={<span />} />);
+    render(<CollapsedSettingsCardSkeleton title="Permisos" description="Quién puede qué" />);
 
     expect(screen.getByText('Permisos')).toBeDefined();
     expect(screen.getByText('Quién puede qué')).toBeDefined();
   });
 
   it('draws no content below the header', () => {
-    const { container } = render(<CollapsedSettingsCardSkeleton title="Permisos" description="Quién puede qué" icon={<span />} />);
+    const { container } = render(<CollapsedSettingsCardSkeleton title="Permisos" description="Quién puede qué" />);
 
-    expect(container.querySelector('[data-slot="base-card-content"]')).toBeNull();
+    expect(container.querySelector('.border-t.p-4')).toBeNull();
   });
 });

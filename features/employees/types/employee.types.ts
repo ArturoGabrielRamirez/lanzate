@@ -24,6 +24,20 @@ export type StoreInvitationWithInviter = Prisma.StoreInvitationGetPayload<{
   };
 }>;
 
+export interface EmployeeRecentShiftSummary {
+  id: string;
+  registerName: string;
+  branchName: string;
+  openedAt: Date;
+  closedAt: Date | null;
+  status: 'OPEN' | 'CLOSED' | 'CONFLICT';
+}
+
+export interface EmployeeActivitySummary {
+  lastLoginAt: Date | null;
+  recentShifts: EmployeeRecentShiftSummary[];
+}
+
 export type StoreEmployeePermissions = Pick<
   StoreEmployee,
   | 'can_create_orders'
@@ -43,6 +57,9 @@ export type StoreEmployeePermissions = Pick<
   | 'can_record_cash_movements'
   | 'can_supervise_cash_registers'
 >;
+
+/** Permission checkbox keys of the invite-employee form. */
+export type PermissionKey = keyof StoreEmployeePermissions;
 
 /** Values held by the edit-employee form (permissions + role + HR fields). */
 export type EditEmployeeFormValues = StoreEmployeePermissions & {
@@ -124,18 +141,28 @@ export type UserStoreItem = SerializedStore & {
   role: 'OWNER' | 'EMPLOYEE';
 };
 
+/** One row of the employees list: an employee of the store or a pending invitation. */
+export type EmployeeListRow =
+  | { kind: 'employee'; employee: StoreEmployeeWithUser }
+  | { kind: 'invitation'; invitation: StoreInvitationWithInviter };
+
+/** Status filter of the employees list: '' = all. */
+export type EmployeeListStatusFilter = '' | 'active' | 'inactive' | 'pending';
+
+export interface EmployeeListFilters {
+  search?: string;
+  /** '' = every role. */
+  role?: StoreEmployeeRole | '';
+  status?: EmployeeListStatusFilter;
+}
+
 export interface EmployeesTableProps {
-  employees: StoreEmployeeWithUser[];
-  storeId: string;
+  /** Employees and pending invitations, already filtered and paginated. */
+  rows: EmployeeListRow[];
   subdomain: string;
   isOwner: boolean;
   currentUserId: string;
-}
-
-export interface PendingInvitationsTableProps {
-  invitations: StoreInvitationWithInviter[];
-  storeId: string;
-  subdomain: string;
+  summaries?: Record<string, EmployeeActivitySummary>;
 }
 
 export interface InviteEmployeeDialogProps {
@@ -175,6 +202,9 @@ export interface EmployeesPageContentProps {
   accountType: AccountType;
   isOwner: boolean;
   currentUserId: string;
+  /** Rendered above the toolbar (built by the page, e.g. invitations about to expire). */
+  banner?: React.ReactNode;
+  summaries?: Record<string, EmployeeActivitySummary>;
 }
 
 export interface EmployeeRowActionsProps {
@@ -186,6 +216,7 @@ export interface EmployeeRowActionsProps {
 
 export interface EmployeeCardRowProps {
   employee: StoreEmployeeWithUser;
+  summary?: EmployeeActivitySummary;
   subdomain: string;
   isOwner: boolean;
   isSelf: boolean;

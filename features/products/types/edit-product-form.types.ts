@@ -48,8 +48,13 @@ export interface EditProductFormProps {
   storeId: string;
   /** Store subdomain — used for inline batch creation after product save */
   subdomain?: string;
-  /** Optional trigger element to open the dialog */
+  /** Optional trigger element to open the dialog (not needed in controlled mode) */
   trigger?: React.ReactNode;
+  /** Controlled mode: whether the dialog is open. Without it the dialog opens from `trigger`. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Runs when the dialog closes; call `event.preventDefault()` to place the focus yourself (controlled mode has no trigger to return it to). */
+  onCloseAutoFocus?: (event: Event) => void;
   /** Optional step to open the form on (1-4). Defaults to step 1. */
   initialStep?: number;
   /**
@@ -79,15 +84,6 @@ export interface EditProductLoadingSkeletonProps {
 export interface FieldSkeletonProps {
   labelWidth: string;
   controlHeight?: string;
-}
-
-/**
- * Props for EditProductFormDialog
- */
-export interface EditProductFormDialogProps {
-  productId: string;
-  storeId: string;
-  trigger?: React.ReactNode;
 }
 
 /**

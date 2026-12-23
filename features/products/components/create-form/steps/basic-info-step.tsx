@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form";
 
 import { InputField, SelectField } from "@/features/global/components/form";
+import { Text } from "@/features/global/components/typography/text/text";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { slugify } from "@/features/global/utils";
 import { checkProductNameAction } from "@/features/products/actions/check-product-name.action";
@@ -162,9 +163,9 @@ export function BasicInfoStep({ storeId, excludeProductId }: { storeId?: string;
           <CollapsibleTrigger className="flex items-center gap-2 w-full text-left group">
             <div className="space-y-0.5">
               <h3 className="text-base font-semibold">{t("advancedTitle")}</h3>
-              <p className="text-sm text-muted-foreground">
+              <Text size="xs">
                 {t("advancedDescription")}
-              </p>
+              </Text>
             </div>
             <ChevronDown
               className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ml-auto ${advancedOpen ? "rotate-180" : ""

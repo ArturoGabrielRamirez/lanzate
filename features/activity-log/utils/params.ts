@@ -1,12 +1,13 @@
 import { ACTIVITY_LOG_DEFAULTS } from '@/features/activity-log/constants';
 import type { ParsedActivityLogParams } from '@/features/activity-log/types';
-import { PAGE_SIZE_OPTIONS } from '@/features/global/constants';
+import { parseListPagination } from '@/features/global/utils/parse-list-pagination';
 
 /**
  * Parses search parameters for the activity log viewer page.
  *
- * Performs safe string-guard checks on every param before use,
- * following the same pattern as parseProductQueryParams.
+ * Performs safe string-guard checks on every param before use. The paging goes through
+ * `parseListPagination`: a page size that is not one of the footer's options (like an old
+ * `?pageSize=5` link) falls back to the default 10, and an invalid page to 1.
  */
 export function parseActivityLogParams(
   searchParams: Record<string, string | string[] | undefined>,
@@ -31,22 +32,7 @@ export function parseActivityLogParams(
       ? searchParams.dateTo
       : ACTIVITY_LOG_DEFAULTS.DATE_TO;
 
-  const pageParam =
-    typeof searchParams.page === 'string'
-      ? parseInt(searchParams.page, 10)
-      : ACTIVITY_LOG_DEFAULTS.PAGE;
-
-  const page =
-    !isNaN(pageParam) && pageParam > 0 ? pageParam : ACTIVITY_LOG_DEFAULTS.PAGE;
-
-  const pageSizeParam =
-    typeof searchParams.pageSize === 'string'
-      ? parseInt(searchParams.pageSize, 10)
-      : ACTIVITY_LOG_DEFAULTS.PAGE_SIZE;
-
-  const pageSize = (PAGE_SIZE_OPTIONS as readonly string[]).includes(String(pageSizeParam))
-    ? pageSizeParam
-    : ACTIVITY_LOG_DEFAULTS.PAGE_SIZE;
+  const { page, pageSize } = parseListPagination(searchParams, ACTIVITY_LOG_DEFAULTS.PAGE_SIZE);
 
   return {
     search,

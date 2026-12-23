@@ -7,9 +7,12 @@ import { FacebookAuthButton } from "@/features/auth/components/FacebookAuthButto
 import { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { LoginPageMessage } from "@/features/auth/components/LoginPageMessage";
+import { StoreLoginContextBanner } from "@/features/auth/components/store-login-context-banner";
+import { getStoreLoginContextService } from "@/features/auth/services/get-store-login-context.service";
 import type { LoginPageProps } from "@/features/auth/types";
 import { safeAuthRedirectValue } from "@/features/auth/utils/resolve-auth-redirect";
 import { Text } from "@/features/global/components/typography/text/text";
+import { Title } from "@/features/global/components/typography/title/title";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { Exhibit } from "@/features/landing/components/industrial/exhibit";
 import { MotionScope } from "@/features/landing/components/industrial/motion-scope";
@@ -32,8 +35,10 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
   // Only a path of this site or a page of the app's own domain / its stores
   // (a buyer coming from a store, sales-bajo-checkout-unused-settings.md)
   const redirect = safeAuthRedirectValue(rawRedirect);
+  const storeContext = await getStoreLoginContextService(redirect);
   const t = await getTranslations("auth.login");
   const tNav = await getTranslations("nav");
+  const tStore = await getTranslations("auth.storeContext");
 
   return (
     <div className="w-full self-stretch">
@@ -41,10 +46,10 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
       <BlueprintFrame tag={`LANZATE — ${tNav("access").toUpperCase()}`} rev="REV. A">
         <SectionShell id="access" eyebrow={`01 / ${tNav("access")}`} last>
           <Reveal className="max-w-xl">
-            <h1 className="text-balance text-3xl font-semibold text-foreground md:text-4xl">
+            <Title size="display">
               {t("panel.title")}
-            </h1>
-            <p className="mt-3 text-muted-foreground">{t("panel.subtitle")}</p>
+            </Title>
+            <Text size="inherit" tone="muted" className="mt-3">{t("panel.subtitle")}</Text>
           </Reveal>
 
           <div className="mt-10 grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-stretch">
@@ -63,9 +68,9 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
                   <div className="w-full space-y-4">
                     <div className="flex items-center gap-3">
                       <span aria-hidden="true" className="h-px flex-1 bg-border" />
-                      <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <Text as="span" size="eyebrow">
                         {t("social.label")}
-                      </span>
+                      </Text>
                       <span aria-hidden="true" className="h-px flex-1 bg-border" />
                     </div>
                     <div className="space-y-3">
@@ -105,6 +110,9 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
                   </div>
                 }
               >
+                {storeContext && (
+                  <StoreLoginContextBanner context={storeContext} label={tStore("signingInFor", { store: storeContext.name })} />
+                )}
                 {(message || error || info) && <LoginPageMessage message={message} error={error} info={info} />}
                 <LoginForm redirectTo={redirect} submitButtonClassName="rounded-sm" />
               </AuthCard>

@@ -1,12 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { cloneElement, isValidElement, useState } from "react";
 import { toast } from "sonner";
 
 import { CameraDialog } from "@/features/global/components/media/camera/camera-dialog";
 import { ImageEditorDialog } from "@/features/global/components/media/editor/image-editor-dialog";
 import { fetchAsFile } from "@/features/global/utils/media/fetch-as-file";
+import { useOfflineWriteGuard } from "@/features/offline/hooks/use-offline-write-guard";
 import { StoreMediaPickerDialog } from "@/features/stores/components/store-media-picker-dialog";
 import { useStoreMediaSlot } from "@/features/stores/hooks/use-store-media-slot";
 import type { EditStoreImagesButtonProps, StoreMediaPickerMethod } from "@/features/stores/types";
@@ -18,6 +19,8 @@ export function EditStoreImagesButton({
     trigger,
 }: EditStoreImagesButtonProps) {
     const tMedia = useTranslations("store.media");
+    // Uploading an image writes on the server: the trigger is disabled without a connection (offline stage 6).
+    const writeGuard = useOfflineWriteGuard();
     const [pickerOpen, setPickerOpen] = useState(false);
     const [pendingEditFile, setPendingEditFile] = useState<File | null>(null);
 
@@ -50,8 +53,10 @@ export function EditStoreImagesButton({
 
     return (
         <>
-            <span onClick={() => setPickerOpen(true)} className="contents">
-                {trigger}
+            <span onClick={() => !writeGuard.isOffline && setPickerOpen(true)} className="contents">
+                {writeGuard.isOffline && isValidElement<{ disabled?: boolean; tooltip?: string }>(trigger)
+                    ? cloneElement(trigger, { disabled: true, tooltip: writeGuard.tooltip })
+                    : trigger}
             </span>
 
             <input {...slot.fileInputProps} />

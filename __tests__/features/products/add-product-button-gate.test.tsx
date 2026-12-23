@@ -18,13 +18,13 @@ mock.module('next-intl', () => ({
 
 // Mock CreateProductForm to avoid dialog complexity in tests
 mock.module('@/features/products/components/create-form/create-product-form', () => ({
-  CreateProductForm: ({ trigger }: { trigger: React.ReactNode }) => (
-    <div data-testid="create-product-form">{trigger}</div>
+  CreateProductForm: ({ trigger, isFirstProduct }: { trigger: React.ReactNode; isFirstProduct?: boolean }) => (
+    <div data-testid="create-product-form" data-first-product={String(isFirstProduct)}>{trigger}</div>
   ),
 }));
 
 // Mock Tooltip components
-mock.module('@/features/shadcn/components/ui/tooltip', () => ({
+mock.module('@/features/global/components/tooltip/tooltip', () => ({
   Tooltip: ({ children }: { children: React.ReactNode }) => <div data-testid="tooltip-wrapper">{children}</div>,
   TooltipTrigger: ({ children }: { children: React.ReactNode; asChild?: boolean }) => <div data-testid="tooltip-trigger">{children}</div>,
   TooltipContent: ({ children }: { children: React.ReactNode }) => <div data-testid="tooltip-content">{children}</div>,
@@ -76,5 +76,31 @@ describe('AddProductButtonGate', () => {
 
     // Tooltip wrapper should NOT be present (normal path, no limit)
     expect(container.querySelector('[data-testid="tooltip-wrapper"]')).toBeNull();
+  });
+
+  /**
+   * Test: the first-time card of the create dialog is for a store with no products at all.
+   * isFirstProduct is currentProductCount === 0 (0 products: true; 1 or more: false).
+   */
+  it('passes isFirstProduct=true to the create form when the store has 0 products', () => {
+    const { container } = render(
+      <AddProductButtonGate currentProductCount={0} accountType="FREE" storeId="test-store-id" />
+    );
+    expect(container.querySelector('[data-testid="create-product-form"]')?.getAttribute('data-first-product')).toBe('true');
+  });
+
+  it.each([1, 2, 49])('passes isFirstProduct=false to the create form when the store has %i product(s)', (count) => {
+    const { container } = render(
+      <AddProductButtonGate currentProductCount={count} accountType="FREE" storeId="test-store-id" />
+    );
+    expect(container.querySelector('[data-testid="create-product-form"]')?.getAttribute('data-first-product')).toBe('false');
+  });
+
+  it('renders nothing without create permission, even with 0 products', () => {
+    const { container } = render(
+      <AddProductButtonGate currentProductCount={0} accountType="FREE" storeId="test-store-id" canCreate={false} />
+    );
+    expect(container.querySelector('[data-testid="create-product-form"]')).toBeNull();
+    expect(container.querySelector('button')).toBeNull();
   });
 });

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useForm, FormProvider } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
+import { Text } from "@/features/global/components/typography/text/text";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { branchAddressSchema } from "@/features/stores/schemas/branch.schema";
@@ -51,10 +52,10 @@ export function AddressStep() {
 
                     <div className="flex items-center justify-center p-8 border-2 border-dashed rounded-lg bg-muted/30">
                         <div className="text-center space-y-2">
-                            <p className="text-sm font-medium">{t("mapTitle")}</p>
-                            <p className="text-xs text-muted-foreground">
+                            <Text size="xs" tone="inherit" weight="medium">{t("mapTitle")}</Text>
+                            <Text size="caption">
                                 {t("mapDescription")}
-                            </p>
+                            </Text>
                         </div>
                     </div>
                 </div>

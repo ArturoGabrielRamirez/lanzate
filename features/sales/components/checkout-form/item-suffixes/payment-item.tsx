@@ -6,7 +6,7 @@ import { useCallback, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
-import { NumberField } from '@/features/global/components/form'
+import { NumberField, SelectField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
@@ -28,18 +28,13 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/features/shadcn/components/ui/select'
 import { cn } from '@/features/shadcn/utils/cn'
 
 
-export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, methodLabels, multiplePaymentsEnabled, isLoadingMethods }: PaymentItemProps) {
+export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, methodLabels, multiplePaymentsEnabled, methodsStatus, mpOffline = false }: PaymentItemProps) {
+  const isLoadingMethods = methodsStatus === 'loading'
   const tPay = useTranslations('store.sales.pos')
+  const tOffline = useTranslations('offline')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
@@ -77,6 +72,8 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
 
   const suffixLabel = !modeRequiresPayment
     ? tPay('checkout.noCharge')
+    : methodsStatus === 'error'
+    ? tPay('checkout.methodsError')
     : activeMethods.length === 0
     ? tPay('checkout.noPaymentMethodsConfigured')
     : isMultiPago
@@ -87,17 +84,18 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
 
   return (
     <Item
+      role={mpOffline ? 'status' : undefined}
       size="sm"
-      variant="ghost"
+      variant={mpOffline ? 'info' : 'ghost'}
       hover="primary"
       padding="sm"
       rounded="md"
       className='py-1 px-1.5'
       icon={<PaymentIcon size={16} />}
-      iconVariant='primary'
+      iconVariant={mpOffline ? 'info' : 'primary'}
       layout="horizontal"
       label={tPay('checkout.paymentItemLabel')}
-      description={suffixLabel}
+      description={mpOffline ? `${suffixLabel} · ${tOffline('pos.mpOfflineShort')}` : suffixLabel}
       interactive={isMobile && activeMethods.length > 0}
       onClick={isMobile && activeMethods.length > 0 ? () => setOpen(true) : undefined}
       onMouseEnter={() => setHovered(true)}
@@ -111,7 +109,12 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
 
               {/* Single payment mode — method list */}
               {!isMultiPago ? (
-                <DropDrawerContent onCloseAutoFocus={(e) => e.preventDefault()}>
+                <DropDrawerContent
+                  title={tPay('checkout.paymentSectionTitle')}
+                  description={tPay('checkout.paymentHelp')}
+                  onCloseAutoFocus={(e) => e.preventDefault()}
+                >
+                  <div className="flex flex-col gap-2 px-3 pb-1 md:gap-0 md:px-0 md:pb-0">
                   {isLoadingMethods ? (
                     <Item
                       icon={<HelpCircle size={14} />}
@@ -170,10 +173,13 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
                       </DropDrawerItem>
                     </>
                   )}
+                  </div>
                 </DropDrawerContent>
               ) : (
                 /* Multi-pago mode — rows with amounts */
                 <DropDrawerContent
+                  title={tPay('checkout.paymentSectionTitle')}
+                  description={tPay('checkout.paymentHelp')}
                   onCloseAutoFocus={(e) => e.preventDefault()}
                   onInteractOutside={(e) => {
                     // Allow interacting with inputs inside without closing
@@ -183,7 +189,7 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
                     }
                   }}
                 >
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-3 px-4 md:px-1">
                     <BalanceBar
                       allocatedTotal={allocatedTotal}
                       orderTotal={collectTotal}
@@ -193,21 +199,13 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
                     />
                     {values.payments.map((row) => (
                       <div key={row.id} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
-                        <Select
+                        <SelectField
+                          hideLabel
+                          label={tPay('checkout.paymentSectionTitle')}
                           value={paymentMethodKey(row)}
-                          onValueChange={(value) => updatePaymentRow(row.id, { key: value })}
-                        >
-                          <SelectTrigger size="default" className="flex-1 w-full rounded-md">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {activeMethods.map((m) => (
-                              <SelectItem key={m} value={m}>
-                                {methodLabels[m] ?? m}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                          onChange={(value) => updatePaymentRow(row.id, { key: value })}
+                          options={activeMethods.map((m) => ({ value: m, label: methodLabels[m] ?? m }))}
+                        />
                         <NumberField
                           value={parseFloat(row.amount) || null}
                           controlledOnChange={(val) =>
@@ -217,7 +215,7 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
                           step={1}
                           hideLabel
                           label=""
-                          className="rounded-md w-24"
+                          className="w-24"
                         />
                         <Button
                           type="button"

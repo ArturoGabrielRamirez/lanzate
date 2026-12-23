@@ -12,20 +12,13 @@
 
 import { useTranslations } from 'next-intl'
 
-import { Badge } from '@/features/global/components/badge/badge'
 import { formatNumber } from '@/features/global/utils/format-currency'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/features/shadcn/components/ui/card'
-import { Separator } from '@/features/shadcn/components/ui/separator'
+import { StorefrontBadge } from '@/features/storefront/components/ui/storefront-badge'
+import { StorefrontCard, StorefrontCardContent, StorefrontCardHeader, StorefrontCardTitle } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontSeparator } from '@/features/storefront/components/ui/storefront-separator'
+import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 import { useCart } from '@/features/storefront/context/cart-context'
 import type { CheckoutOrderSummaryProps } from '@/features/storefront/types/checkout.types'
-
-const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
-const sfBorder = { borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }
 
 export function CheckoutOrderSummary({
   totals,
@@ -50,16 +43,15 @@ export function CheckoutOrderSummary({
   }
 
   return (
-    <Card
+    <StorefrontCard
       className="sticky top-20 overflow-hidden py-0"
-      style={{ backgroundColor: 'var(--sf-bg)', ...sfBorder }}
     >
-      <CardHeader className="border-b py-4" style={sfBorder}>
-        <CardTitle className="text-base" style={{ color: 'var(--sf-text)' }}>
+      <StorefrontCardHeader className="border-b py-4">
+        <StorefrontCardTitle className="text-base">
           {t('orderSummary.title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3 py-4">
+        </StorefrontCardTitle>
+      </StorefrontCardHeader>
+      <StorefrontCardContent className="space-y-3 py-4">
         {/* Line items */}
         <div className="space-y-2">
           {items.map((item) => {
@@ -70,9 +62,9 @@ export function CheckoutOrderSummary({
                 {/* Left: product name + variant, then SKU + promo badge below */}
                 <div className="flex flex-col gap-0.5">
                   <span style={{ color: 'var(--sf-text)' }}>
-                    {item.productName} <span className="text-xs" style={sfMutedText}>× {item.quantity}</span>
+                    {item.productName} <span className="text-xs" style={STOREFRONT_MUTED_TEXT_STYLE}>× {item.quantity}</span>
                   </span>
-                  <span className="flex items-center gap-1.5 text-xs" style={sfMutedText}>
+                  <span className="flex items-center gap-1.5 text-xs" style={STOREFRONT_MUTED_TEXT_STYLE}>
                     {item.sku}
                     {item.eventName && (
                       <span
@@ -92,7 +84,7 @@ export function CheckoutOrderSummary({
                 <div className="flex shrink-0 flex-col items-end gap-0.5">
                   <span
                     className={hasPromo ? 'text-xs line-through' : 'font-medium'}
-                    style={hasPromo ? sfMutedText : { color: 'var(--sf-text)' }}
+                    style={hasPromo ? STOREFRONT_MUTED_TEXT_STYLE : { color: 'var(--sf-text)' }}
                   >
                     ${formatNumber((item.listPrice ?? item.unitPrice) * item.quantity, { minimumFractionDigits: 2 })}
                   </span>
@@ -107,11 +99,11 @@ export function CheckoutOrderSummary({
           })}
         </div>
 
-        <Separator style={sfBorder} />
+        <StorefrontSeparator />
 
         {/* Subtotal (list prices) */}
         <div className="flex justify-between text-sm">
-          <span style={sfMutedText}>{t('orderSummary.subtotal')}</span>
+          <span style={STOREFRONT_MUTED_TEXT_STYLE}>{t('orderSummary.subtotal')}</span>
           <span style={{ color: 'var(--sf-text)' }}>
             ${formatNumber(totals.subtotal, { minimumFractionDigits: 2 })}
           </span>
@@ -120,7 +112,7 @@ export function CheckoutOrderSummary({
         {/* Campaign discount */}
         {totals.discountTotal > 0 && (
           <div className="flex justify-between text-sm">
-            <span style={sfMutedText}>{t('orderSummary.discount')}</span>
+            <span style={STOREFRONT_MUTED_TEXT_STYLE}>{t('orderSummary.discount')}</span>
             <span style={{ color: 'var(--sf-text)' }}>
               -${formatNumber(totals.discountTotal, { minimumFractionDigits: 2 })}
             </span>
@@ -130,7 +122,7 @@ export function CheckoutOrderSummary({
         {/* Tax — added on products, same as the POS */}
         {taxRate > 0 && (
           <div className="flex justify-between text-sm">
-            <span style={sfMutedText}>{t('orderSummary.tax', { rate: `${taxRate}%` })}</span>
+            <span style={STOREFRONT_MUTED_TEXT_STYLE}>{t('orderSummary.tax', { rate: `${taxRate}%` })}</span>
             <span style={{ color: 'var(--sf-text)' }}>
               ${formatNumber(totals.taxTotal, { minimumFractionDigits: 2 })}
             </span>
@@ -139,7 +131,7 @@ export function CheckoutOrderSummary({
 
         {/* Shipping — always visible, three display states */}
         <div className="flex items-center justify-between text-sm">
-          <span style={sfMutedText}>{t('orderSummary.shipping')}</span>
+          <span style={STOREFRONT_MUTED_TEXT_STYLE}>{t('orderSummary.shipping')}</span>
           <span className="flex items-center gap-1.5" style={{ color: 'var(--sf-text)' }}>
             {shippingDisplayState === 'free' && (
               <span>{t('orderSummary.shippingFree')}</span>
@@ -149,12 +141,12 @@ export function CheckoutOrderSummary({
             )}
             {shippingDisplayState === 'threshold-reached' && (
               <>
-                <span className="line-through" style={sfMutedText}>
+                <span className="line-through" style={STOREFRONT_MUTED_TEXT_STYLE}>
                   ${formatNumber(shippingFlatRate!, { minimumFractionDigits: 2 })}
                 </span>
-                <Badge variant="success" size="sm">
+                <StorefrontBadge variant="success" size="sm">
                   {t('orderSummary.shippingFree')}
-                </Badge>
+                </StorefrontBadge>
               </>
             )}
           </span>
@@ -163,7 +155,7 @@ export function CheckoutOrderSummary({
         {/* Fulfillment type — shown once the buyer picks pickup or delivery */}
         {fulfillmentType && (
           <div className="flex justify-between text-sm">
-            <span style={sfMutedText}>{t('orderSummary.fulfillmentMethod')}</span>
+            <span style={STOREFRONT_MUTED_TEXT_STYLE}>{t('orderSummary.fulfillmentMethod')}</span>
             <span style={{ color: 'var(--sf-text)' }}>
               {fulfillmentType === 'PICKUP' ? t('fulfillment.pickup') : t('fulfillment.delivery')}
             </span>
@@ -173,7 +165,7 @@ export function CheckoutOrderSummary({
         {/* Payment method — shown once the buyer selects one */}
         {paymentMethodName && (
           <div className="flex justify-between text-sm">
-            <span style={sfMutedText}>{t('orderSummary.paymentMethod')}</span>
+            <span style={STOREFRONT_MUTED_TEXT_STYLE}>{t('orderSummary.paymentMethod')}</span>
             <span style={{ color: 'var(--sf-text)' }}>{paymentMethodName}</span>
           </div>
         )}
@@ -181,7 +173,7 @@ export function CheckoutOrderSummary({
         {/* Surcharge of the chosen payment method — the server charges the same (point 14) */}
         {surchargeTotal > 0 && (
           <div className="flex justify-between text-sm">
-            <span style={sfMutedText}>{t('orderSummary.surcharge')}</span>
+            <span style={STOREFRONT_MUTED_TEXT_STYLE}>{t('orderSummary.surcharge')}</span>
             <span style={{ color: 'var(--sf-text)' }}>
               ${formatNumber(surchargeTotal, { minimumFractionDigits: 2 })}
             </span>
@@ -201,7 +193,7 @@ export function CheckoutOrderSummary({
             {t('orderSummary.maximumOrder', { amount: `$${formatNumber(maximumOrderAmount, { minimumFractionDigits: 2 })}` })}
           </p>
         )}
-      </CardContent>
+      </StorefrontCardContent>
 
       {/* Grand total — visually set apart as the number that matters most */}
       <div
@@ -215,6 +207,6 @@ export function CheckoutOrderSummary({
           ${formatNumber(totals.total + surchargeTotal, { minimumFractionDigits: 2 })}
         </span>
       </div>
-    </Card>
+    </StorefrontCard>
   )
 }

@@ -46,6 +46,8 @@ export interface MpDynamicQrBlockProps {
   amount: number;
   onClearCart?: () => void;
   onQrPaid?: (mpPaymentId?: string, mpPreferenceId?: string) => void;
+  /** Shown instead of the generic error when the QR failed for lack of connection (informative tone). */
+  offlineNotice?: string;
 }
 
 export type QrState =

@@ -2,9 +2,7 @@
 
 import {
   AlertCircle,
-  ArrowLeft,
   CheckCircle2,
-  RotateCcw,
   Tag,
   DollarSign,
   FileText,
@@ -14,9 +12,11 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 
-import { Button } from "@/features/global/components/button/button";
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
+import { ActionButton } from "@/features/global/components/button/action-button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -25,6 +25,7 @@ import {
 } from "@/features/global/components/dialog/dialog";
 import { CameraView } from "@/features/global/components/media/camera/camera-view";
 import { Spinner } from "@/features/global/components/spinner/spinner";
+import { Text } from "@/features/global/components/typography/text/text";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { scanProductAction } from "@/features/products/actions/scan-product.action";
 import type {
@@ -104,24 +105,26 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
           </DialogDescription>
         </DialogHeader>
 
-        {error && (
-          <div className="flex items-center gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            <AlertCircle className="size-4 shrink-0" />
-            {error}
+        <DialogBody>
+          <div className="flex flex-col gap-4">
+            {error && (
+              <BaseSurface variant="destructive" padding="sm" rounded="sm" role="alert" className="flex items-center gap-2">
+                <AlertCircle className="size-4 shrink-0 text-destructive" />
+                <Text size="xs" tone="destructive">{error}</Text>
+              </BaseSurface>
+            )}
+
+            <CameraView
+              onCapture={handleCapture}
+              onClose={handleCameraClose}
+            />
           </div>
-        )}
+        </DialogBody>
 
-        <CameraView
-          onCapture={handleCapture}
-          onClose={handleCameraClose}
-        />
-
-        <DialogFooter className="flex flex-row gap-2 justify-between!">
-          <Button variant="outline" onClick={onGoBack}>
-            <ArrowLeft className="mr-2 size-4" />
-            {t("goBack")}
-          </Button>
-          <CancelButton onClick={onCancel} label={t("cancel")} />
+        {/* The photo is taken in the camera view: the footer only goes back or cancels */}
+        <DialogFooter>
+          <CancelButton onClick={onCancel} label={t("cancel")} data-footer-align="start" />
+          <ActionButton action="back" label={t("goBack")} onClick={onGoBack} />
         </DialogFooter>
       </DialogContent>
     );
@@ -151,9 +154,9 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
           )}
           <div className="flex flex-col items-center gap-3 text-center">
             <Spinner size="lg" className="text-primary" />
-            <p className="text-sm text-muted-foreground">
+            <Text size="xs">
               {t("processingWait")}
-            </p>
+            </Text>
           </div>
         </div>
       </DialogContent>
@@ -184,6 +187,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
           <DialogDescription>{result.identifiedAs}</DialogDescription>
         </DialogHeader>
 
+        <DialogBody>
         <div className="flex flex-col gap-4">
           {capturedUrl && (
             <div className="relative h-40 overflow-hidden rounded-lg border">
@@ -214,22 +218,17 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
             </ul>
           </div>
 
-          <p className="text-center text-sm text-muted-foreground">
+          <Text size="xs" align="center">
             {t("confirmPrompt")}
-          </p>
+          </Text>
         </div>
+        </DialogBody>
 
-        <DialogFooter className="flex justify-between flex-row">
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={handleRetry}>
-              <RotateCcw className="mr-2 size-4" />
-              {t("retry")}
-            </Button>
-            <CancelButton onClick={onCancel} label={t("cancel")} />
-          </div>
-          <Button onClick={() => onComplete(result)}>
-            {t("confirm")}
-          </Button>
+        <DialogFooter
+          start={<ActionButton action="retry" label={t("retry")} onClick={handleRetry} />}
+        >
+          <CancelButton onClick={onCancel} label={t("cancel")} />
+          <ActionButton action="confirm" label={t("confirm")} onClick={() => onComplete(result)} />
         </DialogFooter>
       </DialogContent>
     );

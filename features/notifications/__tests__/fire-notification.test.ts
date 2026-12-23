@@ -51,6 +51,7 @@ describe('fireNotification', () => {
     mockResolveNotificationRecipientsData.mockResolvedValue({
       recipients: ['owner-001', 'emp-1'],
       storeName: 'Mi Tienda',
+      storeSubdomain: 'mi-tienda',
     });
 
     fireNotification({
@@ -69,7 +70,7 @@ describe('fireNotification', () => {
     expect(mockCreateNotificationEntriesData).toHaveBeenCalledWith(
       ['owner-001', 'emp-1'],
       'ORDER_RECEIVED',
-      { storeId: 'store-001', storeName: 'Mi Tienda', orderId: 'order-1', orderNumber: '42' },
+      { storeId: 'store-001', storeName: 'Mi Tienda', storeSubdomain: 'mi-tienda', orderId: 'order-1', orderNumber: '42' },
       'store-001',
     );
   });

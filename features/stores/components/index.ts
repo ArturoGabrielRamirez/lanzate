@@ -26,7 +26,6 @@ export { StoreHeaderSkeleton } from "@/features/stores/components/store-header-s
 export { StoreNotifierButton } from "@/features/stores/components/store-notifier-button";
 export { StoreHeaderToolbar } from "@/features/stores/components/store-header-toolbar";
 export { ShareStoreDialog } from "@/features/stores/components/share-store-dialog";
-export { StoreTabs } from "@/features/stores/components/store-tabs";
 
 // StoreDetailPageHeader is a server component - import directly from its file, not from barrel export
 // Branch components

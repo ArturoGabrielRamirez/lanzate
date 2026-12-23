@@ -14,13 +14,13 @@
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
+import { CheckboxField } from '@/features/global/components/form';
 import { NumberStepper } from '@/features/global/components/number-stepper/number-stepper'
+import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import type { OrderRefundLine, RefundItemsPickerProps, RefundSelection } from '@/features/sales/types/order-detail.types'
 import { computeRefundLineAmount } from '@/features/sales/utils/compute-refund-line-amount'
 import { getRemainingQuantity } from '@/features/sales/utils/refund-selection'
-import { Checkbox } from '@/features/shadcn/components/ui/checkbox'
-import { Label } from '@/features/shadcn/components/ui/label'
 import { cn } from '@/features/shadcn/utils/cn'
 
 function groupByProduct(lines: OrderRefundLine[]): OrderRefundLine[][] {
@@ -70,12 +70,13 @@ export function RefundItemsPicker({ lines, selection, onSelectionChange, currenc
         key={line.orderItemId}
         className={cn('flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded px-2 py-1.5', nested && 'pl-8', !isDone && 'hover:bg-muted/60')}
       >
-        <Label className={cn('flex min-w-0 flex-1 items-center gap-2 text-sm', isDone ? 'cursor-default opacity-50' : 'cursor-pointer')}>
-          <Checkbox
-            checked={isPicked}
-            disabled={disabled || isDone}
-            onCheckedChange={(checked) => toggleLines([line], checked === true)}
-          />
+        <CheckboxField
+          label={title}
+          checked={isPicked}
+          disabled={disabled || isDone}
+          onCheckedChange={(checked) => toggleLines([line], checked)}
+          className="min-w-0 flex-1"
+        >
           <span className="flex min-w-0 flex-col">
             <span className="truncate">{title}</span>
             <span className="text-xs text-muted-foreground">
@@ -86,7 +87,7 @@ export function RefundItemsPicker({ lines, selection, onSelectionChange, currenc
                   : t('bought', { quantity: line.quantity })}
             </span>
           </span>
-        </Label>
+        </CheckboxField>
 
         {isPicked && remaining > 1 && (
           <NumberStepper
@@ -101,9 +102,9 @@ export function RefundItemsPicker({ lines, selection, onSelectionChange, currenc
         )}
 
         {!isDone && (
-          <span className={cn('w-24 text-right font-mono text-xs tabular-nums', isPicked ? 'text-foreground' : 'text-muted-foreground')}>
+          <Text as="span" size="caption" mono align="right" tone={isPicked ? 'foreground' : 'muted'} className="w-24">
             {formatCurrency(value, 'es-AR', currency)}
-          </span>
+          </Text>
         )}
       </div>
     )
@@ -112,7 +113,7 @@ export function RefundItemsPicker({ lines, selection, onSelectionChange, currenc
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium">{t('title')}</p>
+        <Text size="xs" tone="inherit" weight="medium">{t('title')}</Text>
         {pendingLines.length > 0 && (
           <Button variant="link" size="sm" className="h-auto p-0 text-xs" disabled={disabled} onClick={() => toggleLines(pendingLines, !allPicked)}>
             {allPicked ? t('clearAll') : t('selectAll')}
@@ -131,14 +132,15 @@ export function RefundItemsPicker({ lines, selection, onSelectionChange, currenc
 
           return (
             <div key={first.productId} className="flex flex-col">
-              <Label className={cn('flex items-center gap-2 rounded px-2 py-1.5 text-sm font-medium', pending.length > 0 ? 'cursor-pointer hover:bg-muted/60' : 'cursor-default opacity-50')}>
-                <Checkbox
-                  checked={groupChecked}
-                  disabled={disabled || pending.length === 0}
-                  onCheckedChange={() => toggleLines(group, groupChecked !== true)}
-                />
-                <span className="truncate">{first.productName}</span>
-              </Label>
+              <CheckboxField
+                label={first.productName}
+                checked={groupChecked}
+                disabled={disabled || pending.length === 0}
+                onCheckedChange={() => toggleLines(group, groupChecked !== true)}
+                className="rounded px-2 py-1.5 hover:bg-muted/60"
+              >
+                <span className="truncate font-medium">{first.productName}</span>
+              </CheckboxField>
               {group.map((line) => renderLine(line, line.variantLabel ?? line.sku ?? line.productName, true))}
             </div>
           )

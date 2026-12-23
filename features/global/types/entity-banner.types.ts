@@ -1,16 +1,8 @@
 import type { AvatarProps } from "@/features/global/types/avatar.types"
-import type { ButtonProps } from "@/features/global/types/button.types"
 import type { CropCoords } from "@/features/global/types/media.types"
 
 export type EntityBannerSize = "base" | "lg"
 export type EntityBannerAvatarPosition = "inside" | "overlap-bottom"
-
-export interface EntityBannerActionItem {
-    label: string
-    icon: React.ReactNode
-    tooltip?: string
-    buttonProps?: Omit<ButtonProps, "children" | "startIcon" | "endIcon" | "tooltip" | "size">
-}
 
 export interface EntityBannerProps extends React.HTMLAttributes<HTMLDivElement> {
     showAvatar?: boolean
@@ -27,7 +19,6 @@ export interface EntityBannerProps extends React.HTMLAttributes<HTMLDivElement> 
     description?: string
     titleNode?: React.ReactNode
     descriptionNode?: React.ReactNode
-    actionItems?: EntityBannerActionItem[]
     actions?: React.ReactNode
     contentClassName?: string
     actionsClassName?: string

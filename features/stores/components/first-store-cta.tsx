@@ -25,6 +25,8 @@ const DEFAULT_ANIMATION_DELAY = 0.1;
  *   standalone full-width block
  * - Heading + description from translations
  * - CreateStoreButtonGate for store creation with limit enforcement
+ * - Spans both columns on mobile (nothing sits beside it until a store exists),
+ *   back to a single column from lg, where the Navi card shares the row
  * - Framer-motion entrance animation
  *
  * @example
@@ -46,14 +48,16 @@ export function FirstStoreCTA({
 
   return (
     <motion.div
+      className="col-span-2 lg:col-span-1"
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, delay: index * animationDelay }}
     >
-      <IndustrialCard tag={t('heading').toUpperCase()} hover grainy className="group h-full min-h-30">
+      <IndustrialCard tone="raised" tag={t('heading').toUpperCase()} hover grainy className="h-full min-h-30">
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4">
           <Item
-            rounded="sm"
+            rounded="none"
+            iconRounded="none"
             layout="vertical"
             variant="ghost"
             icon={<Store />}
@@ -62,15 +66,13 @@ export function FirstStoreCTA({
             size={isMobile ? 'sm' : 'lg'}
             label={t('heading')}
             description={t('description')}
-            className="opacity-50 group-hover:opacity-100 text-center bg-transparent"
+            className="text-center bg-transparent"
           />
-          <div className="opacity-50 group-hover:opacity-100">
-            <CreateStoreButtonGate
-              currentStoreCount={currentStoreCount}
-              accountType={accountType}
-              id={ONBOARDING_IDS.firstStoreButton}
-            />
-          </div>
+          <CreateStoreButtonGate
+            currentStoreCount={currentStoreCount}
+            accountType={accountType}
+            id={ONBOARDING_IDS.firstStoreButton}
+          />
         </div>
       </IndustrialCard>
     </motion.div>

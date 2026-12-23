@@ -70,10 +70,7 @@ export function StoreCard({
 
   const storeMenuContent = (
     <DropDrawerContent>
-      <DropDrawerLabel className="flex flex-col">
-        <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{store.name}</Typography>
-        <Typography as="span" variant="muted" className="font-mono text-xs">{store.description || "No description yet"}</Typography>
-      </DropDrawerLabel>
+      <DropDrawerLabel description={store.description || t("noDescription")}>{store.name}</DropDrawerLabel>
       <DropDrawerSeparator />
       <DropDrawerGroup>
         <DropDrawerItem asChild>
@@ -149,7 +146,7 @@ export function StoreCard({
     >
       {isMobile ? (
         <DropDrawer>
-          <IndustrialCard
+          <IndustrialCard tone="raised"
             tag={`${t("tag")} — ${String(index + 1).padStart(2, '0')}`}
             rev={formatDate(store.createdAt)}
             hover
@@ -180,7 +177,8 @@ export function StoreCard({
                 </Button>
               </DropDrawerTrigger>
               <Item
-                rounded="sm"
+                rounded="none"
+                iconRounded="none"
                 layout="vertical"
                 variant="ghost"
                 icon={<Store />}
@@ -196,8 +194,8 @@ export function StoreCard({
                       </Badge>
                     )}
                     {!store.isEnabled && (
-                      <Badge variant="destructive" shape="circle" size="sm" tooltip={t("disabledBadge")}>
-                        {t("disabledBadge").charAt(0).toUpperCase()}
+                      <Badge variant="destructive" shape="circle" size="sm" tooltip={t("pausedTooltip")}>
+                        {t("pausedBadge").charAt(0).toUpperCase()}
                       </Badge>
                     )}
                   </div>
@@ -239,7 +237,7 @@ export function StoreCard({
             </div>
 
             <Link
-              href={`/stores/${store.subdomain}`}
+              href={isEmployee ? `/stores/${store.subdomain}` : `/stores/${store.subdomain}/operations`}
               className="absolute inset-0 z-1"
               aria-label={store.name}
             />
@@ -248,7 +246,7 @@ export function StoreCard({
         </DropDrawer>
       ) : (
 
-        <IndustrialCard
+        <IndustrialCard tone="raised"
           tag={`${t("tag")} — ${String(index + 1).padStart(2, '0')}`}
           rev={formatDate(store.createdAt)}
           hover
@@ -289,7 +287,7 @@ export function StoreCard({
                   )}
                   {!store.isEnabled && (
                     <Badge variant="destructive" size="sm">
-                      {t("disabledBadge")}
+                      {t("pausedBadge")}
                     </Badge>
                   )}
                   {index < 5 && (
@@ -300,7 +298,7 @@ export function StoreCard({
                   )}
                 </div>
                 {store.description && (
-                  <Text size="xs" className="mt-0.5 truncate text-muted-foreground">
+                  <Text size="xs" truncate className="mt-0.5">
                     {store.description}
                   </Text>
                 )}
@@ -332,7 +330,7 @@ export function StoreCard({
           </div>
 
           <Link
-            href={`/stores/${store.subdomain}`}
+            href={isEmployee ? `/stores/${store.subdomain}` : `/stores/${store.subdomain}/operations`}
             className="absolute inset-0 z-1"
             aria-label={store.name}
             onMouseDown={(e) => e.preventDefault()}

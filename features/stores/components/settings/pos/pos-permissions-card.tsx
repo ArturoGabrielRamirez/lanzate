@@ -1,37 +1,25 @@
 "use client";
 
-import { Package, Tag, Ticket, User, Users } from "lucide-react";
+import { Package, Tag, Ticket, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardExpandable,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
+import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
-import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
+import { SwitchField } from '@/features/global/components/form';
 import { Item } from "@/features/global/components/item/item";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
-import { Switch } from "@/features/shadcn/components/ui/switch";
+import { OptionSelect } from "@/features/global/components/option-select/option-select";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { updateStorePosPermissionsSettingsAction } from "@/features/stores/actions/update-store-pos-permissions-settings.action";
 import { POS_CUSTOMER_REQUIREMENTS } from "@/features/stores/constants/pos-settings.constants";
-import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
+import { STORE_SETTINGS_ANCHORS } from "@/features/stores/constants/settings-navigation.constants";
 import type { PosPermissionsCardProps } from "@/features/stores/types/components";
 import type { PosPermissionsFormState } from "@/features/stores/types/pos-settings.types";
 
 export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProps) {
   const t = useTranslations("store.settings.pos");
   const [isPending, startTransition] = useTransition();
-  const { isExpanded, toggle } = usePosAccordionSection("permissions");
 
   const [form, setForm] = useState<PosPermissionsFormState>({
     customerRequirement: settings.customerRequirement,
@@ -48,72 +36,61 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
   }
 
   return (
-    <BaseCard variant="default" rounded="md" grainy expandable expanded={isExpanded}>
-      <BaseCardHeader
-        title={t("permissions.title")}
-        description={t("permissions.description")}
-        icon={<User />}
-        action={
-          <div className="flex items-center gap-2">
-            {isDirty && (
-              <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
-                {t("save")}
-              </Button>
-            )}
-            <ExpandToggleButton isExpanded={isExpanded} onToggle={toggle} className="text-muted-foreground" />
+    <SettingsSection id={STORE_SETTINGS_ANCHORS.POS_PERMISSIONS}
+      tag={t("permissions.tag")}
+      title={t("permissions.title")}
+      description={t("permissions.description")}
+      status={isDirty ? <Badge variant="warning">{t("unsaved")}</Badge> : undefined}
+      footer={
+        isDirty ? (
+          <div className="flex justify-end p-3">
+            <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
+              {t("save")}
+            </Button>
           </div>
-        }
-      />
-      <BaseCardExpandable className="border-t border-border">
-        <BaseCardContent className="flex flex-col gap-3">
+        ) : undefined
+      }
+    >
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<Users />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"
+            icon={<Users />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("permissions.customerRequirement.label")}
             description={t("permissions.customerRequirement.description")}
             suffix={
-              <Select
+              <OptionSelect
+                className="w-44"
+                aria-label={t("permissions.customerRequirement.label")}
                 value={form.customerRequirement}
-                onValueChange={(v) => setForm((prev) => ({ ...prev, customerRequirement: v }))}
+                onChange={(v) => setForm((prev) => ({ ...prev, customerRequirement: v }))}
                 disabled={isPending}
-              >
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {POS_CUSTOMER_REQUIREMENTS.map((req) => (
-                    <SelectItem key={req} value={req}>
-                      {t(`permissions.customerRequirements.${req}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                options={POS_CUSTOMER_REQUIREMENTS.map((req) => ({ value: req, label: t(`permissions.customerRequirements.${req}`) }))}
+              />
             }
           />
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            variant="ghost" rounded="none" padding="none" size="sm"
             className="opacity-50"
-            icon={<Tag />} iconVariant="primary"
+            icon={<Tag />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("permissions.priceOverride.label")}
             description={t("permissions.comingSoon")}
-            suffix={<Switch disabled />}
+            suffix={<SwitchField hideLabel label={t("permissions.priceOverride.label")} disabled />}
           />
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            variant="ghost" rounded="none" padding="none" size="sm"
             className="opacity-50"
-            icon={<Package />} iconVariant="primary"
+            icon={<Package />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("permissions.customProducts.label")}
             description={t("permissions.comingSoon")}
-            suffix={<Switch disabled />}
+            suffix={<SwitchField hideLabel label={t("permissions.customProducts.label")} disabled />}
           />
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            variant="ghost" rounded="none" padding="none" size="sm"
             className="opacity-50"
-            icon={<Ticket />} iconVariant="primary"
+            icon={<Ticket />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t("permissions.cashierDiscounts.label")}
             description={t("permissions.comingSoon")}
-            suffix={<Switch disabled />}
+            suffix={<SwitchField hideLabel label={t("permissions.cashierDiscounts.label")} disabled />}
           />
-        </BaseCardContent>
-      </BaseCardExpandable>
-    </BaseCard>
+    </SettingsSection>
   );
 }

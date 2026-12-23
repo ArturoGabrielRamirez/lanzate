@@ -10,7 +10,8 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import { cn } from "@/features/shadcn/utils/cn";
 import type { ScheduleCardProps } from "@/features/stores/types/branch";
 
@@ -65,6 +66,7 @@ export function ScheduleCard({
 
     return (
         <>
+        {/* Exception: stays a div with role="button" because the card holds its own buttons (a native button cannot nest another) */}
         <div
             role="button"
             tabIndex={0}
@@ -98,9 +100,9 @@ export function ScheduleCard({
                 {/* Only active days — read-only tags, no interactive styling */}
                 <div className="flex flex-wrap gap-1">
                     {slot.days.length === 0 ? (
-                        <span className="text-[10px] text-muted-foreground italic">
+                        <Text as="span" size="2xs" className="italic">
                             {t("noDays")}
-                        </span>
+                        </Text>
                     ) : (
                         slot.days.map((day) => {
                             const shortKey = day.slice(0, 3);

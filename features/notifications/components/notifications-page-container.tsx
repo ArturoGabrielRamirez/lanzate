@@ -9,18 +9,13 @@ import { useState, useTransition } from 'react';
 import { Button } from '@/features/global/components/button/button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
+import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
+import { DEFAULT_PAGE_SIZE } from '@/features/global/constants';
 import { markNotificationReadAction } from '@/features/notifications/actions/mark-notification-read.action';
 import { markNotificationsReadAction } from '@/features/notifications/actions/mark-notifications-read.action';
 import { NotificationItemRow } from '@/features/notifications/components/notification-item-row';
 import type { NotificationCategory, NotificationItem as NotificationItemData } from '@/features/notifications/types/notification.types';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/features/shadcn/components/ui/select';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export interface NotificationsPageContainerProps {
@@ -65,7 +60,7 @@ export function NotificationsPageContainer({
   const [searchParams, setSearchParams] = useQueryStates(
     {
       page: parseAsInteger.withDefault(1),
-      pageSize: parseAsInteger.withDefault(20),
+      pageSize: parseAsInteger.withDefault(DEFAULT_PAGE_SIZE),
       category: parseAsStringEnum<NotificationCategory>(['all', 'account', 'operational']).withDefault('all'),
     },
     { shallow: false },
@@ -117,16 +112,16 @@ export function NotificationsPageContainer({
             </Button>
           )}
 
-          <Select value={searchParams.category} onValueChange={handleCategoryChange}>
-            <SelectTrigger className="h-8 w-36 rounded-[4px] text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t('categoryAll')}</SelectItem>
-              <SelectItem value="account">{t('categoryAccount')}</SelectItem>
-              <SelectItem value="operational">{t('categoryOperational')}</SelectItem>
-            </SelectContent>
-          </Select>
+          <OptionSelect
+            value={searchParams.category}
+            onChange={handleCategoryChange}
+            aria-label={t('categoryLabel')}
+            options={[
+              { value: 'all', label: t('categoryAll') },
+              { value: 'account', label: t('categoryAccount') },
+              { value: 'operational', label: t('categoryOperational') },
+            ]}
+          />
         </div>
       </div>
 

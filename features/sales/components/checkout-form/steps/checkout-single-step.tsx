@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  AlertTriangle,
   ChevronDown,
   DollarSign,
   Plus,
@@ -14,15 +15,17 @@ import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
 import { CopyButton } from '@/features/global/components/button/copy-button'
-import { NumberField } from '@/features/global/components/form'
+import { NumberField, SelectField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
+import { PopoverDrawer } from '@/features/global/components/popover-drawer/popover-drawer'
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group'
 import { Text } from '@/features/global/components/typography/text/text'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { MpDynamicQrBlock } from '@/features/marketplace/components/mp-dynamic-qr-block'
 import { MpTransferCandidatesList } from '@/features/marketplace/components/mp-transfer-candidates-list'
+import { useIsOnline } from '@/features/offline/hooks/use-is-online'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
 import { AddressItem } from '@/features/sales/components/checkout-form/item-suffixes/address-item'
 import { BranchItem } from '@/features/sales/components/checkout-form/item-suffixes/branch-item'
@@ -40,6 +43,7 @@ import {
 } from '@/features/sales/constants/checkout-form'
 import { CHECKOUT_MODE_ICONS } from '@/features/sales/constants/checkout-mode-icons.constants'
 import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
+import { useDepositPrefill } from '@/features/sales/hooks/use-deposit-prefill'
 import { useSurchargedPaymentRows } from '@/features/sales/hooks/use-surcharged-payment-rows'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
@@ -55,21 +59,14 @@ import {
   DropDrawerItem,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer'
-import { Popover, PopoverContent, PopoverTrigger } from '@/features/shadcn/components/ui/popover'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/features/shadcn/components/ui/select'
 import { cn } from '@/features/shadcn/utils/cn'
 
 
-export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, showDeliveryError, hasDigital = false, allDigital = false, branchPaymentMethods, checkoutSettings, selectedStore, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, showDeliveryError, hasDigital = false, allDigital = false, branchPaymentMethods, checkoutSettings, methodsStatus, usingSavedData = false, onRetryMethods, selectedStore, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const tMpQr = useTranslations('store.sales.pos.payment.mpQr')
+  const tOffline = useTranslations('offline')
   const { values, setValues } = usePosCheckoutContext()
   const mpPaymentMode = usePosUiStore((s) => s.mpPaymentMode)
   // No MP connection → no dynamic QR nor transfer matching, only the data the
@@ -107,6 +104,9 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
     singlePaymentRow,
     updatePaymentRow,
   } = useSurchargedPaymentRows({ orderTotal, branchPaymentMethods, modeRequiresPayment })
+
+  // Default deposit: choosing "Reservar" proposes total x % / 100 in the row (editable)
+  useDepositPrefill({ percent: selectedStore?.depositDefaultPercent, orderTotal, buildRow: singlePaymentRow })
 
   const isBalanced = Math.abs(allocatedTotal - collectTotal) < 0.01
   const isOver = allocatedTotal > collectTotal + 0.01
@@ -305,10 +305,11 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
     return () => document.removeEventListener('keydown', handler, { capture: true })
   }, [values.payments, modeRequiresPayment])
 
-  // Resolve active payment methods — falls back to all 6 if branch is unconfigured
+  // Resolve active payment methods — falls back to all 6 if the request got no answer (offline).
+  // When the server answered with an error nothing is offered (spec 4.6).
   const activeMethods = useMemo(
-    () => resolvePaymentMethods(branchPaymentMethods, checkoutSettings?.fiadoEnabled),
-    [branchPaymentMethods, checkoutSettings?.fiadoEnabled]
+    () => methodsStatus === 'error' ? [] : resolvePaymentMethods(branchPaymentMethods, checkoutSettings?.fiadoEnabled),
+    [methodsStatus, branchPaymentMethods, checkoutSettings?.fiadoEnabled]
   )
 
   // POS-safe rows (internalNote stripped) for collection data card
@@ -341,6 +342,12 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
 
   const isDelivery = values.fulfillmentType === 'DELIVERY'
 
+  // Methods saved on the device: Mercado Pago cannot confirm a payment without a connection.
+  // The summary item says it in two words; the QR panel carries the full explanation.
+  const isOnline = useIsOnline()
+  const mpOffline = usingSavedData && !isOnline && values.payments.some((row) => row.method === 'MERCADOPAGO')
+  const mpOfflineNotice = mpOffline ? tOffline('pos.mpNeedsConnection') : undefined
+
   const [paymentOpen, setPaymentOpen] = useState(true)
 
   const justAddedRowIdRef = useRef<string | null>(null)
@@ -358,14 +365,14 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
   }, [values.payments.length])
 
   return (
-    <div className="p-3 md:px-6 md:py-6 overflow-y-auto max-h-[62vh] flex flex-col gap-2">
+    <div className="p-3 md:px-6 md:py-6 overflow-y-auto max-h-[62dvh] flex flex-col gap-2">
 
       <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] gap-6 border-b pb-4 md:pb-6">
 
         {/* Left col: Modalidad · Sucursal · Fecha · Cliente */}
         <div>
           {allDigital ? (
-            <p className="px-1.5 py-1 text-xs text-muted-foreground">{tCheckout('digital.onlyDigital')}</p>
+            <Text size="caption" className="px-1.5 py-1">{tCheckout('digital.onlyDigital')}</Text>
           ) : (
             <>
               <ModalityItem />
@@ -396,7 +403,29 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
             label={tCheckout('order.typeLabel')}
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
-          <PaymentItem orderTotal={orderTotal} branchPaymentMethods={branchPaymentMethods} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
+          <PaymentItem orderTotal={orderTotal} branchPaymentMethods={branchPaymentMethods} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} methodsStatus={methodsStatus} mpOffline={mpOffline} />
+          {(methodsStatus === 'error' || methodsStatus === 'offline') && (
+            <Item
+              role="alert"
+              size="sm"
+              variant={methodsStatus === 'error' ? 'destructive' : 'info'}
+              hover="none"
+              padding="sm"
+              rounded="md"
+              className="px-1.5"
+              icon={methodsStatus === 'error' ? <AlertTriangle size={16} /> : <Info size={16} />}
+              iconVariant={methodsStatus === 'error' ? 'destructive' : 'info'}
+              layout="horizontal"
+              label={methodsStatus === 'error' ? tPay('checkout.methodsError') : tPay('checkout.methodsOffline')}
+              labelSize="sm"
+              descriptionClassName="whitespace-normal overflow-visible"
+              suffix={
+                <Button type="button" variant="outline" size="sm" onClick={onRetryMethods}>
+                  {tPay('checkout.methodsRetry')}
+                </Button>
+              }
+            />
+          )}
           {(() => {
             const method = values.payments[0]?.method
             if (method !== 'TRANSFER' && method !== 'MERCADOPAGO') return null
@@ -416,31 +445,35 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                 <Info size={12} className="shrink-0" />
                 {primaryValue && (
                   <>
-                    <span className="font-mono truncate">{primaryValue}</span>
+                    <Text as="span" size="inherit" mono tone="inherit" truncate>{primaryValue}</Text>
                     <CopyButton value={primaryValue} size="sm" />
                   </>
                 )}
                 {hasDetails && (
-                  <Popover>
-                    <PopoverTrigger asChild>
+                  <PopoverDrawer
+                    title={tCheckout('viewCollectionData')}
+                    description={tCheckout('viewCollectionDataHelp')}
+                    side="top"
+                    align="end"
+                    contentClassName="w-72"
+                    trigger={
                       <Button variant="link" size="xs" className="ml-auto h-auto p-0 text-muted-foreground!">
-                        ver datos
+                        {tCheckout('viewCollectionData')}
                       </Button>
-                    </PopoverTrigger>
-                    <PopoverContent side="top" align="end" className="w-72 p-3">
-                      <PaymentCollectionCard
-                          method={method}
-                          data={data}
-                          isVisible={true}
-                          amount={orderTotal}
-                          posConfig={{
-                            showCard: data?.posShowCollectionCard ?? true,
-                            showShareButtons: data?.posShowShareButtons ?? true,
-                            showQr: data?.posShowQr ?? true,
-                          }}
-                        />
-                    </PopoverContent>
-                  </Popover>
+                    }
+                  >
+                    <PaymentCollectionCard
+                      method={method}
+                      data={data}
+                      isVisible={true}
+                      amount={orderTotal}
+                      posConfig={{
+                        showCard: data?.posShowCollectionCard ?? true,
+                        showShareButtons: data?.posShowShareButtons ?? true,
+                        showQr: data?.posShowQr ?? true,
+                      }}
+                    />
+                  </PopoverDrawer>
                 )}
               </div>
             )
@@ -463,7 +496,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
             }
           />
           {surchargeTotal > 0 && (
-            <Text size="xs" className="px-1.5 text-muted-foreground">
+            <Text size="xs" className="px-1.5">
               {tCheckout('surchargeIncluded', { amount: formatCurrency(surchargeTotal) })}
             </Text>
           )}
@@ -490,7 +523,8 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                   {tCheckout(`modes.${values.checkoutMode}.label`)}
                 </Button>
               </DropDrawerTrigger>
-              <DropDrawerContent>
+              <DropDrawerContent title={tCheckout('order.modeLabel')} description={tCheckout('order.modeHelp')}>
+                <div className="flex flex-col gap-2 px-3 pb-1 md:gap-0 md:px-0 md:pb-0">
                 {availableModes.map((mode, index) => {
                   const Icon = CHECKOUT_MODE_ICONS[mode]
                   const isActive = values.checkoutMode === mode
@@ -514,6 +548,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                     </DropDrawerItem>
                   )
                 })}
+                </div>
               </DropDrawerContent>
             </DropDrawer>
           </WithShortcut>
@@ -538,16 +573,14 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
           </CollapsibleTrigger>
           <CollapsibleContent className="flex flex-col gap-3 pt-2">
             {activeMethods.length === 0 ? (
-              <Select disabled>
-                <SelectTrigger size="default" className="w-full rounded-md bg-input opacity-60">
-                  <SelectValue placeholder={tPay('checkout.noPaymentMethodsConfigured')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__" disabled>
-                    {tPay('checkout.noPaymentMethodsConfigured')}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+              <SelectField
+                hideLabel
+                label={tPay('checkout.paymentSectionTitle')}
+                value=""
+                options={[]}
+                placeholder={methodsStatus === 'error' ? tPay('checkout.methodsError') : tPay('checkout.noPaymentMethodsConfigured')}
+                disabled
+              />
             ) : (
               <>
                 {values.payments.map((row, idx) => {
@@ -569,22 +602,14 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                       isHighlighted ? 'border-primary' : 'border-border/50'
                     )}
                   >
-                    <Select
+                    <SelectField
+                      hideLabel
+                      label={tPay('checkout.paymentSectionTitle')}
                       // By key: each custom "Otro" method is its own choice
                       value={paymentMethodKey(row)}
-                      onValueChange={(value) => updatePaymentRow(row.id, { key: value })}
-                    >
-                      <SelectTrigger size="default" className="w-full rounded-lg bg-background">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {activeMethods.map((m) => (
-                          <SelectItem key={m} value={m}>
-                            {methodLabels[m]}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      onChange={(value) => updatePaymentRow(row.id, { key: value })}
+                      options={activeMethods.map((m) => ({ value: m, label: methodLabels[m] }))}
+                    />
                     <NumberField
                       value={parseFloat(row.amount) || null}
                       controlledOnChange={(val) =>
@@ -594,7 +619,6 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                       step={1}
                       hideLabel
                       label={tPay('checkout.paymentAmount')}
-                      className="rounded-lg bg-background"
                       onFocus={(e) => {
                         e.target.select()
                         setFocusedAmountRowId(row.id)
@@ -602,7 +626,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                       onBlur={() => setFocusedAmountRowId(null)}
                     />
                     {(rowSurcharges[idx] ?? 0) > 0 && (
-                      <Text size="xs" className="col-span-full px-1 text-muted-foreground">
+                      <Text size="xs" className="col-span-full px-1">
                         {tCheckout('rowSurcharge', { amount: formatCurrency(rowSurcharges[idx]) })}
                       </Text>
                     )}
@@ -639,12 +663,12 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                             amount={parseFloat(row.amount) || undefined}
                             posConfig={mpPosConfig}
                           />
-                          <p className="text-xs text-muted-foreground">{tMpQr('notConnectedHint')}</p>
+                          <Text size="caption">{tMpQr('notConnectedHint')}</Text>
                         </div>
                       )
                     }
                     if (!hasMpAlias || !mpData) {
-                      return <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />
+                      return <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} offlineNotice={mpOfflineNotice} />
                     }
                     return (
                       <div className="flex flex-col gap-2">
@@ -652,7 +676,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                         <ToggleGroup
                           size="sm"
                           aria-label={tMpQr('tabsLabel')}
-                          className="w-full [&>button]:flex-1"
+                          fullWidth="always"
                           options={[
                             {
                               value: 'qr',
@@ -672,12 +696,12 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                         />
                         {/* Tab content */}
                         {mpPaymentMode === 'qr' ? (
-                          <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />
+                          <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} offlineNotice={mpOfflineNotice} />
                         ) : (
                           <div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-background p-3">
-                            <p className="text-xs text-muted-foreground">{tMpQr('aliasLabel')}</p>
+                            <Text size="caption">{tMpQr('aliasLabel')}</Text>
                             <div className="flex items-center gap-1.5">
-                              <span className="font-mono text-sm">{mpData.aliasMp}</span>
+                              <Text as="span" size="xs" mono tone="inherit">{mpData.aliasMp}</Text>
                               <CopyButton value={mpData.aliasMp!} size="sm" />
                             </div>
                             {mpData.paymentLink && (
@@ -698,9 +722,9 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                                 data-testid="mp-alias-tab-qr"
                               />
                             )}
-                            <p className="text-xs text-muted-foreground">{tMpQr('noCommissionNote')}</p>
+                            <Text size="caption">{tMpQr('noCommissionNote')}</Text>
                             {row.mpPaymentId ? (
-                              <p className="text-xs font-medium text-green-600">{tMpQr('transferMatched')}</p>
+                              <Text size="caption" tone="success" weight="medium">{tMpQr('transferMatched')}</Text>
                             ) : (
                               <>
                                 <div className="my-1 border-t border-dashed border-border/60" />
@@ -713,7 +737,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                                     })
                                   }
                                 />
-                                <p className="text-xs text-muted-foreground">{tMpQr('transferUnverifiedHint')}</p>
+                                <Text size="caption">{tMpQr('transferUnverifiedHint')}</Text>
                               </>
                             )}
                           </div>

@@ -11,18 +11,22 @@ import {
 } from "@/features/global/components/base-surface/base-surface-variants";
 import {
   ICON_COLOR_HUES,
+  ITEM_CORNER_BASE_CLASSNAME,
+  ITEM_CORNER_POSITIONS,
+  ITEM_ICON_SOFT_BG_OPACITY,
   itemDescriptionVariants,
   itemIconContainerVariants,
   itemLabelVariants,
   itemVariants,
 } from "@/features/global/components/item/item-variants";
 import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
-import type { ItemProps } from "@/features/global/types/item.types";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
+import type { ItemProps } from "@/features/global/types/item.types";
 import { cn } from "@/features/shadcn/utils/cn";
 
 const statusDotColors = {
@@ -52,6 +56,8 @@ function Item({
   suffix,
   iconVariant = "default",
   iconBgOpacity,
+  iconTint,
+  hoverCorners,
   iconRounded = "md",
   iconSize,
   labelSize,
@@ -72,9 +78,11 @@ function Item({
     !children && !icon && !label && !description && !meta && !suffix;
 
   const iconHue = ICON_COLOR_HUES[iconVariant as keyof typeof ICON_COLOR_HUES];
+  const resolvedIconBgOpacity =
+    iconBgOpacity ?? (iconTint === "soft" ? ITEM_ICON_SOFT_BG_OPACITY : undefined);
   const iconBgStyle =
-    iconHue && iconBgOpacity !== undefined
-      ? { backgroundColor: `color-mix(in oklch, var(--color-${iconHue}-500) ${iconBgOpacity}%, transparent)` }
+    iconHue && resolvedIconBgOpacity !== undefined
+      ? { backgroundColor: `color-mix(in oklch, var(--color-${iconHue}-500) ${resolvedIconBgOpacity}%, transparent)` }
       : undefined;
 
   const rootClassName = cn(
@@ -99,6 +107,19 @@ function Item({
         backgroundSize: "200px 200px",
       }}
     />
+  );
+
+  const cornerMarks = hoverCorners && (
+    <>
+      {ITEM_CORNER_POSITIONS.map((position) => (
+        <span
+          key={position}
+          data-slot="item-corner"
+          aria-hidden="true"
+          className={cn(ITEM_CORNER_BASE_CLASSNAME, position)}
+        />
+      ))}
+    </>
   );
 
   const content = isEmpty ? (
@@ -229,6 +250,7 @@ function Item({
         >)}
       >
         {grainyOverlay}
+        {cornerMarks}
         {content}
         {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
       </motion.div>
@@ -245,6 +267,7 @@ function Item({
         {...props}
       >
         {grainyOverlay}
+        {cornerMarks}
         {content}
         {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
       </div>
@@ -256,7 +279,7 @@ function Item({
       <Tooltip>
         <TooltipTrigger asChild>{renderedItem}</TooltipTrigger>
         <TooltipContent>
-          <p>{tooltip}</p>
+          <Text size="inherit" tone="inherit">{tooltip}</Text>
         </TooltipContent>
       </Tooltip>
     );

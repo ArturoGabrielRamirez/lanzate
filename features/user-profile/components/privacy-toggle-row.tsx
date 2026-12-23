@@ -1,10 +1,10 @@
 'use client';
 
+import { SwitchField } from '@/features/global/components/form';
 import { Item } from '@/features/global/components/item/item';
-import { Switch } from '@/features/shadcn/components/ui/switch';
 import type { PrivacyToggleRowProps } from '@/features/user-profile/types';
 
-export function PrivacyToggleRow({ id, label, description, checked, onCheckedChange }: PrivacyToggleRowProps) {
+export function PrivacyToggleRow({ label, description, checked, onCheckedChange }: PrivacyToggleRowProps) {
   return (
     <Item
       variant="ghost"
@@ -19,13 +19,10 @@ export function PrivacyToggleRow({ id, label, description, checked, onCheckedCha
         <span className="text-sm font-medium leading-none">{label}</span>
         <span className="text-xs text-muted-foreground leading-snug">{description}</span>
       </div>
-      <Switch
-        id={id}
-        checked={checked}
-        onCheckedChange={onCheckedChange}
-        onClick={(e) => e.stopPropagation()}
-        className="ml-auto shrink-0"
-      />
+      {/* The whole row toggles on click: the switch must not hand its own click to the row */}
+      <div className="ml-auto shrink-0" onClick={(e) => e.stopPropagation()}>
+        <SwitchField hideLabel label={label} checked={checked} onCheckedChange={onCheckedChange} />
+      </div>
     </Item>
   );
 }

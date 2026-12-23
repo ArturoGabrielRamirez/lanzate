@@ -16,6 +16,7 @@ import type {
   RefundCashSource,
   SupplierPaymentStatus,
 } from '@prisma/client';
+import type { ReactNode } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
 
@@ -97,6 +98,13 @@ export interface OpenableCashRegisterRow {
   lastClosedCash: number;
   status: 'FREE' | 'IN_USE' | 'PLAN_BLOCKED';
 }
+
+/** Result of `listOpenableRegistersAction` in the open-shift dialog. */
+export type RegistersState =
+  | { kind: 'loading' }
+  | { kind: 'error' }
+  /** `offline`: the list kept on the device (stage 19), the server could not be asked. */
+  | { kind: 'ready'; registers: OpenableCashRegisterRow[]; offline?: boolean };
 
 export interface OpenCashShiftInput {
   storeId: string;
@@ -778,6 +786,8 @@ export interface CashRegisterSummaryRow {
   openShift: { id: string; openedByUserId: string; openedAt: Date } | null;
   /** Stage 16: the register's `PENDING` supplier payments; always `[]` unless the viewer is a supervisor (spec §4.8). */
   pendingSupplierPayments: CashShiftPendingSupplierPaymentRow[];
+  /** When the register's latest shift (open or closed) was opened; `null` if it never had one. */
+  lastShiftOpenedAt: Date | null;
 }
 
 /** "Retirar efectivo" / "Aportar efectivo" on a free register, between shifts (spec §4.17). */
@@ -826,20 +836,28 @@ export interface CashRegistersScreenBranch {
   isMain: boolean;
 }
 
-/** Everything `operations/cash-registers` reads to render (spec §6.3). */
+/**
+ * Everything `operations/cash-registers` reads to render (spec §6.3). `registers` is one page of the
+ * filtered list; `total` is the filtered count and `page` the effective page (clamped to the last).
+ * Without a query `getCashRegistersScreenData` returns every register (`pageSize` = their count).
+ */
 export interface CashRegistersScreenData {
   settings: StoreCashSettingsRow;
   branches: CashRegistersScreenBranch[];
   registers: CashRegisterScreenRow[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 export interface CashRegistersPageProps {
   params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /** What the viewer may do on the cash-registers screen (spec §7). */
 export interface CashRegistersScreenPermissions {
-  /** `can_manage_branches` or the owner: settings, create, rename, archive. */
+  /** `can_manage_branches` or the owner: create, rename, archive (and the cash settings, now in `settings/pos`). */
   canConfigure: boolean;
   /** `can_supervise_cash_registers` or the owner: withdraw and contribute cash. */
   canSupervise: boolean;
@@ -855,8 +873,38 @@ export interface CashRegistersPageContentProps extends CashRegistersScreenData, 
   staleShifts: StaleCashShiftRow[];
   /** Stage 19, supervisors only (empty otherwise): unclosed `CONFLICT` shifts (Horacio's decision (a)). */
   conflictShifts?: StaleCashShiftRow[];
-  /** Stage 13, supervisors only (empty otherwise): the history's cashier filter. */
-  cashiers: CashShiftCashierOption[];
+}
+
+/** The filters of the cash-registers list (kept in the URL); an empty string means "all". */
+export interface CashRegisterListFilters {
+  search: string;
+  branchId: string;
+  status: string;
+  /** `CASH_REGISTER_LIST_PENDING_ONLY` or empty. Only offered to supervisors (the only ones who get the payments). */
+  pending: string;
+  /** One of `CASH_REGISTER_LIST_SORTS`. */
+  sort: string;
+}
+
+/** The filters plus the paging of the cash-registers list, as the server reads them from the URL. */
+export type CashRegisterListQuery = CashRegisterListFilters & { page: number; pageSize: number };
+
+export interface CashRegistersFiltersProps {
+  branches: CashRegistersScreenBranch[];
+  /** Offers the "pending supplier payments" filter. */
+  canSupervise: boolean;
+  /** Before the primary action at the end of the row (the store's cash mode). */
+  trailing?: ReactNode;
+  /** The row's CTA ("Nueva caja"). */
+  primaryAction?: ReactNode;
+}
+
+export interface CashRegisterModeBadgeProps {
+  /** The store's effective mode (release flag already applied). */
+  mode: CashRegisterMode;
+  subdomain: string;
+  /** Shows the link to `settings/pos` (owner or `can_manage_branches`). */
+  canConfigure: boolean;
 }
 
 export type RegisterCashBetweenShiftsDialogMode = 'withdraw' | 'contribute';
@@ -865,6 +913,8 @@ export interface CashRegisterRowProps extends Omit<CashRegistersScreenPermission
   register: CashRegisterScreenRow;
   /** The store's effective mode: "Aportar efectivo" is hidden in DISABLED (spec §4.17). */
   mode: CashRegisterMode;
+  /** Name the register's branch under its name: the list is one table, so with several branches it says which. */
+  showBranch?: boolean;
   onRename: (register: CashRegisterScreenRow) => void;
   onArchive: (register: CashRegisterScreenRow) => void;
   onMoveCash: (register: CashRegisterScreenRow, mode: RegisterCashBetweenShiftsDialogMode) => void;
@@ -897,7 +947,8 @@ export interface CashRegisterFormValues {
 export interface CashSettingsPanelProps {
   storeId: string;
   settings: StoreCashSettingsRow;
-  onSaved: () => void;
+  /** After a successful save (the action already revalidates the pages that show the settings). */
+  onSaved?: () => void;
 }
 
 export interface CashSettingsFormValues {
@@ -1091,7 +1142,24 @@ export interface UseMyCashShiftOptions {
    * the device-local shift already closed on the server and dropped it.
    */
   onLocalShiftClosed?: () => void;
+  /**
+   * The answer the POS startup already fetched (fast-load spec 6.1): `'pending'` while it has not
+   * arrived (the hook waits, no request of its own), or the answer for one store. Without it the
+   * hook asks `getMyCashShiftAction` itself, as always.
+   */
+  seed?: PosCashShiftSeed;
 }
+
+/** What `useMyCashShift` can start from instead of its own request. */
+export type PosCashShiftSeed =
+  | 'pending'
+  | {
+      storeId: string;
+      /** The startup's answer; null when that part failed (the hook takes its failure path). */
+      result: GetMyCashShiftResult | null;
+      /** The device-local shift reference the startup sent with the request. */
+      askedReference: string | null;
+    };
 
 /** What the POS reads about its cash shift (`PosCashShiftProvider`, mounted once by the POS page). */
 export interface PosCashShiftContextValue extends UseMyCashShiftResult {
@@ -1134,6 +1202,8 @@ export interface PosCashShiftContextValue extends UseMyCashShiftResult {
 
 export interface PosCashShiftProviderProps {
   storeId: string | undefined;
+  /** Startup answer for the shift (see `UseMyCashShiftOptions.seed`). */
+  seed?: PosCashShiftSeed;
   children: React.ReactNode;
 }
 
@@ -1577,6 +1647,8 @@ export interface ExplainedDifference {
 
 /** Filters of the shift history (spec §6.3): branch, register, cashier and dates (Argentine days, `YYYY-MM-DD`). */
 export interface ListCashShiftsFilters {
+  /** Free text matched against the register, branch and cashier names; empty = no search. */
+  search?: string | null;
   branchId?: string | null;
   registerId?: string | null;
   cashierUserId?: string | null;
@@ -1595,6 +1667,10 @@ export interface ListCashShiftsInput extends ListCashShiftsFilters {
 /** What `listCashShiftsData` filters by, the days already turned into instants. */
 export interface ListCashShiftsDataQuery {
   storeId: string;
+  /** Matched (case-insensitive) against the register and branch names; `null` = no search. */
+  search: string | null;
+  /** With `search`: the cashiers whose name matches it, so their shifts are found too. */
+  searchCashierUserIds: string[];
   branchId: string | null;
   registerId: string | null;
   cashierUserId: string | null;
@@ -1611,7 +1687,10 @@ export interface CashShiftHistoryRow {
   branchName: string;
   cashierName: string | null;
   openedAt: Date;
-  closedAt: Date;
+  /** Null while the shift is still open. */
+  closedAt: Date | null;
+  /** The shift has not been closed yet. Optional so hand-built rows keep compiling; absent = no. */
+  isOpen?: boolean;
   /**
    * Stage 19 (review 2, finding 2): a closed "choque sin conexión"
    * (`CONFLICT`). Optional so hand-built rows keep compiling; absent = no.
@@ -1771,6 +1850,14 @@ export interface CashShiftsHistoryProps {
   branches: CashRegistersScreenBranch[];
   registers: CashRegisterScreenRow[];
   cashiers: CashShiftCashierOption[];
+  /** The notice above the toolbar (`buildCashShiftsBanner`, already rendered). */
+  banner?: ReactNode;
+}
+
+export interface CashShiftsHistorySkeletonProps {
+  /** Draw the filter row too (the route's loading state); off on the history's own first read. */
+  toolbar?: boolean;
+  pageSize?: number;
 }
 
 export interface CashShiftHistoryRowProps {

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { ImageLightbox } from "@/features/global/components/media/image-lightbox/image-lightbox";
+import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import type { CropCoords } from "@/features/global/types/media.types";
 import { getCropStyle } from "@/features/global/utils/media/crop-css";
 import { ProductImagesEmptyState } from "@/features/products/components/admin-detail/product-images-empty-state";
@@ -66,8 +67,9 @@ export function ProductAdminImageGrid({
         className={cn("grid", showThumbnails && "grid-cols-[5fr_1fr] gap-3")}
       >
         {/* Hero image — overflow-hidden already present on button */}
+        {/* Exception: the whole image is the click target (it opens the zoom) */}
         <button
-          className="relative w-full aspect-video overflow-hidden rounded-xl bg-muted"
+          className={cn("relative w-full aspect-video overflow-hidden bg-muted", FIELD_RADIUS_CLASSNAME)}
           onClick={() => setIsZoomed(true)}
           aria-label={t("expandedImageAria", { name: productName })}
         >
@@ -90,10 +92,12 @@ export function ProductAdminImageGrid({
               const isSelected = index === selectedIndex;
 
               return (
+                // Exception: a thumbnail is an image that selects itself, not a labelled button
                 <button
                   key={image.id}
                   className={cn(
-                    "relative aspect-square overflow-hidden rounded-md bg-muted transition-all",
+                    "relative aspect-square overflow-hidden bg-muted transition-all",
+                    FIELD_RADIUS_CLASSNAME,
                     !isSelected && "opacity-30 hover:opacity-100",
                   )}
                   onClick={() => setSelectedIndex(index)}
@@ -112,7 +116,7 @@ export function ProductAdminImageGrid({
                     sizes="25vw"
                   />
                   {isSelected && (
-                    <span className="pointer-events-none absolute inset-0 rounded-md ring-2 ring-inset ring-primary" />
+                    <span className={cn("pointer-events-none absolute inset-0 ring-2 ring-inset ring-primary", FIELD_RADIUS_CLASSNAME)} />
                   )}
                   {isLastAndHasMore && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/60">

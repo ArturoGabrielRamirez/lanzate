@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
+import { Text } from '@/features/global/components/typography/text/text'
+import { FIELD_RADIUS_CLASSNAME } from '@/features/global/constants/form-field.constants'
 import type { MediaUploadZoneProps } from '@/features/global/types/media.types'
 
 /**
@@ -57,12 +59,14 @@ export function MediaUploadZone({
   }
 
   return (
+    // Exception: a drop zone that also opens the file picker on click. It stays a div because it is a
+    // drag-and-drop target around a hidden file input, not a labelled button
     <div
       role="button"
       tabIndex={disabled || isAtLimit ? -1 : 0}
       aria-label={t('aria')}
       className={[
-        'relative flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 transition-colors cursor-pointer',
+        `relative flex flex-col items-center justify-center gap-2 ${FIELD_RADIUS_CLASSNAME} border-2 border-dashed p-4 transition-colors cursor-pointer`,
         isDragging ? 'border-primary bg-primary/5' : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/40',
         (disabled || isAtLimit) ? 'opacity-50 cursor-not-allowed pointer-events-none' : '',
         className ?? '',
@@ -92,14 +96,14 @@ export function MediaUploadZone({
       <UploadCloud className="w-8 h-8 text-muted-foreground" />
 
       <div className="text-center">
-        <p className="text-sm font-medium">
+        <Text size="xs" tone="inherit" weight="medium">
           {isAtLimit ? t('limitReached') : t('uploadPrompt')}
-        </p>
+        </Text>
         {!isAtLimit && (
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <Text size="caption" className="mt-0.5">
             {accept?.join(', ') ?? t('imagesButton')}
             {maxItems !== undefined && ` · ${currentCount} / ${maxItems}`}
-          </p>
+          </Text>
         )}
       </div>
 

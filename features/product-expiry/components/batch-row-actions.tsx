@@ -1,11 +1,13 @@
 'use client';
 
-import { ClipboardCheck, ClipboardList, Flag, History, MoreHorizontal, PackageCheck } from 'lucide-react';
+import { ClipboardList, Eye, Flag, History, MoreHorizontal, PackageCheck, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 
 import { Button } from '@/features/global/components/button/button';
+import { ROW_ACTION_BUTTON_SIZE, ROW_ACTION_BUTTON_VARIANT } from '@/features/global/constants/row-actions.constants';
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { ReportBatchDialog } from '@/features/product-expiry/components/report-batch-dialog';
 import { ResolveBatchHoldDialog } from '@/features/product-expiry/components/resolve-batch-hold-dialog';
 import { ViewAdjustmentDialog } from '@/features/product-expiry/components/view-adjustment-dialog';
@@ -30,8 +32,9 @@ import { Link } from '@/i18n/navigation';
  * on every active batch with no report pending (a loud one when it expired or is about to, a quiet
  * one otherwise: a report also covers an entry error, a quantity correction or a supplier claim,
  * which have nothing to do with the date), "Revisar y aprobar" for who can approve a report that is
- * waiting. The menu (⋯) keeps the rest (history, the claim, the credit), and is not drawn when it
- * would be empty. Each action is offered only to who can do it (see `useExpiryPermissions`).
+ * waiting. Desktop shows the remaining actions as separate icon buttons; mobile keeps them in
+ * the ⋯ bottom sheet and draws the sheet only when it is not empty. Each action is offered only
+ * to who can do it (see `useExpiryPermissions`).
  */
 export function BatchRowActions({
   batch,
@@ -39,6 +42,7 @@ export function BatchRowActions({
   isOwnerOrAdmin,
 }: BatchRowActionsProps) {
   const t = useTranslations('store.productExpiry');
+  const isMobile = useIsMobile();
   const { canReport } = useExpiryPermissions();
   const [reportOpen, setReportOpen] = useState(false);
   const [adjustmentOpen, setAdjustmentOpen] = useState(false);
@@ -110,7 +114,7 @@ export function BatchRowActions({
     <>
       <div className="flex items-center justify-end gap-2 max-md:w-full">
         {showReviewButton && (
-          <Button size="sm" startIcon={<ClipboardCheck className="size-4" />} onClick={openReview} className="max-md:flex-1">
+          <Button size="sm" startIcon={<Eye className="size-4" />} onClick={openReview} className="max-md:flex-1">
             {t('actions.viewReport')}
           </Button>
         )}
@@ -126,14 +130,14 @@ export function BatchRowActions({
           </Button>
         )}
 
-        {hasMenu && (
+        {isMobile && hasMenu && (
           <DropDrawer>
             <DropDrawerTrigger asChild>
-              <Button size="icon-xs" variant="ghost" aria-label={t('table.actions')}>
+              <Button size={ROW_ACTION_BUTTON_SIZE} variant={ROW_ACTION_BUTTON_VARIANT} aria-label={t('table.actions')} tooltip={t('table.actions')}>
                 <MoreHorizontal className="size-4" />
               </Button>
             </DropDrawerTrigger>
-            <DropDrawerContent>
+            <DropDrawerContent title={t('actions.batchMenuTitle')} description={t('actions.batchMenuDescription')}>
               {/* Lote en espera de crédito del proveedor */}
               {showClaimApproved && (
                 <DropDrawerItem onClick={() => setAdjustmentOpen(true)}>
@@ -154,13 +158,13 @@ export function BatchRowActions({
               {/* Sin hold: dispatch del ajuste pendiente/aprobado más reciente */}
               {showEditReport && (
                 <DropDrawerItem onClick={openEdit}>
-                  <Flag className="size-4 mr-2" />
+                  <Pencil className="size-4 mr-2" />
                   {t('actions.editReport')}
                 </DropDrawerItem>
               )}
               {showViewApproved && (
                 <DropDrawerItem onClick={openViewApproved}>
-                  <ClipboardList className="size-4 mr-2" />
+                  <Eye className="size-4 mr-2" />
                   {t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved')}
                 </DropDrawerItem>
               )}
@@ -178,6 +182,63 @@ export function BatchRowActions({
               )}
             </DropDrawerContent>
           </DropDrawer>
+        )}
+        {!isMobile && showClaimApproved && (
+          <Button
+            size={ROW_ACTION_BUTTON_SIZE}
+            variant={ROW_ACTION_BUTTON_VARIANT}
+            aria-label={t('actions.viewClaimApproved')}
+            tooltip={t('actions.viewClaimApproved')}
+            onClick={() => setAdjustmentOpen(true)}
+          >
+            <ClipboardList className="size-4" />
+          </Button>
+        )}
+        {!isMobile && showResolveHold && (
+          <Button
+            size={ROW_ACTION_BUTTON_SIZE}
+            variant={ROW_ACTION_BUTTON_VARIANT}
+            aria-label={t('actions.resolveHold')}
+            tooltip={t('actions.resolveHold')}
+            onClick={() => setResolveHoldOpen(true)}
+          >
+            <PackageCheck className="size-4" />
+          </Button>
+        )}
+        {!isMobile && showEditReport && (
+          <Button
+            size={ROW_ACTION_BUTTON_SIZE}
+            variant={ROW_ACTION_BUTTON_VARIANT}
+            aria-label={t('actions.editReport')}
+            tooltip={t('actions.editReport')}
+            onClick={openEdit}
+          >
+            <Pencil className="size-4" />
+          </Button>
+        )}
+        {!isMobile && showViewApproved && (
+          <Button
+            size={ROW_ACTION_BUTTON_SIZE}
+            variant={ROW_ACTION_BUTTON_VARIANT}
+            aria-label={t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved')}
+            tooltip={t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved')}
+            onClick={openViewApproved}
+          >
+            <Eye className="size-4" />
+          </Button>
+        )}
+        {!isMobile && showHistory && (
+          <Button
+            asChild
+            size={ROW_ACTION_BUTTON_SIZE}
+            variant={ROW_ACTION_BUTTON_VARIANT}
+            aria-label={t('actions.viewBatchHistory')}
+            tooltip={t('actions.viewBatchHistory')}
+          >
+            <Link href={`/stores/${subdomain}/products/expiry/reports?batchId=${batch.id}`}>
+              <History className="size-4" />
+            </Link>
+          </Button>
         )}
       </div>
 

@@ -6,10 +6,12 @@ import { useEffect, useState } from 'react'
 import { MediaGrid } from '@/features/global/components/media/gallery/media-grid'
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone'
 import { MediaManagerDialogs } from '@/features/global/components/media/media-manager-dialogs'
+import { Text } from '@/features/global/components/typography/text/text'
 import { useMediaManager } from '@/features/global/hooks/media/use-media-manager'
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
 import { MEDIA_CONFIGS } from '@/features/global/types/media.types'
 import { useCreateStoreContext } from '@/features/stores/components/create-store-form/create-store-provider'
+import { StoreStepHint } from "@/features/stores/components/create-store-form/store-step-hint";
 
 const LOGO_CONFIG = MEDIA_CONFIGS['store-logo']
 const BANNER_CONFIG = MEDIA_CONFIGS['store-banner']
@@ -60,13 +62,14 @@ export function StoreMediaStep() {
     }, [logoManager.items, bannerManager.items])
 
     return (
-        <div className="flex flex-col gap-4 p-4">
+        <div className="flex flex-col gap-4">
+            <StoreStepHint stepKey="media" />
             <div className="grid grid-cols-2 gap-3">
                 {/* Logo section */}
                 <div className="flex flex-col gap-2">
                     <div>
-                        <p className="text-sm font-medium">{tForm('media.logo.label')}</p>
-                        <p className="text-xs text-muted-foreground">{tForm('media.logo.description')}</p>
+                        <Text size="xs" tone="inherit" weight="medium">{tForm('media.logo.label')}</Text>
+                        <Text size="caption">{tForm('media.logo.description')}</Text>
                     </div>
                     {logoManager.items.length > 0 ? (
                         <MediaGrid
@@ -87,7 +90,7 @@ export function StoreMediaStep() {
                             multiple={false}
                             maxItems={1}
                             currentCount={0}
-                            className="min-h-32"
+                            className="min-h-32 flex-1"
                         />
                     )}
                 </div>
@@ -95,8 +98,8 @@ export function StoreMediaStep() {
                 {/* Banner section */}
                 <div className="flex flex-col gap-2">
                     <div>
-                        <p className="text-sm font-medium">{tForm('media.banner.label')}</p>
-                        <p className="text-xs text-muted-foreground">{tForm('media.banner.description')}</p>
+                        <Text size="xs" tone="inherit" weight="medium">{tForm('media.banner.label')}</Text>
+                        <Text size="caption">{tForm('media.banner.description')}</Text>
                     </div>
                     {bannerManager.items.length > 0 ? (
                         <MediaGrid
@@ -117,7 +120,7 @@ export function StoreMediaStep() {
                             multiple={false}
                             maxItems={1}
                             currentCount={0}
-                            className="min-h-32"
+                            className="min-h-32 flex-1"
                         />
                     )}
                 </div>

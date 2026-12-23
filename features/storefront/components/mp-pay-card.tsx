@@ -20,13 +20,11 @@ import { useState, useTransition } from 'react'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
-import { Button } from '@/features/shadcn/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/features/shadcn/components/ui/card'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontCard, StorefrontCardContent, StorefrontCardHeader, StorefrontCardTitle } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
 import { getStorefrontMpPaymentLinkAction } from '@/features/storefront/orders/actions/get-storefront-mp-payment-link.action'
 import type { MpPayCardProps } from '@/features/storefront/types/tracking.types'
-
-const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
-const sfBorder = { borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }
 
 export function MpPayCard({ orderId, subdomain, balanceDue, currency }: MpPayCardProps) {
   const t = useTranslations('storefront.orderTracking.mercadoPago')
@@ -52,47 +50,45 @@ export function MpPayCard({ orderId, subdomain, balanceDue, currency }: MpPayCar
     requestLink(async (initPoint) => setQrDataUrl(await QRCode.toDataURL(initPoint, { width: 220, margin: 1 })))
 
   return (
-    <Card style={{ backgroundColor: 'var(--sf-bg)', ...sfBorder }}>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base" style={{ color: 'var(--sf-text)' }}>
+    <StorefrontCard>
+      <StorefrontCardHeader className="pb-3">
+        <StorefrontCardTitle className="text-base">
           {t('title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <p className="text-sm" style={sfMutedText}>
+        </StorefrontCardTitle>
+      </StorefrontCardHeader>
+      <StorefrontCardContent className="space-y-3">
+        <StorefrontText size="xs" muted className="text-sm">
           {t('description', { amount: `${currency} $${formatNumber(balanceDue, { minimumFractionDigits: 2 })}` })}
-        </p>
+        </StorefrontText>
 
-        <Button
+        <StorefrontButton
           size="lg"
-          className="w-full text-white"
-          style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+          className="w-full"
           onClick={handlePay}
           disabled={isPending}
         >
           {isPending ? t('loading') : t('payButton')}
-        </Button>
+        </StorefrontButton>
 
         <div className="hidden lg:block">
           {qrDataUrl ? (
             <div className="flex flex-col items-center gap-2 pt-2">
               <Image src={qrDataUrl} alt={t('qrAlt')} width={220} height={220} unoptimized />
-              <p className="text-xs text-center" style={sfMutedText}>
+              <StorefrontText size="xs" muted className="text-xs text-center">
                 {t('qrHint')}
-              </p>
+              </StorefrontText>
             </div>
           ) : (
-            <Button
+            <StorefrontButton
               variant="ghost"
               size="sm"
               className="w-full"
-              style={{ color: 'var(--sf-text)' }}
               onClick={handleShowQr}
               disabled={isPending}
             >
               <QrCode className="mr-1.5 h-4 w-4" />
               {t('qrButton')}
-            </Button>
+            </StorefrontButton>
           )}
         </div>
 
@@ -101,7 +97,7 @@ export function MpPayCard({ orderId, subdomain, balanceDue, currency }: MpPayCar
             {error}
           </p>
         )}
-      </CardContent>
-    </Card>
+      </StorefrontCardContent>
+    </StorefrontCard>
   )
 }

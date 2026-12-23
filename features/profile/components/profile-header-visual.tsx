@@ -1,7 +1,7 @@
 /**
  * Profile Header Visual Component
  *
- * Visual adapter that maps a UserWithStores record to EntityBanner props.
+ * Visual adapter that maps a UserWithStores record to the shared SectionHeaderBanner.
  * Receives user data via props (no data fetching).
  * Used by ProfileHeaderBar which handles data fetching.
  *
@@ -14,7 +14,6 @@
 
 "use client";
 
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { User as UserIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
@@ -22,10 +21,11 @@ import { toast } from 'sonner';
 
 import { getCurrentUserAction } from '@/features/auth/actions';
 import { Badge } from '@/features/global/components/badge/badge';
-import { EntityBanner } from '@/features/global/components/entity-banner/entity-banner';
 import { MediaSelectorDialog } from '@/features/global/components/media/media-selector-dialog';
-import { Text } from '@/features/global/components/typography/text/text';
-import { Title } from '@/features/global/components/typography/title/title';
+import { SectionHeaderBanner } from '@/features/global/components/section-header/section-header-banner';
+import { SectionHeaderDescription } from '@/features/global/components/section-header/section-header-description';
+import { SectionHeaderTitle } from '@/features/global/components/section-header/section-header-title';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { updateAvatarAction } from '@/features/profile/actions/update-avatar.action';
 import { updateBannerAction } from '@/features/profile/actions/update-banner.action';
 import { ProfileHeaderToolbar } from '@/features/profile/components/profile-header-toolbar';
@@ -33,22 +33,7 @@ import type { ProfileHeaderVisualProps } from '@/features/profile/types';
 
 export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
   const t = useTranslations('profile.header');
-  const compactOnScrollThreshold = 48;
-
-  // ── Scroll animation (unchanged) ─────────────────────────────────────────
-  const { scrollY } = useScroll();
-  const rawProgress = useTransform(scrollY, [0, compactOnScrollThreshold], [0, 1], { clamp: true });
-  const progress = useSpring(rawProgress, { stiffness: 600, damping: 15, mass: 0.5 });
-
-  const titleScale = useTransform(progress, [0, 1], [1, 0.80]);
-  const titleY = useTransform(progress, [0, 1], [0, -4]);
-
-  const badgeOpacity = useTransform(progress, [0, 0.55, 1], [1, 1, 0]);
-  const badgeScale = useTransform(progress, [0, 1], [1, 0.85]);
-  const badgeMaxWidth = useTransform(progress, [0, 1], [160, 0]);
-
-  const descriptionOpacity = useTransform(progress, [0, 0.6, 1], [1, 1, 0]);
-  const descriptionMaxHeight = useTransform(progress, [0, 1], [24, 0]);
+  const tMessages = useTranslations();
 
   // ── MediaSelectorDialog state ─────────────────────────────────────────────
   const [avatarDialogOpen, setAvatarDialogOpen] = useState(false);
@@ -63,7 +48,7 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
     Array<{ provider: 'google' | 'facebook'; url: string; displayUrl?: string }>
   >([]);
   const [oauthFetched, setOauthFetched] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   // ── Derived values ────────────────────────────────────────────────────────
   const emailPrefix = user.email.split('@')[0];
@@ -108,7 +93,7 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
     startTransition(async () => {
       const result = await updateAvatarAction(url);
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(translateMessageKey(result.message, tMessages as unknown as (key: string) => string, tMessages('userProfile.header.updateAvatarError')));
         setDisplayAvatarUrl(user.avatarUrl ?? null);
       }
     });
@@ -120,63 +105,33 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
     startTransition(async () => {
       const result = await updateBannerAction(url);
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(translateMessageKey(result.message, tMessages as unknown as (key: string) => string, tMessages('userProfile.header.updateBannerError')));
         setDisplayBannerUrl(user.bannerUrl ?? null);
       }
     });
   }
 
-  // ── Title / description nodes (unchanged) ─────────────────────────────────
-  const titleNode = (
-    <div className="flex items-center gap-2">
-      <motion.div className="origin-left truncate" style={{ scale: titleScale, y: titleY }}>
-        <Title size="lg" className="border-none leading-tight pb-0 truncate">
-          {emailPrefix}
-        </Title>
-      </motion.div>
-      <motion.div
-        className="overflow-hidden shrink-0"
-        style={{ opacity: badgeOpacity, scale: badgeScale, maxWidth: badgeMaxWidth }}
-      >
-        <Badge variant="outline" size="sm" tooltip={t('accountTooltip')}>
-          {t('accountBadge')}
-        </Badge>
-      </motion.div>
-    </div>
-  );
-
-  const descriptionNode = (
-    <motion.div style={{ opacity: descriptionOpacity, maxHeight: descriptionMaxHeight, overflow: 'hidden' }}>
-      <Text size="xs" className="truncate leading-snug text-muted-foreground/90">
-        {user.email}
-      </Text>
-    </motion.div>
-  );
-
   return (
     <>
-      <div className='sticky top-0 z-10'>
-        <EntityBanner
-          size="base"
-          avatarPosition="inside"
-          avatarSrc={displayAvatarUrl ?? undefined}
-          avatarFallback={initials || <UserIcon className="h-10 w-10" />}
-          avatarAlt={user.email}
-          coverSrc={displayBannerUrl ?? undefined}
-          titleNode={titleNode}
-          descriptionNode={descriptionNode}
-          actions={<ProfileHeaderToolbar />}
-          onEditAvatar={handleEditAvatar}
-          onEditCover={() => setBannerDialogOpen(true)}
-          autoCompactOnScroll
-          compactOnScrollThreshold={compactOnScrollThreshold}
-          innerClassName="rounded-none mx-auto container border-x border-border sm:px-4"
-          className="rounded-none group"
-          bannerClassName="rounded-none"
-          contentClassName="rounded-none"
-          grainy={false}
-        />
-      </div>
+      <SectionHeaderBanner
+        avatarSrc={displayAvatarUrl ?? undefined}
+        avatarFallback={initials || <UserIcon className="h-10 w-10" />}
+        avatarAlt={user.email}
+        coverSrc={displayBannerUrl ?? undefined}
+        titleNode={
+          <SectionHeaderTitle
+            title={emailPrefix}
+            fadingBadges={
+              <Badge variant="outline" size="sm" tooltip={t('accountTooltip')}>
+                {t('accountBadge')}
+              </Badge>
+            }
+          />
+        }
+        descriptionNode={<SectionHeaderDescription>{user.email}</SectionHeaderDescription>}
+        actions={<ProfileHeaderToolbar onEditCover={() => setBannerDialogOpen(true)} />}
+        onEditAvatar={handleEditAvatar}
+      />
 
       {/* Avatar selector dialog */}
       <MediaSelectorDialog

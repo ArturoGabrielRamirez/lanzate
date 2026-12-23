@@ -73,7 +73,7 @@ mock.module('@/features/global/utils/media/delete-media-files', () => ({ deleteM
 const toastError = mock((message: string) => {
   void message;
 });
-mock.module('sonner', () => ({ toast: { error: toastError, success: () => {}, warning: () => {} } }));
+mock.module('sonner', () => ({ toast: { error: toastError, success: () => {}, warning: () => {}, promise: (p: Promise<unknown>, opts: { success?: (r: unknown) => string; error?: (e: Error) => string }) => { p.then((r) => { opts.success?.(r); }).catch((e) => { toastError(opts.error?.(e) ?? ''); }); return p }, } }));
 
 /** What the dialog passed to the media field (written from an effect, not during render). */
 const captured: { mediaFieldProps: MediaFieldProps | null } = { mediaFieldProps: null };

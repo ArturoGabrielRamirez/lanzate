@@ -59,8 +59,8 @@ const digital = makeFulfillment({
 });
 
 function cardOf(text: string): HTMLElement {
-  // The fulfillment card each title belongs to (BaseCard renders data-slot="base-card")
-  const card = screen.getByText(text).closest('[data-slot="base-card"]');
+  // The fulfillment card each title belongs to
+  const card = screen.getByText(text).closest('[data-slot="fulfillment-card"]');
   if (!card) throw new Error(`no card for ${text}`);
   return card as HTMLElement;
 }
@@ -113,7 +113,7 @@ describe('OrderDetailFulfillment', () => {
       <OrderDetailFulfillment fulfillments={[physical]} subdomain="test" undoableFulfillmentIds={[]} />,
     );
 
-    const footers = container.querySelectorAll('[data-slot="base-card-footer"]');
+    const footers = container.querySelectorAll('[data-slot="industrial-card-footer"]');
     expect(footers).toHaveLength(1);
     expect(within(footers[0] as HTMLElement).getByText('Listo para retirar')).toBeTruthy();
   });
@@ -124,6 +124,6 @@ describe('OrderDetailFulfillment', () => {
       <OrderDetailFulfillment fulfillments={[pickedUp]} subdomain="test" undoableFulfillmentIds={[]} />,
     );
 
-    expect(container.querySelectorAll('[data-slot="base-card-footer"]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-slot="industrial-card-footer"]')).toHaveLength(0);
   });
 });

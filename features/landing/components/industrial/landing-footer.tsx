@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import { AUTH_LOGIN_ROUTE } from '@/features/auth/constants';
 import { Brand } from '@/features/global/components/brand/brand';
+import { CookiePreferencesLink } from '@/features/global/components/cookie-banner/cookie-preferences-link';
+import { Text } from '@/features/global/components/typography/text/text';
 import {
   LAYOUT_ABOUT_ROUTE,
   LAYOUT_COOKIES_ROUTE,
@@ -11,6 +13,7 @@ import {
   LAYOUT_PRIVACY_ROUTE,
   LAYOUT_TERMS_ROUTE,
 } from '@/features/layout/constants/routes';
+import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
 const NAV_ANCHORS = [
@@ -24,7 +27,17 @@ const NAV_ANCHORS = [
   { key: 'contact', hash: '#contacto' },
 ] as const;
 
-const FIELD_LABEL = 'mb-4 font-mono text-[11px] uppercase tracking-wide text-primary/80';
+/** Width frame of both rows: the landing's 1280px sheet with its bounding rules. */
+const DEFAULT_CONTENT_CLASSNAME = 'max-w-[1280px] border-x border-border px-4 md:px-10 lg:px-16';
+
+interface IndustrialLandingFooterProps {
+  /**
+   * Override for the width frame of both rows (the max-width, side rules and side padding), for
+   * pages whose body is not built on the landing's 1280px sheet. Same idea as the header's prop.
+   */
+  contentClassName?: string;
+}
+
 const LINK = 'text-sm text-muted-foreground transition-colors hover:text-primary';
 
 /**
@@ -33,21 +46,22 @@ const LINK = 'text-sm text-muted-foreground transition-colors hover:text-primary
  * tag/rev bar that mirrors the sheet's own top strip. Borders run edge to
  * edge (site chrome); both rows center their content to the sections' width.
  */
-export function IndustrialLandingFooter() {
+export function IndustrialLandingFooter({ contentClassName }: IndustrialLandingFooterProps = {}) {
   const tNav = useTranslations('landingV2.nav');
   const tFrame = useTranslations('landingV2.frame');
   const tCommon = useTranslations('nav');
+  const frameClassName = contentClassName ?? DEFAULT_CONTENT_CLASSNAME;
 
   return (
     <footer className="w-full border-t border-border bg-card/95 backdrop-blur-sm">
-      <div className="mx-auto grid w-full max-w-[1280px] gap-10 border-x border-border px-4 py-12 md:grid-cols-3 md:px-10 md:py-16 lg:px-16">
+      <div className={cn('mx-auto grid w-full gap-10 py-12 md:grid-cols-3 md:py-16', frameClassName)}>
         <div className="flex flex-col gap-4">
           <Brand size="sm" />
-          <p className="max-w-xs text-sm text-muted-foreground">{tCommon('footerRights', { year: new Date().getFullYear() })}</p>
+          <Text size="xs" className="max-w-xs">{tCommon('footerRights', { year: new Date().getFullYear() })}</Text>
         </div>
 
         <div>
-          <p className={FIELD_LABEL}>Index</p>
+          <Text size="eyebrow" tone="primary" className="mb-4">Index</Text>
           <ul className="flex flex-col gap-2.5">
             {NAV_ANCHORS.map((item) => (
               <li key={item.key}>
@@ -60,7 +74,7 @@ export function IndustrialLandingFooter() {
         </div>
 
         <div>
-          <p className={FIELD_LABEL}>Legal</p>
+          <Text size="eyebrow" tone="primary" className="mb-4">Legal</Text>
           <ul className="flex flex-col gap-2.5">
             <li>
               <Link href={AUTH_LOGIN_ROUTE} className={LINK}>
@@ -87,12 +101,15 @@ export function IndustrialLandingFooter() {
                 {tCommon('cookies')}
               </Link>
             </li>
+            <li>
+              <CookiePreferencesLink className="text-sm text-muted-foreground hover:text-primary" />
+            </li>
           </ul>
         </div>
       </div>
 
       <div className="w-full border-t border-border">
-        <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between border-x border-border px-4 py-5 font-mono text-[11px] tracking-wide text-muted-foreground md:px-10 lg:px-16">
+        <div className={cn('mx-auto flex w-full items-center justify-between py-5 font-mono text-[11px] tracking-wide text-muted-foreground', frameClassName)}>
           <span>{tFrame('tag')}</span>
           <span>{tFrame('rev')}</span>
         </div>

@@ -7,10 +7,9 @@ import { useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
-import {
-  Card,
-  CardContent,
-} from '@/features/shadcn/components/ui/card';
+import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { Text } from '@/features/global/components/typography/text/text';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { followUserAction } from '@/features/user-profile/actions/follow-user.action';
 import type { PrivateProfileCardProps } from '@/features/user-profile/types';
 
@@ -21,12 +20,13 @@ export function PrivateProfileCard({
 }: PrivateProfileCardProps) {
   const [isPending, startTransition] = useTransition();
   const t = useTranslations('userProfile.privateCard');
+  const tMessages = useTranslations();
 
   function handleFollowRequest() {
     startTransition(async () => {
       const result = await followUserAction(profileUserId);
       if (result.hasError) {
-        toast.error(result.message ?? t('requestError'));
+        toast.error(translateMessageKey(result.message, tMessages as unknown as (key: string) => string, t('requestError')));
       } else {
         toast.success(t('requestSuccess'));
       }
@@ -34,17 +34,16 @@ export function PrivateProfileCard({
   }
 
   return (
-    <Card className="mx-auto max-w-sm mt-8">
-      <CardContent className="flex flex-col items-center gap-4 py-10 px-6 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
+    <IndustrialCard grainy className="mx-auto mt-8 max-w-sm" contentClassName="items-center gap-4 px-6 py-10 text-center">
+        <div className="flex h-14 w-14 items-center justify-center border border-border bg-muted">
           <Lock className="h-7 w-7 text-muted-foreground" aria-hidden />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <h2 className="text-base font-semibold">{t('title')}</h2>
-          <p className="text-sm text-muted-foreground">
+          <Text size="xs">
             {t('body')}
-          </p>
+          </Text>
         </div>
 
         {isAuthenticated ? (
@@ -63,7 +62,6 @@ export function PrivateProfileCard({
             </Link>
           </Button>
         )}
-      </CardContent>
-    </Card>
+    </IndustrialCard>
   );
 }

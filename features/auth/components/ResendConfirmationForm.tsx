@@ -7,6 +7,8 @@ import { handleResendSignupConfirmationAction } from '@/features/auth/actions/ha
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import type { SendStatus } from '@/features/auth/types';
 import { Button } from '@/features/global/components/button/button';
+import { InputField } from '@/features/global/components/form';
+import { Text } from '@/features/global/components/typography/text/text';
 
 const SENT_COOLDOWN_S = 60;
 
@@ -44,13 +46,15 @@ function ResendConfirmationForm() {
 
     return (
         <div className="flex flex-col gap-2 w-full">
-            <input
+            <InputField
                 type="email"
+                inputMode="email"
+                label={t('auth.signup.confirmation.resend.emailPlaceholder')}
+                hideLabel
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t('auth.signup.confirmation.resend.emailPlaceholder')}
                 disabled={isPending || isCooling}
-                className="flex h-10 w-full rounded-md border border-input bg-input px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
             />
             <Button
                 onClick={handleResend}
@@ -67,11 +71,11 @@ function ResendConfirmationForm() {
             </Button>
 
             {status !== 'idle' && cooldown > 0 && (
-                <p className="text-xs text-muted-foreground text-center leading-relaxed">
+                <Text size="caption" align="center" leading="relaxed">
                     {status === 'sent'
                         ? t('auth.signup.confirmation.resend.sent')
                         : t('auth.signup.confirmation.resend.rateLimited')}
-                </p>
+                </Text>
             )}
         </div>
     );

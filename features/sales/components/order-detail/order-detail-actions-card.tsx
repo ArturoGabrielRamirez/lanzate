@@ -1,17 +1,14 @@
 "use client";
 
-import { ArrowDownCircle, FileText, PackageCheck, Printer, Trash2, Zap } from "lucide-react";
+import { ArrowDownCircle, FileText, PackageCheck, Printer, Trash2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { DetailActionsCard } from "@/features/global/components/detail-actions-card";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
+import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { CancelOrderDialog } from "@/features/sales/components/order-detail/cancel-order-dialog";
 import { OrderRefundDialog } from "@/features/sales/components/order-detail/order-refund-dialog";
@@ -86,131 +83,121 @@ export function OrderDetailActionsCard({
   }, [printUrl]);
 
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided className="group">
-      <BaseCardHeader
-        icon={
-          <span className="opacity-70 transition-opacity group-hover:opacity-100">
-            <Zap className="size-4" />
-          </span>
-        }
-        title={
-          <span className="opacity-70 transition-opacity group-hover:opacity-100">
-            {t("detail.actionsTitle")}
-          </span>
-        }
-      />
-      <BaseCardContent className="flex flex-col gap-2">
-        <Button variant="outline" size="sm" className="justify-start" asChild>
+    <DetailActionsCard
+      title={t("detail.actionsTitle")}
+      dialogs={
+        <>
+          <OrderRefundDialog
+            orderId={orderId}
+            currency={currency}
+            refundableAmount={refundableAmount}
+            entries={refundableEntries}
+            refundLines={refundLines}
+            canProcessRefunds={canProcessRefunds}
+            open={isRefundOpen}
+            onOpenChange={setIsRefundOpen}
+            cashContext={cashContext}
+          />
+          {panelRefund && (
+            <PanelRefundItemsDialog
+              orderId={orderId}
+              refund={panelRefund}
+              currency={currency}
+              lines={refundLines}
+              open={!!panelRefund}
+              onOpenChange={(open) => !open && setPanelRefundId(null)}
+            />
+          )}
+          <CancelOrderDialog
+            orderId={orderId}
+            open={isCancelOpen}
+            onOpenChange={setIsCancelOpen}
+            hasMercadoPagoPayment={hasMercadoPagoPayment}
+            hasHandedOverGoods={hasHandedOverGoods}
+            localRefundableAmount={localRefundableAmount}
+            canProcessRefunds={canProcessRefunds}
+            currency={currency}
+            cashContext={cashContext}
+            defaultCashSource={depositDefaultCashSource}
+          />
+        </>
+      }
+    >
+      <Button variant="outline" size="sm" asChild>
+        <a
+          href={printUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1.5"
+        >
+          <Printer className="size-3.5" />
+          {t("detail.actions.print")}
+        </a>
+      </Button>
+      {hasSucceededRefund && (
+        <Button variant="outline" size="sm" asChild>
           <a
-            href={printUrl}
+            href={refundReceiptUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5"
           >
-            <Printer className="size-3.5" />
-            {t("detail.actions.print")}
+            <FileText className="size-3.5" />
+            {t("detail.actions.printRefundReceipt")}
           </a>
         </Button>
-        {hasSucceededRefund && (
-          <Button variant="outline" size="sm" className="justify-start" asChild>
-            <a
-              href={refundReceiptUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5"
-            >
-              <FileText className="size-3.5" />
-              {t("detail.actions.printRefundReceipt")}
-            </a>
-          </Button>
-        )}
-        {/* Refunds made in the MercadoPago panel: the money is in, the products still have to be marked (A1-MP) */}
-        {canProcessRefunds &&
-          panelRefunds.map((refund) => (
-            <div
-              key={refund.id}
-              className="flex flex-col gap-1.5 rounded-md border border-dashed border-muted-foreground/30 bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
-            >
-              <p>{t("detail.panelRefunds.description", { amount: formatCurrency(refund.amount, "es-AR", currency) })}</p>
-              <Button
-                variant="outline"
-                size="xs"
-                className="self-start"
-                startIcon={<PackageCheck className="size-3.5" />}
-                onClick={() => setPanelRefundId(refund.id)}
-              >
-                {t("detail.panelRefunds.button")}
-              </Button>
-            </div>
-          ))}
-        {/* Shown while there's balance left, so a sale can be returned in several visits (audit A1) */}
-        {isRefundOffered && (
-          <>
+      )}
+      {/* Refunds made in the MercadoPago panel: the money is in, the products still have to be marked (A1-MP) */}
+      {canProcessRefunds &&
+        panelRefunds.map((refund) => (
+          <div
+            key={refund.id}
+            className="flex flex-col gap-1.5 rounded-md border border-dashed border-muted-foreground/30 bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
+          >
+            <Text size="inherit" tone="inherit">{t("detail.panelRefunds.description", { amount: formatCurrency(refund.amount, "es-AR", currency) })}</Text>
             <Button
-              variant="secondary"
-              size="sm"
-              className="justify-start"
-              startIcon={<ArrowDownCircle className="size-3.5" />}
-              onClick={() => setIsRefundOpen(true)}
+              variant="outline"
+              size="xs"
+              className="self-start"
+              startIcon={<PackageCheck className="size-3.5" />}
+              onClick={() => setPanelRefundId(refund.id)}
             >
-              {t("detail.actions.refund")}
-              <InlineShortcut keys={["R"]} />
+              {t("detail.panelRefunds.button")}
             </Button>
-            {lifecycleStatus === "CANCELLED" && (
-              <p className="px-1 text-xs text-muted-foreground">
-                {t("detail.cancelledRefundNotice")}
-              </p>
-            )}
-          </>
-        )}
-        {!isTerminal && (
+          </div>
+        ))}
+      {/* Shown while there's balance left, so a sale can be returned in several visits (audit A1) */}
+      {isRefundOffered && (
+        <>
           <Button
             variant="destructive"
             size="sm"
-            className="justify-start"
-            startIcon={<Trash2 className="size-3.5" />}
-            onClick={() => setIsCancelOpen(true)}
+            startIcon={<ArrowDownCircle className="size-3.5" />}
+            onClick={() => setIsRefundOpen(true)}
           >
-            {t("detail.actions.cancel")}
+            {t("detail.actions.refund")}
+            <InlineShortcut keys={["R"]} />
           </Button>
-        )}
-        {/* A payment arrived after cancelling (MP webhook or a late transfer): reopen it (M23) */}
-        {reopen && <ReopenOrderButton orderId={orderId} blocker={reopen.blocker} />}
-      </BaseCardContent>
-
-      <OrderRefundDialog
-        orderId={orderId}
-        currency={currency}
-        refundableAmount={refundableAmount}
-        entries={refundableEntries}
-        refundLines={refundLines}
-        canProcessRefunds={canProcessRefunds}
-        open={isRefundOpen}
-        onOpenChange={setIsRefundOpen}
-        cashContext={cashContext}
-      />
-      {panelRefund && (
-        <PanelRefundItemsDialog
-          orderId={orderId}
-          refund={panelRefund}
-          currency={currency}
-          lines={refundLines}
-          open={!!panelRefund}
-          onOpenChange={(open) => !open && setPanelRefundId(null)}
-        />
+          {lifecycleStatus === "CANCELLED" && (
+            <Text size="caption" className="px-1">
+              {t("detail.cancelledRefundNotice")}
+            </Text>
+          )}
+        </>
       )}
-      <CancelOrderDialog
-        orderId={orderId}
-        open={isCancelOpen}
-        onOpenChange={setIsCancelOpen}
-        hasMercadoPagoPayment={hasMercadoPagoPayment}
-        hasHandedOverGoods={hasHandedOverGoods}
-        localRefundableAmount={localRefundableAmount}
-        canProcessRefunds={canProcessRefunds}
-        currency={currency}
-        cashContext={cashContext}
-        defaultCashSource={depositDefaultCashSource}
-      />
-    </BaseCard>
+      {!isTerminal && (
+        <Button
+          variant="destructive"
+          size="sm"
+         
+          startIcon={<Trash2 className="size-3.5" />}
+          onClick={() => setIsCancelOpen(true)}
+        >
+          {t("detail.actions.cancel")}
+        </Button>
+      )}
+      {/* A payment arrived after cancelling (MP webhook or a late transfer): reopen it (M23) */}
+      {reopen && <ReopenOrderButton orderId={orderId} blocker={reopen.blocker} />}
+    </DetailActionsCard>
   );
 }

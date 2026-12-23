@@ -1,6 +1,5 @@
 "use client"
 
-import { CheckCircle2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
@@ -8,7 +7,7 @@ import { toast } from 'sonner'
 
 import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift'
 import { isCashShiftSaleBlocked } from '@/features/cash-registers/utils/is-cash-shift-sale-blocked'
-import { Button } from '@/features/global/components/button/button'
+import { ActionButton } from '@/features/global/components/button/action-button'
 import { CancelButton } from '@/features/global/components/button/cancel-button'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import {
@@ -23,7 +22,7 @@ import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { randomUuid } from '@/features/global/utils/random-uuid'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
-import { createPosOrderAction, getLastSaleNumberAction } from '@/features/sales/actions'
+import { createPosOrderAction } from '@/features/sales/actions'
 import { CheckoutConfirmView } from '@/features/sales/components/checkout-form/checkout-confirm-view'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CheckoutSingleStep } from '@/features/sales/components/checkout-form/steps/checkout-single-step'
@@ -33,6 +32,8 @@ import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
 import { usePickupBranchStock } from '@/features/sales/hooks/use-pickup-branch-stock'
 import { usePosBranches } from '@/features/sales/hooks/use-pos-branches'
+import { usePosCheckoutData } from '@/features/sales/hooks/use-pos-checkout-data'
+import { useReconcilePaymentRows } from '@/features/sales/hooks/use-reconcile-payment-rows'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
@@ -40,6 +41,7 @@ import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
 import type { ExpiredCartLine } from '@/features/sales/types/order-stock.types'
+import { resyncRowsAfterRefresh } from '@/features/sales/utils/calculate-deposit-prefill'
 import { decideCheckoutFailure } from '@/features/sales/utils/decide-checkout-failure'
 import { getExpiredCartLines } from '@/features/sales/utils/expired-cart-lines'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
@@ -48,13 +50,7 @@ import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout
 import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 import { allocatePaymentSurcharges, buildSurchargeConfigs, surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
-import { paymentRowMethod, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
-import { resolvePosOrderErrorAction, resyncSinglePaymentRow } from '@/features/sales/utils/resolve-pos-order-error'
-import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
-import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
-import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
-import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
-import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
+import { resolvePosOrderErrorAction } from '@/features/sales/utils/resolve-pos-order-error'
 
 export function PosCheckoutFormContent({
   cartItems,
@@ -83,12 +79,13 @@ export function PosCheckoutFormContent({
     refresh: refreshCashShift,
     requestOpenDialog: requestOpenCashShiftDialog,
   } = usePosCashShift()
-  const [orderNumber, setOrderNumber] = useState<number | null>(null)
   const [showDeliveryError, setShowDeliveryError] = useState(false)
-  const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[] | null>(null)
-  const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
   const [showConfirm, setShowConfirm] = useState(false)
-  const [methodsReloadKey, setMethodsReloadKey] = useState(0)
+  // Methods, settings and sale number come preloaded (nothing is requested from here). `error`
+  // offers no methods, `offline` offers all six (spec 4.6)
+  const { checkoutSettings, orderNumber, branchPaymentMethods, methodsStatus, reloadMethods, usingSavedData } = usePosCheckoutData(storeId)
+  // A row whose method is no longer offered moves to the first one that is
+  useReconcilePaymentRows(branchPaymentMethods, checkoutSettings?.fiadoEnabled)
   // Expired-lot units the cashier is asked about / already agreed to sell (point 11)
   const [expiredPrompt, setExpiredPrompt] = useState<ExpiredCartLine[] | null>(null)
   const [confirmedExpiredIds, setConfirmedExpiredIds] = useState<string[]>([])
@@ -102,6 +99,12 @@ export function PosCheckoutFormContent({
   const isMpQrPaid = usePosUiStore((s) => s.isMpQrPaid)
   const setIsMpQrPaid = usePosUiStore((s) => s.setIsMpQrPaid)
   const mpPaymentMode = usePosUiStore((s) => s.mpPaymentMode)
+
+  // The payment rows in force, readable after an await (updated in an effect, not in render)
+  const paymentsRef = useRef(values.payments)
+  useEffect(() => {
+    paymentsRef.current = values.payments
+  }, [values.payments])
 
   // Reset QR paid flag when no MERCADOPAGO row is present (method switched away or row removed)
   useEffect(() => {
@@ -131,63 +134,6 @@ export function PosCheckoutFormContent({
   const pickupBranchName = pickupBranchId && pickupBranchId !== branchId
     ? branches.find((b) => b.id === pickupBranchId)?.name ?? null
     : null
-
-  useEffect(() => {
-    if (!storeId) return
-    getLastSaleNumberAction(storeId).then((result) => {
-      if (!result.hasError && result.payload != null) {
-        setOrderNumber(result.payload)
-      }
-    })
-  }, [storeId])
-
-  // Fetch checkout settings + branch payment methods in parallel.
-  // If perBranchPaymentMethods is disabled, use the main branch's methods instead.
-  // After resolving methods, fix any payment rows that use a now-disabled method.
-  useEffect(() => {
-    if (!branchId || !storeId) return
-
-    Promise.all([
-      getBranchPaymentMethodsAction(branchId, storeId),
-      getStoreCheckoutSettingsAction(storeId),
-    ]).then(async ([branchMethodsResult, settingsResult]) => {
-      const settings = !settingsResult.hasError && settingsResult.payload
-        ? settingsResult.payload
-        : null
-      setCheckoutSettings(settings)
-
-      let methods: BranchPaymentMethodRow[] | null = null
-
-      if (settings && !settings.perBranchPaymentMethods) {
-        const mainResult = await getMainBranchPaymentMethodsAction(storeId)
-        if (!mainResult.hasError && mainResult.payload) {
-          methods = mainResult.payload
-        }
-      } else if (!branchMethodsResult.hasError && branchMethodsResult.payload) {
-        methods = branchMethodsResult.payload
-      }
-
-      if (methods !== null) {
-        setBranchPaymentMethods(methods)
-
-        // A row whose method is no longer offered (disabled, deleted custom
-        // method) moves to the first one that is. The list only brings the
-        // enabled methods, so "not in the list" is what tells it — before it
-        // looked for disabled rows that never came (sales-bajo-custom-method-surcharge.md, O2)
-        const offered = resolvePaymentMethods(methods, settings?.fiadoEnabled)
-        if (offered.length > 0 && values.payments.some((row) => !offered.includes(paymentMethodKey(row)))) {
-          setValues?.({
-            payments: values.payments.map((row) =>
-              offered.includes(paymentMethodKey(row)) ? row : { ...row, ...paymentRowMethod(offered[0], methods) }
-            ),
-          })
-        }
-      }
-    })
-  // values.payments intentionally omitted — we only want to run this when branchId/storeId change
-  // (or when the server rejected a payment method and they must be reloaded)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [branchId, storeId, methodsReloadKey])
 
   const today = new Date().toLocaleDateString('es', {
     day: '2-digit', month: '2-digit', year: 'numeric',
@@ -266,6 +212,9 @@ export function PosCheckoutFormContent({
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
     && !isPricingPending
     && !(modeRequiresPayment && hasNoPaymentMethods)
+    // The server answered the methods request with an error: nothing to charge with.
+    // `loading` does not block (the server validates when charging; blocking would stall queued sales).
+    && !(modeRequiresPayment && methodsStatus === 'error')
     && !stockBlocksSubmit
     && !hasNoFulfillmentSupport
     && !belowMinimum
@@ -273,6 +222,24 @@ export function PosCheckoutFormContent({
     && (!isCustomerRequired || hasCustomerData)
     && !waitsForMpQr
     && digitalEmailOk
+
+  // Why the confirm button is disabled, one reason at a time (the first that applies). Only the
+  // causes the cashier fixes in this dialog and that show no notice of their own are listed.
+  const blockedReasonKey = canSubmit
+    ? null
+    : isCustomerRequired && !hasCustomerData
+      ? 'customer'
+      : waitsForMpQr
+        ? 'waitingMpQr'
+        : !digitalEmailOk
+          ? 'digitalEmail'
+          : !isDeliveryValid
+            ? 'deliveryAddress'
+            : needsDeposit
+              ? 'deposit'
+              : !isPaymentValid
+              ? 'payment'
+              : null
 
   const handleComplete = useCallback(async (justConfirmedIds?: string[]) => {
     if (submittingRef.current) return
@@ -409,17 +376,21 @@ export function PosCheckoutFormContent({
             // move a single payment row that still holds the old total.
             const fresh = await pricing.refresh()
             if (fresh) {
-              // The single row held the old total plus its method's surcharge
-              const row = values.payments[0]
-              const surcharge = row
-                ? surchargeForBase(fresh.totals.total, buildSurchargeConfigs(branchPaymentMethods ?? [])[paymentMethodKey(row)])
-                : 0
+              // The single row held the old total plus its method's surcharge. Use the rows
+              // in force now (not the ones captured at confirm): the default-deposit prefill
+              // may have re-proposed the deposit meanwhile and must not be overwritten.
+              const surcharges = buildSurchargeConfigs(branchPaymentMethods ?? [])
               setValues({
-                payments: resyncSinglePaymentRow(values.payments, orderTotal + surchargeTotal, fresh.totals.total + surcharge),
+                payments: resyncRowsAfterRefresh(
+                  paymentsRef.current,
+                  orderTotal + surchargeTotal,
+                  fresh.totals.total,
+                  (row, base) => surchargeForBase(base, surcharges[paymentMethodKey(row)]),
+                ),
               })
             }
           }
-          if (errorAction.reloadPaymentMethods) setMethodsReloadKey((k) => k + 1)
+          if (errorAction.reloadPaymentMethods) reloadMethods()
           // The shift changed or is at another branch: reload it (the branch
           // selector pins the shift's branch); the toast above says why.
           // "Obligatorio" without a shift: leave the checkout (its values stay)
@@ -463,7 +434,7 @@ export function PosCheckoutFormContent({
   }, [
     values, cartItems, stockCartItems, storeId, branchId, clientReferenceId, orderTotal, surchargeTotal, branchPaymentMethods, pricing, confirmedExpiredIds,
     isDeliveryValid, setIsSubmitting, setValues, closeDialog, reset, onSuccess, t, effectiveFulfillmentType, pickupBranchId,
-    cashShiftId, cashShiftClientReferenceId, refreshCashShift, requestOpenCashShiftDialog,
+    cashShiftId, cashShiftClientReferenceId, refreshCashShift, requestOpenCashShiftDialog, reloadMethods,
   ])
 
   // Enter — open confirm view, but not when an interactive element or dropdown has focus.
@@ -498,7 +469,9 @@ export function PosCheckoutFormContent({
   return (
     <DialogContent
       size="lg"
-      className="overflow-hidden p-0 gap-0"
+      // No padding of its own: the body uses p-3 / md:px-6, and the footers line up through the gutter vars
+      scroll="own"
+      className="p-0 gap-0 [--dialog-bleed:0px] [--dialog-gutter:0.75rem] md:[--dialog-gutter:1.5rem]"
       onOpenAutoFocus={(e) => {
         // Suppress Radix's default focus; CheckoutSingleStep handles auto-focus on mount.
         e.preventDefault()
@@ -531,7 +504,7 @@ export function PosCheckoutFormContent({
         <>
           <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
             <DialogTitle>{selectedStore?.name ?? '—'}</DialogTitle>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 justify-center md:justify-start">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 justify-center lg:justify-start">
               <Text size="xs">{t('store.sales.pos.noAddress')}</Text>
               <Text size="xs">·</Text>
               <Text size="xs">{today}</Text>
@@ -553,6 +526,9 @@ export function PosCheckoutFormContent({
             allDigital={allDigital}
             branchPaymentMethods={branchPaymentMethods}
             checkoutSettings={checkoutSettings}
+            methodsStatus={methodsStatus}
+            usingSavedData={usingSavedData}
+            onRetryMethods={reloadMethods}
             selectedStore={selectedStore ?? undefined}
             mpFeeRate={selectedStore?.mpFeeRate}
             onClearCart={onClearCart}
@@ -568,27 +544,28 @@ export function PosCheckoutFormContent({
             }}
           />
 
-          {/* Footer */}
-          <DialogFooter className="p-3 pt-0 lg:pb-4 lg:px-6 flex-col gap-2">
+          {/* Notices that block or warn about the charge: above the footer, so the footer is only buttons */}
+          {((modeTakesStock && pickupBranchName && pickupStock.shortLines.length > 0) || belowMinimum || needsDeposit || (isNotesRequired && !isNotesFilled)) && (
+            <div className="flex flex-col gap-2 px-3 pt-3 md:px-6">
             {modeTakesStock && pickupBranchName && pickupStock.shortLines.length > 0 && (
-              <p className="text-xs text-destructive w-full text-center">
+              <Text size="caption" tone="destructive" align="center" className="w-full">
                 {t('store.sales.pos.checkout.pickupBranchShort', {
                   branch: pickupBranchName,
                   products: pickupStock.shortLines
                     .map((line) => t('store.sales.pos.checkout.pickupBranchShortLine', { product: line.name, count: line.available }))
                     .join(', '),
                 })}
-              </p>
+              </Text>
             )}
             {belowMinimum && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 w-full text-center">
+              <Text size="caption" tone="warning" align="center" className="w-full">
                 {t('store.sales.pos.minimumOrderWarning', { amount: formatCurrency(checkoutSettings!.minimumOrderAmount!) })}
-              </p>
+              </Text>
             )}
             {needsDeposit && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 w-full text-center">
+              <Text size="caption" tone="warning" align="center" className="w-full">
                 {t('store.sales.pos.checkout.depositRequired')}
-              </p>
+              </Text>
             )}
             {isNotesRequired && !isNotesFilled && (
               <Item
@@ -601,30 +578,27 @@ export function PosCheckoutFormContent({
                 label={t('store.sales.pos.checkout.order.notesRequired')}
               />
             )}
-            <div className="grid grid-cols-2 gap-2 max-md:grid-cols-2 w-full">
-              <CancelButton
-                type="button"
-                size="lg"
-                onClick={closeDialog}
-                className="justify-between"
-                label={t('global.stepNavigation.cancel') || 'Cancelar'}
-                endIcon={<InlineShortcut keys={['Esc']} />}
-              />
-
-              <Button
-                type="button"
-                size="lg"
-                onClick={() => setShowConfirm(true)}
-                disabled={!canSubmit}
-                startIcon={<CheckCircle2 />}
-                className="justify-between"
-              >
-                {waitsForMpQr
-                  ? t('store.sales.pos.checkout.waitingMpQr')
-                  : t('store.sales.pos.checkout.confirm')}
-                <InlineShortcut keys={['↵']} />
-              </Button>
             </div>
+          )}
+
+          {/* Footer */}
+          <DialogFooter>
+            <CancelButton
+              size="lg"
+              onClick={closeDialog}
+              label={t('global.stepNavigation.cancel') || 'Cancelar'}
+              endIcon={<InlineShortcut keys={['Esc']} />}
+              data-footer-align="start"
+            />
+            <ActionButton action="next" size="lg" onClick={() => setShowConfirm(true)}
+              disabled={!canSubmit}
+              tooltip={blockedReasonKey ? t(`store.sales.pos.checkout.blocked.${blockedReasonKey}`) : undefined}
+            >
+              {waitsForMpQr
+                ? t('store.sales.pos.checkout.waitingMpQr')
+                : t('store.sales.pos.checkout.confirm')}
+              <InlineShortcut keys={['↵']} />
+            </ActionButton>
           </DialogFooter>
         </>
       )}

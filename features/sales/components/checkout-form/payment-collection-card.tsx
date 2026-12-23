@@ -4,9 +4,10 @@ import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SiWhatsapp } from "react-icons/si";
 
+import { Button } from "@/features/global/components/button/button";
 import { CopyButton } from "@/features/global/components/button/copy-button";
+import { Text } from "@/features/global/components/typography/text/text";
 import type { PaymentCollectionCardProps } from "@/features/sales/types/checkout-form.types";
-import { Button } from "@/features/shadcn/components/ui/button";
 
 /**
  * PaymentCollectionCard
@@ -70,7 +71,7 @@ export function PaymentCollectionCard({
                     <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                             <span className="text-muted-foreground">{t("cbu")}: </span>
-                            <span className="font-mono font-medium">{data.cbu}</span>
+                            <Text as="span" size="inherit" mono tone="inherit" weight="medium">{data.cbu}</Text>
                         </div>
                         <CopyButton
                             value={data.cbu}
@@ -118,10 +119,9 @@ export function PaymentCollectionCard({
                                 href={waUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5"
                                 data-testid="whatsapp-share-button"
                             >
-                                <SiWhatsapp className="size-3.5 text-green-500" />
+                                <SiWhatsapp className="text-green-500" />
                                 {t("shareWhatsApp")}
                             </a>
                         </Button>
@@ -154,7 +154,7 @@ export function PaymentCollectionCard({
             {/* QR image block — above alias/paymentLink rows */}
             {showQr && (
                 <div className="flex flex-col items-center gap-1 pb-1" data-testid="qr-image-block">
-                    <p className="text-muted-foreground">{t("qrScanLabel")}</p>
+                    <Text size="inherit" tone="muted">{t("qrScanLabel")}</Text>
                     <img
                         src={data.qrImageUrl!}
                         alt="QR MercadoPago"

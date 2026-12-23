@@ -1,23 +1,23 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/features/global/components/button/button";
-import { CancelButton } from "@/features/global/components/button/cancel-button";
-import { Spinner } from "@/features/global/components/spinner/spinner";
+import { ActionButton } from "@/features/global/components/button/action-button";
+import { DialogFooter } from "@/features/global/components/dialog/dialog";
+import { StepFlowContext } from "@/features/global/contexts/step-flow-context";
+import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import type { StepNavigationProps } from "@/features/global/types";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
-import { cn } from "@/features/shadcn/utils/cn";
 
 /**
- * StepNavigation - back/next navigation buttons for the stepper
+ * StepNavigation - the footer of a step flow (type C in agent-os/audits/dialog-footers.md):
+ * [Cancel] · · · [Back] [Next | Finish], drawn with the shared DialogFooter.
  *
- * Handles navigation state, disabled states, and completion
+ * - Cancel on the left on every step (icon-only on a phone, so three buttons fit in one row).
+ * - Back only when there is somewhere to go: from step 2, or on step 1 when the flow has a
+ *   previous screen (canGoBack is true there only with the Stepper's onExitFlow).
+ * - Next / Finish on the right; while the step is invalid it says why in a tooltip, and on
+ *   desktop a "fill the required fields" hint sits next to the buttons.
+ * Buttons inside can also move the flow without an onClick (StepFlowContext).
  */
 export function StepNavigation({
   currentStep,
@@ -25,7 +25,6 @@ export function StepNavigation({
   onNext,
   onComplete,
   onCancel,
-  onDestructiveCancel,
   canGoBack,
   canGoNext,
   isLastStep,
@@ -34,116 +33,70 @@ export function StepNavigation({
   className,
 }: StepNavigationProps) {
   const t = useTranslations('global.stepNavigation');
+  const isMobile = useIsMobile();
   const {
     backButtonText,
     nextButtonText,
     completeButtonText,
     cancelButtonText,
-    destructiveCancelButtonText,
-    showBackOnFirstStep = true,
-    exitFlowTooltip,
     backButtonProps = {},
     nextButtonProps = {},
     hideRequiredHint = false,
   } = config;
-  const resolvedBack     = backButtonText     ?? t('back');
-  const resolvedNext     = nextButtonText     ?? t('next');
-  const resolvedComplete = completeButtonText ?? t('complete');
-  const resolvedCancel   = cancelButtonText   ?? t('cancel');
-  const resolvedExit     = exitFlowTooltip    ?? t('exitTooltip');
-  const resolvedDestructiveCancel = destructiveCancelButtonText ?? resolvedCancel;
 
   const isFirstStep = currentStep === 1;
-  const showBackButton = showBackOnFirstStep || !isFirstStep;
-  const showCancelButton = !!onCancel && !isFirstStep;
-  const showLeftGroup = showBackButton || showCancelButton;
+  const showBack = !isFirstStep || canGoBack;
+  const showHint = !canGoNext && !isSubmitting && !hideRequiredHint && !isMobile;
 
   return (
-    <div className={cn("step-navigation pb-2", className)}>
-      {/* Left group: Back + Cancel */}
-      {showLeftGroup ? (
-        <div className="flex gap-2">
-          {showBackButton && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  onClick={onBack}
-                  disabled={!canGoBack || isSubmitting}
-                  {...backButtonProps}
-                >
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  {resolvedBack}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                {isFirstStep ? resolvedExit : t('backTooltip')}
-              </TooltipContent>
-            </Tooltip>
-          )}
-          {showCancelButton && (
-            <CancelButton
-              onClick={onCancel}
-              disabled={isSubmitting}
-              label={resolvedCancel}
-            />
-          )}
-        </div>
-      ) : (
-        <div />
-      )}
-
-      {/* Right group: required-fields hint + destructive Cancel + Next/Complete */}
-      <div className="flex items-center gap-2">
-        {!canGoNext && !isSubmitting && !hideRequiredHint && (
-          <span className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground">
+    <StepFlowContext.Provider value={{ goBack: onBack, goNext: isLastStep ? onComplete : onNext }}>
+      <DialogFooter className={className}>
+        {onCancel && (
+          <ActionButton
+            action="cancel"
+            label={cancelButtonText ?? t('cancel')}
+            onClick={onCancel}
+            disabled={isSubmitting}
+            iconOnlyOnMobile
+            data-footer-align="start"
+          />
+        )}
+        {showHint && (
+          <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <span className="text-destructive font-bold leading-none">*</span>
             {t('fillRequired')}
           </span>
         )}
-        {onDestructiveCancel && (
-          <CancelButton
-            onClick={onDestructiveCancel}
-            disabled={isSubmitting}
-            label={resolvedDestructiveCancel}
+        {showBack && (
+          <ActionButton
+            action="back"
+            label={backButtonText ?? t('back')}
+            onClick={onBack}
+            disabled={!canGoBack || isSubmitting}
+            {...backButtonProps}
           />
         )}
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="default"
-              onClick={isLastStep ? onComplete : onNext}
-              disabled={!canGoNext || isSubmitting}
-              {...nextButtonProps}
-            >
-              {isSubmitting ? (
-                <>
-                  <Spinner size="sm" className="mr-2" />
-                  {t('processing')}
-                </>
-              ) : isLastStep ? (
-                <>
-                  {resolvedComplete}
-                  <Check className="ml-2 h-4 w-4" />
-                </>
-              ) : (
-                <>
-                  {resolvedNext}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </>
-              )}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            {!canGoNext
-              ? t('fillRequired')
-              : isLastStep
-                ? t('finish')
-                : t('nextTooltip')}
-          </TooltipContent>
-        </Tooltip>
-      </div>
-    </div>
+        {isLastStep ? (
+          <ActionButton
+            action="finish"
+            label={isSubmitting ? t('processing') : (completeButtonText ?? t('complete'))}
+            onClick={onComplete}
+            disabled={!canGoNext || isSubmitting}
+            isLoading={isSubmitting}
+            tooltip={!canGoNext ? t('fillRequired') : undefined}
+            {...nextButtonProps}
+          />
+        ) : (
+          <ActionButton
+            action="next"
+            label={nextButtonText ?? t('next')}
+            onClick={onNext}
+            disabled={!canGoNext || isSubmitting}
+            tooltip={!canGoNext ? t('fillRequired') : undefined}
+            {...nextButtonProps}
+          />
+        )}
+      </DialogFooter>
+    </StepFlowContext.Provider>
   );
 }

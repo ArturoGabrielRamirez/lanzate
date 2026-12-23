@@ -1,1 +1,0 @@
-export * from "@/features/subdomain/middleware/middleware"

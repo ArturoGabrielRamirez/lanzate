@@ -10,6 +10,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
 import { type Locale, routing } from '@/i18n/routing'
 
 export function StorefrontLanguageSwitcher() {
@@ -35,15 +36,16 @@ export function StorefrontLanguageSwitcher() {
   }
 
   return (
-    <button
+    <StorefrontButton
       type="button"
+      variant="ghost"
+      size="icon"
       onClick={switchLocale}
       aria-label={switchLabel}
       title={switchLabel}
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xs font-semibold uppercase transition-colors hover:bg-[color-mix(in_srgb,var(--sf-text)_8%,transparent)]"
-      style={{ color: 'var(--sf-text)' }}
+      className="text-xs font-semibold uppercase"
     >
       {currentLocale}
-    </button>
+    </StorefrontButton>
   )
 }

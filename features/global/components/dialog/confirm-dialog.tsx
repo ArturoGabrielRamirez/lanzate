@@ -1,30 +1,22 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-
-import { Button } from "@/features/global/components/button/button";
+import { ActionButton } from "@/features/global/components/button/action-button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import type { ConfirmDialogProps } from "@/features/global/types/dialog.types";
 
-interface ConfirmDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  description?: string;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  variant?: "default" | "destructive";
-  isPending?: boolean;
-  onConfirm: () => void;
-}
-
+/**
+ * "Are you sure?" dialog (type A in agent-os/audits/dialog-footers.md): title, description, an
+ * optional field, and the shared footer [Cancel] [Confirm] (red with variant="destructive").
+ */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -33,11 +25,11 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   variant = "default",
+  confirmAction = "confirm",
   isPending = false,
   onConfirm,
+  children,
 }: ConfirmDialogProps) {
-  const tGlobal = useTranslations("global");
-
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent size="sm">
@@ -47,20 +39,21 @@ export function ConfirmDialog({
             <DialogDescription>{description}</DialogDescription>
           )}
         </DialogHeader>
-        <DialogFooter className="pt-2">
+        {children && <DialogBody>{children}</DialogBody>}
+        <DialogFooter>
           <CancelButton
             onClick={() => onOpenChange(false)}
             disabled={isPending}
-            label={cancelLabel ?? tGlobal("actions.cancel")}
+            label={cancelLabel}
           />
-          <Button
+          <ActionButton
+            action={confirmAction}
             variant={variant}
             onClick={onConfirm}
             disabled={isPending}
             isLoading={isPending}
-          >
-            {confirmLabel ?? tGlobal("actions.confirm")}
-          </Button>
+            label={confirmLabel}
+          />
         </DialogFooter>
       </DialogContent>
     </Dialog>

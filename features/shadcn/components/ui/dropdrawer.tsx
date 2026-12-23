@@ -1,15 +1,32 @@
 "use client";
 
+/**
+ * DropDrawer — NOT part of the official shadcn/ui catalog.
+ *
+ * Community component by jiaweing (https://github.com/jiaweing/DropDrawer): a drop-in replacement for
+ * shadcn's DropdownMenu that becomes a bottom sheet (vaul Drawer) on phones. It was added to the
+ * project on 2025-10-12 (commit 4f532b929) and lives here because this is where the shadcn CLI
+ * installs registry components. It is adapted: it uses the project's `useIsMobile` hook, and
+ * `DropDrawerContent` takes `title` / `description` for the phone sheet and ignores the menu-only
+ * `align` / `sideOffset` there. Re-installing it with the CLI would overwrite those changes.
+ *
+ * Use it through the project's own components when one fits (OptionSelect, NumberFieldUnitSelect,
+ * EntityBanner); see agent-os/refactor-log.md.
+ */
+
 import { Slot } from "@radix-ui/react-slot";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import * as React from "react";
 
+import { Button } from "@/features/global/components/button/button";
+import { useIsInStorefront } from "@/features/global/hooks/use-is-in-storefront";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import {
   Drawer,
   DrawerClose,
   DrawerContent,
+  DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
@@ -31,6 +48,10 @@ import { cn } from "@/features/shadcn/utils/cn";
 const DropDrawerContext = React.createContext<{ isMobile: boolean }>({
   isMobile: false,
 });
+
+// A DropDrawerLabel tells the phone sheet that it has its own visible title, so the sheet does not
+// also render its screen-reader-only "Menu" (two titles for a screen reader).
+const LabelPresenceContext = React.createContext<((present: boolean) => void) | null>(null);
 
 const useDropDrawerContext = () => {
   const context = React.useContext(DropDrawerContext);
@@ -88,11 +109,20 @@ function DropDrawerTrigger({
 function DropDrawerContent({
   className,
   children,
+  title,
+  description,
   ...props
-}:
+}: (
   | React.ComponentProps<typeof DrawerContent>
-  | React.ComponentProps<typeof DropdownMenuContent>) {
+  | React.ComponentProps<typeof DropdownMenuContent>
+) & {
+  /** Heading of the bottom sheet on phones (the desktop menu has none). Without it the sheet keeps a screen-reader-only "Menu". */
+  title?: string;
+  /** Line under the heading of the bottom sheet on phones. */
+  description?: string;
+}) {
   const { isMobile } = useDropDrawerContext();
+  const [hasLabel, setHasLabel] = React.useState(false);
   const [activeSubmenu, setActiveSubmenu] = React.useState<string | null>(null);
   const [submenuTitle, setSubmenuTitle] = React.useState<string | null>(null);
   const [submenuStack, setSubmenuStack] = React.useState<
@@ -272,6 +302,9 @@ function DropDrawerContent({
   };
 
   if (isMobile) {
+    // The menu-only positioning props (`align`, `sideOffset`) mean nothing on the bottom sheet.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { align, sideOffset, ...sheetProps } = props as React.ComponentProps<typeof DropdownMenuContent>;
     return (
       <SubmenuContext.Provider
         value={{
@@ -291,23 +324,28 @@ function DropDrawerContent({
       >
         <DrawerContent
           data-slot="drop-drawer-content"
-          className={cn("max-h-[90vh] bg-card", className)}
-          {...props}
+          className={cn("bg-card", className)}
+          {...sheetProps}
         >
+          <LabelPresenceContext.Provider value={setHasLabel}>
           {activeSubmenu ? (
             <>
+              {/* Title centered like every other sheet; the back button sits at the left edge */}
               <DrawerHeader>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={goBack}
-                    className="hover:bg-muted/50 rounded-full p-1"
-                  >
-                    <ChevronLeftIcon className="h-5 w-5" />
-                  </button>
-                  <DrawerTitle>{submenuTitle || "Submenu"}</DrawerTitle>
-                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  rounded
+                  onClick={goBack}
+                  aria-label="Back"
+                  className="absolute left-4 top-1/2 -translate-y-1/2"
+                >
+                  <ChevronLeftIcon />
+                </Button>
+                <DrawerTitle className="px-8">{submenuTitle || "Submenu"}</DrawerTitle>
               </DrawerHeader>
-              <div className="flex-1 relative overflow-y-auto max-h-[70vh]">
+              <div className="flex-1 relative overflow-y-auto max-h-[70dvh]">
                 {/* Use AnimatePresence to handle exit animations */}
                 <AnimatePresence
                   initial={false}
@@ -322,7 +360,7 @@ function DropDrawerContent({
                     animate="center"
                     exit="exit"
                     transition={transition}
-                    className="pb-6 space-y-1.5 w-full h-full"
+                    className="space-y-1.5 w-full h-full"
                   >
                     {activeSubmenu
                       ? getSubmenuContent(activeSubmenu)
@@ -333,10 +371,13 @@ function DropDrawerContent({
             </>
           ) : (
             <>
-              <DrawerHeader className="sr-only">
-                <DrawerTitle>Menu</DrawerTitle>
-              </DrawerHeader>
-              <div className="overflow-y-auto max-h-[70vh]">
+              {(title || !hasLabel) && (
+                <DrawerHeader className={title ? "mb-1 border-b border-border pb-3" : "sr-only"}>
+                  <DrawerTitle>{title ?? "Menu"}</DrawerTitle>
+                  {title && description && <DrawerDescription>{description}</DrawerDescription>}
+                </DrawerHeader>
+              )}
+              <div className="overflow-y-auto max-h-[70dvh]">
                 <AnimatePresence
                   initial={false}
                   mode="wait"
@@ -350,7 +391,7 @@ function DropDrawerContent({
                     animate="center"
                     exit="exit"
                     transition={transition}
-                    className="pb-6 space-y-1.5 w-full"
+                    className="space-y-1.5 w-full"
                   >
                     {children}
                   </motion.div>
@@ -358,6 +399,7 @@ function DropDrawerContent({
               </div>
             </>
           )}
+          </LabelPresenceContext.Provider>
         </DrawerContent>
       </SubmenuContext.Provider>
     );
@@ -498,16 +540,33 @@ function DropDrawerSeparator({
   );
 }
 
+/**
+ * Heading of the menu: the title (children) and an optional `description` under it.
+ * Phone sheet: the standard centered title block (like every other sheet). Menu: the title in
+ * mono and the description in small muted text.
+ * Pass plain text: a custom layout inside (`flex-col`, `Typography`, which defaults to `text-left`)
+ * breaks the centering.
+ */
 function DropDrawerLabel({
   className,
   children,
+  description,
   ...props
-}:
+}: (
   | React.ComponentProps<typeof DropdownMenuLabel>
-  | React.ComponentProps<typeof DrawerTitle>) {
+  | React.ComponentProps<typeof DrawerTitle>
+) & { description?: React.ReactNode }) {
   const { isMobile } = useDropDrawerContext();
+  const inStorefront = useIsInStorefront();
+  const setLabelPresent = React.useContext(LabelPresenceContext);
+  React.useEffect(() => {
+    if (!isMobile || inStorefront || !setLabelPresent) return;
+    setLabelPresent(true);
+    return () => setLabelPresent(false);
+  }, [isMobile, inStorefront, setLabelPresent]);
 
-  if (isMobile) {
+  if (isMobile && inStorefront) {
+    // Public store: the original look (features/storefront is not touched)
     return (
       <DrawerHeader className="p-0 border-b border-border pb-2 mb-1">
         <DrawerTitle
@@ -524,13 +583,31 @@ function DropDrawerLabel({
     );
   }
 
+  if (isMobile) {
+    return (
+      <DrawerHeader className="mb-1 border-b border-border pb-3">
+        <DrawerTitle data-slot="drop-drawer-label" className={className} {...props}>
+          {children}
+        </DrawerTitle>
+        {description && <DrawerDescription>{description}</DrawerDescription>}
+      </DrawerHeader>
+    );
+  }
+
   return (
     <DropdownMenuLabel
       data-slot="drop-drawer-label"
-      className={className}
+      className={cn(description && "flex flex-col gap-0.5", className)}
       {...props}
     >
-      {children}
+      {description ? (
+        <>
+          <span className="font-mono text-lg font-semibold leading-tight">{children}</span>
+          <span className="font-mono text-xs font-normal text-muted-foreground">{description}</span>
+        </>
+      ) : (
+        children
+      )}
     </DropdownMenuLabel>
   );
 }

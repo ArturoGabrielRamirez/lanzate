@@ -204,6 +204,25 @@ describe('usePosLastOrders (widget)', () => {
     expect(result.current.lastOrders).toEqual([])
   })
 
+  it('not enabled: no request on mount nor on POS_SALE_COMPLETED_EVENT; enabling it loads', async () => {
+    const usePosLastOrders = await load()
+    const { result, rerender } = renderHook(({ enabled }) => usePosLastOrders('store-1', null, enabled), {
+      wrapper,
+      initialProps: { enabled: false },
+    })
+
+    act(() => fireSaleCompleted())
+    await new Promise((r) => setTimeout(r, 20))
+    expect(getLastOrdersAction).not.toHaveBeenCalled()
+
+    rerender({ enabled: true })
+    await waitFor(() => expect(result.current.lastOrders.map((o) => o.id)).toEqual(['w-1']))
+    expect(getLastOrdersAction).toHaveBeenCalledTimes(1)
+
+    act(() => fireSaleCompleted())
+    await waitFor(() => expect(getLastOrdersAction).toHaveBeenCalledTimes(2))
+  })
+
   it('stops listening after unmount', async () => {
     const usePosLastOrders = await load()
     const { unmount } = renderHook(() => usePosLastOrders('store-1'), { wrapper })

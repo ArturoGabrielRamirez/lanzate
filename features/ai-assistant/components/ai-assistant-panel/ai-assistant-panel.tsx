@@ -6,7 +6,7 @@
  * Fixed-position floating UI. Follows the same z-index / responsive strategy
  * as `notification-bell`:
  * - Desktop (≥1024px): fixed card panel anchored bottom-right
- * - Mobile (<1024px):  bottom sheet Drawer
+ * - Mobile (<1024px):  bottom sheet (global Dialog as a drawer)
  *
  * Extra behaviours:
  * - Idle timer: after 2 min with the panel closed, mascot enters `dormido` state
@@ -45,13 +45,10 @@ import {
   loadQuotaExhaustedView,
   preloadNaviPanel,
 } from '@/features/ai-assistant/utils/preload-navi-panel.utils';
+import { Button } from '@/features/global/components/button/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog';
+import { useIsModalOpen } from '@/features/global/hooks/use-is-modal-open';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from '@/features/shadcn/components/ui/drawer';
 import { cn } from '@/features/shadcn/utils/cn';
 
 // The views only render while the panel is open, so they are loaded on demand: this panel is mounted
@@ -63,12 +60,16 @@ const ConversationReadView = dynamic(() => loadConversationReadView().then((m) =
 const ConversationFullView = dynamic(() => loadConversationFullView().then((m) => m.ConversationFullView), { ssr: false, loading });
 const QuotaExhaustedView = dynamic(() => loadQuotaExhaustedView().then((m) => m.QuotaExhaustedView), { ssr: false, loading });
 
-export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssistantPanelProps) {
+export function AiAssistantPanel({ initialStoreId, userId }: AiAssistantPanelProps) {
   const t = useTranslations('aiAssistant');
   const { isOpen, toggle, close } = useNaviPanel();
   const isMobile = useIsMobile();
   const pathname = usePathname();
   const isDashboard = /\/dashboard$/.test(pathname);
+  // The floating trigger (and the bubble that points at it) only exists on desktop outside the
+  // dashboard: on mobile Navi lives in the floating nav bar, on the dashboard in the inline card.
+  const showFloatingTrigger = !isMobile && !isDashboard;
+  const isModalOpen = useIsModalOpen();
 
   // ── Store selector ─────────────────────────────────────────────────────────
   const [activeStoreId, setActiveStoreId] = useState<string | null>(() => readChosenNaviStoreId() ?? initialStoreId);
@@ -91,7 +92,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
     startNewConversation,
     isConversationFull,
     syncFromStorage,
-  } = useNaviChat({ storeId: activeStoreId, userId, planType });
+  } = useNaviChat({ storeId: activeStoreId, userId });
 
   useEffect(() => {
     if (isOpen) syncFromStorage();
@@ -143,7 +144,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
     dismiss: dismissBubble,
     dismissForever,
     restoreMessages: restoreBubble,
-  } = useNaviBubble(isOpen, pathname);
+  } = useNaviBubble(isOpen || isModalOpen || !showFloatingTrigger, pathname);
 
   // ── Derived ────────────────────────────────────────────────────────────────
   const quotaExhausted = quotaStatus !== null && !quotaStatus.allowed;
@@ -208,7 +209,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
 
   return (
     <>
-      {!isDashboard && (
+      {showFloatingTrigger && (
         <NaviBubble
           isVisible={bubbleVisible}
           message={bubbleMessage}
@@ -219,12 +220,14 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
 
       {/* ── Trigger button (desktop only) ── */}
       {/* On mobile, Navi is reached via the bottom nav bar's own icon
-          instead (see bottom-nav-bar.tsx), so this floating trigger is
+          instead (see floating-nav-bar.tsx), so this floating trigger is
           desktop-only. On the desktop dashboard, the grid has its own
           inline NaviChatCard, so no trigger is needed there either. */}
-      {!isMobile && !isDashboard && (
-        <button
+      {showFloatingTrigger && (
+        <Button
           type="button"
+          variant="outline"
+          rounded
           onClick={() => { wakeUp(); toggle(); }}
           onMouseEnter={() => { wakeUp(); preloadNaviPanel(); }}
           onFocus={preloadNaviPanel}
@@ -232,22 +235,19 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
           aria-expanded={isOpen}
           data-testid="ai-panel-trigger"
           className={cn(
-            'fixed right-4 bottom-20 lg:bottom-6',
-            'z-[100]',
-            'rounded-full shadow-lg',
-            'bg-background border border-border',
-            'flex items-center justify-center',
-            'w-16 h-16',
-            'transition-shadow hover:shadow-xl',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+            // Below z-50 so dialogs, drawers, popovers and their overlays cover Navi
+            // (trigger 45 > panel 44 > bubble 43).
+            'fixed right-4 bottom-6 z-[45]',
+            // Big round button that holds the mascot; opaque because it floats over the page
+            'size-16 p-0 shadow-lg bg-background!',
           )}
         >
           {isOpen ? (
-            <X className="h-5 w-5 text-foreground" aria-hidden="true" />
+            <X className="size-5" aria-hidden="true" />
           ) : (
             <NaviMascot state={displayState} size={54} />
           )}
-        </button>
+        </Button>
       )}
 
       {/* ── Desktop panel ── */}
@@ -264,12 +264,14 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
                 transition={{ duration: 0.2, ease: 'easeOut' }}
                 className={cn(
                   'fixed right-4 bottom-24',
-                  'z-[99]',
+                  'z-[44]',
                   'w-[340px]',
                   'bg-background border border-border rounded-2xl shadow-2xl',
                   'flex flex-col',
                   'overflow-hidden',
-                  'h-[480px] max-h-[80vh]',
+                  // 10rem = bottom-24 (6rem) + the sticky private header (h-16), which is z-50
+                  // and would otherwise cover the panel's own header on short screens.
+                  'h-[480px] max-h-[calc(100dvh-10rem)]',
                 )}
                 data-testid="ai-panel-desktop"
               >
@@ -289,21 +291,18 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
         </div>
       )}
 
-      {/* ── Mobile panel (Drawer) ── */}
-      {/* Fullscreen when opened from the dashboard (replaces the inline
-          NaviChatCard there); a 70vh bottom sheet everywhere else. */}
+      {/* ── Mobile panel (bottom sheet) ── */}
+      {/* The global Dialog as a drawer on phones: the same sheet as every other dialog, 70vh tall. */}
       {(!isDashboard || isMobile) && (
         <div className="block lg:hidden">
-          <Drawer open={isOpen && isMobile} onOpenChange={(open) => !open && close()}>
-            <DrawerContent
-              className={cn(
-                'flex flex-col',
-                isDashboard ? 'h-[100dvh] mt-0 rounded-none' : 'h-[70vh]'
-              )}
-              data-testid="ai-panel-mobile"
-            >
-              <DrawerHeader className="pb-0 shrink-0">
-                <DrawerTitle className="sr-only">{panelTitle}</DrawerTitle>
+          <Dialog
+            responsive="drawer-mobile"
+            open={isOpen && isMobile}
+            onOpenChange={(open) => !open && close()}
+          >
+            <DialogContent scroll="own" className="h-[70dvh]" data-testid="ai-panel-mobile">
+              <DialogHeader className="mb-0 shrink-0 border-b-0 pb-0">
+                <DialogTitle className="sr-only">{panelTitle}</DialogTitle>
                 <PanelHeaderContent
                   mascotState={displayState}
                   title={panelTitle}
@@ -312,13 +311,13 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
                   onHistory={() => setView('history')}
                   storeSelector={storeSelector}
                 />
-              </DrawerHeader>
-              <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+              </DialogHeader>
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                 {mismatchBanner}
                 {renderPanelContent()}
               </div>
-            </DrawerContent>
-          </Drawer>
+            </DialogContent>
+          </Dialog>
         </div>
       )}
     </>

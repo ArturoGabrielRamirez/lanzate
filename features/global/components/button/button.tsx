@@ -1,17 +1,34 @@
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import * as React from "react";
 
+import { Badge } from "@/features/global/components/badge/badge";
 import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { Spinner } from "@/features/global/components/spinner/spinner";
-import { type ButtonProps } from "@/features/global/types/button.types";
-import { buttonVariants } from "@/features/shadcn/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
+import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
+import { type ButtonProps, type ButtonSize } from "@/features/global/types/button.types";
+import { buttonVariants } from "@/features/shadcn/components/ui/button";
 import { cn } from "@/features/shadcn/utils/cn";
+
+/** Filter-row sizes take the height of their shadcn twin and add the field radius. */
+const FIELD_SIZES: Partial<Record<ButtonSize, "lg" | "icon-lg">> = {
+  field: "lg",
+  "icon-field": "icon-lg",
+};
+
+/** Icon-only on mobile (`hideTextOnMobile`): the same square as the `icon*` twin of each size. */
+const MOBILE_SQUARE_CLASSNAMES: Partial<Record<ButtonSize, string>> = {
+  default: "max-md:size-8 max-md:gap-0 max-md:px-0",
+  xs: "max-md:size-6 max-md:gap-0 max-md:px-0",
+  sm: "max-md:size-7 max-md:gap-0 max-md:px-0",
+  lg: "max-md:size-9 max-md:gap-0 max-md:px-0",
+};
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -28,6 +45,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       canGlow,
       shortcutKey,
       hideTextOnMobile,
+      badge,
       disabled,
       children,
 
@@ -47,6 +65,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
       if (variant === "ghost") {
         classes.push("text-foreground");
+      }
+
+      // A wide row should not shrink when pressed (the 0.9 scale is meant for compact buttons)
+      if (variant === "row") {
+        classes.push("text-foreground active:scale-100");
       }
 
       if (variant === "outline") {
@@ -90,10 +113,16 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       return classes.join(" ");
     };
 
-    const baseClasses = buttonVariants({ variant, size, className: undefined });
+    const fieldSize = size ? FIELD_SIZES[size] : undefined;
+    const baseClasses = buttonVariants({
+      variant,
+      size: fieldSize ?? (size as Exclude<ButtonSize, "field" | "icon-field"> | null | undefined),
+      className: undefined,
+    });
     const variantClasses = getVariantClasses();
 
     const isDisabled = isLoading || disabled;
+    const showBadge = badge !== undefined && badge > 0;
     // asChild: the button's look and behaviour go onto its only child (a Link, an <a>) instead of
     // wrapping it in a <button>, so there is a single interactive element with the right role
     const Comp = asChild ? Slot : "button";
@@ -102,6 +131,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         className={cn(
           baseClasses,
+          // Every global Button has the same 4px radius as the form fields, whatever its size
+          // (the shadcn base uses 6px, 8px and 12px by size). The public storefront imports the
+          // shadcn Button directly, so it keeps its own radius.
+          FIELD_RADIUS_CLASSNAME,
+          // Icon-only on mobile: the same 36x36 square as `icon-field`, not 36px tall and wider
+          size === "field" && hideTextOnMobile && "max-md:size-9 max-md:gap-0 max-md:px-0",
+          hideTextOnMobile && MOBILE_SQUARE_CLASSNAMES[size ?? "default"],
+          showBadge && "relative",
           "cursor-pointer",
           "[transition:transform_100ms_ease] active:scale-[0.9]",
           className,
@@ -133,6 +170,17 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {!isLoading && endIcon && (
           <span className={cn("ml-2", hideTextOnMobile && "max-md:ml-0")}>{endIcon}</span>
         )}
+        {showBadge && (
+          <Badge
+            shape="circle"
+            size="sm"
+            variant="default"
+            aria-hidden="true"
+            className="absolute -right-1.5 -top-1.5 h-4 w-4 text-[10px]"
+          >
+            {badge}
+          </Badge>
+        )}
       </Comp>
     );
 
@@ -142,7 +190,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           <Tooltip>
             <TooltipTrigger asChild>{button}</TooltipTrigger>
             <TooltipContent>
-              <p>{tooltip}</p>
+              <Text size="inherit" tone="inherit">{tooltip}</Text>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

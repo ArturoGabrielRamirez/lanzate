@@ -10,8 +10,10 @@ import { lockStoreBranchesForStockData } from '@/features/stores/data/lock-branc
 /**
  * "Eliminar producto": hard-deletes it if it has no history, archives it
  * (`status = 'ARCHIVED'`) if it has: an order line (`OrderItem.product` is
- * `onDelete: Restrict`) or a stock movement on any of its variants (a real
- * delete would wipe them in cascade — sales-bajo-variant-hard-delete-history.md).
+ * `onDelete: Restrict`), a stock movement on any of its variants (a real
+ * delete would wipe them in cascade — sales-bajo-variant-hard-delete-history.md)
+ * or a like (`ProductLike.product` is `onDelete: Restrict`: likes keep counting
+ * after the product is gone, so a liked product is archived, never deleted).
  * The caller never sees the difference: both read as "deleted".
  *
  * When it ends up archiving — sales-bajo-archived-variant-stock.md, decision 4:
@@ -121,7 +123,10 @@ export async function archiveOrDeleteProductData(
     const anyMovement = anyOrderItem
         ? null
         : await tx.inventoryMovement.findFirst({ where: { variant: { productId } }, select: { id: true } });
-    if (!anyOrderItem && !anyMovement) {
+    // A like is history too: the user's like, and the store's count, must outlive the product
+    const anyLike =
+        anyOrderItem || anyMovement ? null : await tx.productLike.findFirst({ where: { productId }, select: { id: true } });
+    if (!anyOrderItem && !anyMovement && !anyLike) {
         await tx.product.delete({ where: { id: productId } });
         return 'deleted';
     }

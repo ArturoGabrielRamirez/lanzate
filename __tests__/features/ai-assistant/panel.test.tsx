@@ -103,6 +103,12 @@ mock.module('@/features/shadcn/components/ui/drawer', () => ({
     <span className={className}>{children}</span>
   ),
   DrawerClose: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  // The panel now renders through the global Dialog, which imports every drawer piece.
+  DrawerPortal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  DrawerOverlay: () => null,
+  DrawerTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  DrawerFooter: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  DrawerDescription: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
 }));
 
 // ---------------------------------------------------------------------------
@@ -135,7 +141,6 @@ describe('AiAssistantPanel', () => {
   const defaultProps = {
     initialStoreId: 'store-abc123',
     userId: 'user-xyz789',
-    planType: 'FREE',
   };
 
   /**

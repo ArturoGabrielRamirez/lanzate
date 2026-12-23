@@ -13,6 +13,7 @@ import {
 } from "react-hook-form";
 import { toast } from "sonner";
 
+import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { LoadingSubmitButton } from "@/features/global/components/form/loading-submit-button";
 import type { ServerResponse } from "@/features/global/types/action-wrapper.types";
 import { type FormProps } from "@/features/global/types/form";
@@ -79,6 +80,11 @@ export function Form<T extends FieldValues>({
   defaultValues,
   methods: externalMethods,
   submitButtonVariant,
+  footer = "inline",
+  submitAction = "save",
+  onCancel,
+  cancelLabel,
+  footerBleed,
 }: FormProps<T>) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -180,7 +186,20 @@ export function Form<T extends FieldValues>({
         className={cn("flex flex-col gap-4", className)}
       >
         {children}
-        {submitButton && (
+        {submitButton && footer === "dialog" && (
+          <DialogFormFooter
+            submit={submitAction}
+            submitLabel={contentButton}
+            submitVariant={submitButtonVariant === "destructive" || submitButtonVariant === "outline" ? submitButtonVariant : undefined}
+            submitClassName={submitButtonClassName}
+            submitDisabled={disabled || Object.keys(methods.formState.errors).length > 0}
+            onCancel={onCancel}
+            cancelLabel={cancelLabel}
+            isPending={isPending}
+            bleed={footerBleed}
+          />
+        )}
+        {submitButton && footer === "inline" && (
           <LoadingSubmitButton
             text={contentButton}
             disabled={disabled || isPending}

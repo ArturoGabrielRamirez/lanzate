@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
+import { Text } from '@/features/global/components/typography/text/text'
 import { useBarcodeScanner } from '@/features/global/hooks/media/use-barcode-scanner'
 
 interface BarcodeScannerViewProps {
@@ -53,7 +54,7 @@ export function BarcodeScannerView({ onScan, onClose, continuous = false, onErro
         {scanner.error ? (
           <div className="flex flex-col items-center gap-3 text-white p-8 text-center">
             <AlertCircle className="w-12 h-12 text-destructive" />
-            <p className="text-sm text-muted-foreground">{scanner.error}</p>
+            <Text size="xs">{scanner.error}</Text>
             <Button variant="secondary" size="sm" onClick={scanner.startScan}>
               {t('retry')}
             </Button>
@@ -89,7 +90,7 @@ export function BarcodeScannerView({ onScan, onClose, continuous = false, onErro
             {!scanner.isScanning && !scanner.error && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
                 <ScanLine className="w-12 h-12 animate-pulse" />
-                <p className="text-sm">{t('starting')}</p>
+                <Text size="xs" tone="inherit">{t('starting')}</Text>
               </div>
             )}
           </>
@@ -117,9 +118,9 @@ export function BarcodeScannerView({ onScan, onClose, continuous = false, onErro
         )}
       </div>
 
-      <p className="text-center text-xs text-muted-foreground">
+      <Text size="caption" align="center">
         {continuous ? t('continuousHint') : t('singleHint')}
-      </p>
+      </Text>
     </div>
   )
 }

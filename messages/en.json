@@ -62,13 +62,167 @@
       "done": "Done",
       "stepOf": "{current} of {total}"
     },
-    "intro": {
-      "title": "Welcome to Lanzate!",
-      "content": "Let's take a quick look around your dashboard."
-    },
-    "firstStore": {
-      "title": "Create your first store",
-      "content": "Click here to set up your store and start selling online."
+    "guides": {
+      "dialog": {
+        "later": "Not now",
+        "close": "Got it"
+      },
+      "welcome": {
+        "title": "So glad you're here!",
+        "body": "Lanzate helps you sell online and at the counter, with your whole business in one place. Let us show you how to get started.",
+        "point1Title": "An online store for your customers",
+        "point1": "With your own link, ready to share.",
+        "point2Title": "A place to sell at the counter",
+        "point2": "Take cash, transfer or card payments.",
+        "point3Title": "Your whole business organized in one dashboard",
+        "point3": "Products, stock, orders and sales, one click away.",
+        "cta": "Create my store"
+      },
+      "hero": {
+        "eyebrow": "Your first step",
+        "title": "Let's start with your store",
+        "subtitle": "Just three steps and your business is up and running.",
+        "stepTag": "STEP {number}",
+        "step1": "Create your store",
+        "step1Hint": "Pick a name and make it yours.",
+        "step2": "Add your products",
+        "step2Hint": "Add photos, prices and stock.",
+        "step3": "Start selling",
+        "step3Hint": "Get paid at the counter or online.",
+        "ctaHint": "It takes less than a minute."
+      },
+      "storeBranch": {
+        "note": "Only the name is required: you can set up everything else later from your dashboard. Your store starts with a <b>main branch</b> (the place you sell from) and a main cash register (optional). You can add more later.",
+        "helpLabel": "What is the main branch?"
+      },
+      "concept": {
+        "storeBranch": {
+          "customersTag": "What your customers see",
+          "store": "Store",
+          "storeUrl": "yourbrand.lanzate.app",
+          "storeHint": "It is the public face: your brand, your catalog and your online address. That is where your customers buy.",
+          "branch": "Branch",
+          "mainBadge": "Main",
+          "branchSubtitle": "What you run",
+          "branchHint": "It is the operational side: where the stock comes from, when you are open and how you deliver. Your store starts with a main branch.",
+          "register": "Cash register",
+          "optionalBadge": "Optional",
+          "registerSubtitle": "Opened by whoever takes payments",
+          "registerHint": "It is optional and keeps track of the money: whoever takes payments opens it, it records what comes in and goes out, and when you close it, it tells you how much should be there.",
+          "registerOffTitle": "Without a cash register",
+          "registerOffHint": "You still sell, online and at the counter. You just do not keep track of the money.",
+          "registerToggle": "See the example with or without a cash register",
+          "exploreHint": "Hover or tap each part to see what it is.",
+          "ledger": {
+            "opening": "Opening",
+            "sales": "+ Sales",
+            "supplier": "− Costs",
+            "expected": "Total"
+          },
+          "items": {
+            "address": {
+              "name": "Address",
+              "hint": "Where the branch is and where your customers find you."
+            },
+            "hours": {
+              "name": "Hours",
+              "hint": "The days and hours the branch is open."
+            },
+            "stock": {
+              "name": "Stock",
+              "hint": "How much you have of each product at this branch."
+            },
+            "delivery": {
+              "name": "Delivery",
+              "hint": "Whether you deliver orders to your customers."
+            },
+            "pickup": {
+              "name": "Pickup",
+              "hint": "Whether your customers can come and pick up their order."
+            },
+            "counter": {
+              "name": "Counter",
+              "hint": "The point of sale to take payments in person. It is always on, with or without a cash register.",
+              "always": "Always"
+            }
+          }
+        },
+        "productModel": {
+          "customersTag": "What your customer sees",
+          "product": "T-shirt",
+          "productBadge": "Product",
+          "productDescription": "Photo, name and description",
+          "shelfTag": "What you sell and count in stock",
+          "variantCount": "{count, plural, one {# variant} other {# variants}}",
+          "singleVariant": "Single",
+          "createdByLanzate": "Made by Lanzate",
+          "inStock": "{count} in stock",
+          "options": {
+            "size": {
+              "off": "+ Size",
+              "on": "Size: S, M"
+            },
+            "color": {
+              "off": "+ Color",
+              "on": "Color: Red, Blue"
+            }
+          },
+          "colors": {
+            "red": "Red",
+            "blue": "Blue"
+          },
+          "productTitle": "Product: the listing",
+          "productHint": "It is the public face: photo, name and description. You enter it once and it has no stock of its own.",
+          "simpleTitle": "Simple product: one variant",
+          "simpleHint": "With no options, Lanzate creates a single variant by itself. That is the one you sell and the one that carries the stock.",
+          "addingOption": "You add an option to the product…",
+          "sizeTitle": "You add the size",
+          "sizeHint": "The single variant splits into one per size: S and M, each with its own stock.",
+          "colorTitle": "And then the color",
+          "colorHint": "Each combination of size and color is a variant: 2 × 2 = 4, each with its own price and its own stock.",
+          "saleTitle": "You sold a {variant} t-shirt",
+          "saleHint": "The stock of that variant goes down ({from} → {to}), not the others' or the product's.",
+          "singleVariantHint": "The variant Lanzate created by itself: {price} and {stock} in stock. If you add options, it splits into several.",
+          "variantHint": "Its own price ({price}) and its own stock ({stock}). It is sold and counted on its own.",
+          "idleSimpleTitle": "Simple product",
+          "idleSimpleHint": "With no options it has a single variant, made by Lanzate. Tap Size or Color to add options.",
+          "idleVariantsTitle": "{count} variants",
+          "idleVariantsHint": "Each combination of the options that are on is a variant with its own price and stock. Tap the options to remove or add them."
+        }
+      },
+      "storeCreated": {
+        "title": "Your store {name} is ready",
+        "created": "We created its main branch {name} and its main cash register.",
+        "onlineTitle": "Your online store",
+        "online": "It already lives at {url}.",
+        "nextTitle": "Next step",
+        "next": "Fill in your branch's address and opening hours.",
+        "go": "Manage my store",
+        "view": "View online store",
+        "copy": "Copy link"
+      },
+      "storeModel": {
+        "title": "Before you create your store",
+        "intro": "This is how your business is organized in Lanzate. There are three pieces and the last one is optional.",
+        "cta": "Create my store"
+      },
+      "productModel": {
+        "title": "Before you start: products and variants",
+        "intro": "You enter the product once and sell its variants.",
+        "cta": "Create my first product",
+        "helpLabel": "What is a variant?"
+      },
+      "productCreated": {
+        "title": "You added your first product",
+        "message": "What is sold, charged and counted in stock are the variants. This product already has its own; you can add more whenever you like.",
+        "addVariantsAction": "Add variants",
+        "viewAction": "View product"
+      },
+      "firstProduct": {
+        "title": "Add your first product",
+        "message": "You haven't added any products yet, and that's all your store needs to start selling.",
+        "cta": "Create product"
+      }
     },
     "naviCard": {
       "title": "Meet Navi",
@@ -83,9 +237,13 @@
       "content": "Toggle on-screen shortcut hints anytime you want a faster way to navigate."
     },
     "operations": {
+      "home": {
+        "title": "My Store",
+        "content": "Everything for daily operations: your dashboard, Branches, Employees, Cash registers, Shift history, Suppliers and Purchase Orders."
+      },
       "branches": {
         "title": "Branches",
-        "content": "Manage every physical location your store sells from here."
+        "content": "Manage every physical location your store sells from. This menu also holds Cash registers, Shift history, Suppliers and Purchase Orders."
       },
       "employees": {
         "title": "Employees",
@@ -93,15 +251,31 @@
       },
       "products": {
         "title": "Products",
-        "content": "Add, edit, and organize everything you sell."
+        "content": "Add, edit, and organize everything you sell. From here you also manage Batches and their reports, Promotions and Categories."
       },
       "orders": {
         "title": "Orders",
         "content": "Track every sale and manage fulfillment from here."
       },
+      "history": {
+        "title": "History",
+        "content": "Review everything that already happened in your store and export it when you need to."
+      },
+      "newSale": {
+        "title": "New Sale",
+        "content": "Open the register and ring up a sale in seconds, wherever you are."
+      },
+      "analytics": {
+        "title": "Analytics",
+        "content": "See an overview of how your store is selling and, if you use cash registers, the Balance."
+      },
       "settings": {
         "title": "Settings",
-        "content": "Configure your store's payments, appearance, and other details."
+        "content": "Adjust General, Appearance, Legal, Payments, Shipping and limits, Point of sale, Alerts and the Danger zone."
+      },
+      "settingsMobile": {
+        "title": "Settings",
+        "content": "Adjust General, Appearance, Legal, Payments, Shipping and limits, Point of sale, Alerts and the Danger zone. Your store's History is here too."
       }
     }
   },
@@ -160,7 +334,8 @@
         "uppercase": "Must contain at least one uppercase letter",
         "number": "Must contain at least one number",
         "confirmRequired": "You must confirm the password",
-        "mustMatch": "Passwords do not match"
+        "mustMatch": "Passwords do not match",
+        "mustDiffer": "The new password must be different from your current one"
       },
       "profile": {
         "atLeastOneField": "You must provide at least one field to update"
@@ -188,6 +363,8 @@
       "emailChangeNotFound": "No pending email change request found.",
       "emailChangeExpired": "The email change request has expired.",
       "sameEmail": "The new email must be different from your current email.",
+      "samePassword": "The new password must be different from your current one",
+      "samePasswordReset": "Choose a password different from the one you used before",
       "emailNotConfirmed": "Your account is not confirmed. Check your email and click the confirmation link.",
       "identityUnlinkFailed": "Error disconnecting account. Please try again."
     },
@@ -279,6 +456,18 @@
           "canResendIn": "You can resend in {seconds}s"
         }
       }
+    },
+    "storeContext": {
+      "signingInFor": "You are signing in to {store}"
+    },
+    "storeContinue": {
+      "title": "Which account do you want to use for {store}?",
+      "continueAs": "Continue as {name}",
+      "useOtherAccount": "Use another account",
+      "logoutWarning": "Your Lanzate session will be closed in this browser, including the panel. Then you choose which account to use for {store}.",
+      "backToStore": "Cancel and go back to the store",
+      "logoutError": "We couldn't sign you out. Try again.",
+      "pageTitle": "Choose an account"
     },
     "login": {
       "page": {
@@ -502,7 +691,18 @@
         "updateError": "Could not update profile. Try again.",
         "usernameUpdateError": "Could not update username. Try again.",
         "successToast": "Public profile updated successfully.",
-        "saveButton": "Save changes"
+        "saveButton": "Save changes",
+        "unsaved": "Unsaved",
+        "identityTag": "IDENTITY — 01",
+        "identityTitle": "How you appear",
+        "identityDescription": "Your name, your username and what you share about yourself on your public profile.",
+        "visibilityTag": "VISIBILITY — 02",
+        "visibilityTitle": "What is shown",
+        "visibilityDescription": "Choose who can see your profile and which parts appear.",
+        "viewPublicProfile": "View my profile",
+        "locationPlaceholder": "City, Country",
+        "usernamePlaceholder": "yourusername",
+        "usernamePrefix": "@"
       },
       "editDialog": {
         "title": "Edit Profile",
@@ -541,12 +741,14 @@
       "login": "Login successful. Welcome back!",
       "logout": "You have been logged out successfully",
       "passwordResetRequest": "Password reset email sent. Please check your inbox.",
-      "passwordReset": "Password reset successfully. You can now log in.",
+      "passwordReset": "Password reset. We signed you out of your other sessions for security. You can now log in.",
+      "passwordResetShort": "Password reset successfully. You can now log in.",
       "profileUpdate": "Profile updated successfully",
       "emailUpdate": "Email updated successfully",
       "passwordUpdate": "Password updated successfully",
       "oauthInitiated": "Redirecting to authentication provider...",
-      "passwordChange": "Password changed successfully",
+      "passwordChange": "Password updated. We signed you out of your other sessions for security.",
+      "passwordChangeShort": "Password changed successfully",
       "passwordSetup": "Password set up successfully. You can now log in with your email and password.",
       "emailChangeRequest": "Email change request sent. Check your inbox.",
       "emailChangeCancelled": "Email change cancelled successfully.",
@@ -571,6 +773,8 @@
       "facebookButton": "Continue with Facebook"
     },
     "security": {
+      "tag": "SECURITY — 01",
+      "passwordRules": "At least 8 characters, an uppercase letter and a number.",
       "title": "Password",
       "changePassword": {
         "description": "Change your current password. You will need to enter your current password to confirm the change.",
@@ -626,6 +830,8 @@
         }
       },
       "email": {
+        "tag": "EMAIL — 01",
+        "current": "Current email",
         "title": "Change Email Address",
         "description": "Change the email address associated with your account. You will need to confirm the change from both addresses.",
         "form": {
@@ -650,6 +856,9 @@
           }
         },
         "pending": {
+          "badge": "Pending",
+          "tag": "EMAIL — 01",
+          "expirationLabel": "Expires in",
           "title": "Email change pending",
           "description": "Confirmation emails were sent to both addresses. You must confirm from both to complete the change.",
           "steps": {
@@ -689,14 +898,28 @@
         "backToProfile": "Back to profile"
       }
     },
+    "accountDetails": {
+      "tag": "ACCOUNT — 01",
+      "title": "Your account details",
+      "description": "How we identify you on Lanzate. They are not shown on your public profile.",
+      "email": "Email",
+      "emailVerified": "Verified",
+      "emailUnverified": "Unverified",
+      "userId": "User ID",
+      "copyUserId": "Copy user ID",
+      "createdAt": "Account created",
+      "lastSignIn": "Last sign-in"
+    },
     "connectedAccounts": {
+      "tag": "ACCESS — 02",
       "title": "Connected accounts",
-      "description": "Manage the social accounts linked to your profile.",
+      "description": "The methods you can use to sign in.",
       "providers": {
         "google": "Google",
         "facebook": "Facebook",
         "email": "Email"
       },
+      "connectedSince": "{email} · since {date}",
       "actions": {
         "unlink": "Disconnect"
       },
@@ -877,7 +1100,7 @@
       "noPermission": "You don't have permission to do this in this store. Ask the owner.",
       "subdomainRequired": "Subdomain is required",
       "storeIdRequired": "Store ID is required",
-      "disabled": "This store is disabled. Contact the owner for more information.",
+      "disabled": "Team operations are paused in this store. Contact the owner for more information.",
       "closed": "This store has been closed and can no longer be modified.",
       "alreadyClosed": "This store is already closed.",
       "hasOpenOrders": "This store has orders in progress. Wait for them to complete or cancel before closing it.",
@@ -1069,13 +1292,14 @@
       "batchNotFound": "Batch not found",
       "adjustmentNotFound": "No pending report found for this batch. Use 'Report for review' first to request the adjustment.",
       "batchAlreadyApproved": "This adjustment has already been approved",
+      "batchAlreadyReported": "This batch already has a report pending review",
       "batchBranchArchived": "Can't approve this adjustment: the batch's branch has been archived",
       "batchBranchClosed": "This branch was closed: batches can't be added to it.",
       "batchTargetDeleted": "This product or variant was deleted: batches can't be added to it.",
       "batchMovedMeanwhile": "The batch changed while you were working on it (its branch was closed or it moved to another one). Try again.",
       "batchNotOnHold": "This batch doesn't have a pending supplier credit hold",
       "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity.",
-      "productHasUntrackedStock": "At some branch, this product's stock doesn't match its batches. Adjust that stock to zero before enabling expiry tracking, then add it as batches.",
+      "productHasUntrackedStock": "At some branch, this product's stock doesn't match its batches. Enable tracking from the product detail: that's where you add the batches with their dates.",
       "productHasActiveBatches": "Can't disable: the product has batches with active stock. Deplete them or set them to zero from Expiry before disabling expiry tracking.",
       "unlimitedStockWithLots": "Can't switch to unlimited stock: the product tracks expiry and still has units in stock or in batches. Deplete them or set them to zero from Expiry first.",
       "productNotTrackingExpiry": "This product doesn't have expiry tracking enabled. Enable it before adding batches.",
@@ -1088,6 +1312,15 @@
       "reportNotYours": "Only whoever filed the report can withdraw it.",
       "reservedUnitsInUse": "Not possible: {reserved, plural, one {# unit is} other {# units are}} held by orders not picked up yet ({orders}). Up to {max} can be taken. Cancel those orders or wait until they're picked up.",
       "stockLotGapChanged": "Stock or batches changed in the meantime (for example, a sale). Check the numbers again.",
+      "productAlreadyTrackingExpiry": "This product already tracks expiry.",
+      "initialLotsMissing": "Some of the stock without a batch still needs batches. Each variant and branch with stock without a batch needs at least one batch.",
+      "initialLotsSumMismatch": "The batches you added don't match the stock without a batch: they should add up to {expected} and add up to {received}.",
+      "initialLotsUnexpected": "You added a batch for a variant and branch that has no stock without a batch. Check the batches.",
+      "initialLotDateInvalid": "Enter a valid expiry date.",
+      "initialLotDateInPast": "The expiry date can't be before today.",
+      "initialLotsGapNotDeclarable": "This stock can't be added as a batch here (there are more batch units than stock, the stock isn't positive or the variant doesn't track stock). Adjust the stock from the variant detail and try again.",
+      "initialLotsInvalidQuantity": "The quantity of each batch must be a whole number greater than 0.",
+      "initialLotsTooManyPerGap": "Each variant and branch accepts up to {max} batches. Load fewer batches for that combination.",
       "untrackedQuantityExceeded": "There aren't that many units without a batch: {available} left.",
       "reconcileBelowReserved": "Stock can't be set to {lots}: {reserved} are held by online orders."
     },
@@ -1108,6 +1341,13 @@
       "unauthorized": "You do not have permission to modify this employee.",
       "removeFailed": "Could not remove the employee",
       "updateFailed": "Could not update the employee"
+    },
+    "withdrawal": {
+      "botDetected": "We could not verify you are a person. Try again.",
+      "storeNotFound": "We could not find the store.",
+      "tooManyFromIp": "Too many requests were sent from your connection. Try again later.",
+      "tooManyFromEmail": "Several requests were already registered with this email today. If you need help, write to the store.",
+      "codeGenerationFailed": "We could not generate the code. Try again."
     }
   },
   "success": {
@@ -1143,7 +1383,8 @@
       "found": "Store found",
       "dataLoaded": "Store data loaded successfully",
       "publicDataFetched": "Store data fetched successfully",
-      "mediaUpdated": "Store images updated."
+      "mediaUpdated": "Store images updated.",
+      "basicInfoUpdated": "Store details updated"
     },
     "guestOrder": {
       "created": "Order created successfully."
@@ -1182,9 +1423,12 @@
       "untrackedProductsFetched": "Untracked products fetched successfully",
       "untrackedCountFetched": "Untracked products counted successfully",
       "untrackedStockDeclared": "Batch created with the units that had none.",
+      "expiryActivatedWithLots": "Expiry tracking enabled. {lotsCreated, plural, one {# batch was created} other {# batches were created}}.",
       "batchAdjustmentRejected": "Report rejected. The batch can be sold again.",
       "batchReportWithdrawn": "Report withdrawn. The batch can be sold again.",
-      "stockReconciled": "Stock now matches the batches."
+      "stockReconciled": "Stock now matches the batches.",
+      "expiryTrackingEnabled": "Expiry tracking enabled.",
+      "expiryTrackingDisabled": "Expiry tracking disabled."
     },
     "employees": {
       "invitationAccepted": "Invitation accepted. You are now part of the team.",
@@ -1214,6 +1458,9 @@
     "storefrontMp": {
       "linkReady": "Payment link ready",
       "returnChecked": "Payment checked"
+    },
+    "withdrawal": {
+      "created": "Withdrawal request registered."
     }
   },
   "subscriptions": {
@@ -1303,8 +1550,7 @@
           "taxRate": {
             "label": "Charge tax",
             "description": "Applies a tax percentage on top of your sales. You can leave it off and turn it on later from your dashboard."
-          },
-          "branchSetupHint": "You can configure your main branch address and opening hours later from your store dashboard."
+          }
         },
         "fulfillment": {
           "delivery": {
@@ -1330,6 +1576,7 @@
         },
         "messages": {
           "success": "Store created successfully. Redirecting to your store...",
+          "createdWithBranch": "Store created with its main branch",
           "loading": "Creating your store...",
           "redirecting": "Redirecting to your store..."
         },
@@ -1356,8 +1603,7 @@
         },
         "steps": {
           "basicInfo": {
-            "title": "Basic Information",
-            "description": "Only the store name is required — everything else can be configured later from your dashboard."
+            "title": "Basic Information"
           },
           "media": {
             "title": "Store Images",
@@ -1523,7 +1769,8 @@
               "fri": "Friday",
               "sat": "Saturday",
               "sun": "Sunday"
-            }
+            },
+            "scheduleDescription": "Choose the days and hours of this opening shift."
           },
           "paymentMethods": {
             "title": "Payment Methods",
@@ -1622,7 +1869,8 @@
             "storefrontVisibility": {
               "label": "Show in the online store",
               "description": "When off, it's still available at the POS but online buyers don't see it."
-            }
+            },
+            "configDialogDescription": "Set up how this method is charged at the branch."
           }
         },
         "stepIndicator": {
@@ -1710,8 +1958,8 @@
       "ownerTooltip": "You are the store owner",
       "ownerBadge": "owner",
       "noDescription": "No description",
-      "disabledTooltip": "This store is disabled. Only you can see it and re-enable it",
-      "disabledBadge": "disabled"
+      "pausedTooltip": "Team operations are paused. You can keep working; resume them in Settings › General.",
+      "pausedBadge": "paused"
     },
     "disabledScreen": {
       "title": "This store is disabled",
@@ -1773,15 +2021,24 @@
       "noContact": "No contact info",
       "mainTitle": "Main branch",
       "mainBadge": "Main",
+      "secondaryBadge": "Secondary",
+      "createdAt": "Created {date}",
+      "activitySummary": "Activity summary",
+      "cashRegisters": "Registers",
+      "activeEmployees": "Active employees",
+      "openShifts": "Open shifts",
       "editAria": "Edit branch",
       "deleteAria": "Delete branch",
       "setMainAria": "Set as main",
+      "alreadyMain": "This is already the main branch",
       "setMainSuccess": "Main branch updated.",
       "setMainFailed": "Could not update the main branch.",
       "moreOptionsAria": "More options",
       "expandAria": "Show details",
       "collapseAria": "Hide details",
       "viewDetailAria": "View branch",
+      "bannerNoHoursTitle": "Branches without opening hours",
+      "bannerNoHoursMessage": "{count, plural, one {# branch has no opening hours set.} other {# branches have no opening hours set.}} Edit the branch to fill them in.",
       "detailPageTitle": "Branch detail",
       "hours": {
         "noSchedule": "No schedule",
@@ -1841,6 +2098,45 @@
         "closedNow": "Closed",
         "archivedBadge": "Archived",
         "archivedBanner": "This branch was archived. It's shown in read-only historical mode.",
+        "cash": {
+          "sectionTitle": "Cash registers",
+          "stateTitle": "Status",
+          "modeLabel": "Cash register control",
+          "mode": {
+            "DISABLED": "Off",
+            "OPTIONAL": "Optional",
+            "REQUIRED": "Required"
+          },
+          "registersLabel": "Branch registers",
+          "registerCount": "{count, plural, one {# register} other {# registers}}",
+          "noRegisters": "No registers",
+          "shiftsTitle": "Last shifts",
+          "noShifts": "No shifts",
+          "shiftOpen": "Open since {date}",
+          "shiftClosed": "Closed {date}",
+          "shiftConflict": "Offline conflict",
+          "viewShifts": "View shifts"
+        },
+        "inventory": {
+          "columnProduct": "Product",
+          "columnStatus": "Status",
+          "columnStock": "Stock",
+          "empty": "No products loaded in this branch.",
+          "topProduct": "Product with the most stock",
+          "stockState": "Stock status",
+          "allGood": "All good",
+          "needsRestock": "{count, plural, one {# item to restock} other {# items to restock}}"
+        },
+        "summary": {
+          "tag": "Branch",
+          "today": "Today",
+          "paymentMethods": "{count, plural, one {# payment method} other {# payment methods}}",
+          "stockLabel": "Branch stock",
+          "stockCaption": "{products} products · {low} low · {out} out of stock",
+          "noChannels": "No channels",
+          "noEmail": "No email",
+          "noPaymentMethods": "No payment methods"
+        },
         "todayActivityArchivedPlaceholder": "No activity — archived branch.",
         "mainBranchBadge": "Main",
         "goToStore": "Go to store",
@@ -1914,9 +2210,8 @@
         },
         "employees": {
           "sectionTitle": "Employees",
-          "infoTitle": "Store-wide employees",
-          "infoDescription": "Employees are not assigned to a branch: each one can work at any of them and rotate between branches.",
-          "viewEmployees": "View employees"
+          "viewEmployees": "View employees",
+          "scope": "Whole store"
         },
         "history": {
           "sectionTitle": "Branch history",
@@ -2002,7 +2297,27 @@
         "viewShiftAria": "View the open shift on {name}",
         "closeShiftAria": "Close the open shift on {name}",
         "assignSupplierPaymentAria": "Assign a supplier payment on {name}",
-        "reserved": "{amount} reserved"
+        "reserved": "{amount} reserved",
+        "lastOpening": "Last opened: {date}",
+        "neverOpened": "No shifts yet",
+        "noOpenShiftReason": "This register has no open shift",
+        "withdrawInUseReason": "A shift is open: close it before withdrawing cash",
+        "withdrawNoCashReason": "The register has no cash to withdraw",
+        "contributeInUseReason": "A shift is open: close it before contributing cash",
+        "contributeBlockedReason": "Register blocked by the plan",
+        "assignBlockedReason": "Register blocked by the plan",
+        "modeDisabledReason": "The store is in No registers mode",
+        "moreOptionsAria": "More options for {name}",
+        "details": {
+          "expand": "Show details",
+          "collapse": "Hide details",
+          "registerInfo": "Register information",
+          "shiftActivity": "Shift activity",
+          "openSince": "Open since {date}",
+          "supplierPayments": "Pending supplier payments",
+          "noSupplierPayments": "No pending supplier payments",
+          "noOpenShift": "No open shift"
+        }
       },
       "actions": {
         "create": "New register",
@@ -2069,6 +2384,8 @@
         }
       },
       "settings": {
+        "tag": "CASH — 04",
+        "unsaved": "Unsaved",
         "title": "Settings",
         "description": "How this store uses cash registers. Changes apply to every branch.",
         "modeLabel": "Cash register mode",
@@ -2080,7 +2397,8 @@
         "blindCloseLabel": "Blind close",
         "blindCloseDescription": "The cashier counts the cash without seeing how much there should be. The owner and register supervisors always see it.",
         "save": "Save",
-        "saved": "Cash settings updated"
+        "saved": "Cash settings updated",
+        "modeHelp": "How cash registers work in this store."
       },
       "formDialog": {
         "createTitle": "New register",
@@ -2236,7 +2554,8 @@
         "pendingSupplierPaymentsTitle": "Pending supplier payments",
         "income": "Income",
         "expense": "Expense",
-        "closeRegister": "Close register"
+        "closeRegister": "Close register",
+        "description": "Summary of the open cash shift."
       },
       "closeShiftDialog": {
         "title": "Close register",
@@ -2343,10 +2662,6 @@
       "noBranches": "This store has no active branches.",
       "noRegisters": "This branch has no active registers.",
       "branchSectionAria": "Registers of {name}",
-      "tabs": {
-        "registers": "Registers",
-        "history": "Shift history"
-      },
       "staleShifts": {
         "title": "Shifts open for more than 24 h",
         "count": "{count, plural, one {# shift} other {# shifts}}",
@@ -2384,17 +2699,54 @@
         "corrected": "Count corrected",
         "autoClosed": "Closed without a count",
         "conflict": "Clash",
+        "open": "Open",
+        "stillOpen": "Open",
         "filters": {
           "allBranches": "All branches",
           "allRegisters": "All registers",
           "allCashiers": "All cashiers",
           "from": "From",
           "to": "To",
-          "clear": "Clear filters"
+          "branchLabel": "Branch",
+          "registerLabel": "Register",
+          "cashierLabel": "Cashier"
         },
         "loadError": "The shift history could not be loaded.",
         "empty": "There are no closed shifts yet.",
-        "emptyFiltered": "No closed shifts match these filters."
+        "emptyFiltered": "No closed shifts match these filters.",
+        "search": {
+          "label": "Search shifts",
+          "placeholder": "Register, branch or cashier",
+          "clear": "Clear search"
+        },
+        "detail": {
+          "expected": "Expected cash",
+          "counted": "Counted cash",
+          "closingDifference": "Difference at close",
+          "adjustments": "Later adjustments",
+          "explainedDifference": "Explained difference"
+        },
+        "bannerConflictTitle": "Unclosed clash shifts",
+        "bannerConflictMessage": "{count, plural, one {There is # offline clash shift not closed.} other {There are # offline clash shifts not closed.}} Close them from Registers so they reach the history.",
+        "bannerConflictAction": "Go to Registers",
+        "export": {
+          "label": "Export CSV",
+          "tooMany": "There are more than {max} shifts with these filters. Narrow the date range and export again.",
+          "columns": {
+            "id": "ID",
+            "closedAt": "Closed",
+            "openedAt": "Opened",
+            "register": "Register",
+            "branch": "Branch",
+            "cashier": "Cashier",
+            "expected": "Expected cash",
+            "counted": "Counted cash",
+            "closingDifference": "Difference at close",
+            "adjustments": "Later adjustments",
+            "explainedDifference": "Explained difference",
+            "flags": "Status"
+          }
+        }
       },
       "correctCountDialog": {
         "title": "Correct count",
@@ -2452,7 +2804,41 @@
         "noCorrections": "The count was not corrected.",
         "correctionLine": "{previous} → {corrected}",
         "correctCount": "Correct count",
+        "summary": {
+          "tag": "Cash shift",
+          "withDifference": "With difference"
+        },
         "print": "Print"
+      },
+      "list": {
+        "search": {
+          "label": "Search registers",
+          "placeholder": "Register, branch or cashier",
+          "clear": "Clear search"
+        },
+        "filters": {
+          "branchLabel": "Branch",
+          "allBranches": "All branches",
+          "statusLabel": "Status",
+          "allStatuses": "All statuses",
+          "pendingLabel": "Supplier payments",
+          "pendingAll": "With or without pending payments",
+          "pendingOnly": "With pending payments",
+          "sortLabel": "Sort"
+        },
+        "sort": {
+          "created": "Creation order",
+          "name": "Name (A-Z)",
+          "openLongest": "Shift open the longest"
+        },
+        "emptyFiltered": "No registers match these filters.",
+        "empty": "This store has no active registers.",
+        "mode": {
+          "triggerAria": "Cash register mode: {mode}. See where to change it",
+          "configuredIn": "Change it in Settings › Point of sale. It applies to every branch.",
+          "askManager": "The owner or whoever manages branches can change it.",
+          "goToSettings": "Go to settings"
+        }
       }
     },
     "sidebar": {
@@ -2464,11 +2850,14 @@
       "general": "General",
       "appearance": "Appearance",
       "payments": "Payments",
-      "mpAccount": "MP Account",
-      "pos": "POS / Register",
+      "shipping": "Shipping and limits",
+      "groupStore": "Store",
+      "groupSales": "Sales",
+      "groupNotices": "Notices",
+      "pos": "Point of sale",
       "alerts": "Alerts",
       "legal": "Legal",
-      "danger": "Danger",
+      "danger": "Danger zone",
       "help": "Help & Resources",
       "docs": "Docs",
       "support": "Support",
@@ -2487,6 +2876,7 @@
       "branches": "Branches",
       "employees": "Employees",
       "cashRegisters": "Cash registers",
+      "cashShifts": "Shift history",
       "suppliers": "Suppliers",
       "supplierOrders": "Suppl. orders",
       "purchaseOrders": "Purchase Orders",
@@ -2500,11 +2890,13 @@
       "newSupplierOrder": "New supplier order",
       "exportHistory": "Export History",
       "promotions": "Promotions",
-      "expiry": "Expiry",
+      "expiry": "Batches",
       "expiryReports": "Batch reports",
       "guide": "Guide",
       "collapse": "Collapse menu",
-      "expand": "Expand menu"
+      "expand": "Expand menu",
+      "analyticsOverview": "Overview",
+      "balance": "Balance"
     },
     "notifications": {
       "title": "Notifications",
@@ -2519,30 +2911,11 @@
         "EXPIRED": "{productName} expired on {date}",
         "PENDING_CREDIT": "{productName} pending credit",
         "dismiss": "Dismiss"
-      }
+      },
+      "description": "Alerts for this store."
     },
     "comingSoon": {
       "default": "Coming soon"
-    },
-    "bottomNav": {
-      "back": "Back",
-      "general": "General",
-      "home": "Home",
-      "myStore": "My Store",
-      "products": "Products",
-      "orders": "Orders",
-      "operations": "Operations",
-      "categories": "Categories",
-      "branches": "Branches",
-      "cashRegisters": "Cash registers",
-      "suppliers": "Suppliers",
-      "supplierOrders": "Supplier orders",
-      "settings": "Settings",
-      "history": "History",
-      "generalSettings": "General",
-      "paymentSettings": "Payments",
-      "posSettings": "POS",
-      "legalSettings": "Legal"
     },
     "newStoreCard": {
       "title": "New store",
@@ -2560,19 +2933,11 @@
       "goToSupplierOrders": "Supplier orders",
       "goToSettings": "Settings",
       "goToHistory": "History",
-      "disabledBadge": "Disabled",
+      "pausedBadge": "Paused",
+      "pausedTooltip": "Team operations paused",
       "employeeBadge": "Employee",
       "noDescription": "No description",
       "tag": "STORE"
-    },
-    "storeTabs": {
-      "products": "Products",
-      "publications": "Publications",
-      "reviews": "Reviews",
-      "comingSoonPublications": "Coming soon: store publications",
-      "communityReviews": "Community reviews",
-      "noReviews": "No reviews for this store yet",
-      "unknownUser": "User"
     },
     "storesList": {
       "title": "Your Stores"
@@ -2588,22 +2953,7 @@
       "searchLabel": "Search branches",
       "searchPlaceholder": "Search branches...",
       "clearSearch": "Clear search",
-      "openFilters": "Open filters",
-      "filter": "Filters",
-      "filtersTitle": "Filters",
-      "closeFilters": "Close filters",
-      "activeFilterCount": "{count, plural, one {# active filter} other {# active filters}}",
-      "noFilters": "No filters applied",
       "sortSection": "Sort",
-      "sortBy": "Sort by",
-      "clearFilters": "Clear filters",
-      "done": "Done",
-      "clear": "Clear",
-      "badgeFiltered": "Filtered",
-      "badgeTotal": "Total",
-      "badgeLoading": "Loading",
-      "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view",
       "addBranch": "New branch"
     },
     "branchSort": {
@@ -2628,15 +2978,18 @@
       "settings": "Settings",
       "settingsGeneral": "General settings",
       "settingsPayments": "Payments",
-      "settingsMpAccount": "MercadoPago Account",
-      "settingsPos": "POS / Register",
+      "settingsShipping": "Shipping and limits",
+      "settingsPos": "Point of sale",
       "settingsAlerts": "Alerts",
       "settingsAppearance": "Appearance",
+      "settingsLegal": "Legal",
       "settingsDanger": "Danger zone",
       "categories": "Categories",
-      "expiry": "Expiry",
+      "expiry": "Batches",
+      "expiryReports": "Batch reports",
       "employees": "Employees",
       "cashRegisters": "Cash registers",
+      "cashShifts": "Shift history",
       "suppliers": "Suppliers",
       "purchaseOrders": "Purchase Orders"
     },
@@ -2645,36 +2998,81 @@
     },
     "settings": {
       "appearance": {
+        "tag": "APPEARANCE — 01",
+        "viewportLabel": "Preview size",
         "title": "Appearance",
-        "description": "Customize the visual theme of your storefront"
+        "description": "Customize the visual theme of your storefront",
+        "metaTitle": "Appearance",
+        "metaDescription": "Customize the look and feel of your storefront",
+        "newTheme": "New theme",
+        "viewportDesktop": "Desktop",
+        "viewportMobile": "Mobile",
+        "savedThemes": "Saved themes",
+        "toasts": {
+          "activateError": "Could not activate the theme",
+          "activateSuccess": "Theme activated on the storefront",
+          "duplicateError": "Could not duplicate the theme",
+          "duplicateSuccess": "Theme duplicated",
+          "deleteError": "Could not delete the theme",
+          "deleteSuccess": "Theme deleted"
+        }
       },
       "general": {
         "title": "General settings",
-        "description": "Manage your store availability and storefront access",
+        "description": "Control what your team can do and whether your storefront is visible",
         "saveSuccess": "Settings saved",
         "saveError": "Failed to save settings",
-        "isEnabled": {
-          "label": "Store enabled",
-          "description": "When disabled, the store is inactive and inaccessible"
+        "pauseTeam": {
+          "label": "Pause team operations",
+          "description": "Immediately stops what your employees can do in this store (sales, stock, cash register and the rest). You keep working as usual and the online store is not affected."
+        },
+        "basicInfo": {
+          "title": "Store details",
+          "tag": "DETAILS — 01",
+          "unsaved": "Unsaved",
+          "description": "The name and description your customers see. The address (subdomain) cannot be changed.",
+          "nameLabel": "Store name",
+          "descriptionLabel": "Description",
+          "save": "Save",
+          "saveSuccess": "Store details saved",
+          "saveError": "Could not save the store details"
         },
         "access": {
           "title": "Store access",
-          "description": "Manage access to your store and storefront here."
+          "tag": "ACCESS — 02",
+          "description": "Pause your team in an emergency or hide the storefront from your customers."
+        },
+        "whatsapp": {
+          "title": "Navi on WhatsApp",
+          "description": "Share this QR code or link so your customers can reach you on WhatsApp. Every message uses your monthly Navi quota.",
+          "qrAriaLabel": "QR code to contact the {subdomain} store on WhatsApp",
+          "directLink": "Direct link",
+          "copyLink": "Copy link",
+          "copyLinkAriaLabel": "Copy WhatsApp link",
+          "copied": "Copied!",
+          "remaining": "{count, plural, one {# message left this month} other {# messages left this month}}"
         },
         "storefrontEnabled": {
           "label": "Storefront enabled",
           "description": "When disabled, the public storefront is hidden from customers"
         }
       },
+      "shipping": {
+        "title": "Shipping and limits",
+        "description": "Set up shipping, the minimum and maximum order amounts and taxes for your store"
+      },
       "payments": {
         "title": "Payments",
-        "description": "Configure payment methods and checkout settings for your store",
+        "description": "Connect Mercado Pago and configure the payment methods and reservation deadlines of your store",
         "globalSettings": {
+          "tag": "PAYMENTS — 02",
+          "unsaved": "Unsaved",
           "title": "Payment settings",
           "description": "Configure payment options available to customers at checkout",
           "save": "Save",
           "saveComingSoon": "Coming soon",
           "shipping": {
+            "tag": "SHIPPING — 01",
             "title": "Shipping settings",
             "description": "Set flat rates and free shipping thresholds for delivery orders"
           },
@@ -2717,6 +3115,7 @@
           "cancel": "Cancel",
           "edit": "Edit",
           "orderLimits": {
+            "tag": "LIMITS — 02",
             "title": "Limits & shipping",
             "description": "Set minimum and maximum order amounts and tax rates applied at checkout"
           },
@@ -2737,18 +3136,13 @@
           "mainBranch": "Main"
         },
         "taxRate": {
-          "title": "Taxes",
-          "description": "Tax rate applied to the total of each order",
-          "save": "Save",
-          "saveError": "Error saving tax rate",
-          "saveSuccess": "Tax rate updated",
-          "invalidValue": "Value must be between 0 and 100",
           "field": {
             "label": "VAT / tax rate",
             "description": "Tax percentage applied to the order subtotal"
           }
         },
         "mercadopagoConnect": {
+          "tag": "MERCADO PAGO — 01",
           "title": "MercadoPago",
           "description": "Connect your account to collect online orders directly into your MercadoPago account",
           "status": {
@@ -2783,11 +3177,13 @@
           "disconnectConfirmAction": "Disconnect",
           "refreshError": "We couldn't refresh the connection status. Please try again.",
           "commissionLabel": "Lanzate fee",
-          "commissionNoFee": "No fee (PRO plan)",
+          "commissionNoFee": "No fee (PRO plan or higher)",
           "viewAccountButton": "View account",
           "commissionTooltip": "Only applies to QR generated at checkout. Cash, transfers, and alias have no fee. PRO and ENTERPRISE plans are exempt from this commission."
         },
         "reservationDeadlines": {
+          "tag": "DEADLINES — 03",
+          "unsaved": "Unsaved",
           "title": "Reservation time",
           "description": "How long an unpaid online order holds its stock. When it runs out, the order is cancelled and the products released. Applies to new orders.",
           "mercadoPago": {
@@ -2806,12 +3202,14 @@
         }
       },
       "pos": {
-        "title": "POS / Register",
+        "title": "Point of sale",
         "description": "Configure checkout behavior, permissions and display options for your point of sale",
         "save": "Save changes",
         "saveError": "Failed to save POS settings",
+        "unsaved": "Unsaved",
         "saveSuccess": "POS settings updated",
         "checkout": {
+          "tag": "CHECKOUT — 01",
           "title": "Checkout behavior",
           "description": "Set default modes and behavior when opening a new sale",
           "defaultMode": {
@@ -2834,10 +3232,11 @@
           },
           "depositPercent": {
             "label": "Default deposit",
-            "description": "Percentage of the total collected as a deposit on reserved orders"
+            "description": "Percentage of the total proposed as a deposit when reserving. It can be changed on each sale."
           }
         },
         "permissions": {
+          "tag": "PERMISSIONS — 02",
           "title": "Cashier permissions",
           "description": "Control what actions cashiers can perform during a sale",
           "comingSoon": "Coming soon",
@@ -2868,6 +3267,7 @@
           }
         },
         "display": {
+          "tag": "DISPLAY — 03",
           "title": "Register display",
           "description": "Customize what information is shown on the register screen",
           "showCost": {
@@ -2886,6 +3286,8 @@
         }
       },
       "alerts": {
+        "tag": "ALERTS — 01",
+        "unsaved": "Unsaved",
         "title": "Alerts",
         "description": "Configure email notifications for orders, stock and summaries",
         "save": "Save changes",
@@ -2952,6 +3354,7 @@
         }
       },
       "danger": {
+        "tag": "DANGER ZONE",
         "title": "Danger zone",
         "description": "These actions are irreversible. Please proceed with caution.",
         "deleteStore": {
@@ -2960,6 +3363,7 @@
         }
       },
       "legal": {
+        "tag": "LEGAL — 01",
         "title": "Sales Terms",
         "description": "Publish your store's terms and conditions. Buyers will see them before confirming their order.",
         "publish": "Publish",
@@ -2982,10 +3386,25 @@
         "guideHr": "horizontal divider",
         "guideLink": "link",
         "guideTable": "table",
-        "guideTableNote": "in the 2nd row"
+        "guideTableNote": "in the 2nd row",
+        "previewDialogDescription": "This is how the document will look in your store."
+      },
+      "next": {
+        "label": "Next: {section}"
+      },
+      "index": {
+        "label": "Sections on this screen",
+        "mercadopago": "MercadoPago",
+        "payments": "Payment options",
+        "deadlines": "Deadlines",
+        "checkout": "Checkout",
+        "permissions": "Permissions",
+        "display": "Display",
+        "cash": "Cash register"
       }
     },
     "branchSetup": {
+      "tag": "SETUP",
       "title": "Complete your branch setup",
       "description": "Your main branch is missing some information. Complete these steps to get your store ready.",
       "titleNamed": "Complete the setup of \"{name}\"",
@@ -3102,6 +3521,7 @@
         "addToCart": "Add",
         "decreaseQuantity": "Decrease",
         "increaseQuantity": "Increase",
+        "quantityOf": "Quantity of {name}",
         "removeFromCart": "Remove",
         "selectBranch": "Select branch",
         "changeBranch": "Change branch",
@@ -3129,13 +3549,26 @@
           "confirmSave": "Save order",
           "confirm": "Confirm sale",
           "waitingMpQr": "Waiting for QR payment confirmation",
+          "blocked": {
+            "customer": "Fill in the customer to continue",
+            "waitingMpQr": "Waiting for the QR payment to be confirmed",
+            "digitalEmail": "Fill in the customer's email to continue",
+            "deliveryAddress": "Fill in the delivery address to continue",
+            "deposit": "Take a deposit to reserve",
+            "payment": "The amount charged does not cover the total"
+          },
           "depositRequired": "With \"pay later\" turned off, take a deposit to reserve.",
           "pickupBranchShort": "Not enough stock at {branch} for the pickup: {products}. Pick another branch or adjust the quantities.",
           "pickupBranchShortLine": "{product} ({count, plural, =0 {none left} one {# left} other {# left}})",
           "addPayment": "Add payment",
           "paymentAmount": "Amount",
           "paymentSectionTitle": "Payment method",
+          "paymentHelp": "How this sale is paid.",
           "noPaymentMethodsConfigured": "No payment methods configured",
+          "methodsError": "Could not load the branch payment methods",
+          "methodsOffline": "Could not check the methods: all are shown and validated when charging",
+          "methodsRetry": "Retry",
+          "viewCollectionData": "view details",
           "removePayment": "Remove payment",
           "singleMethod": "Single method",
           "noCharge": "No charge",
@@ -3177,14 +3610,18 @@
           },
           "order": {
             "modeLabel": "Sale type",
+            "modeHelp": "Whether it is charged now, saved unpaid or reserved.",
             "typeLabel": "Order type",
             "dateLabel": "Date",
             "timeLabel": "Time",
             "today": "Today",
+            "dateHelp": "Choose when the order is scheduled. If you pick nothing, it is for today.",
             "modalityLabel": "Modality",
+            "modalityHelp": "How this order is delivered or picked up.",
             "notes": "Order notes",
             "noNotes": "None",
             "notesPlaceholder": "Special instructions...",
+            "notesHelp": "Remarks or instructions for this order.",
             "notesRequired": "Order notes are required"
           },
           "digital": {
@@ -3200,6 +3637,7 @@
             "anonymous": "Anonymous customer",
             "name": "Name",
             "namePlaceholder": "Customer name",
+            "help": "Name of the buyer, to identify this sale.",
             "phone": "Phone",
             "phonePlaceholder": "+1 555 123-4567",
             "email": "Email",
@@ -3218,6 +3656,7 @@
             "optional": "optional",
             "pickupBranch": "Pickup branch",
             "sameBranch": "Same branch",
+            "branchHelp": "Branch where the order is picked up.",
             "main": "Main",
             "address": {
               "title": "Delivery address",
@@ -3253,6 +3692,7 @@
             "itemPlural": "items"
           },
           "processed": "Sale processed",
+          "successDone": "Done",
           "collectionCard": {
             "title": "Collection data",
             "alias": "Alias",
@@ -3280,7 +3720,10 @@
             }
           },
           "surchargeIncluded": "Includes {amount} surcharge",
-          "rowSurcharge": "+ {amount} surcharge"
+          "rowSurcharge": "+ {amount} surcharge",
+          "description": "Review the total and choose how to charge the sale.",
+          "viewCollectionDataHelp": "Details for the customer to pay with this method.",
+          "confirmDescription": "Review the details before charging the sale."
         },
         "payment": {
           "cash": "Cash",
@@ -3303,7 +3746,7 @@
             "tabsLabel": "Mercado Pago payment method",
             "aliasLabel": "MercadoPago Alias",
             "paymentLinkLabel": "Payment link",
-            "commissionNote": "+2% Lanzate fee",
+            "commissionNote": "+1% Lanzate fee",
             "noCommissionNote": "No Lanzate fee",
             "transfersTitle": "Received transfers",
             "transfersLoading": "Looking for transfers...",
@@ -3324,7 +3767,8 @@
           "openButton": "Today's sales",
           "close": "Close",
           "mpSectionTitle": "MP Payments",
-          "mpEmpty": "No recent payments"
+          "mpEmpty": "No recent payments",
+          "description": "The most recent sales from this point of sale."
         },
         "stockExpiredExtra": "{count, plural, one {+# expired} other {+# expired}}",
         "stockLimitReached": "{count, plural, one {Only # unit left to sell} other {Only # units left to sell}}",
@@ -3335,7 +3779,9 @@
           "line": "{product}: {count, plural, one {# unit comes} other {# units come}} from expired lots.",
           "question": "Sell them anyway?",
           "confirm": "Sell anyway"
-        }
+        },
+        "changeBranchHelp": "Choose the branch you sell from.",
+        "changeStoreHelp": "Choose the store you sell from."
       },
       "offline": {
         "queueWriteFailed": "The sale could not be saved on this device. Don't close the checkout: write the sale down or try again.",
@@ -3411,7 +3857,8 @@
           "removeTitle": "Remove this operation?",
           "removeDescription": "{operation}. It was not recorded on the server and is deleted from this device.",
           "removeConfirm": "Remove"
-        }
+        },
+        "description": "Sales charged offline that haven't been uploaded yet."
       },
       "stock": {
         "alertTitle": "Stock notes for this sale",
@@ -3573,7 +4020,9 @@
         "all": "All time",
         "custom": "Custom",
         "dateFrom": "From",
-        "dateTo": "To"
+        "dateTo": "To",
+        "since": "Since {date}",
+        "until": "Until {date}"
       },
       "kpi": {
         "revenue": "Total Revenue",
@@ -3649,8 +4098,9 @@
           "allCashiers": "All cashiers",
           "archivedRegister": "{name} (archived)",
           "unknownCashier": "No name",
-          "clear": "Clear filters",
-          "loading": "Updating the balance"
+          "branchLabel": "Branch",
+          "registerLabel": "Register",
+          "cashierLabel": "Cashier"
         },
         "export": {
           "button": "Export CSV",
@@ -3797,6 +4247,8 @@
     },
     "saleEvents": {
       "pageTitle": "Promotions",
+      "bannerEndingSoonTitle": "Campaigns about to end",
+      "bannerEndingSoonMessage": "{count, plural, one {# active campaign ends} other {# active campaigns end}} in the next {days} days. Check whether you want to extend them.",
       "newButton": "New promotion",
       "emptyState": "No promotions yet. Create one to get started.",
       "emptyStateWithFilters": "No promotions found with the selected filters.",
@@ -3813,13 +4265,31 @@
         "expiredProductsWarning": "This campaign includes products with expired stock",
         "expiredProductsLink": "View expiry records",
         "targetsMore": "and {count} more",
-        "combinable": "Combinable"
+        "combinable": "Combinable",
+        "campaign": "Campaign",
+        "dates": "Dates",
+        "moreActions": "More actions",
+        "viewDetail": "View details"
+      },
+      "details": {
+        "expandAria": "Show details",
+        "collapseAria": "Hide details",
+        "mobileSummary": "Summary",
+        "configuration": "Configuration",
+        "coverage": "Covered products",
+        "statusAndDates": "Status and dates",
+        "createdAt": "Created {date}",
+        "storeWide": "All store products"
       },
       "actions": {
         "edit": "Edit",
         "pause": "Pause",
         "resume": "Resume",
-        "archive": "Archive"
+        "archive": "Archive",
+        "editUnavailable": "An archived campaign can't be edited. Reactivate it first.",
+        "flyerUnavailable": "Only scheduled, running or paused campaigns can generate a flyer.",
+        "pauseUnavailable": "An expired campaign can't be paused any more.",
+        "archiveUnavailable": "This campaign is already archived."
       },
       "discountTypes": {
         "PERCENTAGE": "Percentage",
@@ -3845,7 +4315,13 @@
         "statusAll": "All statuses",
         "statusActive": "Active",
         "statusPaused": "Paused",
-        "statusArchived": "Archived"
+        "statusArchived": "Archived",
+        "sortLabel": "Sort",
+        "sortNewest": "Newest",
+        "sortStartAt": "Starting first",
+        "sortEndAt": "Ending first",
+        "sortEndAtDescription": "Campaigns without an end date go last",
+        "sortName": "Name A-Z"
       },
       "form": {
         "titleCreate": "New promotion",
@@ -3910,7 +4386,8 @@
         "combinable": "Combining",
         "combinableYes": "Combines with other combinable promotions",
         "combinableNo": "Does not combine: if another promotion applies, the best price wins"
-      }
+      },
+      "detailDescription": "Details and status of this sale event."
     },
     "productExpiry": {
       "reject": {
@@ -3968,6 +4445,59 @@
           "cancel": "Cancel"
         }
       },
+      "activation": {
+        "title": "Turn on expiry tracking",
+        "description": "This product already has stock. To track expiry, add batches with their date that add up exactly to the stock without a batch of each variant and branch. The total stock doesn't change.",
+        "stepOrders": "Step 1 of 2 · Open orders",
+        "stepLots": "Step 2 of 2 · Initial batches",
+        "ordersTitle": "There are open orders with this product",
+        "ordersIntro": "Read this before adding the batches. If you cancel, nothing changes.",
+        "ordersDescription": "{count, plural, one {There is # open order} other {There are # open orders}} with this product.",
+        "ordersReserved": "{count, plural, one {# unit is} other {# units are}} reserved today by those orders.",
+        "ordersMore": "and {count, plural, one {# more order} other {# more orders}}",
+        "ordersPoint1": "The orders are not touched or cancelled.",
+        "ordersPoint2": "Reservations stay valid: the batches are created for all the stock, so they remain covered.",
+        "ordersPoint3": "Orders still to be paid will take their units from the new batches when they are paid (the one that expires first).",
+        "ordersPoint4": "Stock doesn't change: the batches only put an expiry date on the units that are already there.",
+        "ordersPoint5": "Orders that are already paid and are cancelled or refunded later give their units back as stock without a batch; you can add it as a batch from Batches.",
+        "ordersContinue": "Got it, continue",
+        "cancel": "Cancel",
+        "blockedTitle": "It can't be turned on yet",
+        "blockedDescription": "Some stock can't be added as a batch from here. Fix it and try again.",
+        "blockedCause": {
+          "STOCK_NOT_POSITIVE": "The stock is {stock}: it has to be greater than 0 to add it as a batch.",
+          "LOTS_EXCEED_STOCK": "Its batches add up to {lots} units and the stock is {stock}: there are more units in batches than in stock.",
+          "BRANCH_CLOSED": "The branch is closed and this variant has stock ({stock}).",
+          "VARIANT_ARCHIVED": "The variant is archived and still has stock ({stock}).",
+          "INVENTORY_NOT_TRACKED": "This variant doesn't track stock but has units recorded ({stock}); adjust the stock."
+        },
+        "blockedAdjustStock": "Adjust the stock from the variant detail (the \"Adjust stock\" option) and try again.",
+        "tooManyGaps": "This product has too many variant and branch combinations with stock without a batch to add them from this wizard.",
+        "close": "Close",
+        "assigned": "Assigned {assigned} of {total}",
+        "unassigned": "{count, plural, one {# unit} other {# units}} missing",
+        "exceeded": "{count, plural, one {# unit} other {# units}} too many",
+        "complete": "complete",
+        "lotsIncomplete": "a batch is missing its date",
+        "pendingUnits": "Without batch: {count}",
+        "splitLot": "Split into another batch",
+        "removeLot": "Remove",
+        "sameDateForAll": "Same date for all",
+        "applyDate": "Apply to batches without a date",
+        "sameDatePast": "That date has passed: pick one from today on.",
+        "quantityLabel": "Units",
+        "expiryDateLabel": "Expiry date",
+        "batchCodeLabel": "Batch code",
+        "batchCodePlaceholder": "Optional",
+        "confirm": "Turn on and create {count, plural, one {# batch} other {# batches}}",
+        "discardTitle": "Discard the batches you added?",
+        "discardDescription": "The batches and dates you added are lost. The product still doesn't track expiry.",
+        "discardConfirm": "Discard",
+        "discardKeep": "Keep editing",
+        "gapChangedNotice": "The stock changed while you were adding the batches. Check the numbers.",
+        "gapsClearedNotice": "The stock changed and there are no units without a batch left to add. Turn on tracking again.",
+        "noPermission": "You don't have permission to turn on expiry tracking for this product. If it has stock without a batch, you need both the edit products and the manage stock permissions."
+      },
       "pageTitle": "Expiry Tracking",
       "pageDescription": "Monitor inventory batches with expiry dates across all products.",
       "table": {
@@ -3993,12 +4523,16 @@
       "filters": {
         "allStatuses": "All statuses",
         "allBranches": "All branches",
-        "allCategories": "All categories",
         "statusLabel": "Status",
-        "statusAll": "All",
         "statusExpired": "Expired",
         "statusNearExpiry": "Near Expiry",
-        "statusOk": "OK"
+        "statusOk": "OK",
+        "branchLabel": "Branch",
+        "sortLabel": "Sort",
+        "sortNameAsc": "Name A-Z",
+        "sortNameDesc": "Name Z-A",
+        "sortExpiryAsc": "Expiring first",
+        "sortExpiryAscDescription": "Products with the lot closest to expiring first"
       },
       "reportsPage": {
         "pageTitle": "Batch reports",
@@ -4009,22 +4543,44 @@
         "colReportedBy": "Reported by",
         "colActions": "Actions",
         "filterStatusLabel": "Status",
-        "filterStatusPending": "Pending ({count})",
+        "filterStatusPending": "Pending",
         "filterStatusApproved": "Approved",
         "filterStatusRejected": "Rejected",
         "filterStatusAll": "All",
-        "filterTypeLabel": "Type",
-        "filterTypeAll": "All",
+        "filterTypeAll": "All types",
         "emptyTitle": "No reports yet",
-        "emptyDefault": "When a batch expires or is about to, report it from Expiry so it gets reviewed and the stock adjusted.",
-        "goToExpiry": "Go to Expiry",
-        "introHowItWorks": "A report is made from a batch that expired or is about to, with the \"Report\" button. It stays pending until it is approved and, once approved, the stock is adjusted.",
-        "introCanApprove": "The pending ones are waiting for your approval.",
-        "introWaiting": "The owner, or whoever has permission to approve, approves them.",
+        "emptyDefault": "A report is made from a batch that expired or is about to, with the \"Report\" button in Batches. It stays pending until it is approved and, once approved, the stock is adjusted.",
+        "goToExpiry": "Go to Batches",
         "emptyFiltered": "No reports match the selected filters.",
         "loadError": "Couldn't load the reports.",
         "batchFilterNotice": "Showing the history for a specific batch.",
-        "clearBatchFilter": "View all reports"
+        "clearBatchFilter": "View all reports",
+        "emptyCanApprove": "The pending ones will wait for you here to approve them.",
+        "emptyWaiting": "The owner, or whoever has permission to approve, approves them.",
+        "searchLabel": "Search report",
+        "searchPlaceholder": "Product or batch code…",
+        "searchClearAria": "Clear search",
+        "filterTypeLabel": "Type",
+        "sortLabel": "Sort",
+        "sortNewest": "Newest",
+        "sortOldest": "Oldest",
+        "sortHighestLoss": "Biggest loss",
+        "sortHighestLossDescription": "Reports without a loss amount go last",
+        "expandAria": "Show report details",
+        "collapseAria": "Hide report details",
+        "detail": {
+          "reason": "Reason",
+          "loss": "Loss amount",
+          "batchQuantity": "Batch quantity",
+          "batchQuantityValue": "{count} u.",
+          "reportedBy": "Reported by",
+          "approvedBy": "Approved by",
+          "rejectedBy": "Rejected by",
+          "withdrawnBy": "Withdrawn by",
+          "rejectionReason": "Rejection reason",
+          "withdrawalReason": "Withdrawal reason",
+          "whoAndWhen": "{name} · {date}"
+        }
       },
       "recentReports": {
         "statusRejected": "Rejected",
@@ -4042,8 +4598,10 @@
       },
       "actions": {
         "viewRejected": "View closed report",
+        "moreActions": "More actions",
         "report": "Report",
         "editReport": "Edit report",
+        "editReportClosed": "Only a pending report can be edited.",
         "registerWriteOff": "Register Write-off",
         "addBatch": "Add Batch",
         "approve": "Approve adjustment",
@@ -4052,13 +4610,22 @@
         "viewClaimApproved": "View supplier claim",
         "viewCorrection": "View correction",
         "resolveHold": "Credit received",
-                "viewBatchHistory": "View this batch's history"
+        "viewBatchHistory": "View this batch's history",
+        "reportMenuDescription": "Choose what to do with this report.",
+        "batchMenuTitle": "Batch actions",
+        "batchMenuDescription": "Choose what to do with this batch."
       },
       "pendingNotice": {
         "canApprove": "{count, plural, one {# report is waiting for your approval.} other {# reports are waiting for your approval.}}",
         "waiting": "{count, plural, one {# report is waiting for the owner's approval.} other {# reports are waiting for the owner's approval.}}",
         "review": "Review",
         "view": "View reports"
+      },
+      "banners": {
+        "expiredTitle": "Expired batches",
+        "expiredMessage": "{count, plural, one {# expired batch still has stock. Report it to take it out of stock.} other {# expired batches still have stock. Report them to take them out of stock.}}",
+        "nearExpiryTitle": "Batches about to expire",
+        "nearExpiryMessage": "{count, plural, one {# batch expires soon: sell it first or report it.} other {# batches expire soon: sell them first or report them.}}"
       },
       "reportState": {
         "pending": "Report pending"
@@ -4226,7 +4793,7 @@
       },
       "trackedSection": {
         "empty": "No products with expiry tracking registered.",
-        "searchNoResults": "No products match your search.",
+        "searchNoResults": "No products match the search or filters.",
         "clearSearch": "Clear search",
         "noBatches": "No active batches registered.",
         "searchLabel": "Search product",
@@ -4240,6 +4807,7 @@
         "disable": "Disable",
         "disableAria": "Disable tracking",
         "disableTooltip": "Close all active batches before disabling",
+        "disablingTracking": "Disabling tracking…",
         "moreActionsAria": "More actions",
         "expandAria": "View batches",
         "collapseAria": "Hide batches",
@@ -4263,34 +4831,38 @@
           "branch": "Branch",
           "status": "Status",
           "actions": "Actions"
-        }
+        },
+        "alertDaysHint": "Alert N days before expiry (click to change)"
+      },
+      "listView": {
+        "label": "List",
+        "tracked": "Tracked",
+        "untracked": "Untracked"
       },
       "untrackedPanel": {
-        "heading": "Not tracked",
         "allTracked": "All products have expiry tracking enabled.",
-        "searchLabel": "Search product",
-        "searchPlaceholder": "Search by name…",
         "searchNoResults": "No products match your search."
       },
       "untrackedRow": {
         "activating": "Activating…",
         "activate": "Enable tracking"
-      },
-      "operationsPage": {
-        "trackedHeading": "Tracked",
-        "loading": "Loading…"
       }
     },
     "pos": {
       "expiryWarning": {
         "expired": "This product has expired batches — verify before selling.",
-        "nearExpiry": "This product has batches expiring soon — check the batch."
+        "nearExpiry": "This product has batches expiring soon — check the batch.",
+        "dismiss": "Dismiss warning"
       }
     },
     "marketplace": {
       "accountDashboard": {
         "title": "MP Account Dashboard",
+        "backToPayments": "Back to Payments",
+        "notConnected": "Mercado Pago is not connected. Connect it from Payments to see the balance and recent payments.",
+        "goToPayments": "Go to Payments",
         "balanceCard": {
+          "tag": "BALANCE — 01",
           "title": "Account Balance",
           "available": "Available",
           "pending": "Pending",
@@ -4340,23 +4912,25 @@
       "pageTitle": "Employees",
       "activeCount": "{count, plural, one {# active employee} other {# active employees}}",
       "inviteButton": "Invite employee",
-      "activeSectionTitle": "Active employees",
-      "pendingSectionTitle": "Pending invitations",
       "searchLabel": "Search employees",
       "searchPlaceholder": "Search by name or email...",
       "clearSearch": "Clear search",
-      "noResultsFiltered": "No employees match your search.",
+      "noResultsFiltered": "No employee matches the search or filters.",
+      "bannerExpiringTitle": "Invitations about to expire",
+      "bannerExpiringMessage": "{count, plural, one {# invitation expires} other {# invitations expire}} within the next {days} days. Resend it to renew the expiry date.",
+      "moreOptionsAria": "More options",
       "columns": {
         "employee": "Employee",
         "role": "Role",
         "status": "Status",
-        "hiredAt": "Hire date",
+        "hiredAt": "Date",
         "actions": "Actions",
         "active": "Active",
         "inactive": "Inactive",
-        "email": "Email",
-        "sent": "Sent",
-        "expires": "Expires"
+        "pending": "Pending",
+        "invitation": "Invitation sent",
+        "sentOn": "Sent on {date}",
+        "expiresOn": "Expires on {date}"
       },
       "editDialog": {
         "title": "Edit employee",
@@ -4373,18 +4947,17 @@
         "salaryLabel": "Salary",
         "cancel": "Cancel",
         "savingPending": "Saving…",
-        "save": "Save changes"
+        "save": "Save changes",
+        "selectAll": "Select all",
+        "clearAll": "Clear all"
       },
       "rowActions": {
         "editAria": "Edit employee",
-        "editTooltip": "Edit the employee's role, permissions and details",
         "removeAria": "Remove employee",
-        "removeTooltip": "Remove from the team (loses access to the store)",
         "removeDialogTitle": "Remove employee?",
         "removeDialogDescription": "{name} will lose access to the store panel.",
         "removeConfirm": "Remove",
         "leaveAria": "Leave the team",
-        "leaveTooltip": "Leave this team",
         "leaveDialogTitle": "Leave the team?",
         "leaveDialogDescription": "You will immediately lose access to the store panel. This action is irreversible.",
         "leaveConfirm": "Leave"
@@ -4400,13 +4973,14 @@
         "permissionsHint": "You can adjust permissions at any time from the employees table.",
         "cancel": "Cancel",
         "sendingPending": "Sending…",
-        "send": "Send invitation"
+        "send": "Send invitation",
+        "selectAll": "Select all",
+        "clearAll": "Clear all",
+        "emailPlaceholder": "employee@example.com"
       },
       "invitationActions": {
         "resendAria": "Resend invitation",
-        "resendTooltip": "Resend the email and renew the expiry date",
         "cancelAria": "Cancel invitation",
-        "cancelTooltip": "Cancel the invitation",
         "cancelDialogTitle": "Cancel invitation?",
         "cancelDialogDescription": "The invitation sent to {email} will be cancelled.",
         "cancelDialogConfirm": "Cancel invitation",
@@ -4422,8 +4996,49 @@
         "decliningPending": "Declining…",
         "decline": "Decline"
       },
-      "noActiveEmployees": "No active employees in this store.",
-      "noPendingInvitations": "No pending invitations."
+      "noActiveEmployees": "There are no employees or invitations in this store yet.",
+      "filters": {
+        "roleLabel": "Role",
+        "roleAll": "All roles",
+        "roleManager": "Manager",
+        "roleEmployee": "Employee",
+        "statusLabel": "Status",
+        "statusAll": "All statuses",
+        "statusActive": "Active",
+        "statusInactive": "Inactive",
+        "statusPending": "Pending invitation"
+      },
+      "permissions": {
+        "can_create_orders": "Create orders",
+        "can_update_orders": "Edit and cancel orders",
+        "can_create_products": "Create products",
+        "can_update_products": "Edit and delete products",
+        "can_manage_stock": "Manage stock and expiry",
+        "can_approve_batch_adjustments": "Approve batch adjustments and credit holds",
+        "can_process_refunds": "Process refunds",
+        "can_view_reports": "View reports and analytics",
+        "can_manage_employees": "Manage employees",
+        "can_manage_branches": "Manage branches",
+        "can_manage_store": "General store settings",
+        "can_manage_promotions": "Manage campaigns and promotions",
+        "can_operate_cash_register": "Operate cash register",
+        "can_record_cash_movements": "Cash movements",
+        "can_supervise_cash_registers": "Supervise cash registers"
+      },
+      "employeeDetails": {
+        "expand": "Show details",
+        "collapse": "Hide details",
+        "permissionsAssigned": "Assigned permissions",
+        "noPermissions": "No permissions assigned",
+        "lastLogin": "Last login",
+        "neverLoggedIn": "Never logged in",
+        "recentShifts": "Recent cash shifts",
+        "hiredOn": "Hired",
+        "noRecentShifts": "No cash shifts taken yet",
+        "shiftOpen": "Open",
+        "shiftClosed": "Closed",
+        "shiftConflict": "Conflict"
+      }
     },
     "appearance": {
       "themeCard": {
@@ -4464,7 +5079,8 @@
         "errorSave": "Error saving theme",
         "errorCreate": "Error creating theme",
         "successSave": "Theme saved",
-        "successCreate": "Theme created"
+        "successCreate": "Theme created",
+        "description": "Set your store's colors and style."
       }
     },
     "createBranch": {
@@ -4572,7 +5188,16 @@
       "upgradeSectionTitle": "Upgrade plan",
       "viewHistoryLink": "View payment history →",
       "viewPlanLink": "View my plan →",
-      "notAvailable": "Not available"
+      "notAvailable": "Not available",
+      "tag": "MEMBERSHIP — 03",
+      "heading": "Your plan",
+      "description": "Which plan you have and when it renews.",
+      "plan": "Plan",
+      "status": "Status",
+      "nextBilling": "Next billing",
+      "nextBillingNone": "No billing scheduled",
+      "lastPayment": "Last payment",
+      "lastPaymentNone": "No payments yet"
     },
     "subscriptionStatus": {
       "authorized": "Authorized",
@@ -4675,7 +5300,7 @@
       "hookMisuseBottomNav": "useBottomNav must be used within a BottomNavProvider",
       "hookMisusePrivateHeader": "usePrivateHeader must be used within a PrivateHeaderProvider",
       "hookMisuseStorePageHeader": "useStorePageHeaderOverride must be used within a StorePageBlueprintFrame",
-      "hookMisuseStoreSidebar": "useStoreSidebar must be used within a StoreSidebarLayout"
+      "hookMisuseSectionSidebar": "useSectionSidebar must be used within a SectionSidebarLayout"
     },
     "prisma": {
       "uniqueConstraint": "A record with this {field} already exists",
@@ -4718,6 +5343,15 @@
       "imageProcessFailed": "Error processing the image",
       "imageLoadFailed": "Error loading the image"
     },
+    "listBanner": {
+      "dismiss": "Dismiss notice"
+    },
+    "activeFilters": {
+      "count": "{count, plural, one {# active filter} other {# active filters}}",
+      "clear": "Clear",
+      "clearAria": "Clear all filters",
+      "loading": "Updating"
+    },
     "filterButtons": {
       "ariaLabel": "Filter by {paramName}"
     },
@@ -4732,19 +5366,29 @@
     },
     "entityBanner": {
       "actions": "Actions",
-      "openActions": "Open actions",
       "editAvatar": "Edit logo",
       "editCover": "Edit cover"
     },
     "dialog": {
-      "close": "Close"
+      "close": "Close",
+      "autocompleteDescription": "Type to search and pick an option from the list."
     },
     "actions": {
       "cancel": "Cancel",
       "confirm": "Confirm",
       "expand": "Expand",
       "collapse": "Collapse",
-      "viewDetails": "View details"
+      "viewDetails": "View details",
+      "back": "Back",
+      "next": "Next",
+      "finish": "Finish",
+      "save": "Save",
+      "create": "Create",
+      "delete": "Delete",
+      "close": "Close",
+      "done": "Done",
+      "clear": "Clear",
+      "retry": "Retry"
     },
     "mediaSelector": {
       "avatarTitle": "Change Avatar",
@@ -4760,7 +5404,8 @@
       "uploading": "Uploading...",
       "deleteConfirmTitle": "Delete this image?",
       "deleteConfirmDescription": "The file is permanently removed from your gallery and cannot be recovered.",
-      "deleteConfirmAction": "Delete"
+      "deleteConfirmAction": "Delete",
+      "description": "Choose an image from your files, upload a new one or use the gallery."
     },
     "contextualMenu": {
       "edit": "Edit",
@@ -4772,7 +5417,8 @@
       "ariaLabel": "Notifications",
       "ariaLabelWithCount": "{count, plural, one {View # pending request} other {View # pending requests}}",
       "actionError": "An error occurred. Please try again.",
-      "close": "Close"
+      "close": "Close",
+      "description": "Your most recent notices."
     },
     "accountNotifications": {
       "title": "Notifications",
@@ -4783,6 +5429,7 @@
       "close": "Close",
       "viewAll": "View all",
       "categoryAll": "All",
+      "categoryLabel": "Category",
       "categoryAccount": "Account",
       "categoryOperational": "Operations",
       "types": {
@@ -4817,19 +5464,36 @@
           "SUPPLIER_PAYMENT_DIFFERENCE": "{supplier} was paid from {register} ({branch}): {difference} against the assigned amount ({amount} paid), in {cashier}'s shift.",
           "MOVEMENTS_AFTER_REVEAL": "At the close of {register} ({branch}) there were movements recorded after seeing the expected cash ({cashier}'s shift).",
           "OFFLINE_OPEN_CONFLICT": "A shift opened offline at {register} ({branch}) clashed with another shift and is in conflict: review it in Cash registers."
-        }
-      }
+        },
+        "WITHDRAWAL_REQUESTED": "Withdrawal request {code} (order #{orderNumber}) in {storeName}",
+        "ORDER_RECEIVED_ONLINE": "New online order #{orderNumber} in {storeName}"
+      },
+      "description": "News about your account."
     },
     "inlineEdit": {
       "save": "Save",
       "cancel": "Cancel",
-      "invalid": "Enter a valid value"
+      "invalid": "Enter a valid value",
+      "description": "Enter the new value and save."
     },
     "detailsItem": {
       "editTooltip": "Edit"
     },
     "detailsCard": {
       "noDescription": "No description"
+    },
+    "filtersDialog": {
+      "button": "Filters",
+      "buttonAria": "Open filters",
+      "title": "Filters",
+      "none": "No active filters",
+      "active": "{count, plural, one {# active filter} other {# active filters}}",
+      "clear": "Clear filters",
+      "done": "Done"
+    },
+    "optionSelect": {
+      "title": "Options",
+      "description": "Choose an option from the list."
     }
   },
   "layout": {
@@ -4845,6 +5509,7 @@
       "supportPanel": "Support Panel",
       "legalEditor": "Legal Editor",
       "loggingOut": "Logging out...",
+      "loggingOutError": "The session could not be closed.",
       "openMenuTooltip": "Click to see more options",
       "replayTour": "Replay Tour",
       "logout": "Log Out"
@@ -4866,8 +5531,99 @@
       "stores": "Stores",
       "profile": "Profile"
     },
-    "bottomNavSearch": {
-      "placeholder": "Search..."
+    "floatingNav": {
+      "label": "Main navigation",
+      "back": "Back"
+    }
+  },
+  "offline": {
+    "logout": {
+      "unknownTitle": "We could not check your pending changes",
+      "unknownDescription": "If there are operations waiting to upload on this device, they will be kept after sign-out.",
+      "pendingTitle": "Pending changes",
+      "pendingDescription": "{count, plural, one {There is # pending operation} other {There are # pending operations}} on this device. The queue will be kept after sign-out.",
+      "confirm": "Sign out anyway",
+      "cancel": "Cancel",
+      "error": "The session could not be closed."
+    },
+    "session": {
+      "accessLost": "You lost access to “{store}”",
+      "expired": "Your session has expired. Sign in again."
+    },
+    "install": {
+      "menuItem": "Install the app",
+      "button": "Install the app",
+      "installed": "App installed",
+      "close": "Got it",
+      "iosTitle": "Install Lanzate on your iPhone",
+      "iosIntro": "Safari does not have an install button. Add Lanzate to your home screen in three steps.",
+      "iosStep1": "Tap Share",
+      "iosStep2": "Choose “Add to Home Screen”",
+      "iosStep3": "Tap Add",
+      "iosLoginNote": "The installed app starts without a session: you have to sign in again.",
+      "iosOtherBrowser": "If you do not see “Add to Home Screen”, open this page in Safari."
+    },
+    "page": {
+      "title": "No connection",
+      "description": "We could not open this screen because there is no connection and it is not saved on this device yet. Try again when you are back online.",
+      "retry": "Try again",
+      "goSell": "Go to sales",
+      "goHome": "Go to home",
+      "notSaved": "This screen is not saved on this device yet.",
+      "noDataYet": "There is no saved data yet. Connect once to be able to use this without a connection."
+    },
+    "pos": {
+      "noDataTitle": "There is no saved data yet",
+      "noDataDescription": "Connect once so the point of sale saves your stores and products and you can sell without a connection.",
+      "retry": "Retry",
+      "retryFailed": "There is still no connection. Try again in a few seconds.",
+      "usingSaved": "You are using data saved on this device.",
+      "mpNeedsConnection": "Without a connection a Mercado Pago payment cannot be confirmed. Charge with another method or with the alias, and confirm by hand that it arrived.",
+      "mpOfflineShort": "No connection"
+    },
+    "saved": {
+      "title": "Saved data",
+      "copyTitle": "You are viewing a saved copy",
+      "updatedAgo": "Updated {ago}",
+      "refresh": "Refresh",
+      "readOnly": "Read only: it needs a connection to save changes",
+      "backOnline": "You are back online: refresh to see the latest",
+      "needsConnection": "Needs a connection"
+    },
+    "status": {
+      "idle": "Nothing pending",
+      "offline": "No connection · what you do is saved and uploaded by itself",
+      "pending": "{count, plural, one {# waiting to upload} other {# waiting to upload}}",
+      "synced": "{count, plural, one {# item uploaded} other {# items uploaded}}",
+      "rejected": "{count, plural, one {# rejected: review it} other {# rejected: review them}}",
+      "needsLogin": "{count, plural, =0 {Your session expired: sign in again} one {Your session expired: sign in again to upload # pending item} other {Your session expired: sign in again to upload # pending items}}",
+      "signIn": "Sign in again",
+      "otherOwner": "{count, plural, one {# operation from another user waiting: it uploads when that account signs in} other {# operations from other users waiting: they upload when those accounts sign in}}",
+      "panelTitle": "Offline status",
+      "panelDescription": "What is saved on this device and what is left to upload.",
+      "close": "Close",
+      "connectionOnline": "Connected",
+      "connectionOffline": "No connection",
+      "connectionUnreachable": "There is a network, but we cannot reach the server",
+      "ready": "Ready to work without a connection",
+      "preparing": "Preparing the data to work without a connection…",
+      "notReady": "Not everything is saved yet to work without a connection",
+      "notReadyMissing": "The catalog of «{stores}» is missing",
+      "emptyQueue": "Nothing is pending on this device",
+      "syncing": "Uploading",
+      "sectionPending": "Pending",
+      "sectionRejected": "Rejected",
+      "sectionSynced": "Synced",
+      "syncedSale": "Sale #{number}",
+      "syncedOpen": "Shift opening",
+      "syncedClose": "Shift close · {amount}",
+      "syncedIncome": "Cash income · {amount}",
+      "syncedExpense": "Cash expense · {amount}",
+      "viewOrder": "View the order",
+      "reviewOrderHint": "Check the order in case it has warnings.",
+      "noSavedData": "No saved data yet",
+      "refresh": "Refresh",
+      "refreshing": "Refreshing"
     }
   },
   "orders": {
@@ -4884,7 +5640,11 @@
       "noOrdersDescriptionLine1": "There are no orders in this store yet.",
       "noOrdersDescriptionLine2": "Orders will appear here once created from the POS or storefront.",
       "noResultsFiltered": "No orders matched the applied filters.",
-      "errorLoading": "Error loading orders. Please try again."
+      "errorLoading": "Error loading orders. Please try again.",
+      "newSale": "New sale",
+      "bannerUnpaidTitle": "Pending payments",
+      "bannerUnpaidMessage": "{count, plural, one {# open order has not received any payment yet.} other {# open orders have not received any payment yet.}}",
+      "bannerUnpaidAction": "View unpaid orders"
     },
     "cardRow": {
       "unknownCustomer": "Unknown customer",
@@ -4895,6 +5655,13 @@
       "printReceipt": "Print receipt",
       "expandAria": "Expand order details",
       "collapseAria": "Collapse order details",
+      "summary": "Summary",
+      "purchased": "Purchase",
+      "units": "units",
+      "paymentSummary": "Payments",
+      "remaining": "Outstanding balance:",
+      "customer": "Customer",
+      "branchLabel": "{branch}",
       "orderIconAlt": "Order"
     },
     "lifecycleStatus": {
@@ -4925,21 +5692,7 @@
       "searchLabel": "Search orders",
       "searchPlaceholder": "Name, number...",
       "searchClearAria": "Clear search",
-      "filterButton": "Filters",
-      "filterButtonAria": "Open filters",
-      "filterTitle": "Filters",
-      "filterCloseAria": "Close filters",
-      "filterNone": "No active filters",
-      "filterClear": "Clear filters",
-      "filterClearShort": "Clear",
-      "filterApply": "Apply",
-      "activeFilter": "{count} active filter",
-      "activeFilters": "{count} active filters",
-      "filtered": "Filtered",
       "total": "Total",
-      "loading": "Loading",
-      "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view",
       "statusLabel": "Status",
       "statusAll": "All statuses",
       "paymentStatusAll": "All payment statuses",
@@ -4963,6 +5716,14 @@
       "title": "Sale #{number}",
       "titleFallback": "Sale detail",
       "detailsCardTitle": "Details",
+      "summary": {
+        "tag": "Sales record",
+        "orderTitle": "Order",
+        "customerChip": "Customer",
+        "reservationActive": "Stock reserved",
+        "productsAndUnits": "{products, plural, one {# product} other {# products}} · {units} units",
+        "total": "Order total"
+      },
       "actionsTitle": "Actions",
       "saleNumber": "Sale #",
       "orderInfo": "Order info",
@@ -4977,10 +5738,13 @@
       "shipping": "Shipping",
       "total": "Total",
       "paid": "Paid",
+      "balance": "Balance due",
       "customerSection": "Customer",
       "customerName": "Customer",
       "customerEmail": "Email",
       "customerPhone": "Phone",
+      "noCustomerPhone": "No phone",
+      "noCustomerEmail": "No email",
       "createdBy": "Served by",
       "deletedUser": "Deleted user",
       "notes": "Customer notes",
@@ -5001,6 +5765,9 @@
       "noPayments": "No payments recorded",
       "fulfillmentSection": "Fulfillment",
       "scheduledFor": "Scheduled for",
+      "pickedUpAt": "Picked up on",
+      "dispatchedAt": "Dispatched on",
+      "deliveredAt": "Delivered on",
       "trackingNumber": "Tracking #",
       "downloads": "Downloads",
       "digital": {
@@ -5014,7 +5781,8 @@
         "resendTitle": "Resend download link",
         "resendDescription": "We send the buyer the links of every digital product still available. If you change the email, it is saved on the order.",
         "emailLabel": "Buyer email",
-        "send": "Send"
+        "send": "Send",
+        "emailPlaceholder": "customer@example.com"
       },
       "address": "Address",
       "noFulfillment": "No fulfillment",
@@ -5037,6 +5805,11 @@
           "FULFILLMENT_AWAITING_COURIER": "Awaiting courier",
           "FULFILLMENT_IN_TRANSIT": "In transit",
           "FULFILLMENT_DELIVERED": "Delivered",
+          "FULFILLMENT_ARRIVING": "Arriving",
+          "FULFILLMENT_PENDING": "Pending",
+          "FULFILLMENT_AVAILABLE": "Available",
+          "FULFILLMENT_EXPIRED": "Expired",
+          "FULFILLMENT_REVOKED": "Revoked",
           "CANCELLED": "Order cancelled",
           "REFUNDED": "Refund processed",
           "NOTE_ADDED": "Note added",
@@ -5093,7 +5866,8 @@
         "revokeAccessSuccess": "Access revoked",
         "revokeAccessTitle": "Revoke digital access",
         "revokeAccessDescription": "This will revoke the customer digital access. They will no longer be able to download the product.",
-        "verifyMpPayment": "Verify payment"
+        "verifyMpPayment": "Verify payment",
+        "printRefundReceipt": "Print refund receipt"
       },
       "chargeback": {
         "title": "Chargeback in dispute",
@@ -5243,11 +6017,19 @@
         "OVERPAID": "Mercado Pago charged {received} and the order owed {expected}: an old link was paid after charging in the store. What came in was recorded: refund the difference with \"Refund\"."
       },
       "reservation": {
-        "title": "Reserved until {time}",
         "hint": "If it isn't paid before then, the order is cancelled and the stock released.",
-        "expiredTitle": "The reservation expired",
         "expiredHint": "The stock is already released and the order will be cancelled in a few minutes. If the customer still wants it, extend the reservation.",
-        "extend": "Extend reservation"
+        "extend": "Extend reservation",
+        "sectionTitle": "Stock reservation",
+        "statusLabel": "Status",
+        "activeStatus": "Active",
+        "expiredStatus": "Expired",
+        "untilLabel": "Until"
+      },
+      "refundRow": {
+        "label": "Refund",
+        "mpId": "MP op. no.",
+        "viewDetail": "View details"
       }
     },
     "refund": {
@@ -5296,6 +6078,72 @@
       "EXPIRED": "Expired",
       "REVOKED": "Revoked",
       "COMPLETED": "Completed"
+    },
+    "viewToggle": {
+      "ariaLabel": "What to show",
+      "orders": "Orders",
+      "withdrawals": "Withdrawals",
+      "withdrawalsWithCount": "Withdrawals ({count})"
+    },
+    "withdrawals": {
+      "pageTitle": "Withdrawals",
+      "moreActions": "More actions",
+      "orderShort": "Order {order}",
+      "noOrder": "No linked order",
+      "scope": {
+        "ariaLabel": "Which requests to show",
+        "all": "All",
+        "linked": "With order",
+        "unlinked": "No order"
+      },
+      "columns": {
+        "request": "Request",
+        "order": "Order",
+        "status": "Status",
+        "date": "Received",
+        "actions": "Actions"
+      },
+      "status": {
+        "RECEIVED": "Received",
+        "IN_PROGRESS": "In progress",
+        "RESOLVED": "Resolved",
+        "REJECTED": "Rejected"
+      },
+      "flags": {
+        "unanswered": "Unanswered 24 h+",
+        "late": "Out of time",
+        "emailMismatch": "Email differs from the order",
+        "orderUnpaid": "Order unpaid"
+      },
+      "empty": {
+        "title": "No withdrawal requests yet",
+        "description": "When a buyer asks to withdraw from a purchase, the request shows up here and we let you know.",
+        "filtered": "No requests with this filter."
+      },
+      "detail": {
+        "pageTitle": "Withdrawal request",
+        "headerTitle": "Withdrawal {code}",
+        "receivedAt": "Received on {date}",
+        "buyer": "Buyer",
+        "email": "Email",
+        "orderReference": "Order given",
+        "comment": "Comment",
+        "noComment": "No comment",
+        "rejectionReason": "Reason for rejection",
+        "unansweredNote": "More than 24 hours passed without an answer. It is best to reply to the buyer as soon as possible.",
+        "lateNote": "The order is more than 10 days old since it was placed or completed, so it may be out of time. The decision is yours.",
+        "emailMismatchNote": "The order given was placed with another email. Check that the person is the buyer before going on.",
+        "orderTitle": "Order",
+        "orderNumber": "Number",
+        "orderTotal": "Total",
+        "orderDate": "Date",
+        "orderCompleted": "Completed",
+        "viewOrder": "View order",
+        "noOrder": "We did not find an order from this buyer. You can write to ask for more details.",
+        "candidatesTitle": "Online orders with this email",
+        "noCandidates": "There are no online orders with this email in the 90 days before the request.",
+        "orderUnpaidNote": "The order given has not been paid yet, so there is nothing to give back. If the buyer never paid, the order should be cancelled."
+      }
     }
   },
   "productImport": {
@@ -5628,6 +6476,8 @@
     "inventory": {
       "title": "Inventory Management",
       "searchPlaceholder": "Search products, variants, SKU...",
+      "searchLabel": "Search inventory",
+      "searchClear": "Clear search",
       "noResults": "No products match your search",
       "noInventory": "No inventory found",
       "product": "Product",
@@ -5712,6 +6562,8 @@
       "stepConfigurations": "Configurations",
       "noProducts": "No products found",
       "noProductsDescription": "Start by adding your first product",
+      "noProductsFirstTitle": "You haven't added any products yet",
+      "noProductsFirstDescription": "Every product you sell will live here. Add the first one and your store can start selling.",
       "noVariants": "No variants added yet",
       "noImages": "No images added yet",
       "confirmDelete": "Are you sure you want to delete this product?",
@@ -5754,7 +6606,7 @@
           "description": "Images and video"
         },
         "optionsVariants": {
-          "label": "Options",
+          "label": "How you sell it",
           "description": "Variants, type, and SKUs"
         },
         "configurations": {
@@ -5834,6 +6686,8 @@
           "stockAdjustNoPermission": "Changing it requires the stock management permission.",
           "expiryManageLink": "Go to Expiry",
           "expiryStockWarning": "Loaded stock ({stock} u.) doesn't match the sum of active batches ({batches} u.). Check the batches in Expiry.",
+          "expiryActivateFromDetail": "This product does not track expiry yet, and this switch does not turn it on when you save. Turn tracking on from the product detail: that is where the batches are loaded with their dates.",
+          "expiryActivateFromDetailLink": "Go to the product detail",
           "expiryVariantsNotice": "Expiry tracking applies to all variants. Load batches per variant from Expiry once the product is created.",
           "skuLabel": "SKU",
           "skuPlaceholder": "e.g. PROD-001",
@@ -5904,7 +6758,11 @@
           "kindChoiceDrawerTitle": "Simple product or with variants?",
           "typeChoiceDrawerTitle": "Physical or digital?",
           "cancelButton": "Cancel",
-          "saveButton": "Save"
+          "saveButton": "Save",
+          "kindChoiceDrawerDescription": "Choose which kind of option you want to add.",
+          "typeChoiceDrawerDescription": "Choose how this option will be presented.",
+          "variantBatchDrawerDescription": "Add this variant's expiry batches.",
+          "optionDialogDescription": "Set the option name and add its values."
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",
@@ -5993,8 +6851,8 @@
           "subtitle": "Upload your product images. The first image will be the main one."
         },
         "3": {
-          "title": "Options, Variants & Type",
-          "subtitle": "Configure product options (size, color, flavor, etc.), whether it's physical or digital, and generate variants with individual prices."
+          "title": "How do you sell it?",
+          "subtitle": "Choose whether it has options (size, color, flavor, etc.) and whether it's physical or digital. Each variant is what you sell, with its own price and stock."
         },
         "4": {
           "title": "Configurations",
@@ -6011,6 +6869,8 @@
       "createButton": "Create product",
       "noResultsFiltered": "No products found with the applied filters. Try adjusting your search or filter criteria.",
       "clearFilters": "Clear filters",
+      "bannerOutOfStockTitle": "Products out of stock",
+      "bannerOutOfStockMessage": "{count, plural, one {# active product has run out of stock} other {# active products have run out of stock}}. Restock them to keep selling them.",
       "columnProduct": "Product",
       "columnSku": "SKU",
       "columnStatus": "Status",
@@ -6036,6 +6896,8 @@
       "moreActionsButton": "More actions",
       "editAria": "Edit",
       "copySkuAria": "Copy SKU",
+      "noSkuToCopy": "This product has no SKU to copy",
+      "noVariantsToTransfer": "This product has no variants to transfer",
       "editPrice": "Edit price",
       "priceUpdated": "Price updated",
       "edit": "Edit",
@@ -6047,6 +6909,9 @@
       "outOfStock": "Out of stock",
       "unlimitedStock": "Unlimited",
       "variantsTitle": "Product variants",
+      "variantsSellTitle": "Variants (what you sell)",
+      "stockLabel": "Stock",
+      "priceLabel": "Price",
       "noVariants": "This product has no variants configured.",
       "selectAria": "Select {name}",
       "unitsAbbr": "{count} units",
@@ -6066,7 +6931,8 @@
       "duplicateConfirmTitle": "Duplicate product?",
       "duplicateConfirmDescription": "A copy of the product will be created with all its data. You can edit it afterwards.",
       "duplicateConfirmCancel": "Cancel",
-      "duplicateConfirmAction": "Duplicate"
+      "duplicateConfirmAction": "Duplicate",
+      "variantMenuDescription": "Choose what to do with this variant."
     },
     "detail": {
       "imagesTitle": "Images",
@@ -6116,6 +6982,29 @@
       "notConfigured": "Not configured",
       "expiryTitle": "Expiry"
     },
+    "productSummary": {
+      "tag": "Product sheet",
+      "created": "Added {date}",
+      "variants": "{count, plural, one {# variant} other {# variants}}",
+      "branchesWithStock": "{count, plural, one {# branch with stock} other {# branches with stock}}",
+      "expiryBadge": "Expiry tracking",
+      "tileLowStock": "Low stock",
+      "tileLowStockTooltip": "Variants with few units in some branch.",
+      "tileStockValue": "Stock value",
+      "tileStockValueTooltip": "Units in stock times their sale price (only variants that count their stock).",
+      "rowWeekUnits": "Sales this week",
+      "rowWeekRevenue": "Revenue this week",
+      "rowTotalUnits": "Total sales",
+      "rowTotalRevenue": "Total revenue"
+    },
+    "variantSummary": {
+      "tag": "Variant",
+      "branches": "{count, plural, one {# branch} other {# branches}}",
+      "lowBranches": "{count} low on stock",
+      "outBranches": "{count} out of stock",
+      "margin": "margin {percent}%",
+      "totalStock": "Total stock"
+    },
     "variantDetail": {
       "detailsCardTitle": "Details",
       "actionsTitle": "Actions",
@@ -6127,6 +7016,9 @@
       "totalStockLabel": "Total stock",
       "totalStockTooltip": "Total units available across all branches",
       "branchesLabel": "Branches",
+      "branchColumn": "Branch",
+      "statusColumn": "Status",
+      "stockColumn": "Stock",
       "branchesTooltip": "Branches with registered stock for this variant",
       "lowStockLabel": "Low stock",
       "lowStockTooltip": "Branches below the minimum stock threshold",
@@ -6169,24 +7061,10 @@
       "searchLabel": "Search products",
       "searchPlaceholder": "Search...",
       "searchClearAria": "Clear search",
-      "filterButtonAria": "Open filters",
-      "filterButton": "Filters",
-      "filterTitle": "Filters",
-      "filterCloseAria": "Close filters",
-      "filterClear": "Clear filters",
-      "filterApply": "Done",
-      "filterNone": "No active filters",
       "statusLabel": "Status",
       "statusAll": "All statuses",
       "sortLabel": "Sort",
-      "activeFilter": "{count} active filter",
-      "activeFilters": "{count} active filters",
-      "filterClearShort": "Clear",
-      "filtered": "Filtered",
-      "total": "Total",
-      "loading": "Loading",
-      "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view"
+      "total": "Total"
     },
     "table": {
       "columns": {
@@ -6304,7 +7182,8 @@
       "fileSizeLabel": "File size",
       "downloadLimitLabel": "Download limit",
       "downloadLimitPlaceholder": "No limit",
-      "downloadLimitDescription": "Limits how many times the link we send the buyer works. If the buyer shares the file's real address, we can't control that."
+      "downloadLimitDescription": "Limits how many times the link we send the buyer works. If the buyer shares the file's real address, we can't control that.",
+      "dialogDescription": "Edit this variant's price, stock and details."
     },
     "categoriesCard": {
       "title": "Categories and tags",
@@ -6356,7 +7235,9 @@
       "batchesTitle": "Stock by batches",
       "batchesDescription": "This product tracks expiry: its stock is handled by batches, each with its date. In the \"{tab}\" tab: to add units, use \"{addBatch}\"; to correct a batch that is already loaded, use \"{report}\".",
       "goToBatches": "Go to Batches and Expiry",
-      "savesNow": "The adjustment is saved right away, it does not wait for the \"Save changes\" button of the form."
+      "savesNow": "The adjustment is saved right away, it does not wait for the \"Save changes\" button of the form.",
+      "description": "Adjust the available stock of this variant.",
+      "batchesPopoverDescription": "This variant's stock is loaded by batches."
     },
     "inventoryCard": {
       "title": "Inventory",
@@ -6438,7 +7319,9 @@
       "back": "Back",
       "moreOptions": "More options",
       "editProfile": "Edit profile",
-      "settings": "Settings"
+      "settings": "Settings",
+      "moreOptionsHelp": "Your profile actions.",
+      "editCover": "Edit cover"
     },
     "sidebar": {
       "myProfile": "My profile",
@@ -6465,7 +7348,9 @@
       "dangerZone": "Danger Zone",
       "settings": "Settings",
       "myOrders": "My orders",
-      "myAccount": "My account"
+      "myAccount": "My account",
+      "expand": "Expand menu",
+      "collapse": "Collapse menu"
     },
     "pageHeader": {
       "profile": "Profile",
@@ -6478,13 +7363,6 @@
       "notifications": "Notifications",
       "dangerZone": "Danger Zone",
       "myAccount": "My account"
-    },
-    "bottomNav": {
-      "back": "Back",
-      "myProfile": "My profile",
-      "billing": "Billing",
-      "security": "Security",
-      "settings": "Settings"
     },
     "deletionStatus": {
       "meta": {
@@ -6511,11 +7389,19 @@
       "loading": "Signing you out…"
     },
     "dangerZone": {
+      "tag": "DANGER — 01",
+      "subtitle": "Actions on your account that cannot be undone.",
+      "graceTitle": "Grace period",
+      "deleteTitle": "Delete my account",
       "title": "Danger Zone",
       "description": "Deleting your account is irreversible. Your account will be scheduled for deletion and permanently removed after a 30-day grace period.",
       "deleteButton": "Delete Account",
       "loadingStatus": "Loading...",
       "countdown": {
+        "subtitle": "Your account is deleted when the countdown ends. Until then you can cancel.",
+        "badge": "Scheduled",
+        "scheduledLabel": "Scheduled deletion",
+        "remainingLabel": "Time left until deletion",
         "title": "Account deletion scheduled",
         "days": "days",
         "hours": "hours",
@@ -6547,7 +7433,8 @@
         "loading": "Processing...",
         "sendingOtp": "Sending...",
         "verifyingOtp": "Verifying...",
-        "reasonMinLength": "Reason must be at least {min} characters (you entered {count})"
+        "reasonMinLength": "Reason must be at least {min} characters (you entered {count})",
+        "description": "This action schedules the deletion of your account and your data."
       },
       "cancelModal": {
         "title": "Cancel deletion",
@@ -6556,7 +7443,8 @@
         "reasonPlaceholder": "What made you change your mind?",
         "closeButton": "Close",
         "confirmButton": "Cancel deletion",
-        "loading": "Cancelling..."
+        "loading": "Cancelling...",
+        "description": "Your account becomes active again and the deletion is cancelled."
       }
     }
   },
@@ -6856,8 +7744,21 @@
         "title": "My account",
         "myOrders": "My orders",
         "profile": "Profile",
-        "logout": "Log out"
+        "logout": "Log out",
+        "login": "Log in"
       }
+    },
+    "likes": {
+      "likeProduct": "Like this product",
+      "unlikeProduct": "Remove your like from this product",
+      "likeStore": "Like this store",
+      "unlikeStore": "Remove your like from this store"
+    },
+    "sessionNotice": {
+      "expired": "The sign-in link expired or was already used. Tap “Log in” again.",
+      "failed": "We couldn't sign you in to this store. Tap “Log in” again.",
+      "unavailable": "Signing in to this store isn't available right now. Try again later.",
+      "wait": "Wait a minute and tap “Log in” again."
     },
     "meta": {
       "storeNotFound": "Store not found",
@@ -6901,7 +7802,8 @@
       "openNow": "Open now",
       "closedNow": "Closed now",
       "todayHours": "Today {open} to {close}",
-      "salesTermsLink": "Sales terms"
+      "salesTermsLink": "Sales terms",
+      "withdrawalLink": "Withdrawal button"
     },
     "featuredProducts": {
       "comingSoon": "Products coming soon.",
@@ -7059,7 +7961,7 @@
       },
       "confirmationDialog": {
         "title": "Confirm order",
-        "fallbackContent": "By confirming your purchase, you accept the sales conditions of {storeName} and the applicable return policy.",
+        "fallbackContent": "By confirming your purchase, you accept the sales conditions of {storeName}. If you have questions, contact the store before confirming.",
         "acceptButton": "I accept and confirm",
         "cancelButton": "Cancel"
       },
@@ -7080,6 +7982,10 @@
         "expiredAccountRequiredDescription": "This store asks for an account to buy. Sign in again: your cart is waiting, but you'll need to fill in your details again.",
         "continueAsGuest": "Continue as a guest",
         "login": "Sign in again"
+      },
+      "placingOrder": {
+        "title": "We are confirming your order",
+        "description": "Your order is already registered. We are taking you to its tracking page: save that link to follow its progress."
       }
     },
     "digitalDownload": {
@@ -7250,6 +8156,8 @@
         "chooseWhich": "Choose which ones",
         "notMine": "These aren't my orders",
         "linkSelectedCount": "Link ({count})",
+        "selectOrder": "Select order #{number}",
+        "orderAlt": "Order",
         "cancel": "Cancel"
       },
       "claimedOrdersBanner": {
@@ -7289,6 +8197,77 @@
       "heading": "Save your purchase history",
       "body": "Create an account with the same email you used for this order to see all your orders in one place.",
       "ctaButton": "Create free account"
+    },
+    "withdrawal": {
+      "meta": {
+        "title": "Withdrawal from a purchase"
+      },
+      "page": {
+        "title": "Withdrawal from a purchase",
+        "subtitle": "Store {name}"
+      },
+      "right": {
+        "title": "Your right",
+        "body": "If you bought from {name} at a distance (through the online store, by phone or by message), you have the right to withdraw from the purchase within 10 calendar days of receiving the product or of contracting the service, whichever happens last. You do not need to give reasons and it costs you nothing. No clause can waive this right."
+      },
+      "how": {
+        "title": "How to use it",
+        "step1": "Fill in the form on this page. You do not need an account or to sign in.",
+        "step2": "Enter your name, your email and, if you have it, your order number.",
+        "step3": "When you send it, you will see a request code on screen and receive it by email. Keep it: it is your proof.",
+        "step4": "The store will review your request and tell you how to return the product."
+      },
+      "returns": {
+        "title": "Return and refund",
+        "body": "You must make the product available to the store in the condition you received it. The store covers the return costs. You will be refunded the full amount paid, including the original shipping, by the same payment method you used. If you paid with Mercado Pago, Mercado Pago credits the refund within its own timeframes."
+      },
+      "exceptions": {
+        "title": "When it does not apply",
+        "item1": "Perishable products, or products already used or consumed.",
+        "item2": "The other exceptions set by law, for example made-to-measure or personalised products, or digital content already downloaded.",
+        "item3": "Purchases made in person at the shop, unless the store decides to offer it anyway."
+      },
+      "form": {
+        "title": "Request the withdrawal",
+        "name": "Full name",
+        "namePlaceholder": "Your name",
+        "email": "Email",
+        "emailPlaceholder": "The email you bought with",
+        "emailHint": "We will send your request code to this email.",
+        "orderReference": "Order number",
+        "orderReferencePlaceholder": "For example, 0123",
+        "orderReferenceHint": "Optional. You can find it in your order tracking page.",
+        "comment": "Comment",
+        "commentPlaceholder": "For example: I bought two red T-shirts a week ago, paid by card",
+        "submit": "Send request",
+        "submitting": "Sending...",
+        "commentHint": "If you do not remember the order number, help the store find it: what you bought, the approximate date, the payment method and the name or email you used."
+      },
+      "errors": {
+        "nameRequired": "Enter your name.",
+        "nameTooLong": "The name is too long.",
+        "emailRequired": "Enter your email.",
+        "emailInvalid": "Enter a valid email.",
+        "orderReferenceTooLong": "The order number is too long.",
+        "commentTooLong": "The comment is too long (1000 characters maximum).",
+        "submitFailed": "We could not send your request. Try again in a few minutes."
+      },
+      "confirmation": {
+        "title": "We received your request",
+        "codeLabel": "Your request code",
+        "keepCode": "Keep this code: it proves that you asked to withdraw.",
+        "emailSent": "We sent the code to {email}.",
+        "emailNotSent": "We could not send the email, but your request is registered. Keep this code.",
+        "next": "{name} will review your request and reply to tell you how to return the product and how you get the refund.",
+        "backToStore": "Back to the store",
+        "copyCode": "Copy code",
+        "copied": "Code copied"
+      },
+      "responsibility": {
+        "title": "Who is responsible",
+        "body": "The sale is between you and {name}. Lanzate is the platform that gives the store its online shop: it registers your request and notifies the store, but it does not sell, deliver or make the refund.",
+        "noReply": "If the store does not reply, write to us at {email} and we will try to contact it. You can also go to the consumer protection agencies."
+      }
     }
   },
   "media": {
@@ -7307,12 +8286,14 @@
         "description": "Enter the code by hand if you can't scan it.",
         "placeholder": "Barcode",
         "submit": "Confirm"
-      }
+      },
+      "dialogDescription": "Point the camera at the product's barcode."
     },
     "camera": {
       "dialogTitle": "Take photo",
       "permissionError": "Could not access the camera. Check your browser permissions.",
-      "deviceNotFoundError": "No camera was found on this device."
+      "deviceNotFoundError": "No camera was found on this device.",
+      "dialogDescription": "Take a photo with your device's camera."
     },
     "uploadZone": {
       "aria": "Image upload area",
@@ -7367,7 +8348,8 @@
       "titleBgRemoval": "Remove background",
       "tabCrop": "Crop",
       "tabBgRemoval": "Remove background",
-      "tabFrame": "Framing"
+      "tabFrame": "Framing",
+      "dialogDescription": "Crop and adjust the image before saving it."
     },
     "gallery": {
       "removeImage": "Remove image",
@@ -7380,7 +8362,8 @@
       "moveUp": "Move earlier",
       "moveDown": "Move later",
       "moreActions": "More actions",
-      "close": "Close"
+      "close": "Close",
+      "moreActionsDescription": "Actions for this file."
     },
     "canvasEditor": {
       "erase": "Erase",
@@ -7483,7 +8466,8 @@
       "email": "Change Email",
       "password": "Change Password",
       "billingPlan": "My Plan",
-      "billingHistory": "Payment History"
+      "billingHistory": "Payment History",
+      "toggleSidebar": "Collapse or expand the side menu"
     },
     "store": {
       "back": "Back to stores",
@@ -7502,9 +8486,9 @@
       "tabSettings": "Tab: Settings (J)",
       "tabHelp": "Tab: Resources",
       "settingsGeneral": "General Settings",
-      "settingsPayments": "Payment Methods",
-      "settingsMpAccount": "MercadoPago Account",
-      "settingsPos": "POS Settings",
+      "settingsPayments": "Payments",
+      "settingsShipping": "Shipping and limits",
+      "settingsPos": "Point of sale",
       "settingsAlerts": "Alerts",
       "settingsAppearance": "Appearance",
       "settingsLegal": "Legal",
@@ -7514,7 +8498,7 @@
       "guide": "Help Center",
       "support": "Support",
       "productsAll": "All Products",
-      "productsExpiry": "Expiry",
+      "productsExpiry": "Batches",
       "productsExpiryReports": "Batch reports",
       "productsPromotions": "Promotions",
       "productsCategories": "Product Categories",
@@ -7524,7 +8508,7 @@
       "operationsEmployees": "Employees",
       "operationsSuppliers": "Suppliers",
       "operationsPurchaseOrders": "Purchase Orders",
-      "operationsExpiry": "Expiry",
+      "operationsExpiry": "Batches",
       "addBranch": "Add Branch",
       "addEmployee": "Add Employee",
       "addSupplier": "Add Supplier",
@@ -7539,7 +8523,9 @@
       "orderDetailCopy": "Copy order reference",
       "orderPrint": "Print order receipt",
       "orderListSearch": "Focus search in order list",
-      "orderListFilter": "Filter by status in order list"
+      "openFilters": "Open the list's filters",
+      "operationsCashRegisters": "Cash registers",
+      "operationsCashShifts": "Shift history"
     },
     "hintModes": {
       "bar": "Shortcut Bar",
@@ -7560,7 +8546,8 @@
         "pos": "New sale only",
         "profile": "Profile only",
         "store": "Store only"
-      }
+      },
+      "description": "Shortcuts available on this screen. Open this help with the H key."
     },
     "statusBar": {
       "help": "Help",
@@ -7603,7 +8590,7 @@
       "employees": "Employees",
       "suppliers": "Suppliers",
       "orders": "Orders",
-      "expiry": "Expiry",
+      "expiry": "Batches",
       "expiryReports": "Reports",
       "promotions": "Promotions",
       "section": "Section",
@@ -7626,7 +8613,9 @@
       "viewDetail": "View detail",
       "filter": "Filter",
       "pages": "Pages",
-      "lastOrders": "Last Sales"
+      "lastOrders": "Last Sales",
+      "cashRegisters": "Registers",
+      "cashShifts": "Shifts"
     },
     "conditions": {
       "withCartItems": "With cart items",
@@ -7647,7 +8636,8 @@
       "orderList": "Order list",
       "orderDetail": "Order detail",
       "productForm": "Product form",
-      "branchForm": "Branch form"
+      "branchForm": "Branch form",
+      "listWithFilters": "Lists with a filters button"
     },
     "comingSoon": "Coming soon"
   },
@@ -7657,7 +8647,7 @@
   },
   "cookie": {
     "title": "We use cookies",
-    "message": "We use our own and third-party cookies to improve your experience and analyze traffic on our site.",
+    "message": "We use cookies and local storage that the site needs to work (session, security, language and cart) and to remember some preferences. We do not currently use analytics or advertising cookies.",
     "seeOur": "See our",
     "privacyPolicy": "Privacy Policy",
     "and": "and our",
@@ -7669,7 +8659,9 @@
     "customizeText": "Customize",
     "cancel": "Cancel",
     "savePreferences": "Save preferences",
+    "preferencesLink": "Cookie preferences",
     "preferences": {
+      "notUsed": "(Not used for now)",
       "necessary": {
         "title": "Necessary",
         "description": "These cookies are essential for the website to function correctly and cannot be disabled.",
@@ -7681,11 +8673,11 @@
       },
       "analytics": {
         "title": "Analytics",
-        "description": "Help us understand how visitors interact with our site so we can improve it."
+        "description": "Would help us understand how the site is used. We do not use them today."
       },
       "marketing": {
         "title": "Marketing",
-        "description": "Used to show you relevant ads based on your interests on other sites."
+        "description": "Would be used to show ads. We do not use them today."
       }
     }
   },
@@ -7752,16 +8744,29 @@
   },
   "legal": {
     "acceptTerms": {
+      "birthDateLabel": "Date of birth",
+      "birthDateHint": "We only use it to check that you are over 18. If you are under 18, it is not saved.",
+      "confirmLabel": "I am over 18 and I accept the Terms and Conditions and the Privacy Policy",
+      "confirmLabelKnownAge": "I accept the Terms and Conditions and the Privacy Policy",
+      "errors": {
+        "invalidDate": "Enter a valid date of birth.",
+        "underage": "You must be over 18 to use Lanzate.",
+        "mustConfirm": "You need to confirm to continue."
+      },
       "acceptButton": "I accept the terms and conditions",
       "savingPending": "Saving acceptance...",
       "saveError": "Could not save the acceptance. Please try again.",
       "page": {
         "titleFirstTime": "Welcome to Lanzate",
         "titleUpdated": "Updated terms and conditions",
+        "titleAgeCheck": "Confirm your age",
+        "subtitleAgeCheck": "To keep using Lanzate we need your date of birth and your confirmation of the Terms and Conditions.",
         "subtitleFirstTime": "To start using Lanzate, you need to read and accept our Terms and Conditions.",
         "subtitleUpdated": "We've updated our terms and conditions. To keep using Lanzate, you need to read and accept them.",
         "versionLabel": "Version {version}",
         "sectionHeading": "TERMS AND CONDITIONS",
+        "documentStep": "01 / Terms and conditions",
+        "acceptanceStep": "02 / Acceptance",
         "fallbackIntro": "By using Lanzate's Services, you acknowledge that you have read, understood, and agree to be bound by all these Legal Terms.",
         "fallbackAgeRequirement": "The Services are intended for users who are at least 18 years old. Persons under 18 are not permitted to use or register for the Services.",
         "fallbackFullText": "To read the full text of our terms, visit the <link>Terms and Conditions page</link>.",
@@ -7784,14 +8789,58 @@
       "charCount": "{count} characters",
       "markdownSupported": "Markdown supported",
       "previewButton": "Preview",
-      "previewDialogTitle": "{docType} — preview"
+      "previewDialogTitle": "{docType} — preview",
+      "previewDialogDescription": "This is how the published document will look."
+    }
+  },
+  "likes": {
+    "success": {
+      "loaded": "Likes loaded.",
+      "liked": "Added to your likes.",
+      "unliked": "Removed from your likes."
+    },
+    "errors": {
+      "notAuthenticated": "Sign in to like.",
+      "accountAnonymized": "This account can no longer like.",
+      "productNotFound": "We couldn't find that product.",
+      "storeNotFound": "We couldn't find that store.",
+      "notAvailable": "This is not available right now, so it can't be liked.",
+      "ownStore": "You can't like your own store or its products."
     }
   },
   "userProfile": {
+    "success": {
+      "followed": "You now follow this account.",
+      "unfollowed": "You stopped following this account.",
+      "profileUpdated": "Profile updated.",
+      "usernameUpdated": "Username updated.",
+      "usernameAvailable": "That username is available.",
+      "followersLoaded": "Followers loaded.",
+      "followingLoaded": "Following loaded.",
+      "likesLoaded": "Likes loaded.",
+      "activityLoaded": "Activity loaded."
+    },
     "errors": {
+      "alreadyFollowing": "You already follow this account.",
+      "cannotFollowSelf": "You can't follow yourself.",
+      "genericError": "Something went wrong. Please try again.",
+      "notAuthenticated": "Sign in to continue.",
+      "notFollowing": "You don't follow this account.",
+      "profileNotFound": "We couldn't find that profile.",
+      "updateFailed": "We couldn't save your changes. Please try again.",
+      "usernameInvalid": "That username isn't valid.",
+      "usernameTaken": "That username is already taken.",
       "accountAnonymized": "You can't follow a deleted account."
     },
     "validation": {
+      "bioMax": "The description can't be longer than 500 characters.",
+      "displayNameMax": "The name can't be longer than 100 characters.",
+      "followingIdRequired": "Choose who to follow.",
+      "locationMax": "The location can't be longer than 100 characters.",
+      "usernameFormat": "Use only letters, numbers and underscores.",
+      "usernameMax": "The username can't be longer than 30 characters.",
+      "usernameMin": "The username must have at least 3 characters.",
+      "usernameRequired": "Enter a username.",
       "usernameReserved": "That username is reserved. Please choose another one."
     },
     "stats": {
@@ -7799,10 +8848,25 @@
       "following": "Following",
       "likes": "Likes",
       "memberSince": "Member since",
+      "viewLikesAriaLabel": "View likes ({count})",
       "viewFollowersAriaLabel": "View {count} followers",
       "viewFollowingAriaLabel": "View {count} following"
     },
     "tabs": {
+      "feed": {
+        "review": "Reviewed {product}",
+        "reviewRating": "{rating} out of 5 at {store}",
+        "storeCreated": "Opened the store {store}",
+        "purchase": "Bought at {store}",
+        "follow": "Started following @{username}",
+        "loadMore": "Load more"
+      },
+      "likesList": {
+        "seeAll": "See all ({count})",
+        "products": "Products",
+        "stores": "Stores",
+        "unavailable": "No longer available"
+      },
       "activity": "Activity",
       "likes": "Likes",
       "comments": "Comments",
@@ -7813,8 +8877,8 @@
       "commentsComingSoon": "You’ll soon be able to see this user’s comments on products."
     },
     "header": {
-      "memberSince": "Member since {date}",
       "loginToFollow": "Follow",
+      "editCover": "Edit cover",
       "acceptFollowRequest": "Accept",
       "rejectFollowRequest": "Reject",
       "updateAvatarError": "Error updating avatar.",
@@ -7829,6 +8893,7 @@
       "displayNamePlaceholder": "How you want others to see you",
       "bioLabel": "Bio",
       "bioPlaceholder": "Tell us something about you…",
+      "bioOverLimit": "The bio cannot exceed {max} characters.",
       "locationLabel": "Location",
       "locationPlaceholder": "Your city or region",
       "privacyLabel": "Privacy",
@@ -7845,7 +8910,8 @@
       "cancelButton": "Cancel",
       "saveButton": "Save changes",
       "updateError": "Error updating profile.",
-      "successToast": "Profile updated successfully."
+      "successToast": "Profile updated successfully.",
+      "description": "Update the details shown on your public profile."
     },
     "followButton": {
       "follow": "Follow",
@@ -7854,19 +8920,46 @@
       "followError": "Could not follow user.",
       "unfollowError": "Could not unfollow user."
     },
-    "followersDrawer": {
+    "likesDialog": {
+    "title": "Likes",
+    "description": "Everything this person liked.",
+    "products": "Products",
+    "stores": "Stores",
+    "emptyProducts": "No liked products yet.",
+    "emptyStores": "No liked stores yet.",
+    "loadMore": "Load more",
+    "closeButton": "Close"
+  },
+  "memberCard": {
+    "addBio": "Add a description",
+    "noBio": "No description yet",
+    "summaryReviews": "{count, plural, one {# review} other {# reviews}}",
+    "summaryPurchases": "{count, plural, one {# purchase} other {# purchases}}",
+    "summaryStores": "{count, plural, one {# store} other {# stores}}"
+  },
+  "notFound": {
+    "title": "We could not find that profile",
+    "description": "The profile you are looking for does not exist or is not available. Check that the username is spelled correctly."
+  },
+  "followersDrawer": {
+      "loadMore": "Load more",
+      "total": "{count, plural, one {# follower} other {# followers}}",
       "title": "Followers",
       "loading": "Loading…",
       "empty": "No followers yet.",
       "closeButton": "Close",
-      "deletedAccount": "Deleted account"
+      "deletedAccount": "Deleted account",
+      "description": "The people who follow this profile."
     },
     "followingDrawer": {
+      "loadMore": "Load more",
+      "total": "Following {count}",
       "title": "Following",
       "loading": "Loading…",
       "empty": "Not following anyone yet.",
       "closeButton": "Close",
-      "deletedAccount": "Deleted account"
+      "deletedAccount": "Deleted account",
+      "description": "The profiles this person follows."
     },
     "privateCard": {
       "title": "Private profile",
@@ -7885,28 +8978,29 @@
       "type": "Type",
       "entity": "Entity",
       "details": "Details",
-      "date": "Date"
+      "date": "Date",
+      "actions": "Actions"
     },
     "viewDetailTooltip": "View detail",
     "deletedUser": "Deleted user",
+    "export": {
+      "label": "Export CSV",
+      "tooMany": "There are more than {max} entries with these filters. Narrow the date range and export again.",
+      "columns": {
+        "id": "ID",
+        "date": "Date",
+        "user": "User",
+        "action": "Action",
+        "entityType": "Type",
+        "entityName": "Entity",
+        "entityId": "Entity ID",
+        "details": "Details"
+      }
+    },
     "filters": {
       "searchLabel": "Search activity",
       "searchPlaceholder": "Search activity...",
       "searchClearAria": "Clear search",
-      "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view",
-      "filterButton": "Filters",
-      "filterButtonAria": "Open filters",
-      "filterTitle": "Filters",
-      "filterNone": "No filters applied",
-      "activeFilter": "{count} active filter",
-      "activeFilters": "{count} active filters",
-      "filterClear": "Clear filters",
-      "filterClearShort": "Clear",
-      "filterApply": "Done",
-      "filtered": "Filtered",
-      "total": "Total",
-      "loading": "Loading",
       "typeLabel": "Type",
       "allTypes": "All types",
       "dateFromLabel": "Date from",
@@ -8117,6 +9211,9 @@
     "upgradeButton": "View plans",
     "quotaExceeded": "You have reached your plan's message limit for this month. To keep using Navi, upgrade your plan from the profile section.",
     "networkError": "Could not connect to the server. Please try again.",
+    "history": {
+      "loadError": "Couldn't load. Please try again later."
+    },
     "errors": {
       "processing": "Something went wrong processing your message.",
       "forbidden": "You don't have access to this store.",
@@ -8125,10 +9222,12 @@
       "timeout": "Navi took too long to answer. Try again; if it does not get better, try in a few minutes."
     },
     "storeSelector": {
+      "title": "Change store",
       "employeeSuffix": "(employee)",
       "employee": "Employee",
       "pickerTitle": "Which store do you want to talk about?",
-      "pickerSubtitle": "You can switch at any time from the selector above"
+      "pickerSubtitle": "You can switch at any time from the selector above",
+      "description": "Choose the store you want to ask about."
     },
     "bubble": {
       "closeAria": "Close suggestion",

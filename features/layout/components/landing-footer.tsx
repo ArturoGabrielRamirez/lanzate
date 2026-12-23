@@ -4,6 +4,7 @@ import { AUTH_LOGIN_ROUTE } from '@/features/auth/constants';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Brand } from '@/features/global/components/brand/brand';
 import { ContainerInner } from '@/features/global/components/container';
+import { CookiePreferencesLink } from '@/features/global/components/cookie-banner/cookie-preferences-link';
 import {
   LAYOUT_ABOUT_ROUTE,
   LAYOUT_COOKIES_ROUTE,
@@ -49,6 +50,7 @@ export async function LandingFooter({ locale }: { locale: string }) {
             <Link href={LAYOUT_COOKIES_ROUTE} className="text-xs text-muted-foreground/70 transition-colors hover:text-primary">
               {t('nav.cookies')}
             </Link>
+            <CookiePreferencesLink className="text-xs text-muted-foreground/70 hover:text-primary" />
           </div>
         </ContainerInner>
       </footer>

@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
 import { Item } from '@/features/global/components/item/item'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/global/components/tooltip/tooltip'
 import { Text } from '@/features/global/components/typography/text/text'
 import type { NavBtn } from '@/features/global/types/sidebar-nav.types'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
 import { Link, useRouter } from '@/i18n/navigation'
 
 const containerVariants = {
@@ -47,7 +47,7 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
     <div className="flex flex-col gap-2 border-b border-dashed border-border/50 pb-4">
       <div className="flex items-center gap-1.5">
         {icon && <span className="text-muted-foreground flex items-center">{icon}</span>}
-        <Text size="xs" className="text-muted-foreground">{title}</Text>
+        <Text size="xs" >{title}</Text>
       </div>
       <motion.div
         className={variant === 'actions' ? 'flex flex-col gap-1.5' : `grid ${colsClass[cols]} gap-2`}
@@ -83,7 +83,8 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
                       layout="vertical"
                       icon={btn.icon}
                       label={btn.label}
-                      rounded="sm"
+                      rounded="none"
+                      iconRounded="none"
                       size="sm"
                       iconVariant="ghost"
                       iconSize='md'
@@ -102,7 +103,8 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
                   icon={btn.icon}
                   label={btn.label}
                   interactive
-                  rounded="sm"
+                  rounded="none"
+                  iconRounded="none"
                   size="sm"
                   iconVariant={btn.active ? "primary" : 'ghost'}
                   iconSize='md'
