@@ -79,14 +79,14 @@ Prueba manual (Arturo, Chrome en local):
 
 ## Etapa 3: quitar `"use server"` de 3 `data` de suscripciones (💡 rev. 2, antes parte de la etapa 2; 10.11, rev. 1 hallazgo 1)
 
-Estado: pendiente
+Estado: hecha (2026-12-23; build, tests y prueba manual en Chrome ok, ver reviews/stage-3-tests-1.md)
 Depende de: nada (no comparte archivos con las etapas 1 y 2; se puede hacer en cualquier orden respecto de ellas)
 Objetivo: `incrementAiUsageData`, `getAiUsageData` y `getUserSubscriptionData` dejan de ser endpoints invocables con un `userId` ajeno, sin romper ninguna pantalla que las usa.
 
 Tareas:
-- [ ] Antes de editar, repetir el Grep de `incrementAiUsageData|getAiUsageData|getUserSubscriptionData` (spec §4.11) **y el chequeo transitivo**: ningún archivo con `"use client"` importa, **directa ni transitivamente** (por los barrels `features/products/services/index.ts` y `features/marketplace/services/index.ts`), ninguno de los 9 módulos de servidor que las usan (`charge-ai-usage.service.ts`, `check-ai-quota.service.ts`, `get-ai-quota-status.action.ts`, `get-dashboard-data.action.ts`, `invitation.service.ts`, `resolve-seller-checkout-credentials.service.ts`, `get-product-import-context.service.ts`, `private-shell.tsx` y los 4 servicios de `features/products/services`). La cadena transitiva ya se verificó en la revisión 2 y hoy está limpia; se repite porque quitar la directiva convierte un build que funciona en uno que falla si alguien las alcanza desde un cliente.
-- [ ] Quitar la primera línea `"use server"` de `features/subscriptions/data/upsert-ai-usage.data.ts`, `get-ai-usage.data.ts` y `getUserSubscription.data.ts`.
-- [ ] Confirmar el quitado con **`bunx tsc --noEmit` más `bun run build`** (o, como mínimo, cargar `/products` y `/dashboard` en local). `tsc` solo no alcanza: el error de «módulo de servidor en el cliente» aparece al empaquetar, no al chequear tipos.
+- [x] Antes de editar, repetir el Grep de `incrementAiUsageData|getAiUsageData|getUserSubscriptionData` (spec §4.11) **y el chequeo transitivo**: ningún archivo con `"use client"` importa, **directa ni transitivamente** (por los barrels `features/products/services/index.ts` y `features/marketplace/services/index.ts`), ninguno de los 9 módulos de servidor que las usan (`charge-ai-usage.service.ts`, `check-ai-quota.service.ts`, `get-ai-quota-status.action.ts`, `get-dashboard-data.action.ts`, `invitation.service.ts`, `resolve-seller-checkout-credentials.service.ts`, `get-product-import-context.service.ts`, `private-shell.tsx` y los 4 servicios de `features/products/services`). La cadena transitiva ya se verificó en la revisión 2 y hoy está limpia; se repite porque quitar la directiva convierte un build que funciona en uno que falla si alguien las alcanza desde un cliente.
+- [x] Quitar la primera línea `"use server"` de `features/subscriptions/data/upsert-ai-usage.data.ts`, `get-ai-usage.data.ts` y `getUserSubscription.data.ts`.
+- [x] Confirmar el quitado con **`bunx tsc --noEmit` más `bun run build`** (o, como mínimo, cargar `/products` y `/dashboard` en local). `tsc` solo no alcanza: el error de «módulo de servidor en el cliente» aparece al empaquetar, no al chequear tipos.
 
 Criterio de terminado:
 - Las 3 `data` no empiezan con la directiva y no hay cambios de firma ni de comportamiento.
