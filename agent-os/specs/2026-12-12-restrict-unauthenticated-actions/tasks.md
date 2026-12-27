@@ -106,7 +106,7 @@ Prueba manual (Arturo, Chrome en local):
 
 ## Etapa 4: mail de soporte (L-07-02)
 
-Estado: pendiente
+Estado: hecha (2026-12-25, PR #603, v0.119.3; prueba manual en Chrome ok, ver reviews/stage-4-tests-1.md)
 Depende de: nada (se puede hacer en paralelo con las demás)
 Objetivo: `sendSupportReplyAction` exige sesión y que el mail sea de `LANZATE_AGENTS`, dentro de la acción.
 
@@ -132,7 +132,7 @@ Prueba manual (Arturo, Chrome en local):
 
 ## Etapa 5: comprobantes de suscripción (L-07-05, H-05-a)
 
-Estado: pendiente
+Estado: hecha (2026-12-25, PR #604, v0.119.3; ver reviews/stage-5-tests-1.md; falta probar con un comprobante real, no hay filas Invoice)
 Depende de: nada
 Objetivo: la ruta y `downloadInvoiceAction` solo entregan comprobantes de pagos de la propia suscripción y responden igual si el pago no existe o no es tuyo.
 
@@ -162,7 +162,7 @@ Prueba manual (Arturo, Chrome en local):
 
 ## Etapa 6: analítica y facturación (L-07-19)
 
-Estado: pendiente
+Estado: hecha (2026-12-27, PR #606, v0.119.4; falta probar analítica con datos y empleado con can_view_reports, ver reviews/stage-6-tests-1.md)
 Depende de: etapa 5 (comparte los tests de facturación; la acción #8 de la lista ya queda hecha ahí)
 Objetivo: las otras acciones de la lista de A-07-39 piden sesión y el permiso o la suscripción propia, y `logPlanChangeAction` deja de existir (💡).
 
@@ -192,7 +192,7 @@ Prueba manual (Arturo, Chrome en local):
 
 ## Etapa 7: tope, redirecciones y tipo de `oauth-photo` (L-07-20 parte)
 
-Estado: pendiente
+Estado: hecha (2026-12-25, PR #605, v0.119.3; opción 10.12-A; ver reviews/stage-7-tests-1.md)
 Depende de: nada. **Antes de implementar, Arturo responde 10.12 (A o B) y 10.9 (pedir sesión: sí o no)**; el implementador no elige solo.
 Objetivo: `app/api/oauth-photo` corta descargas mayores al tope y, 💡 si se acepta 10.12-A, valida el host de cada redirección (sin romper la foto de Facebook) y solo sirve `image/*`.
 
@@ -224,13 +224,13 @@ Prueba manual (Arturo, Chrome en local):
 
 ## Etapa 8: cierre de documentos (sin código)
 
-Estado: pendiente
+Estado: hecha (2026-12-27)
 Depende de: etapas 1 a 7 hechas (o decididas fuera)
 Objetivo: dejar el registro legal y el spec al día sin bloquear el merge de ninguna etapa de código.
 
 Tareas:
-- [ ] `agent-os/legal/06-propuesta-de-cambios-en-la-app.md`: una fila en el Registro («Seguridad y acceso a datos», estado «anotado») y marcar L-07-01, L-07-02, L-07-05, L-07-19 y L-07-20 (parte) como hechas en la sección 16. Si 10.11 o 10.12 se rechazan, anotarlos como pendientes.
-- [ ] Repaso de `spec.md` contra lo implementado y sección «Lo que cambió al implementar» si hubo diferencias.
+- [x] `agent-os/legal/06-propuesta-de-cambios-en-la-app.md`: una fila en el Registro («Seguridad y acceso a datos», estado «anotado») y marcar L-07-01, L-07-02, L-07-05, L-07-19 y L-07-20 (parte) como hechas en la sección 16. Si 10.11 o 10.12 se rechazan, anotarlos como pendientes.
+- [x] Repaso de `spec.md` contra lo implementado y sección «Lo que cambió al implementar» si hubo diferencias.
 
 Criterio de terminado:
 - Registro de `legal/06` actualizado y spec coherente con el código.
