@@ -5,8 +5,10 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import { MarkdownEditor } from '@/features/global/components/markdown-editor/markdown-editor';
+import { Text } from '@/features/global/components/typography/text/text';
 import { cn } from '@/features/shadcn/utils/cn';
 import { updateStoreLegalContentAction } from '@/features/stores/actions/update-store-legal-content.action';
 import type { StoreLegalEditFormProps } from '@/features/stores/types/store-legal-content.types';
@@ -36,12 +38,12 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
             textareaId="store-legal-content"
             textareaTestId="legal-content-textarea"
             placeholder={t('textareaPlaceholder')}
-            className="flex-1 min-h-0"
-            editorClassName="flex-1"
+            editorClassName="min-h-96"
             labels={{
                 sections: t('sections'),
                 previewButton: t('preview'),
                 previewDialogTitle: t('previewDialogTitle'),
+                previewDialogDescription: t('previewDialogDescription'),
                 previewContents: t('previewContents'),
             }}
             footerStart={
@@ -70,8 +72,8 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
             }
         >
             {showGuide && (
-                <div className="border border-border/60 rounded-md p-3 flex flex-col gap-1.5 bg-muted/20">
-                    <p className="text-xs font-semibold text-foreground">{t('guideTitle')}</p>
+                <BaseSurface variant="muted" rounded="control" padding="sm" className="flex flex-col gap-1.5">
+                    <Text size="caption" tone="foreground" weight="semibold">{t('guideTitle')}</Text>
                     <div className="flex flex-col gap-1 text-xs text-muted-foreground">
                         <span><code className="text-primary font-mono">##</code> {t('guideH2')}</span>
                         <span><code className="text-primary font-mono">###</code> {t('guideH3')}</span>
@@ -83,7 +85,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                         <span><code className="text-primary font-mono">{'| Col | Col |'}</code> → {t('guideTable')}</span>
                         <span className="text-muted-foreground/60 pl-2">+ <code className="font-mono">{'|---|---|'}</code> {t('guideTableNote')}</span>
                     </div>
-                </div>
+                </BaseSurface>
             )}
         </MarkdownEditor>
     );

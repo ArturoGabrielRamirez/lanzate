@@ -1,5 +1,5 @@
+import { parseListPagination } from '@/features/global/utils/parse-list-pagination';
 import {
-    BRANCH_DEFAULT_PAGE,
     BRANCH_DEFAULT_PAGE_SIZE,
     BRANCH_DEFAULT_SORT,
 } from '@/features/stores/constants';
@@ -26,18 +26,10 @@ export function parseBranchQueryParams(
 
     const sortOrder = sortOrderPart === 'asc' ? 'asc' : 'desc';
 
-    const pageRaw =
-        typeof searchParams.page === 'string'
-            ? parseInt(searchParams.page, 10)
-            : BRANCH_DEFAULT_PAGE;
-    const page = !isNaN(pageRaw) && pageRaw > 0 ? pageRaw : BRANCH_DEFAULT_PAGE;
-
-    const pageSizeRaw =
-        typeof searchParams.pageSize === 'string'
-            ? parseInt(searchParams.pageSize, 10)
-            : BRANCH_DEFAULT_PAGE_SIZE;
-    const pageSize =
-        !isNaN(pageSizeRaw) && pageSizeRaw > 0 ? pageSizeRaw : BRANCH_DEFAULT_PAGE_SIZE;
-
-    return { search, sortBy, sortOrder, page, pageSize };
+    return {
+        search,
+        sortBy,
+        sortOrder,
+        ...parseListPagination(searchParams, BRANCH_DEFAULT_PAGE_SIZE),
+    };
 }

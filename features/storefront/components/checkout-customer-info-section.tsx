@@ -3,7 +3,7 @@
 import { Mail, Phone, User } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { StorefrontInputField } from '@/features/storefront/components/storefront-input-field'
+import { StorefrontInputField } from '@/features/storefront/components/ui/storefront-input-field'
 
 export function CheckoutCustomerInfoSection() {
   const t = useTranslations('storefront.checkout')

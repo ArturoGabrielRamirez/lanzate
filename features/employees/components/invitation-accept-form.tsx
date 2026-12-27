@@ -20,6 +20,8 @@ import { ROLE_LABELS } from '@/features/employees/constants';
 import type { InvitationAcceptFormProps } from '@/features/employees/types';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
+import { Title } from '@/features/global/components/typography/title/title';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { StatusPageShell } from '@/features/landing/components/industrial/status-page-shell';
 
@@ -70,8 +72,8 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
             <Store className="size-8 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">{invitation.store.name}</h1>
-            <p className="mt-1 text-muted-foreground">{pageTitle}</p>
+            <Title as="h1" size="md">{invitation.store.name}</Title>
+            <Text size="inherit" tone="muted" className="mt-1">{pageTitle}</Text>
           </div>
         </div>
 
@@ -89,9 +91,9 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
           </div>
         </div>
 
-        <p className="mb-6 text-center text-sm text-muted-foreground">
+        <Text size="xs" align="center" className="mb-6">
           {tAccept('acceptDescription', { storeName: invitation.store.name })}
-        </p>
+        </Text>
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button

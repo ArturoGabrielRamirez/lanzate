@@ -9,8 +9,10 @@ import { toast } from "sonner";
 import { unlinkIdentityAction } from "@/features/auth/actions/unlink-identity.action";
 import type { ConnectedAccountsViewProps } from "@/features/auth/types/components";
 import { Button } from "@/features/global/components/button/button";
-import { FacebookLogo } from "@/features/global/components/icons";
-import { GoogleLogo } from "@/features/global/components/icons";
+import { FacebookLogo, GoogleLogo } from "@/features/global/components/icons";
+import { Item } from "@/features/global/components/item/item";
+import { SettingsSection } from "@/features/global/components/settings-section";
+import { formatDisplayDate } from "@/features/global/utils";
 
 import type { UserIdentity } from "@supabase/supabase-js";
 
@@ -55,13 +57,13 @@ export function ConnectedAccountsView({ identities }: ConnectedAccountsViewProps
 
   const getProviderIcon = (provider: string) => {
     if (provider === "google") {
-      return <GoogleLogo className="h-5 w-5 shrink-0" />;
+      return <GoogleLogo />;
     }
     if (provider === "facebook") {
-      return <FacebookLogo className="h-5 w-5 shrink-0" />;
+      return <FacebookLogo />;
     }
     // email and any other providers
-    return <Mail className="h-5 w-5 shrink-0 text-muted-foreground" />;
+    return <Mail />;
   };
 
   const getProviderDisplayName = (provider: string): string => {
@@ -71,41 +73,41 @@ export function ConnectedAccountsView({ identities }: ConnectedAccountsViewProps
   };
 
   return (
-    <ul className="space-y-3">
+    <SettingsSection tag={t("tag")} title={t("title")} description={t("description")}>
       {identities.map((identity) => {
         const isEmail = identity.provider === "email";
         const isThisButtonPending = isPending && pendingIdentityId === identity.id;
         const isUnlinkDisabled = isOnlyIdentity || isPending;
+        const identityEmail = typeof identity.identity_data?.email === "string" ? identity.identity_data.email : "";
 
         return (
-          <li
+          <Item
             key={identity.id}
-            className="flex items-center justify-between gap-4 rounded-lg border p-3"
-          >
-            <div className="flex items-center gap-3">
-              {getProviderIcon(identity.provider)}
-              <span className="text-sm font-medium">
-                {getProviderDisplayName(identity.provider)}
-              </span>
-            </div>
-
-            {!isEmail && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isUnlinkDisabled}
-                onClick={() => handleUnlink(identity)}
-                title={isOnlyIdentity ? t("messages.cannotUnlinkLast") : undefined}
-              >
-                {isThisButtonPending
-                  ? t("messages.unlinkLoading")
-                  : t("actions.unlink")}
-              </Button>
-            )}
-          </li>
+            variant="ghost"
+            rounded="none"
+            padding="none"
+            size="sm"
+            icon={getProviderIcon(identity.provider)}
+            iconVariant="outline" iconSize="xs" iconRounded="control"
+            label={getProviderDisplayName(identity.provider)}
+            description={t("connectedSince", { email: identityEmail, date: formatDisplayDate(identity.created_at) })}
+            suffix={
+              !isEmail ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  disabled={isUnlinkDisabled}
+                  onClick={() => handleUnlink(identity)}
+                  tooltip={isOnlyIdentity ? t("messages.cannotUnlinkLast") : undefined}
+                >
+                  {isThisButtonPending ? t("messages.unlinkLoading") : t("actions.unlink")}
+                </Button>
+              ) : undefined
+            }
+          />
         );
       })}
-    </ul>
+    </SettingsSection>
   );
 }

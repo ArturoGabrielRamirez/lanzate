@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl';
 
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { Link } from '@/i18n/navigation';
 
 export function QuotaExhaustedView() {
@@ -22,12 +23,12 @@ export function QuotaExhaustedView() {
       <NaviMascot state="error" size={80} />
 
       <div className="space-y-2">
-        <p className="font-semibold text-sm text-foreground">
+        <Text size="xs" tone="foreground" weight="semibold">
           {t('quotaExhausted')}
-        </p>
-        <p className="text-xs text-muted-foreground">
+        </Text>
+        <Text size="caption">
           {t('quotaExhaustedDescription')}
-        </p>
+        </Text>
       </div>
 
       <Button asChild variant="default" size="sm">

@@ -16,3 +16,13 @@ export type {
   ActivityLogFiltersProps,
   HistoryPageProps,
 } from '@/features/activity-log/types/activity-log.types';
+
+export type {
+  ActivityLogFilters,
+  ActivityLogCsvColumn,
+  ActivityLogTranslator,
+  LoadedActivityLogPage,
+  ActivityLogFooterProps,
+  ActivityLogExportButtonProps,
+  ActivityLogSkeletonProps,
+} from '@/features/activity-log/types/activity-log-export.types';

@@ -1,67 +1,26 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
-
+import { usePosStartup } from '@/features/sales/hooks/use-pos-startup'
 import type { PosBranch, PosBranchesStatus, UsePosBranchesStateResult } from '@/features/sales/types/pos.types'
-import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
-
-interface PosBranchesState {
-  /** The store this state belongs to: another store's list is never shown. */
-  storeId: string | null
-  status: PosBranchesStatus
-  branches: PosBranch[]
-}
-
-const IDLE: PosBranchesState = { storeId: null, status: 'idle', branches: [] }
 
 /**
  * Use POS Branches State
  *
  * Active branches of the store, plus whether the load finished (`ready`) or
- * failed (`error`) and a way to retry. `idle` without a store.
+ * failed (`error`) and a way to retry. `idle` without a store. They come from the POS startup
+ * (`PosStartupProvider`), so this hook asks for nothing; `reload` asks the server for the
+ * branches part only. Another store's list is never shown, and a failed retry keeps the list.
  */
 export function usePosBranchesState(storeId: string | undefined): UsePosBranchesStateResult {
-  const [state, setState] = useState<PosBranchesState>(IDLE)
-  const [reloadKey, setReloadKey] = useState(0)
+  const { storeData, reloadBranches } = usePosStartup()
 
-  useEffect(() => {
-    if (!storeId) {
-      setState(IDLE)
-      return
-    }
-    let cancelled = false
-    setState((prev) => ({ storeId, status: 'loading', branches: prev.storeId === storeId ? prev.branches : [] }))
-    getStoreBranchesAction(storeId)
-      .then((result) => {
-        if (cancelled) return
-        if (result.hasError || !result.payload) {
-          setState((prev) => ({ storeId, status: 'error', branches: prev.storeId === storeId ? prev.branches : [] }))
-          return
-        }
-        setState({
-          storeId,
-          status: 'ready',
-          branches: result.payload.map((b) => ({
-            id: b.id,
-            name: b.name,
-            isMain: b.isMain,
-            supportsDelivery: b.supportsDelivery,
-            supportsPickup: b.supportsPickup,
-          })),
-        })
-      })
-      .catch(() => {
-        if (!cancelled) setState((prev) => ({ storeId, status: 'error', branches: prev.storeId === storeId ? prev.branches : [] }))
-      })
-    return () => { cancelled = true }
-  }, [storeId, reloadKey])
+  if (!storeId) return { branches: [], status: 'idle', reload: reloadBranches }
+  // The data of another store (one render, before the provider switches) is never shown
+  if (!storeData || storeData.storeId !== storeId) return { branches: [], status: 'loading', reload: reloadBranches }
 
-  const reload = useCallback(() => setReloadKey((k) => k + 1), [])
-
-  // A state left from another store (one render, before the effect resets it) is never shown
-  if (!storeId) return { branches: [], status: 'idle', reload }
-  if (state.storeId !== storeId) return { branches: [], status: 'loading', reload }
-  return { branches: state.branches, status: state.status, reload }
+  const status: PosBranchesStatus =
+    storeData.status === 'loading' ? 'loading' : storeData.status === 'error' ? 'error' : storeData.branchesStatus
+  return { branches: storeData.branches, status, reload: reloadBranches }
 }
 
 /**

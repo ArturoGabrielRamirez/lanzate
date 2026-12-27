@@ -1,18 +1,18 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { Button } from "@/features/global/components/button/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/features/global/components/dialog/dialog";
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/features/global/components/dialog/dialog";
+import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import { InputField } from "@/features/global/components/form/input-field";
 import { SelectField } from "@/features/global/components/form/select-field";
 import { SwitchField } from "@/features/global/components/form/switch-field";
-import { Spinner } from "@/features/global/components/spinner/spinner";
+import { Text } from "@/features/global/components/typography/text/text";
 import { createStoreThemeAction } from "@/features/stores/actions/create-store-theme.action";
 import { updateStoreThemeAction } from "@/features/stores/actions/update-store-theme.action";
 import { StoreThemeColorField } from "@/features/stores/components/settings/appearance/store-theme-color-field";
@@ -99,14 +99,15 @@ export function StoreThemeEditorDialog({
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange} responsive="drawer-mobile">
-            <DialogContent size="md" className="overflow-hidden flex flex-col max-h-[90vh]">
-                <DialogHeader className="px-4 pt-4 pb-2 shrink-0">
+            <DialogContent size="md" scroll="own">
+                <DialogHeader className="pt-4 pb-2 shrink-0 max-lg:px-4">
                     <DialogTitle>
                         {isEditing ? t('titleEdit', { name: theme?.name }) : t('titleCreate')}
                     </DialogTitle>
+                    <DialogDescription>{t('description')}</DialogDescription>
                 </DialogHeader>
 
-                <div className="flex-1 overflow-y-auto px-4 pb-4">
+                <div className="flex-1 overflow-y-auto pb-4 max-lg:px-4">
                     <FormProvider {...methods}>
                         <form
                             id="theme-editor-form"
@@ -121,12 +122,12 @@ export function StoreThemeEditorDialog({
                             />
 
                             <div className="space-y-3">
-                                <p className="text-sm font-medium">{t('colorsSection')}</p>
-                                <div className="space-y-2 rounded-lg border border-border p-3">
+                                <Text size="xs" tone="inherit" weight="medium">{t('colorsSection')}</Text>
+                                <BaseSurface variant="muted" rounded="control" padding="sm" className="space-y-2">
                                     <StoreThemeColorField name="primaryColor" label={t('primaryColorLabel')} />
                                     <StoreThemeColorField name="backgroundColor" label={t('bgColorLabel')} />
                                     <StoreThemeColorField name="textColor" label={t('textColorLabel')} />
-                                </div>
+                                </BaseSurface>
                             </div>
 
                             <SelectField
@@ -147,7 +148,7 @@ export function StoreThemeEditorDialog({
                                 options={THEME_HEADER_LAYOUT_OPTIONS}
                             />
 
-                            <div className="space-y-3 rounded-lg border border-border p-3">
+                            <BaseSurface variant="muted" rounded="control" padding="sm" className="space-y-3">
                                 <SwitchField
                                     name="showHeaderLogo"
                                     label={t('showHeaderLogo')}
@@ -156,28 +157,19 @@ export function StoreThemeEditorDialog({
                                     name="showFooter"
                                     label={t('showFooter')}
                                 />
-                            </div>
+                            </BaseSurface>
                         </form>
                     </FormProvider>
                 </div>
 
-                <div className="shrink-0 flex justify-end gap-2 border-t border-border px-4 py-3">
-                    <Button
-                        variant="destructive"
-                        onClick={() => handleOpenChange(false)}
-                        startIcon={<ArrowLeft className="size-4" />}
-                    >
-                        {t('cancelButton')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="theme-editor-form"
-                        disabled={isPending}
-                    >
-                        {isPending && <Spinner size="sm" />}
-                        {isEditing ? t('saveButton') : t('createButton')}
-                    </Button>
-                </div>
+                <DialogFormFooter
+                    submit={isEditing ? "save" : "create"}
+                    submitLabel={isEditing ? t('saveButton') : t('createButton')}
+                    submitForm="theme-editor-form"
+                    cancelLabel={t('cancelButton')}
+                    onCancel={() => handleOpenChange(false)}
+                    isPending={isPending}
+                />
             </DialogContent>
         </Dialog>
     );

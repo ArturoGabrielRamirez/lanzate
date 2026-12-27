@@ -13,8 +13,12 @@ export interface FixedNavLabels {
 }
 
 export interface SubNavLabels {
-  home: string
-  all: string
+  /**
+   * The first entry of each section repeats the section's name from the top nav
+   * ("Mi tienda", "Productos"...), so the sidebar and the tabs read the same.
+   */
+  myStore: string
+  products: string
   categories: string
   branches: string
   employees: string
@@ -24,6 +28,8 @@ export interface SubNavLabels {
    * registers (the unused `StoreAdminSidebar`) never shows it unfiltered.
    */
   cashRegisters?: string
+  /** "Historial de turnos" (operations). Optional for the same reason as `cashRegisters`. */
+  cashShifts?: string
   suppliers: string
   supplierOrders: string
   expiry: string
@@ -31,12 +37,25 @@ export interface SubNavLabels {
   promotions: string
   general: string
   payments: string
-  mpAccount: string
+  shipping: string
   pos: string
   alerts: string
   appearance: string
   legal: string
   danger: string
+  /** Group headings of the settings sidebar ("Tienda", "Ventas", "Avisos"). */
+  groupStore: string
+  groupSales: string
+  groupNotices: string
+  /**
+   * "Analíticas" and "Balance" (analytics), "Órdenes" and "Historial" (each one
+   * the only entry of its section). Optional for the same reason as
+   * `cashRegisters`: without them `getSubNavButtons` builds none of those entries.
+   */
+  analytics?: string
+  balance?: string
+  orders?: string
+  history?: string
 }
 
 export interface QuickActionLabels {
@@ -48,4 +67,16 @@ export interface QuickActionLabels {
   addSupplier: string
   newSupplierOrder: string
   exportHistory: string
+}
+
+/** Labels of the store's floating toolbar (mobile nav). */
+export interface StoreFloatingNavLabels {
+  myStore: string;
+  products: string;
+  orders: string;
+  history: string;
+  analytics: string;
+  settings: string;
+  newSale: string;
+  subNav: SubNavLabels;
 }

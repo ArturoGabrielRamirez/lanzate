@@ -34,6 +34,9 @@ export interface EditVariantDialogProps {
   productId: string;
   trigger?: React.ReactNode;
   onSuccess?: () => void;
+  /** Controlled mode, for a row action that opens the dialog without a trigger. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /** Data fetched from DB and passed into the form */

@@ -23,6 +23,7 @@ import * as yup from 'yup';
 import { PRODUCT_DEFAULT_STATUS } from '@/features/products/constants';
 import { PRODUCT_VALIDATION_MESSAGES as V } from '@/features/products/constants/messages';
 import {
+  FILE_TYPE_PATTERN,
   nameField,
   descriptionField,
   slugField,
@@ -167,7 +168,7 @@ export const productConfigSchema = yup.object({
     then: (schema) => schema.shape({
       downloadUrl: urlField.required(V.DOWNLOAD_URL_REQUIRED),
       fileName: yup.string().min(1).max(255).required(),
-      fileType: yup.string().matches(/^[a-z0-9\/]+$/, V.FILE_TYPE_INVALID).required(),
+      fileType: yup.string().matches(FILE_TYPE_PATTERN, V.FILE_TYPE_INVALID).required(),
       fileSize: yup.number().positive().required(V.FILE_SIZE_REQUIRED),
       downloadLimit: yup.number().integer().min(1).optional(),
     }).required(V.DIGITAL_FIELDS_REQUIRED),

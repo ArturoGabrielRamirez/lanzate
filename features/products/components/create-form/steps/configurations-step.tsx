@@ -37,8 +37,12 @@ export function ConfigurationsStep({ isEditing = false }: { isEditing?: boolean 
     <div className="space-y-6 p-4">
       <div className={`grid grid-cols-1 gap-3 ${isEditing ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         <Item
+          rounded="none"
+          iconRounded="none"
+          hoverCorners
+          size="sm"
+          padding="sm"
           layout="horizontal"
-          size="md"
           icon={<Star className="h-5 w-5" />}
           iconVariant="primary"
           label={t("featuredLabel")}
@@ -49,8 +53,12 @@ export function ConfigurationsStep({ isEditing = false }: { isEditing?: boolean 
           onClick={() => handleConfigChange("isFeatured", !isFeatured)}
         />
         <Item
+          rounded="none"
+          iconRounded="none"
+          hoverCorners
+          size="sm"
+          padding="sm"
           layout="horizontal"
-          size="md"
           icon={<Sparkles className="h-5 w-5" />}
           iconVariant="primary"
           label={t("isNewLabel")}
@@ -62,8 +70,12 @@ export function ConfigurationsStep({ isEditing = false }: { isEditing?: boolean 
         />
         {isEditing && (
           <Item
+            rounded="none"
+            iconRounded="none"
+            hoverCorners
+            size="sm"
+            padding="sm"
             layout="horizontal"
-            size="md"
             icon={<Megaphone className="h-5 w-5" />}
             iconVariant="primary"
             label={t("allowPromotionsLabel")}

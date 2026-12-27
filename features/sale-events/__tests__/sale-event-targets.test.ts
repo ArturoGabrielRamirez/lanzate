@@ -88,13 +88,14 @@ describe('sale event schema — targets', () => {
     discountType: 'PERCENTAGE',
     value: 20,
     scope: 'SPECIFIC_PRODUCTS',
-    startAt: new Date('2026-10-01T00:00:00Z'),
+    // Calendar dates since D6 ('YYYY-MM-DD'), not Date objects
+    startAt: '2026-10-01',
     endAt: null,
   }
 
   it('rejects specific products without products or variants', async () => {
     await expect(
-      createSaleEventSchema.validate({ ...base, productIds: [], variantIds: [] }, { abortEarly: false, stripUnknown: true }),
+      createSaleEventSchema.validate({ ...base, productIds: [], variantIds: [] }, { stripUnknown: true }),
     ).rejects.toThrow('Seleccioná al menos un producto o una variante')
   })
 

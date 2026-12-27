@@ -69,7 +69,7 @@ describe('StaleShiftsHomeCard', () => {
     const view = await renderCard(STALE);
     const links = view.getAllByRole('link') as HTMLAnchorElement[];
     expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      expect.arrayContaining([expect.stringMatching(/\/stores\/tienda\/operations\/cash-registers\/shifts\/stale-1$/)]),
+      expect.arrayContaining([expect.stringMatching(/\/stores\/tienda\/operations\/cash-shifts\/stale-1$/)]),
     );
   });
 

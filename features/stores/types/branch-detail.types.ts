@@ -29,6 +29,27 @@ export interface BranchTopProductItem {
     hasOutOfStock: boolean;  // any variant has quantity === 0
 }
 
+/** A product of the branch as a row of the "Stock" section: its units and whether it is low or out of stock. */
+export interface BranchInventoryRow {
+    productId: string;
+    name: string;
+    status: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+    units: number;
+}
+
+/** A row of the summary version of the "Stock" section. */
+export interface BranchInventorySummaryItem {
+    key: 'totalUnits' | 'topProduct' | 'stockState';
+    label: string;
+    value: string;
+    /** Greys the value: nothing to pay attention to. */
+    muted?: boolean;
+}
+
+export type BranchInventoryView =
+    | { mode: 'table'; rows: BranchInventoryRow[] }
+    | { mode: 'summary'; items: BranchInventorySummaryItem[] };
+
 export interface GetBranchTopProductsInput {
     branchId: string;
     limit?: number;
@@ -51,19 +72,78 @@ export interface BranchDetailPageProps {
     params: Promise<{ subdomain: string; branchId: string; locale: string }>;
 }
 
-export interface BranchDetailHeaderProps {
-    branch: SerializedBranch;
-    subdomain: string;
-}
-
 export interface BranchDetailContentProps {
     branch: SerializedBranch;
     storeId: string;
+    /** The viewer supervises cash registers (owner or `can_supervise_cash_registers`): the cash card lists the shifts. */
+    canSeeCashShifts: boolean;
+    /** Name of the store the branch belongs to, shown in the strip of the summary card. */
+    storeName: string;
     subdomain: string;
 }
 
-export interface BranchEmployeesInfoCardProps {
+export interface BuildBranchSummaryInput {
+    branch: SerializedBranch;
+    storeName: string;
+    stockSummary: BranchStockSummaryData;
+    /** Enabled payment methods of the branch. */
+    paymentMethodCount: number;
+}
+
+export interface BranchSummaryFetcherProps {
+    branch: SerializedBranch;
+    storeName: string;
+}
+
+/** A shift of a register of the branch, as the cash card lists it. */
+export interface BranchCashShiftRow {
+    id: string;
+    status: 'OPEN' | 'CLOSED' | 'CONFLICT';
+    openedAt: Date;
+    closedAt: Date | null;
+    registerName: string;
+    /** `null` for an anonymized or unknown cashier. */
+    cashierName: string | null;
+}
+
+export interface BranchCashSummary {
+    /** How the store works with cash registers (`DISABLED` = "Sin cajas"). */
+    mode: 'DISABLED' | 'OPTIONAL' | 'REQUIRED';
+    /** Active registers of this branch. */
+    registerCount: number;
+    shifts: BranchCashShiftRow[];
+}
+
+/** A row of the cash card of the branch detail. */
+export interface BranchCashRow {
+    key: string;
+    label: string;
+    value: string;
+    /** Greys the value: nothing to show. */
+    muted?: boolean;
+}
+
+export interface BranchCashView {
+    stateRows: BranchCashRow[];
+    shiftRows: BranchCashRow[];
+}
+
+export interface BranchCashCardProps {
+    branchId: string;
+    storeId: string;
     subdomain: string;
+    /** The viewer supervises cash registers: only then are the shifts listed. */
+    canSeeShifts: boolean;
+}
+
+export interface BranchEmployeesItemProps {
+    subdomain: string;
+    /** The viewer can manage employees: only then does the row have the pencil to the employees page. */
+    canManage: boolean;
+    label: string;
+    value: string;
+    /** Tooltip and accessible name of the pencil. */
+    tooltip: string;
 }
 
 export interface BranchDetailInfoFetcherProps {
@@ -76,7 +156,7 @@ export interface BranchDetailsCardProps {
     branch: SerializedBranch;
     storeId: string;
     subdomain: string;
-    subheaderSlot: ReactNode;
+    subheaderSlot?: ReactNode;
 }
 
 export interface BranchHeroCardProps {
@@ -126,7 +206,6 @@ export interface BranchActivityTimelineBarProps {
     visibleHours: BranchActivityHour[];
     activeHour: number;
     progress: number;
-    onHourClick: () => void;
 }
 
 export interface TimelineOrderRowProps {
@@ -159,10 +238,6 @@ export interface BranchActivityLogFetcherProps {
     branchId: string;
     storeId: string;
     subdomain: string;
-}
-
-export interface BranchOpeningHoursCardProps {
-  openingHours: unknown;
 }
 
 export interface BranchDeleteButtonProps {

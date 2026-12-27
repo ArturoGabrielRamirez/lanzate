@@ -7,6 +7,7 @@ import { Controller } from 'react-hook-form'
 import { MediaGrid } from '@/features/global/components/media/gallery/media-grid'
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone'
 import { MediaManagerDialogs } from '@/features/global/components/media/media-manager-dialogs'
+import { Text } from '@/features/global/components/typography/text/text'
 import { useMediaManager } from '@/features/global/hooks/media/use-media-manager'
 import type {
   MediaFieldProps,
@@ -142,7 +143,7 @@ export function MediaField({
   return (
     <div className="flex flex-col gap-2">
       {label && <Label className="text-sm font-medium">{label}</Label>}
-      {description && <p className="text-xs text-muted-foreground">{description}</p>}
+      {description && <Text size="caption">{description}</Text>}
 
       <Controller
         name={name}

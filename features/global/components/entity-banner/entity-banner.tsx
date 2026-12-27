@@ -7,7 +7,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { Camera, MoreHorizontal } from "lucide-react";
+import { Camera } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -26,14 +26,6 @@ import { Title } from "@/features/global/components/typography/title/title";
 import { useCompactScrollGuard } from "@/features/global/hooks/use-compact-scroll-guard";
 import { type AvatarSize } from "@/features/global/types/avatar.types";
 import { type EntityBannerProps } from "@/features/global/types/entity-banner.types";
-import {
-  DrawerClose,
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/features/shadcn/components/ui/drawer";
 import { cn } from "@/features/shadcn/utils/cn";
 
 function EntityBanner({
@@ -55,7 +47,6 @@ function EntityBanner({
   description,
   titleNode,
   descriptionNode,
-  actionItems,
   actions,
   coverSrc,
   coverAlt,
@@ -148,8 +139,6 @@ function EntityBanner({
     lg: "md:h-14 md:w-14 md:min-h-14 md:min-w-14",
     xl: "md:h-20 md:w-20 md:min-h-20 md:min-w-20",
   };
-  const hasActionItems = !!actionItems?.length;
-  const hasActions = hasActionItems || !!actions;
 
   const avatarEl = hasAvatar ? (
     <Avatar
@@ -212,6 +201,7 @@ function EntityBanner({
     <div className="relative group/avatar shrink-0">
       {resolvedAvatar}
       {/* Desktop: full hover overlay */}
+      {/* Exception: surface laid over the avatar to edit it, not a labelled button */}
       <button
         type="button"
         onClick={onEditAvatar}
@@ -221,6 +211,7 @@ function EntityBanner({
         <Camera className="h-4 w-4 text-white opacity-0 transition-opacity group-hover/avatar:opacity-100" />
       </button>
       {/* Mobile: tappable area + camera badge indicator at corner */}
+      {/* Exception: surface laid over the avatar to edit it, not a labelled button */}
       <button
         type="button"
         onClick={onEditAvatar}
@@ -282,25 +273,18 @@ function EntityBanner({
 
         {onEditCover && (
           <>
-            {/* Mobile: circular camera button, always visible */}
-            <button
+            {/* Camera only on mobile (always visible); icon and text on desktop, shown while hovering the cover */}
+            <Button
               type="button"
+              size="field"
+              hideTextOnMobile
+              startIcon={<Camera />}
               onClick={onEditCover}
-              className="md:hidden absolute top-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm"
               aria-label={t("editCover")}
+              className="absolute top-2 right-2 z-20 md:opacity-0 md:group-hover/cover:opacity-100"
             >
-              <Camera className="h-4 w-4" />
-            </button>
-            {/* Desktop: text pill on hover */}
-            <button
-              type="button"
-              onClick={onEditCover}
-              className="hidden md:flex absolute top-2 right-2 z-20 items-center gap-1.5 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white opacity-0 transition-opacity group-hover/cover:opacity-100"
-              aria-label={t("editCover")}
-            >
-              <Camera className="h-3.5 w-3.5" />
               {t("editCover")}
-            </button>
+            </Button>
           </>
         )}
 
@@ -356,7 +340,7 @@ function EntityBanner({
                 (description ? (
                   <Text
                     size="base"
-                    className="truncate not-first:mt-0 leading-snug text-muted-foreground/90"
+                    truncate leading="snug" className="not-first:mt-0 text-muted-foreground/90"
                   >
                     {description}
                   </Text>
@@ -364,82 +348,15 @@ function EntityBanner({
             </div>
           </div>
 
-          {hasActions ? (
-            <>
-              {hasActionItems ? (
-                <>
-                  <div
-                    className={cn(
-                      "hidden md:flex",
-                      entityBannerActionsVariants(),
-                      actionsClassName,
-                    )}
-                  >
-                    {actionItems.map((item) => (
-                      <Button
-                        key={item.label}
-                        variant={item.buttonProps?.variant ?? "outline"}
-                        size="icon"
-                        rounded
-                        tooltip={item.tooltip ?? item.label}
-                        aria-label={item.label}
-                        {...item.buttonProps}
-                      >
-                        {item.icon}
-                      </Button>
-                    ))}
-                  </div>
-
-                  <div className="md:hidden">
-                    <Drawer>
-                      <DrawerTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          rounded
-                          noTooltip
-                          aria-label={t("openActions")}
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DrawerTrigger>
-                      <DrawerContent className="px-4 pb-4">
-                        <DrawerHeader className="px-0">
-                          <DrawerTitle>{t("actions")}</DrawerTitle>
-                        </DrawerHeader>
-                        <div className="flex flex-col gap-2">
-                          {actionItems.map((item) => (
-                            <DrawerClose asChild key={`drawer-${item.label}`}>
-                              <Button
-                                variant={item.buttonProps?.variant ?? "outline"}
-                                className={cn(
-                                  "w-full justify-start",
-                                  item.buttonProps?.className,
-                                )}
-                                startIcon={item.icon}
-                                noTooltip
-                                {...item.buttonProps}
-                              >
-                                {item.label}
-                              </Button>
-                            </DrawerClose>
-                          ))}
-                        </div>
-                      </DrawerContent>
-                    </Drawer>
-                  </div>
-                </>
-              ) : (
-                <div
-                  className={cn(
-                    entityBannerActionsVariants(),
-                    actionsClassName,
-                  )}
-                >
-                  {actions}
-                </div>
+          {actions ? (
+            <div
+              className={cn(
+                entityBannerActionsVariants(),
+                actionsClassName,
               )}
-            </>
+            >
+              {actions}
+            </div>
           ) : null}
         </div>
       </motion.div>

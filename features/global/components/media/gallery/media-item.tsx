@@ -166,6 +166,7 @@ export function MediaItem({
           {hasMenu && (
             <PopoverDrawer
               title={t('moreActions')}
+              description={t('moreActionsDescription')}
               closeLabel={t('close')}
               contentClassName="w-56"
               trigger={

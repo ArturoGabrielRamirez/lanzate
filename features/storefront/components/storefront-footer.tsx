@@ -14,15 +14,16 @@ import { StoreLegalDocType } from '@prisma/client';
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
-import { Container } from '@/features/global/components/container';
-import { Text } from '@/features/global/components/typography/text/text';
 import { LegalContentDialog } from '@/features/storefront/components/legal-content-dialog';
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container';
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link';
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text';
+import { STOREFRONT_WITHDRAWAL_ROUTE } from '@/features/storefront/constants';
+import { STOREFRONT_MUTED_TEXT_COLOR } from '@/features/storefront/constants/storefront-ui.constants';
 import type { StorefrontFooterProps } from '@/features/storefront/types/storefront.types';
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action';
 import { getStoreLegalContentAction } from '@/features/stores/actions/get-store-legal-content.action';
 import { getTodaySchedule, isOpenNow, parseOpeningHours } from '@/features/stores/utils/opening-hours.utils';
-
-const MUTED_TEXT = 'color-mix(in srgb, var(--sf-text) 70%, transparent)';
 
 export async function StorefrontFooter({ store }: StorefrontFooterProps) {
     const t = await getTranslations('storefront.footer');
@@ -51,28 +52,28 @@ export async function StorefrontFooter({ store }: StorefrontFooterProps) {
                 borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
             }}
         >
-            <Container innerClassName="py-10">
+            <StorefrontContainer innerClassName="py-10">
                 {hasTopRow && (
                     <div className="grid gap-8 pb-8 sm:grid-cols-2">
                         {hasContactInfo && mainBranch && (
                             <div className="flex flex-col gap-2">
-                                <Text size="sm" className="font-semibold" style={{ color: 'var(--sf-text)' }}>
+                                <StorefrontText size="sm" className="font-semibold">
                                     {t('contactHeading')}
-                                </Text>
+                                </StorefrontText>
                                 {mainBranch.phone && (
-                                    <div className="flex items-center gap-2 text-sm" style={{ color: MUTED_TEXT }}>
+                                    <div className="flex items-center gap-2 text-sm" style={{ color: STOREFRONT_MUTED_TEXT_COLOR }}>
                                         <Phone className="h-4 w-4 shrink-0" />
                                         <span>{mainBranch.phone}</span>
                                     </div>
                                 )}
                                 {mainBranch.email && (
-                                    <div className="flex items-center gap-2 text-sm" style={{ color: MUTED_TEXT }}>
+                                    <div className="flex items-center gap-2 text-sm" style={{ color: STOREFRONT_MUTED_TEXT_COLOR }}>
                                         <Mail className="h-4 w-4 shrink-0" />
                                         <span>{mainBranch.email}</span>
                                     </div>
                                 )}
                                 {mainBranch.address && (
-                                    <div className="flex items-center gap-2 text-sm" style={{ color: MUTED_TEXT }}>
+                                    <div className="flex items-center gap-2 text-sm" style={{ color: STOREFRONT_MUTED_TEXT_COLOR }}>
                                         <MapPin className="h-4 w-4 shrink-0" />
                                         <span>{mainBranch.address}</span>
                                     </div>
@@ -82,10 +83,10 @@ export async function StorefrontFooter({ store }: StorefrontFooterProps) {
 
                         {hasHoursInfo && openingHours && (
                             <div className="flex flex-col gap-2">
-                                <Text size="sm" className="font-semibold" style={{ color: 'var(--sf-text)' }}>
+                                <StorefrontText size="sm" className="font-semibold">
                                     {t('hoursHeading')}
-                                </Text>
-                                <div className="flex items-center gap-2 text-sm" style={{ color: MUTED_TEXT }}>
+                                </StorefrontText>
+                                <div className="flex items-center gap-2 text-sm" style={{ color: STOREFRONT_MUTED_TEXT_COLOR }}>
                                     <Clock className="h-4 w-4 shrink-0" />
                                     {openingHours.isOpen24Hours ? (
                                         <span>{t('open24h')}</span>
@@ -111,19 +112,24 @@ export async function StorefrontFooter({ store }: StorefrontFooterProps) {
                     className={`flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-between ${hasTopRow ? 'border-t pt-6' : ''}`}
                     style={hasTopRow ? { borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' } : undefined}
                 >
-                    <Text size="sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
+                    <StorefrontText size="sm" muted>
                         © {currentYear}{' '}
                         <span className="font-medium" style={{ color: 'var(--sf-text)' }}>
                             {store.name}
                         </span>
                         {t('rights')}
-                    </Text>
+                    </StorefrontText>
 
-                    {legalContent?.content && (
-                        <LegalContentDialog triggerLabel={t('salesTermsLink')} content={legalContent.content} />
-                    )}
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+                        <StorefrontLink href={`/s/${store.subdomain}${STOREFRONT_WITHDRAWAL_ROUTE}`} className="font-normal">
+                            {t('withdrawalLink')}
+                        </StorefrontLink>
+                        {legalContent?.content && (
+                            <LegalContentDialog triggerLabel={t('salesTermsLink')} content={legalContent.content} />
+                        )}
+                    </div>
                 </div>
-            </Container>
+            </StorefrontContainer>
         </footer>
     );
 }

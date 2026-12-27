@@ -1,9 +1,12 @@
+import { RAISED_SURFACE_CLASSNAME } from "@/features/global/components/industrial-card/industrial-card-variants"
 import { cn } from "@/features/shadcn/utils/cn"
 
 import type { ReactNode } from "react"
 
 interface IndustrialTableShellProps {
   children: ReactNode
+  /** `raised` is the detail-page card surface (tinted in light mode), the same as IndustrialCard tone="raised". */
+  tone?: "default" | "raised"
   className?: string
 }
 
@@ -14,9 +17,9 @@ interface IndustrialTableShellProps {
  * (header bottom border, row divide-y); this shell only supplies the outer
  * frame.
  */
-export function IndustrialTableShell({ children, className }: IndustrialTableShellProps) {
+export function IndustrialTableShell({ children, tone = "default", className }: IndustrialTableShellProps) {
   return (
-    <div className={cn("relative border border-border bg-card", className)}>
+    <div className={cn("relative border", tone === "raised" ? RAISED_SURFACE_CLASSNAME : "border-border bg-card", className)}>
       <span aria-hidden="true" className="absolute -top-px -left-px z-10 h-2 w-2 border-t border-l border-primary/60" />
       <span aria-hidden="true" className="absolute -top-px -right-px z-10 h-2 w-2 border-t border-r border-primary/60" />
       <span aria-hidden="true" className="absolute -bottom-px -left-px z-10 h-2 w-2 border-b border-l border-primary/60" />

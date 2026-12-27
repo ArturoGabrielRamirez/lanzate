@@ -17,6 +17,14 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-04 · carga rápida de /new-sale (etapa 4) · menor · `requireAuth` no está cacheado por request
+
+**Qué:** `requireAuth` (`features/auth/utils/require-auth.ts`) hace `getSession` + `getUser()` contra Supabase Auth + la consulta del usuario en la base, y no está envuelto en `React.cache`. Varias páginas y layouts privados lo llaman además de `PrivateShell` (por ejemplo `app/[locale]/(private)/stores/[subdomain]/layout.tsx` y sus páginas de analytics, historial y facturación), así que en esas rutas el costo se paga más de una vez por carga. Contraste: `getStoreAccessContextData` y `getStoreAccessContextByIdData` sí usan `cache()` para deduplicar por pedido.
+**Por qué no bloquea:** es solo latencia, no un error. `/new-sale` no se ve afectada (su página no llama a `requireAuth`), por eso no entra en el trabajo de carga del POS.
+**Qué se decidió:** anotarlo. Envolver `requireAuth` en `React.cache` mejoraría esas pantallas, pero toca el módulo de autenticación (zona compartida) y exige revisar que ninguna acción dependa de que cada llamada vuelva a consultar (las server actions corren cada una en su propio pedido, así que la caché por pedido no las afecta, pero hay que confirmarlo con un test). Se evalúa aparte.
+**Estado:** abierto
+**Fuente:** revisión de la etapa 4 con las skills `vercel-react-best-practices` y `vercel:nextjs` (2026-12-04); `agent-os/specs/2026-12-01-pos-new-sale-fast-load/`.
+
 ## 2026-11-19 · etapa 20 (prueba manual) · menor · POS en "Obligatorio": se ve el POS completo unos segundos antes de saber si hay turno
 
 **Qué:** al refrescar el POS en modo "Obligatorio" sin turno (cajero), durante unos segundos aparece el POS completo (buscador, carrito, últimas ventas) con huecos grises donde van "Sin turno / Abrir caja", y recién después cambia al cartel "Para vender, abrí una caja".

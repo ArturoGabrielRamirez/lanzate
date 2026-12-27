@@ -18,6 +18,7 @@ import { ThemeToggle } from '@/features/layout/components/theme-toggle';
 import { UserAvatarContainer } from '@/features/layout/components/user-avatar-container';
 import { UserAvatarSkeleton } from '@/features/layout/components/user-avatar-skeleton';
 import { AccountNotificationBellContainer } from '@/features/notifications/components';
+import { OfflineStatusIndicator } from '@/features/offline/components/offline-status-indicator';
 import { ONBOARDING_IDS } from '@/features/onboarding/constants/onboarding-ids';
 import { Link } from '@/i18n/navigation';
 
@@ -53,6 +54,8 @@ export function PrivateHeaderNav() {
         <WithShortcut letter="Y">
           <ThemeToggle />
         </WithShortcut>
+        {/* Global offline indicator (pending / synced / rejected), before the bell */}
+        <OfflineStatusIndicator />
         <Suspense fallback={null}>
           <AccountNotificationBellContainer />
         </Suspense>

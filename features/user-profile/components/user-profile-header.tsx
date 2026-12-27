@@ -1,6 +1,6 @@
 'use client';
 
-import { User as UserIcon } from 'lucide-react';
+import { Camera, User as UserIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -9,16 +9,19 @@ import { getCurrentUserAction } from '@/features/auth/actions';
 import { acceptFollowRequestAction } from '@/features/global/actions/accept-follow-request.action';
 import { rejectFollowRequestAction } from '@/features/global/actions/reject-follow-request.action';
 import { Button } from '@/features/global/components/button/button';
-import { EntityBanner } from '@/features/global/components/entity-banner/entity-banner';
 import { MediaSelectorDialog } from '@/features/global/components/media/media-selector-dialog';
 import { NotificationBell } from '@/features/global/components/notification-bell/notification-bell';
 import type { NotificationItem } from '@/features/global/components/notification-bell/notification-bell.types';
+import { SectionHeaderBanner } from '@/features/global/components/section-header/section-header-banner';
+import { SectionHeaderDescription } from '@/features/global/components/section-header/section-header-description';
+import { SectionHeaderTitle } from '@/features/global/components/section-header/section-header-title';
 import { Text } from '@/features/global/components/typography/text/text';
-import { formatAbsoluteDate } from '@/features/global/utils/date-formatting';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { updateAvatarAction } from '@/features/profile/actions/update-avatar.action';
 import { updateBannerAction } from '@/features/profile/actions/update-banner.action';
 import { EditProfileDialog } from '@/features/user-profile/components/edit-profile-dialog';
 import { FollowButton } from '@/features/user-profile/components/follow-button';
+import { SHOW_FOLLOW_REQUESTS_BELL } from '@/features/user-profile/constants';
 import type { UserProfileHeaderProps } from '@/features/user-profile/types';
 import { Link } from '@/i18n/navigation';
 
@@ -27,8 +30,8 @@ export function UserProfileHeader({
   viewerFollow,
   isOwner,
   isAuthenticated,
-  locale,
   pendingFollowRequests,
+  ownerEmail,
 }: UserProfileHeaderProps) {
   const [avatarDialogOpen, setAvatarDialogOpen] = useState(false);
   const [bannerDialogOpen, setBannerDialogOpen] = useState(false);
@@ -39,6 +42,7 @@ export function UserProfileHeader({
   >([]);
   const [oauthFetched, setOauthFetched] = useState(false);
   const t = useTranslations('userProfile.header');
+  const tMessages = useTranslations();
   const [, startTransition] = useTransition();
 
   // Anonymized accounts keep their User row forever (never hard-deleted) —
@@ -47,10 +51,10 @@ export function UserProfileHeader({
   if (user.isAnonymized) {
     return (
       <div className="container mx-auto px-4 py-10 text-center">
-        <Text size="base" className="font-semibold">
+        <Text size="base" weight="semibold">
           {t('deletedAccountTitle')}
         </Text>
-        <Text size="sm" className="text-muted-foreground mt-1">
+        <Text size="sm" weight="normal" tone="muted" className="mt-1">
           {t('deletedAccountBody')}
         </Text>
       </div>
@@ -58,15 +62,13 @@ export function UserProfileHeader({
   }
 
   const displayName = user.displayName ?? user.username;
-  const emailPrefix = user.email.split('@')[0];
-  const initials = emailPrefix
-    .split(/[._-]/)
+  const initials = displayName
+    .split(/[\s._-]+/)
+    .filter(Boolean)
     .map((part: string) => part[0])
     .join('')
     .toUpperCase()
     .slice(0, 2);
-
-  const memberSince = formatAbsoluteDate(user.createdAt, locale);
 
   function handleEditAvatar() {
     if (!oauthFetched) {
@@ -97,7 +99,7 @@ export function UserProfileHeader({
     startTransition(async () => {
       const result = await updateAvatarAction(url);
       if (result.hasError) {
-        toast.error(result.message ?? t('updateAvatarError'));
+        toast.error(translateMessageKey(result.message, tMessages as unknown as (key: string) => string, t('updateAvatarError')));
         setDisplayAvatarUrl(user.avatarUrl ?? null);
       }
     });
@@ -108,7 +110,7 @@ export function UserProfileHeader({
     startTransition(async () => {
       const result = await updateBannerAction(url);
       if (result.hasError) {
-        toast.error(result.message ?? t('updateBannerError'));
+        toast.error(translateMessageKey(result.message, tMessages as unknown as (key: string) => string, t('updateBannerError')));
         setDisplayBannerUrl(user.bannerUrl ?? null);
       }
     });
@@ -147,11 +149,19 @@ export function UserProfileHeader({
       : null;
 
   const actionsNode = isOwner ? (
-    <div className="flex items-center gap-2">
-      <NotificationBell
-        items={notificationItems}
-        count={pendingFollowRequests.length}
-      />
+    <div className="container mx-auto mt-auto flex items-center justify-end gap-2 opacity-50 transition-opacity group-hover:opacity-100">
+      {SHOW_FOLLOW_REQUESTS_BELL && (
+        <NotificationBell items={notificationItems} count={pendingFollowRequests.length} />
+      )}
+      <Button
+        variant="default"
+        size="icon"
+        onClick={() => setBannerDialogOpen(true)}
+        aria-label={t('editCover')}
+        tooltip={t('editCover')}
+      >
+        <Camera className="h-4 w-4" />
+      </Button>
       <EditProfileDialog user={user} />
     </div>
   ) : isAuthenticated ? (
@@ -169,64 +179,24 @@ export function UserProfileHeader({
     </Button>
   );
 
-  const titleNode = (
-    <div className="flex flex-col min-w-0">
-      <span className="text-base font-semibold leading-tight truncate">{displayName}</span>
-      <Text size="xs" className="text-muted-foreground/90 truncate leading-snug">
-        @{user.username}
-      </Text>
-    </div>
-  );
-
-  const descriptionNode = user.profileBio ? (
-    <Text size="xs" className="text-muted-foreground/80 leading-snug mt-0.5 line-clamp-2">
-      {user.profileBio}
-    </Text>
-  ) : undefined;
-
   return (
     <>
-      <EntityBanner
-        size="base"
-        avatarPosition="inside"
+      <SectionHeaderBanner
+        bottomRule
         avatarSrc={displayAvatarUrl ?? undefined}
-        avatarFallback={initials || <UserIcon className="h-6 w-6" />}
+        avatarFallback={initials || <UserIcon className="h-10 w-10" />}
         avatarAlt={displayName}
         coverSrc={displayBannerUrl ?? undefined}
-        titleNode={titleNode}
-        descriptionNode={descriptionNode}
+        titleNode={<SectionHeaderTitle title={displayName} />}
+        descriptionNode={<SectionHeaderDescription>@{user.username}</SectionHeaderDescription>}
         actions={actionsNode}
         onEditAvatar={isOwner ? handleEditAvatar : undefined}
-        onEditCover={isOwner ? () => setBannerDialogOpen(true) : undefined}
-        innerClassName="container mx-auto"
-        className="rounded-none"
-        bannerClassName="rounded-none border-x-0 border-t-0"
       />
 
-      {/* Sub-header info row: location (when enabled) + member since (always) */}
-      {(user.showLocation && user.location) ? (
-        <div className="container mx-auto px-4 pt-3 pb-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <Text size="xs" className="text-muted-foreground">
-            {user.location}
-          </Text>
-          <Text size="xs" className="text-muted-foreground">
-            {t('memberSince', { date: memberSince })}
-          </Text>
-        </div>
-      ) : (
-        <div className="container mx-auto px-4 pt-3 pb-1">
-          <Text size="xs" className="text-muted-foreground">
-            {t('memberSince', { date: memberSince })}
-          </Text>
-        </div>
-      )}
-
-      {/* Bio shown below header on its own line */}
-      {user.profileBio && (
-        <div className="container mx-auto px-4 pb-2">
-          <Text size="sm" className="text-foreground/80">
-            {user.profileBio}
-          </Text>
+      {/* Location (when the person shows it) under the banner; the bio lives in the "Member since" card */}
+      {user.showLocation && user.location && (
+        <div className="container mx-auto flex flex-col gap-1 border-x border-border bg-card px-4 pt-3">
+          <Text size="xs">{user.location}</Text>
         </div>
       )}
 
@@ -237,7 +207,7 @@ export function UserProfileHeader({
           onOpenChange={setAvatarDialogOpen}
           mode="avatar"
           userId={user.id}
-          userEmail={user.email}
+          userEmail={ownerEmail ?? ''}
           oauthAvatars={oauthAvatars}
           currentUrl={displayAvatarUrl}
           onSelect={handleAvatarSelected}
@@ -251,7 +221,7 @@ export function UserProfileHeader({
           onOpenChange={setBannerDialogOpen}
           mode="banner"
           userId={user.id}
-          userEmail={user.email}
+          userEmail={ownerEmail ?? ''}
           currentUrl={displayBannerUrl}
           onSelect={handleBannerSelected}
         />

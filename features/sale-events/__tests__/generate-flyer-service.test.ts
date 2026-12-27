@@ -15,15 +15,15 @@
  * 9. truncateName — names ≤ 40 chars are unchanged
  */
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, mock, vi } from 'bun:test';
 
 // ─── Mocks (must run before imports of the module under test) ─────────────────
 
-vi.mock('satori', () => ({
+mock.module('satori', () => ({
   default: vi.fn().mockResolvedValue('<svg></svg>'),
 }));
 
-vi.mock('@resvg/resvg-js', () => ({
+mock.module('@resvg/resvg-js', () => ({
   Resvg: vi.fn().mockImplementation(() => ({
     render: vi.fn().mockReturnValue({
       asPng: vi.fn().mockReturnValue(Buffer.from('fake-png')),
@@ -31,7 +31,7 @@ vi.mock('@resvg/resvg-js', () => ({
   })),
 }));
 
-vi.mock('node:fs', () => ({
+mock.module('node:fs', () => ({
   readFileSync: vi.fn().mockReturnValue(Buffer.from('fake-font')),
 }));
 

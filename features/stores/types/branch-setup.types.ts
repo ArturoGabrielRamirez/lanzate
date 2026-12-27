@@ -25,8 +25,17 @@ export interface BranchSetupStatus {
     coverImage: string | null;
 }
 
+/**
+ * Which part of the setup checklist is drawn: the dismissible setup cards, only the payment methods
+ * warnings (the Operations home puts them full width under the first product card), or both.
+ */
+export type BranchSetupChecklistPart = 'all' | 'setup' | 'payment';
+
 export interface BranchSetupChecklistProps {
     storeId: string;
+    part?: BranchSetupChecklistPart;
+    /** Already loaded statuses (the Operations home loads them once for both parts); when absent the action is called */
+    statuses?: BranchSetupStatus[];
 }
 
 export interface ChecklistItemConfig {

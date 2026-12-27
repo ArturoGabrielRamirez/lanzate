@@ -7,6 +7,7 @@ import { cn } from "@/features/shadcn/utils/cn";
  * optional full-width section below the grid (e.g. a line-items table).
  */
 export function DetailPageLayout({
+  topSection,
   leftColumn,
   rightColumn,
   bottomSection,
@@ -14,6 +15,7 @@ export function DetailPageLayout({
 }: DetailPageLayoutProps) {
   return (
     <div className={cn("flex flex-col gap-5 @container", className)}>
+      {topSection}
       <div className="grid grid-cols-1 xl:grid-cols-[1.4fr_1.1fr] gap-4 xl:gap-6">
         {leftColumn}
         <div className="flex flex-col gap-4 xl:gap-6 min-w-0">{rightColumn}</div>

@@ -9,17 +9,17 @@
  * 5. Includes an event whose picked variant has an expired batch
  * 6. Excludes it when only a sibling variant of the same product has one
  *
- * Prisma is mocked via vi.mock so no real DB connection is required.
+ * Prisma is mocked via mock.module so no real DB connection is required.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, mock, vi } from 'bun:test';
 
 // ─── Mock @/features/core (prisma) ───────────────────────────────────────────
 
 const mockSaleEventFindMany = vi.fn();
 const mockProductBatchFindMany = vi.fn();
 
-vi.mock('@/features/core', () => ({
+mock.module('@/features/core', () => ({
   prisma: {
     saleEvent: { findMany: (...args: unknown[]) => mockSaleEventFindMany(...args) },
     productBatch: { findMany: (...args: unknown[]) => mockProductBatchFindMany(...args) },
@@ -27,8 +27,10 @@ vi.mock('@/features/core', () => ({
 }));
 
 // ─── Import after mock ────────────────────────────────────────────────────────
+// Dynamic: a static import is hoisted above mock.module and would load the real
+// prisma client (and Supabase) first
 
-import { getSaleEventsData } from '@/features/sale-events/data/get-sale-events.data';
+const { getSaleEventsData } = await import('@/features/sale-events/data/get-sale-events.data');
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

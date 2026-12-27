@@ -10,11 +10,11 @@
 
 import { getTranslations } from 'next-intl/server'
 
-import { Container } from '@/features/global/components/container'
-import { Text } from '@/features/global/components/typography/text/text'
-import { Title } from '@/features/global/components/typography/title/title'
-import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { OrderTrackingClient } from '@/features/storefront/components/order-tracking-client'
+import { StorefrontCard, StorefrontCardContent } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title'
 import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
 import type { OrderTrackingPageParams, OrderTrackingPageSearchParams } from '@/features/storefront/types/tracking.types'
 import { getStorePublicDataAction } from '@/features/stores/actions'
@@ -48,39 +48,37 @@ export default async function OrderTrackingPage({
 
   if (result.hasError || !result.payload) {
     return (
-      <Container innerClassName="py-8">
-        <Card style={{ backgroundColor: 'var(--sf-bg)', borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}>
-          <CardContent className="py-12 text-center">
-            <p className="text-lg font-semibold" style={{ color: 'var(--sf-text)' }}>
+      <StorefrontContainer innerClassName="py-8">
+        <StorefrontCard>
+          <StorefrontCardContent className="py-12 text-center">
+            <StorefrontText size="lg">
               {t('notFound.title')}
-            </p>
-            <Text
-              className="mt-2"
-              style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
+            </StorefrontText>
+            <StorefrontText
+              className="mt-2" muted
             >
               {t('notFound.description')}
-            </Text>
-          </CardContent>
-        </Card>
-      </Container>
+            </StorefrontText>
+          </StorefrontCardContent>
+        </StorefrontCard>
+      </StorefrontContainer>
     )
   }
 
   const storeName = (!storeResult.hasError && storeResult.payload?.store.name) || subdomain
 
   return (
-    <Container innerClassName="py-8">
+    <StorefrontContainer innerClassName="py-8">
       <div className="space-y-6">
         <div>
-          <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+          <StorefrontTitle as="h1" size="lg">
             {t('pageHeader.title', { num: String(result.payload.saleNumber).padStart(4, '0') })}
-          </Title>
-          <Text
-            className="mt-1"
-            style={{ color: 'color-mix(in srgb, var(--sf-text) 65%, transparent)' }}
+          </StorefrontTitle>
+          <StorefrontText
+            className="mt-1" muted
           >
             {t('pageHeader.subtitle', { name: storeName })}
-          </Text>
+          </StorefrontText>
         </div>
 
         <OrderTrackingClient
@@ -89,6 +87,6 @@ export default async function OrderTrackingPage({
           mpReturn={{ status: mp ?? null, paymentId: payment_id ?? collection_id ?? null }}
         />
       </div>
-    </Container>
+    </StorefrontContainer>
   )
 }

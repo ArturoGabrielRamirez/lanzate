@@ -8,6 +8,7 @@ import { useBalanceLabels } from '@/features/cash-registers/hooks/use-balance-la
 import type { BalanceResultViewProps } from '@/features/cash-registers/types/cash-registers.types';
 import { formatSignedCash } from '@/features/cash-registers/utils/format-signed-cash';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /**
@@ -43,31 +44,31 @@ export function BalanceResultView({ result, hasCashScope }: BalanceResultViewPro
 
         <div className="mt-3 flex flex-col gap-1.5 text-xs text-muted-foreground">
           {result.hasEstimatedCosts && (
-            <p className="flex items-start gap-1.5 text-yellow-700 dark:text-yellow-400">
+            <Text size="inherit" tone="warning" className="flex items-start gap-1.5">
               <AlertTriangle className="mt-px size-3.5 shrink-0" aria-hidden="true" />
               {t('estimatedCosts')}
-            </p>
+            </Text>
           )}
           {hasCashScope && (
-            <p className="flex items-start gap-1.5">
+            <Text size="inherit" tone="inherit" className="flex items-start gap-1.5">
               <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
               {t('scopeIgnored')}
-            </p>
+            </Text>
           )}
-          <p className="flex items-start gap-1.5">
+          <Text size="inherit" tone="inherit" className="flex items-start gap-1.5">
             <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
             {t('basis')}
-          </p>
-          <p className="flex items-start gap-1.5">
+          </Text>
+          <Text size="inherit" tone="inherit" className="flex items-start gap-1.5">
             <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
             {t('mpFees')}
-          </p>
+          </Text>
         </div>
       </IndustrialCard>
 
       <IndustrialCard tag={t('info.title')} contentClassName="p-3">
         {result.info.length === 0 ? (
-          <p className="py-1.5 text-sm text-muted-foreground">{t('info.empty')}</p>
+          <Text size="xs" className="py-1.5">{t('info.empty')}</Text>
         ) : (
           <dl className="divide-y divide-border/40">
             {result.info.map((line) => (

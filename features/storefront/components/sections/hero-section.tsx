@@ -20,9 +20,9 @@ import { Clock, MapPinned, Store as StoreIcon, Truck } from 'lucide-react';
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 
-import { Container } from '@/features/global/components/container';
 import { formatNumber } from '@/features/global/utils/format-currency';
 import { HeroContent } from '@/features/storefront/components/sections/hero-content';
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container';
 import type { HeroSectionProps } from '@/features/storefront/types/storefront.types';
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action';
 import type { OpeningHours } from '@/features/stores/types/branch';
@@ -101,7 +101,7 @@ export async function HeroSection({ store, settings }: HeroSectionProps) {
                 </>
             )}
 
-            <Container className="relative text-center">
+            <StorefrontContainer className="relative text-center">
                 <HeroContent
                     title={title}
                     subtitle={subtitle}
@@ -110,7 +110,7 @@ export async function HeroSection({ store, settings }: HeroSectionProps) {
                     ctaLabel={ctaLabel}
                     ctaHref={`/s/${store.subdomain}/products`}
                 />
-            </Container>
+            </StorefrontContainer>
         </section>
     );
 }

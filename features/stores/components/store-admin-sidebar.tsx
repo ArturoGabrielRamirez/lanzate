@@ -145,8 +145,8 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
     guide: t("guide"),
   };
   const subNavLabels = {
-    home: t("home"),
-    all: t("all"),
+    myStore: t("myStore"),
+    products: t("products"),
     categories: t("categories"),
     branches: t("branches"),
     employees: t("employees"),
@@ -157,12 +157,15 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
     promotions: t("promotions"),
     general: t("general"),
     payments: t("payments"),
-    mpAccount: t("mpAccount"),
+    shipping: t("shipping"),
     pos: t("pos"),
     alerts: t("alerts"),
     appearance: t("appearance"),
     legal: t("legal"),
     danger: t("danger"),
+    groupStore: t("groupStore"),
+    groupSales: t("groupSales"),
+    groupNotices: t("groupNotices"),
   };
   const actionLabels = {
     createProduct: t("createProduct"),

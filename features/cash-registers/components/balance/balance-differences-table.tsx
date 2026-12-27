@@ -9,6 +9,7 @@ import { formatSignedCash } from '@/features/cash-registers/utils/format-signed-
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
 import { IndustrialTableHeader, IndustrialTableRow, IndustrialTableShell } from '@/features/global/components/industrial-table';
+import { Text } from '@/features/global/components/typography/text/text';
 
 /**
  * Balance Differences Table (stage 17, spec §4.14)
@@ -38,56 +39,58 @@ export function BalanceDifferencesTable({ lines }: BalanceDifferencesTableProps)
         {lines.map((line) => {
           const allUncounted = line.uncountedShifts === line.shiftsCount;
           return (
-            <IndustrialTableRow
-              key={`${line.day}|${line.branchName}|${line.registerName}|${line.cashierName ?? ''}`}
-              gridClassName={BALANCE_DIFFERENCES_ROW_GRID_CLASSNAME}
-            >
-              <BaseCardHeader
-                title={
-                  <span className="text-sm font-medium">
-                    {t('rowTitle', { day: formatBalanceDay(line.day), register: line.registerName, branch: line.branchName })}
-                  </span>
-                }
-                description={
-                  <>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {t('rowMeta', { cashier: line.cashierName ?? t('unknownCashier'), count: line.shiftsCount })}
+            // The wrapper carries the divider: IndustrialTableRow's border-0 would cancel it
+            <div key={`${line.day}|${line.branchName}|${line.registerName}|${line.cashierName ?? ''}`}>
+              <IndustrialTableRow
+                gridClassName={BALANCE_DIFFERENCES_ROW_GRID_CLASSNAME}
+              >
+                <BaseCardHeader
+                  title={
+                    <span className="text-sm font-medium">
+                      {t('rowTitle', { day: formatBalanceDay(line.day), register: line.registerName, branch: line.branchName })}
                     </span>
-                    {/* Below md only this column shows: keep the explained difference readable here. */}
-                    <span className="block truncate text-xs text-muted-foreground md:hidden">
-                      {t('explainedShort', { amount: allUncounted ? '—' : formatSignedCash(line.explainedDifference) })}
-                    </span>
-                    {(line.uncountedShifts > 0 || line.correctionsCount > 0) && (
-                      <span className="mt-1 flex flex-wrap gap-1">
-                        {line.uncountedShifts > 0 && (
-                          <Badge size="sm" variant="muted">
-                            {t('uncounted', { count: line.uncountedShifts })}
-                          </Badge>
-                        )}
-                        {line.correctionsCount > 0 && (
-                          <Badge size="sm" variant="info">
-                            {t('corrected', { count: line.correctionsCount })}
-                          </Badge>
-                        )}
+                  }
+                  description={
+                    <>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {t('rowMeta', { cashier: line.cashierName ?? t('unknownCashier'), count: line.shiftsCount })}
                       </span>
-                    )}
-                  </>
-                }
-              />
-              <BaseCardContent className="hidden items-center justify-center md:flex">
-                <span className="font-mono text-sm tabular-nums">{allUncounted ? '—' : formatSignedCash(line.closingDifference)}</span>
-              </BaseCardContent>
-              <BaseCardContent className="hidden items-center justify-center md:flex">
-                <span className="font-mono text-sm tabular-nums">
-                  {line.adjustmentsTotal === 0 ? '—' : formatSignedCash(line.adjustmentsTotal)}
-                </span>
-              </BaseCardContent>
-              <BaseCardContent className="hidden items-center justify-center md:flex">
-                <span className="font-mono text-sm font-semibold tabular-nums">
-                  {allUncounted ? '—' : formatSignedCash(line.explainedDifference)}
-                </span>
-              </BaseCardContent>
-            </IndustrialTableRow>
+                      {/* Below md only this column shows: keep the explained difference readable here. */}
+                      <span className="block truncate text-xs text-muted-foreground md:hidden">
+                        {t('explainedShort', { amount: allUncounted ? '—' : formatSignedCash(line.explainedDifference) })}
+                      </span>
+                      {(line.uncountedShifts > 0 || line.correctionsCount > 0) && (
+                        <span className="mt-1 flex flex-wrap gap-1">
+                          {line.uncountedShifts > 0 && (
+                            <Badge size="sm" variant="muted">
+                              {t('uncounted', { count: line.uncountedShifts })}
+                            </Badge>
+                          )}
+                          {line.correctionsCount > 0 && (
+                            <Badge size="sm" variant="info">
+                              {t('corrected', { count: line.correctionsCount })}
+                            </Badge>
+                          )}
+                        </span>
+                      )}
+                    </>
+                  }
+                />
+                <BaseCardContent className="hidden items-center justify-center md:flex">
+                  <Text as="span" size="xs" mono tone="inherit">{allUncounted ? '—' : formatSignedCash(line.closingDifference)}</Text>
+                </BaseCardContent>
+                <BaseCardContent className="hidden items-center justify-center md:flex">
+                  <Text as="span" size="xs" mono tone="inherit">
+                    {line.adjustmentsTotal === 0 ? '—' : formatSignedCash(line.adjustmentsTotal)}
+                  </Text>
+                </BaseCardContent>
+                <BaseCardContent className="hidden items-center justify-center md:flex">
+                  <Text as="span" size="xs" mono tone="inherit" weight="semibold">
+                    {allUncounted ? '—' : formatSignedCash(line.explainedDifference)}
+                  </Text>
+                </BaseCardContent>
+              </IndustrialTableRow>
+            </div>
           );
         })}
       </div>

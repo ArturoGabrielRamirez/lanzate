@@ -93,7 +93,15 @@ export function BalanceCsvExportButton({ report, result, subdomain, branches, re
   }
 
   return (
-    <Button type="button" variant="outline" size="sm" onClick={handleExport} startIcon={<Download className="size-3.5" />}>
+    <Button
+      type="button"
+      variant="outline"
+      size="field"
+      onClick={handleExport}
+      startIcon={<Download className="size-3.5" aria-hidden="true" />}
+      hideTextOnMobile
+      aria-label={t('export.button')}
+    >
       {t('export.button')}
     </Button>
   );

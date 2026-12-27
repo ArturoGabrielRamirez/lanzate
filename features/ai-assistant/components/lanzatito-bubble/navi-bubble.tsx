@@ -7,6 +7,8 @@
  * Has an X close button and a "No mostrar más" link with a confirm step
  * so the user knows the action is permanent before committing.
  * Arrow points down-right toward the trigger.
+ * Desktop only (the floating trigger it points at is desktop only), and z-[43] keeps it
+ * under every z-50 layer: dialogs, drawers, popovers, the sticky header.
  */
 
 import { AnimatePresence, motion } from 'framer-motion';
@@ -16,6 +18,7 @@ import { useState } from 'react';
 
 import type { NaviBubbleProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 
 export function NaviBubble({
   isVisible,
@@ -39,7 +42,7 @@ export function NaviBubble({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 12, scale: 0.92 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="fixed right-4 bottom-24 lg:bottom-28 z-[98] w-[220px]"
+          className="fixed right-4 bottom-28 z-[43] w-[220px]"
           data-testid="lanzatito-bubble"
         >
           {/* Bubble card */}
@@ -58,7 +61,7 @@ export function NaviBubble({
             {!confirming ? (
               <>
                 {/* Message */}
-                <p className="text-xs text-foreground pr-5 leading-snug">{message}</p>
+                <Text size="caption" tone="foreground" leading="snug" className="pr-5">{message}</Text>
 
                 {/* Never show again — first step */}
                 <Button
@@ -73,9 +76,9 @@ export function NaviBubble({
             ) : (
               <>
                 {/* Confirm step */}
-                <p className="text-xs text-foreground pr-5 leading-snug">
+                <Text size="caption" tone="foreground" leading="snug" className="pr-5">
                   {t('confirmQuestion')}
-                </p>
+                </Text>
                 <div className="mt-2 flex items-center gap-2">
                   <Button
                     variant="link"

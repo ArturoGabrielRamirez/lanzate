@@ -3,11 +3,14 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
-import { ContainerInner } from '@/features/global/components/container';
+import { ListBanner } from '@/features/global/components/list-banner/list-banner';
+import { ListPageLayout } from '@/features/global/components/list-page-layout/list-page-layout';
 import { SaleEventListFetcher } from '@/features/sale-events/components/sale-event-list-fetcher';
 import { SaleEventListSkeleton } from '@/features/sale-events/components/sale-event-list-skeleton';
 import { SaleEventsPageContent } from '@/features/sale-events/components/sale-events-page-content';
+import { countSaleEventsEndingSoonData } from '@/features/sale-events/data/count-sale-events-ending-soon.data';
 import type { PromotionsPageProps } from '@/features/sale-events/types';
+import { buildSaleEventsBanner } from '@/features/sale-events/utils/build-sale-events-banner';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
@@ -25,8 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
  *
  * Admin page for managing promotional campaigns.
  * Accessible to owners and employees with can_manage_promotions.
- * Uses RSC streaming: SaleEventListFetcher is wrapped in Suspense so
- * the page shell (header, filters) renders immediately while data loads.
+ * Built on ListPageLayout (banner, toolbar, list, footer). Uses RSC streaming:
+ * SaleEventListFetcher is wrapped in Suspense so the page shell (banner, toolbar)
+ * renders immediately while data loads.
  */
 export default async function PromotionsPage({ params, searchParams }: PromotionsPageProps) {
   const { subdomain, locale } = await params;
@@ -46,17 +50,22 @@ export default async function PromotionsPage({ params, searchParams }: Promotion
     return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
   }
 
+  const storeId = accessContext.store.id;
+  const [endingSoonCount, t] = await Promise.all([
+    countSaleEventsEndingSoonData(storeId),
+    getTranslations('store.saleEvents'),
+  ]);
+  const banner = buildSaleEventsBanner(endingSoonCount, t);
+
   return (
-    <ContainerInner className="grow flex flex-col gap-4">
-      <SaleEventsPageContent storeId={accessContext.store.id} subdomain={subdomain}>
-        <Suspense fallback={<SaleEventListSkeleton />}>
-          <SaleEventListFetcher
-            storeId={accessContext.store.id}
-            subdomain={subdomain}
-            searchParams={resolvedSearchParams}
-          />
-        </Suspense>
-      </SaleEventsPageContent>
-    </ContainerInner>
+    <ListPageLayout
+      banner={banner ? <ListBanner {...banner} /> : null}
+      toolbar={<SaleEventsPageContent storeId={storeId} subdomain={subdomain} />}
+    >
+      {/* The footer (paginator) lives in SaleEventListContainer: it needs the fetched total */}
+      <Suspense fallback={<SaleEventListSkeleton />}>
+        <SaleEventListFetcher storeId={storeId} subdomain={subdomain} searchParams={resolvedSearchParams} />
+      </Suspense>
+    </ListPageLayout>
   );
 }

@@ -23,6 +23,7 @@ El objetivo es que botones, campos, badges, tablas y diálogos salgan de los com
 | Editor de markdown | `MarkdownEditor` global para los dos formularios legales | v0.105.5 |
 | Diálogos | 9 confirmaciones hechas a mano pasan a `ConfirmDialog`; ahora se pide confirmación antes de desconectar MercadoPago, borrar una imagen de la galería y borrar un tema; `ImageLightbox` global | v0.105.6 a v0.105.8 |
 | Campanas | `BellPopover`, `PopoverDrawer` y `NotificationListRow` para las tres campanas | v0.105.10 |
+| Popups (2026-11-25, sin versionar) | Nada fuera de los componentes base importa `dialog`, `drawer`, `sheet`, `popover`, `dropdown-menu`, `command` ni `tooltip` de shadcn. `Tooltip`, `AutocompleteField` y `ReasonDialog` globales; `Drawer` anidado automático; paneles del cobro como `PopoverDrawer`; `CheckoutSuccessOverlay` rehecho. Ver `popups-homogenization-2026-11.md` | sin versionar |
 
 Además salieron arreglos que aparecieron en el camino: error de hidratación de fechas en `/orders`, títulos repetidos del editor legal, invitaciones de empleados, lotes sin seguimiento de vencimiento, reseñas falsas de la tienda y el error del menú de avatar en `/u/...`.
 
@@ -35,7 +36,7 @@ Además salieron arreglos que aparecieron en el camino: error de hidratación de
 | `<select>` nativos | 13 | 1 |
 | `<textarea>` nativos | 3 | 0 |
 | `ConfirmDialog` | 6 usos | 15 |
-| `Drawer` crudo fuera de `global` | 8 archivos | 4 |
+| `Drawer` crudo fuera de los componentes base | 8 archivos | 0 (2026-11-25; solo queda `cart-drawer`, un `Sheet` de la tienda pública) |
 
 ## 2. Lo que falta
 
@@ -43,8 +44,8 @@ Además salieron arreglos que aparecieron en el camino: error de hidratación de
 
 | Rama | Contenido | Tamaño | Estado |
 |---|---|---|---|
-| 3g, rama 2 | `OptionSelect`: un solo componente para los tres selects de filtro de órdenes (estado, pago, canal), que hoy son el mismo archivo copiado | S | Siguiente |
-| 3g, rama 3 | Popover de dirección de la caja con `PopoverDrawer` (toca el POS; se prueba con cuidado) | S | Después |
+| 3g, rama 2 | `OptionSelect`: un solo componente para los tres selects de filtro de órdenes (estado, pago, canal), que eran el mismo archivo copiado | S | Hecha (v0.105.11) |
+| 3g, rama 3 | Popover de dirección de la caja con `PopoverDrawer` (toca el POS; se prueba con cuidado) | S | Hecha (v0.105.12) |
 | 3h | Superficies, tablas y skeletons a mano: ~18 archivos con `animate-pulse`, 4 `<table>` hechas a mano, 13 usos de `Card` de shadcn fuera de `global`, badges armados con `<span>` | M | Pendiente |
 | 3i | Estados globales: `EmptyState` (hoy ~34 pantallas arman su "sin resultados"), `ErrorState` (24 archivos con error a mano, 8 son listas), `Spinner`, `error.tsx` y `loading.tsx` por ruta (hoy hay 0) | M | Pendiente |
 | 3j | Resto de formularios: `<form>` y `<label>` nativos (8 y 9 archivos en la auditoría; en parte los cubrió la 3c, hay que revisar) | S-M | Por revisar |
@@ -68,7 +69,7 @@ Además salieron arreglos que aparecieron en el camino: error de hidratación de
 - `feature/follow-requests-in-notifications`: que las solicitudes de seguimiento sean un tipo más de aviso en la campana de la cuenta, con Aceptar y Rechazar. Hoy el perfil propio muestra dos campanas.
 - `feature/action-verification-code`: pedir un código por mail antes de acciones sensibles (reusa el OTP que ya existe), y avisar al dueño cuando un encargado cambia la cuenta de MercadoPago.
 - Método de pago propio con nombre y cuenta corriente de clientes (diferido; análisis en `audits/custom-payment-methods-and-customer-accounts.md`).
-- Una sola mascota de Navi con estados, y pasar el panel móvil de Navi al `Dialog` global.
+- Una sola mascota de Navi con estados (el panel móvil de Navi ya usa el `Dialog` global desde el 2026-11-25).
 
 ## 3. Lo que depende de Horacio o necesita una decisión de ambos
 
@@ -84,7 +85,7 @@ La tienda pública (`features/storefront`, `app/[locale]/s/...`) **no se tocó**
 
 ## 4. Orden sugerido
 
-1. Terminar 3g (`OptionSelect` y popover de dirección).
+1. ~~Terminar 3g (`OptionSelect` y popover de dirección)~~: cerrada (v0.105.10 a v0.105.12).
 2. 3i (estados globales): es lo que más pantallas toca, y mejora la experiencia de forma visible.
 3. Rama de tokens, junto con lo que defina Horacio para la tienda.
 4. 3h, 3l y 3k en el orden que convenga (3k y 3l tocan idioma y rutas: se prueban en español e inglés).

@@ -7,6 +7,7 @@
  */
 
 import type { ActivityLog } from '@prisma/client';
+import type { ReactNode } from 'react';
 
 // ---------------------------------------------------------------------------
 // Data layer types
@@ -37,18 +38,11 @@ export interface ActivityLogEntry extends ActivityLog {
  * - Provide `storeId` to scope the query to a specific store's activity log.
  * - Provide `userId` to scope the query to a specific user's activity log.
  * - Existing callers that provide only `storeId` continue to work unchanged.
- *
- * The optional `visibilityScope` parameter controls which action types are
- * returned when querying by `userId`:
- * - `'owner'`  → all action types (full history for the profile owner)
- * - `'public'` → only social/purchase action types (for non-owner viewers)
  */
 export interface GetActivityLogsInput {
   storeId?: string;
-  /** Optional user ID for user-scoped activity log queries on the public profile. */
+  /** Optional user ID for user-scoped activity log queries. */
   userId?: string;
-  /** Controls which action types are returned for user-scoped queries. */
-  visibilityScope?: 'owner' | 'public';
   search?: string;
   entityType?: string;
   dateFrom?: string;
@@ -103,12 +97,15 @@ export interface ActivityLogFetcherProps {
 
 /**
  * Props for ActivityLogContainer (Client Component).
- * Receives initial data from the Fetcher and owns nuqs filter + pagination state.
+ * Receives the page the server read (and clamped) from the Fetcher; the footer writes the URL.
  */
 export interface ActivityLogContainerProps {
   initialEntries: ActivityLogEntry[];
   initialTotal: number;
-  storeId: string;
+  /** Effective page the server read. */
+  page: number;
+  /** Effective page size the server read (one of the footer's options). */
+  pageSize: number;
   subdomain: string;
 }
 
@@ -131,7 +128,8 @@ export interface ActivityLogEntryCardDefaultProps {
 }
 
 export interface ActivityLogFiltersProps {
-  className?: string;
+  /** Controls at the right end of the toolbar (the export button). */
+  trailing?: ReactNode;
 }
 
 export interface HistoryPageProps {

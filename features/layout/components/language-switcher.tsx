@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { Button } from "@/features/global/components/button/button";
+import { Text } from '@/features/global/components/typography/text/text';
 import { type Locale, routing } from '@/i18n/routing';
 
 function LanguageSwitcher() {
@@ -39,9 +40,9 @@ function LanguageSwitcher() {
       tooltip={switchLabel}
     >
       <div className="flex items-center justify-center gap-1">
-        <span className="text-xs font-semibold uppercase font-mono">
+        <Text as="span" size="caption" mono tone="inherit" weight="semibold" className="uppercase">
           {currentLocale}
-        </span>
+        </Text>
       </div>
     </Button>
   );

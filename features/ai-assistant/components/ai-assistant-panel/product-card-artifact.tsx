@@ -15,6 +15,7 @@ import { ExternalLink, Package } from 'lucide-react';
 import { useLocale } from 'next-intl';
 
 import type { ProductCardArtifactProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 export function ProductCardArtifact({ product, storeSubdomain }: ProductCardArtifactProps) {
@@ -37,13 +38,13 @@ export function ProductCardArtifact({ product, storeSubdomain }: ProductCardArti
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-foreground">
+          <Text size="xs" tone="foreground" truncate weight="semibold">
             {product.name}
-          </p>
+          </Text>
           {product.category && (
-            <p className="truncate text-xs text-muted-foreground">
+            <Text size="caption" truncate>
               {product.category}
-            </p>
+            </Text>
           )}
         </div>
 
@@ -63,9 +64,9 @@ export function ProductCardArtifact({ product, storeSubdomain }: ProductCardArti
       </div>
 
       {productUrl && (
-        <p className="mt-1.5 text-[10px] text-muted-foreground">
+        <Text size="2xs" className="mt-1.5">
           Clic para abrir en nueva pestaña
-        </p>
+        </Text>
       )}
     </motion.div>
   );

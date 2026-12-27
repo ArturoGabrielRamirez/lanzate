@@ -2,8 +2,8 @@ import { Payment } from 'mercadopago';
 
 import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data';
 import type { MpAccountSummary, MpPaymentSummary } from '@/features/marketplace/types/marketplace.types';
-import { getMpAccountBalance } from '@/features/marketplace/utils/get-mp-account-balance';
 import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token';
+import { getMpAccountBalance } from '@/features/marketplace/utils/get-mp-account-balance';
 import { decryptToken } from '@/features/marketplace/utils/token-encryption';
 
 export async function getMpAccountSummaryService(storeId: string): Promise<MpAccountSummary> {

@@ -1,4 +1,4 @@
-import { BaseCard, BaseCardHeader } from '@/features/global/components/base-card';
+import { SettingsSection } from '@/features/global/components/settings-section';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import type { CollapsedSettingsCardSkeletonProps } from '@/features/stores/types/collapsed-settings-card-skeleton.types';
 
@@ -7,15 +7,13 @@ import type { CollapsedSettingsCardSkeletonProps } from '@/features/stores/types
  * pages open only their first card): its header with the toggle, and nothing below. Drawing its
  * content too made the skeleton much taller than the page that replaces it.
  */
-export function CollapsedSettingsCardSkeleton({ title, description, icon }: CollapsedSettingsCardSkeletonProps) {
+export function CollapsedSettingsCardSkeleton({ tag, title, description }: CollapsedSettingsCardSkeletonProps) {
   return (
-    <BaseCard variant="default" rounded="md" grainy>
-      <BaseCardHeader
-        title={title}
-        description={description}
-        icon={icon}
-        action={<Skeleton className="size-7 rounded-md" />}
-      />
-    </BaseCard>
+    <SettingsSection
+      tag={tag}
+      title={title}
+      description={description}
+      status={<Skeleton className="h-5 w-6" />}
+    />
   );
 }

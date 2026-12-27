@@ -26,6 +26,14 @@ export interface LegalEditFormProps {
 export interface AcceptTermsButtonProps {
     /** Where to send the user after accepting — defaults to /dashboard. Already sanitized (same-origin path) by the page. */
     redirectTo?: string;
+    /** True when the user already declared a birth date: the form then only asks for the confirmation box. */
+    hasBirthDate?: boolean;
+}
+
+export interface AcceptTermsInput {
+    /** "YYYY-MM-DD". Empty when the user already has one saved. */
+    birthDate: string;
+    confirmed: boolean;
 }
 
 export interface LegalPageShellProps {

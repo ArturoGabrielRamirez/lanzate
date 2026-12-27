@@ -1,6 +1,10 @@
 import * as yup from 'yup';
 
-import { CASH_SHIFT_HISTORY_MAX_PAGE_SIZE, CASH_SHIFT_HISTORY_PAGE_SIZE } from '@/features/cash-registers/constants/cash-registers.constants';
+import {
+  CASH_SHIFT_HISTORY_MAX_PAGE_SIZE,
+  CASH_SHIFT_HISTORY_PAGE_SIZE,
+  CASH_SHIFT_HISTORY_SEARCH_MAX_LENGTH,
+} from '@/features/cash-registers/constants/cash-registers.constants';
 import { CASH_REGISTERS_ERROR_MESSAGES } from '@/features/cash-registers/constants/messages';
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
@@ -25,11 +29,12 @@ const optionalDay = yup
 /**
  * List Cash Shifts Schema
  *
- * The history's filters (spec §6.3): branch, register, cashier, and the first
- * and last closing day. `pageSize` is capped at the largest option of the paginator.
+ * The history's filters (spec §6.3): a free-text search (register, branch or
+ * cashier name), branch, register, cashier, and the first and last closing day. `pageSize` is capped at the largest option of the paginator.
  */
 export const listCashShiftsSchema = yup.object({
   storeId: yup.string().trim().required('errors.required'),
+  search: yup.string().trim().max(CASH_SHIFT_HISTORY_SEARCH_MAX_LENGTH).default(''),
   branchId: optionalId,
   registerId: optionalId,
   cashierUserId: optionalId,

@@ -1,16 +1,17 @@
 import { getTranslations } from 'next-intl/server';
 
 import { ErrorState } from "@/features/global/components/error-state/error-state";
-import { getBranchesAction } from '@/features/stores/actions/get-branches.action';
 import { BranchListContainer } from '@/features/stores/components/branch-list-container';
 import type { BranchListFetcherProps } from '@/features/stores/types/components';
-import { parseBranchQueryParams } from '@/features/stores/utils/branch-params';
+import { loadBranchesPage } from '@/features/stores/utils/load-branches-page';
 
 /**
  * BranchListFetcher Component
  *
  * Async server component that fetches paginated branches and renders
- * BranchListContainer. Designed to be wrapped in a <Suspense> boundary.
+ * BranchListContainer. A stale page past the end is clamped to the last one by
+ * `loadBranchesPage`; the effective page and page size go down to the footer.
+ * Designed to be wrapped in a <Suspense> boundary.
  */
 export async function BranchListFetcher({
     storeId,
@@ -19,26 +20,19 @@ export async function BranchListFetcher({
     canManageStock = true,
 }: BranchListFetcherProps) {
     const t = await getTranslations('store.branchFetcher');
-    const { search, sortBy, sortOrder, page, pageSize } =
-        parseBranchQueryParams(searchParams);
+    const { payload, page, pageSize } = await loadBranchesPage(storeId, searchParams);
 
-    const result = await getBranchesAction({
-        storeId,
-        page,
-        pageSize,
-        search: search || undefined,
-        sortBy,
-        sortOrder,
-    });
-
-    if (result.hasError || !result.payload) {
+    if (!payload) {
         return <ErrorState title={t('loadError')} />;
     }
 
     return (
         <BranchListContainer
-            branches={result.payload.data}
-            total={result.payload.total}
+            branches={payload.data}
+            summaries={payload.summaries}
+            total={payload.total}
+            page={page}
+            pageSize={pageSize}
             storeId={storeId}
             subdomain={subdomain}
             canManageStock={canManageStock}

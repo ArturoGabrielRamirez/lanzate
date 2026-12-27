@@ -3,20 +3,19 @@
 /**
  * Storefront Variant Selector
  *
- * Public, theme-aware equivalent of the admin's `VariantSelector`
- * (`features/products/components/variant-selector.tsx`) — that one is
- * correct for the dashboard (uses the app's global --primary) but would
- * ignore a store's own theme if reused as-is on the public storefront.
- * This one is styled with the store's `--sf-*` tokens instead.
+ * The variant picker of the public product page, styled with the store's
+ * `--sf-*` tokens. (The app's own `VariantSelector`, which painted with the
+ * app's palette and which nothing used, was deleted: this is the only one.)
  *
- * Reuses the grouping/matching logic already written (and previously
- * unused) in `group-variants-by-attributes.ts` rather than duplicating it.
+ * Reuses the grouping/matching logic of `group-variants-by-attributes.ts`
+ * rather than duplicating it.
  */
 
 import Image from 'next/image';
 import { useCallback, useMemo, useState } from 'react';
 
 import { buildSelectedAttributesFromVariant, findVariantByAttributes, groupVariantsByAttributes } from '@/features/products/utils/group-variants-by-attributes';
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
 import type { StorefrontVariantOptionProps, StorefrontVariantSelectorProps } from '@/features/storefront/types/storefront.types';
 
 const BORDER = 'color-mix(in srgb, var(--sf-text) 18%, transparent)';
@@ -34,16 +33,16 @@ function StorefrontVariantOption({ value, selected, disabled = false, type = 'TE
         'aria-checked': selected,
         'aria-disabled': disabled || undefined,
         onClick: disabled ? undefined : onClick,
-        className: 'transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95',
-        style: { outlineColor: 'var(--sf-primary)', opacity: disabled ? 0.4 : 1 },
+        style: { opacity: disabled ? 0.4 : 1 },
     };
 
     if (type === 'COLOR') {
         return (
-            <button
+            <StorefrontButton
+                variant="bare"
                 {...sharedProps}
                 title={value}
-                className={`${sharedProps.className} h-8 w-8 rounded-full border-2`}
+                className="h-8 w-8 rounded-full border-2"
                 style={{
                     ...sharedProps.style,
                     backgroundColor: value,
@@ -56,20 +55,22 @@ function StorefrontVariantOption({ value, selected, disabled = false, type = 'TE
 
     if (type === 'IMAGE') {
         return (
-            <button
+            <StorefrontButton
+                variant="bare"
                 {...sharedProps}
-                className={`${sharedProps.className} relative h-12 w-12 overflow-hidden border-2 p-0.5`}
+                className="relative h-12 w-12 overflow-hidden border-2 p-0.5"
                 style={{ ...sharedProps.style, borderColor: selected ? 'var(--sf-primary)' : BORDER, borderRadius: 'var(--sf-radius)', ...selectedRing }}
             >
                 <Image src={value} alt="" fill sizes="48px" className="object-cover" />
-            </button>
+            </StorefrontButton>
         );
     }
 
     return (
-        <button
+        <StorefrontButton
+            variant="bare"
             {...sharedProps}
-            className={`${sharedProps.className} px-3 py-2 text-sm font-medium`}
+            className="px-3 py-2 text-sm font-medium"
             style={{
                 ...sharedProps.style,
                 borderRadius: 'var(--sf-radius)',
@@ -79,7 +80,7 @@ function StorefrontVariantOption({ value, selected, disabled = false, type = 'TE
             }}
         >
             {value}
-        </button>
+        </StorefrontButton>
     );
 }
 

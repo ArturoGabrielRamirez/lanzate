@@ -32,6 +32,7 @@ import type {
   NotificationBellProps,
   NotificationItem,
 } from '@/features/global/components/notification-bell/notification-bell.types';
+import { Text } from '@/features/global/components/typography/text/text';
 
 // ---------------------------------------------------------------------------
 // NotificationItemRow
@@ -102,9 +103,9 @@ function NotificationPanel({ items }: { items: NotificationItem[] }) {
   const t = useTranslations('global.notifications');
   if (items.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground text-center py-4">
+      <Text size="xs" align="center" className="py-4">
         {t('empty')}
-      </p>
+      </Text>
     );
   }
 
@@ -128,7 +129,7 @@ export function NotificationBell({ items, count }: NotificationBellProps) {
     : t('ariaLabel');
 
   return (
-    <BellPopover count={count} ariaLabel={ariaLabel} title={t('title')} closeLabel={t('close')}>
+    <BellPopover count={count} ariaLabel={ariaLabel} title={t('title')} description={t('description')} closeLabel={t('close')}>
       <NotificationPanel items={items} />
     </BellPopover>
   );

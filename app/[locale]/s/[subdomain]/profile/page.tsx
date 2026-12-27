@@ -25,11 +25,11 @@ import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
 import { getUserBySupabaseId } from '@/features/auth/data'
-import { Container } from '@/features/global/components/container'
-import { Text } from '@/features/global/components/typography/text/text'
-import { Title } from '@/features/global/components/typography/title/title'
 import { StorefrontMembershipCard } from '@/features/storefront/components/storefront-membership-card'
 import { StorefrontOrderSummary } from '@/features/storefront/components/storefront-order-summary'
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title'
 import { getBuyerStoreOrdersSummaryData } from '@/features/storefront/orders/data/get-buyer-store-orders-summary.data'
 import type { ProfilePageParams } from '@/features/storefront/types/storefront.types'
 import { getStorefrontLoginUrlForRequest } from '@/features/storefront/utils/get-request-origin'
@@ -69,7 +69,8 @@ export default async function StorefrontProfilePage({ params }: ProfilePageParam
   try {
     dbUser = await getUserBySupabaseId(user.id)
   } catch {
-    redirect(await getStorefrontLoginUrlForRequest(locale, `/s/${subdomain}/profile`))
+    // Signed in but no DB row: the login would hand the session straight back to this page (loop)
+    redirect(`/${locale}/s/${subdomain}`)
   }
 
   const displayName = dbUser.displayName || dbUser.username
@@ -84,7 +85,7 @@ export default async function StorefrontProfilePage({ params }: ProfilePageParam
     ? {
         followerCount: publicProfileResult.user._count.followedBy,
         followingCount: publicProfileResult.user._count.following,
-        likeCount: publicProfileResult.user._count.productLikes,
+        likeCount: publicProfileResult.user._count.productLikes + publicProfileResult.user._count.storeLikes,
       }
     : { followerCount: 0, followingCount: 0, likeCount: 0 }
 
@@ -92,18 +93,17 @@ export default async function StorefrontProfilePage({ params }: ProfilePageParam
   const summary = await getBuyerStoreOrdersSummaryData(dbUser.id, store.id)
 
   return (
-    <Container innerClassName="py-8">
+    <StorefrontContainer innerClassName="py-8">
       <div className="space-y-6">
         <div>
-          <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+          <StorefrontTitle as="h1" size="lg">
             {t('title')}
-          </Title>
-          <Text
-            className="mt-1"
-            style={{ color: 'color-mix(in srgb, var(--sf-text) 65%, transparent)' }}
+          </StorefrontTitle>
+          <StorefrontText
+            className="mt-1" muted
           >
             {t('subtitle', { name: store.name })}
-          </Text>
+          </StorefrontText>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(320px,380px)_1fr] gap-6 lg:gap-8">
@@ -121,6 +121,6 @@ export default async function StorefrontProfilePage({ params }: ProfilePageParam
           <StorefrontOrderSummary summary={summary} subdomain={subdomain} storeName={store.name} />
         </div>
       </div>
-    </Container>
+    </StorefrontContainer>
   )
 }

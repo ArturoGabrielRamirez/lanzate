@@ -189,8 +189,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       {
         id: 'config-mp',
         question: '¿Cómo conecto MercadoPago?',
-        answer: 'Andá a Configuración → Pagos → MercadoPago y seguí los pasos de autorización. Necesitás una cuenta de MercadoPago activa.',
-        links: [{ label: 'Ir a Pagos', href: (s) => `/stores/${s}/settings/payments` }],
+        answer: 'Andá a Configuración → Cobros → MercadoPago y seguí los pasos de autorización. Necesitás una cuenta de MercadoPago activa.',
+        links: [{ label: 'Ir a Cobros', href: (s) => `/stores/${s}/settings/payments` }],
       },
       {
         id: 'config-nombre-tienda',

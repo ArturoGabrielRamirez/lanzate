@@ -1,23 +1,27 @@
 "use client";
 
-import { AlertCircle, ArrowLeft, Sparkles } from "lucide-react";
+import { AlertCircle, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
+import { ActionButton } from "@/features/global/components/button/action-button";
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { InputField } from '@/features/global/components/form';
 import { Spinner } from "@/features/global/components/spinner/spinner";
+import { Text } from "@/features/global/components/typography/text/text";
 import { aiCreateProductAction } from "@/features/products/actions/ai-create-product.action";
 import { MAX_DESCRIPTION_LENGTH, MIN_DESCRIPTION_LENGTH } from "@/features/products/constants/ai-create-product";
 import type { AiCreateProductContentProps, AiCreateProductPhase } from "@/features/products/types/ai-create-product.types";
-import { Textarea } from "@/features/shadcn/components/ui/textarea";
 
 export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCreateProductContentProps) {
   const t = useTranslations("products.create.ai");
@@ -59,43 +63,36 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
           </DialogDescription>
         </DialogHeader>
 
+        <DialogBody>
         <div className="flex flex-col gap-3">
           {error && (
-            <div className="flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              <AlertCircle className="mt-0.5 size-4 shrink-0" />
-              {error}
-            </div>
+            <BaseSurface variant="destructive" padding="sm" rounded="sm" role="alert" className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
+              <Text size="xs" tone="destructive">{error}</Text>
+            </BaseSurface>
           )}
 
-          <Textarea
+          <InputField
+            as="textarea"
+            hideLabel
+            label={t("title")}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={t("placeholder")}
             rows={5}
             maxLength={MAX_DESCRIPTION_LENGTH}
-            className="resize-none bg-card"
+            description={`${charCount}/${MAX_DESCRIPTION_LENGTH}`}
             autoFocus
           />
-
-          <div className="flex justify-end">
-            <span className={`text-xs ${charCount > MAX_DESCRIPTION_LENGTH * 0.9 ? "text-destructive" : "text-muted-foreground"}`}>
-              {charCount}/{MAX_DESCRIPTION_LENGTH}
-            </span>
-          </div>
         </div>
+        </DialogBody>
 
-        <DialogFooter className="flex justify-between! flex-row">
-          <Button variant="outline" onClick={onGoBack}>
-            <ArrowLeft className="mr-2 size-4" />
-            {t("goBack")}
+        <DialogFooter>
+          <CancelButton onClick={onCancel} label={t("cancel")} iconOnlyOnMobile data-footer-align="start" />
+          <ActionButton action="back" label={t("goBack")} onClick={onGoBack} />
+          <Button onClick={handleSubmit} disabled={!isValid} startIcon={<Sparkles className="size-4" />}>
+            {t("generate")}
           </Button>
-          <div className="flex gap-2">
-            <CancelButton onClick={onCancel} label={t("cancel")} />
-            <Button onClick={handleSubmit} disabled={!isValid}>
-              <Sparkles className="mr-2 size-4" />
-              {t("generate")}
-            </Button>
-          </div>
         </DialogFooter>
       </DialogContent>
     );
@@ -114,14 +111,14 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
       <div className="flex flex-col items-center gap-6 py-8">
         <div className="flex flex-col items-center gap-3 text-center">
           <Spinner size="lg" className="text-primary" />
-          <p className="text-sm text-muted-foreground">
+          <Text size="xs">
             {t("processingWait")}
-          </p>
+          </Text>
         </div>
         {description && (
-          <p className="max-w-xs text-center text-xs italic text-muted-foreground line-clamp-3">
+          <Text size="caption" align="center" clamp={3} className="max-w-xs italic">
             &quot;{description.length > 80 ? `${description.slice(0, 80)}...` : description}&quot;
-          </p>
+          </Text>
         )}
       </div>
     </DialogContent>

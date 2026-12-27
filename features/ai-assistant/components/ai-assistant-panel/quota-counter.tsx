@@ -15,7 +15,7 @@
 import { useTranslations } from 'next-intl';
 
 import type { QuotaCounterProps } from '@/features/ai-assistant/types/ai-assistant.types';
-import { cn } from '@/features/shadcn/utils/cn';
+import { Text } from '@/features/global/components/typography/text/text';
 
 export function QuotaCounter({ quotaStatus }: QuotaCounterProps) {
   const t = useTranslations('aiAssistant');
@@ -28,14 +28,8 @@ export function QuotaCounter({ quotaStatus }: QuotaCounterProps) {
   const isLow = quotaStatus.remaining <= 5;
 
   return (
-    <p
-      className={cn(
-        'text-xs px-3 py-1 text-right',
-        isLow ? 'text-orange-500 dark:text-orange-400' : 'text-muted-foreground',
-      )}
-      aria-live="polite"
-    >
+    <Text size="caption" align="right" tone={isLow ? 'warning' : 'default'} className="px-3 py-1" aria-live="polite">
       {t('quotaRemaining', { remaining: quotaStatus.remaining })}
-    </p>
+    </Text>
   );
 }

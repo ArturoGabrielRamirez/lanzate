@@ -1,57 +1,20 @@
 'use client'
 
-import { Minus, Package, Plus, TrendingUp, Trash2 } from 'lucide-react'
+import { Package, TrendingUp, Trash2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
 
 import { Badge } from '@/features/global/components/badge/badge'
 import { Button } from '@/features/global/components/button/button'
 import { Item } from '@/features/global/components/item/item'
+import { NumberStepper } from '@/features/global/components/number-stepper/number-stepper'
 import { useReducedMotion } from '@/features/global/hooks/use-reduced-motion'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { ExpiryWarningChip } from '@/features/product-expiry/components/expiry-warning-chip'
 import type { PosCartItemsProps } from '@/features/sales/types'
 import { getExpiredCartLines } from '@/features/sales/utils/expired-cart-lines'
 import { cn } from '@/features/shadcn/utils/cn'
-
-/**
- * Odometer-style flip for the quantity number: the outgoing digit keeps
- * rotating the same way it came in (rotateX) while the new one rolls in
- * from the opposite face — direction depends on whether the quantity grew
- * or shrank. `transformPerspective` is set per-element (Framer's equivalent
- * of a `perspective` ancestor) so the rotation actually reads as 3D.
- */
-function AnimatedQuantity({ quantity, prefersReducedMotion }: { quantity: number; prefersReducedMotion: boolean }) {
-  // Derived-during-render comparison (React's sanctioned alternative to a
-  // ref read in render) — only the sign matters, and equal values never
-  // re-key, so no animation fires when nothing actually changed.
-  const [prevQuantity, setPrevQuantity] = useState(quantity)
-  const [direction, setDirection] = useState(1)
-  if (quantity !== prevQuantity) {
-    setDirection(quantity > prevQuantity ? 1 : -1)
-    setPrevQuantity(quantity)
-  }
-
-  return (
-    <span className="relative inline-block w-6 h-5 overflow-hidden text-center">
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.span
-          key={quantity}
-          initial={prefersReducedMotion ? false : { rotateX: direction * 90, opacity: 0 }}
-          animate={{ rotateX: 0, opacity: 1 }}
-          exit={prefersReducedMotion ? { opacity: 0 } : { rotateX: direction * -90, opacity: 0 }}
-          transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: 'easeOut' }}
-          style={{ transformPerspective: 240 }}
-          className="absolute inset-0 flex items-center justify-center text-sm tabular-nums"
-        >
-          {quantity}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  )
-}
 
 export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrease, onDecrease, onRemove, showProductCost }: PosCartItemsProps) {
   const t = useTranslations('store.sales.pos')
@@ -158,29 +121,23 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                 }
                 suffix={
                   <div className="flex items-center gap-1">
-                    <Button
-                      size="icon-sm"
-                      variant="outline"
-                      tooltip={t('decreaseQuantity')}
-                      onClick={(e) => { e.stopPropagation(); onDecrease(item.id) }}
-                      aria-label={t('decreaseQuantity')}
-                      disabled={item.outOfStock}
-                      shortcutKey={isActive ? '-' : undefined}
-                    >
-                      <Minus />
-                    </Button>
-                    <AnimatedQuantity quantity={item.quantity} prefersReducedMotion={prefersReducedMotion} />
-                    <Button
-                      size="icon-sm"
-                      variant="outline"
-                      tooltip={t('increaseQuantity')}
-                      onClick={(e) => { e.stopPropagation(); onIncrease(item.id) }}
-                      aria-label={t('increaseQuantity')}
-                      disabled={item.outOfStock}
-                      shortcutKey={isActive ? '+' : undefined}
-                    >
-                      <Plus />
-                    </Button>
+                    {/* Pressing the stepper must not select the row, and the cart (not the stepper) owns the keyboard.
+                        min 0 so that − on the last unit reaches onDecrease, which removes the line; no max so that +
+                        on the stock limit reaches onIncrease, which shows the limit notice */}
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <NumberStepper
+                        readOnly
+                        value={String(item.quantity)}
+                        min={0}
+                        disabled={item.outOfStock}
+                        onValueChange={(next) => (Number(next) > item.quantity ? onIncrease(item.id) : onDecrease(item.id))}
+                        aria-label={t('quantityOf', { name: item.name })}
+                        decrementLabel={t('decreaseQuantity')}
+                        incrementLabel={t('increaseQuantity')}
+                        decrementShortcut={isActive ? '-' : undefined}
+                        incrementShortcut={isActive ? '+' : undefined}
+                      />
+                    </div>
                     <Button
                       size="icon-sm"
                       variant="destructive"

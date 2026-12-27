@@ -19,12 +19,12 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
-import { Container } from '@/features/global/components/container';
-import { Text } from '@/features/global/components/typography/text/text';
-import { Title } from '@/features/global/components/typography/title/title';
 import { getProductFacetsAction, getProductsAction } from '@/features/products/actions';
 import { PRODUCT_DEFAULT_SORT, PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { StorefrontProductListContainer } from '@/features/storefront/components';
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container';
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text';
+import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title';
 import { STOREFRONT_PAGE_SIZE } from '@/features/storefront/constants';
 import { withEventPrices } from '@/features/storefront/services/with-event-prices.service';
 import { withSellableStock } from '@/features/storefront/services/with-sellable-stock.service';
@@ -113,21 +113,18 @@ export default async function StorefrontProductsPage({
   const storefrontProducts = await withSellableStock(await withEventPrices(mapProductsToStorefront(products), store.id), store.id);
 
   return (
-    <Container as="main" className="flex-1" innerClassName="py-10">
+    <StorefrontContainer as="main" className="flex-1" innerClassName="py-10">
       <div className="mb-8">
-        <Title
+        <StorefrontTitle
           size="lg"
-          className="border-none pb-0"
-          style={{ color: 'var(--sf-text)' }}
         >
           {t('products.heading')}
-        </Title>
-        <Text
-          className="mt-1"
-          style={{ color: 'color-mix(in srgb, var(--sf-text) 65%, transparent)' }}
+        </StorefrontTitle>
+        <StorefrontText
+          className="mt-1" muted
         >
           {store.name}
-        </Text>
+        </StorefrontText>
       </div>
 
       {/* Client container handles search/sort/pagination/filters via nuqs */}
@@ -142,6 +139,6 @@ export default async function StorefrontProductsPage({
         facets={facets}
         initialAttrs={attributes}
       />
-    </Container>
+    </StorefrontContainer>
   );
 }

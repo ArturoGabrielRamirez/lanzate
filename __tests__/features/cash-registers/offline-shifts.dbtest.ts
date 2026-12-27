@@ -598,7 +598,7 @@ describe('CONFLICT cerrado en el historial y en las diferencias del balance (rev
   it('cerrado aparece en los dos, marcado; sin cerrar, en ninguno', async () => {
     await resetShifts();
     const { register, normalShiftId, conflictShiftId } = await conflictScenario();
-    const query = { storeId: STORE_ID, branchId: null, registerId: null, cashierUserId: null, closedFrom: null, closedTo: null, skip: 0, take: 50 };
+    const query = { storeId: STORE_ID, search: null, searchCashierUserIds: [], branchId: null, registerId: null, cashierUserId: null, closedFrom: null, closedTo: null, skip: 0, take: 50 };
     const balanceQuery = { storeId: STORE_ID, from: new Date(Date.now() - 24 * 60 * 60 * 1000), to: new Date(Date.now() + 60 * 60 * 1000), branchId: null, registerId: null, cashierUserId: null };
 
     expect((await listCashShiftsData(query)).rows).toEqual([]);

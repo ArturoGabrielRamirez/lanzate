@@ -6,8 +6,11 @@ import { AuthCard } from "@/features/auth/components/AuthCard";
 import { FacebookAuthButton } from "@/features/auth/components/FacebookAuthButton";
 import { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
 import { SignupForm } from "@/features/auth/components/SignupForm";
+import { StoreLoginContextBanner } from "@/features/auth/components/store-login-context-banner";
+import { getStoreLoginContextService } from "@/features/auth/services/get-store-login-context.service";
 import { safeAuthRedirectValue } from "@/features/auth/utils/resolve-auth-redirect";
 import { Text } from "@/features/global/components/typography/text/text";
+import { Title } from "@/features/global/components/typography/title/title";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { Exhibit } from "@/features/landing/components/industrial/exhibit";
 import { MotionScope } from "@/features/landing/components/industrial/motion-scope";
@@ -51,6 +54,8 @@ export default async function SignupPage({
   const rawEmail = resolvedSearch?.email
   const defaultEmail = sanitizeEmailParam(rawEmail)
   const redirectTo = safeAuthRedirectValue(resolvedSearch?.redirect)
+  const storeContext = await getStoreLoginContextService(redirectTo)
+  const tStore = await getTranslations("auth.storeContext");
 
   const pageTitle = t("page.header.title");
 
@@ -60,10 +65,10 @@ export default async function SignupPage({
       <BlueprintFrame tag={`LANZATE — ${pageTitle.toUpperCase()}`} rev="REV. A">
         <SectionShell id="signup" eyebrow={`01 / ${pageTitle}`} last>
           <Reveal className="max-w-xl">
-            <h1 className="text-balance text-3xl font-semibold text-foreground md:text-4xl">
+            <Title size="display">
               {t("panel.title")}
-            </h1>
-            <p className="mt-3 text-muted-foreground">{t("panel.subtitle")}</p>
+            </Title>
+            <Text size="inherit" tone="muted" className="mt-3">{t("panel.subtitle")}</Text>
           </Reveal>
 
           <div className="mt-10 grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-stretch">
@@ -82,9 +87,9 @@ export default async function SignupPage({
                   <div className="w-full space-y-4">
                     <div className="flex items-center gap-3">
                       <span aria-hidden="true" className="h-px flex-1 bg-border" />
-                      <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <Text as="span" size="eyebrow">
                         {t("social.label")}
-                      </span>
+                      </Text>
                       <span aria-hidden="true" className="h-px flex-1 bg-border" />
                     </div>
                     <div className="space-y-3">
@@ -119,6 +124,9 @@ export default async function SignupPage({
                   </div>
                 }
               >
+                {storeContext && (
+                  <StoreLoginContextBanner context={storeContext} label={tStore("signingInFor", { store: storeContext.name })} />
+                )}
                 <SignupForm defaultEmail={defaultEmail} redirectTo={redirectTo} submitButtonClassName="rounded-sm" />
               </AuthCard>
             </Reveal>

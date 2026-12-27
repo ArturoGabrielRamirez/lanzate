@@ -13,6 +13,7 @@ export interface MarkdownEditorLabels {
     sections: string;
     previewButton: string;
     previewDialogTitle: string;
+    previewDialogDescription: string;
     /** Title of the heading index inside the preview dialog. */
     previewContents: string;
 }

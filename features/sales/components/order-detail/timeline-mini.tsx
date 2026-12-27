@@ -6,13 +6,13 @@ import React from 'react';
 
 import { BaseCardContent } from '@/features/global/components/base-card';
 import { itemIconContainerVariants } from '@/features/global/components/item/item-variants';
-import { EVENT_CONFIG, FUTURE_CONFIG } from '@/features/sales/constants';
-import type { IconVariant, TimelineMiniProps } from '@/features/sales/types/order-timeline.types';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from '@/features/shadcn/components/ui/tooltip';
+} from '@/features/global/components/tooltip/tooltip';
+import { EVENT_CONFIG, FUTURE_CONFIG } from '@/features/sales/constants';
+import type { IconVariant, TimelineMiniProps } from '@/features/sales/types/order-timeline.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 

@@ -2,15 +2,8 @@
 
 import { useTranslations } from "next-intl";
 
+import { SelectField } from "@/features/global/components/form";
 import type { InitialStockBranchFieldProps } from "@/features/products/types/initial-stock-branch-field.types";
-import { Label } from "@/features/shadcn/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
 
 /**
  * Which branch receives the stock typed in the create form. Without a choice it goes to the main
@@ -23,21 +16,16 @@ export function InitialStockBranchField({ branches, value, onChange }: InitialSt
   const selected = value ?? branches.find((branch) => branch.isMain)?.id ?? branches[0]?.id ?? "";
 
   return (
-    <div className="space-y-1.5">
-      <Label className="text-sm">{t("initialStockBranchLabel")}</Label>
-      <Select value={selected} onValueChange={onChange}>
-        <SelectTrigger aria-label={t("initialStockBranchLabel")}>
-          <SelectValue placeholder={t("initialStockBranchPlaceholder")} />
-        </SelectTrigger>
-        <SelectContent>
-          {branches.map((branch) => (
-            <SelectItem key={branch.id} value={branch.id}>
-              {branch.isMain ? t("initialStockBranchMain", { name: branch.name }) : branch.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <p className="text-xs text-muted-foreground">{t("initialStockBranchHint")}</p>
-    </div>
+    <SelectField
+      label={t("initialStockBranchLabel")}
+      value={selected}
+      onChange={onChange}
+      placeholder={t("initialStockBranchPlaceholder")}
+      description={t("initialStockBranchHint")}
+      options={branches.map((branch) => ({
+        value: branch.id,
+        label: branch.isMain ? t("initialStockBranchMain", { name: branch.name }) : branch.name,
+      }))}
+    />
   );
 }

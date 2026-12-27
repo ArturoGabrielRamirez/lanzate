@@ -1,21 +1,16 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { usePosStartup } from '@/features/sales/hooks/use-pos-startup'
 
-import { getLastSaleNumberAction } from '@/features/sales/actions/get-last-sale-number.action'
-
+/**
+ * Use POS Sale Number
+ *
+ * The next sale number of the chosen store, read from the POS startup (never another store's).
+ * `refresh` asks the server for it again (after a sale).
+ */
 export function usePosSaleNumber(storeId: string | undefined) {
-  const [nextSaleNumber, setNextSaleNumber] = useState<number | null>(null)
+  const { storeData, refreshSaleNumber } = usePosStartup()
+  const nextSaleNumber = storeId && storeData?.storeId === storeId ? storeData.nextSaleNumber : null
 
-  const refresh = useCallback(async () => {
-    if (!storeId) return
-    const result = await getLastSaleNumberAction(storeId)
-    if (!result.hasError && result.payload != null) {
-      setNextSaleNumber(result.payload)
-    }
-  }, [storeId])
-
-  useEffect(() => { refresh() }, [refresh])
-
-  return { nextSaleNumber, refresh }
+  return { nextSaleNumber, refresh: refreshSaleNumber }
 }

@@ -1,0 +1,35 @@
+# Etapa 1: revisión de código 2
+
+Fecha: 2026-11-26. Revisor: `feature-code-reviewer`. Vuelta corta: solo las correcciones de `stage-1-code-review-1.md`.
+Archivos revisados: `features/auth/utils/store-session-next.ts`, `store-session-request.ts`, `store-session-host.ts`, `store-session-code.ts`, `features/auth/schemas/store-session.schema.ts`, `features/auth/constants/store-session.constants.ts`, `features/auth/constants/routes.ts`, `features/auth/utils/resolve-auth-redirect.ts`, `features/storefront/constants/origin.constants.ts`, `features/storefront/constants/index.ts`, `features/storefront/utils/get-origin-from-headers.ts`, `features/storefront/utils/get-request-origin.ts`.
+
+Verificación:
+- `bunx tsc --noEmit`: 0 errores. `bunx eslint` sobre los 13 archivos: limpio.
+- `bun test` de `resolve-auth-redirect.test.ts` (14) y `storefront-auth-url.test.ts` (7): pasan.
+- Scripts sueltos en el directorio temporal de la sesión, fuera del repo y sin base: unos 50 caminos hostiles, 13 cabeceras de host y protocolo, 8 consultas de `complete` y el largo del código sellado con 7 tipos de carácter.
+
+## Resultado
+
+**LISTO** (sin bloqueantes ni importantes; queda 1 menor). La etapa pasa a `en tests`.
+
+## Correcciones verificadas
+
+1. **Camino `//` (era importante): corregido.** Dan `null` en `sanitizeStoreSessionNext` y en `buildStoreRedirect`: `/..//evil.com`, `/.//evil.com`, `/%2e%2e//`, `/%2E%2E//`, `/%2e%2E//`, `/.%2e//`, `/%2e//`, `/%2E//`, `/x/..//evil.com`, `/a/b/../..//`, `/../..//`, `/./..//./`, `/;/..//`, `/x/..//` y `/..//evil.com?x#y`. Los tabuladores y saltos de línea (`/\t/`, `/.\t.//`, `\t//`) no llegan al parser, porque `resolveAuthRedirect` rechaza antes los caracteres de control y la barra invertida. Pasan, pero ninguno deja un `pathname` con `//` al principio ni cambia el origen: `%5c`, `%2f`, `%2F%2F`, `..%2f`, `%2e%2e%2f%2f`, `%09`, `%00` (todos quedan codificados), `/..;//evil.com` (el segmento `..;` no es un punto-punto), las barras y puntos de ancho completo (`／`, `．`), `․` y `。` (el parser los codifica y no los normaliza a barra ni a punto), los espacios y el NBSP. `/..?//evil.com` da `/?//evil.com` y `/..#//evil.com` da `/#//evil.com`: la parte `//` queda en la consulta o el hash, no en el camino. Los caminos legítimos siguen pasando: `/es/s/test/checkout?step=2#pay`, `/es?a=b&c=d`, `/es/s/test//x` (`//` en el medio), `/a/../b` y `caf%C3%A9`. `sanitizeStoreSessionNext` y `buildStoreRedirect` usan el mismo parser WHATWG, así que no hay diferencias entre los dos.
+2. **`readStoreSessionRequestBase`: corregido.** Con `bad host`, `[::1` o un proto con espacio devuelve `{ host: '', origin: '', headerMismatch: false }` sin lanzar. Con `evil@test.lanzate.app`, `test.lanzate.app/evil`, `?x` o `#x`, `origin` es `https://test.lanzate.app`, del mismo parseo que `host`. Si `request.url` no se puede parsear, `headerMismatch` vale `false`.
+3. **Tope del código: corregido en parte.** Sube a 4096 (`STORE_SESSION_CODE_MAX_LENGTH`). Cubre las comillas, la `ñ` y los emojis (3169 a 3174), pero no los caracteres de 3 bytes. Ver el hallazgo 1.
+4. **Exactamente uno de `code` o `error`: corregido.** `{}`, `{code, error}` y `{code:'', error:''}` son inválidos. Con solo `code` o solo `error` es válido. Un `code` de 4096 pasa y uno de 4097 no.
+5. **Constantes movidas: sin cambio de comportamiento.** `DEFAULT_APP_URL` (`https://lanzate.app`) y `DEFAULT_REQUEST_HOST` (`localhost:3000`) tienen los mismos valores que antes. `routes.ts` y `origin.constants.ts` no importan nada, así que no puede haber importación circular. Tampoco arrastran código de servidor: son literales, y un componente cliente los puede importar por el barril de `features/storefront/constants`, que ya era de cliente. `getOriginFromHeaders` importa el archivo directo, no el barril. `getRequestOrigin` da el mismo resultado que en la vuelta 1. Los números y patrones que salieron de `store-session-code.ts`, `store-session-host.ts` y del esquema son los mismos que antes.
+
+## Hallazgos
+
+1. **menor**: `features/auth/constants/store-session.constants.ts` (`STORE_SESSION_CODE_MAX_LENGTH = 4096`). **Un `next` válido de 3 bytes por carácter todavía sella a más de 4096.** Probé `next = '/' + 'あ'.repeat(1023)`, que llega así con `?next=/%E3%81%82…` porque `URLSearchParams` decodifica. Pasa `sanitizeStoreSessionNext` y el código sellado mide 4533. Lo mismo pasa con U+2028 y U+FFFD. El impacto es el mismo de la vuelta 1: `complete` cae en el paso 1 (`failed`) sin quemar el token, que queda pendiente hasta su vencimiento, y solo lo provoca quien arma el enlace. Un `next` legítimo de la tienda viene de un `pathname` codificado en ASCII y mide como mucho 1805. Los surrogates sueltos no llegan por la consulta (se decodifican como U+FFFD). Por eso el peor caso real es de 3 bytes por unidad UTF-16. **Qué cambiar:** una de dos. (a) Subir el tope a 6144, que cubre 1024 × 3 bytes más el resto del contenido, con base64 y margen. (b) En `sanitizeStoreSessionNext`, rechazar si `new TextEncoder().encode(JSON.stringify(raw)).length > STORE_SESSION_NEXT_MAX_LENGTH`. `TextEncoder` también existe en el navegador. (b) es más estricta y hace que cualquier `next` aceptado entre en el tope. Si se elige (a), corregir el comentario de la constante ("about 3200").
+
+Notas sin hallazgo:
+- Con un `x-forwarded-proto` raro (`javascript`, `file`), `readStoreSessionRequestBase` devuelve `origin: "null"` con un `host` válido. Hoy no tiene efecto: los pasos que redirigen a la tienda usan `store.origin` (de `parseStoreHost`), no `requestOrigin`. El único uso de `requestOrigin` es el enlace de hoy de `start` paso 1, y ahí `resolveAuthRedirect` descarta `null/…`. Además, en Vercel la cabecera la pone la plataforma. Si el implementador de la 2a quiere ser estricto, puede devolver vacío cuando el protocolo no es `http:` ni `https:`.
+- `features/storefront/utils/storefront-auth-url.ts:4` todavía tiene su propio `DEFAULT_APP_URL`. Es anterior a esta rama y está fuera de la lista de archivos de la etapa. Si se toca ese archivo, conviene reusar la constante de `features/auth/constants/routes.ts`.
+
+## Documentación puesta al día
+
+- `tasks.md`: `Estado` pasa a `en tests`. Los tests de la etapa suman los casos de esta vuelta: más variantes de `//` que dan `null`, caminos raros que pasan y quedan en la tienda, la consulta y el hash legítimos, `//` en el medio, los casos de `readStoreSessionRequestBase` que no lanzan, `code`+`error` y el tope 4096/4097.
+- `spec.md`: se actualizaron la línea de estado, 4.0.5 (resolución con origen de prueba y `pathname` con `//`), 4.0.8 (`readStoreSessionRequestBase` nunca lanza y usa `url.origin`) y 4.3 (tope 4096, exactamente uno). En "Lo que cambió al implementar" se corrigió la viñeta de `code`+`error`, que quedó desactualizada, y se agregó un bloque con las correcciones de la vuelta 1, que incluye la lista de constantes nuevas y dónde vive cada una.
+- La etapa no tiene interfaz, así que `refactor-log.md` no cambia. No hay notas en `agent-os/audits/*.md` ni en `docs/*.md` que citen esta funcionalidad.

@@ -1,4 +1,4 @@
-export const MY_ORDERS_DEFAULT_PAGE_SIZE = 5
+export const MY_ORDERS_DEFAULT_PAGE_SIZE = 10
 
 /** Grid template shared by the buyer orders table header and rows. */
 export const MY_ORDERS_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1fr_1fr]'

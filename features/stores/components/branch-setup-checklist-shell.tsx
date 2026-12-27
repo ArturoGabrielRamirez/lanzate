@@ -3,15 +3,10 @@
 import { ChevronDown } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardExpandable,
-  BaseCardFooter,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
+import { IndustrialCard } from "@/features/global/components/industrial-card";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { useMaxWidth } from "@/features/global/hooks/use-max-width";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { cn } from "@/features/shadcn/utils/cn";
@@ -63,53 +58,64 @@ export function BranchSetupChecklistShell({
   };
 
   return (
-    <BaseCard
-      variant="info"
-      padding="none"
-      rounded="sm"
-      size="sm"
+    <IndustrialCard
+      tone="info"
       grainy
-      divided
-      expandable
-      expanded={expanded}
-      onExpandedChange={setExpanded}
-    >
-      <BaseCardHeader title={title} description={description}/>
-      <BaseCardExpandable
-        className={cn(!expanded ? "border-none" : "border-t")}
-      >
-        <BaseCardContent className="flex flex-col gap-2">
-          {children}
-        </BaseCardContent>
-      </BaseCardExpandable>
-      <BaseCardFooter align="end">
-        <CancelButton
-          iconOnly={isCompact}
-          size={isCompact ? "icon" : undefined}
-          tooltip={isCompact ? labels.dismiss : undefined}
-          aria-label={labels.dismiss}
-          onClick={handleDismiss}
-        >
-          {labels.dismiss}
-        </CancelButton>
-        <Button
-          variant="outline"
-          size={isCompact ? "icon" : undefined}
-          tooltip={isCompact ? (expanded ? labels.minimize : labels.expand) : undefined}
-          aria-label={expanded ? labels.minimize : labels.expand}
-          onClick={() => setExpanded((prev) => !prev)}
-        >
-          <ChevronDown
-            className={cn(
-              "transition-transform duration-200",
-              expanded && "rotate-180",
+      tag={labels.tag}
+      footer={(
+        <div className="flex items-center justify-end gap-3 px-3 py-2.5">
+          <CancelButton
+            iconOnly={isCompact}
+            size={isCompact ? "icon" : undefined}
+            tooltip={isCompact ? labels.dismiss : undefined}
+            aria-label={labels.dismiss}
+            onClick={handleDismiss}
+          >
+            {labels.dismiss}
+          </CancelButton>
+          <Button
+            variant="outline"
+            size={isCompact ? "icon" : undefined}
+            tooltip={isCompact ? (expanded ? labels.minimize : labels.expand) : undefined}
+            aria-label={expanded ? labels.minimize : labels.expand}
+            aria-expanded={expanded}
+            onClick={() => setExpanded((prev) => !prev)}
+          >
+            <ChevronDown
+              className={cn(
+                "transition-transform duration-200",
+                expanded && "rotate-180",
+              )}
+            />
+            {!isCompact && (
+              <span>{expanded ? labels.minimize : labels.expand}</span>
             )}
-          />
-          {!isCompact && (
-            <span>{expanded ? labels.minimize : labels.expand}</span>
+          </Button>
+        </div>
+      )}
+    >
+      <div className="flex flex-col gap-0.5 px-3 py-2.5">
+        <Typography as="h3" variant="small">{title}</Typography>
+        <Typography as="p" variant="caption">{description}</Typography>
+      </div>
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none",
+          expanded ? "[grid-template-rows:1fr]" : "[grid-template-rows:0fr]",
+        )}
+      >
+        <div
+          inert={!expanded}
+          className={cn(
+            "min-h-0 overflow-hidden transition-opacity duration-200 motion-reduce:transition-none",
+            expanded ? "opacity-100" : "opacity-0",
           )}
-        </Button>
-      </BaseCardFooter>
-    </BaseCard>
+        >
+          <div className="flex flex-col gap-2 border-t border-border px-3 py-2.5">
+            {children}
+          </div>
+        </div>
+      </div>
+    </IndustrialCard>
   );
 }

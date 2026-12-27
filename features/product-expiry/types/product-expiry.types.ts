@@ -5,7 +5,7 @@
  * Derived from Prisma types — no manually duplicated interfaces.
  */
 
-import type { PrismaTransactionClient } from '@/features/global/types';
+import type { MessageValues, PrismaTransactionClient } from '@/features/global/types';
 
 import type {
   Prisma,
@@ -14,6 +14,7 @@ import type {
   BatchAdjustmentType,
   BatchAdjustmentStatus,
   BatchHoldStatus,
+  OrderPaymentStatus,
   ProductStatus,
 } from '@prisma/client';
 import type { ReactNode } from 'react';
@@ -51,6 +52,9 @@ export type SerializableBatchAdjustment = Omit<BatchAdjustment, 'costAmount' | '
  * Derived at read time from expiryDate vs. today + effectiveThresholdDays.
  */
 export type ExpiryStatus = 'EXPIRED' | 'NEAR_EXPIRY' | 'OK';
+
+/** The state a lot report reads as: the three statuses plus "withdrawn" (rejected by its own reporter). */
+export type BatchAdjustmentStatusKey = 'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN';
 
 /** A batch classified as EXPIRED or NEAR_EXPIRY by classifyStoreBatchAlertsService, with enough display info for consumers. */
 export interface ClassifiedBatchAlert {
@@ -158,6 +162,7 @@ export interface UseReportRowActionsResult {
   /** Rejected or withdrawn — `openViewApproved` opens it read-only too. */
   isRejected: boolean;
   openEdit: () => void;
+  openView: () => void;
   openReview: () => void;
   openViewApproved: () => void;
   /**
@@ -175,6 +180,13 @@ export interface ReportRowActionsProps {
   batch: ReportBatchPricingContext;
   subdomain: string;
   isOwnerOrAdmin: boolean;
+}
+
+export interface ReportRowActionButtonsProps extends ReportRowActionsProps {
+  isPending: boolean;
+  isRejected: boolean;
+  openEdit: () => void;
+  openView: () => void;
 }
 
 /** Option shown in the variant picker when a product has more than one active variant. */
@@ -209,16 +221,6 @@ export interface BatchTableProps {
   storeId: string;
   subdomain: string;
   isOwnerOrAdmin: boolean;
-}
-
-export interface BatchFiltersProps {
-  className?: string;
-}
-
-export interface BatchStatusSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
 }
 
 export interface BatchTabContentProps {
@@ -409,6 +411,7 @@ export type BatchAdjustmentWithContext = Prisma.BatchAdjustmentGetPayload<{
     };
     reportedBy: { select: { id: true; username: true; displayName: true } };
     approvedBy: { select: { id: true; username: true; displayName: true } };
+    rejectedBy: { select: { id: true; username: true; displayName: true } };
   };
 }>;
 
@@ -441,12 +444,18 @@ export type SerializableBatchAdjustmentWithContext = Omit<BatchAdjustmentWithCon
   };
 };
 
+export type ExpiryReportsSort = 'createdAt-desc' | 'createdAt-asc' | 'costAmount-desc';
+
 export interface GetBatchAdjustmentsByStoreFilters {
   status?: BatchAdjustmentStatus;
   type?: BatchAdjustmentType;
   branchId?: string;
   /** Scopes the list to a single batch's full history — "Ver historial de este lote" from batch-row-actions.tsx. */
   batchId?: string;
+  /** Text of the reports page's search box: matches the product name or the batch code. */
+  search?: string;
+  /** One of EXPIRY_REPORTS_SORTS; newest first when absent. */
+  sort?: ExpiryReportsSort;
   page?: number;
   pageSize?: number;
 }
@@ -600,6 +609,226 @@ export interface EnableExpiryTrackingServiceInput {
   storeId: string;
 }
 
+// ─── Expiry activation with initial lots ─────────────────────────────────────
+
+/** One initial lot the person loaded for a variant × branch gap. `expiryDate` is a calendar day, YYYY-MM-DD. */
+export interface InitialLotInput {
+  variantId: string;
+  branchId: string;
+  quantity: number;
+  expiryDate: string;
+  batchCode?: string | null;
+}
+
+/** What the person saw for one variant × branch: the server compares it with what it reads under lock. */
+export interface ExpectedGap {
+  variantId: string;
+  branchId: string;
+  stock: number;
+  lots: number;
+}
+
+/** Why a gap can't be declared as initial lots (the way out is "Ajustar stock" on the variant). */
+export type BlockingGapCause =
+  | 'STOCK_NOT_POSITIVE'
+  | 'LOTS_EXCEED_STOCK'
+  | 'BRANCH_CLOSED'
+  | 'VARIANT_ARCHIVED'
+  | 'INVENTORY_NOT_TRACKED';
+
+export type InitialLotsError =
+  | { code: 'NO_GAPS' }
+  | { code: 'GAP_NOT_DECLARABLE'; variantId: string; branchId: string }
+  | { code: 'MISSING_LOTS'; variantId: string; branchId: string }
+  | { code: 'UNEXPECTED_LOT'; variantId: string; branchId: string }
+  | { code: 'SUM_MISMATCH'; variantId: string; branchId: string; expected: number; received: number }
+  | { code: 'TOO_MANY_LOTS'; variantId: string; branchId: string; max: number }
+  | { code: 'INVALID_QUANTITY' | 'INVALID_DATE' | 'DATE_IN_PAST'; variantId: string; branchId: string };
+
+export type ValidateInitialLotsResult = { ok: true } | { ok: false; error: InitialLotsError };
+
+/** State of the variant of a gap, as `computeBlockingCause` needs it. */
+export interface GapVariantState {
+  deletedAt: Date | null;
+  trackInventory: boolean;
+}
+
+/** State of the branch of a gap, as `computeBlockingCause` needs it. */
+export interface GapBranchState {
+  isOpen: boolean;
+}
+
+export interface BlockingGapRow extends StockLotGapRow {
+  cause: BlockingGapCause;
+}
+
+/** Open orders that hold units of the product, with no client data or amounts. */
+export interface OpenOrdersSummary {
+  count: number;
+  reservedUnits: number;
+  /** Up to 5, newest first. */
+  orders: { saleNumber: number; paymentStatus: OrderPaymentStatus }[];
+}
+
+export interface ExpiryActivationPreview {
+  alreadyTracking: boolean;
+  /** Declarable gaps only. */
+  gaps: StockLotGapRow[];
+  blockingGaps: BlockingGapRow[];
+  tooManyGaps: boolean;
+  /** null when there are no declarable gaps or the person can't declare lots. */
+  openOrders: OpenOrdersSummary | null;
+  canActivateDirect: boolean;
+  canDeclareLots: boolean;
+  /** Today in Argentina, YYYY-MM-DD: the `min` of the date field. */
+  today: string;
+}
+
+/** The product of a store with its variants, as the activation preview reads it (getProductForExpiryPreviewData). */
+export interface ProductForExpiryPreview {
+  deletedAt: Date | null;
+  tracksExpiry: boolean;
+  /** Every variant, archived ones included: a gap can sit on an archived variant. */
+  variants: (GapRowVariant & { deletedAt: Date | null; trackInventory: boolean })[];
+}
+
+export interface GetExpiryActivationPreviewServiceInput {
+  storeId: string;
+  productId: string;
+  canActivateDirect: boolean;
+  canDeclareLots: boolean;
+  /** Read the open-orders summary (the action sends `canDeclareLots`). */
+  includeOrders: boolean;
+}
+
+export interface ActivateExpiryWithLotsServiceInput {
+  storeId: string;
+  productId: string;
+  expectedGaps: ExpectedGap[];
+  lots: InitialLotInput[];
+  createdByUserId: string;
+}
+
+// ─── Expiry activation wizard (UI) ───────────────────────────────────────────
+
+/** One lot row of a gap card while the person is filling it in. `id` only keys the React list. */
+export interface ExpiryActivationLotDraft {
+  id: string;
+  /** null while the field is empty. */
+  quantity: number | null;
+  /** YYYY-MM-DD, '' until picked. */
+  expiryDate: string;
+  batchCode: string;
+  /** True while the code is the automatic LOT-YYYY-MM-DD (it follows the date until the person edits it). */
+  codeIsAuto: boolean;
+}
+
+/** The lot drafts of every gap, by `variantBranchKey(variantId, branchId)`. */
+export type ExpiryActivationDrafts = Record<string, ExpiryActivationLotDraft[]>;
+
+export type ExpiryActivationStep = 'orders' | 'lots';
+
+export interface ExpiryActivationWizardProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  subdomain: string;
+  productId: string;
+  preview: ExpiryActivationPreview;
+  /** Runs after the activation went through (the wizard already toasted, closed and refreshed the route). */
+  onActivated?: () => void;
+}
+
+export type UseExpiryActivationFormParams = ExpiryActivationWizardProps;
+
+export interface UseExpiryActivationFormResult {
+  /** The preview the cards are built from (reloaded when the stock changed under the person). */
+  preview: ExpiryActivationPreview;
+  /** Only the notices: blocking gaps or too many gaps, no orders step and no cards. */
+  isNoticeMode: boolean;
+  step: ExpiryActivationStep;
+  hasOrdersStep: boolean;
+  gapStates: ExpiryActivationGapState[];
+  /** Total lots across the cards. */
+  lotCount: number;
+  canSplit: (gapKey: string) => boolean;
+  gapChanged: boolean;
+  sameDate: string;
+  setSameDate: (value: string) => void;
+  /** Copies `sameDate` to the lots that have no date yet. */
+  applySameDate: () => void;
+  canApplySameDate: boolean;
+  changeQuantity: (gapKey: string, lotId: string, quantity: number | null) => void;
+  changeDate: (gapKey: string, lotId: string, expiryDate: string) => void;
+  changeCode: (gapKey: string, lotId: string, batchCode: string) => void;
+  splitLot: (gapKey: string) => void;
+  removeLot: (gapKey: string, lotId: string) => void;
+  goToLots: () => void;
+  goToOrders: () => void;
+  /** True when the person typed something that closing would lose. */
+  hasData: boolean;
+  canConfirm: boolean;
+  isPending: boolean;
+  confirm: () => void;
+  discardOpen: boolean;
+  /** The dialog's own onOpenChange: asks before closing with data. */
+  requestOpenChange: (open: boolean) => void;
+  setDiscardOpen: (open: boolean) => void;
+  discard: () => void;
+}
+
+/** State of one gap card, derived from its drafts. */
+export interface ExpiryActivationGapState {
+  gap: StockLotGapRow;
+  /** Units the lots of this card have to add up to (computeDeclarableAmount). */
+  expected: number;
+  assigned: number;
+  lots: ExpiryActivationLotDraft[];
+  /** The lots of this card are valid on their own (validateInitialLots on this gap alone). */
+  isComplete: boolean;
+}
+
+export interface ExpiryActivationBlockedStepProps {
+  blockingGaps: BlockingGapRow[];
+  tooManyGaps: boolean;
+}
+
+export interface ExpiryActivationOrdersStepProps {
+  openOrders: OpenOrdersSummary;
+}
+
+export interface ExpiryActivationGapCardProps {
+  state: ExpiryActivationGapState;
+  today: string;
+  disabled: boolean;
+  canSplit: boolean;
+  onChangeQuantity: (lotId: string, quantity: number | null) => void;
+  onChangeDate: (lotId: string, expiryDate: string) => void;
+  onChangeCode: (lotId: string, batchCode: string) => void;
+  onSplit: () => void;
+  onRemove: (lotId: string) => void;
+}
+
+/** The permission the direct activation of an entry point needs (the toggle asks for products, the Vencimientos row for stock). */
+export type ExpiryActivationDirectPermission = 'can_update_products' | 'can_manage_stock';
+
+export interface UseExpiryActivationParams {
+  subdomain: string;
+  productId: string;
+  /** Turns tracking on when there is no stock without lots (each entry point has its own action). */
+  activateDirect: () => Promise<{ hasError: boolean; message: string; messageValues?: MessageValues }>;
+  directPermission: ExpiryActivationDirectPermission;
+  /** Runs once tracking is on (the direct activation or the wizard went through). */
+  onActivated?: () => void;
+}
+
+export interface UseExpiryActivationResult {
+  /** Asks for a fresh preview and then activates directly, opens the wizard or explains why not. */
+  start: () => void;
+  isPending: boolean;
+  /** The wizard element to render next to the entry point (null until there is a preview to show). */
+  wizard: ReactNode;
+}
+
 export interface DisableExpiryTrackingServiceInput {
   productId: string;
   storeId: string;
@@ -749,6 +978,13 @@ export interface StockLotGapRow extends StockLotGap {
   variantLabel: string | null;
 }
 
+/** The variants of a product, as the label of a gap row needs them (buildStockLotGapRows). */
+export interface GapRowVariant {
+  id: string;
+  sku: string;
+  attributeValues: { attributeValue: { value: string; attribute: { name: string } } }[];
+}
+
 export interface StockLotGapsPanelProps {
   gaps: StockLotGapRow[];
   subdomain: string;
@@ -794,15 +1030,63 @@ export interface AlertDaysEditorProps {
   currentDays: number | null;
 }
 
+/** Sort orders of the tracked list of the batches page (`?sort=`), one of EXPIRY_TRACKED_SORTS. */
+export type ExpiryTrackedSort = 'name-asc' | 'name-desc' | 'expiry-asc';
+
+/** Filters of the tracked list of the batches page, applied on the server by filterTrackedProducts. */
+export interface TrackedProductFilters {
+  search?: string;
+  /** '' = every status. */
+  status?: ExpiryStatus | '';
+  /** '' = every branch. */
+  branchId?: string;
+  sort?: ExpiryTrackedSort;
+}
+
 export interface ExpiryTrackedSectionProps {
+  /** The current page, already filtered and sorted on the server. */
   products: TrackedProductRow[];
+  /** Products that match the filters (all pages), for the footer. */
+  total: number;
+  page: number;
+  pageSize: number;
+  /** A search or a filter is on (the empty state says nothing matched instead of "no products"). */
+  isFiltered: boolean;
+  storeId: string;
+  subdomain: string;
+  isOwnerOrAdmin: boolean;
+  /** Can fix stock ↔ lots gaps (can_manage_stock or owner). */
+  canManageStock: boolean;
+}
+
+/** Which list the batches page shows (EXPIRY_LIST_VIEWS). */
+export type ExpiryListView = 'tracked' | 'untracked';
+
+export interface ExpiryListSwitcherProps {
+  /** The current page of the tracked list, filtered and sorted on the server. */
+  trackedProducts: TrackedProductRow[];
+  /** Tracked products that match the filters (all pages). */
+  trackedTotal: number;
+  /** Effective page of the tracked list. */
+  trackedPage: number;
+  pageSize: number;
+  /** Every tracked product of the store (the count on the toggle). */
+  trackedCount: number;
+  /** Branches of the active lots, for the branch filter (shown with more than one). */
+  branches: { id: string; name: string }[];
+  /** The banners (expired lots, lots about to expire, pending reports), above the toolbar. */
+  banner?: ReactNode;
   storeId: string;
   subdomain: string;
   isOwnerOrAdmin: boolean;
   /** Can fix stock ↔ lots gaps (can_manage_stock or owner). */
   canManageStock: boolean;
   /** Reports waiting for approval, shown on the "Reportes" button. */
-  pendingCount?: number;
+  pendingCount: number;
+  /** Products of the store without expiry tracking (the count on the toggle). */
+  untrackedCount: number;
+  /** The untracked list, rendered by the page on the server (only while that view is on). */
+  untrackedList: ReactNode;
 }
 
 export interface ExpiryUntrackedPanelProps {
@@ -813,6 +1097,8 @@ export interface ExpiryUntrackedPanelProps {
 export interface ExpiryUntrackedFetcherProps {
   subdomain: string;
   search?: string;
+  page: number;
+  pageSize: number;
 }
 
 export interface ExpiryUntrackedRowProps {

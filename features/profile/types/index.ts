@@ -1,4 +1,4 @@
-export type { NavBtn, ProfileHeaderVisualProps, ProfileBottomNavLabels, ProfileSegmentConfig } from '@/features/profile/types/components';
+export type { NavBtn, ProfileHeaderVisualProps, ProfileSegmentConfig } from '@/features/profile/types/components';
 export type { AvatarSource, BannerSource, MediaSelectorMode, MediaSelectorDialogProps, SelectableTileProps } from '@/features/profile/types/media-selector.types';
 export type {
   DeletionStatus,
@@ -7,7 +7,7 @@ export type {
   CountdownTimeLeft,
   UseCountdownReturn,
   UseDeletionPollOptions,
-  DeleteModalStep,
+  DeleteDialogStep,
   TimeBlockProps,
   RequestDeletionResult,
   CancelDeletionResult,
@@ -19,6 +19,6 @@ export type {
   DeletionUpdateFields,
   CreateDeletionLogInput,
   DeletionCountdownProps,
-  DeleteConfirmationModalProps,
-  CancelDeletionModalProps,
+  DeleteConfirmationDialogProps,
+  CancelDeletionDialogProps,
 } from '@/features/profile/types/deletion.types';

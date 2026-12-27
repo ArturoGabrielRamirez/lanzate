@@ -36,23 +36,40 @@ const EDIT_BRANCH_TOTAL_STEPS = 6;
  *   initialStep={3}
  * />
  */
-export function EditBranchForm({ branchId, storeId, trigger, initialStep }: EditBranchFormProps) {
+export function EditBranchForm({ branchId, storeId, trigger, initialStep, open, onOpenChange, onCloseAutoFocus }: EditBranchFormProps) {
     const t = useTranslations();
-    const [state, setState] = useState<EditFormState>({
+    const [internalState, setState] = useState<EditFormState>({
         isOpen: false,
         isLoading: false,
         initialValues: undefined,
     });
+    // Controlled mode: `open` decides if the dialog shows; the fetch state stays internal
+    const isControlled = open !== undefined;
+    const state: EditFormState = isControlled
+        ? { ...internalState, isOpen: open, isLoading: open && !internalState.initialValues }
+        : internalState;
+
+    // Controlled: when the parent closes the dialog, drop the loaded values so it reopens fresh
+    useEffect(() => {
+        if (isControlled && !open) {
+            setState({ isOpen: false, isLoading: false, initialValues: undefined });
+        }
+    }, [isControlled, open]);
 
     // Synchronous — DialogTrigger handles the event, fetch runs in useEffect
     const handleOpen = useCallback(() => {
+        if (isControlled) {
+            onOpenChange?.(true);
+            return;
+        }
         if (state.isOpen || state.isLoading) return;
         setState({ isOpen: true, isLoading: true, initialValues: undefined });
-    }, [state.isOpen, state.isLoading]);
+    }, [state.isOpen, state.isLoading, isControlled, onOpenChange]);
 
     const handleClose = useCallback(() => {
+        onOpenChange?.(false);
         setState({ isOpen: false, isLoading: false, initialValues: undefined });
-    }, []);
+    }, [onOpenChange]);
 
     // Fetch branch data once the dialog is open
     useEffect(() => {
@@ -65,6 +82,7 @@ export function EditBranchForm({ branchId, storeId, trigger, initialStep }: Edit
                 if (cancelled) return;
                 if (result.hasError || !result.payload) {
                     toast.error(t(BRANCH_ERROR_MESSAGES.NOT_FOUND));
+                    onOpenChange?.(false);
                     setState({ isOpen: false, isLoading: false, initialValues: undefined });
                     return;
                 }
@@ -78,6 +96,7 @@ export function EditBranchForm({ branchId, storeId, trigger, initialStep }: Edit
             .catch(() => {
                 if (cancelled) return;
                 toast.error(t(BRANCH_ERROR_MESSAGES.UPDATE_FAILED));
+                onOpenChange?.(false);
                 setState({ isOpen: false, isLoading: false, initialValues: undefined });
             });
 
@@ -102,7 +121,9 @@ export function EditBranchForm({ branchId, storeId, trigger, initialStep }: Edit
             {/* Single DialogContent prevents unmount/remount flash during loading→loaded transition */}
             <DialogContent
                 size="lg"
-                className="overflow-hidden flex flex-col p-0 max-h-[90vh]"
+                scroll="own"
+                className="p-0"
+                onCloseAutoFocus={onCloseAutoFocus}
             >
                 {state.isLoading ? (
                     <EditBranchLoadingContent />

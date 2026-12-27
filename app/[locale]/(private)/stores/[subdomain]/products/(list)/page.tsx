@@ -3,12 +3,15 @@ import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
-import { ContainerInner } from '@/features/global/components/container';
+import { ListBanner } from '@/features/global/components/list-banner/list-banner';
+import { ListPageLayout } from '@/features/global/components/list-page-layout/list-page-layout';
 import { ImportedDraftsBanner } from '@/features/product-import/components/imported-drafts-banner';
 import { ProductFilters } from '@/features/products/components/product-filters';
 import { ProductListFetcher } from '@/features/products/components/product-list-fetcher';
 import { ProductListSkeleton } from '@/features/products/components/product-list-skeleton';
+import { countOutOfStockProductsData } from '@/features/products/data/count-out-of-stock-products.data';
 import type { ProductListPageProps } from '@/features/products/types';
+import { buildProductsBanner } from '@/features/products/utils/build-products-banner';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { countStoreProductsData } from '@/features/stores/data';
 import { checkStoreAccess } from '@/features/stores/services/require-store-access.service';
@@ -66,21 +69,34 @@ export default async function ProductListPage({
   // acting employee's own (unrelated) subscription — same reasoning as
   // create-branch.service.ts (docs/account-store-branch-lifecycle.md §7,
   // hallazgo B).
-  const [subscription, currentProductCount] = await Promise.all([
+  const [subscription, currentProductCount, outOfStockCount, t] = await Promise.all([
     getSubscriptionByUserIdData(accessContext.store.ownerId),
     countStoreProductsData(storeId),
+    countOutOfStockProductsData(storeId),
+    getTranslations('products.list'),
   ]);
 
   const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
 
+  const banner = buildProductsBanner(outOfStockCount, t);
+
   return (
-    <ContainerInner className='grow flex flex-col gap-4'>
-      <ImportedDraftsBanner storeId={storeId} canActivate={canEdit} />
-      <ProductFilters
-        storeId={storeId}
-        accountType={accountType}
-        currentProductCount={currentProductCount}
-      />
+    <ListPageLayout
+      banner={
+        <>
+          <ImportedDraftsBanner storeId={storeId} canActivate={canEdit} />
+          {banner ? <ListBanner {...banner} /> : null}
+        </>
+      }
+      toolbar={
+        <ProductFilters
+          storeId={storeId}
+          accountType={accountType}
+          currentProductCount={currentProductCount}
+        />
+      }
+    >
+      {/* The footer (paginator) lives in ProductListContainer: it needs the fetched total */}
       <Suspense fallback={<ProductListSkeleton />}>
         <ProductListFetcher
           storeId={storeId}
@@ -90,6 +106,6 @@ export default async function ProductListPage({
           canManageStock={canManageStock}
         />
       </Suspense>
-    </ContainerInner>
+    </ListPageLayout>
   );
 }

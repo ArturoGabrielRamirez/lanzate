@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
-import { Badge } from '@/features/global/components/badge/badge';
+import { StatusBadge } from '@/features/global/components/status-badge/status-badge';
+import { LOT_UNDER_REVIEW_TONE } from '@/features/product-expiry/constants/expiry-status-tone.constants';
 import type { LotUnderReviewBadgeProps } from '@/features/product-expiry/types';
 import { blocksSales } from '@/features/product-expiry/utils/lot-under-review';
 
@@ -12,8 +13,8 @@ export function LotUnderReviewBadge({ adjustments }: LotUnderReviewBadgeProps) {
   const underReview = adjustments?.some((a) => a.status === 'PENDING' && blocksSales(a.type)) ?? false;
   if (!underReview) return null;
   return (
-    <Badge variant="warning" size="sm" tooltip={t('tooltip')}>
+    <StatusBadge tone={LOT_UNDER_REVIEW_TONE} tooltip={t('tooltip')}>
       {t('badge')}
-    </Badge>
+    </StatusBadge>
   );
 }

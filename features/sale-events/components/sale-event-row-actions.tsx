@@ -1,148 +1,87 @@
 'use client';
 
-import { Archive, ImageDown, MoreHorizontal, Pause, Pencil, Play } from 'lucide-react';
+import { Archive, Eye, ImageDown, Pause, Pencil, Play } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
-import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
-import { archiveSaleEventAction } from '@/features/sale-events/actions/archive-sale-event.action';
-import { pauseSaleEventAction } from '@/features/sale-events/actions/pause-sale-event.action';
-import { resumeSaleEventAction } from '@/features/sale-events/actions/resume-sale-event.action';
-import { EditSaleEventDialog } from '@/features/sale-events/components/edit-sale-event-dialog';
-import { GenerateFlyerDialog } from '@/features/sale-events/components/generate-flyer-dialog';
-import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants';
-import type { SaleEventRowActionsProps } from '@/features/sale-events/types';
-import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/features/shadcn/components/ui/dropdown-menu';
+import { RowActions } from '@/features/global/components/row-actions/row-actions';
+import type { SaleEventRowActionsProps } from '@/features/sale-events/types/sale-events-list.types';
 
-export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowActionsProps) {
+/**
+ * SaleEventRowActions - the actions of a campaign row through the shared RowActions: icon buttons
+ * with tooltip on a computer, one "more actions" sheet on a phone. In the shared order: view
+ * detail (opens the detail dialog: campaigns have no detail page), edit, generate flyer, pause or
+ * resume (ONE action that follows the state: a paused or archived campaign is resumed, any other
+ * is paused) and, last and inside the menu, archive.
+ *
+ * Every campaign shows the same set. What its state rules out (edit and archive of an archived
+ * one, the flyer of an expired or archived one, pausing an expired one) is drawn disabled with its
+ * reason, not hidden; while a status change is running the status actions are disabled without a
+ * reason. The dialogs are rendered by the row, outside the menu.
+ */
+export function SaleEventRowActions({
+  event,
+  actions,
+  dates,
+  isSelected,
+  onView,
+  onEdit,
+  onGenerateFlyer,
+}: SaleEventRowActionsProps) {
   const t = useTranslations('store.saleEvents');
-  const tFlyer = useTranslations('store.saleEvents.flyer');
-  const tGlobal = useTranslations();
-  const [editOpen, setEditOpen] = useState(false);
-  const [flyerOpen, setFlyerOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
-
-  const displayStatus = deriveSaleEventDisplayStatus({
-    status: event.status,
-    startAt: event.startAt,
-    endAt: event.endAt,
-  });
-
-  const isArchived = displayStatus === 'ARCHIVED';
-  const isFlyerAllowed =
-    displayStatus === 'RUNNING' ||
-    displayStatus === 'SCHEDULED' ||
-    displayStatus === 'PAUSED';
-
-  function handlePause() {
-    startTransition(async () => {
-      const result = await pauseSaleEventAction(event.id, subdomain);
-      if (result.hasError) {
-        toast.error(tGlobal(result.message ?? SALE_EVENT_ERROR_MESSAGES.ACTION_FAILED));
-      } else {
-        toast.success(tGlobal(SALE_EVENT_SUCCESS_MESSAGES.PAUSED));
-      }
-    });
-  }
-
-  function handleResume() {
-    startTransition(async () => {
-      const result = await resumeSaleEventAction(event.id, subdomain);
-      if (result.hasError) {
-        toast.error(tGlobal(result.message ?? SALE_EVENT_ERROR_MESSAGES.ACTION_FAILED));
-      } else {
-        toast.success(tGlobal(SALE_EVENT_SUCCESS_MESSAGES.RESUMED));
-      }
-    });
-  }
-
-  function handleArchive() {
-    startTransition(async () => {
-      const result = await archiveSaleEventAction(event.id, subdomain);
-      if (result.hasError) {
-        toast.error(tGlobal(result.message ?? SALE_EVENT_ERROR_MESSAGES.ACTION_FAILED));
-      } else {
-        toast.success(tGlobal(SALE_EVENT_SUCCESS_MESSAGES.ARCHIVED));
-      }
-    });
-  }
+  const reason = (allowed: boolean, key: Parameters<typeof t>[0]) => (allowed ? undefined : t(key));
+  const isResume = actions.canResume;
+  const canToggle = actions.canResume || actions.canPause;
 
   return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={t('table.actions')}
-            disabled={isPending}
-          >
-            <MoreHorizontal className="size-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {!isArchived && (
-            <DropdownMenuItem onClick={() => setEditOpen(true)}>
-              <Pencil className="size-4 mr-2" />
-              {t('actions.edit')}
-            </DropdownMenuItem>
-          )}
-          {isFlyerAllowed && (
-            <DropdownMenuItem onClick={() => setFlyerOpen(true)}>
-              <ImageDown className="size-4 mr-2" />
-              {tFlyer('generateMenuItem')}
-            </DropdownMenuItem>
-          )}
-          {(displayStatus === 'RUNNING' || displayStatus === 'SCHEDULED') && (
-            <DropdownMenuItem onClick={handlePause} disabled={isPending}>
-              <Pause className="size-4 mr-2" />
-              {t('actions.pause')}
-            </DropdownMenuItem>
-          )}
-          {(displayStatus === 'PAUSED' || displayStatus === 'ARCHIVED') && (
-            <DropdownMenuItem onClick={handleResume} disabled={isPending}>
-              <Play className="size-4 mr-2" />
-              {t('actions.resume')}
-            </DropdownMenuItem>
-          )}
-          {!isArchived && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={handleArchive}
-                disabled={isPending}
-                className="text-destructive focus:text-destructive"
-              >
-                <Archive className="size-4 mr-2" />
-                {t('actions.archive')}
-              </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <EditSaleEventDialog
-        event={event}
-        storeId={storeId}
-        subdomain={subdomain}
-        open={editOpen}
-        onOpenChange={setEditOpen}
-      />
-
-      <GenerateFlyerDialog
-        event={event}
-        subdomain={subdomain}
-        open={flyerOpen}
-        onOpenChange={setFlyerOpen}
-      />
-    </>
+    <RowActions
+      menuTitle={t('table.moreActions')}
+      menuDescription={`${event.name} · ${dates}`}
+      isSelected={isSelected}
+      actions={[
+        {
+          key: 'view',
+          kind: 'view',
+          label: t('table.viewDetail'),
+          icon: <Eye />,
+          onSelect: onView,
+          shortcut: '↵',
+        },
+        {
+          key: 'edit',
+          kind: 'edit',
+          label: t('actions.edit'),
+          icon: <Pencil />,
+          onSelect: onEdit,
+          shortcut: 'E',
+          disabled: !actions.canEdit,
+          disabledReason: reason(actions.canEdit, 'actions.editUnavailable'),
+        },
+        {
+          key: 'flyer',
+          label: t('flyer.generateMenuItem'),
+          icon: <ImageDown />,
+          onSelect: onGenerateFlyer,
+          disabled: !actions.canGenerateFlyer,
+          disabledReason: reason(actions.canGenerateFlyer, 'actions.flyerUnavailable'),
+        },
+        {
+          key: 'toggle',
+          label: isResume ? t('actions.resume') : t('actions.pause'),
+          icon: isResume ? <Play /> : <Pause />,
+          onSelect: isResume ? actions.resume : actions.pause,
+          disabled: !canToggle || actions.isPending,
+          disabledReason: reason(canToggle, 'actions.pauseUnavailable'),
+        },
+        {
+          key: 'archive',
+          label: t('actions.archive'),
+          icon: <Archive />,
+          onSelect: actions.archive,
+          destructive: true,
+          disabled: !actions.canArchive || actions.isPending,
+          disabledReason: reason(actions.canArchive, 'actions.archiveUnavailable'),
+        },
+      ]}
+    />
   );
 }

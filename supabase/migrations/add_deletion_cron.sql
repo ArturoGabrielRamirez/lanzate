@@ -28,7 +28,7 @@
 --           "account_locked_until", "deletion_reason", "deletion_ip_address",
 --           "deletion_user_agent", "display_name", "profile_bio", "location",
 --           "profile_is_public", "show_activity", "show_location",
---           "show_liked_products", "show_comments"
+--           "show_liked_products", "show_comments", "birth_date"
 --   Log table:  "user_deletion_logs"
 --   Log fields: "id", "user_id", "action", "created_at"
 --   Invitation table: "store_invitations"
@@ -130,6 +130,10 @@ BEGIN
       "display_name"           = NULL,
       "profile_bio"            = NULL,
       "location"               = NULL,
+      -- Clear the date of birth collected at terms acceptance (age check).
+      -- "terms_accepted_at" / "terms_accepted_version" are kept on purpose:
+      -- they are the proof that the terms were accepted, not personal data.
+      "birth_date"             = NULL,
       -- Switch off every profile-visibility toggle as defense in depth
       "profile_is_public"      = false,
       "show_activity"          = false,

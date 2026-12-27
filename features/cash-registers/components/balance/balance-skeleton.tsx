@@ -1,8 +1,9 @@
 import { DetailSideCardSkeleton } from '@/features/global/components/details-card/detail-side-card-skeleton';
+import { ListToolbarSkeleton } from '@/features/global/components/list-skeleton/list-toolbar-skeleton';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 /**
- * Loading state of the balance (stage 17): the title line, the filters, the
+ * Loading state of the balance (stage 17): the title line, the Filters button, the
  * chips and the cards of the cash flow, in the same layout as
  * `BalancePageContent`. Without it the route would show the Analíticas skeleton.
  */
@@ -16,13 +17,7 @@ export function BalanceSkeleton() {
         </div>
         <Skeleton className="h-8 w-32 rounded-[4px]" />
       </div>
-      <div className="flex flex-wrap gap-3">
-        <Skeleton className="h-9 w-32 rounded-[4px]" />
-        <Skeleton className="h-9 w-32 rounded-[4px]" />
-        <Skeleton className="h-9 w-44 rounded-[4px]" />
-        <Skeleton className="h-9 w-44 rounded-[4px]" />
-        <Skeleton className="h-9 w-44 rounded-[4px]" />
-      </div>
+      <ListToolbarSkeleton search={false} primaryAction={false} />
       <div className="flex gap-2">
         <Skeleton className="h-7 w-28 rounded-[4px]" />
         <Skeleton className="h-7 w-24 rounded-[4px]" />

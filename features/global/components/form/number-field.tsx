@@ -14,6 +14,14 @@ import { Controller, useForm, useFormContext } from "react-hook-form";
 
 import { Button as GlobalButton } from "@/features/global/components/button/button";
 import { NumberFieldUnitSelect } from "@/features/global/components/form/number-field-unit-select";
+import { RequiredMark } from "@/features/global/components/form/required-mark";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
+import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import { type NumberFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
@@ -21,11 +29,6 @@ import {
   FieldDescription,
   FieldError,
 } from "@/features/shadcn/components/ui/field";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
 
 /**
@@ -138,14 +141,14 @@ export function NumberField({
     >
       <Label className={cn("mb-2 block text-sm font-medium text-foreground", hideLabel && "sr-only")}>
         {label}
-        {isRequired && (
-          <span className="ml-0.5 text-red-500">*</span>
-        )}
+        {isRequired && <RequiredMark />}
       </Label>
       <div className="flex w-full items-center gap-1.5">
         <Group
           className={cn(
-            "relative inline-flex h-9 flex-1 items-center overflow-hidden whitespace-nowrap rounded-none border border-input bg-muted text-sm transition-shadow",
+            "relative inline-flex flex-1 items-center overflow-hidden whitespace-nowrap border border-input bg-muted text-sm transition-shadow",
+            FIELD_RADIUS_CLASSNAME,
+            FIELD_HEIGHT_CLASSNAME,
             "data-focus-within:border-ring data-focus-within:outline-none data-focus-within:ring-[3px] data-focus-within:ring-ring/20",
             "data-disabled:opacity-50",
             isInvalid &&
@@ -212,7 +215,7 @@ export function NumberField({
               </GlobalButton>
             </TooltipTrigger>
             <TooltipContent className="max-w-xs">
-              {typeof tooltip === "string" ? <p>{tooltip}</p> : tooltip}
+              {typeof tooltip === "string" ? <Text size="inherit" tone="inherit">{tooltip}</Text> : tooltip}
             </TooltipContent>
           </Tooltip>
         )}

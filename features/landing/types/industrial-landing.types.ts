@@ -205,6 +205,10 @@ export interface BlueprintFrameProps {
   wide?: boolean;
   /** Keeps the tag/rev bar at a constant px-4 instead of the sheet's responsive px-4 md:px-10 lg:px-16 gutter — for pages (like the dashboard) whose own content stays at a fixed px-4 and shouldn't widen at larger breakpoints. */
   fixedPadding?: boolean;
+  /** Shows the tag/rev bar on mobile too (it is desktop-only by default) — for pages whose rev slot holds a control, like the dashboard's mode toggle, that must stay reachable on small screens. */
+  showBarOnMobile?: boolean;
+  /** Extra classes for the tag/rev bar (e.g. `gap-0` so a collapsed rail keeps the rev slot centered). */
+  barClassName?: string;
   className?: string;
 }
 

@@ -11,7 +11,7 @@
 
 import { describe, it, expect, mock, afterEach } from 'bun:test';
 
-import { render, screen, cleanup } from '@/__tests__/helpers/render-with-intl';
+import { render, screen, cleanup, fireEvent } from '@/__tests__/helpers/render-with-intl';
 
 const dialog = () => null;
 mock.module('@/features/product-expiry/components/report-batch-dialog', () => ({ ReportBatchDialog: dialog }));
@@ -101,8 +101,10 @@ describe('BatchRowActions', () => {
 
     expect(reviewButton()).toBeNull();
     expect(reportButton()).toBeNull();
-    // The reporter still has the menu: edit the report, see the history
-    expect(menuButton()).not.toBeNull();
+    // The reporter still gets separate desktop actions: edit the report and see the history
+    expect(menuButton()).toBeNull();
+    expect(screen.getByRole('button', { name: 'Editar reporte' })).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver historial de este lote' })).not.toBeNull();
   });
 
   it('has only the history in the menu of a closed batch with a report that was not approved', () => {
@@ -110,7 +112,8 @@ describe('BatchRowActions', () => {
 
     expect(reportButton()).toBeNull();
     expect(reviewButton()).toBeNull();
-    expect(menuButton()).not.toBeNull();
+    expect(menuButton()).toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver historial de este lote' })).not.toBeNull();
   });
 
   it('draws nothing for a closed batch with no report', () => {
@@ -122,7 +125,8 @@ describe('BatchRowActions', () => {
   it('keeps the menu of a closed batch with an approved report', () => {
     renderRow({ quantity: 0, adjustments: [approvedReport] }, { canReport: false, canApprove: false });
 
-    expect(menuButton()).not.toBeNull();
+    expect(menuButton()).toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver historial de este lote' })).not.toBeNull();
   });
 
   it('offers nothing outside of the provider (nobody can report or approve by default)', () => {
@@ -195,5 +199,51 @@ describe('BatchReportHint', () => {
     renderRow({}, { canReport: false, canApprove: true }, 'hint');
 
     expect(screen.queryByRole('note')).toBeNull();
+  });
+});
+
+// Radix menus ask for requestAnimationFrame, which happy-dom doesn't provide
+globalThis.requestAnimationFrame ??= ((callback: FrameRequestCallback) => setTimeout(() => callback(0), 0) as unknown as number);
+globalThis.cancelAnimationFrame ??= ((handle: number) => clearTimeout(handle));
+
+describe('BatchRowActions menu (list unification)', () => {
+  const approvedClaim = { id: 'a2', status: 'APPROVED', type: 'RECLAMO_PROVEEDOR' };
+
+  it('does not draw a menu trigger on desktop', () => {
+    renderRow({ adjustments: [pendingReport] }, { canReport: true, canApprove: false });
+
+    expect(menuButton()).toBeNull();
+  });
+
+  it('shows "Editar reporte" and the lot history as separate desktop buttons', () => {
+    renderRow({ adjustments: [pendingReport] }, { canReport: true, canApprove: false });
+
+    expect(screen.getByRole('button', { name: 'Editar reporte' })).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver historial de este lote' })).not.toBeNull();
+  });
+
+  it('shows "Ver reporte aprobado" and the lot history as separate desktop buttons', () => {
+    renderRow({ adjustments: [approvedReport] }, { canReport: true, canApprove: true });
+
+    expect(screen.getByRole('button', { name: 'Ver reporte aprobado' })).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver historial de este lote' })).not.toBeNull();
+  });
+
+  it('shows claim, credit and history as separate desktop buttons for a lot on hold', () => {
+    renderRow({ holdStatus: 'PENDING_CREDIT', adjustments: [approvedClaim] }, { canReport: true, canApprove: true });
+
+    expect(screen.getByRole('button', { name: 'Ver reclamo al proveedor' })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Crédito recibido' })).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver historial de este lote' })).not.toBeNull();
+  });
+
+  it('keeps "Reportar" and "Revisar y aprobar" as labelled buttons, not icon actions', () => {
+    renderRow({}, { canReport: true, canApprove: false });
+    // size sm → h-7, a button with its text (an icon row action is size-6)
+    expect(reportButton()?.className).toContain('h-7');
+
+    cleanup();
+    renderRow({ adjustments: [pendingReport] }, { canReport: false, canApprove: true });
+    expect(reviewButton()?.className).toContain('h-7');
   });
 });

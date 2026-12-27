@@ -24,7 +24,7 @@ mock.module('@/features/stores/components/create-branch-form/create-branch-form'
 }));
 
 // Mock Tooltip components
-mock.module('@/features/shadcn/components/ui/tooltip', () => ({
+mock.module('@/features/global/components/tooltip/tooltip', () => ({
   Tooltip: ({ children }: { children: React.ReactNode }) => <div data-testid="tooltip-wrapper">{children}</div>,
   TooltipTrigger: ({ children }: { children: React.ReactNode; asChild?: boolean }) => <div data-testid="tooltip-trigger">{children}</div>,
   TooltipContent: ({ children }: { children: React.ReactNode }) => <div data-testid="tooltip-content">{children}</div>,

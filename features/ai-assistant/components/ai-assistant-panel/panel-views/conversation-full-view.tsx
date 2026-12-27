@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
 import type { ConversationFullViewProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 
 export function ConversationFullView({ onStartNew }: ConversationFullViewProps) {
   const t = useTranslations('aiAssistant');
@@ -22,12 +23,12 @@ export function ConversationFullView({ onStartNew }: ConversationFullViewProps) 
       <NaviMascot state="ready" size={80} />
 
       <div className="space-y-2">
-        <p className="font-semibold text-sm text-foreground">
+        <Text size="xs" tone="foreground" weight="semibold">
           {t('conversationFull')}
-        </p>
-        <p className="text-xs text-muted-foreground">
+        </Text>
+        <Text size="caption">
           {t('conversationFullDescription')}
-        </p>
+        </Text>
       </div>
 
       <Button variant="default" size="sm" onClick={onStartNew}>

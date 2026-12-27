@@ -2,9 +2,7 @@
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
-import { FormProvider, useForm, type Resolver } from 'react-hook-form';
-import { toast } from 'sonner';
+import { useForm, type Resolver } from 'react-hook-form';
 
 import { contributeRegisterCashAction } from '@/features/cash-registers/actions/contribute-register-cash.action';
 import { withdrawRegisterCashAction } from '@/features/cash-registers/actions/withdraw-register-cash.action';
@@ -15,20 +13,20 @@ import type {
   RegisterCashBetweenShiftsDialogProps,
   RegisterCashBetweenShiftsFormValues,
 } from '@/features/cash-registers/types/cash-registers.types';
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { Form } from '@/features/global/components/form/Form';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
+import { formatError } from '@/features/global/utils/format-response';
 
 /**
  * "Retirar efectivo" / "Aportar efectivo" on a register without a shift
@@ -40,10 +38,8 @@ import { translateMessageKey } from '@/features/global/utils/translate-message-k
  * message instead.
  */
 export function RegisterCashBetweenShiftsDialog({ mode, register, onOpenChange, onDone }: RegisterCashBetweenShiftsDialogProps) {
-  const t = useTranslations();
   const tDialog = useTranslations(`store.cashRegisters.cashDialog.${mode}`);
   const tShared = useTranslations('store.cashRegisters.cashDialog');
-  const [isPending, startTransition] = useTransition();
 
   const isWithdraw = mode === 'withdraw';
   const cashInRegister = register.lastClosedCash ?? 0;
@@ -54,24 +50,13 @@ export function RegisterCashBetweenShiftsDialog({ mode, register, onOpenChange, 
     defaultValues: { registerId: register.id, amount: null, reason: '' },
   });
 
-  function onSubmit(values: RegisterCashBetweenShiftsFormValues) {
+  function submit(values: RegisterCashBetweenShiftsFormValues) {
+    // The amount field already caps a withdrawal at the cash in the register; this is the safety net
     if (isWithdraw && (values.amount ?? 0) > cashInRegister) {
-      methods.setError('amount', { message: CASH_REGISTERS_ERROR_MESSAGES.WITHDRAWAL_EXCEEDS_AVAILABLE_CASH });
-      return;
+      return Promise.resolve(formatError(CASH_REGISTERS_ERROR_MESSAGES.WITHDRAWAL_EXCEEDS_AVAILABLE_CASH));
     }
-
-    startTransition(async () => {
-      const input = { registerId: register.id, amount: values.amount, reason: values.reason };
-      const result = isWithdraw ? await withdrawRegisterCashAction(input) : await contributeRegisterCashAction(input);
-
-      if (result.hasError) {
-        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
-        return;
-      }
-      toast.success(translateMessageKey(result.message, t, tDialog('done')));
-      onDone();
-      onOpenChange(false);
-    });
+    const input = { registerId: register.id, amount: values.amount, reason: values.reason };
+    return isWithdraw ? withdrawRegisterCashAction(input) : contributeRegisterCashAction(input);
   }
 
   return (
@@ -81,40 +66,46 @@ export function RegisterCashBetweenShiftsDialog({ mode, register, onOpenChange, 
           <DialogTitle>{tDialog('title')}</DialogTitle>
           <DialogDescription>{tDialog('description', { name: register.name })}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
-            <p className="text-sm text-muted-foreground">
-              {tShared('cashInRegister', { amount: formatCurrency(cashInRegister) })}
-            </p>
-            <NumberField
-              name="amount"
-              label={tDialog('amountLabel')}
-              prefix="$"
-              min={0}
-              max={isWithdraw ? cashInRegister : CASH_AMOUNT_MAX}
-              step={0.01}
-              isRequired
-              autoFocus
-            />
-            <InputField
-              name="reason"
-              label={tShared('reasonLabel')}
-              placeholder={tDialog('reasonPlaceholder')}
-              as="textarea"
-              rows={3}
-              maxLength={500}
-              isRequired
-            />
-
-            <DialogFooter>
-              <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-              <Button type="submit" disabled={isPending} isLoading={isPending}>
-                {tDialog('submit')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </FormProvider>
+          <Form<RegisterCashBetweenShiftsFormValues>
+            methods={methods}
+            className="py-2"
+            formAction={submit}
+            successMessage={tDialog('done')}
+            onSuccess={() => {
+              onDone();
+              onOpenChange(false);
+            }}
+            footer="dialog"
+            submitAction="confirm"
+            contentButton={tDialog('submit')}
+            onCancel={() => onOpenChange(false)}
+          >
+              <Text size="xs">
+                {tShared('cashInRegister', { amount: formatCurrency(cashInRegister) })}
+              </Text>
+              <NumberField
+                name="amount"
+                label={tDialog('amountLabel')}
+                prefix="$"
+                min={0}
+                max={isWithdraw ? cashInRegister : CASH_AMOUNT_MAX}
+                step={0.01}
+                isRequired
+                autoFocus
+              />
+              <InputField
+                name="reason"
+                label={tShared('reasonLabel')}
+                placeholder={tDialog('reasonPlaceholder')}
+                as="textarea"
+                rows={3}
+                maxLength={500}
+                isRequired
+              />
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

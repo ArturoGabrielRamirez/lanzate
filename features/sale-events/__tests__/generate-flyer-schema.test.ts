@@ -7,7 +7,7 @@
  * 4. getSaleEventForFlyerData returns event with store + active theme when IDs match
  */
 
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, mock, vi } from 'bun:test';
 
 import { generateFlyerSchema } from '@/features/sale-events/schemas/generate-flyer.schema';
 
@@ -15,7 +15,7 @@ import { generateFlyerSchema } from '@/features/sale-events/schemas/generate-fly
 
 const mockFindFirst = vi.fn();
 
-vi.mock('@/features/core', () => ({
+mock.module('@/features/core', () => ({
   prisma: {
     saleEvent: {
       findFirst: (...args: unknown[]) => mockFindFirst(...args),

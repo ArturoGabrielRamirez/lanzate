@@ -38,7 +38,12 @@ function openDb(): Promise<IDBDatabase> {
       }
     }
 
-    request.onsuccess = () => resolve(request.result)
+    request.onsuccess = () => {
+      const db = request.result
+      db.onversionchange = () => db.close()
+      db.onclose = () => undefined
+      resolve(db)
+    }
     request.onerror = () => reject(request.error)
   })
 }

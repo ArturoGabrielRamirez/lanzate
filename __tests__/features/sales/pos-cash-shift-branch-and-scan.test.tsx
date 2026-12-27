@@ -1,13 +1,17 @@
 /**
  * POS Branch Selector, Branch List and Scanner with a Cash Shift
- * (cash registers stage 9, spec §6.1, R-12)
+ * (cash registers stage 9, spec §6.1, R-12; rewritten for the POS startup, fast-load stage 2)
  *
+ * The branches no longer come from the selector's own request: `PosStartupProvider` (REAL here,
+ * with the REAL `SelectedStoreProvider`; only its two server actions are replaced) holds them and
+ * `usePosSelectionSync` (REAL) makes the choice, so the selector is a view.
  * - PosBranchSelector: with an open shift it pins the shift's branch, is
  *   disabled and ignores the W shortcut; without one it picks the branch this
  *   person last chose at this store (localStorage), and a remembered branch that
- *   is no longer active (archived) falls back to the main one.
- * - usePosBranchesState: `ready`, `error` when the action fails or throws (no
- *   unhandled rejection), `reload`, and another store's list is never shown.
+ *   is no longer active (archived) falls back to the main one. Remounting it asks for nothing.
+ * - usePosBranchesState: `ready`; `error` when the branches part or the whole store fails;
+ *   `reload` asks the branches part again; a failed reload keeps the list; another store's list
+ *   is never shown.
  * - usePosBarcodeHandler: while the sale is blocked ("Obligatorio" without a
  *   shift) a scan only warns and never reaches the server; without the flag it
  *   works as before.
@@ -16,28 +20,40 @@
 import { act, cleanup, fireEvent, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
+
+import {
+  DEFAULT_BRANCHES,
+  errorResponse,
+  makeBranch,
+  makeStartup,
+  makeStore,
+  makeStoreData,
+  okResponse,
+} from '@/__tests__/helpers/pos-startup-fixtures'
 import { render } from '@/__tests__/helpers/render-with-intl'
 import type { GetMyCashShiftResult, PosCashShiftContextValue } from '@/features/cash-registers/types/cash-registers.types'
 import type { ServerResponse } from '@/features/global/types/action-wrapper.types'
-import type { CartItem, PosBranch, PosStore, PosVariantResult, SelectedBranchContextType } from '@/features/sales/types/pos.types'
-import type { SerializedBranch } from '@/features/stores/types/branch'
+import type { PosStartup, PosStoreData } from '@/features/sales/types/pos-startup.types'
+import type { CartItem, PosBranch, PosVariantResult } from '@/features/sales/types/pos.types'
 import messages from '@/messages/es.json'
+
+import type { ReactNode } from 'react'
 
 
 const STORE_ID = 'store-1'
 const USER_ID = 'user-1'
+const STORE = makeStore(STORE_ID, 'Tienda')
 
-function serializedBranch(id: string, name: string, isMain = false): SerializedBranch {
-  return { id, name, isMain, supportsDelivery: false, supportsPickup: true } as unknown as SerializedBranch
-}
-
-let branchesImpl: (storeId: string) => Promise<ServerResponse<SerializedBranch[]>> = async () => ({
-  hasError: false,
-  message: '',
-  payload: [serializedBranch('main', 'Centro', true), serializedBranch('north', 'Norte')],
-})
-const getStoreBranchesAction = mock((storeId: string) => branchesImpl(storeId))
-mock.module('@/features/stores/actions/get-store-branches.action', () => ({ getStoreBranchesAction }))
+let startupImpl: () => Promise<ServerResponse<PosStartup>>
+const getPosStartupAction = mock(() => startupImpl())
+let storeDataImpl: (input: { storeId: string; sections?: string[] }) => Promise<ServerResponse<PosStoreData>>
+const getPosStoreDataAction = mock((input: { storeId: string; sections?: string[] }) => storeDataImpl(input))
+mock.module('@/features/sales/actions/get-pos-startup.action', () => ({ getPosStartupAction }))
+mock.module('@/features/sales/actions/get-pos-store-data.action', () => ({ getPosStoreDataAction }))
+// `readLocalShift` lives in the shift hook, which imports this server action
+mock.module('@/features/cash-registers/actions/get-my-cash-shift.action', () => ({
+  getMyCashShiftAction: async () => errorResponse(),
+}))
 
 mock.module('@/features/sales/utils/get-queue-owner-id', () => ({ getQueueOwnerId: async () => USER_ID }))
 
@@ -93,18 +109,14 @@ function shiftCtx(shift: GetMyCashShiftResult['shift']): PosCashShiftContextValu
   }
 }
 
-const store = { id: STORE_ID, name: 'Tienda', subdomain: 'tienda' } as PosStore
-
 beforeEach(() => {
-  getStoreBranchesAction.mockClear()
+  getPosStartupAction.mockClear()
+  getPosStoreDataAction.mockClear()
   getVariantByBarcodeAction.mockClear()
   toasts.length = 0
   window.localStorage.clear()
-  branchesImpl = async () => ({
-    hasError: false,
-    message: '',
-    payload: [serializedBranch('main', 'Centro', true), serializedBranch('north', 'Norte')],
-  })
+  startupImpl = async () => okResponse(makeStartup([STORE], STORE_ID))
+  storeDataImpl = async ({ storeId }) => okResponse(makeStoreData(storeId))
 })
 
 afterEach(() => {
@@ -116,28 +128,36 @@ describe('PosBranchSelector', () => {
   async function renderSelector(shift: GetMyCashShiftResult['shift']) {
     const { PosBranchSelector } = await import('@/features/sales/components/pos-branch-selector')
     const { PosCashShiftContext } = await import('@/features/cash-registers/context/pos-cash-shift-context')
-    const { SelectedStoreContext } = await import('@/features/sales/context/selected-store-context')
+    const { PosStartupProvider } = await import('@/features/sales/context/pos-startup-context')
+    const { SelectedStoreProvider } = await import('@/features/sales/context/selected-store-context')
     const { SelectedBranchProvider } = await import('@/features/sales/context/selected-branch-context')
     const { useSelectedBranch } = await import('@/features/sales/hooks/use-selected-branch')
+    const { usePosSelectionSync } = await import('@/features/sales/hooks/use-pos-selection-sync')
 
-    const branchRef: { current: SelectedBranchContextType | null } = { current: null }
-    function Probe({ onValue }: { onValue: (value: SelectedBranchContextType) => void }) {
-      onValue(useSelectedBranch())
+    const branchRef: { current: ReturnType<typeof useSelectedBranch> | null } = { current: null }
+    // What `PosPageContentInner` does once for the screen
+    function Sync() {
+      usePosSelectionSync()
+      branchRef.current = useSelectedBranch()
       return null
     }
-    const view = render(
-      <PosCashShiftContext.Provider value={shiftCtx(shift)}>
-        <SelectedStoreContext.Provider
-          value={{ selectedStore: store, setSelectedStore: () => {}, isLoadingStore: false, setIsLoadingStore: () => {} }}
-        >
+    function Screen({ withSelector }: { withSelector: boolean }) {
+      return (
+        <SelectedStoreProvider>
           <SelectedBranchProvider>
-            <PosBranchSelector />
-            <Probe onValue={(value) => { branchRef.current = value }} />
+            <PosStartupProvider>
+              <PosCashShiftContext.Provider value={shiftCtx(shift)}>
+                <Sync />
+                {withSelector && <PosBranchSelector />}
+              </PosCashShiftContext.Provider>
+            </PosStartupProvider>
           </SelectedBranchProvider>
-        </SelectedStoreContext.Provider>
-      </PosCashShiftContext.Provider>,
-    )
-    return { view, branchRef }
+        </SelectedStoreProvider>
+      )
+    }
+    const view = render(<Screen withSelector />)
+    const setWithSelector = (withSelector: boolean) => view.rerender(<Screen withSelector={withSelector} />)
+    return { view, branchRef, setWithSelector }
   }
 
   function selectorButton(view: ReturnType<typeof render>): HTMLButtonElement {
@@ -146,6 +166,7 @@ describe('PosBranchSelector', () => {
 
   it('with an open shift pins the shift\'s branch (over the remembered one) and is disabled', async () => {
     window.localStorage.setItem(`pos:lastBranch:${USER_ID}:${STORE_ID}`, 'main')
+    startupImpl = async () => okResponse(makeStartup([STORE], STORE_ID))
     const { view, branchRef } = await renderSelector(OPEN_SHIFT_AT_NORTH)
 
     await waitFor(() => expect(branchRef.current?.selectedBranch?.id).toBe('north'))
@@ -195,49 +216,143 @@ describe('PosBranchSelector', () => {
     await waitFor(() => expect(window.localStorage.getItem(`pos:lastBranch:${USER_ID}:${STORE_ID}`)).toBe('north'))
     await waitFor(() => expect(branchRef.current?.selectedBranch?.id).toBe('north'))
   })
+
+  it('remounting the selector (blueprint bar <-> PosHeader) asks for nothing and keeps the branch', async () => {
+    const { view, branchRef, setWithSelector } = await renderSelector(null)
+    await waitFor(() => expect(branchRef.current?.selectedBranch?.id).toBe('main'))
+    act(() => { document.dispatchEvent(new Event('shortcuts:pos:openBranch')) })
+    fireEvent.click(await waitFor(() => view.getByText('Norte')))
+    await waitFor(() => expect(branchRef.current?.selectedBranch?.id).toBe('north'))
+
+    setWithSelector(false)
+    setWithSelector(true)
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)) })
+
+    expect(branchRef.current?.selectedBranch?.id).toBe('north')
+    expect(view.getByText('Norte')).toBeTruthy()
+    expect(getPosStartupAction).toHaveBeenCalledTimes(1)
+    expect(getPosStoreDataAction).not.toHaveBeenCalled()
+  })
+
+  it('while the branches are on their way it shows a skeleton, not a branch name', async () => {
+    let release: (value: ServerResponse<PosStartup>) => void = () => {}
+    startupImpl = () => new Promise((resolve) => { release = resolve })
+    const { view, branchRef } = await renderSelector(null)
+
+    expect(view.queryByRole('button')).toBeNull()
+    expect(branchRef.current?.selectedBranch).toBeNull()
+
+    await act(async () => { release(okResponse(makeStartup([STORE], STORE_ID))) })
+    await waitFor(() => expect(branchRef.current?.selectedBranch?.id).toBe('main'))
+    expect(view.getAllByRole('button').length).toBeGreaterThan(0)
+  })
 })
 
 describe('usePosBranchesState', () => {
-  it('loads the branches: loading, then ready', async () => {
+  async function renderBranches(fixedStoreId?: string) {
+    const { PosStartupProvider } = await import('@/features/sales/context/pos-startup-context')
+    const { SelectedStoreProvider } = await import('@/features/sales/context/selected-store-context')
     const { usePosBranchesState } = await import('@/features/sales/hooks/use-pos-branches')
-    const { result } = renderHook(() => usePosBranchesState(STORE_ID))
+    const { useSelectedStore } = await import('@/features/sales/hooks/use-selected-store')
 
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <SelectedStoreProvider>
+        <PosStartupProvider>{children}</PosStartupProvider>
+      </SelectedStoreProvider>
+    )
+    // The branches of the store the screen is on (what the cash dialog and the checkout read)
+    return renderHook(
+      () => {
+        const store = useSelectedStore()
+        return { ...usePosBranchesState(fixedStoreId ?? store.selectedStore?.id), store }
+      },
+      { wrapper },
+    )
+  }
+
+  it('reads the startup\'s branches: loading, then ready, with no request of its own', async () => {
+    const { result } = await renderBranches(STORE_ID)
+
+    // Asked for before the startup answered: "loading", and nothing of another store
     expect(result.current.status).toBe('loading')
+    expect(result.current.branches).toEqual([])
     await waitFor(() => expect(result.current.status).toBe('ready'))
     expect(result.current.branches.map((b: PosBranch) => b.id)).toEqual(['main', 'north'])
+    expect(getPosStartupAction).toHaveBeenCalledTimes(1)
+    expect(getPosStoreDataAction).not.toHaveBeenCalled()
   })
 
-  it('without a store: idle, no request', async () => {
-    const { usePosBranchesState } = await import('@/features/sales/hooks/use-pos-branches')
-    const { result } = renderHook(() => usePosBranchesState(undefined))
+  it('without a store: idle, empty, and no request for any store\'s data', async () => {
+    startupImpl = async () => okResponse(makeStartup([], null))
+    const { result } = await renderBranches()
+    await waitFor(() => expect(result.current.store.isLoadingStore).toBe(false))
+
     expect(result.current.status).toBe('idle')
     expect(result.current.branches).toEqual([])
-    expect(getStoreBranchesAction).not.toHaveBeenCalled()
+    expect(getPosStoreDataAction).not.toHaveBeenCalled()
   })
 
-  it('an action that answers an error: "error" with an empty list', async () => {
-    branchesImpl = async () => ({ hasError: true, message: 'errors.store.notFound', payload: null })
+  it('the hook called with no store id is "idle" whatever the provider holds', async () => {
     const { usePosBranchesState } = await import('@/features/sales/hooks/use-pos-branches')
-    const { result } = renderHook(() => usePosBranchesState(STORE_ID))
+    const { PosStartupContext } = await import('@/features/sales/context/pos-startup-context')
+    const { result } = renderHook(() => usePosBranchesState(undefined), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <PosStartupContext.Provider
+          value={{ startup: 'ready', stores: [], ownerId: null, storeData: null, reloadBranches: () => {}, refreshSaleNumber: async () => {}, refreshCheckoutData: async () => null }}
+        >
+          {children}
+        </PosStartupContext.Provider>
+      ),
+    })
+    expect(result.current.status).toBe('idle')
+    expect(result.current.branches).toEqual([])
+  })
+
+  it('a startup whose store gave no access (`dataError`): "error" with an empty list', async () => {
+    startupImpl = async () => okResponse(makeStartup([STORE], STORE_ID, { dataError: true }))
+    const { result } = await renderBranches()
+
     await waitFor(() => expect(result.current.status).toBe('error'))
     expect(result.current.branches).toEqual([])
   })
 
-  it('an action that throws (no network): "error", no unhandled rejection, and reload retries', async () => {
+  it('a branches part that failed: "error", no unhandled rejection, and reload asks only the branches and recovers', async () => {
     const unhandled: unknown[] = []
     const onUnhandled = (reason: unknown) => { unhandled.push(reason) }
     process.on('unhandledRejection', onUnhandled)
     try {
-      branchesImpl = async () => { throw new Error('Failed to fetch') }
-      const { usePosBranchesState } = await import('@/features/sales/hooks/use-pos-branches')
-      const { result } = renderHook(() => usePosBranchesState(STORE_ID))
+      startupImpl = async () => okResponse(makeStartup([STORE], STORE_ID, { branches: null }))
+      const { result } = await renderBranches()
       await waitFor(() => expect(result.current.status).toBe('error'))
+      expect(result.current.branches).toEqual([])
 
-      branchesImpl = async () => ({ hasError: false, message: '', payload: [serializedBranch('main', 'Centro', true)] })
+      storeDataImpl = async ({ storeId }) => okResponse({ storeId, branches: { ok: true, value: [makeBranch('main', 'Centro', true)] } })
       act(() => { result.current.reload() })
       await waitFor(() => expect(result.current.status).toBe('ready'))
+
       expect(result.current.branches.map((b: PosBranch) => b.id)).toEqual(['main'])
-      expect(getStoreBranchesAction).toHaveBeenCalledTimes(2)
+      expect(getPosStoreDataAction).toHaveBeenCalledTimes(1)
+      expect(getPosStoreDataAction).toHaveBeenCalledWith({ storeId: STORE_ID, sections: ['branches'] })
+      await new Promise((resolve) => setTimeout(resolve, 10))
+      expect(unhandled).toEqual([])
+    } finally {
+      process.off('unhandledRejection', onUnhandled)
+    }
+  })
+
+  it('a reload that throws (no network): no unhandled rejection, the list it had is kept', async () => {
+    const unhandled: unknown[] = []
+    const onUnhandled = (reason: unknown) => { unhandled.push(reason) }
+    process.on('unhandledRejection', onUnhandled)
+    try {
+      const { result } = await renderBranches()
+      await waitFor(() => expect(result.current.status).toBe('ready'))
+
+      storeDataImpl = async () => { throw new Error('Failed to fetch') }
+      act(() => { result.current.reload() })
+      await waitFor(() => expect(result.current.status).toBe('error'))
+
+      expect(result.current.branches.map((b: PosBranch) => b.id)).toEqual(['main', 'north'])
       await new Promise((resolve) => setTimeout(resolve, 10))
       expect(unhandled).toEqual([])
     } finally {
@@ -246,31 +361,56 @@ describe('usePosBranchesState', () => {
   })
 
   it('a failed reload of the same store keeps the list it had', async () => {
-    const { usePosBranchesState } = await import('@/features/sales/hooks/use-pos-branches')
-    const { result } = renderHook(() => usePosBranchesState(STORE_ID))
+    const { result } = await renderBranches()
     await waitFor(() => expect(result.current.status).toBe('ready'))
 
-    branchesImpl = async () => ({ hasError: true, message: 'x', payload: null })
+    storeDataImpl = async ({ storeId }) => okResponse({ storeId, branches: { ok: false } })
     act(() => { result.current.reload() })
     await waitFor(() => expect(result.current.status).toBe('error'))
     expect(result.current.branches.map((b: PosBranch) => b.id)).toEqual(['main', 'north'])
   })
 
   it('never shows the previous store\'s branches after the store changes', async () => {
-    branchesImpl = async (storeId) => ({
-      hasError: false,
-      message: '',
-      payload: storeId === STORE_ID ? [serializedBranch('main', 'Centro', true)] : [serializedBranch('other', 'Otra', true)],
-    })
-    const { usePosBranchesState } = await import('@/features/sales/hooks/use-pos-branches')
-    const { result, rerender } = renderHook(({ storeId }) => usePosBranchesState(storeId), {
-      initialProps: { storeId: STORE_ID as string | undefined },
-    })
+    const STORE_2 = makeStore('store-2')
+    startupImpl = async () => okResponse(makeStartup([STORE, STORE_2], STORE_ID, { branches: [makeBranch('main', 'Centro', true)] }))
+    storeDataImpl = async ({ storeId }) => okResponse(makeStoreData(storeId, { branches: [makeBranch('other', 'Otra', true)] }))
+    const { result } = await renderBranches()
     await waitFor(() => expect(result.current.status).toBe('ready'))
+    expect(result.current.branches.map((b: PosBranch) => b.id)).toEqual(['main'])
 
-    rerender({ storeId: 'store-2' })
+    act(() => { result.current.store.setSelectedStore(STORE_2) })
+
     expect(result.current.branches).toEqual([])
     await waitFor(() => expect(result.current.branches.map((b: PosBranch) => b.id)).toEqual(['other']))
+    expect(result.current.status).toBe('ready')
+    expect(getPosStoreDataAction).toHaveBeenCalledTimes(1)
+  })
+
+  it('a store change that fails: "error" with an empty list (the old store\'s list is gone)', async () => {
+    const STORE_2 = makeStore('store-2')
+    startupImpl = async () => okResponse(makeStartup([STORE, STORE_2], STORE_ID))
+    const { result } = await renderBranches()
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    storeDataImpl = async () => { throw new Error('Failed to fetch') }
+
+    act(() => { result.current.store.setSelectedStore(STORE_2) })
+
+    await waitFor(() => expect(result.current.status).toBe('error'))
+    expect(result.current.branches).toEqual([])
+  })
+
+  it('`usePosBranches` is the same list', async () => {
+    const { PosStartupProvider } = await import('@/features/sales/context/pos-startup-context')
+    const { SelectedStoreProvider } = await import('@/features/sales/context/selected-store-context')
+    const { usePosBranches } = await import('@/features/sales/hooks/use-pos-branches')
+    const { result } = renderHook(() => usePosBranches(STORE_ID), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <SelectedStoreProvider>
+          <PosStartupProvider>{children}</PosStartupProvider>
+        </SelectedStoreProvider>
+      ),
+    })
+    await waitFor(() => expect(result.current.map((b: PosBranch) => b.id)).toEqual(DEFAULT_BRANCHES.map((b) => b.id)))
   })
 })
 

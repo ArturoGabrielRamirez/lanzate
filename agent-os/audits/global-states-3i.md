@@ -1,5 +1,7 @@
 # Análisis 3i: estados globales (vacío, error, carga)
 
+> **Estado: terminado** (revisado el 2026-11-25). Las cuatro ramas están hechas: `empty-state` (v0.105.14), `error-state` (v0.105.15), `spinner-and-skeletons` (v0.105.21) y `route-boundaries` (v0.105.22). Lo que quedó de 404, sin permiso y URLs sin ruta está en [`not-found-and-errors.md`](not-found-and-errors.md). No incluye la tienda pública.
+
 Informe del 2026-10-28, sobre `dev` v0.105.12. Los conteos salen de `grep` sobre `features/` y `app/` (sin `features/shadcn/components/ui/` y sin la tienda pública): son aproximados, sirven para ver el tamaño del trabajo.
 
 ## 1. Cómo está hoy

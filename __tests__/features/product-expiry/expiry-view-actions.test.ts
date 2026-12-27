@@ -17,15 +17,15 @@ mock.module('@/features/stores/data/get-store-access-context.data', () => ({
   getStoreAccessContextData: async () => accessContext,
 }));
 mock.module('@/features/product-expiry/services/get-products-with-expiry-tracking.service', () => ({
-  getProductsWithExpiryTrackingService: async (storeId: string) => {
-    calls.push(`tracked:${storeId}`);
-    return [{ id: 'p1' }];
+  getProductsWithExpiryTrackingService: async (storeId: string, query: { page: number }) => {
+    calls.push(`tracked:${storeId}:${query.page}`);
+    return { products: [{ id: 'p1' }], total: 1, page: query.page };
   },
 }));
 mock.module('@/features/product-expiry/services/get-products-without-expiry-tracking.service', () => ({
-  getProductsWithoutExpiryTrackingService: async (storeId: string, search?: string) => {
-    calls.push(`untracked:${storeId}:${search ?? ''}`);
-    return [{ id: 'p2', name: 'Leche' }];
+  getProductsWithoutExpiryTrackingService: async (storeId: string, search: string | undefined, page: number, pageSize: number) => {
+    calls.push(`untracked:${storeId}:${search ?? ''}:${page}:${pageSize}`);
+    return { products: [{ id: 'p2', name: 'Leche' }], total: 1, page };
   },
 }));
 mock.module('@/features/product-expiry/services/count-products-without-expiry-tracking.service', () => ({
@@ -40,6 +40,7 @@ const { getUntrackedExpiryProductsAction } = await import('@/features/product-ex
 const { countUntrackedExpiryProductsAction } = await import('@/features/product-expiry/actions/count-untracked-expiry-products.action');
 
 const store = { id: 'store-1' };
+const QUERY = { search: '', status: '', branchId: '', sort: 'name-asc' as const, page: 1, pageSize: 10 };
 const employee = (permissions: Record<string, boolean>) => ({ isOwner: false, store, permissions });
 
 beforeEach(() => {
@@ -51,22 +52,22 @@ describe('the actions of the expiry page', () => {
   it('give the owner the products that track expiry, the ones that do not and their count', async () => {
     accessContext = { isOwner: true, store, permissions: null };
 
-    const tracked = await getTrackedExpiryProductsAction('shop');
-    const untracked = await getUntrackedExpiryProductsAction('shop');
+    const tracked = await getTrackedExpiryProductsAction('shop', QUERY);
+    const untracked = await getUntrackedExpiryProductsAction('shop', undefined, 1, 10);
     const count = await countUntrackedExpiryProductsAction('shop');
 
-    expect(tracked.payload as unknown).toEqual([{ id: 'p1' }]);
-    expect(untracked.payload as unknown).toEqual([{ id: 'p2', name: 'Leche' }]);
+    expect(tracked.payload as unknown).toEqual({ products: [{ id: 'p1' }], total: 1, page: 1 });
+    expect(untracked.payload as unknown).toEqual({ products: [{ id: 'p2', name: 'Leche' }], total: 1, page: 1 });
     expect(count.payload).toBe(12);
-    expect(calls).toEqual(['tracked:store-1', 'untracked:store-1:', 'count:store-1']);
+    expect(calls).toEqual(['tracked:store-1:1', 'untracked:store-1::1:10', 'count:store-1']);
   });
 
-  it('pass the search to the list of the products that do not track expiry', async () => {
+  it('pass the search and the page to the list of the products that do not track expiry', async () => {
     accessContext = { isOwner: true, store, permissions: null };
 
-    await getUntrackedExpiryProductsAction('shop', 'lec');
+    await getUntrackedExpiryProductsAction('shop', 'lec', 2, 25);
 
-    expect(calls).toEqual(['untracked:store-1:lec']);
+    expect(calls).toEqual(['untracked:store-1:lec:2:25']);
   });
 
   it('are open to an employee who can only report and to one who can only approve', async () => {
@@ -81,8 +82,8 @@ describe('the actions of the expiry page', () => {
     accessContext = employee({ can_manage_stock: false, can_approve_batch_adjustments: false });
 
     const results = [
-      await getTrackedExpiryProductsAction('shop'),
-      await getUntrackedExpiryProductsAction('shop'),
+      await getTrackedExpiryProductsAction('shop', QUERY),
+      await getUntrackedExpiryProductsAction('shop', undefined, 1, 10),
       await countUntrackedExpiryProductsAction('shop'),
     ];
 
@@ -91,7 +92,7 @@ describe('the actions of the expiry page', () => {
   });
 
   it('refuse who has no access to the store', async () => {
-    const result = await getTrackedExpiryProductsAction('shop');
+    const result = await getTrackedExpiryProductsAction('shop', QUERY);
 
     expect(result.hasError).toBe(true);
     expect(calls).toEqual([]);

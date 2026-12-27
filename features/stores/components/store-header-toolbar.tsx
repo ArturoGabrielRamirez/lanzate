@@ -7,7 +7,6 @@ import {
   MoreHorizontal,
   Share2,
   Package,
-  Store as StoreIcon,
   Settings,
   Pencil,
   Trash2,
@@ -19,7 +18,6 @@ import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
 import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
-import { Typography } from "@/features/global/components/typography/typography/typography";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { deleteProductBySubdomainAction } from "@/features/products/actions/delete-product-by-subdomain.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
@@ -39,9 +37,7 @@ import {
   DropDrawerGroup,
   DropDrawerSeparator,
 } from "@/features/shadcn/components/ui/dropdrawer";
-import { cn } from "@/features/shadcn/utils/cn";
 import { ShareStoreDialog } from "@/features/stores/components/share-store-dialog";
-import { StoreNotifierButton } from "@/features/stores/components/store-notifier-button";
 import { getStoreSettingsPath } from "@/features/stores/constants/routes";
 import type { StoreHeaderToolbarProps, StoreHeaderToolbarVariantContext } from "@/features/stores/types/components";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -60,7 +56,6 @@ export function StoreHeaderToolbar({
   variantId,
   subdomain: subdomainProp,
   onEditCover,
-  notificationsData,
 }: StoreHeaderToolbarProps) {
   const subdomain = subdomainProp ?? store.subdomain;
   const t = useTranslations("store.toolbar");
@@ -152,24 +147,8 @@ export function StoreHeaderToolbar({
     });
   };
 
-  const bellActive = !!notificationsData && notificationsData.totalCount > 0;
-  // Owner always sees the bell (even empty, same as before). An employee
-  // only sees it when they actually have something — gauge access or their
-  // own unread events — so a low-permission profile doesn't get a
-  // permanently empty icon in their header.
-  const showBell = !!notificationsData && (isOwner || notificationsData.totalCount > 0);
-
   return (
     <div className="flex items-center gap-2 justify-end container mx-auto mt-auto transition-opacity">
-      {/* Bell: own wrapper so it escapes dimming when it has notifications */}
-      {showBell && notificationsData && (
-        <div className={cn(
-          'transition-opacity',
-          bellActive ? 'opacity-100' : 'opacity-50 group-hover:opacity-100',
-        )}>
-          <StoreNotifierButton notificationsData={notificationsData} subdomain={subdomain} storeId={store.id} />
-        </div>
-      )}
       {/* Desktop: all actions as inline icon buttons */}
       {!isMobile && (
         <div className="flex items-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
@@ -236,9 +215,6 @@ export function StoreHeaderToolbar({
               <Camera className="h-4 w-4" />
             </Button>
           )}
-          <Button variant="default" size="icon" aria-label={t("editStore")} tooltip={t("editStore")} disabled>
-            <StoreIcon className="h-4 w-4" />
-          </Button>
           <Button variant="default" size="icon" aria-label={t("settings")} tooltip={t("settings")} asChild>
             <Link href={getStoreSettingsPath(subdomain)}>
               <Settings className="h-4 w-4" />
@@ -247,7 +223,7 @@ export function StoreHeaderToolbar({
         </div>
       )}
 
-      {/* Mobile: DropDrawer only (bell rendered above in its own opacity wrapper) */}
+      {/* Mobile: DropDrawer only */}
       {isMobile && (
         <div className="opacity-50 group-hover:opacity-100 transition-opacity">
         <DropDrawer>
@@ -262,10 +238,7 @@ export function StoreHeaderToolbar({
             </Button>
           </DropDrawerTrigger>
           <DropDrawerContent>
-            <DropDrawerLabel className="flex flex-col">
-              <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{store.name}</Typography>
-              <Typography as="span" variant="muted" className="font-mono text-xs">{store.subdomain}</Typography>
-            </DropDrawerLabel>
+            <DropDrawerLabel description={store.subdomain}>{store.name}</DropDrawerLabel>
             <DropDrawerSeparator />
             <DropDrawerGroup>
               <DropDrawerItem onClick={handleGoBack}>
@@ -394,7 +367,7 @@ export function StoreHeaderToolbar({
         title={t("deleteProductTitle")}
         description={withSaleEventNotice(t("deleteProductDescription"), productSaleEventNotice)}
         cancelLabel={t("cancel")}
-        confirmLabel={t("delete")}
+        confirmLabel={t("delete")} confirmAction="delete"
         variant="destructive"
         isPending={isPendingDelete}
         onConfirm={confirmDeleteProduct}
@@ -407,7 +380,7 @@ export function StoreHeaderToolbar({
         title={t("deleteVariantTitle")}
         description={withSaleEventNotice(t("deleteVariantDescription"), variantSaleEventNotice)}
         cancelLabel={t("cancel")}
-        confirmLabel={t("delete")}
+        confirmLabel={t("delete")} confirmAction="delete"
         variant="destructive"
         isPending={isPendingDeleteVariant}
         onConfirm={confirmDeleteVariant}

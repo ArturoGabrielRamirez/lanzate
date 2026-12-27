@@ -86,15 +86,15 @@ export default async function ReplyPage({ searchParams }: ReplyPageProps) {
                 <Icon className="h-3.5 w-3.5 text-primary" />
               </div>
               <div className="flex flex-col gap-0.5">
-                <Text size="sm" className="font-semibold text-foreground">{label}</Text>
-                <Text size="xs" className="text-muted-foreground">{desc}</Text>
+                <Text size="sm" weight="semibold" className="text-foreground">{label}</Text>
+                <Text size="xs" >{desc}</Text>
               </div>
             </div>
           ))}
         </div>
 
         <div className="relative z-10 mt-auto pt-4 border-t border-border/40">
-          <Text size="xs" className="text-muted-foreground">
+          <Text size="xs" >
             El email se envía con el diseño de Lanzate y el logo del cohete.
           </Text>
         </div>

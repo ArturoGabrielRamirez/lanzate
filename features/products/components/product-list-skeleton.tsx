@@ -1,8 +1,8 @@
 "use client";
 
+import { ListFooter } from '@/features/global/components/list-footer/list-footer';
 import { ListSkeleton } from '@/features/global/components/list-skeleton/list-skeleton';
 import { ProductListColumnHeader } from '@/features/products/components/product-list-column-header';
-import { ProductPagination } from '@/features/products/components/product-pagination';
 import { PRODUCT_DEFAULT_PAGE_SIZE, PRODUCT_LIST_SKELETON_ROWS, PRODUCT_ROW_GRID_CLASSNAME } from '@/features/products/constants';
 
 export function ProductListSkeleton() {
@@ -19,13 +19,11 @@ export function ProductListSkeleton() {
             middleCells={['md:flex', 'md:flex', 'xl:flex']}
             middleKinds={['chip', 'chip', 'text-button']}
             pagination={
-                <ProductPagination
+                <ListFooter
                     currentPage={1}
                     pageSize={PRODUCT_DEFAULT_PAGE_SIZE}
                     totalItems={0}
                     isLoading={true}
-                    onPageChange={() => { }}
-                    onPageSizeChange={() => { }}
                 />
             }
         />

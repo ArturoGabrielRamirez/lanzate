@@ -62,8 +62,8 @@ export default async function StoreSupportPage() {
               <Clock className="h-4 w-4 text-primary" />
             </div>
             <div>
-              <Text size="sm" className="font-semibold text-foreground">Tiempo de respuesta</Text>
-              <Text size="xs" className="text-muted-foreground">Respondemos en menos de 24 horas hábiles.</Text>
+              <Text size="sm" weight="semibold" className="text-foreground">Tiempo de respuesta</Text>
+              <Text size="xs" >Respondemos en menos de 24 horas hábiles.</Text>
             </div>
           </div>
 
@@ -72,8 +72,8 @@ export default async function StoreSupportPage() {
               <Mail className="h-4 w-4 text-primary" />
             </div>
             <div>
-              <Text size="sm" className="font-semibold text-foreground">Contacto directo</Text>
-              <Text size="xs" className="text-muted-foreground">También podés escribirnos a soporte@mail.lanzate.app</Text>
+              <Text size="sm" weight="semibold" className="text-foreground">Contacto directo</Text>
+              <Text size="xs" >También podés escribirnos a soporte@mail.lanzate.app</Text>
             </div>
           </div>
 
@@ -82,8 +82,8 @@ export default async function StoreSupportPage() {
               <Headset className="h-4 w-4 text-primary" />
             </div>
             <div>
-              <Text size="sm" className="font-semibold text-foreground">Soporte personalizado</Text>
-              <Text size="xs" className="text-muted-foreground">Te asignamos un agente para seguir tu caso.</Text>
+              <Text size="sm" weight="semibold" className="text-foreground">Soporte personalizado</Text>
+              <Text size="xs" >Te asignamos un agente para seguir tu caso.</Text>
             </div>
           </div>
         </div>

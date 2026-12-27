@@ -1499,7 +1499,7 @@ Detalle: `agent-os/audits/sales-bajo-checkout-unused-settings.md`.
 - el **monto máximo de pedido online** frena los pedidos de la tienda que lo superan en productos (con descuentos, sin envío ni recargo), y no los del POS;
 - la tienda puede **pedir una cuenta para comprar** ("Compra sin cuenta" apagado).
 
-Para eso hacía falta que el comprador pudiera iniciar sesión desde la tienda. En el subdominio de una tienda, `/login` daba 404. Ahora "Iniciar sesión" y "Crear cuenta" llevan al login y al registro de `lanzate.app` y vuelven a la página de la tienda.
+Para eso hacía falta que el comprador pudiera iniciar sesión desde la tienda. En el subdominio de una tienda, `/login` daba 404. Ahora "Iniciar sesión" y "Crear cuenta" llevan al login y al registro de `lanzate.app` y vuelven a la página de la tienda. **Corrección (2026-11-27):** la sesión no se comparte entre `lanzate.app` y la tienda: se traspasa (`start` → `issue` → `complete`), y cada tienda guarda su propia sesión.
 
 **Preparación:**
 - Una tienda con la tienda online prendida, una sucursal con retiro y envío (envío fijo de $3.000) y un medio de pago en efectivo para la tienda.

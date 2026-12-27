@@ -1,7 +1,6 @@
 "use client"
 
 import {
-  CheckCircle2,
   FileText,
   HelpCircle,
   Layers,
@@ -12,9 +11,9 @@ import {
 import { useTranslations } from 'next-intl'
 import { useHotkeys } from 'react-hotkeys-hook'
 
-import { Button } from '@/features/global/components/button/button'
-import { CancelButton } from '@/features/global/components/button/cancel-button'
+import { ActionButton } from '@/features/global/components/button/action-button'
 import {
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -72,6 +71,7 @@ export function CheckoutConfirmView({
     <>
       <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
         <DialogTitle>{tCheckout('title')}</DialogTitle>
+        <DialogDescription>{tCheckout('confirmDescription')}</DialogDescription>
       </DialogHeader>
 
       <div className="px-3 md:px-6 py-5 flex flex-col gap-0.5">
@@ -153,24 +153,16 @@ export function CheckoutConfirmView({
         )}
       </div>
 
-      <DialogFooter className="p-3 pt-0 lg:pb-4 lg:px-6 max-md:grid max-md:grid-cols-2">
-        <CancelButton
-          type="button"
-          size="lg"
-          onClick={onBack}
-          label={tCheckout('confirmView.edit')}
-          endIcon={<InlineShortcut keys={['Esc']} />}
-        />
-        <Button
-          type="button"
-          size="lg"
-          onClick={onConfirm}
-          disabled={isSubmitting}
-          startIcon={<CheckCircle2 />}
-        >
+      <DialogFooter>
+        {/* "Editar" goes back to the form (it is Back, not Cancel): outline with the arrow, still on Esc */}
+        <ActionButton action="back" size="lg" onClick={onBack} data-footer-align="start">
+          {tCheckout('confirmView.edit')}
+          <InlineShortcut keys={['Esc']} />
+        </ActionButton>
+        <ActionButton action="confirm" size="lg" onClick={onConfirm} disabled={isSubmitting}>
           {isSubmitting ? tCheckout('confirmView.processing') : tCheckout('confirm')}
           <InlineShortcut keys={['↵']} />
-        </Button>
+        </ActionButton>
       </DialogFooter>
     </>
   )

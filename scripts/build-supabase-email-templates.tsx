@@ -98,7 +98,7 @@ const templates: { file: string; element: React.ReactElement }[] = [
             true,
           )}
         </EmailAlert>
-        <EmailButton href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password">
+        <EmailButton href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery">
           Restablecer contraseña
         </EmailButton>
         {note('Este enlace expirará en 1 hora.')}

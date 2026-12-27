@@ -1,22 +1,14 @@
 'use client';
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Controller, type Resolver } from 'react-hook-form';
+import { type Resolver } from 'react-hook-form';
 
-import { InputField, Form } from '@/features/global/components/form';
+import { InputField, Form, SelectField } from '@/features/global/components/form';
 import { CATEGORY_OPTIONS } from '@/features/global/constants/contact-categories';
 import { sendSupportReplyAction } from '@/features/landing/actions/send-support-reply.action';
 import { supportReplySchema } from '@/features/landing/schemas/support-reply-form.schema';
 import type { SupportReplyInput } from '@/features/landing/schemas/support-reply-form.schema';
 import type { SupportReplyFormProps } from '@/features/landing/types/support-reply-form.types';
-import { Field, FieldError, FieldLabel } from '@/features/shadcn/components/ui/field';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/features/shadcn/components/ui/select';
 
 /**
  * SupportReplyForm
@@ -43,43 +35,21 @@ export function SupportReplyForm({ defaultValues }: SupportReplyFormProps) {
         type="email"
         inputMode="email"
         isRequired
-        className='dark:bg-input! bg-card/75'
+        variant="surface"
       />
       <InputField
         name="recipientName"
         label="Nombre del destinatario (opcional)"
         placeholder="Juan Pérez"
         type="text"
-        className='dark:bg-input! bg-card/75'
+        variant="surface"
       />
-      <Controller
+      <SelectField
         name="category"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor="category">Categoría (opcional)</FieldLabel>
-            <Select
-              value={field.value ?? ''}
-              onValueChange={field.onChange}
-            >
-              <SelectTrigger
-                id="category"
-                className='dark:bg-input! bg-card/75'
-              >
-                <SelectValue placeholder="Seleccionar categoría" />
-              </SelectTrigger>
-              <SelectContent>
-                {CATEGORY_OPTIONS.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldState.invalid && fieldState.error?.message && (
-              <FieldError errors={[{ message: fieldState.error.message }]} />
-            )}
-          </Field>
-        )}
+        label="Categoría (opcional)"
+        placeholder="Seleccionar categoría"
+        options={CATEGORY_OPTIONS}
+        variant="surface"
       />
       <InputField
         name="originalMessage"
@@ -88,7 +58,7 @@ export function SupportReplyForm({ defaultValues }: SupportReplyFormProps) {
         as="textarea"
         rows={4}
         isRequired
-        className='dark:bg-input! bg-card/75'
+        variant="surface"
       />
       <InputField
         name="replyMessage"
@@ -97,14 +67,14 @@ export function SupportReplyForm({ defaultValues }: SupportReplyFormProps) {
         as="textarea"
         rows={6}
         isRequired
-        className='dark:bg-input! bg-card/75'
+        variant="surface"
       />
       <InputField
         name="agentName"
         label="Firmar como (opcional)"
         placeholder="El equipo de Lanzate"
         type="text"
-        className='dark:bg-input! bg-card/75'
+        variant="surface"
       />
     </Form>
   );

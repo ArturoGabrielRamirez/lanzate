@@ -23,7 +23,8 @@ import { SUBSCRIPTION_STATUS_TRANSLATION_KEYS } from '@/features/billing/constan
 import type { SubscriptionStatusCardProps } from '@/features/billing/types/components';
 import { formatDateForArgentina, getStatusBadgeVariant } from '@/features/billing/utils/subscription-status-card.utils';
 import { Badge } from '@/features/global/components/badge/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/features/shadcn/components/ui/card';
+import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
+import { Text } from '@/features/global/components/typography/text/text';
 import { isFreePlan, isEnterprisePlan } from '@/features/subscriptions/config';
 import { Link } from '@/i18n/navigation';
 
@@ -40,14 +41,9 @@ export function SubscriptionStatusCard({
   const statusLabel = SUBSCRIPTION_STATUS_TRANSLATION_KEYS[status] ? tStatus(SUBSCRIPTION_STATUS_TRANSLATION_KEYS[status]) : status;
 
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <CreditCard className="size-5" />
-          {tCard('title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+    <BaseCard variant="default" rounded="md" grainy className={className}>
+      <BaseCardHeader icon={<CreditCard />} title={tCard('title')} />
+      <BaseCardContent>
         <div className="space-y-3">
           {/* Plan Type Badge */}
           <div className="flex items-center justify-between">
@@ -75,16 +71,16 @@ export function SubscriptionStatusCard({
           {mercadopagoId && (
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">{tCard('mercadopagoIdLabel')}</span>
-              <span className="text-xs font-mono text-muted-foreground">
+              <Text as="span" size="caption" mono>
                 {mercadopagoId}
-              </span>
+              </Text>
             </div>
           )}
 
           {/* Upgrade Buttons */}
           {!isEnterprisePlan(planType) && (
             <div className="pt-3 border-t space-y-2">
-              <p className="text-sm font-medium text-foreground">{tCard('upgradeSectionTitle')}</p>
+              <Text size="xs" tone="foreground" weight="medium">{tCard('upgradeSectionTitle')}</Text>
               <div className="grid grid-cols-2 gap-2 sm:flex-row">
                 {isFreePlan(planType) && (
                   <SubscriptionUpgradeButton
@@ -116,7 +112,7 @@ export function SubscriptionStatusCard({
             </Link>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </BaseCardContent>
+    </BaseCard>
   );
 }

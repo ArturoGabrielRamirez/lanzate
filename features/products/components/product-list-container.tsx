@@ -3,21 +3,20 @@
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { Package } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import React, { useState, useTransition } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
 import { Button } from "@/features/global/components/button/button";
 import { EmptyState } from "@/features/global/components/empty-state/empty-state";
 import { IndustrialTableShell } from "@/features/global/components/industrial-table";
+import { ListFooter } from "@/features/global/components/list-footer/list-footer";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
 import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
-import { ProductCardDefault } from "@/features/products/components/product-card-default";
 import { ProductCardRow } from "@/features/products/components/product-card-row";
 import { ProductListColumnHeader } from "@/features/products/components/product-list-column-header";
-import { ProductPagination } from "@/features/products/components/product-pagination";
 import { PRODUCT_DEFAULT_PAGE_SIZE, PRODUCT_DEFAULT_SORT, PRODUCT_UI_MESSAGES } from "@/features/products/constants";
 import type { ProductListContainerProps } from "@/features/products/types";
 import { cn } from "@/features/shadcn/utils/cn";
@@ -48,6 +47,8 @@ const itemVariants: Variants = {
 export function ProductListContainer({
   products,
   total: _total,
+  page,
+  pageSize,
   storeId,
   subdomain,
   canCreate = true,
@@ -72,8 +73,6 @@ export function ProductListContainer({
     { shallow: false },
   );
 
-  // Layout is written by ProductFilters (shallow), we only read here
-  const [layout] = useQueryState("layout", parseAsString.withDefault("row"));
 
   const handleToggleSelect = (productId: string) => {
     setSelectedProducts((prev) => {
@@ -87,13 +86,16 @@ export function ProductListContainer({
     });
   };
 
-  const totalPages = Math.ceil(_total / searchParams.pageSize);
+  const totalPages = Math.ceil(_total / pageSize);
 
   const hasActiveFilters = [
     searchParams.search !== "",
     searchParams.status !== "",
     searchParams.sort !== "createdAt-desc",
   ].filter(Boolean).length > 0;
+
+  // No filters and not a single product: the store is new, so the empty list explains the first step
+  const isStoreWithoutProducts = !hasActiveFilters && _total === 0;
 
   const handlePageChange = (newPage: number) => {
     if (newPage < 1 || newPage > totalPages) return;
@@ -137,13 +139,13 @@ export function ProductListContainer({
   useHotkeys('comma', (ev) => {
     if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
     ev.preventDefault();
-    handlePageChange(searchParams.page - 1);
+    handlePageChange(page - 1);
   }, { enableOnFormTags: true });
 
   useHotkeys('period', (ev) => {
     if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
     ev.preventDefault();
-    handlePageChange(searchParams.page + 1);
+    handlePageChange(page + 1);
   }, { enableOnFormTags: true });
 
   return (
@@ -157,11 +159,11 @@ export function ProductListContainer({
         {products.length === 0 ? (
           <EmptyState
             icon={<Package className="h-4 w-4" />}
-            title={t(PRODUCT_UI_MESSAGES.NO_PRODUCTS)}
+            title={t(isStoreWithoutProducts ? PRODUCT_UI_MESSAGES.NO_PRODUCTS_FIRST_TITLE : PRODUCT_UI_MESSAGES.NO_PRODUCTS)}
             description={
               searchParams.search || searchParams.status
                 ? t("products.list.noResultsFiltered")
-                : t(PRODUCT_UI_MESSAGES.NO_PRODUCTS_DESCRIPTION)
+                : t(isStoreWithoutProducts ? PRODUCT_UI_MESSAGES.NO_PRODUCTS_FIRST_DESCRIPTION : PRODUCT_UI_MESSAGES.NO_PRODUCTS_DESCRIPTION)
             }
             action={
               hasActiveFilters ? (
@@ -171,6 +173,7 @@ export function ProductListContainer({
               ) : canCreate ? (
                 <CreateProductForm
                   storeId={storeId}
+                  isFirstProduct={isStoreWithoutProducts}
                   trigger={
                     <Button startIcon={<Package className="h-4 w-4" />}>
                       {t("store.toolbar.createProduct")}
@@ -180,7 +183,7 @@ export function ProductListContainer({
               ) : null
             }
           />
-        ) : layout === "row" ? (
+        ) : (
           <IndustrialTableShell>
             <ProductListColumnHeader />
             <motion.div
@@ -218,36 +221,11 @@ export function ProductListContainer({
               </AnimatePresence>
             </motion.div>
           </IndustrialTableShell>
-        ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              {products.map((product, index) => (
-                <motion.div
-                  key={product.id}
-                  ref={selectedIndex === index ? (selectedRowRef as React.RefObject<HTMLDivElement>) : undefined}
-                  data-kb-selected={selectedIndex === index ? "true" : undefined}
-                  variants={itemVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  layout
-                  className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
-                >
-                  <ProductCardDefault product={product} subdomain={subdomain} />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
         )}
       </div>
-      <ProductPagination
-        currentPage={searchParams.page}
-        pageSize={searchParams.pageSize}
+      <ListFooter
+        currentPage={page}
+        pageSize={pageSize}
         totalItems={_total}
         onPageChange={handlePageChange}
         onPageSizeChange={handlePageSizeChange}

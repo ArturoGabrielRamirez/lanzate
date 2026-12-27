@@ -1,38 +1,22 @@
-import { CheckCircle, Search } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
-
-import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw';
 import { getUntrackedExpiryProductsAction } from '@/features/product-expiry/actions/get-untracked-expiry-products.action';
-import { ExpiryUntrackedRow } from '@/features/product-expiry/components/expiry-untracked-row';
+import { ExpiryUntrackedList } from '@/features/product-expiry/components/expiry-untracked-list';
 import type { ExpiryUntrackedFetcherProps } from '@/features/product-expiry/types';
 
-export async function ExpiryUntrackedFetcher({
-  subdomain,
-  search,
-}: ExpiryUntrackedFetcherProps) {
-  const t = await getTranslations('store.productExpiry');
-  const result = await getUntrackedExpiryProductsAction(subdomain, search);
+/** Fetches one page of the "Sin seguimiento" list on the server (search and page from the URL). */
+export async function ExpiryUntrackedFetcher({ subdomain, search, page, pageSize }: ExpiryUntrackedFetcherProps) {
+  const result = await getUntrackedExpiryProductsAction(subdomain, search, page, pageSize);
   if (result.hasError || !result.payload) notFoundOrThrow(result);
-  const products = result.payload;
-
-  if (products.length === 0) {
-    return (
-      <div className="p-3">
-        <EmptyState
-          size="compact"
-          icon={search ? <Search className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
-          title={search ? t('untrackedPanel.searchNoResults') : t('untrackedPanel.allTracked')}
-        />
-      </div>
-    );
-  }
+  const { products, total, page: effectivePage } = result.payload;
 
   return (
-    <div>
-      {products.map((product) => (
-        <ExpiryUntrackedRow key={product.id} product={product} subdomain={subdomain} />
-      ))}
-    </div>
+    <ExpiryUntrackedList
+      products={products}
+      total={total}
+      page={effectivePage}
+      pageSize={pageSize}
+      search={search ?? ''}
+      subdomain={subdomain}
+    />
   );
 }

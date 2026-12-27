@@ -98,10 +98,10 @@ export interface UseDeletionPollOptions {
 }
 
 /**
- * Step state for the DeleteConfirmationModal.
+ * Step state for the DeleteConfirmationDialog.
  * 'form' = initial fields; 'otp' = OTP entry (OAuth-only flow).
  */
-export type DeleteModalStep = 'form' | 'otp';
+export type DeleteDialogStep = 'form' | 'otp';
 
 /** Props for the internal TimeBlock sub-component in DeletionCountdown. */
 export interface TimeBlockProps {
@@ -221,13 +221,13 @@ export interface DeletionCountdownProps {
 }
 
 /**
- * Props for the DeleteConfirmationModal component.
+ * Props for the DeleteConfirmationDialog component.
  *
  * `hasPassword` determines which confirmation flow is shown:
  *   true  — single-step: reason + password
  *   false — two-step: reason + email → OTP
  */
-export interface DeleteConfirmationModalProps {
+export interface DeleteConfirmationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   hasPassword: boolean;
@@ -236,9 +236,9 @@ export interface DeleteConfirmationModalProps {
 }
 
 /**
- * Props for the CancelDeletionModal component.
+ * Props for the CancelDeletionDialog component.
  */
-export interface CancelDeletionModalProps {
+export interface CancelDeletionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Called after the deletion has been cancelled successfully. */

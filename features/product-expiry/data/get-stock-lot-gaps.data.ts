@@ -7,7 +7,8 @@
  * no longer has. Since A10 lot changes move stock by their difference, so a
  * gap stays as it is until someone fixes it — this is what shows it
  * (Vencimientos, variant detail) and what blocks turning expiry tracking on
- * (hasUndeclaredStockData).
+ * (hasUndeclaredStockData). The initial lots of the activation with lots are
+ * sized from these same gaps (validateInitialLots).
  *
  * Scoped by products or by one variant; the caller checks the store.
  */

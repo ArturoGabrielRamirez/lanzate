@@ -20,8 +20,9 @@ import { useState, useTransition } from 'react'
 import { claimAnonymousOrdersAction } from '@/features/auth/actions/claim-anonymous-orders.action'
 import { claimSelectedOrdersAction } from '@/features/auth/actions/claim-selected-orders.action'
 import type { ClaimableOrder } from '@/features/auth/types'
-import { Button } from '@/features/shadcn/components/ui/button'
 import { StorefrontClaimableOrderCard } from '@/features/storefront/components/storefront-claimable-order-card'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
 
 type ClaimMode = 'default' | 'selective'
 
@@ -69,11 +70,6 @@ export function StorefrontClaimOrdersPanel({ orders, subdomain }: StorefrontClai
     startTransition(async () => { await claimSelectedOrdersAction(Array.from(selectedIds), redirectTo) })
   }
 
-  const outlineButtonStyle = {
-    color: 'var(--sf-text)',
-    borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
-  }
-
   return (
     <div
       className="space-y-4 rounded-xl border p-4"
@@ -86,13 +82,13 @@ export function StorefrontClaimOrdersPanel({ orders, subdomain }: StorefrontClai
         <h2 className="text-base font-bold leading-tight" style={{ color: 'var(--sf-text)' }}>
           {t('title')}
         </h2>
-        <p className="text-sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 65%, transparent)' }}>
+        <StorefrontText size="xs" muted className="text-sm">
           {t('count', { count: orders.length })}
-        </p>
+        </StorefrontText>
         {mode === 'selective' && (
-          <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}>
+          <StorefrontText size="xs" muted className="text-xs">
             {t('selectCount', { selected: selectedIds.size, total: orders.length })}
-          </p>
+          </StorefrontText>
         )}
       </div>
 
@@ -110,45 +106,41 @@ export function StorefrontClaimOrdersPanel({ orders, subdomain }: StorefrontClai
       <div className="flex flex-col gap-2 sm:flex-row">
         {mode === 'default' ? (
           <>
-            <Button
-              className="gap-2 text-white"
-              style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+            <StorefrontButton
+              className="gap-2"
               onClick={handleClaimAll}
               disabled={isPending}
             >
               <Link2 className="h-4 w-4 shrink-0" />
               {isPending ? t('linkingPending') : t('linkAll')}
-            </Button>
-            <Button
+            </StorefrontButton>
+            <StorefrontButton
               variant="outline"
               className="gap-2"
-              style={outlineButtonStyle}
               onClick={enterSelectiveMode}
               disabled={isPending}
             >
               <ListChecks className="h-4 w-4 shrink-0" />
               {t('chooseWhich')}
-            </Button>
+            </StorefrontButton>
           </>
         ) : (
           <>
-            <Button
-              className="gap-2 text-white"
-              style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+            <StorefrontButton
+              className="gap-2"
               onClick={handleClaimSelected}
               disabled={isPending || selectedIds.size === 0}
             >
               <Link2 className="h-4 w-4 shrink-0" />
               {isPending ? t('linkingPending') : t('linkSelectedCount', { count: selectedIds.size })}
-            </Button>
-            <Button
+            </StorefrontButton>
+            <StorefrontButton
               variant="outline"
-              style={outlineButtonStyle}
               onClick={cancelSelectiveMode}
               disabled={isPending}
             >
               {t('cancel')}
-            </Button>
+            </StorefrontButton>
           </>
         )}
       </div>

@@ -228,6 +228,17 @@ describe('BalanceResultView', () => {
 });
 
 describe('BalancePageContent', () => {
+  it('oculta los textos de las acciones en móvil y conserva sus iconos', () => {
+    const view = renderPage();
+    const newExpenseButton = view.getByRole('button', { name: t.storeExpenses.newButton });
+    const exportButton = view.getByRole('button', { name: t.export.button });
+
+    expect(newExpenseButton.querySelector('span.max-md\\:hidden')).toBeTruthy();
+    expect(newExpenseButton.querySelector('svg')?.parentElement?.classList.contains('max-md:mr-0')).toBe(true);
+    expect(exportButton.querySelector('span.max-md\\:hidden')).toBeTruthy();
+    expect(exportButton.querySelector('svg')?.parentElement?.classList.contains('max-md:mr-0')).toBe(true);
+  });
+
   it('arranca en "Flujo de caja", con el período y sin los chips de costos', () => {
     const view = renderPage();
     expect(view.getByText('Del 04/11/2026 al 10/11/2026')).toBeTruthy();

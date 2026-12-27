@@ -16,7 +16,7 @@ export function useNaviStores(userId: string, activeStoreId: string | null, onFa
 
   useEffect(() => {
     let cancelled = false;
-    getNaviStoreListAction(userId).then((result) => {
+    getNaviStoreListAction().then((result) => {
       if (cancelled) return;
       if (!result.hasError && result.payload) {
         const list = result.payload;
@@ -27,6 +27,8 @@ export function useNaviStores(userId: string, activeStoreId: string | null, onFa
           if (fallback) saveChosenNaviStoreId(fallback);
         }
       }
+    }).catch(() => {
+      // No connection: runs on mount, so a rejection must not escape. The list stays empty.
     });
     return () => { cancelled = true; };
   // onFallback is a stable callback from the parent — intentionally omitted

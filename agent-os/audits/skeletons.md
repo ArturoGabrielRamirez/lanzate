@@ -1,5 +1,7 @@
 # Auditoría de skeletons
 
+> **Estado: terminado** (revisado el 2026-11-25). Las ramas planificadas están hechas: `skeletons-lists` (v0.105.27), `skeletons-cards-and-details` (v0.105.28) y `skeletons-details` (v0.105.29). El pendiente de "Navi en WhatsApp" (§10) ya tiene su skeleton.
+
 Informe del 2026-10-30, sobre `dev` v0.105.26. Nació de que el skeleton de la búsqueda del POS no se parece a lo que carga después y de la sospecha de que la mayoría ya no cubre bien su pantalla.
 
 **Cómo se hizo.** Se listaron los archivos de skeleton, se buscó dónde se usa cada uno (sin contar barriles ni tests), se identificó qué componente real reemplaza cada uno (el que va en el `Suspense`) y se comparó la estructura. No hay forma de capturar las pantallas desde acá, así que lo marcado "verificar" necesita mirarse con la red lenta (ver sección 5). Los conteos son aproximados.

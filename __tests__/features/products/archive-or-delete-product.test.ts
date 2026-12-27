@@ -20,6 +20,9 @@
  * movement on any variant counts as history too (archive, not delete), and
  * archiving takes the product and its variants out of every campaign.
  *
+ * A like counts as history as well: likes keep counting after the product is gone
+ * (`ProductLike.product` is `onDelete: Restrict`), so a liked product is archived.
+ *
  * The function receives `tx`, so each test hands it a hand-built fake that
  * records every call in order.
  */
@@ -38,6 +41,7 @@ interface FakeOptions {
   pendingOrder?: boolean;
   blockingBatch?: boolean;
   anyMovement?: boolean;
+  anyLike?: boolean;
   stockRows?: Array<{ variant_id: string; branch_id: string; quantity: number }>;
 }
 
@@ -46,7 +50,7 @@ interface Call {
   args: unknown;
 }
 
-function buildFakeTx({ alreadyDeleted = false, anyOrder = false, pendingOrder = false, blockingBatch = false, anyMovement = false, stockRows = [] }: FakeOptions) {
+function buildFakeTx({ alreadyDeleted = false, anyOrder = false, pendingOrder = false, blockingBatch = false, anyMovement = false, anyLike = false, stockRows = [] }: FakeOptions) {
   const calls: Call[] = [];
   const record = (name: string, args: unknown) => calls.push({ name, args });
 
@@ -94,6 +98,12 @@ function buildFakeTx({ alreadyDeleted = false, anyOrder = false, pendingOrder = 
       findFirst: async (args: unknown) => {
         record('inventoryMovement.findFirst', args);
         return anyMovement ? { id: 'movement-1' } : null;
+      },
+    },
+    productLike: {
+      findFirst: async (args: unknown) => {
+        record('productLike.findFirst', args);
+        return anyLike ? { id: 'like-1' } : null;
       },
     },
     saleEventProduct: {
@@ -307,6 +317,32 @@ describe('archiveOrDeleteProductData', () => {
     expect((writes[0].args as { data: Array<{ metadata: { reason: string } }> }).data[0].metadata.reason).toBe('PRODUCT_DELETED');
   });
 
+  it('never sold, no movement, but liked: archives, so the likes keep counting', async () => {
+    const { tx, calls } = buildFakeTx({ anyLike: true });
+    const result = await archiveOrDeleteProductData(tx, PRODUCT_ID, 'user-1');
+
+    expect(result).toBe('archived');
+    expect(names(calls)).not.toContain('product.delete');
+    expect(calls.find((c) => c.name === 'productLike.findFirst')?.args).toEqual({
+      where: { productId: PRODUCT_ID },
+      select: { id: true },
+    });
+    expect(calls.find((c) => c.name === 'product.update')?.args).toMatchObject({
+      where: { id: PRODUCT_ID },
+      data: { status: 'ARCHIVED' },
+    });
+  });
+
+  it('with sales or a movement the likes are not even looked up', async () => {
+    const withSales = buildFakeTx({ anyOrder: true });
+    await archiveOrDeleteProductData(withSales.tx, PRODUCT_ID);
+    const withMovement = buildFakeTx({ anyMovement: true });
+    await archiveOrDeleteProductData(withMovement.tx, PRODUCT_ID);
+
+    expect(names(withSales.calls)).not.toContain('productLike.findFirst');
+    expect(names(withMovement.calls)).not.toContain('productLike.findFirst');
+  });
+
   it('archiving takes the product and its variants out of every campaign', async () => {
     const { tx, calls } = buildFakeTx({ anyOrder: true });
     await archiveOrDeleteProductData(tx, PRODUCT_ID);
@@ -330,6 +366,7 @@ describe('archiveOrDeleteProductData', () => {
 
     expect(result).toBe('deleted');
     expect(names(calls)).toContain('inventoryMovement.findFirst');
+    expect(names(calls)).toContain('productLike.findFirst');
     expect(names(calls)).not.toContain('saleEventProduct.deleteMany');
     expect(names(calls)).not.toContain('saleEventVariant.deleteMany');
   });

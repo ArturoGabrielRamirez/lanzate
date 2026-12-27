@@ -12,10 +12,11 @@ import type { BellPopoverProps } from '@/features/global/types/bell-popover.type
  * Notification bell with a counter badge. The button turns primary while there is something
  * pending, and opens the given content as a popover (desktop) or bottom sheet (phones).
  */
-function BellPopover({ count, ariaLabel, title, closeLabel, children }: BellPopoverProps) {
+function BellPopover({ count, ariaLabel, title, description, closeLabel, children }: BellPopoverProps) {
     return (
         <PopoverDrawer
             title={title}
+            description={description}
             closeLabel={closeLabel}
             trigger={
                 <Button

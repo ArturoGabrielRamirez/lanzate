@@ -1,20 +1,18 @@
 /**
  * Enable Expiry Tracking Service
  *
- * Flips Product.tracksExpiry to true, but first guards against the data-loss
- * scenario documented in docs/inventory-batches-expiry.md hallazgo 6 (and
- * docs/branch-delete.md hallazgo #99): a variant+branch that already carries
- * VariantInventory stock with zero ProductBatch rows behind it would have
- * that stock silently overwritten the moment the first batch gets created,
- * because createBatchService resyncs VariantInventory to SUM(ProductBatch)
- * (an absolute set, not an increment) — see create-batch.service.ts.
+ * Flips Product.tracksExpiry to true, but only when no variant × branch has
+ * stock and its lots out of step (hasUndeclaredStockData, hallazgo 6 of
+ * docs/inventory-batches-expiry.md): the stock without a lot would be sold as
+ * good units and lots would drift (M9). Since A10 a lot never rewrites the
+ * stock (it moves it by its difference), so the old risk of the first lot
+ * overwriting the stock is gone; the guard stays so the product starts
+ * tracking with every unit accounted for.
  *
- * Fix: block activation outright when such "undeclared" stock exists. The
- * owner must zero it out (or declare it via a first batch that already
- * accounts for the full quantity) before enabling tracking. This is
- * intentionally simpler/safer than making the resync additive, which would
- * require touching the same resync logic shared by
- * create-batch/approve-batch-adjustment/resolve-batch-hold (hallazgo 2).
+ * This is the path for a product WITHOUT gaps. With gaps the way in is the
+ * atomic activation that loads the initial lots (activateExpiryWithLotsService),
+ * which creates them without moving stock and flips tracksExpiry in the same
+ * transaction.
  */
 
 import { prisma } from '@/features/core';

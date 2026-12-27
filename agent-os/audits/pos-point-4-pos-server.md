@@ -130,7 +130,7 @@ Dentro de la transacción, con la configuración leída en B.1:
 
 **Cómo funciona hoy la cola:**
 1. Si al confirmar no hay conexión (`navigator.onLine === false`), la pantalla guarda la venta en el aparato (IndexedDB), con la hora en `metadata.timestamp`.
-2. Cada 5 segundos, y cuando vuelve la conexión, `useOfflineOrderSync` la manda con **la misma action**.
+2. Cada 5 segundos, y cuando vuelve la conexión, `useOfflineOrderSync` la manda con **la misma action**. *(Nota 2026-12-08, offline etapa 7: ahora vive en `OfflineQueueProvider`, montado en todo el área privada, y fuera del POS sube lo de cualquier tienda del usuario; ver `agent-os/specs/2026-12-05-offline-pwa-compliance/spec.md` 4.9.)*
 3. Si sale bien, se borra del aparato.
 4. Si falla con un error de los que "no se arreglan reintentando" (`isNonRetryableError`: todo `errors.order.*` que no sea de stock), pasa a "requiere revisión". Ese estado **no tiene pantalla**.
 

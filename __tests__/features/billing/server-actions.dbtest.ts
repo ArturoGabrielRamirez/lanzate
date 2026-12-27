@@ -10,8 +10,9 @@
  * - downloadInvoiceAction: generates PDF for valid payment
  */
 
-import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
+import { describe, it, expect, beforeAll, afterAll, mock } from 'bun:test';
 
+import { mockBarrelExports } from '@/__tests__/helpers/mock-barrel-exports';
 import type { PaymentFilters } from '@/features/billing/types/billing';
 import { prisma } from '@/lib/prisma';
 
@@ -21,6 +22,11 @@ const testSupabaseId = 'billing-actions-test-supabase-id';
 let testUserId: string;
 let testSubscriptionId: string;
 let testPaymentId: string;
+
+// downloadInvoiceAction now needs a session: requireAuth answers with the test user (or another one)
+let sessionUserId = '';
+const requireAuth = mock(async (): Promise<unknown> => ({ dbUser: { id: sessionUserId } }));
+mock.module('@/features/auth/utils', () => mockBarrelExports('features/auth/utils/index.ts', { requireAuth }));
 
 // Clean up and set up test data
 beforeAll(async () => {
@@ -70,6 +76,7 @@ beforeAll(async () => {
     },
   });
   testUserId = user.id;
+  sessionUserId = testUserId;
 
   const subscription = await prisma.subscription.create({
     data: {
@@ -338,5 +345,25 @@ describe('downloadInvoiceAction', () => {
 
     expect(result.hasError).toBe(true);
     expect(result.message).toBeTruthy();
+  });
+
+  it("should return the same error as a missing payment for another user's payment", async () => {
+    const { downloadInvoiceAction } = await import(
+      '@/features/billing/actions/download-invoice.action'
+    );
+
+    // The payment exists and has an invoice, but the session belongs to someone else
+    sessionUserId = 'some-other-user-id';
+    try {
+      const foreign = await downloadInvoiceAction(testPaymentId);
+      const missing = await downloadInvoiceAction('non-existent-payment-id');
+
+      expect(foreign.hasError).toBe(true);
+      expect(foreign.message).toBe('billing.errors.paymentNotFound');
+      expect(foreign.message).toBe(missing.message);
+      expect(foreign.payload).toBeFalsy();
+    } finally {
+      sessionUserId = testUserId;
+    }
   });
 });

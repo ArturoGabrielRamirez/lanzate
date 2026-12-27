@@ -41,10 +41,13 @@ function isDue(metadata: QueuedOrderMetadata, now: Date): boolean {
 /** The shift operations of the current cashier and store that are due now (same rule as the sales). */
 export function selectCashShiftOperationCandidates(
   operations: PendingCashShiftOperation[],
-  { now, userId, storeId }: SelectSyncCandidatesOptions,
+  { now, userId, storeId, storeScope = 'selected' }: SelectSyncCandidatesOptions,
 ): PendingCashShiftOperation[] {
   return operations.filter(
-    (operation) => operation.userId === userId && operation.storeId === storeId && isDue(operation.metadata, now),
+    (operation) =>
+      operation.userId === userId &&
+      (storeScope === 'any' || operation.storeId === storeId) &&
+      isDue(operation.metadata, now),
   )
 }
 

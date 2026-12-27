@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/features/global/components/badge/badge";
+import { Text } from "@/features/global/components/typography/text/text";
 import { IMPORT_PREVIEW_ISSUES } from "@/features/product-import/constants/product-import-ui.constants";
 import type { ImportIssueListProps } from "@/features/product-import/types/product-import-ui.types";
 
@@ -33,7 +34,7 @@ export function ImportIssueList({ title, rows, tone }: ImportIssueListProps) {
           </li>
         ))}
       </ul>
-      {hidden > 0 && <p className="text-xs text-muted-foreground">{t("moreIssues", { count: hidden })}</p>}
+      {hidden > 0 && <Text size="caption">{t("moreIssues", { count: hidden })}</Text>}
     </section>
   );
 }

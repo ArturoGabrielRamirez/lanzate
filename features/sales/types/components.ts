@@ -4,11 +4,14 @@
  * Props interfaces for POS and sales-related components.
  */
 
-import type { PaymentMethodKey } from '@/features/sales/types/checkout-form.types'
+
+import type { PaymentMethodKey, PosMethodsStatus } from '@/features/sales/types/checkout-form.types'
 import type { OrderListItem } from '@/features/sales/types/order-listing.types'
-import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
+import type { PosPaymentMethod } from '@/features/sales/types/order-management.types'
 import type { CartItem, PosBranch, PosVariantResult } from '@/features/sales/types/pos.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
+
+import type { ReactNode } from 'react'
 
 export interface ChannelBadgeProps {
   channel: string;
@@ -19,18 +22,16 @@ export interface PaymentStatusBadgeProps {
 }
 
 export interface OrderFiltersProps {
-  className?: string;
+  /** Controls before the main button, at the right end of the filter row (the orders / withdrawals switch). */
+  trailing?: ReactNode;
+  /** The page's main button, last in the row ("Nueva venta"). */
+  primaryAction?: ReactNode;
 }
 
 export interface OrderCardRowProps {
   order: OrderListItem;
   subdomain: string;
   isSelected?: boolean;
-}
-
-export interface OrderCardDefaultProps {
-  order: OrderListItem;
-  subdomain: string;
 }
 
 export interface OrdersPageProps {
@@ -41,8 +42,13 @@ export interface OrdersPageProps {
 export interface OrderListContainerProps {
   orders: OrderListItem[];
   total: number;
-  storeId: string;
+  /** Effective page the server read. */
+  page: number;
+  /** Effective page size the server read (one of the footer's options). */
+  pageSize: number;
   subdomain: string;
+  /** Some filter is applied: an empty list then means "nothing matched". */
+  hasFilters: boolean;
 }
 
 export interface PaymentRow {
@@ -91,6 +97,8 @@ export interface PosCheckoutFooterProps {
   minimumOrderAmount?: number | null
   onFulfillmentToggle: () => void
   onCheckout: () => void
+  /** The pointer reached «Cobrar» or it got the focus: the person is about to open the checkout. */
+  onCheckoutIntent?: () => void
   onToolbarAction: (actionId: string) => void
 }
 
@@ -139,7 +147,10 @@ export interface PaymentItemProps {
   activeMethods: PaymentMethodKey[]
   methodLabels: Record<string, string>
   multiplePaymentsEnabled: boolean
-  isLoadingMethods: boolean
+  /** Drives the loading row and, on `error`, the description of the payment row. */
+  methodsStatus: PosMethodsStatus
+  /** Mercado Pago chosen with data saved on the device: the item turns blue and says "no connection". */
+  mpOffline?: boolean
 }
 
 export interface BranchItemProps {
@@ -150,16 +161,6 @@ export interface BranchItemProps {
 
 export interface AddressItemProps {
   showDeliveryError: boolean
-}
-
-export interface PosCheckoutDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  cartItems: CartItem[]
-  onConfirm: (
-    mode: CheckoutMode,
-    payments: Array<{ method: PosPaymentMethod; amount: number }>
-  ) => void
 }
 
 export interface PosOfflineQueueBannerProps {

@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 
 import type { CartItem, PosVariantResult } from '@/features/sales/types'
+import { isPosVariantOutOfStock } from '@/features/sales/utils/is-pos-variant-out-of-stock'
 
 /**
  * Units the POS can sell of a cart item — Infinity while unknown or unlimited
@@ -56,7 +57,7 @@ export function usePosCart() {
   }, [t])
 
   const handleAddToCart = useCallback((variant: PosVariantResult) => {
-    if (variant.trackInventory && variant.totalStock <= 0) return
+    if (isPosVariantOutOfStock(variant)) return
 
     const displayName = variant.variantLabel
       ? `${variant.productName} · ${variant.variantLabel}`
@@ -90,7 +91,8 @@ export function usePosCart() {
         activeEventName: variant.activeEventName,
         // Sellable units from the search results; the cart availability sync refreshes them
         trackInventory: variant.trackInventory,
-        availableStock: variant.totalStock - (variant.expiredStock ?? 0),
+        // Stock saved on the device is old: unknown availability, so the line is never capped by it
+        availableStock: variant.isStockFromSaved ? undefined : variant.totalStock - (variant.expiredStock ?? 0),
         expiredStock: variant.expiredStock ?? 0,
         isDigital: variant.isDigital,
       }]

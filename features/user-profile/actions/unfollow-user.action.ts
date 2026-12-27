@@ -9,6 +9,7 @@ import {
   USER_PROFILE_ERROR_MESSAGES,
   USER_PROFILE_SUCCESS_MESSAGES,
 } from '@/features/user-profile/constants';
+import { PUBLIC_PROFILE_REVALIDATE_PATH } from '@/features/user-profile/constants/public-profile.constants';
 import { followUserSchema } from '@/features/user-profile/schemas';
 import { unfollowUserService } from '@/features/user-profile/services';
 
@@ -18,9 +19,9 @@ export async function unfollowUserAction(followingId: string) {
 
     const { dbUser } = await requireAuth(USER_PROFILE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-    const { username } = await unfollowUserService(dbUser.id, validatedFollowingId);
+    await unfollowUserService(dbUser.id, validatedFollowingId);
 
-    revalidatePath(`/u/${username}`);
+    revalidatePath(PUBLIC_PROFILE_REVALIDATE_PATH, 'page');
 
     return formatSuccess(USER_PROFILE_SUCCESS_MESSAGES.UNFOLLOWED, undefined);
   });

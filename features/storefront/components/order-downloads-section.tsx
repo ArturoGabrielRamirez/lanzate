@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl'
 
-import { Button } from '@/features/shadcn/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/features/shadcn/components/ui/card'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontCard, StorefrontCardContent, StorefrontCardHeader, StorefrontCardTitle } from '@/features/storefront/components/ui/storefront-card'
 import type { OrderDownloadsSectionProps } from '@/features/storefront/types/tracking.types'
 
 /**
@@ -19,27 +19,25 @@ export function OrderDownloadsSection({ downloads }: OrderDownloadsSectionProps)
   const muted = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
 
   return (
-    <Card style={{ backgroundColor: 'var(--sf-bg)', borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base" style={{ color: 'var(--sf-text)' }}>
+    <StorefrontCard>
+      <StorefrontCardHeader className="pb-3">
+        <StorefrontCardTitle className="text-base">
           {t('title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
+        </StorefrontCardTitle>
+      </StorefrontCardHeader>
+      <StorefrontCardContent className="space-y-3">
         {downloads.map((download, index) => (
           <div key={`${download.productName}-${index}`} className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm" style={{ color: 'var(--sf-text)' }}>
               {download.productName}
             </span>
             {download.state === 'AVAILABLE' && download.url ? (
-              <Button
+              <StorefrontButton
                 asChild
                 size="sm"
-                className="text-white"
-                style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
               >
                 <a href={download.url}>{t('download')}</a>
-              </Button>
+              </StorefrontButton>
             ) : (
               <span className="text-xs" style={muted}>
                 {download.state === 'PENDING' ? t('pending') : t('revoked')}
@@ -47,7 +45,7 @@ export function OrderDownloadsSection({ downloads }: OrderDownloadsSectionProps)
             )}
           </div>
         ))}
-      </CardContent>
-    </Card>
+      </StorefrontCardContent>
+    </StorefrontCard>
   )
 }

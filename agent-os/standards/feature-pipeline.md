@@ -8,6 +8,7 @@ no se llaman entre sí, le devuelven su informe al coordinador.
 
 | Agente | Hace | Nunca hace |
 |---|---|---|
+| `feature-interviewer` | Entrevista al usuario (en rondas, a través del coordinador) a partir de su idea y escribe `planning/requirements.md` | Diseñar la solución técnica; tocar código; escribir fuera de `planning/` |
 | `feature-plan-writer` | Escribe y corrige `spec.md` (diseño técnico) y `tasks.md` (etapas) | Tocar código de la app |
 | `feature-plan-reviewer` | Revisa el plan contra los requisitos y el código real. Deja un informe | Editar el plan; tocar código |
 | `feature-implementer` | Implementa **una** etapa de `tasks.md` | Escribir tests; cambiar el plan sin avisar; hacer commits |
@@ -21,6 +22,9 @@ hace los commits.
 
 ```
 agent-os/specs/<AAAA-MM-DD>-<slug>/
+  planning/initial-idea.md       el pedido original del usuario, textual (fase 0)
+  planning/interview.md          registro de la entrevista, ronda por ronda (fase 0)
+  planning/visuals/              mockups y capturas, si hay
   planning/requirements.md       requisitos de producto (decisiones del usuario: ✅ / 💡 / ❓)
   spec.md                        diseño técnico
   tasks.md                       etapas, con su estado
@@ -71,6 +75,7 @@ Todo agente termina con este bloque, en este orden:
   - Después de cambiar el esquema, `npx prisma generate`.
 - **Tests.**
   - **Peligro:** todavía hay unos 38 archivos `*.integration.test.ts` que escriben en la base real, y `bun run test <filtro>` **los incluye** si el filtro coincide con su ruta (por ejemplo, `bun run test sales`). **Nunca corras un `*.integration.test.ts`**, ni de forma directa ni por un filtro.
+  - `bun run test` **sin filtro** también los incluye (`scripts/run-unit-tests.ts` usa el glob `**/*.test.{ts,tsx}`): la frase "no toca la base" de otros documentos es falsa. Nunca lo corras sin una lista de archivos revisada.
   - Antes de usar un filtro, listá qué archivos agarra: `bun -e "for (const f of new Bun.Glob('**/*.test.{ts,tsx}').scanSync('.')) if (f.includes('<filtro>') && !f.includes('node_modules')) console.log(f)"`. Si aparece alguno `.integration.`, corré los archivos uno por uno con `bun test <archivo>`.
   - Los tests nuevos que escriben en la base se llaman `*.dbtest.ts`. Nunca se crea un `*.integration.test.ts` nuevo.
   - **Base de pruebas local** (en la máquina de Horacio, desde el 2026-11-10): es Supabase en local, en Docker, y su configuración está en `E:\personal-dev\lanzate-testdb\`, fuera del repo. Se corre así:

@@ -22,6 +22,7 @@ mock.module('@/features/shadcn/components/ui/sheet', () => ({
   SheetContent: ({ children }: { children: React.ReactNode }) => <div data-testid="sheet-content">{children}</div>,
   SheetHeader: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   SheetTitle: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>,
+  SheetDescription: ({ children }: { children: React.ReactNode }) => <p>{children}</p>,
   SheetTrigger: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   SheetClose: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }))
@@ -31,6 +32,7 @@ mock.module('@/features/shadcn/components/ui/drawer', () => ({
   DrawerContent: ({ children }: { children: React.ReactNode }) => <div data-testid="drawer-content">{children}</div>,
   DrawerHeader: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DrawerTitle: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>,
+  DrawerDescription: ({ children }: { children: React.ReactNode }) => <p>{children}</p>,
   DrawerTrigger: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DrawerClose: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }))

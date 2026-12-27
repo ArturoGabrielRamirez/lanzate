@@ -1,8 +1,8 @@
 /**
  * BatchTable Tests
  *
- * The batches have nine columns, which do not fit on a phone: there they are shown as cards with
- * the same data; on a computer they stay a table.
+ * The batches are the same industrial table as the other lists: a column header and one row per
+ * batch. On a phone the columns do not fit, so the data of the batch goes under its code.
  */
 
 import { describe, it, expect, mock, afterEach } from 'bun:test';
@@ -41,30 +41,36 @@ function renderTable() {
 }
 
 describe('BatchTable', () => {
-  it('is a table on a computer', () => {
+  it('shows the column header and a row with the data of the batch on a computer', () => {
     window.innerWidth = 1400;
     renderTable();
 
-    expect(screen.getByRole('table')).toBeDefined();
-    expect(screen.getByText('Coca Cola de 2.5 Litros')).toBeDefined();
+    expect(screen.getByText('Cantidad')).toBeDefined();
+    expect(screen.getByText('Vencimiento')).toBeDefined();
+    expect(screen.getByText('LOT-2026-12-01')).toBeDefined();
+    expect(screen.getByText(/Coca Cola de 2.5 Litros/)).toBeDefined();
+    expect(screen.getByText('Sucursal Principal')).toBeDefined();
+    expect(screen.getByText('Vigente')).toBeDefined();
   });
 
-  it('is a list of cards on a phone, with all the data of the batch', () => {
-    window.innerWidth = 500;
+  it('has no table element: the rows are the shared industrial rows', () => {
+    window.innerWidth = 1400;
     renderTable();
 
     expect(screen.queryByRole('table')).toBeNull();
-    expect(screen.getByText('Coca Cola de 2.5 Litros')).toBeDefined();
-    expect(screen.getByText('SKU-COCA-25')).toBeDefined();
-    expect(screen.getByText('Sucursal Principal')).toBeDefined();
-    expect(screen.getByText('LOT-2026-12-01')).toBeDefined();
-    expect(screen.getByText('12')).toBeDefined();
-    expect(screen.getByText('Vigente')).toBeDefined();
-    expect(screen.getByText('Cantidad')).toBeDefined();
-    expect(screen.getByText('Vencimiento')).toBeDefined();
   });
 
-  it('keeps the actions of the batch on the card', () => {
+  it('puts the data of the batch under its code on a phone', () => {
+    window.innerWidth = 500;
+    renderTable();
+
+    expect(screen.getByText('LOT-2026-12-01')).toBeDefined();
+    expect(screen.getByText(/Coca Cola de 2.5 Litros/)).toBeDefined();
+    expect(screen.getByText(/Sucursal Principal/)).toBeDefined();
+    expect(screen.getByText('Vigente')).toBeDefined();
+  });
+
+  it('keeps the actions of the batch on the row', () => {
     window.innerWidth = 500;
     renderTable();
 

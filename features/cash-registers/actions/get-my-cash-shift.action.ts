@@ -2,18 +2,12 @@
 
 import { requireAuth } from '@/features/auth/utils';
 import { CASH_REGISTERS_ERROR_MESSAGES, CASH_REGISTERS_SUCCESS_MESSAGES } from '@/features/cash-registers/constants/messages';
-import { getCashShiftSummaryData } from '@/features/cash-registers/data/get-cash-shift-summary.data';
-import { getStoreCashSettingsData } from '@/features/cash-registers/data/get-store-cash-settings.data';
-import { isOwnCashShiftClosedByReferenceData } from '@/features/cash-registers/data/is-own-cash-shift-closed-by-reference.data';
-import { localCashShiftReferenceSchema } from '@/features/cash-registers/schemas/offline-cash-shift-operation.schema';
-import { getCashActorContext } from '@/features/cash-registers/services/get-cash-actor-context.service';
+import { getMyCashShiftService } from '@/features/cash-registers/services/get-my-cash-shift.service';
 import type { GetMyCashShiftResult } from '@/features/cash-registers/types/cash-registers.types';
-import { applyBlindVisibility } from '@/features/cash-registers/utils/apply-blind-visibility';
 import type { ServerResponse } from '@/features/global/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
-import { prisma } from '@/lib/prisma';
 
 /**
  * Get My Cash Shift Action
@@ -39,28 +33,8 @@ export async function getMyCashShiftAction(
     const { dbUser } = await requireAuth(CASH_REGISTERS_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     const accessContext = await requireStoreAccessForAction(storeId, dbUser.id);
-    const actor = getCashActorContext(accessContext);
+    const result = await getMyCashShiftService(storeId, dbUser.id, accessContext, localClientReferenceId);
 
-    const settings = await getStoreCashSettingsData(prisma, storeId);
-    const summary = await getCashShiftSummaryData(storeId, dbUser.id);
-
-    const shift = summary
-      ? applyBlindVisibility(summary, { blindClose: settings.blindClose, viewerIsOwnerOrSupervisor: actor.isSupervisor })
-      : null;
-
-    const localReference = localCashShiftReferenceSchema.isValidSync(localClientReferenceId) ? localClientReferenceId : null;
-    const localShiftClosed = localReference
-      ? await isOwnCashShiftClosedByReferenceData(storeId, dbUser.id, localReference)
-      : undefined;
-
-    return formatSuccess(CASH_REGISTERS_SUCCESS_MESSAGES.SHIFT_FETCHED, {
-      settings: { mode: settings.mode, blindClose: settings.blindClose, closeTolerance: settings.closeTolerance },
-      shift,
-      canOperate: actor.canOperate,
-      canRecordMovements: actor.canRecordMovements,
-      isSupervisor: actor.isSupervisor,
-      isOwner: actor.isOwner,
-      ...(localShiftClosed !== undefined ? { localShiftClosed } : {}),
-    });
+    return formatSuccess(CASH_REGISTERS_SUCCESS_MESSAGES.SHIFT_FETCHED, result);
   });
 }

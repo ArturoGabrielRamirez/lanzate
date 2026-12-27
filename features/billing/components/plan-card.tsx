@@ -17,12 +17,7 @@ import {
   SubscriptionUpgradeButton,
 } from '@/features/billing/components/subscription-upgrade-button';
 import { Badge } from '@/features/global/components/badge/badge';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/features/shadcn/components/ui/card';
+import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
 import {
   ACCOUNT_LIMITS,
   ACCOUNT_TYPES,
@@ -65,28 +60,15 @@ export async function PlanCard({ plan, currentAccountType }: PlanCardProps) {
   const isPro = plan === ACCOUNT_TYPES.PRO;
 
   return (
-    <Card
-      className={
-        isCurrentPlan
-          ? 'border-2 border-primary shadow-md'
-          : 'border border-border'
-      }
-    >
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-xl font-bold">{planName}</CardTitle>
-          {isCurrentPlan && (
-            <Badge variant="default" className="ml-2 shrink-0">
-              {t('currentPlanBadge')}
-            </Badge>
-          )}
-        </div>
-        <p className="mt-1 text-2xl font-semibold text-foreground">
-          {priceLabel}
-        </p>
-      </CardHeader>
+    <BaseCard variant={isCurrentPlan ? 'glow' : 'default'} rounded="md" grainy className="h-full">
+      <BaseCardHeader
+        title={planName}
+        action={isCurrentPlan ? <Badge variant="default">{t('currentPlanBadge')}</Badge> : undefined}
+      />
 
-      <CardContent className="flex flex-col space-y-4">
+      <BaseCardContent className="flex flex-1 flex-col space-y-4">
+        <p className="text-2xl font-semibold text-foreground">{priceLabel}</p>
+
         {/* Resource limits */}
         <ul className="space-y-2 text-sm">
           <li className="flex items-center justify-between">
@@ -164,7 +146,7 @@ export async function PlanCard({ plan, currentAccountType }: PlanCardProps) {
             />
           ) : null}
         </div>
-      </CardContent>
-    </Card>
+      </BaseCardContent>
+    </BaseCard>
   );
 }

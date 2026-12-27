@@ -10,7 +10,7 @@ export const getProductSalesStatsData = cache(
     const currentStart = startOfDay(subDays(now, 6));
     const previousStart = startOfDay(subDays(now, 13));
 
-    const [currentItems, previousItems] = await Promise.all([
+    const [currentItems, previousItems, lifetimeTotals] = await Promise.all([
       prisma.orderItem.findMany({
         where: {
           productId,
@@ -36,6 +36,11 @@ export const getProductSalesStatsData = cache(
           },
         },
         select: { lineTotal: true },
+      }),
+      // Everything sold so far, for the "total" rows of the side card
+      prisma.orderItem.aggregate({
+        where: { productId, order: { storeId, lifecycleStatus: 'COMPLETED' } },
+        _sum: { quantity: true, lineTotal: true },
       }),
     ]);
 
@@ -74,6 +79,11 @@ export const getProductSalesStatsData = cache(
         ? ((totalRevenue - previousRevenue) / previousRevenue) * 100
         : null;
 
-    return { days, totalRevenue, totalUnits, revenueChangePct };
+    const lifetime = {
+      units: lifetimeTotals._sum.quantity ?? 0,
+      revenue: Number(lifetimeTotals._sum.lineTotal ?? 0),
+    };
+
+    return { days, totalRevenue, totalUnits, revenueChangePct, lifetime };
   },
 );

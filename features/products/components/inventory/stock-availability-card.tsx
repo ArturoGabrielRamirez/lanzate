@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { Spinner } from "@/features/global/components/spinner/spinner";
+import { Text } from "@/features/global/components/typography/text/text";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { LOW_STOCK_DEFAULT_THRESHOLD } from "@/features/products/constants";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
@@ -89,9 +90,9 @@ export function StockAvailabilityCard({ stock, isLoading }: StockAvailabilityCar
                 >
                   {stock}
                 </motion.p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <Text size="caption" className="mt-1">
                   {stock === 1 ? t("unitSingular") : t("unitPlural")}
-                </p>
+                </Text>
               </div>
             </div>
 
@@ -101,7 +102,7 @@ export function StockAvailabilityCard({ stock, isLoading }: StockAvailabilityCar
           </div>
 
           {isOutOfStock && (
-            <p className="text-sm font-medium text-destructive">{t("noStockMessage")}</p>
+            <Text size="xs" tone="destructive" weight="medium">{t("noStockMessage")}</Text>
           )}
         </div>
       )}

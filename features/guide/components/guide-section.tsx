@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { Text } from '@/features/global/components/typography/text/text';
 import { GuideItem } from '@/features/guide/components/guide-item';
 import type { GuideSectionProps } from '@/features/guide/types/guide.types';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible';
@@ -34,13 +35,13 @@ export function GuideSection({ section, open, onToggle }: GuideSectionProps) {
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-semibold">{section.title}</h2>
                 {section.hasNaviCoverage && (
-                  <span className="font-mono text-[10px] tracking-wide text-primary/70">
+                  <Text as="span" size="2xs" mono tone="primary" className="tracking-wide">
                     ✦ NAVI
-                  </span>
+                  </Text>
                 )}
               </div>
               {!open && (
-                <p className="text-xs text-muted-foreground mt-0.5 truncate">{section.description}</p>
+                <Text size="caption" truncate className="mt-0.5">{section.description}</Text>
               )}
             </div>
             <ChevronDown
@@ -64,9 +65,9 @@ export function GuideSection({ section, open, onToggle }: GuideSectionProps) {
             ))}
             {section.comingSoonNote && (
               <div className="px-4 py-2 border-t border-border">
-                <p className="font-mono text-[10px] text-muted-foreground tracking-wide">
+                <Text size="2xs" mono className="tracking-wide">
                   {section.comingSoonNote}
-                </p>
+                </Text>
               </div>
             )}
           </div>

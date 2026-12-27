@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -34,6 +35,8 @@ export function EditVariantDialog({
   storeId,
   trigger,
   onSuccess,
+  open,
+  onOpenChange,
 }: EditVariantDialogProps) {
   const t = useTranslations();
   const [state, setState] = useState<EditVariantDialogState>({
@@ -48,7 +51,13 @@ export function EditVariantDialog({
 
   const handleClose = useCallback(() => {
     setState({ isOpen: false, isLoading: false, variant: undefined });
-  }, []);
+    onOpenChange?.(false);
+  }, [onOpenChange]);
+
+  // Controlled mode (a row action opens it): follow `open` instead of waiting for a trigger click
+  useEffect(() => {
+    if (open) setState((current) => (current.isOpen || current.isLoading ? current : { isOpen: true, isLoading: true }));
+  }, [open]);
 
   const handleSuccess = useCallback(() => {
     handleClose();
@@ -97,13 +106,14 @@ export function EditVariantDialog({
       {state.isLoading ? (
         <EditVariantLoadingContent />
       ) : state.variant ? (
-        <DialogContent size="md" className="overflow-hidden">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle>
               {t("products.editVariant.dialogTitle")}
             </DialogTitle>
+            <DialogDescription>{t("products.editVariant.dialogDescription")}</DialogDescription>
           </DialogHeader>
-          <div className="px-1 pb-2 overflow-y-auto">
+          <div className="px-1 pb-2">
             <EditVariantForm
               variant={state.variant}
               storeId={storeId}
@@ -120,7 +130,7 @@ export function EditVariantDialog({
 function EditVariantLoadingContent() {
   const t = useTranslations();
   return (
-    <DialogContent size="md" className="overflow-hidden">
+    <DialogContent size="md">
       <DialogTitle className="sr-only">
         {t("products.editVariant.dialogTitle")}
       </DialogTitle>

@@ -4,13 +4,13 @@ import { requireAuth } from '@/features/auth/utils/require-auth'
 import { GLOBAL_MEDIA_MESSAGES } from '@/features/global/constants'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { MEDIA_CACHE_CONTROL } from '@/features/global/constants/media.constants'
+import { lookupMediaFolderMembership } from '@/features/global/services/lookup-media-folder-membership.service'
 import type { UploadMediaInput, UploadMediaResult } from '@/features/global/types/media.types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { fireLog } from '@/features/global/utils/fire-log'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
 import { canManageMedia } from '@/features/global/utils/media/can-manage-media'
 import { buildStoragePath, getBucket } from '@/features/global/utils/media/storage-paths'
-import { lookupMediaFolderMembership } from '@/features/global/services/lookup-media-folder-membership.service'
 import { createClient } from '@/lib/supabase/server'
 
 /**

@@ -49,7 +49,6 @@ export function NaviChatCard({
   storeId,
   storeSubdomain = '',
   userId,
-  planType,
   animationDelay = 0.05,
   className,
 }: NaviChatCardProps) {
@@ -65,7 +64,7 @@ export function NaviChatCard({
 
   useEffect(() => {
     let cancelled = false;
-    getNaviStoreListAction(userId).then((result) => {
+    getNaviStoreListAction().then((result) => {
       if (cancelled) return;
       if (!result.hasError && result.payload) {
         const list = result.payload;
@@ -86,6 +85,9 @@ export function NaviChatCard({
         }
       }
       setStoresLoaded(true);
+    }).catch(() => {
+      // No connection: runs on mount, so a rejection must not escape, and the card must not spin forever.
+      if (!cancelled) setStoresLoaded(true);
     });
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -106,7 +108,6 @@ export function NaviChatCard({
   } = useNaviChat({
     storeId: activeStoreId,
     userId,
-    planType,
   });
 
   const handleStoreChange = useCallback((newStoreId: string) => {
@@ -209,7 +210,7 @@ export function NaviChatCard({
        * When expanded it's covered by the absolute panel above it.
        * pointer-events-none prevents accidental "open" clicks while covered.
        */}
-      <IndustrialCard
+      <IndustrialCard tone="raised"
         id={ONBOARDING_IDS.naviCardDesktop}
         tag={MASCOT_NAME.toUpperCase()}
         hover
@@ -249,7 +250,7 @@ export function NaviChatCard({
             transition={{ duration: 0.18 }}
             className="absolute inset-0 z-50"
           >
-            <IndustrialCard className="h-full">
+            <IndustrialCard tone="raised" className="h-full">
               {/* Header */}
               <div className="flex items-center gap-3 px-3 py-2.5 border-b border-border shrink-0">
                 {!showPicker && <NaviMascot state={mascotState} size={52} />}

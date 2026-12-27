@@ -2,6 +2,7 @@
 
 import {
   ArrowLeft,
+  Camera,
   MoreHorizontal,
   Settings,
 } from "lucide-react";
@@ -9,6 +10,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
+import type { ProfileHeaderToolbarProps } from "@/features/profile/types/profile-header-toolbar.types";
 import {
   DropDrawer,
   DropDrawerContent,
@@ -22,10 +24,11 @@ import { useRouter } from "@/i18n/navigation";
 /**
  * ProfileHeaderToolbar - Toolbar with actions for the profile header
  *
- * Provides navigation (go back) and more options.
+ * Provides navigation (go back), the cover edit (the same place and look as the store header's
+ * toolbar) and more options.
  * Responsive: Desktop shows separate buttons, Mobile shows DropDrawer only.
  */
-export function ProfileHeaderToolbar() {
+export function ProfileHeaderToolbar({ onEditCover }: ProfileHeaderToolbarProps) {
   const router = useRouter();
   const isMobile = useIsMobile();
   const t = useTranslations('profile.toolbar');
@@ -48,6 +51,17 @@ export function ProfileHeaderToolbar() {
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
+          {onEditCover && (
+            <Button
+              variant="default"
+              size="icon"
+              onClick={onEditCover}
+              aria-label={t('editCover')}
+              tooltip={t('editCover')}
+            >
+              <Camera className="h-4 w-4" />
+            </Button>
+          )}
           <Button variant="outline" size="icon" aria-label={t('settings')} tooltip={t('settings')} disabled>
             <Settings className="h-4 w-4" />
           </Button>
@@ -67,7 +81,7 @@ export function ProfileHeaderToolbar() {
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropDrawerTrigger>
-          <DropDrawerContent>
+          <DropDrawerContent title={t('moreOptions')} description={t('moreOptionsHelp')}>
             <DropDrawerGroup>
               <DropDrawerItem onClick={handleGoBack}>
                 <ArrowLeft className="h-4 w-4 mr-2" />
@@ -76,6 +90,12 @@ export function ProfileHeaderToolbar() {
             </DropDrawerGroup>
             <DropDrawerSeparator />
             <DropDrawerGroup>
+              {onEditCover && (
+                <DropDrawerItem onClick={onEditCover}>
+                  <Camera className="h-4 w-4 mr-2" />
+                  {t('editCover')}
+                </DropDrawerItem>
+              )}
               <DropDrawerItem disabled>
                 <Settings className="h-4 w-4 mr-2" />
                 {t('settings')}

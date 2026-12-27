@@ -9,12 +9,13 @@
  * Account icon behavior (server-side auth check):
  * - Authenticated: circular avatar showing the first initial of user.email,
  *   opens a dropdown (My orders / Profile / Log out) — see StorefrontAccountMenu
- * - Unauthenticated: UserRound icon as a ghost button linking to the app's
- *   login page, coming back to the current store page (StorefrontAuthLink)
+ * - Unauthenticated: same round button, opens a dropdown with "Log in"
+ *   (the app's login page, back to the current store page) — see
+ *   StorefrontGuestMenu
  *
  * This is a SERVER component — CartHeaderButton, StorefrontAccountMenu,
- * StorefrontLanguageSwitcher and CartDrawer are client islands rendered
- * independently inside the header.
+ * StorefrontGuestMenu, StorefrontLanguageSwitcher and CartDrawer are client
+ * islands rendered independently inside the header.
  *
  * Respects theme.headerLayout for alignment:
  * - 'left'     → logo + nav left-aligned (default)
@@ -22,22 +23,22 @@
  * - 'right'    → content right-aligned
  */
 
-import { UserRound } from 'lucide-react';
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 
 import { getUserBySupabaseId } from '@/features/auth/data';
-import { Container } from '@/features/global/components/container';
-import { Button } from '@/features/shadcn/components/ui/button';
 import { CartDrawer } from '@/features/storefront/components/cart-drawer';
 import { CartHeaderButton } from '@/features/storefront/components/cart-header-button';
 import { StorefrontAccountMenu } from '@/features/storefront/components/storefront-account-menu';
-import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link';
+import { StorefrontGuestMenu } from '@/features/storefront/components/storefront-guest-menu';
 import { StorefrontLanguageSwitcher } from '@/features/storefront/components/storefront-language-switcher';
+import { StorefrontLikeButton } from '@/features/storefront/components/storefront-like-button';
 import { StorefrontMobileMenu } from '@/features/storefront/components/storefront-mobile-menu';
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container';
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link';
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
+import { STOREFRONT_TEXT_COLOR } from '@/features/storefront/constants/storefront-ui.constants';
 import type { StorefrontHeaderProps } from '@/features/storefront/types/storefront.types';
-import { Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/server';
 
 import type { User } from '@supabase/supabase-js';
@@ -81,14 +82,15 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
         borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
       }}
     >
-      <Container
+      <StorefrontContainer
         innerClassName={`flex items-center gap-4 py-4 ${alignClass}`}
       >
         {/* Brand */}
-        <Link
+        <StorefrontLink
+          variant="plain"
           href={`/s/${store.subdomain}`}
           className="flex items-center gap-2.5 font-bold hover:opacity-80 transition-opacity"
-          style={{ color: 'var(--sf-text)' }}
+          style={{ color: STOREFRONT_TEXT_COLOR }}
         >
           {theme.showHeaderLogo && store.logoUrl ? (
             <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-md">
@@ -110,26 +112,18 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
             </div>
           )}
           <span className="text-lg leading-tight">{store.name}</span>
-        </Link>
+        </StorefrontLink>
 
         {/* Navigation */}
         {theme.headerLayout !== 'centered' && (
           <nav className="hidden items-center gap-1 lg:flex">
-            <Link
-              href={`/s/${store.subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}
-              className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
-              style={{ color: 'var(--sf-text)' }}
-            >
+            <StorefrontLink variant="nav" href={`/s/${store.subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}>
               {t('products')}
-            </Link>
+            </StorefrontLink>
             {user && (
-              <Link
-                href={`/s/${store.subdomain}/my-orders`}
-                className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
-                style={{ color: 'var(--sf-text)' }}
-              >
+              <StorefrontLink variant="nav" href={`/s/${store.subdomain}/my-orders`}>
                 {t('myOrders')}
-              </Link>
+              </StorefrontLink>
             )}
           </nav>
         )}
@@ -137,21 +131,13 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
         {/* Centered layout navigation below brand */}
         {theme.headerLayout === 'centered' && (
           <nav className="absolute right-24 top-1/2 hidden -translate-y-1/2 items-center gap-1 lg:flex">
-            <Link
-              href={`/s/${store.subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}
-              className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
-              style={{ color: 'var(--sf-text)' }}
-            >
+            <StorefrontLink variant="nav" href={`/s/${store.subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}>
               {t('products')}
-            </Link>
+            </StorefrontLink>
             {user && (
-              <Link
-                href={`/s/${store.subdomain}/my-orders`}
-                className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
-                style={{ color: 'var(--sf-text)' }}
-              >
+              <StorefrontLink variant="nav" href={`/s/${store.subdomain}/my-orders`}>
                 {t('myOrders')}
-              </Link>
+              </StorefrontLink>
             )}
           </nav>
         )}
@@ -165,6 +151,8 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
           }
         >
           <StorefrontLanguageSwitcher />
+
+          <StorefrontLikeButton kind="store" />
 
           <CartHeaderButton />
 
@@ -190,12 +178,7 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
           ) : (
             <>
               <div className="hidden lg:block">
-                <Button variant="ghost" size="icon" asChild>
-                  {/* The app's own login page, back to this store page */}
-                  <StorefrontAuthLink page="login" aria-label="Iniciar sesión">
-                    <UserRound className="h-5 w-5" />
-                  </StorefrontAuthLink>
-                </Button>
+                <StorefrontGuestMenu />
               </div>
               <div className="lg:hidden">
                 <StorefrontMobileMenu
@@ -206,7 +189,7 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
             </>
           )}
         </div>
-      </Container>
+      </StorefrontContainer>
 
       {/* Cart drawer — mounted here so it's always in the DOM */}
       <CartDrawer subdomain={store.subdomain} />

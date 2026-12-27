@@ -63,6 +63,7 @@ export async function getStoreOrdersPaginatedData(
       include: {
         branch: { select: { name: true } },
         fulfillments: { select: { status: true }, take: 1 },
+        items: { select: { quantity: true } },
         // CREATED event carries the offline-sale warnings (metadata.offline)
         events: { where: { type: 'CREATED' }, select: { type: true, metadata: true, createdAt: true }, take: 1 },
         _count: { select: { items: true } },
@@ -84,6 +85,10 @@ export async function getStoreOrdersPaginatedData(
     placedAt: order.placedAt?.toISOString() ?? null,
     createdAt: order.createdAt.toISOString(),
     itemCount: order._count.items,
+    unitCount: order.items.reduce((sum, item) => sum + item.quantity, 0),
+    paidTotal: order.paidTotal.toNumber(),
+    customerPhone: order.customerPhone,
+    customerEmail: order.customerEmail,
     fulfillmentStatus: order.fulfillments[0]?.status ?? null,
     branchName: order.branch?.name ?? null,
     hasOfflineWarnings: (getOfflineSaleInfo(order.events)?.warnings.length ?? 0) > 0,

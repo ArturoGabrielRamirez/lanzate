@@ -20,8 +20,8 @@
 import { ShoppingCart, Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { Badge } from '@/features/shadcn/components/ui/badge'
-import { Button } from '@/features/shadcn/components/ui/button'
+import { StorefrontBadge } from '@/features/storefront/components/ui/storefront-badge'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
 import { useCart } from '@/features/storefront/context/cart-context'
 import type { AddToCartButtonProps } from '@/features/storefront/types/cart.types'
 import { getStorefrontMaxPerOrder } from '@/features/storefront/utils/storefront-max-per-order'
@@ -60,22 +60,21 @@ export function AddToCartButton({ variant, availability, isLoading }: AddToCartB
   return (
     <div className="flex flex-col gap-2">
       {isOutOfStock && (
-        <Badge variant="destructive" className="w-fit">
+        <StorefrontBadge variant="destructive" className="w-fit">
           {t('product.noStock')}
-        </Badge>
+        </StorefrontBadge>
       )}
 
       {isAtMaxAvailable && (
-        <Badge variant="destructive" className="w-fit">
+        <StorefrontBadge variant="destructive" className="w-fit">
           {t('product.maxInCart')}
-        </Badge>
+        </StorefrontBadge>
       )}
 
-      <Button
+      <StorefrontButton
         onClick={handleAddToCart}
         disabled={isDisabled}
         className="w-full gap-2"
-        style={!isDisabled ? { backgroundColor: 'var(--sf-primary)' } : undefined}
       >
         {isLoading ? (
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -83,7 +82,7 @@ export function AddToCartButton({ variant, availability, isLoading }: AddToCartB
           <ShoppingCart className="h-4 w-4" />
         )}
         {t('product.addToCart')}
-      </Button>
+      </StorefrontButton>
     </div>
   )
 }

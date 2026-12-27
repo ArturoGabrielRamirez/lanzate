@@ -2,20 +2,7 @@
 
 import { Lock } from "lucide-react";
 
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from "@/features/shadcn/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
-import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
-import { cn } from "@/features/shadcn/utils/cn";
+import { InputField, SelectField } from "@/features/global/components/form";
 
 export interface TransferOption {
   id: string;
@@ -69,41 +56,25 @@ export function TransferOptionField({
   className,
   lockedLabel,
 }: TransferOptionFieldProps) {
+  if (lockedLabel !== undefined) {
+    return <InputField label={label} placeholder="" value={lockedLabel} startIcon={<Lock />} disabled />;
+  }
+
   return (
-    <Field data-invalid={invalid} className={className}>
-      <FieldLabel className="text-xs font-semibold uppercase tracking-wide font-mono">{label}</FieldLabel>
-      {lockedLabel !== undefined ? (
-        <div className="flex h-11 items-center gap-2 rounded-xl border-2 border-dashed bg-muted/30 px-3 text-sm font-medium text-muted-foreground">
-          <Lock className="size-3.5 shrink-0" />
-          <span className="truncate">{lockedLabel}</span>
-        </div>
-      ) : loading ? (
-        <Skeleton className="h-11 w-full rounded-xl" />
-      ) : (
-        <Select value={value} onValueChange={onChange} disabled={disabled}>
-          <SelectTrigger
-            className={cn(
-              "h-11 rounded-xl border-2 transition-all duration-200",
-              "hover:border-primary/50 hover:shadow-md",
-              "focus:ring-4 focus:ring-primary/10",
-              invalid && "border-destructive"
-            )}
-          >
-            <SelectValue placeholder={placeholder} />
-          </SelectTrigger>
-          <SelectContent>
-            {(options ?? []).map((option) => (
-              <SelectItem key={option.id} value={option.id}>
-                {option.label}
-                {showHint && option.hint && (
-                  <span className="ml-2 text-xs text-muted-foreground">({option.hint})</span>
-                )}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-      {invalid && errorMessage && <FieldError errors={[{ message: errorMessage }]} />}
-    </Field>
+    <SelectField
+      label={label}
+      value={value ?? ""}
+      onChange={(next) => onChange?.(next)}
+      placeholder={placeholder}
+      options={(options ?? []).map((option) => ({
+        value: option.id,
+        label: option.label,
+        description: showHint ? option.hint : undefined,
+      }))}
+      isLoading={loading}
+      disabled={disabled}
+      errorMessage={invalid ? errorMessage : undefined}
+      className={className}
+    />
   );
 }

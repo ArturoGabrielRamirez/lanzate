@@ -5,6 +5,7 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import type { CloseCashShiftFormValues, CloseStepResultProps } from '@/features/cash-registers/types/cash-registers.types';
 import { InputField } from '@/features/global/components/form/input-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -54,7 +55,7 @@ export function CloseStepResult({ expectedCash, difference, reasonRequired, clos
           autoFocus
         />
       ) : (
-        <p className="text-sm text-muted-foreground">{difference === 0 ? t('exact') : t('withinTolerance')}</p>
+        <Text size="xs">{difference === 0 ? t('exact') : t('withinTolerance')}</Text>
       )}
     </div>
   );

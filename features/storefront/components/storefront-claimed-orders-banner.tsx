@@ -12,6 +12,10 @@ import { X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
+
 interface StorefrontClaimedOrdersBannerProps {
   claimedCount: number
 }
@@ -30,19 +34,22 @@ export function StorefrontClaimedOrdersBanner({ claimedCount }: StorefrontClaime
         borderColor: 'color-mix(in srgb, var(--sf-primary) 30%, transparent)',
       }}
     >
-      <button
+      <StorefrontButton
+        type="button"
+        variant="ghost"
+        size="icon-xs"
         onClick={() => setDismissed(true)}
         aria-label={t('closeAria')}
-        className="absolute right-3 top-3 transition-opacity hover:opacity-70"
-        style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
+        className="absolute right-2 top-2"
+        style={STOREFRONT_MUTED_TEXT_STYLE}
       >
-        <X className="h-4 w-4" />
-      </button>
+        <X className="size-4" />
+      </StorefrontButton>
 
       <div className="pr-6">
-        <p className="text-sm font-semibold" style={{ color: 'var(--sf-text)' }}>
+        <StorefrontText size="xs" className="text-sm font-semibold">
           {t('message', { count: claimedCount })}
-        </p>
+        </StorefrontText>
         <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
           {t('description')}
         </p>

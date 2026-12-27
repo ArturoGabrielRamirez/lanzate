@@ -3,18 +3,17 @@
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { GitBranch } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
-import React, { useEffect, useState, useTransition } from "react";
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
+import React, { useTransition } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
 import { EmptyState } from "@/features/global/components/empty-state/empty-state";
 import { IndustrialTableShell } from "@/features/global/components/industrial-table";
-import { ListPagination } from "@/features/global/components/pagination/list-pagination";
+import { ListFooter } from "@/features/global/components/list-footer/list-footer";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
 import { cn } from "@/features/shadcn/utils/cn";
-import { BranchCardDefault } from "@/features/stores/components/branch-card-default";
 import { BranchCardRow } from "@/features/stores/components/branch-card-row";
 import { BranchListColumnHeader } from "@/features/stores/components/branch-list-column-header";
 import { BRANCH_DEFAULT_PAGE_SIZE, BRANCH_DEFAULT_SORT } from "@/features/stores/constants";
@@ -44,7 +43,10 @@ const itemVariants: Variants = {
 
 export function BranchListContainer({
     branches,
+    summaries = {},
     total,
+    page,
+    pageSize,
     storeId,
     subdomain,
     canManageStock = true,
@@ -63,14 +65,6 @@ export function BranchListContainer({
         { shallow: false },
     );
 
-    // Layout is written by BranchFilters (shallow), we only read here.
-    // NuqsAdapter lives in the root layout which has no searchParams in App Router,
-    // so nuqs can't resolve the URL value during SSR — it always returns the default.
-    // We defer to the client-side value after mount to avoid hydration mismatches.
-    const [layout] = useQueryState("layout", parseAsString.withDefault("row"));
-    const [isMounted, setIsMounted] = useState(false);
-    useEffect(() => { setIsMounted(true); }, []);
-    const effectiveLayout = isMounted ? layout : "row";
 
     const hasActiveFilters = searchParams.search !== "" || searchParams.sort !== BRANCH_DEFAULT_SORT;
 
@@ -86,7 +80,7 @@ export function BranchListContainer({
         });
     };
 
-    const totalPages = Math.ceil(total / searchParams.pageSize);
+    const totalPages = Math.ceil(total / pageSize);
 
     // In-row edit shortcut — use data attribute to find selected row, avoiding motion.div ref forwarding issues
     useHotkeys('e', (e) => {
@@ -102,13 +96,13 @@ export function BranchListContainer({
     useHotkeys('comma', (e) => {
         if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
         e.preventDefault();
-        handlePageChange(searchParams.page - 1);
+        handlePageChange(page - 1);
     }, { enableOnFormTags: true });
 
     useHotkeys('period', (e) => {
         if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
         e.preventDefault();
-        handlePageChange(searchParams.page + 1);
+        handlePageChange(page + 1);
     }, { enableOnFormTags: true });
 
     return (
@@ -125,7 +119,7 @@ export function BranchListContainer({
                         title={t("emptyTitle")}
                         description={hasActiveFilters ? t("emptyFiltered") : t("emptyDefault")}
                     />
-                ) : effectiveLayout === "row" ? (
+                ) : (
                     <IndustrialTableShell>
                         <BranchListColumnHeader />
                         <motion.div
@@ -146,41 +140,23 @@ export function BranchListContainer({
                                         exit="exit"
                                         className={cn(selectedIndex === index ? 'relative z-10 ring-2 ring-inset ring-primary' : undefined)}
                                     >
-                                        <BranchCardRow branch={branch} storeId={storeId} subdomain={subdomain} canManageStock={canManageStock} />
+                                        <BranchCardRow
+                                            branch={branch}
+                                            summary={summaries[branch.id] ?? { cashRegisterCount: 0, openShiftCount: 0, activeEmployeeCount: 0 }}
+                                            storeId={storeId}
+                                            subdomain={subdomain}
+                                            canManageStock={canManageStock}
+                                        />
                                     </motion.div>
                                 ))}
                             </AnimatePresence>
                         </motion.div>
                     </IndustrialTableShell>
-                ) : (
-                    <motion.div
-                        variants={containerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        className="flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3"
-                    >
-                        <AnimatePresence mode="sync" initial={false}>
-                            {branches.map((branch, index) => (
-                                <motion.div
-                                    key={branch.id}
-                                    ref={selectedIndex === index ? (selectedRowRef as React.RefObject<HTMLDivElement>) : undefined}
-                                    data-kb-selected={selectedIndex === index ? "true" : undefined}
-                                    variants={itemVariants}
-                                    initial="hidden"
-                                    animate="visible"
-                                    exit="exit"
-                                    className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
-                                >
-                                    <BranchCardDefault branch={branch} storeId={storeId} subdomain={subdomain} canManageStock={canManageStock} />
-                                </motion.div>
-                            ))}
-                        </AnimatePresence>
-                    </motion.div>
                 )}
             </div>
-            <ListPagination
-                currentPage={searchParams.page}
-                pageSize={searchParams.pageSize}
+            <ListFooter
+                currentPage={page}
+                pageSize={pageSize}
                 totalItems={total}
                 onPageChange={handlePageChange}
                 onPageSizeChange={handlePageSizeChange}

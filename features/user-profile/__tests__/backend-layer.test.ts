@@ -11,12 +11,10 @@
  * 3. followUserService    — creates ACCEPTED status for a public profile
  * 4. followUserService    — creates PENDING status for a private profile
  * 5. checkUsernameAvailabilityAction — returns error when username is taken
- * 6. getActivityLogsData  — public visibilityScope excludes auth/billing/admin types
  */
 
 import { describe, expect, it } from 'vitest';
 
-import { PUBLIC_ACTIVITY_TYPES } from '@/features/user-profile/constants/activity-types.constants';
 import { USER_PROFILE_ERROR_MESSAGES } from '@/features/user-profile/constants/messages';
 
 // ── Mirrored types ─────────────────────────────────────────────────────────────
@@ -44,18 +42,6 @@ interface SimulatedUserFollow {
   status: FollowStatus;
   createdAt: Date;
   updatedAt: Date;
-}
-
-interface SimulatedActivityLogEntry {
-  id: string;
-  userId: string;
-  storeId: string | null;
-  action: string;
-  entityType: string;
-  entityId: string | null;
-  details: string | null;
-  createdAt: Date;
-  user: { email: string; username: string };
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -86,25 +72,6 @@ function makeFollow(
     status,
     createdAt: now,
     updatedAt: now,
-  };
-}
-
-function makeActivityEntry(
-  userId: string,
-  action: string,
-  overrides: Partial<SimulatedActivityLogEntry> = {},
-): SimulatedActivityLogEntry {
-  return {
-    id: `log_${action}_${Date.now()}`,
-    userId,
-    storeId: null,
-    action,
-    entityType: 'USER',
-    entityId: null,
-    details: null,
-    createdAt: new Date(),
-    user: { email: 'test@example.com', username: 'testuser' },
-    ...overrides,
   };
 }
 
@@ -173,18 +140,6 @@ function simulateCheckUsernameAvailability(
 ): boolean {
   const taken = userStore.some((u) => u.username === username && u.id !== excludeUserId);
   return !taken;
-}
-
-/**
- * Mirrors the PUBLIC_ACTIVITY_TYPES filter applied in getActivityLogsData
- * when visibilityScope === 'public'.
- */
-function simulatePublicActivityFilter(
-  entries: SimulatedActivityLogEntry[],
-  visibilityScope: 'owner' | 'public',
-): SimulatedActivityLogEntry[] {
-  if (visibilityScope !== 'public') return entries;
-  return entries.filter((e) => PUBLIC_ACTIVITY_TYPES.includes(e.action));
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
@@ -332,84 +287,5 @@ describe('checkUsernameAvailabilityAction — returns error when username is tak
     const isAvailable = simulateCheckUsernameAvailability('alice', 'alice_id', userStore);
 
     expect(isAvailable).toBe(true);
-  });
-});
-
-describe('getActivityLogsData — public visibilityScope excludes auth/billing/admin types', () => {
-  it('filters out auth action types when visibilityScope is public', () => {
-    const userId = 'user_id';
-    const authEntries = ['USER_SIGNUP', 'USER_LOGIN', 'USER_LOGOUT', 'PASSWORD_RESET_REQUEST'].map(
-      (action) => makeActivityEntry(userId, action),
-    );
-    const publicEntries = PUBLIC_ACTIVITY_TYPES.map((action) =>
-      makeActivityEntry(userId, action),
-    );
-    const allEntries = [...authEntries, ...publicEntries];
-
-    const filtered = simulatePublicActivityFilter(allEntries, 'public');
-
-    // Only PUBLIC_ACTIVITY_TYPES entries survive
-    expect(filtered).toHaveLength(publicEntries.length);
-    filtered.forEach((entry) => {
-      expect(PUBLIC_ACTIVITY_TYPES).toContain(entry.action);
-    });
-  });
-
-  it('filters out billing action types when visibilityScope is public', () => {
-    const userId = 'user_id';
-    const billingEntries = ['SUBSCRIPTION_CHECKOUT', 'PLAN_CHANGED'].map((action) =>
-      makeActivityEntry(userId, action),
-    );
-    const publicEntries = [makeActivityEntry(userId, 'STORE_CREATED')];
-    const allEntries = [...billingEntries, ...publicEntries];
-
-    const filtered = simulatePublicActivityFilter(allEntries, 'public');
-
-    expect(filtered).toHaveLength(1);
-    expect(filtered[0].action).toBe('STORE_CREATED');
-  });
-
-  it('filters out admin/store management actions when visibilityScope is public', () => {
-    const userId = 'user_id';
-    const adminEntries = [
-      'PRODUCT_CREATED',
-      'PRODUCT_UPDATED',
-      'BRANCH_CREATED',
-      'INVENTORY_UPDATED',
-      'MEDIA_UPLOADED',
-      'EMAIL_CHANGE_REQUEST',
-    ].map((action) => makeActivityEntry(userId, action));
-
-    const filtered = simulatePublicActivityFilter(adminEntries, 'public');
-
-    expect(filtered).toHaveLength(0);
-  });
-
-  it('returns all entries without filtering when visibilityScope is owner', () => {
-    const userId = 'user_id';
-    const allActionTypes = [
-      'USER_LOGIN',
-      'STORE_CREATED',
-      'ORDER_CREATED',
-      'SUBSCRIPTION_CHECKOUT',
-      'PRODUCT_UPDATED',
-    ];
-    const entries = allActionTypes.map((action) => makeActivityEntry(userId, action));
-
-    const filtered = simulatePublicActivityFilter(entries, 'owner');
-
-    expect(filtered).toHaveLength(allActionTypes.length);
-  });
-
-  it('PUBLIC_ACTIVITY_TYPES contains the expected social and purchase action strings', () => {
-    expect(PUBLIC_ACTIVITY_TYPES).toContain('STORE_CREATED');
-    expect(PUBLIC_ACTIVITY_TYPES).toContain('ORDER_CREATED');
-    expect(PUBLIC_ACTIVITY_TYPES).toContain('ORDER_COMPLETED');
-    expect(PUBLIC_ACTIVITY_TYPES).toContain('REVIEW_CREATED');
-
-    // Auth types must NOT be in the public list
-    expect(PUBLIC_ACTIVITY_TYPES).not.toContain('USER_LOGIN');
-    expect(PUBLIC_ACTIVITY_TYPES).not.toContain('SUBSCRIPTION_CHECKOUT');
-    expect(PUBLIC_ACTIVITY_TYPES).not.toContain('PRODUCT_CREATED');
   });
 });

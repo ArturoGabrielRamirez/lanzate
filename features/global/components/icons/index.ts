@@ -7,3 +7,4 @@
 
 export { GoogleLogo } from "@/features/global/components/icons/GoogleLogo";
 export { FacebookLogo } from "@/features/global/components/icons/FacebookLogo";
+export { WhatsAppIcon } from "@/features/global/components/icons/whatsapp-icon";

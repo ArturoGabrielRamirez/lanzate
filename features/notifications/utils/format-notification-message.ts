@@ -23,8 +23,13 @@ export function formatNotificationMessage(
       return t('PLAN_ACTIVATED', { planName: String(payload.planName ?? '?') });
     case 'PLAN_CANCELLED':
       return t('PLAN_CANCELLED');
-    case 'ORDER_RECEIVED':
-      return t('ORDER_RECEIVED', { orderNumber: String(payload.orderNumber ?? '?'), storeName: String(payload.storeName ?? '?') });
+    case 'ORDER_RECEIVED': {
+      // An online order (storefront, signed in or as a guest) says so: the store has to follow it up, the buyer is not at the counter
+      const isOnline = payload.channel === 'STOREFRONT' || payload.channel === 'GUEST';
+      return t(isOnline ? 'ORDER_RECEIVED_ONLINE' : 'ORDER_RECEIVED', { orderNumber: String(payload.orderNumber ?? '?'), storeName: String(payload.storeName ?? '?') });
+    }
+    case 'WITHDRAWAL_REQUESTED':
+      return t('WITHDRAWAL_REQUESTED', { code: String(payload.code ?? '?'), orderNumber: String(payload.orderNumber ?? '-'), storeName: String(payload.storeName ?? '?') });
     case 'ORDER_CANCELLED':
       return t('ORDER_CANCELLED', { orderNumber: String(payload.orderNumber ?? '?'), storeName: String(payload.storeName ?? '?') });
     case 'REFUND_PROCESSED':

@@ -1,3 +1,4 @@
+import { Text } from '@/features/global/components/typography/text/text';
 import GoodTeamImg from '@/features/landing/assets/good-team.svg';
 import { Exhibit } from '@/features/landing/components/industrial/exhibit';
 import { Reveal } from '@/features/landing/components/industrial/reveal';
@@ -19,7 +20,7 @@ export function TeamSection({ team }: { team: IndustrialLandingContent['team'] }
               {team.titleAfter ? ' ' : ''}
               {team.titleAfter}
             </h2>
-            <p className="mt-3 text-muted-foreground">{team.subtitle}</p>
+            <Text size="inherit" tone="muted" className="mt-3">{team.subtitle}</Text>
           </Reveal>
 
           <Reveal delay={0.1}>
@@ -28,16 +29,16 @@ export function TeamSection({ team }: { team: IndustrialLandingContent['team'] }
         </div>
 
         <Reveal delay={0.15} className="border border-border bg-muted p-6">
-          <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
+          <Text as="span" size="eyebrow">
             {team.overlayTitle}
-          </span>
-          <p className="mt-1 text-sm font-medium text-foreground">{team.overlaySubtitle}</p>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          </Text>
+          <Text size="xs" tone="foreground" weight="medium" className="mt-1">{team.overlaySubtitle}</Text>
+          <Text size="xs" leading="relaxed" className="mt-4">
             {team.body}{' '}
             <Link href={LAYOUT_TEAM_ROUTE} className="text-primary hover:text-primary/80 transition-colors">
               {team.readMoreLabel}
             </Link>
-          </p>
+          </Text>
         </Reveal>
       </div>
     </SectionShell>

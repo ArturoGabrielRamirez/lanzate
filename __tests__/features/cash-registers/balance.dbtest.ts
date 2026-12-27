@@ -469,6 +469,8 @@ describe('balance sin filtros', () => {
     const report = await balance(PERIOD);
     const history = await listCashShiftsData({
       storeId,
+      search: null,
+      searchCashierUserIds: [],
       branchId: null,
       registerId: null,
       cashierUserId: null,
@@ -664,7 +666,7 @@ describe('getCashierNamesData y el historial de la etapa 13 (regresión de la re
   });
 
   it('el historial sigue poniendo el nombre de cada cajero (anonimizado: null)', async () => {
-    const history = await listCashShiftsData({ storeId, branchId: null, registerId: null, cashierUserId: null, closedFrom: null, closedTo: null, skip: 0, take: 50 });
+    const history = await listCashShiftsData({ storeId, search: null, searchCashierUserIds: [], branchId: null, registerId: null, cashierUserId: null, closedFrom: null, closedTo: null, skip: 0, take: 50 });
     const byId = new Map(history.rows.map((row) => [row.id, row.cashierName]));
     expect(byId.get(shifts.sA)).toBe('Ana');
     expect(byId.get(shifts.sB)).toBe('cashbalancebeto');

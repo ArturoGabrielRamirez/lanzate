@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 
 import { BILLING_DEFAULT_PAGE_SIZE } from '@/features/billing/constants/invoice.constants';
 import type { BillingHistoryPaginatorProps } from '@/features/billing/types/components';
-import { ListPagination } from '@/features/global/components/pagination/list-pagination';
+import { ListFooter } from '@/features/global/components/list-footer/list-footer';
 
 export function BillingHistoryPaginator({ currentPage, pageSize, totalItems }: BillingHistoryPaginatorProps) {
   const router = useRouter();
@@ -44,7 +44,7 @@ export function BillingHistoryPaginator({ currentPage, pageSize, totalItems }: B
   }
 
   return (
-    <ListPagination
+    <ListFooter
       currentPage={currentPage}
       pageSize={pageSize}
       totalItems={totalItems}

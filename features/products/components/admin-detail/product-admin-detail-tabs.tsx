@@ -1,60 +1,46 @@
 'use client';
 
 import { CalendarClock, Package } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
-import { useRef, useTransition } from 'react';
-import { toast } from 'sonner';
+import { useRef } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/global/components/tabs/tabs';
 import { useScrollIntoViewOnArrival } from '@/features/global/hooks/use-scroll-into-view-on-arrival';
+import { useExpiryActivation } from '@/features/product-expiry/hooks/use-expiry-activation';
 import { updateProductAction } from '@/features/products/actions/update-product.action';
-import { PRODUCT_DETAIL_MESSAGES, PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TAB_TRIGGER_CLASS, PRODUCT_DETAIL_TABS } from '@/features/products/constants';
+import { PRODUCT_DETAIL_MESSAGES, PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from '@/features/products/constants';
 import type { BatchTabEnableStateProps, ProductAdminDetailTabsProps } from '@/features/products/types/components';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/features/shadcn/components/ui/tabs';
 
-function BatchTabEnableState({ productId }: BatchTabEnableStateProps) {
+function BatchTabEnableState({ productId, subdomain }: BatchTabEnableStateProps) {
   const t = useTranslations('store.productExpiry');
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
 
-  function handleEnable() {
-    startTransition(async () => {
-      const result = await updateProductAction(productId, {
-        basicInfo: { tracksExpiry: true },
-      });
-      if (result.hasError) {
-        toast.error(t('loadError'));
-        return;
-      }
-      router.refresh();
-    });
-  }
+  // The hook decides between activating directly and opening the lots wizard; on success it refreshes the route
+  const activation = useExpiryActivation({
+    subdomain,
+    productId,
+    directPermission: 'can_update_products',
+    activateDirect: () => updateProductAction(productId, { basicInfo: { tracksExpiry: true } }),
+  });
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed bg-muted/30 py-16 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-orange-100">
-        <CalendarClock className="size-7 text-orange-500" />
-      </div>
-      <div className="space-y-1">
-        <p className="font-medium text-foreground">{t('enableState.title')}</p>
-        <p className="text-sm text-muted-foreground">{t('enableState.description')}</p>
-      </div>
-      <Button
-        variant="default"
-        size="sm"
-        onClick={handleEnable}
-        isLoading={isPending}
-      >
-        {t('enableState.cta')}
-      </Button>
-    </div>
+    <>
+      <EmptyState
+        rounded="control"
+        icon={<CalendarClock className="size-7" />}
+        iconVariant="orange"
+        title={t('enableState.title')}
+        description={t('enableState.description')}
+        action={
+          <Button variant="default" size="sm" onClick={activation.start} isLoading={activation.isPending}>
+            {t('enableState.cta')}
+          </Button>
+        }
+      />
+      {activation.wizard}
+    </>
   );
 }
 
@@ -70,6 +56,7 @@ function BatchTabEnableState({ productId }: BatchTabEnableStateProps) {
  */
 export function ProductAdminDetailTabs({
   productId,
+  subdomain,
   variantsContent,
   batchesContent,
   tracksExpiry,
@@ -91,13 +78,13 @@ export function ProductAdminDetailTabs({
   return (
     <div ref={tabsRef} data-arrived={arrived} className="group/arrival scroll-mt-24">
       <Tabs value={tab} onValueChange={(value) => void setTab(value as typeof tab)}>
-        <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b bg-transparent p-0 h-auto">
-          <TabsTrigger value={PRODUCT_DETAIL_TABS.VARIANTS} className={PRODUCT_DETAIL_TAB_TRIGGER_CLASS}>
+        <TabsList>
+          <TabsTrigger value={PRODUCT_DETAIL_TABS.VARIANTS}>
             <Package className="h-4 w-4 shrink-0" />
             <span>{t(PRODUCT_DETAIL_MESSAGES.TAB_VARIANTS)}</span>
           </TabsTrigger>
 
-          <TabsTrigger value={PRODUCT_DETAIL_TABS.BATCHES} className={PRODUCT_DETAIL_TAB_TRIGGER_CLASS}>
+          <TabsTrigger value={PRODUCT_DETAIL_TABS.BATCHES}>
             <CalendarClock className="h-4 w-4 shrink-0" />
             <span>{t('store.productExpiry.batchesTab')}</span>
           </TabsTrigger>
@@ -110,7 +97,7 @@ export function ProductAdminDetailTabs({
         <TabsContent value={PRODUCT_DETAIL_TABS.BATCHES} className="mt-6">
           {tracksExpiry && batchesContent
             ? batchesContent
-            : <BatchTabEnableState productId={productId} />
+            : <BatchTabEnableState productId={productId} subdomain={subdomain} />
           }
         </TabsContent>
       </Tabs>

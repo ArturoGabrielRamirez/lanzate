@@ -13,12 +13,8 @@
 import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import {
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleTrigger,
-} from '@/features/shadcn/components/ui/collapsible';
 import { StorefrontFacetOption } from '@/features/storefront/components/storefront-facet-option';
+import { StorefrontCollapsible, StorefrontCollapsibleContent, StorefrontCollapsibleTrigger } from '@/features/storefront/components/ui/storefront-collapsible';
 import type { StorefrontFilterSidebarProps } from '@/features/storefront/types/storefront.types';
 
 export function StorefrontFilterSidebar({
@@ -40,12 +36,12 @@ export function StorefrontFilterSidebar({
                 {facets.map((group) => {
                     const selectedValues = selected.find((s) => s.definitionId === group.definitionId)?.values ?? [];
                     return (
-                        <Collapsible key={group.definitionId} defaultOpen>
-                            <CollapsibleTrigger className="flex w-full items-center justify-between py-1.5 text-sm font-medium group" style={{ color: 'var(--sf-text)' }}>
+                        <StorefrontCollapsible key={group.definitionId} defaultOpen>
+                            <StorefrontCollapsibleTrigger className="flex w-full items-center justify-between py-1.5 text-sm font-medium group" style={{ color: 'var(--sf-text)' }}>
                                 {group.name}
                                 <ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" />
-                            </CollapsibleTrigger>
-                            <CollapsibleContent>
+                            </StorefrontCollapsibleTrigger>
+                            <StorefrontCollapsibleContent>
                                 <div role="group" aria-label={group.name} className="flex flex-col gap-1.5 pt-1.5 pb-2">
                                     {group.values.map((v) => (
                                         <StorefrontFacetOption
@@ -58,8 +54,8 @@ export function StorefrontFilterSidebar({
                                         />
                                     ))}
                                 </div>
-                            </CollapsibleContent>
-                        </Collapsible>
+                            </StorefrontCollapsibleContent>
+                        </StorefrontCollapsible>
                     );
                 })}
             </div>

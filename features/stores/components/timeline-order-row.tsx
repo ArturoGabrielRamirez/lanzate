@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import type { TimelineOrderRowProps } from "@/features/stores/types/branch-detail.types";
 import { Link } from "@/i18n/navigation";
@@ -14,9 +15,9 @@ export function TimelineOrderRow({ order, subdomain }: TimelineOrderRowProps) {
       href={`/stores/${subdomain}/orders/${order.id}`}
       className="grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-md border border-border bg-background/60 px-3 py-2 transition-colors hover:bg-primary/5"
     >
-      <span className="font-mono text-xs font-bold text-primary">
+      <Text as="span" size="caption" mono tone="primary" weight="bold">
         #{String(order.saleNumber).padStart(4, "0")}
-      </span>
+      </Text>
       <span className="min-w-0">
         <span className="block truncate text-sm font-medium">
           {order.customerName ?? t("unknownCustomer")}

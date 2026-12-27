@@ -12,7 +12,7 @@ export function TimelineCard({
 }: TimelineCardProps) {
   return (
     <BaseCard
-      rounded="md"
+      rounded="control"
       size="sm"
       padding="none"
       variant="ghost"

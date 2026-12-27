@@ -15,6 +15,7 @@
  */
 
 import { ArrowLeft } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { listConversationsAction } from '@/features/ai-assistant/actions/list-conversations.action';
@@ -28,9 +29,10 @@ import type {
   ConversationListItemProps,
   ConversationListViewProps,
 } from '@/features/ai-assistant/types/ai-assistant.types';
+import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { Spinner } from '@/features/global/components/spinner/spinner';
-import { cn } from '@/features/shadcn/utils/cn';
+import { Text } from '@/features/global/components/typography/text/text';
 
 // ---------------------------------------------------------------------------
 // ConversationListItemRow — a single row in the history list
@@ -45,38 +47,22 @@ function ConversationListItemRow({ item, onSelect }: ConversationListItemProps) 
   ).format(new Date(item.createdAt));
 
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(item.id)}
-      className={cn(
-        'w-full text-left',
-        'flex flex-col gap-1',
-        'px-3 py-2.5',
-        'rounded-xl border border-border',
-        'bg-muted/50 hover:bg-muted transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-      )}
-    >
-      {/* Date + badge row */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-muted-foreground">{formattedDate}</span>
-        <span
-          className={cn(
-            'text-[10px] font-medium px-1.5 py-0.5 rounded-full',
-            isClosed
-              ? 'bg-muted text-muted-foreground border border-border'
-              : 'bg-primary/10 text-primary border border-primary/20',
-          )}
-        >
-          {isClosed ? 'Cerrada' : 'Activa'}
+    <Button type="button" variant="row" size="row" onClick={() => onSelect(item.id)}>
+      <span className="flex w-full flex-col gap-1">
+        {/* Date + badge row */}
+        <span className="flex items-center justify-between gap-2">
+          <span className="text-xs text-muted-foreground">{formattedDate}</span>
+          <Badge size="sm" variant={isClosed ? 'muted' : 'primary'}>
+            {isClosed ? 'Cerrada' : 'Activa'}
+          </Badge>
         </span>
-      </div>
 
-      {/* Preview text */}
-      <p className="text-xs text-foreground/80 leading-snug line-clamp-2">
-        {item.preview || <span className="italic text-muted-foreground">Sin mensajes</span>}
-      </p>
-    </button>
+        {/* Preview text */}
+        <span className="text-xs text-foreground/80 leading-snug line-clamp-2">
+          {item.preview || <span className="italic text-muted-foreground">Sin mensajes</span>}
+        </span>
+      </span>
+    </Button>
   );
 }
 
@@ -89,23 +75,24 @@ export function ConversationListView({
   onSelectConversation,
   onBack,
 }: ConversationListViewProps) {
+  const t = useTranslations('aiAssistant');
   const [conversations, setConversations] = useState<ConversationListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
       setIsLoading(true);
-      setErrorMessage(null);
+      setHasError(false);
 
       const result = await listConversationsAction({ storeId });
 
       if (cancelled) return;
 
       if (result.hasError) {
-        setErrorMessage(result.message);
+        setHasError(true);
       } else {
         setConversations(result.payload!.conversations);
       }
@@ -143,24 +130,24 @@ export function ConversationListView({
         )}
 
         {/* Error state */}
-        {!isLoading && errorMessage && (
+        {!isLoading && hasError && (
           <div className="flex items-center justify-center h-full px-4">
-            <p className="text-xs text-destructive text-center">{errorMessage}</p>
+            <Text size="caption" tone="destructive" align="center">{t('history.loadError')}</Text>
           </div>
         )}
 
         {/* Empty state */}
-        {!isLoading && !errorMessage && conversations.length === 0 && (
+        {!isLoading && !hasError && conversations.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full gap-3 text-center">
             <NaviMascot state="ready" size={64} />
-            <p className="text-xs text-muted-foreground px-4">
+            <Text size="caption" className="px-4">
               Todavía no tenés conversaciones anteriores.
-            </p>
+            </Text>
           </div>
         )}
 
         {/* Conversation list */}
-        {!isLoading && !errorMessage && conversations.length > 0 && (
+        {!isLoading && !hasError && conversations.length > 0 && (
           <div className="flex flex-col gap-2">
             {conversations.map((item) => (
               <ConversationListItemRow

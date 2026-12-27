@@ -14,9 +14,10 @@
 import { UserRound } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { Button } from '@/features/shadcn/components/ui/button'
-import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
+import { StorefrontCard, StorefrontCardContent } from '@/features/storefront/components/ui/storefront-card'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
 import type { CheckoutAccountRequiredProps } from '@/features/storefront/types/checkout.types'
 
 export function CheckoutAccountRequired({ subdomain }: CheckoutAccountRequiredProps) {
@@ -24,33 +25,29 @@ export function CheckoutAccountRequired({ subdomain }: CheckoutAccountRequiredPr
   const returnPath = `/s/${subdomain}/checkout`
 
   return (
-    <Card
-      style={{ backgroundColor: 'var(--sf-bg)', borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
-    >
-      <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
+    <StorefrontCard>
+      <StorefrontCardContent className="flex flex-col items-center gap-3 py-16 text-center">
         <UserRound
           className="h-10 w-10"
           style={{ color: 'color-mix(in srgb, var(--sf-text) 35%, transparent)' }}
         />
-        <p className="text-lg font-semibold" style={{ color: 'var(--sf-text)' }}>
+        <StorefrontText size="xs" className="text-lg font-semibold">
           {t('title')}
-        </p>
+        </StorefrontText>
         <p className="max-w-sm text-sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
           {t('description')}
         </p>
         <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-          <Button
+          <StorefrontButton
             asChild
-            className="text-white"
-            style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
           >
             <StorefrontAuthLink page="login" returnPath={returnPath}>{t('login')}</StorefrontAuthLink>
-          </Button>
-          <Button asChild variant="outline" style={{ borderRadius: 'var(--sf-radius)' }}>
+          </StorefrontButton>
+          <StorefrontButton asChild variant="outline">
             <StorefrontAuthLink page="signup" returnPath={returnPath}>{t('signup')}</StorefrontAuthLink>
-          </Button>
+          </StorefrontButton>
         </div>
-      </CardContent>
-    </Card>
+      </StorefrontCardContent>
+    </StorefrontCard>
   )
 }

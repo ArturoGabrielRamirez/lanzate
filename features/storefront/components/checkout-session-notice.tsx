@@ -13,8 +13,8 @@
 
 import { useTranslations } from 'next-intl'
 
-import { Button } from '@/features/shadcn/components/ui/button'
 import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link'
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button'
 import type { CheckoutSessionNoticeProps } from '@/features/storefront/types/checkout.types'
 
 export function CheckoutSessionNotice({ kind, subdomain, onContinueAsGuest, disabled }: CheckoutSessionNoticeProps) {
@@ -43,21 +43,19 @@ export function CheckoutSessionNotice({ kind, subdomain, onContinueAsGuest, disa
       </p>
       <div className="flex flex-col gap-2 sm:flex-row">
         {kind === 'sessionExpiredGuest' && (
-          <Button
+          <StorefrontButton
             type="button"
-            className="text-white"
-            style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
             onClick={onContinueAsGuest}
             disabled={disabled}
           >
             {t('sessionNotice.continueAsGuest')}
-          </Button>
+          </StorefrontButton>
         )}
-        <Button asChild variant="outline" style={{ borderRadius: 'var(--sf-radius)' }}>
+        <StorefrontButton asChild variant="outline">
           <StorefrontAuthLink page="login" returnPath={returnPath}>
             {kind === 'accountRequired' ? t('accountRequired.login') : t('sessionNotice.login')}
           </StorefrontAuthLink>
-        </Button>
+        </StorefrontButton>
       </div>
     </div>
   )

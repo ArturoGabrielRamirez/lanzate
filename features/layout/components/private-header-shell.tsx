@@ -1,8 +1,6 @@
 'use client';
 
-import { motion } from 'motion/react';
-
-import { PRIVATE_HEADER_SPRING } from '@/features/global/constants/ui.constants';
+import { AutoHideHeader } from '@/features/global/components/auto-hide-header/auto-hide-header';
 import { usePrivateHeader } from '@/features/layout/hooks/use-private-header';
 
 interface PrivateHeaderShellProps {
@@ -12,22 +10,17 @@ interface PrivateHeaderShellProps {
 /**
  * PrivateHeaderShell (Client Component)
  *
- * Animates the sticky header off/on screen based on scroll direction,
- * driven by PrivateHeaderProvider's visibility context. The solid fill and
- * bottom rule both run edge to edge, matching IndustrialLandingHeader —
- * the bounded content (and its vertical rules) live one level down, in
- * PrivateHeaderNavScrollContainer.
+ * The private area's header bar: AutoHideHeader driven by PrivateHeaderProvider's
+ * visibility context. The solid fill and bottom rule both run edge to edge, matching
+ * IndustrialLandingHeader — the bounded content (and its vertical rules) live one level
+ * down, in PrivateHeaderNavScrollContainer.
  */
 export function PrivateHeaderShell({ children }: PrivateHeaderShellProps) {
   const { isVisible } = usePrivateHeader();
 
   return (
-    <motion.header
-      className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur-sm"
-      animate={{ y: isVisible ? '0%' : '-100%' }}
-      transition={PRIVATE_HEADER_SPRING}
-    >
+    <AutoHideHeader isVisible={isVisible} className="border-b border-border bg-card/95 backdrop-blur-sm">
       {children}
-    </motion.header>
+    </AutoHideHeader>
   );
 }

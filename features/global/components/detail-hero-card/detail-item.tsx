@@ -14,7 +14,8 @@ export function DetailItem({
       layout="horizontal"
       size="sm"
       padding="none"
-      rounded="md"
+      rounded="control"
+      iconRounded="control"
       variant="ghost"
       iconVariant={iconVariant}
       hover={hover}

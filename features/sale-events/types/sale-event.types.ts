@@ -5,9 +5,9 @@
  * Derived from Prisma types — no manually duplicated interfaces.
  */
 
-import type { PrismaTransactionClient } from '@/features/global/types';
+import type { PrismaTransactionClient, ServerResponse } from '@/features/global/types';
 
-import type { Prisma, SaleEvent, SaleEventDiscountType, SaleEventProduct, SaleEventScope } from '@prisma/client';
+import type { Prisma, SaleEvent, SaleEventDiscountType, SaleEventProduct, SaleEventScope, SaleEventStatus } from '@prisma/client';
 import type { ReactNode } from 'react';
 
 
@@ -16,6 +16,8 @@ export type SelectOption = { id: string; name: string; price?: number };
 export interface GetSaleEventsResult {
   events: SaleEventWithProducts[];
   expiredEventIds: Set<string>;
+  /** Events matching the filters across every page. */
+  total: number;
 }
 
 export interface FlyerRateLimitEntry {
@@ -201,25 +203,37 @@ export type SaleEventDisplayStatus =
 
 // ─── Component Prop Types ────────────────────────────────────────────────────
 
-export interface SaleEventRowActionsProps {
-  event: SaleEventWithProducts;
-  storeId: string;
-  subdomain: string;
+/** What a campaign row can do, derived from its display status (useSaleEventRowActions). */
+export interface SaleEventRowActionsState {
+  displayStatus: SaleEventDisplayStatus;
+  canEdit: boolean;
+  canGenerateFlyer: boolean;
+  canPause: boolean;
+  canResume: boolean;
+  canArchive: boolean;
+  isPending: boolean;
+  pause: () => void;
+  resume: () => void;
+  archive: () => void;
 }
+
+/** Shared signature of the pause / resume / archive server actions used by a campaign row. */
+export type StatusAction = (
+  id: string,
+  subdomain: string
+) => Promise<ServerResponse<unknown>>;
 
 export interface SaleEventStatusChipProps {
   displayStatus: SaleEventDisplayStatus;
 }
 
 export interface SaleEventFiltersProps {
-  className?: string;
+  /** The page's main button (new campaign): the last element of the toolbar. */
+  primaryAction?: ReactNode;
 }
 
-export interface SaleEventStatusSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-}
+/** One of SALE_EVENT_SORTS. */
+export type SaleEventSort = 'createdAt-desc' | 'startAt-asc' | 'endAt-asc' | 'name-asc';
 
 export interface CreateSaleEventDialogProps {
   storeId: string;
@@ -243,7 +257,7 @@ export interface GenerateFlyerDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export interface SaleEventDetailSheetProps {
+export interface SaleEventDetailDialogProps {
   event: SaleEventWithProducts;
   subdomain: string;
   open: boolean;
@@ -311,12 +325,24 @@ export interface SaleEventFormProps {
   initialSelectedProducts?: SelectedProductDetail[];
 }
 
-export interface SaleEventsTableProps {
-  events: SaleEventWithProducts[];
+/** One campaign row of the admin list. */
+export interface SaleEventCardRowProps {
+  event: SaleEventWithProducts;
   storeId: string;
   subdomain: string;
-  /** Set of event IDs that have at least one expired product batch. */
-  expiredEventIds: Set<string>;
+  /** At least one targeted product or variant has an expired batch in stock. */
+  hasExpiredProducts: boolean;
+  /** Row picked with the arrow keys: shows the E and ↵ shortcut badges. */
+  isSelected?: boolean;
+}
+
+/** Campaigns list URL, already validated (see parseSaleEventListParams). */
+export interface ParsedSaleEventListParams {
+  search?: string;
+  status?: SaleEventStatus;
+  sort?: SaleEventSort;
+  page: number;
+  pageSize: number;
 }
 
 export interface SaleEventListFetcherProps {
@@ -326,7 +352,13 @@ export interface SaleEventListFetcherProps {
 }
 
 export interface SaleEventListContainerProps {
+  /** Events of the current page. */
   events: SaleEventWithProducts[];
+  /** Events matching the filters across every page. */
+  total: number;
+  /** Effective page (the asked one, or the last when it was past the end). */
+  page: number;
+  pageSize: number;
   storeId: string;
   subdomain: string;
   hasFilters?: boolean;
@@ -337,8 +369,6 @@ export interface SaleEventListContainerProps {
 export interface SaleEventsPageContentProps {
   storeId: string;
   subdomain: string;
-  /** RSC subtree (Suspense + SaleEventListFetcher) passed from the RSC page */
-  children: ReactNode;
 }
 
 export interface SaleEventListSkeletonProps {

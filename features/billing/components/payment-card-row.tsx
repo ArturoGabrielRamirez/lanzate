@@ -12,7 +12,7 @@
  */
 
 import { Download, Receipt } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { PaymentStatusBadge } from '@/features/billing/components/payment-status-badge';
@@ -29,22 +29,12 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
-import { formatCurrency } from '@/features/global/utils/format-currency';
-
-function formatDate(date: Date | string | null, locale: string): string {
-  if (!date) return '-';
-  const d = typeof date === 'string' ? new Date(date) : date;
-  return new Intl.DateTimeFormat(locale, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(d);
-}
+import { Money } from '@/features/global/components/money/money';
+import { Text } from '@/features/global/components/typography/text/text';
+import { formatDisplayDate } from '@/features/global/utils';
 
 export function PaymentCardRow({ payment }: { payment: Payment }) {
   const t = useTranslations('billing.table');
-  const locale = useLocale();
-  const intlLocale = locale === 'es' ? 'es-AR' : 'en-US';
   const [expanded, setExpanded] = useState(false);
 
   const handleDownloadInvoice = () => {
@@ -68,19 +58,17 @@ export function PaymentCardRow({ payment }: { payment: Payment }) {
           </Avatar>
         }
         title={
-          <span className="text-sm font-medium">
-            {formatDate(payment.paidAt || payment.createdAt, intlLocale)}
-          </span>
+          <Text as="span" size="sm" tone="foreground" weight="medium" mono tabular>
+            {formatDisplayDate(payment.paidAt || payment.createdAt)}
+          </Text>
         }
         description={
-          <span className="font-mono text-xs text-muted-foreground">
+          <Text as="span" size="caption" mono>
             {payment.mercadopagoPaymentId ? `#${String(payment.mercadopagoPaymentId).slice(-8)}` : '—'}
-          </span>
+          </Text>
         }
         action={
-          <span className="shrink-0 text-sm font-semibold whitespace-nowrap">
-            {formatCurrency(Number(payment.amount), intlLocale, payment.currency)}
-          </span>
+          <Money amount={Number(payment.amount)} currency={payment.currency} />
         }
       />
 
@@ -92,14 +80,14 @@ export function PaymentCardRow({ payment }: { payment: Payment }) {
       {/* Col 3: Actions */}
       <BaseCardFooter align="center" className="gap-1.5">
         <Button
-          size="icon-sm"
+          size="icon-xs"
           variant="outline"
           tooltip={t('downloadInvoice')}
           aria-label={t('downloadInvoice')}
           data-row-interactive="true"
           onClick={(e) => { e.stopPropagation(); handleDownloadInvoice(); }}
         >
-          <Download className="h-4 w-4" />
+          <Download />
         </Button>
         <ExpandToggleButton
           variant="outline"

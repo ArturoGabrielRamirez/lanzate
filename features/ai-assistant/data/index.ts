@@ -31,6 +31,7 @@ export { getFirstStoreIdData } from '@/features/ai-assistant/data/get-first-stor
 
 // Conversation history data functions
 export { listConversationsForStore } from '@/features/ai-assistant/data/list-conversations-for-store.data';
+export { findConversationForUserData } from '@/features/ai-assistant/data/find-conversation-for-user.data';
 
 // Summarization data functions
 export { updateConversationSummaryData } from '@/features/ai-assistant/data/update-conversation-summary.data';

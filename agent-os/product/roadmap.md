@@ -18,7 +18,7 @@
 
 8. [x] Employee Management & Permissions — Implement employee invitation system, role-based access control, and permission management for different store functions. `M`
 
-9. [ ] Mobile POS with Camera Scanning — Build mobile-optimized POS interface for walk-in sales with camera-based barcode/QR code scanning. Include offline capability and order synchronization. `L`
+9. [ ] Mobile POS with Camera Scanning — Build mobile-optimized POS interface for walk-in sales with camera-based barcode/QR code scanning. Include offline capability and order synchronization. `L` Offline: phase 1 done (installable PWA, POS and cash shifts in cold start, home screens read-only, global status indicator; device testing pending). Later phases in `agent-os/audits/offline-pwa.md`.
 
 10. [ ] Store Customization & Branding — Enable merchants to customize store appearance with colors, logos, banners, and layout preferences. Implement theme system for public storefronts. `M`
 

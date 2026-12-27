@@ -11,7 +11,7 @@ import type { BranchEditTriggerProps } from "@/features/stores/types/edit-branch
  * BranchEditTrigger
  *
  * Client component island for the edit branch action in the server-rendered
- * BranchDetailHeader. Renders EditBranchForm with a button trigger.
+ * BranchDetailActionsCard. Renders EditBranchForm with a button trigger.
  */
 export function BranchEditTrigger({ branchId, storeId }: BranchEditTriggerProps) {
     const t = useTranslations("store.branches");

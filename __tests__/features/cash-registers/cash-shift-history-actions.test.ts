@@ -152,7 +152,7 @@ describe('listCashShiftsAction (historial)', () => {
       from: '2026-11-01',
       to: null,
       page: 1,
-      pageSize: 20,
+      pageSize: 10,
     });
   });
 

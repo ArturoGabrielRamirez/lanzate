@@ -5,6 +5,7 @@ import { FileX } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 // ** import types
+import { Text } from "@/features/global/components/typography/text/text";
 import type { DataTableEmptyProps } from "@/features/global/types/data-table-empty";
 // ** import ui components
 import { TableBody, TableRow, TableCell } from "@/features/shadcn/components/ui/table";
@@ -37,7 +38,7 @@ export function DataTableEmpty({
             )}
 
             <div className="space-y-1">
-              <p className="text-sm font-medium">{displayMessage}</p>
+              <Text size="xs" tone="inherit" weight="medium">{displayMessage}</Text>
               {action && (
                 <div className="mt-2">
                   {action}

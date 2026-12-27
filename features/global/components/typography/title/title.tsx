@@ -7,6 +7,7 @@ import { type TypographyVariant } from "@/features/global/types/typography"
 const Title = React.forwardRef<HTMLElement, TitleProps>(
     ({ size = "md", ...props }, ref) => {
         const variantMap: Record<string, TypographyVariant> = {
+            display: "display",
             lg: "h2",
             md: "h3",
             sm: "h4",
@@ -18,6 +19,8 @@ const Title = React.forwardRef<HTMLElement, TitleProps>(
                 ref={ref}
                 variant={variantMap[size]}
                 weight="semibold"
+                // The display size is always the page's h1
+                {...(size === "display" ? { as: "h1" } : {})}
                 {...props}
             />
         )

@@ -16,13 +16,17 @@
 
 import { useTranslations } from 'next-intl';
 
+import { DashboardFirstStepHero } from '@/features/dashboard/components/dashboard-first-step-hero';
+import { DashboardModeToggle } from '@/features/dashboard/components/dashboard-mode-toggle';
 import { SectionHeader } from '@/features/dashboard/components/section-header';
 import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants/routes';
 import type { StoreStatsProps } from '@/features/dashboard/types';
+import { ErrorState } from '@/features/global/components/error-state/error-state';
 import { StoresGrid } from '@/features/stores/components';
 
-export function StoreStats({ stores, accountType, totalCount, userId }: StoreStatsProps) {
+export function StoreStats({ stores, accountType, totalCount, userId, loadFailed = false }: StoreStatsProps) {
   const t = useTranslations('dashboard.sectionHeader');
+  const tDashboard = useTranslations('dashboard');
   const hasStores = stores.length > 0;
   const lanzatitoStore = stores.find((s) => s.role === 'OWNER') ?? stores[0];
   const lanzatitoStoreId = lanzatitoStore?.id ?? '';
@@ -34,17 +38,26 @@ export function StoreStats({ stores, accountType, totalCount, userId }: StoreSta
         title={t('storesTitle')}
         count={totalCount}
         href={hasStores ? DASHBOARD_STORES_ROUTE : undefined}
+        mobileAction={<DashboardModeToggle />}
       />
-      <StoresGrid
-        stores={stores}
-        accountType={accountType}
-        totalCount={totalCount}
-        mobileLimit={2}
-        showNaviCard
-        lanzatitoStoreId={lanzatitoStoreId}
-        lanzatitoStoreSubdomain={lanzatitoStoreSubdomain}
-        lanzatitoUserId={userId}
-      />
+      {loadFailed ? (
+        // A failed load looks like "0 stores" (empty list): never show the first-step hero or the
+        // welcome dialog to an account that may well have stores.
+        <ErrorState title={tDashboard('errors.loadingError')} />
+      ) : !hasStores ? (
+        <DashboardFirstStepHero accountType={accountType} />
+      ) : (
+        <StoresGrid
+          stores={stores}
+          accountType={accountType}
+          totalCount={totalCount}
+          mobileLimit={2}
+          showNaviCard
+          lanzatitoStoreId={lanzatitoStoreId}
+          lanzatitoStoreSubdomain={lanzatitoStoreSubdomain}
+          lanzatitoUserId={userId}
+        />
+      )}
     </div>
   );
 }

@@ -4,12 +4,12 @@ import { OrderPaymentMethod } from '@prisma/client'
 import { CheckCircle2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { Item } from '@/features/global/components/item/item'
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
+import { StorefrontSelectableCard } from '@/features/storefront/components/ui/storefront-selectable-card'
+import { StorefrontSkeleton } from '@/features/storefront/components/ui/storefront-skeleton'
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
+import { STOREFRONT_PRIMARY_COLOR } from '@/features/storefront/constants/storefront-ui.constants'
 import type { CheckoutPaymentSectionProps } from '@/features/storefront/types/checkout.types'
 import { METHOD_META } from '@/features/stores/constants/branch-payment-methods.constants'
-
-const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
 
 export function CheckoutPaymentSection({
   paymentMethods,
@@ -34,14 +34,14 @@ export function CheckoutPaymentSection({
   return (
     <div className="space-y-4">
       {!selectedBranchId ? (
-        <p className="text-sm" style={sfMutedText}>{t('payment.selectBranchFirst')}</p>
+        <StorefrontText size="xs" muted className="text-sm">{t('payment.selectBranchFirst')}</StorefrontText>
       ) : methodsLoading ? (
         <div className="space-y-2">
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
+          <StorefrontSkeleton className="h-14 w-full" />
+          <StorefrontSkeleton className="h-14 w-full" />
         </div>
       ) : paymentMethods.length === 0 ? (
-        <p className="text-sm" style={sfMutedText}>{t('payment.noMethods')}</p>
+        <StorefrontText size="xs" muted className="text-sm">{t('payment.noMethods')}</StorefrontText>
       ) : (
         <div className="space-y-2">
           {paymentMethods.map((method) => {
@@ -52,38 +52,18 @@ export function CheckoutPaymentSection({
               METHOD_META[method.type as OrderPaymentMethod] ?? METHOD_META[OrderPaymentMethod.OTHER]
 
             return (
-              <Item
-                key={method.id}
-                interactive
-                hover="none"
-                padding="md"
-                rounded="lg"
-                showStatusDot={isSelected}
-                statusDotColor="success"
-                icon={
-                  <span
-                    className="flex h-9 w-9 items-center justify-center rounded-md"
-                    style={{ backgroundColor: 'color-mix(in srgb, var(--sf-text) 6%, var(--sf-bg))' }}
-                  >
-                    <MethodIcon className={`h-4 w-4 ${methodIconClassName}`} />
-                  </span>
-                }
-                label={getMethodDisplayName(method.type, method.label, method.customKey)}
-                suffix={
-                  isSelected && (
-                    <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: 'var(--sf-primary)' }} />
-                  )
-                }
-                onClick={() => onSelect(method.id)}
-                style={{
-                  backgroundColor: isSelected
-                    ? 'color-mix(in srgb, var(--sf-primary) 6%, var(--sf-bg))'
-                    : 'var(--sf-bg)',
-                  borderColor: isSelected
-                    ? 'var(--sf-primary)'
-                    : 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
-                }}
-              />
+              <StorefrontSelectableCard key={method.id} selected={isSelected} onClick={() => onSelect(method.id)}>
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md"
+                  style={{ backgroundColor: 'color-mix(in srgb, var(--sf-text) 6%, var(--sf-bg))' }}
+                >
+                  <MethodIcon className={`h-4 w-4 ${methodIconClassName}`} />
+                </span>
+                <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                  {getMethodDisplayName(method.type, method.label, method.customKey)}
+                </span>
+                {isSelected && <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: STOREFRONT_PRIMARY_COLOR }} />}
+              </StorefrontSelectableCard>
             )
           })}
         </div>

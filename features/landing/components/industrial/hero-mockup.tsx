@@ -3,9 +3,11 @@
 import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react';
 import { useRef } from 'react';
 
+import { Text } from '@/features/global/components/typography/text/text';
 import type { HeroMockupProps } from '@/features/landing/types/industrial-landing.types';
 
 import type { PointerEvent } from 'react';
+
 
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -72,7 +74,7 @@ export function HeroMockup({ title, tags }: HeroMockupProps) {
           <span className="h-2 w-2 rounded-full bg-primary/70" />
           <span className="h-2 w-2 rounded-full bg-muted-foreground/30" />
           <span className="h-2 w-2 rounded-full bg-muted-foreground/30" />
-          <span className="ml-2 truncate font-mono text-[11px] text-muted-foreground">{title}</span>
+          <Text as="span" size="2xs" mono truncate className="ml-2">{title}</Text>
         </div>
 
         <motion.div style={{ x: shiftX, y: shiftY }} className="grid grid-cols-5 gap-3 p-4">

@@ -6,7 +6,8 @@
  * of each conversation.
  *
  * @param params.storeId  - The store whose conversations to list
- * @param params.limit    - Maximum number of conversations to return (default 20)
+ * @param params.userId   - Only conversations owned by this user are returned
+ * @param params.limit   - Maximum number of conversations to return (default 20)
  * @returns               Array of ConversationListItem sorted newest-first
  */
 
@@ -20,11 +21,11 @@ import { prisma } from '@/lib/prisma';
 export async function listConversationsForStore(
   params: ListConversationsForStoreParams
 ): Promise<ConversationListItem[]> {
-  const { storeId, limit = 20 } = params;
+  const { storeId, userId, limit = 20 } = params;
 
-  // Fetch the most recent conversations for the store
+  // Fetch the user's most recent conversations for the store
   const conversations = await prisma.aiConversation.findMany({
-    where: { storeId },
+    where: { storeId, userId },
     orderBy: { createdAt: 'desc' },
     take: limit,
   });

@@ -10,14 +10,16 @@
 
 import { FileText } from 'lucide-react';
 
+import { StorefrontButton } from '@/features/storefront/components/ui/storefront-button';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/features/global/components/dialog/dialog';
-import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
+    StorefrontDialog,
+    StorefrontDialogBody,
+    StorefrontDialogContent,
+    StorefrontDialogHeader,
+    StorefrontDialogTitle,
+    StorefrontDialogTrigger,
+} from '@/features/storefront/components/ui/storefront-dialog';
+import { StorefrontMarkdown } from '@/features/storefront/components/ui/storefront-markdown';
 
 interface LegalContentDialogProps {
     triggerLabel: string;
@@ -26,27 +28,25 @@ interface LegalContentDialogProps {
 
 export function LegalContentDialog({ triggerLabel, content }: LegalContentDialogProps) {
     return (
-        <Dialog responsive="drawer-mobile">
-            <DialogTrigger asChild>
-                <button
-                    type="button"
-                    className="text-sm underline underline-offset-4 transition-opacity hover:opacity-80"
-                    style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
-                >
+        <StorefrontDialog responsive="drawer-mobile">
+            <StorefrontDialogTrigger asChild>
+                <StorefrontButton type="button" variant="link">
                     {triggerLabel}
-                </button>
-            </DialogTrigger>
-            <DialogContent size="full" className="flex max-h-[85vh] flex-col">
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-base">
+                </StorefrontButton>
+            </StorefrontDialogTrigger>
+            <StorefrontDialogContent size="full" className="flex max-h-[85vh] flex-col">
+                <StorefrontDialogHeader>
+                    <StorefrontDialogTitle className="flex items-center gap-2 text-base">
                         <FileText className="h-4 w-4" />
                         {triggerLabel}
-                    </DialogTitle>
-                </DialogHeader>
-                <div className="min-h-0 flex-1 overflow-y-auto">
-                    <MarkdownRenderer content={content} />
-                </div>
-            </DialogContent>
-        </Dialog>
+                    </StorefrontDialogTitle>
+                </StorefrontDialogHeader>
+                <StorefrontDialogBody>
+                    <div className="min-h-0 flex-1 overflow-y-auto">
+                        <StorefrontMarkdown content={content} />
+                    </div>
+                </StorefrontDialogBody>
+            </StorefrontDialogContent>
+        </StorefrontDialog>
     );
 }

@@ -3,6 +3,8 @@
 import { PackageX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { Text } from '@/features/global/components/typography/text/text';
 import type { OrderStockAlertProps } from '@/features/sales/types/order-detail.types';
 
 /**
@@ -17,13 +19,14 @@ export function OrderStockAlert({ warnings }: OrderStockAlertProps) {
   const t = useTranslations('store.sales.stock');
 
   return (
-    <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 flex items-start gap-3">
-      <PackageX className="size-5 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
+    <BaseSurface variant="warning" padding="md" rounded="control" role="status" className="flex items-start gap-3">
+      <PackageX className="size-5 mt-0.5 shrink-0 text-warning-text" />
       <div className="flex flex-col gap-1 min-w-0">
-        <p className="font-semibold text-sm">{t('alertTitle')}</p>
-        <ul className="list-disc pl-4 text-sm text-amber-700 dark:text-amber-400 flex flex-col gap-0.5">
+        <Text size="xs" tone="inherit" weight="semibold">{t('alertTitle')}</Text>
+        <ul className="list-disc pl-4 flex flex-col gap-0.5">
           {warnings.map((warning, index) => (
             <li key={index}>
+              <Text as="span" size="sm" tone="warning">
               {warning.code === 'EXPIRED_UNITS_SOLD'
                 ? t(warning.confirmed ? 'warnings.expiredConfirmed' : 'warnings.expiredTaken', {
                     product: warning.productName,
@@ -44,10 +47,11 @@ export function OrderStockAlert({ warnings }: OrderStockAlertProps) {
                     product: warning.productName,
                     count: warning.quantity,
                   })}
+              </Text>
             </li>
           ))}
         </ul>
       </div>
-    </div>
+    </BaseSurface>
   );
 }

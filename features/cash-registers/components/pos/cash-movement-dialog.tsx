@@ -24,16 +24,15 @@ import {
   isBrowserOffline,
   queueOfflineCashShiftOperation,
 } from '@/features/cash-registers/utils/queue-offline-cash-shift-operation';
-import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { DialogFormFooter } from '@/features/global/components/dialog/dialog-form-footer';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
@@ -194,61 +193,63 @@ export function CashMovementDialog({ storeId, shiftId, initialType, nested = fal
           <DialogTitle>{tDialog('title')}</DialogTitle>
           <DialogDescription>{tDialog('description')}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
-            <ToggleGroup<CashMovementType>
-              aria-label={tDialog('typeLabel')}
-              className="w-full [&>button]:flex-1"
-              value={type}
-              onValueChange={changeType}
-              options={[
-                { value: 'INCOME', label: tType('INCOME') },
-                { value: 'EXPENSE', label: tType('EXPENSE') },
-              ]}
-            />
-            <SelectField
-              name="category"
-              label={tDialog('categoryLabel')}
-              placeholder={tDialog('categoryPlaceholder')}
-              options={categories.map((value) => ({ value, label: tCategory(value) }))}
-              isRequired
-            />
-            <NumberField
-              name="amount"
-              label={tDialog('amountLabel')}
-              prefix="$"
-              min={0}
-              max={ORDER_MAX_TOTAL}
-              step={0.01}
-              isRequired
-            />
-            {asksSupplier && (
-              <CashSupplierNameField
-                storeId={storeId}
-                name="supplierName"
-                label={tDialog('supplierLabel')}
-                placeholder={tDialog('supplierPlaceholder')}
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4 py-2">
+              <ToggleGroup<CashMovementType>
+                aria-label={tDialog('typeLabel')}
+                fullWidth="always"
+                value={type}
+                onValueChange={changeType}
+                options={[
+                  { value: 'INCOME', label: tType('INCOME') },
+                  { value: 'EXPENSE', label: tType('EXPENSE') },
+                ]}
               />
-            )}
-            <InputField
-              name="reason"
-              label={tDialog('reasonLabel')}
-              placeholder={tDialog('reasonPlaceholder')}
-              as="textarea"
-              rows={3}
-              maxLength={500}
-              isRequired
-            />
+              <SelectField
+                name="category"
+                label={tDialog('categoryLabel')}
+                placeholder={tDialog('categoryPlaceholder')}
+                options={categories.map((value) => ({ value, label: tCategory(value) }))}
+                isRequired
+              />
+              <NumberField
+                name="amount"
+                label={tDialog('amountLabel')}
+                prefix="$"
+                min={0}
+                max={ORDER_MAX_TOTAL}
+                step={0.01}
+                isRequired
+              />
+              {asksSupplier && (
+                <CashSupplierNameField
+                  storeId={storeId}
+                  name="supplierName"
+                  label={tDialog('supplierLabel')}
+                  placeholder={tDialog('supplierPlaceholder')}
+                />
+              )}
+              <InputField
+                name="reason"
+                label={tDialog('reasonLabel')}
+                placeholder={tDialog('reasonPlaceholder')}
+                as="textarea"
+                rows={3}
+                maxLength={500}
+                isRequired
+              />
 
-            <DialogFooter>
-              <CancelButton type="button" onClick={() => onOpenChange(false)} disabled={isPending} />
-              <Button type="submit" disabled={isPending} isLoading={isPending}>
-                {tDialog('submit')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </FormProvider>
+              <DialogFormFooter
+                submit="confirm"
+                submitLabel={tDialog('submit')}
+                onCancel={() => onOpenChange(false)}
+                isPending={isPending}
+              />
+            </form>
+          </FormProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

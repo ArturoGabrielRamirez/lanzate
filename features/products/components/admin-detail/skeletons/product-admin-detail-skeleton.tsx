@@ -1,4 +1,5 @@
 import { DetailPageLayout } from '@/features/global/components/detail-page-layout';
+import { DetailSummaryCardSkeleton } from '@/features/global/components/detail-summary-card';
 import { ProductAdminImagesSkeleton } from '@/features/products/components/admin-detail/skeletons/product-admin-images-skeleton';
 import { ProductAdminInfoSkeleton } from '@/features/products/components/admin-detail/skeletons/product-admin-info-skeleton';
 import { ProductAdminVariantsSkeleton } from '@/features/products/components/admin-detail/skeletons/product-admin-variants-skeleton';
@@ -9,6 +10,7 @@ import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 export function ProductAdminDetailSkeleton() {
   return (
     <DetailPageLayout
+      topSection={<DetailSummaryCardSkeleton />}
       leftColumn={<ProductAdminInfoSkeleton />}
       rightColumn={<ProductAdminImagesSkeleton />}
       bottomSection={

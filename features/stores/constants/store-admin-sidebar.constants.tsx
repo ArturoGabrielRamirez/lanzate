@@ -6,6 +6,7 @@ import {
   Boxes,
   CalendarClock,
   CircleHelp,
+  Clock,
   ClipboardList,
   CreditCard,
   Download,
@@ -17,6 +18,7 @@ import {
   Package,
   PackagePlus,
   Palette,
+  Scale,
   ScrollText,
   Settings2,
   ShoppingCart,
@@ -30,7 +32,6 @@ import {
   Building2,
   ShoppingBag,
 } from 'lucide-react'
-import { SiMercadopago } from 'react-icons/si'
 
 import { STORE_SETTINGS_SECTIONS } from '@/features/stores/constants/routes'
 import type { FixedNavLabels, NavBtn, QuickActionLabels, SubNavLabels } from '@/features/stores/types/sidebar.types'
@@ -119,10 +120,10 @@ export function getSubNavButtons(
       return [
         {
           icon: <LayoutList className="size-4.5" />,
-          label: labels.all,
+          label: labels.products,
           href: `${storeBase}/products`,
           active: subsegment === '',
-          shortcut: ['F'],
+          shortcut: ['O'],
         },
         {
           icon: <CalendarClock className="size-4.5" />,
@@ -157,7 +158,7 @@ export function getSubNavButtons(
       return [
         {
           icon: <LayoutDashboard className="size-4.5" />,
-          label: labels.home,
+          label: labels.myStore,
           href: `${storeBase}/operations`,
           active: subsegment === '',
           shortcut: ['X'],
@@ -176,8 +177,9 @@ export function getSubNavButtons(
           active: subsegment === 'employees',
           shortcut: ['L'],
         },
-        // "Cajas": no shortcut of its own. Callers filter it by href (release
-        // flag + permission, see canSeeCashRegistersScreen), never by index.
+        // "Cajas" and "Historial de turnos": callers filter them by href (release
+        // flag + permission, see canSeeCashRegistersScreen / canSeeCashShiftsScreen),
+        // never by index.
         ...(labels.cashRegisters
           ? [
               {
@@ -185,6 +187,18 @@ export function getSubNavButtons(
                 label: labels.cashRegisters,
                 href: `${storeBase}/operations/cash-registers`,
                 active: subsegment === 'cash-registers',
+                shortcut: ['C'],
+              },
+            ]
+          : []),
+        ...(labels.cashShifts
+          ? [
+              {
+                icon: <Clock className="size-4.5" />,
+                label: labels.cashShifts,
+                href: `${storeBase}/operations/cash-shifts`,
+                active: subsegment === 'cash-shifts',
+                shortcut: ['T'],
               },
             ]
           : []),
@@ -203,16 +217,68 @@ export function getSubNavButtons(
           shortcut: ['U'],
         },
       ]
-    case 'settings':
+    case 'orders':
+      // A single entry with the section's name, so the sidebar isn't empty under
+      // "Órdenes" (and the mobile toolbar keeps it a plain link: one entry).
+      return labels.orders
+        ? [
+            {
+              icon: <ClipboardList className="size-4.5" />,
+              label: labels.orders,
+              href: `${storeBase}/orders`,
+              active: subsegment === '',
+            },
+          ]
+        : []
+    case 'history':
+      return labels.history
+        ? [
+            {
+              icon: <History className="size-4.5" />,
+              label: labels.history,
+              href: `${storeBase}/history`,
+              active: subsegment === '',
+            },
+          ]
+        : []
+    case 'analytics':
+      // Built only when the caller passes the labels (like "Cajas"): the unused
+      // StoreAdminSidebar doesn't, so it never shows them. "Balance" is behind
+      // the cash-registers release flag + can_view_reports: callers filter it
+      // by href (see canSeeBalance), never by index.
       return [
-        { icon: <SlidersHorizontal className="size-4.5" />, label: labels.general,    href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,    active: subsegment === STORE_SETTINGS_SECTIONS.GENERAL,                                    shortcut: ['G'] },
-        { icon: <CreditCard className="size-4.5" />,        label: labels.payments,   href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.PAYMENTS}`,   active: subsegment === STORE_SETTINGS_SECTIONS.PAYMENTS && subsubsegment === '',          shortcut: ['C'] },
-        { icon: <SiMercadopago className="size-5 text-[#009EE3]" />, label: labels.mpAccount, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.PAYMENTS}/mp-account`, active: subsegment === STORE_SETTINGS_SECTIONS.PAYMENTS && subsubsegment === 'mp-account', shortcut: ['K'] },
-        { icon: <MonitorSmartphone className="size-4.5" />, label: labels.pos,        href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.POS}`,        active: subsegment === STORE_SETTINGS_SECTIONS.POS,                                        shortcut: ['O'] },
-        { icon: <Bell className="size-4.5" />,              label: labels.alerts,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.ALERTS}`,     active: subsegment === STORE_SETTINGS_SECTIONS.ALERTS,                                     shortcut: ['Q'] },
-        { icon: <Palette className="size-4.5" />,           label: labels.appearance, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.APPEARANCE}`, active: subsegment === STORE_SETTINGS_SECTIONS.APPEARANCE,                                 shortcut: ['V'] },
-        { icon: <ScrollText className="size-4.5" />,        label: labels.legal,      href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.LEGAL}`,      active: subsegment === STORE_SETTINGS_SECTIONS.LEGAL,                                      shortcut: ['L'] },
-        { icon: <Trash2 className="size-4.5" />,            label: labels.danger,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.DANGER}`,     active: subsegment === STORE_SETTINGS_SECTIONS.DANGER,                                     shortcut: ['Z'] },
+        ...(labels.analytics
+          ? [
+              {
+                icon: <BarChart2 className="size-4.5" />,
+                label: labels.analytics,
+                href: `${storeBase}/analytics`,
+                active: subsegment === '',
+              },
+            ]
+          : []),
+        ...(labels.balance
+          ? [
+              {
+                icon: <Scale className="size-4.5" />,
+                label: labels.balance,
+                href: `${storeBase}/analytics/balance`,
+                active: subsegment === 'balance',
+              },
+            ]
+          : []),
+      ]
+    case 'settings':
+      // Every entry carries `group` (the heading is drawn when it changes; '' = separator only).
+      return [
+        { group: labels.groupStore, icon: <SlidersHorizontal className="size-4.5" />, label: labels.general, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`, active: subsegment === STORE_SETTINGS_SECTIONS.GENERAL, shortcut: ['G'] },
+        { group: labels.groupStore, icon: <Palette className="size-4.5" />, label: labels.appearance, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.APPEARANCE}`, active: subsegment === STORE_SETTINGS_SECTIONS.APPEARANCE, shortcut: ['V'] },
+        { group: labels.groupStore, icon: <ScrollText className="size-4.5" />, label: labels.legal, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.LEGAL}`, active: subsegment === STORE_SETTINGS_SECTIONS.LEGAL, shortcut: ['L'] },
+        { group: labels.groupSales, icon: <CreditCard className="size-4.5" />, label: labels.payments, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.PAYMENTS}`, active: subsegment === STORE_SETTINGS_SECTIONS.PAYMENTS, shortcut: ['C'] },
+        { group: labels.groupSales, icon: <Truck className="size-4.5" />, label: labels.shipping, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.SHIPPING}`, active: subsegment === STORE_SETTINGS_SECTIONS.SHIPPING, shortcut: ['E'] },
+        { group: labels.groupSales, icon: <MonitorSmartphone className="size-4.5" />, label: labels.pos, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.POS}`, active: subsegment === STORE_SETTINGS_SECTIONS.POS, shortcut: ['O'] },
+        { group: labels.groupNotices, icon: <Bell className="size-4.5" />, label: labels.alerts, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.ALERTS}`, active: subsegment === STORE_SETTINGS_SECTIONS.ALERTS, shortcut: ['Q'] },
+        { group: '', icon: <Trash2 className="size-4.5" />, label: labels.danger, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.DANGER}`, active: subsegment === STORE_SETTINGS_SECTIONS.DANGER, shortcut: ['Z'] },
       ]
     default:
       return []

@@ -9,8 +9,8 @@ import { toast } from 'sonner';
 import { cancelInvitationAction } from '@/features/employees/actions/cancel-invitation.action';
 import { resendInvitationAction } from '@/features/employees/actions/resend-invitation.action';
 import type { InvitationRowActionsProps } from '@/features/employees/types';
-import { Button } from '@/features/global/components/button/button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
+import { RowActions } from '@/features/global/components/row-actions/row-actions';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
 export function InvitationRowActions({ invitation, subdomain }: InvitationRowActionsProps) {
@@ -46,29 +46,27 @@ export function InvitationRowActions({ invitation, subdomain }: InvitationRowAct
 
   return (
     <>
-      <div className="flex items-center gap-1">
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          onClick={handleResend}
-          disabled={isPendingResend || isPendingCancel}
-          aria-label={tInv('resendAria')}
-          tooltip={tInv('resendTooltip')}
-        >
-          <RefreshCw className="size-3.5" />
-        </Button>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          className="text-destructive hover:text-destructive"
-          onClick={() => setConfirmOpen(true)}
-          disabled={isPendingCancel || isPendingResend}
-          aria-label={tInv('cancelAria')}
-          tooltip={tInv('cancelTooltip')}
-        >
-          <X className="size-3.5" />
-        </Button>
-      </div>
+      <RowActions
+        menuTitle={t('store.employees.moreOptionsAria')}
+        menuDescription={invitation.email}
+        actions={[
+          {
+            key: 'resend',
+            label: tInv('resendAria'),
+            icon: <RefreshCw />,
+            disabled: isPendingResend || isPendingCancel,
+            onSelect: handleResend,
+          },
+          {
+            key: 'cancel',
+            label: tInv('cancelAria'),
+            icon: <X />,
+            destructive: true,
+            disabled: isPendingCancel || isPendingResend,
+            onSelect: () => setConfirmOpen(true),
+          },
+        ]}
+      />
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}

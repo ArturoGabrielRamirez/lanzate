@@ -18,6 +18,7 @@ import { PosSearchBar } from '@/features/sales/components/pos-search-bar'
 import { PosSearchResultSkeleton } from '@/features/sales/components/pos-search-result-skeleton'
 import { POS_SEARCH_SKELETON_TILES } from '@/features/sales/constants'
 import type { PosSearchResultsProps } from '@/features/sales/types'
+import { isPosVariantOutOfStock } from '@/features/sales/utils/is-pos-variant-out-of-stock'
 import { cn } from '@/features/shadcn/utils/cn'
 
 export function PosSearchResults({ query, onChange, onScan, results, isPending, onAddToCart, onClearSearch, selectedIndex, onSelectIndex }: PosSearchResultsProps) {
@@ -118,9 +119,9 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
               <AnimatePresence initial={false}>
                 {(() => {
                   // When no explicit selection, auto-highlight the first in-stock card so the ↵ badge and ring stay in sync
-                  const autoHighlightIndex = selectedIndex === null ? results.findIndex((r) => !r.trackInventory || r.totalStock > 0) : -1
+                  const autoHighlightIndex = selectedIndex === null ? results.findIndex((r) => !isPosVariantOutOfStock(r)) : -1
                   return results.map((variant, index) => {
-                  const isOutOfStock = variant.trackInventory && variant.totalStock <= 0
+                  const isOutOfStock = isPosVariantOutOfStock(variant)
                   const isSelected = selectedIndex === index
                   const isAutoHighlighted = index === autoHighlightIndex
 

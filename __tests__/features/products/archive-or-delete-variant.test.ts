@@ -40,6 +40,7 @@ interface FakeOptions {
   anyOrder?: boolean;
   blockingBatch?: boolean;
   anyMovement?: boolean;
+  anyLike?: boolean;
   stockRows?: FakeStockRow[];
 }
 
@@ -48,7 +49,7 @@ interface Call {
   args: unknown;
 }
 
-function buildFakeTx({ pendingOrder = false, anyOrder = false, blockingBatch = false, anyMovement = false, stockRows = [] }: FakeOptions) {
+function buildFakeTx({ pendingOrder = false, anyOrder = false, blockingBatch = false, anyMovement = false, anyLike = false, stockRows = [] }: FakeOptions) {
   const calls: Call[] = [];
   const record = (name: string, args: unknown) => calls.push({ name, args });
 
@@ -75,6 +76,12 @@ function buildFakeTx({ pendingOrder = false, anyOrder = false, blockingBatch = f
       findFirst: async (args: unknown) => {
         record('inventoryMovement.findFirst', args);
         return anyMovement ? { id: 'movement-1' } : null;
+      },
+    },
+    productLike: {
+      findFirst: async (args: unknown) => {
+        record('productLike.findFirst', args);
+        return anyLike ? { id: 'like-1' } : null;
       },
     },
     saleEventVariant: {
@@ -340,6 +347,28 @@ describe('archiveOrDeleteVariantData', () => {
     expect((writes[0].args as { data: Array<{ metadata: { reason: string } }> }).data[0].metadata.reason).toBe('VARIANT_ARCHIVED');
   });
 
+  it('no sales, no movement, but liked: archives, so the likes keep counting', async () => {
+    const { tx, calls } = buildFakeTx({ anyLike: true });
+    const result = await archiveOrDeleteVariantData(tx, VARIANT_ID, 'user-1');
+
+    expect(result).toBe('archived');
+    expect(names(calls)).not.toContain('productVariant.delete');
+    expect(calls.find((c) => c.name === 'productLike.findFirst')?.args).toEqual({
+      where: { variantId: VARIANT_ID },
+      select: { id: true },
+    });
+  });
+
+  it('with sales or a movement the likes are not even looked up', async () => {
+    const withSales = buildFakeTx({ anyOrder: true });
+    await archiveOrDeleteVariantData(withSales.tx, VARIANT_ID);
+    const withMovement = buildFakeTx({ anyMovement: true });
+    await archiveOrDeleteVariantData(withMovement.tx, VARIANT_ID);
+
+    expect(names(withSales.calls)).not.toContain('productLike.findFirst');
+    expect(names(withMovement.calls)).not.toContain('productLike.findFirst');
+  });
+
   it('archiving takes the variant out of the campaigns that picked it', async () => {
     const { tx, calls } = buildFakeTx({ anyOrder: true });
     await archiveOrDeleteVariantData(tx, VARIANT_ID);
@@ -360,6 +389,7 @@ describe('archiveOrDeleteVariantData', () => {
 
     expect(result).toBe('deleted');
     expect(names(calls)).toContain('inventoryMovement.findFirst');
+    expect(names(calls)).toContain('productLike.findFirst');
     expect(names(calls)).not.toContain('saleEventVariant.deleteMany');
   });
 });

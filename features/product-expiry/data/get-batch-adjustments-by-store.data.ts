@@ -15,21 +15,40 @@
 import { prisma } from '@/features/core';
 import { BATCH_ADJUSTMENT_PAGE_SIZE } from '@/features/product-expiry/constants';
 import type {
+  ExpiryReportsSort,
   GetBatchAdjustmentsByStoreParams,
   GetBatchAdjustmentsByStoreResult,
 } from '@/features/product-expiry/types';
+
+import type { Prisma } from '@prisma/client';
+
+/** Ties (same loss, or reports without a loss amount) fall back to the newest first. */
+const ORDER_BY: Record<ExpiryReportsSort, Prisma.BatchAdjustmentOrderByWithRelationInput[]> = {
+  'createdAt-desc': [{ createdAt: 'desc' }],
+  'createdAt-asc': [{ createdAt: 'asc' }],
+  'costAmount-desc': [{ costAmount: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
+};
 
 export async function getBatchAdjustmentsByStoreData({
   storeId,
   filters = {},
 }: GetBatchAdjustmentsByStoreParams): Promise<GetBatchAdjustmentsByStoreResult> {
-  const { status, type, branchId, batchId, page = 1, pageSize = BATCH_ADJUSTMENT_PAGE_SIZE } = filters;
+  const { status, type, branchId, batchId, search, sort = 'createdAt-desc', page = 1, pageSize = BATCH_ADJUSTMENT_PAGE_SIZE } = filters;
+  const query = search?.trim();
   const skip = (page - 1) * pageSize;
 
   const where = {
     batch: {
       storeId,
       ...(branchId ? { branchId } : {}),
+      ...(query
+        ? {
+            OR: [
+              { product: { name: { contains: query, mode: 'insensitive' as const } } },
+              { batchCode: { contains: query, mode: 'insensitive' as const } },
+            ],
+          }
+        : {}),
     },
     ...(status ? { status } : {}),
     ...(type ? { type } : {}),
@@ -60,7 +79,7 @@ export async function getBatchAdjustmentsByStoreData({
         approvedBy: { select: { id: true, username: true, displayName: true } },
         rejectedBy: { select: { id: true, username: true, displayName: true } },
       },
-      orderBy: { createdAt: 'desc' as const },
+      orderBy: ORDER_BY[sort] ?? ORDER_BY['createdAt-desc'],
       take: pageSize,
       skip,
     }),

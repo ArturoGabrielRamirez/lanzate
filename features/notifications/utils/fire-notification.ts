@@ -24,7 +24,7 @@ export function fireNotification({ storeId, type, payload, permission, excludeUs
   resolveNotificationRecipientsData(storeId, { permission, excludeUserId })
     .then((resolved) => {
       if (!resolved) return;
-      const fullPayload = { storeId, storeName: resolved.storeName, ...payload };
+      const fullPayload = { storeId, storeName: resolved.storeName, storeSubdomain: resolved.storeSubdomain, ...payload };
       return createNotificationEntriesData(resolved.recipients, type, fullPayload, storeId);
     })
     .catch((e) => console.error('[Notification] Failed to create:', e));

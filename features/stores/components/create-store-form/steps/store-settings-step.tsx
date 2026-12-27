@@ -7,6 +7,7 @@ import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
 import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
+import { StoreStepHint } from "@/features/stores/components/create-store-form/store-step-hint";
 
 /**
  * StoreSettingsStep - Step 5 of store creation
@@ -23,7 +24,10 @@ export function StoreSettingsStep() {
 
     return (
         <div className="space-y-3">
+            <StoreStepHint stepKey="settings" />
             <Item
+              rounded="none"
+              iconRounded="none"
                 layout="horizontal"
                 size="md"
                 icon={<Globe className="h-5 w-5" />}
@@ -39,6 +43,8 @@ export function StoreSettingsStep() {
             />
 
             <Item
+              rounded="none"
+              iconRounded="none"
                 layout="horizontal"
                 size="md"
                 icon={<Percent className="h-5 w-5" />}

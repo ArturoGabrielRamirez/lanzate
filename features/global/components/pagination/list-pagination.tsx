@@ -31,6 +31,10 @@ export function ListPagination({
   const hasNextPage = currentPage < totalPages;
   const hasPrevPage = currentPage > 1;
   const isDisabled = isLoading || isPending;
+  // A size that is not an option (an old ?pageSize=5 link) is still shown, in its place
+  const pageSizeOptions = (PAGE_SIZE_OPTIONS as readonly string[]).includes(String(pageSize))
+    ? [...PAGE_SIZE_OPTIONS]
+    : [...PAGE_SIZE_OPTIONS, String(pageSize)].sort((a, b) => Number(a) - Number(b));
   const dash = <span className="font-medium">—</span>;
 
   return (
@@ -61,7 +65,7 @@ export function ListPagination({
               <SelectValue placeholder={pageSize.toString()} />
             </SelectTrigger>
             <SelectContent>
-              {PAGE_SIZE_OPTIONS.map((size) => (
+              {pageSizeOptions.map((size) => (
                 <SelectItem key={size} value={size}>
                   {size}
                 </SelectItem>

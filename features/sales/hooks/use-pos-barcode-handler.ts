@@ -4,9 +4,36 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
+import { getOfflineCatalog } from '@/features/offline/data/catalog-memory'
+import { findOfflineVariantByBarcode } from '@/features/offline/utils/find-offline-variant-by-barcode'
 import { getVariantByBarcodeAction } from '@/features/products/actions/get-variant-by-barcode.action'
 import { usePhysicalBarcodeScanner } from '@/features/sales/hooks/use-physical-barcode-scanner'
 import type { UsePosBarcodeHandlerParams } from '@/features/sales/types'
+import type { PosVariantResult } from '@/features/sales/types/pos.types'
+import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
+import { isPosVariantOutOfStock } from '@/features/sales/utils/is-pos-variant-out-of-stock'
+
+/** The server's variant; with no response, the one in the catalog saved on the device. An answer with an error is "not found". */
+async function resolveVariant(storeId: string, code: string): Promise<PosVariantResult | null> {
+  try {
+    const result = await getVariantByBarcodeAction(code, storeId)
+    return !result.hasError && result.payload ? result.payload : null
+  } catch {
+    return findSavedVariant(storeId, code)
+  }
+}
+
+/** The variant with that barcode in the catalog saved on the device, or null (none saved, not there, unreadable). */
+async function findSavedVariant(storeId: string, code: string): Promise<PosVariantResult | null> {
+  try {
+    const ownerId = await getQueueOwnerId()
+    if (!ownerId) return null
+    const catalog = await getOfflineCatalog(storeId, ownerId)
+    return catalog ? findOfflineVariantByBarcode(catalog, code) : null
+  } catch {
+    return null
+  }
+}
 
 export function usePosBarcodeHandler({
   storeId,
@@ -73,14 +100,14 @@ export function usePosBarcodeHandler({
             toast.warning(tRef.current('scanBlockedByCashShift'), { description: queuedCode })
             continue
           }
-          const result = await getVariantByBarcodeAction(queuedCode.trim(), sid)
-          if (result.hasError || !result.payload) {
+          const variant = await resolveVariant(sid, queuedCode.trim())
+          if (!variant) {
             toast.error(tRef.current('barcodeNotFound'), { description: queuedCode })
             setQueryRef.current(queuedCode)
             continue
           }
-          const variant = result.payload
-          if (variant.trackInventory && variant.totalStock <= 0) {
+          // Stock saved on the device is old: it never refuses a sale (the server re-checks on upload)
+          if (isPosVariantOutOfStock(variant)) {
             toast.error(tRef.current('outOfStock'), { description: variant.productName })
             setQueryRef.current(queuedCode)
             continue

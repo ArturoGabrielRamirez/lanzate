@@ -3,12 +3,13 @@
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
+import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { CreateStoreButton } from "@/features/stores/components/create-store-button";
 import type { CreateStoreButtonGateProps } from "@/features/stores/types/gate";
 import { hasReachedStoreLimit, ACCOUNT_TYPES } from "@/features/subscriptions/config";
@@ -72,7 +73,7 @@ export function CreateStoreButtonGate({
           </span>
         </TooltipTrigger>
         <TooltipContent>
-          <p>{upgradeMessage}</p>
+          <Text size="inherit" tone="inherit">{upgradeMessage}</Text>
         </TooltipContent>
       </Tooltip>
     );

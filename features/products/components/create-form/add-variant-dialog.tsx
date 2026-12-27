@@ -3,28 +3,21 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { Button } from "@/features/global/components/button/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import { InputField } from "@/features/global/components/form";
+import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
+import { InputField, SelectField } from "@/features/global/components/form";
+import { Text } from "@/features/global/components/typography/text/text";
 import { ADD_VARIANT_NEW_VALUE } from "@/features/products/constants/add-variant.constants";
 import type { AddVariantDialogProps } from "@/features/products/types/add-variant-dialog.types";
 import type { VariantSelection } from "@/features/products/types/add-variant.types";
 import { addVariantCombination } from "@/features/products/utils/add-variant-combination";
-import { Label } from "@/features/shadcn/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
 
 /**
  * Add one variant on its own: a value of each option (or a new one), and only that combination is
@@ -79,61 +72,56 @@ export function AddVariantDialog({ open, onOpenChange, state, trackInventory, on
           <DialogTitle>{t("addVariantTitle")}</DialogTitle>
           <DialogDescription>{t("addVariantDescription")}</DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <div className="space-y-4">
-          {state.options.map((option) => (
-            <div key={option.id} className="space-y-1.5">
-              <Label className="text-sm">{option.name}</Label>
-              <Select
-                value={picks[option.id] ?? ""}
-                onValueChange={(value) => setPicks((previous) => ({ ...previous, [option.id]: value }))}
-              >
-                <SelectTrigger aria-label={option.name}>
-                  <SelectValue placeholder={t("addVariantPickPlaceholder")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {option.values.map((value) => (
-                    <SelectItem key={value.id} value={value.id}>
-                      {value.value}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value={ADD_VARIANT_NEW_VALUE}>{t("addVariantNewValueOption")}</SelectItem>
-                </SelectContent>
-              </Select>
-              {picks[option.id] === ADD_VARIANT_NEW_VALUE && (
-                <InputField
-                  label={t("addVariantNewValueLabel", { option: option.name })}
-                  hideLabel
-                  placeholder={t("addVariantNewValuePlaceholder")}
-                  value={typed[option.id] ?? ""}
-                  onChange={(event) => setTyped((previous) => ({ ...previous, [option.id]: event.target.value }))}
-                  autoFocus
+          <div className="space-y-4">
+            {state.options.map((option) => (
+              <div key={option.id} className="space-y-1.5">
+                <SelectField
+                  label={option.name}
+                  value={picks[option.id] ?? ""}
+                  onChange={(value) => setPicks((previous) => ({ ...previous, [option.id]: value }))}
+                  placeholder={t("addVariantPickPlaceholder")}
+                  options={[
+                    ...option.values.map((value) => ({ value: value.id, label: value.value })),
+                    { value: ADD_VARIANT_NEW_VALUE, label: t("addVariantNewValueOption") },
+                  ]}
                 />
-              )}
-            </div>
-          ))}
-        </div>
+                {picks[option.id] === ADD_VARIANT_NEW_VALUE && (
+                  <InputField
+                    label={t("addVariantNewValueLabel", { option: option.name })}
+                    hideLabel
+                    placeholder={t("addVariantNewValuePlaceholder")}
+                    value={typed[option.id] ?? ""}
+                    onChange={(event) => setTyped((previous) => ({ ...previous, [option.id]: event.target.value }))}
+                    autoFocus
+                  />
+                )}
+              </div>
+            ))}
+          </div>
 
-        <div className="min-h-10 space-y-1 text-sm">
-          {result.ok && (
-            <p className="text-foreground">{t("addVariantPreview", { label: result.added.attributeCombination })}</p>
-          )}
-          {!result.ok && result.reason === "duplicate" && (
-            <p role="alert" className="text-destructive">
-              {t("addVariantDuplicate", { label: pickedLabel })}
-            </p>
-          )}
-          {addsNewValue && <p className="text-xs text-muted-foreground">{t("addVariantLeftOutNote")}</p>}
-        </div>
+          <div className="min-h-10 space-y-1 text-sm">
+            {result.ok && (
+              <Text size="inherit" tone="foreground">{t("addVariantPreview", { label: result.added.attributeCombination })}</Text>
+            )}
+            {!result.ok && result.reason === "duplicate" && (
+              <Text role="alert" size="inherit" tone="destructive">
+                {t("addVariantDuplicate", { label: pickedLabel })}
+              </Text>
+            )}
+            {addsNewValue && <Text size="caption">{t("addVariantLeftOutNote")}</Text>}
+          </div>
 
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
-            {t("cancelButton")}
-          </Button>
-          <Button type="button" disabled={!result.ok} onClick={handleConfirm}>
-            {t("addVariantConfirm")}
-          </Button>
-        </DialogFooter>
+          <DialogFormFooter
+            submit="create"
+            submitLabel={t("addVariantConfirm")}
+            onSubmit={handleConfirm}
+            submitDisabled={!result.ok}
+            cancelLabel={t("cancelButton")}
+            onCancel={() => handleOpenChange(false)}
+          />
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

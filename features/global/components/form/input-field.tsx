@@ -2,9 +2,17 @@
 
 import { EyeIcon, EyeOffIcon, InfoIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
+import { RequiredMark } from "@/features/global/components/form/required-mark";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
+import { FIELD_HEIGHT_CLASSNAME, FIELD_RADIUS_CLASSNAME, FIELD_SURFACE_CLASSNAME } from "@/features/global/constants/form-field.constants";
 import { type InputFieldProps } from "@/features/global/types/form";
 import { sanitizeNumericInput } from "@/features/global/utils/sanitize-numeric-input";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
@@ -22,11 +30,6 @@ import {
   InputGroupText,
 } from "@/features/shadcn/components/ui/input-group";
 import { Textarea } from "@/features/shadcn/components/ui/textarea";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
 
 /**
@@ -92,8 +95,13 @@ export function InputField({
   className,
   inputClassName,
   maxLength,
+  min,
   max,
   autoFocus = false,
+  onKeyDown,
+  inputRef,
+  variant = "default",
+  errorMessage,
   as = "input",
   minHeight,
   rows,
@@ -103,6 +111,8 @@ export function InputField({
   const control = context?.control || undefined;
   const backupControl = useForm().control;
   const [showPassword, setShowPassword] = useState(false);
+  // Links the label to the input when there is no form field name to use as the id (controlled mode)
+  const controlledId = useId();
 
   // Cleans what was typed before it leaves the field (the form, or the `onChange` of the parent)
   const filterNumeric = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -126,51 +136,59 @@ export function InputField({
     const resolvedAriaLabel = ariaLabel ?? (hideLabel ? label : undefined);
 
     return (
-      <Field>
+      <Field data-invalid={Boolean(errorMessage)}>
         {!hideLabel && (
-          <FieldLabel>
+          <FieldLabel htmlFor={controlledId}>
             {label}
-            {isRequired && <span className="text-red-500">*</span>}
+            {isRequired && <RequiredMark />}
           </FieldLabel>
         )}
         {isTextarea ? (
           <Textarea
+            id={controlledId}
             placeholder={placeholder}
             value={value ?? ""}
             aria-label={resolvedAriaLabel}
+            aria-invalid={Boolean(errorMessage) || undefined}
             disabled={disabled}
             readOnly={readOnly}
             maxLength={maxLength}
             autoFocus={autoFocus}
             onChange={handleControlledChange}
-            className={cn("bg-card", inputClassName)}
+            onKeyDown={onKeyDown}
+            className={cn("bg-card", variant === "surface" && FIELD_SURFACE_CLASSNAME, FIELD_RADIUS_CLASSNAME, inputClassName)}
             style={minHeight ? { minHeight } : undefined}
             rows={rows}
             tabIndex={readOnly ? -1 : 0}
           />
         ) : (
-          <InputGroup className={cn( disabled && "bg-card/50 cursor-not-allowed", className, "bg-card!")}>
+          <InputGroup className={cn(FIELD_RADIUS_CLASSNAME, FIELD_HEIGHT_CLASSNAME, disabled && "bg-card/50 cursor-not-allowed", className, variant === "surface" ? FIELD_SURFACE_CLASSNAME : "bg-card!")}>
             {startIcon && <InputGroupAddon>{startIcon}</InputGroupAddon>}
             {startText && <InputGroupText className="pl-2">{startText}</InputGroupText>}
             <InputGroupInput
+              id={controlledId}
               placeholder={placeholder}
               value={value ?? ""}
               type={showPassword ? "text" : type}
               aria-label={resolvedAriaLabel}
+              aria-invalid={Boolean(errorMessage) || undefined}
               disabled={disabled}
               readOnly={readOnly}
               inputMode={inputMode}
               maxLength={maxLength}
+              min={min}
               max={max}
               autoFocus={autoFocus}
+              ref={inputRef}
               onChange={handleControlledChange}
+              onKeyDown={onKeyDown}
               className={inputClassName}
               tabIndex={readOnly ? -1 : 0}
             />
             {endText && <InputGroupText className="pr-2">{endText}</InputGroupText>}
             {endIcon && <InputGroupAddon align="inline-end">{endIcon}</InputGroupAddon>}
             {type === "password" && (
-              <InputGroupAddon align="inline-end">
+              <InputGroupAddon align="inline-end" className="has-[>button]:mr-0">
                 <InputGroupButton
                   variant="ghost"
                   aria-label={t("global.form.togglePasswordVisibility")}
@@ -182,7 +200,7 @@ export function InputField({
               </InputGroupAddon>
             )}
             {tooltip && (
-              <InputGroupAddon align="inline-end">
+              <InputGroupAddon align="inline-end" className="has-[>button]:mr-0">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <InputGroupButton
@@ -194,7 +212,7 @@ export function InputField({
                     </InputGroupButton>
                   </TooltipTrigger>
                   <TooltipContent className="max-w-xs">
-                    <p>{tooltip}</p>
+                    <Text size="inherit" tone="inherit">{tooltip}</Text>
                   </TooltipContent>
                 </Tooltip>
               </InputGroupAddon>
@@ -202,6 +220,7 @@ export function InputField({
           </InputGroup>
         )}
         {description && <FieldDescription>{description}</FieldDescription>}
+        {errorMessage && <FieldError errors={[{ message: errorMessage }]} />}
       </Field>
     );
   }
@@ -230,7 +249,7 @@ export function InputField({
             {!hideLabel && (
               <FieldLabel htmlFor={field.name}>
                 {label}
-                {isRequired && <span className="text-red-500">*</span>}
+                {isRequired && <RequiredMark />}
               </FieldLabel>
             )}
             {isTextarea ? (
@@ -245,6 +264,8 @@ export function InputField({
                 ref={field.ref as React.Ref<HTMLTextAreaElement>}
                 className={cn(
                   "bg-card",
+                  variant === "surface" && FIELD_SURFACE_CLASSNAME,
+                  FIELD_RADIUS_CLASSNAME,
                   readOnly && "cursor-pointer focus-visible:ring-0",
                   inputClassName,
                   className
@@ -262,6 +283,9 @@ export function InputField({
               <InputGroup
                 className={cn(
                   "bg-card",
+                  variant === "surface" && FIELD_SURFACE_CLASSNAME,
+                  FIELD_RADIUS_CLASSNAME,
+                  FIELD_HEIGHT_CLASSNAME,
                   disabled && "bg-background/50 cursor-not-allowed",
                   className
                 )}
@@ -290,6 +314,7 @@ export function InputField({
                   readOnly={readOnly}
                   inputMode={inputMode}
                   maxLength={maxLength}
+                  min={min}
                   max={max}
                   onChange={handleChange}
                   tabIndex={readOnly ? -1 : 0}
@@ -326,7 +351,7 @@ export function InputField({
                             </InputGroupButton>
                           </TooltipTrigger>
                       <TooltipContent className="max-w-xs">
-                        <p>{tooltip}</p>
+                        <Text size="inherit" tone="inherit">{tooltip}</Text>
                       </TooltipContent>
                     </Tooltip>
                   </InputGroupAddon>

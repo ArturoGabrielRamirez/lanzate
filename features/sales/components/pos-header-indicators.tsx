@@ -4,6 +4,7 @@ import { Camera, Usb, Wifi } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
+import { useConnectivity } from '@/features/offline/hooks/use-connectivity'
 import type { ConnectionStatus } from '@/features/sales/types/pos.types'
 import { cn } from '@/features/shadcn/utils/cn'
 
@@ -50,23 +51,14 @@ function Indicator({ icon, status, label }: IndicatorProps) {
 
 export function PosHeaderIndicators() {
   const t = useTranslations('store.sales.pos')
-  const [networkStatus, setNetworkStatus] = useState<ConnectionStatus>('disconnected')
+  // Same source as the global indicator: the browser's network plus the ping to the server (spec 4.10)
+  const { status: connectivity } = useConnectivity()
+  const networkStatus: ConnectionStatus =
+    connectivity === 'online' ? 'connected' : connectivity === 'unreachable' ? 'warning' : 'disconnected'
   const [cameraStatus, setCameraStatus] = useState<ConnectionStatus>('disconnected')
   // USB HID detection is not available without WebUSB API permissions.
   // Show 'warning' (amber) as an ambient state — scanner present but not verified.
   const [usbStatus] = useState<ConnectionStatus>('warning')
-
-  useEffect(() => {
-    setNetworkStatus(navigator.onLine ? 'connected' : 'disconnected')
-    const handleOnline = () => setNetworkStatus('connected')
-    const handleOffline = () => setNetworkStatus('disconnected')
-    window.addEventListener('online', handleOnline)
-    window.addEventListener('offline', handleOffline)
-    return () => {
-      window.removeEventListener('online', handleOnline)
-      window.removeEventListener('offline', handleOffline)
-    }
-  }, [])
 
   useEffect(() => {
     if (!navigator.mediaDevices?.enumerateDevices) return

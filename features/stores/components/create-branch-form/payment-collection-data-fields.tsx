@@ -4,6 +4,7 @@ import { OrderPaymentMethod } from "@prisma/client";
 import { useTranslations } from "next-intl";
 
 import { InputField } from "@/features/global/components/form";
+import { Text } from "@/features/global/components/typography/text/text";
 import type { PaymentCollectionDataFieldsProps } from "@/features/stores/types/branch-payment-methods.types";
 
 /**
@@ -26,7 +27,7 @@ export function PaymentCollectionDataFields({
     if (method === OrderPaymentMethod.TRANSFER) {
         return (
             <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">{t("title")}</p>
+                <Text size="caption" weight="medium">{t("title")}</Text>
                 <InputField
                     label={t("alias.label")}
                     value={config.alias ?? ""}
@@ -70,7 +71,7 @@ export function PaymentCollectionDataFields({
     // MERCADOPAGO
     return (
         <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">{t("title")}</p>
+            <Text size="caption" weight="medium">{t("title")}</Text>
             <InputField
                 label={t("aliasMp.label")}
                 value={config.aliasMp ?? ""}

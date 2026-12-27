@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { AskNaviButton } from '@/features/guide/components/ask-navi-button';
 import type { GuideItemProps } from '@/features/guide/types/guide.types';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible';
@@ -32,7 +33,7 @@ export function GuideItem({ item, open, onToggle }: GuideItemProps) {
 
       <CollapsibleContent>
         <div className="px-4 pb-3 flex flex-col gap-2">
-          <p className="text-sm text-muted-foreground">{item.answer}</p>
+          <Text size="xs">{item.answer}</Text>
           {item.links && item.links.length > 0 && (
             <div className="flex flex-wrap gap-2 pt-1">
               {item.links.map((link) => (

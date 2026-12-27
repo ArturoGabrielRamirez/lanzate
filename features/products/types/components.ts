@@ -4,16 +4,13 @@
  * All component and page prop types for the products feature.
  */
 
+import type { BreadcrumbEntry } from "@/features/global/types/breadcrumb.types";
 import type { ItemIconVariant } from "@/features/global/types/item.types";
-import type { BreadcrumbEntry } from "@/features/global/types/page-header.types";
 import type {
   BranchInfo,
   VariantWithInventory,
 } from "@/features/products/types/inventory.types";
-import type {
-  ProductDetail,
-  VariantWithRelations,
-} from "@/features/products/types/product-detail.types";
+import type { ProductDetail } from "@/features/products/types/product-detail.types";
 import type {
   AdminProductDetail,
   AdminProductVariant,
@@ -25,14 +22,10 @@ import type {
   ProductSalesStats,
 } from "@/features/products/types/product-sales.types";
 import type { ProductTimelineItem } from "@/features/products/types/product-timeline.types";
-import type {
-  ProductListItem,
-  ProductReviewWithUser,
-} from "@/features/products/types/product.types";
+import type { ProductListItem } from "@/features/products/types/product.types";
 
 import type {
   AccountType,
-  AttributeType,
   Product,
   ProductImage,
   ProductVariant,
@@ -41,19 +34,6 @@ import type { ReactNode } from "react";
 // ---------------------------------------------------------------------------
 // Admin product detail props
 // ---------------------------------------------------------------------------
-
-/**
- * Minimal serialized variant for storefront card/grid props.
- * Compatible with both stores' SerializedVariant and products' SerializedProductVariant.
- */
-type StorefrontVariant = Omit<
-  ProductVariant,
-  "price" | "promotionalPrice" | "cost"
-> & {
-  price: number;
-  promotionalPrice: number | null;
-  cost: number | null;
-};
 
 /**
  * Raw URL search params shape used by server components.
@@ -133,6 +113,9 @@ export interface ProductListContainerProps {
   products: ProductListItem[];
   /** Total number of products for pagination */
   total: number;
+  /** Effective page (already clamped by the server) and page size */
+  page: number;
+  pageSize: number;
   /** Total number of products in the store ignoring filters (quota checks) */
   totalAll: number;
   /** Store ID for the current store */
@@ -187,13 +170,24 @@ export interface InventoryTransferRowProps {
 }
 
 /**
- * Props for ProductCardDefault component
- *
- * Card (grid mode) for displaying a product summary.
+ * What the dialog was opened from. Whichever dimension is named here (the
+ * variant, or the source branch) is fixed and rendered as a locked field —
+ * everything else stays an interactive picker.
  */
-export interface ProductCardDefaultProps {
-  product: ProductListItem;
-  subdomain: string;
+export type TransferStockContext =
+  | { type: "variant"; variantId: string; variantLabel: string; defaultSourceBranchId?: string }
+  | { type: "product"; product: ProductListItem }
+  | { type: "branch"; branchId: string; branchName: string };
+
+export interface TransferStockDialogProps {
+  storeId: string;
+  context: TransferStockContext;
+  /** Custom trigger button (uncontrolled mode) */
+  trigger?: ReactNode;
+  onTransferComplete?: () => void;
+  /** Controlled open state — when provided, DialogTrigger is not rendered */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -219,79 +213,16 @@ export interface ProductCardRowProps {
   canManageStock?: boolean;
 }
 
-// ---------------------------------------------------------------------------
-// Storefront / listing props
-// ---------------------------------------------------------------------------
-
-/**
- * Props for ProductCard component
- *
- * Card displaying a product with image, name, price, and cart button.
- */
-export interface ProductCardProps {
-  product: Product & {
-    images?: ProductImage[];
-    variants?: StorefrontVariant[];
-    hasActiveCampaign?: boolean;
-  };
-  storeSubdomain: string;
-}
-
-/**
- * Props for ProductGrid component
- *
- * Responsive grid layout for displaying product cards.
- */
-export interface ProductGridProps {
-  products: (Product & {
-    images?: ProductImage[];
-    variants?: StorefrontVariant[];
-  })[];
-  storeSubdomain: string;
-  emptyMessage?: string;
-}
-
 /**
  * Props for ProductFilters component
  */
 export interface ProductFiltersProps {
-  className?: string;
   storeId?: string;
   /** Optional account type for AddProductButtonGate limit checking */
   accountType?: AccountType;
   /** Optional current product count for AddProductButtonGate limit checking */
   currentProductCount?: number;
   canCreate?: boolean;
-}
-
-/**
- * Props for ProductSortSelect component
- *
- * Dropdown for sorting products
- */
-export interface ProductSortSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-}
-
-export interface ProductStatusSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-}
-
-/**
- * Props for ProductPagination component
- */
-export interface ProductPaginationProps {
-  currentPage: number;
-  pageSize: number;
-  totalItems: number;
-  isLoading?: boolean;
-  onPageChange: (page: number) => void;
-  onPageSizeChange: (pageSize: string) => void;
-  isPending?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -309,54 +240,6 @@ export interface ProductImageGalleryProps {
   className?: string;
   /** Aspect ratio for the main image display. Defaults to "square". */
   aspectRatio?: "square" | "video";
-}
-
-/**
- * Props for VariantSelector component
- *
- * Client component for selecting product variants
- */
-export interface VariantSelectorProps {
-  variants: VariantWithRelations[];
-  onVariantChange: (variant: VariantWithRelations) => void;
-  className?: string;
-}
-
-/**
- * Props for VariantOption component
- *
- * Individual option within variant selector
- */
-export interface VariantOptionProps {
-  value: string;
-  selected: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  type?: AttributeType;
-}
-
-/**
- * Props for ProductReviews component
- *
- * Component for displaying product reviews
- */
-export interface ProductReviewsProps {
-  productId: string;
-  initialReviews?: ProductReviewWithUser[];
-  averageRating?: number;
-  totalReviews?: number;
-  className?: string;
-}
-
-/**
- * Props for ReviewSummary component
- *
- * Shows average rating and review count
- */
-export interface ReviewSummaryProps {
-  averageRating: number;
-  totalReviews: number;
-  className?: string;
 }
 
 /**
@@ -402,11 +285,38 @@ export interface ProductAdminDetailContentProps {
   tracksExpiry: boolean;
   /** Whether the current user is the store owner or holds `can_approve_batch_adjustments` — gates Approve/Resolve-hold buttons in the batches tab */
   isOwnerOrAdmin: boolean;
+  /** True when this is the only product of the store: the page shows the product vs variant notice. */
+  isFirstProduct?: boolean;
+  /** Whether the user can edit products (the first-product notice offers to add variants). */
+  canEdit?: boolean;
+  canManageStock?: boolean;
+}
+
+/** Props for the first-time dialog of "Create product" (product vs variant, in two tabs). */
+export interface ProductModelDialogProps {
+  open: boolean;
+  /** Called by every way of closing it: writes the "seen" flag. */
+  onDismiss: () => void;
+  /** Opens the create product dialog; runs after the guide has closed. */
+  onStart: () => void;
+}
+
+/** Props for the product vs variant notice of the detail page of the store's first product. */
+export interface ProductCreatedCalloutProps {
+  isFirstProduct: boolean;
+  productId: string;
+  storeId: string;
+  subdomain: string;
+  /** Whether the user can edit the product: without it the notice has no "add variants" action. */
+  canEdit?: boolean;
+  canManageStock?: boolean;
 }
 
 /** Props for the call to action of the batches tab of a product that does not track expiry yet. */
 export interface BatchTabEnableStateProps {
   productId: string;
+  /** Store subdomain: the activation preview and the lots wizard are asked for through it. */
+  subdomain: string;
 }
 
 /**
@@ -417,6 +327,7 @@ export interface ProductAdminDetailTabsProps {
   batchesContent?: ReactNode;
   tracksExpiry?: boolean;
   productId: string;
+  subdomain: string;
 }
 
 /**
@@ -460,7 +371,6 @@ export interface MetaItemProps {
 }
 
 export interface ProductPricingCardProps {
-  product: Pick<AdminProductDetail, "priceRange" | "variants" | "totalStock" | "hasTrackedStock" | "unlimitedVariantCount" | "branchCount" | "storeBranchCount" | "lowStockVariantCount" | "outOfStockVariantCount">;
   salesStats: ProductSalesStats | null;
 }
 
@@ -470,20 +380,6 @@ export interface ProductPricingChangeBadgeProps {
 
 export interface ProductSalesChartProps {
   data: DaySales[];
-}
-
-export interface ProductInventoryCardProps {
-  product: Pick<
-    AdminProductDetail,
-    | "trackInventory"
-    | "totalStock"
-    | "hasTrackedStock"
-    | "unlimitedVariantCount"
-    | "branchCount"
-    | "storeBranchCount"
-    | "lowStockVariantCount"
-    | "outOfStockVariantCount"
-  >;
 }
 
 export interface ProductVariantsSectionProps {
@@ -500,10 +396,15 @@ export interface ProductVariantsSectionProps {
 
 export interface VariantDetailsCardProps {
   variant: AdminVariantDetail;
-  subheaderSlot: ReactNode;
+  subheaderSlot?: ReactNode;
   subdomain: string;
   /** The user can manage stock: only then do the branch rows get the pencil that adjusts it. */
   canManageStock: boolean;
+}
+
+export interface VariantSummaryFetcherProps {
+  variantId: string;
+  subdomain: string;
 }
 
 export interface VariantDetailInfoFetcherProps {
@@ -730,15 +631,6 @@ export interface VariantAdminDetailLayoutProps {
 }
 
 /**
- * Props for ProductVariantSection component
- *
- * Client component that manages variant selection state and price display.
- */
-export interface ProductVariantSectionProps {
-  variants: VariantWithRelations[];
-}
-
-/**
  * Props for ProductActions component
  *
  * Component for product actions (add to cart, buy now, etc.)
@@ -753,6 +645,8 @@ export interface ProductActionsProps {
 
 export interface ProductExpiryToggleProps {
   productId: string;
+  /** Store subdomain: the activation preview and the lots wizard are asked for through it. */
+  subdomain: string;
   initialTracksExpiry: boolean;
   initialExpiryAlertDaysOverride: number | null;
 }

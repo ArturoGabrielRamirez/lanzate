@@ -1,14 +1,10 @@
 "use client";
 
-import { Building2, Clock, Handshake, Layers, Settings2 } from "lucide-react";
+import { Building2, Clock, Handshake, Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from "@/features/global/components/base-card";
 import { Item } from "@/features/global/components/item/item";
+import { SettingsSection } from "@/features/global/components/settings-section";
 import { ACCOUNT_PAYMENT_AVAILABLE } from "@/features/sales/constants/payment-methods";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 
@@ -24,20 +20,17 @@ export function PaymentsPaymentSettingsSkeleton() {
   const t = useTranslations("store.settings.payments.globalSettings");
 
   return (
-    <BaseCard variant="default" rounded="md" grainy divided>
-      <BaseCardHeader title={t("title")} description={t("description")} icon={<Settings2 />} />
-      <BaseCardContent className="flex flex-col gap-3">
+    <SettingsSection tag={t("tag")} title={t("title")} description={t("description")}>
         {items.map(({ key, Icon }) => (
           <Item
             key={key}
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<Icon />} iconVariant="primary"
+            variant="ghost" rounded="none" padding="none" size="sm"
+            icon={<Icon />} iconVariant="primary" iconSize="xs" iconRounded="control"
             label={t(`${key}.label`)}
             description={<Skeleton className="h-3 w-48 mt-0.5" />}
-            suffix={<Skeleton className="h-6 w-11 rounded-full" />}
+            suffix={<Skeleton className="h-5 w-10" />}
           />
         ))}
-      </BaseCardContent>
-    </BaseCard>
+    </SettingsSection>
   );
 }

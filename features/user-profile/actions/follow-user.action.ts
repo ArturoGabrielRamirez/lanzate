@@ -9,6 +9,7 @@ import {
   USER_PROFILE_ERROR_MESSAGES,
   USER_PROFILE_SUCCESS_MESSAGES,
 } from '@/features/user-profile/constants';
+import { PUBLIC_PROFILE_REVALIDATE_PATH } from '@/features/user-profile/constants/public-profile.constants';
 import { followUserSchema } from '@/features/user-profile/schemas';
 import { followUserService } from '@/features/user-profile/services';
 
@@ -22,9 +23,9 @@ export async function followUserAction(followingId: string) {
       throw new Error(USER_PROFILE_ERROR_MESSAGES.CANNOT_FOLLOW_SELF);
     }
 
-    const { follow, username } = await followUserService(dbUser.id, validatedFollowingId);
+    const { follow } = await followUserService(dbUser.id, validatedFollowingId);
 
-    revalidatePath(`/u/${username}`);
+    revalidatePath(PUBLIC_PROFILE_REVALIDATE_PATH, 'page');
 
     return formatSuccess(USER_PROFILE_SUCCESS_MESSAGES.FOLLOWED, follow);
   });

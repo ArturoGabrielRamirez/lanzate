@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 import { SiMercadopago } from 'react-icons/si';
 
+import { Text } from '@/features/global/components/typography/text/text';
 import { Reveal } from '@/features/landing/components/industrial/reveal';
 import { SectionShell } from '@/features/landing/components/industrial/section-shell';
 import type { BenefitsSectionProps } from '@/features/landing/types/industrial-landing.types';
@@ -21,7 +22,7 @@ export function BenefitsSection({ benefits }: BenefitsSectionProps) {
     <SectionShell id="beneficios" eyebrow={benefits.eyebrow}>
       <Reveal className="mb-12 max-w-2xl">
         <h2 className="text-balance text-3xl font-semibold text-foreground md:text-4xl">{benefits.title}</h2>
-        <p className="mt-3 text-muted-foreground">{benefits.subtitle}</p>
+        <Text size="inherit" tone="muted" className="mt-3">{benefits.subtitle}</Text>
       </Reveal>
 
       <div className="divide-y divide-border border-y border-border">
@@ -72,11 +73,11 @@ function SpecRow({
           <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-border bg-muted">
             <Icon className="h-5 w-5 text-primary" />
           </div>
-          <span className="font-mono text-sm text-muted-foreground">{index}</span>
+          <Text as="span" size="xs" mono>{index}</Text>
         </div>
         <div>
           <h3 className="text-lg font-semibold text-foreground">{title}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          <Text size="xs" className="mt-1">{description}</Text>
         </div>
         <div className="flex items-center">{children}</div>
       </div>
@@ -101,7 +102,7 @@ function PaymentReadout({ caption, readout }: { caption: string; readout: string
         </motion.span>
       </div>
       <div className="flex flex-col gap-0.5">
-        <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{caption}</span>
+        <Text as="span" size="eyebrow">{caption}</Text>
         <motion.span
           initial={{ opacity: 0.4 }}
           animate={{ opacity: approved ? 1 : 0.4 }}
@@ -127,7 +128,7 @@ function BarcodeReadout({ caption, readout }: { caption: string; readout: string
         />
       </div>
       <div className="flex flex-col gap-0.5">
-        <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{caption}</span>
+        <Text as="span" size="eyebrow">{caption}</Text>
         <motion.span
           initial={{ opacity: 0.4 }}
           animate={{ opacity: scanned ? 1 : 0.4 }}
@@ -150,7 +151,7 @@ function DeviceChecklist({ caption, labels }: { caption: string; labels: string[
       viewport={{ once: true, margin: '-60px' }}
       variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.22, delayChildren: 0.1 } } }}
     >
-      <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{caption}</span>
+      <Text as="span" size="eyebrow">{caption}</Text>
       {labels.map((label) => (
         <motion.div
           key={label}
@@ -170,7 +171,7 @@ function DeviceChecklist({ caption, labels }: { caption: string; labels: string[
           >
             <Check className="h-3 w-3" strokeWidth={3} />
           </motion.span>
-          <span className="font-mono text-sm text-foreground">{label}</span>
+          <Text as="span" size="xs" mono tone="foreground">{label}</Text>
         </motion.div>
       ))}
     </motion.div>
@@ -182,7 +183,7 @@ function DomainTypewriter({ caption, preview }: { caption: string; preview: stri
 
   return (
     <div className="flex w-full flex-col gap-1.5 border border-border bg-muted p-3">
-      <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{caption}</span>
+      <Text as="span" size="eyebrow">{caption}</Text>
       <motion.div
         className="font-mono text-sm text-foreground"
         initial="hidden"
@@ -224,8 +225,8 @@ function SyncGauge({
   return (
     <div className="flex w-full flex-col gap-2 border border-border bg-muted p-3">
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{caption}</span>
-        <span className="font-mono text-xs text-foreground">{synced ? onlineLabel : offlineLabel}</span>
+        <Text as="span" size="eyebrow">{caption}</Text>
+        <Text as="span" size="caption" mono tone="foreground">{synced ? onlineLabel : offlineLabel}</Text>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
         <motion.div

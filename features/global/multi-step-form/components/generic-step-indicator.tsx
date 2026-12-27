@@ -63,6 +63,7 @@ export function GenericStepIndicator({
         disabled && "cursor-not-allowed opacity-50",
       )}
     >
+      {/* The element global Item renders into (asChild): the look is Item's, this only carries the click and disabled */}
       <button
         type="button"
         onClick={() => !disabled && onStepClick?.(step)}

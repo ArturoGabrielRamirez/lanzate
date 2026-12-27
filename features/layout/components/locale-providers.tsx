@@ -21,7 +21,12 @@ export function LocaleProviders({ locale, messages, children }: LocaleProvidersP
         <ThemeProvider>
           <NextIntlClientProvider locale={locale} messages={messages as AbstractIntlMessages}>
             {children}
-            <Toaster richColors={true} closeButton position="top-center" />
+            <Toaster
+              richColors={true}
+              closeButton
+              position="top-center"
+              swipeDirections={['top', 'left', 'right']}
+            />
           </NextIntlClientProvider>
         </ThemeProvider>
       </ProgressBar>

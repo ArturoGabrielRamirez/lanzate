@@ -28,12 +28,12 @@ export function OrderDetailRowShell({
   const renderedSubtitle = subtitle
     ? React.isValidElement(subtitle)
       ? (
-        <Text asChild size="xs" className="font-mono text-muted-foreground hidden sm:block">
+        <Text asChild size="xs" mono className="hidden sm:block">
           {subtitle}
         </Text>
       )
       : (
-        <Text size="xs" className="font-mono text-muted-foreground hidden sm:block">
+        <Text size="xs" mono className="hidden sm:block">
           {subtitle}
         </Text>
       )

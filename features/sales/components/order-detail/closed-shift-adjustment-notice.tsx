@@ -4,6 +4,8 @@ import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { formatShiftOpenedAt } from '@/features/cash-registers/utils/format-shift-opened-at';
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { Text } from '@/features/global/components/typography/text/text';
 import type { ClosedShiftAdjustmentNoticeProps } from '@/features/sales/types/order-detail.types';
 
 /**
@@ -18,13 +20,13 @@ export function ClosedShiftAdjustmentNotice({ shift }: ClosedShiftAdjustmentNoti
   const date = formatShiftOpenedAt(shift.openedAt);
 
   return (
-    <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-      <p className="text-sm text-amber-800 dark:text-amber-300">
+    <BaseSurface variant="warning" padding="sm" rounded="control" role="status" className="flex gap-2">
+      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" />
+      <Text size="xs" tone="warning">
         {shift.cashierName
           ? t('closedShiftAdjustment', { cashier: shift.cashierName, date })
           : t('closedShiftAdjustmentNoCashier', { register: shift.registerName, date })}
-      </p>
-    </div>
+      </Text>
+    </BaseSurface>
   );
 }

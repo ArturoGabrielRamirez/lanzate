@@ -15,6 +15,7 @@ export function OrderDetailEmptyState({
       icon={icon}
       title={text}
       iconVariant="muted"
+      rounded="control"
       className={className}
     />
   );

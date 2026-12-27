@@ -3,8 +3,9 @@
 import { Flag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { Badge } from '@/features/global/components/badge/badge';
+import { StatusBadge } from '@/features/global/components/status-badge/status-badge';
 import { LotUnderReviewBadge } from '@/features/product-expiry/components/lot-under-review-badge';
+import { BATCH_REPORT_PENDING_TONE } from '@/features/product-expiry/constants/expiry-status-tone.constants';
 import type { BatchReportChipProps } from '@/features/product-expiry/types/batch-report-state.types';
 import { getBatchReportState } from '@/features/product-expiry/utils/get-batch-report-state';
 import { blocksSales } from '@/features/product-expiry/utils/lot-under-review';
@@ -24,9 +25,9 @@ export function BatchReportChip({ batch }: BatchReportChipProps) {
   if (blocksSales(pending.type)) return <LotUnderReviewBadge adjustments={batch.adjustments} />;
 
   return (
-    <Badge size="sm" variant="info">
+    <StatusBadge tone={BATCH_REPORT_PENDING_TONE}>
       <Flag className="size-3" />
       {t('reportState.pending')}
-    </Badge>
+    </StatusBadge>
   );
 }

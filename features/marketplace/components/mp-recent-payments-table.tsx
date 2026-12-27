@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
+import { Text } from '@/features/global/components/typography/text/text';
 import { PAYMENT_STATUS_BADGE_VARIANT } from '@/features/marketplace/constants/mp-account-dashboard.constants';
 import type { MpRecentPaymentsTableProps } from '@/features/marketplace/types/components';
 import type { PaymentStatusBadgeVariant } from '@/features/marketplace/types/components';
@@ -14,7 +15,7 @@ export function MpRecentPaymentsTable({ payments }: MpRecentPaymentsTableProps) 
       <BaseCardHeader title={t('title')} />
       <BaseCardContent>
         {payments.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-4">{t('empty')}</p>
+          <Text size="xs" align="center" className="py-4">{t('empty')}</Text>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

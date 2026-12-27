@@ -1,5 +1,6 @@
 import { Mail } from 'lucide-react';
 
+import { Text } from '@/features/global/components/typography/text/text';
 import ContactImg from '@/features/landing/assets/contact.svg';
 import { ContactForm } from '@/features/landing/components/contact-form';
 import { Exhibit } from '@/features/landing/components/industrial/exhibit';
@@ -20,7 +21,7 @@ export function ContactSection({ contact }: { contact: IndustrialLandingContent[
               {contact.titleAfter ? ' ' : ''}
               {contact.titleAfter}
             </h2>
-            <p className="mt-3 max-w-sm text-muted-foreground">{contact.subtitle}</p>
+            <Text size="inherit" tone="muted" className="mt-3 max-w-sm">{contact.subtitle}</Text>
 
             <div className="mt-8 flex items-center gap-2 border-t border-border pt-6 font-mono text-sm text-foreground">
               <Mail className="h-4 w-4 text-primary" />
@@ -35,7 +36,7 @@ export function ContactSection({ contact }: { contact: IndustrialLandingContent[
 
         <Reveal delay={0.15} className="border border-border bg-muted p-6">
           <h3 className="text-lg font-semibold text-foreground">{contact.formTitle}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{contact.formDescription}</p>
+          <Text size="xs" className="mt-1">{contact.formDescription}</Text>
           <ContactForm className="mt-6" />
         </Reveal>
       </div>

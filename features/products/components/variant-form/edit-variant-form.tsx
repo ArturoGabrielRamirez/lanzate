@@ -16,15 +16,12 @@ import {
   Weight,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useTransition } from "react";
-import { FormProvider, useForm, type Resolver } from "react-hook-form";
-import { toast } from "sonner";
+import { useForm, type Resolver } from "react-hook-form";
 
 import { Badge } from "@/features/global/components/badge/badge";
-import { Button } from "@/features/global/components/button/button";
-import { CancelButton } from "@/features/global/components/button/cancel-button";
 import { Container } from "@/features/global/components/container";
 import { InputField, NumberField } from "@/features/global/components/form";
+import { Form } from "@/features/global/components/form/Form";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import { Text } from "@/features/global/components/typography/text/text";
 import { updateVariantAction } from "@/features/products/actions/update-variant.action";
@@ -50,7 +47,6 @@ export function EditVariantForm({
 }: EditVariantFormProps) {
   const t = useTranslations("products.editVariant");
   const tForm = useTranslations("global.form");
-  const [isPending, startTransition] = useTransition();
 
   const methods = useForm<EditVariantFormState>({
     resolver: yupResolver(editVariantSchema) as Resolver<EditVariantFormState>,
@@ -76,54 +72,53 @@ export function EditVariantForm({
     mode: "onChange",
   });
 
-  const { handleSubmit, setValue, watch } = methods;
+  const { setValue, watch } = methods;
 
-  const onSubmit = (data: EditVariantFormState) => {
-    startTransition(async () => {
-      const result = await updateVariantAction(variant.id, storeId, {
-        sku: data.sku,
-        price: data.price,
-        cost: data.cost ?? null,
-        barcode: data.barcode || null,
-        ...(variant.isDigital
-          ? {
-              downloadUrl: data.downloadUrl || null,
-              fileName: data.fileName || null,
-              fileType: data.fileType || null,
-              fileSize: data.fileSize ?? null,
-              downloadLimit: data.downloadLimit ?? null,
-            }
-          : {
-              weight: data.weight ?? null,
-              weightUnit: data.weight != null ? data.weightUnit : null,
-              width: data.width ?? null,
-              widthUnit: data.width != null ? data.widthUnit : null,
-              height: data.height ?? null,
-              heightUnit: data.height != null ? data.heightUnit : null,
-              depth: data.depth ?? null,
-              depthUnit: data.depth != null ? data.depthUnit : null,
-            }),
-      });
-
-      if (result.hasError) {
-        toast.error(t("error"));
-        return;
-      }
-
-      toast.success(t("success"));
-      onSuccess();
+  const submit = (data: EditVariantFormState) =>
+    updateVariantAction(variant.id, storeId, {
+      sku: data.sku,
+      price: data.price,
+      cost: data.cost ?? null,
+      barcode: data.barcode || null,
+      ...(variant.isDigital
+        ? {
+            downloadUrl: data.downloadUrl || null,
+            fileName: data.fileName || null,
+            fileType: data.fileType || null,
+            fileSize: data.fileSize ?? null,
+            downloadLimit: data.downloadLimit ?? null,
+          }
+        : {
+            weight: data.weight ?? null,
+            weightUnit: data.weight != null ? data.weightUnit : null,
+            width: data.width ?? null,
+            widthUnit: data.width != null ? data.widthUnit : null,
+            height: data.height ?? null,
+            heightUnit: data.height != null ? data.heightUnit : null,
+            depth: data.depth ?? null,
+            depthUnit: data.depth != null ? data.depthUnit : null,
+          }),
     });
-  };
 
   return (
-    <FormProvider {...methods}>
-      <Container>
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
-
+    <Container>
+      <Form<EditVariantFormState>
+        methods={methods}
+        className="gap-5"
+        formAction={submit}
+        successMessage={t("success")}
+        onSuccess={onSuccess}
+        footer="dialog"
+        footerBleed={false}
+        submitAction="save"
+        contentButton={t("saveButton")}
+        cancelLabel={t("cancelButton")}
+        onCancel={onCancel}
+      >
           {/* Attribute combination — read-only identifier */}
           {variant.attributeCombination && (
             <div className="flex flex-col gap-1">
-              <Text size="xs" className="text-muted-foreground">
+              <Text size="xs" >
                 {t("variantLabel")}
               </Text>
               <Badge variant="secondary" className="w-fit text-sm font-medium">
@@ -176,7 +171,7 @@ export function EditVariantForm({
 
           {variant.isDigital ? (
             <div className="flex flex-col gap-3 border-t pt-4">
-              <Text size="sm" className="font-medium">
+              <Text size="sm" >
                 {t("digitalSectionTitle")}
               </Text>
 
@@ -225,7 +220,7 @@ export function EditVariantForm({
             </div>
           ) : (
             <div className="flex flex-col gap-3 border-t pt-4">
-              <Text size="sm" className="font-medium">
+              <Text size="sm" >
                 {t("physicalSectionTitle")}
               </Text>
 
@@ -300,22 +295,7 @@ export function EditVariantForm({
               </div>
             </div>
           )}
-
-          {/* Actions */}
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <CancelButton
-              type="button"
-              size="sm"
-              onClick={onCancel}
-              disabled={isPending}
-              label={t("cancelButton")}
-            />
-            <Button type="submit" size="sm" isLoading={isPending}>
-              {t("saveButton")}
-            </Button>
-          </div>
-        </form>
-      </Container>
-    </FormProvider>
+      </Form>
+    </Container>
   );
 }

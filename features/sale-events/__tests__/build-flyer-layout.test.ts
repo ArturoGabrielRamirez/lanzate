@@ -8,21 +8,21 @@
  *  4. Without a product image, the decorative panel is rendered instead
  */
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, mock, vi } from 'bun:test';
 
 // ─── Module mocks (must precede imports of the module under test) ─────────────
 
-vi.mock('satori', () => ({
+mock.module('satori', () => ({
   default: vi.fn().mockResolvedValue('<svg></svg>'),
 }));
 
-vi.mock('@resvg/resvg-js', () => ({
+mock.module('@resvg/resvg-js', () => ({
   Resvg: vi.fn().mockImplementation(() => ({
     render: vi.fn().mockReturnValue({ asPng: vi.fn().mockReturnValue(Buffer.from('fake')) }),
   })),
 }));
 
-vi.mock('node:fs', () => ({
+mock.module('node:fs', () => ({
   readFileSync: vi.fn().mockReturnValue(Buffer.from('fake-font')),
 }));
 

@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Badge } from '@/features/global/components/badge/badge'
 import { Button } from '@/features/global/components/button/button'
 import { IndustrialCard } from '@/features/global/components/industrial-card'
+import { Text } from '@/features/global/components/typography/text/text'
 import {
   ORDER_LIFECYCLE_BADGE_VARIANTS,
   ORDER_PAYMENT_BADGE_VARIANTS,
@@ -88,9 +89,9 @@ function PosLastOrderRow({ order, subdomain }: { order: PosLastOrder; subdomain:
         <span className="truncate text-xs text-foreground leading-tight">
           {order.customerName ?? tRow('unknownCustomer')}
         </span>
-        <span className="text-[10px] text-muted-foreground">
+        <Text as="span" size="2xs">
           {order.itemCount} {order.itemCount === 1 ? tRow('item') : tRow('items')}
-        </span>
+        </Text>
       </div>
 
       <div className="flex items-center gap-1 shrink-0">
@@ -102,17 +103,17 @@ function PosLastOrderRow({ order, subdomain }: { order: PosLastOrder; subdomain:
         <span className="text-xs font-semibold text-foreground">
           {formatCurrency(order.total, order.currency)}
         </span>
-        <span className="text-[10px] text-muted-foreground">
+        <Text as="span" size="2xs">
           {formatTimeAgo(order.createdAt, locale)}
-        </span>
+        </Text>
       </div>
     </div>
   )
 }
 
-function PosLastOrders({ storeId, subdomain, onViewMore, cashShiftId = null }: PosLastOrdersProps) {
+function PosLastOrders({ storeId, subdomain, onViewMore, cashShiftId = null, enabled = true }: PosLastOrdersProps) {
   const t = useTranslations('store.sales.pos')
-  const { lastOrders, isPending, refresh } = usePosLastOrders(storeId || null, cashShiftId)
+  const { lastOrders, isPending, refresh } = usePosLastOrders(storeId || null, cashShiftId, enabled)
 
   return (
     <IndustrialCard
@@ -147,8 +148,8 @@ function PosLastOrders({ storeId, subdomain, onViewMore, cashShiftId = null }: P
       className="w-full"
       contentClassName="p-3"
     >
-      {/* Skeletons only on the first load: the reload after each sale keeps the rows (the icon spins) */}
-      {isPending && lastOrders.length === 0 ? (
+      {/* Skeletons only on the first load (also while it has not started: `enabled` false): the reload after each sale keeps the rows (the icon spins) */}
+      {(!enabled || isPending) && lastOrders.length === 0 ? (
         <div className="flex flex-col">
           {Array(POS_LAST_ORDERS_COUNT).fill(null).map((_, i) => (
             <OrderRowSkeleton key={i} />

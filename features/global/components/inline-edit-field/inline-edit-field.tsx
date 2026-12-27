@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import { PopoverDrawer } from "@/features/global/components/popover-drawer/popover-drawer";
+import { Text } from "@/features/global/components/typography/text/text";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import type { InlineEditFieldProps, InlineEditFormProps } from "@/features/global/types/inline-edit-field.types";
 import { parseDecimalInput } from "@/features/global/utils/parse-decimal-input";
@@ -66,7 +67,7 @@ export function InlineEditField({ value, display, label, title, onSave, canEdit 
       {display}
       {isMobile ? (
         // No `closeLabel`: the panel has its own Cancel, a second close button would repeat it
-        <PopoverDrawer title={title} trigger={pencil}>
+        <PopoverDrawer title={title} description={t("description")} trigger={pencil}>
           {(close) => (
             <InlineEditForm layout="panel" value={value} label={label} min={min} max={max} onSave={onSave} onDone={close} />
           )}
@@ -141,9 +142,9 @@ function InlineEditForm({ value, label, min = 0, max, onSave, onDone, layout }: 
   );
 
   const errorText = error ? (
-    <p role="alert" className="text-xs text-destructive">
+    <Text role="alert" size="caption" tone="destructive">
       {error}
-    </p>
+    </Text>
   ) : null;
 
   if (layout === "panel") {

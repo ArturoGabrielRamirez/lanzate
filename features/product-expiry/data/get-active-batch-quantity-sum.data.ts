@@ -9,7 +9,6 @@
  */
 
 import { prisma } from '@/features/core';
-
 import type { PrismaTransactionClient } from '@/features/global/types';
 
 export async function getActiveBatchQuantitySumData(

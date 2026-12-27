@@ -1,20 +1,23 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertTriangle, Trash2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { Form, InputField, SelectField } from "@/features/global/components/form";
+import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { cancelOrderAction } from "@/features/sales/actions/cancel-order.action";
 import { RefundCashSourceField } from "@/features/sales/components/order-detail/refund-cash-source-field";
@@ -80,114 +83,117 @@ export function CancelOrderDialog({
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Trash2 className="h-5 w-5 text-destructive" />
+          <DialogTitle>
             {t("detail.actions.cancelOrder")}
           </DialogTitle>
           <DialogDescription>
             {t("detail.cancel.description")}
           </DialogDescription>
         </DialogHeader>
+        <DialogBody>
 
-        <Form<CancelOrderFormValues>
-          methods={methods}
-          disabled={depositBlocked}
-          formAction={async (data) => {
-            return await cancelOrderAction({
-              orderId,
-              reasonText: data.reasonText ?? undefined,
-              stockReturnMode: data.stockReturnMode as "RESTOCK_ALL" | "NONE",
-              depositDecision: hasDeposit ? data.depositDecision : undefined,
-              depositKeptReason: hasDeposit ? data.depositKeptReason ?? undefined : undefined,
-              ...(hasDeposit && data.depositDecision === "REFUND" && showCashSource ? { cashSource } : {}),
-            });
-          }}
-          onSuccess={() => {
-            router.refresh();
-            onOpenChange(false);
-          }}
-          contentButton={t("detail.actions.cancelConfirm")}
-          submitButtonVariant="destructive"
-        >
-          {hasMercadoPagoPayment && (
-            <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-              <p className="text-sm text-amber-800 dark:text-amber-300">
-                {t("detail.cancel.mpRefundWarning")}
-              </p>
-            </div>
-          )}
-          {hasHandedOverGoods && (
-            <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-              <p className="text-sm text-amber-800 dark:text-amber-300">
-                {t("detail.cancel.handedOverWarning")}
-              </p>
-            </div>
-          )}
-          {hasDeposit && !canProcessRefunds && (
-            <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-              <p className="text-sm text-amber-800 dark:text-amber-300">
-                {t("detail.cancel.needsRefundPermissionNotice", { amount: depositAmountText })}
-              </p>
-            </div>
-          )}
-          <div className="space-y-4 py-4">
-            {hasDeposit && canProcessRefunds && (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  {t("detail.cancel.depositAmountNotice", { amount: depositAmountText })}
-                </p>
-                <SelectField
-                  name="depositDecision"
-                  label={t("detail.cancel.depositChoiceLabel")}
-                  isRequired
-                  options={[
-                    { value: "REFUND", label: t("detail.cancel.depositRefund", { amount: depositAmountText }) },
-                    { value: "KEEP", label: t("detail.cancel.depositKeep") },
-                  ]}
-                />
-                {depositDecision === "REFUND" && showCashSource && (
-                  <RefundCashSourceField
-                    orderId={orderId}
-                    cashContext={cashContext}
-                    value={cashSource}
-                    onValueChange={setCashSource}
-                    amount={localRefundableAmount}
-                    source="CANCEL"
-                  />
-                )}
-                {depositDecision === "KEEP" && (
-                  <InputField
-                    name="depositKeptReason"
-                    label={t("detail.cancel.depositKeptReasonLabel")}
-                    placeholder=""
-                    as="textarea"
-                    rows={3}
-                    isRequired
-                  />
-                )}
-              </>
+          <Form<CancelOrderFormValues>
+            methods={methods}
+            disabled={depositBlocked}
+            formAction={async (data) => {
+              return await cancelOrderAction({
+                orderId,
+                reasonText: data.reasonText ?? undefined,
+                stockReturnMode: data.stockReturnMode as "RESTOCK_ALL" | "NONE",
+                depositDecision: hasDeposit ? data.depositDecision : undefined,
+                depositKeptReason: hasDeposit ? data.depositKeptReason ?? undefined : undefined,
+                ...(hasDeposit && data.depositDecision === "REFUND" && showCashSource ? { cashSource } : {}),
+              });
+            }}
+            onSuccess={() => {
+              router.refresh();
+              onOpenChange(false);
+            }}
+            contentButton={t("detail.actions.cancelConfirm")}
+            footer="dialog"
+            submitAction="confirm"
+            submitButtonVariant="destructive"
+          >
+            {hasMercadoPagoPayment && (
+              <BaseSurface variant="warning" padding="sm" rounded="md" role="status" className="flex gap-2">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" />
+                <Text size="xs" tone="warning">
+                  {t("detail.cancel.mpRefundWarning")}
+                </Text>
+              </BaseSurface>
             )}
-            <SelectField
-              name="stockReturnMode"
-              label={t("detail.cancel.stockReturnModeLabel")}
-              isRequired
-              options={[
-                { value: "RESTOCK_ALL", label: t("detail.cancel.restockAll") },
-                { value: "NONE", label: t("detail.cancel.noRestock") },
-              ]}
-            />
-            <InputField
-              name="reasonText"
-              label={t("detail.cancel.reasonLabel")}
-              placeholder=""
-              as="textarea"
-              rows={3}
-            />
-          </div>
-        </Form>
+            {hasHandedOverGoods && (
+              <BaseSurface variant="warning" padding="sm" rounded="md" role="status" className="flex gap-2">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" />
+                <Text size="xs" tone="warning">
+                  {t("detail.cancel.handedOverWarning")}
+                </Text>
+              </BaseSurface>
+            )}
+            {hasDeposit && !canProcessRefunds && (
+              <BaseSurface variant="warning" padding="sm" rounded="md" role="status" className="flex gap-2">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" />
+                <Text size="xs" tone="warning">
+                  {t("detail.cancel.needsRefundPermissionNotice", { amount: depositAmountText })}
+                </Text>
+              </BaseSurface>
+            )}
+            <div className="space-y-4 py-4">
+              {hasDeposit && canProcessRefunds && (
+                <>
+                  <Text size="xs">
+                    {t("detail.cancel.depositAmountNotice", { amount: depositAmountText })}
+                  </Text>
+                  <SelectField
+                    name="depositDecision"
+                    label={t("detail.cancel.depositChoiceLabel")}
+                    isRequired
+                    options={[
+                      { value: "REFUND", label: t("detail.cancel.depositRefund", { amount: depositAmountText }) },
+                      { value: "KEEP", label: t("detail.cancel.depositKeep") },
+                    ]}
+                  />
+                  {depositDecision === "REFUND" && showCashSource && (
+                    <RefundCashSourceField
+                      orderId={orderId}
+                      cashContext={cashContext}
+                      value={cashSource}
+                      onValueChange={setCashSource}
+                      amount={localRefundableAmount}
+                      source="CANCEL"
+                    />
+                  )}
+                  {depositDecision === "KEEP" && (
+                    <InputField
+                      name="depositKeptReason"
+                      label={t("detail.cancel.depositKeptReasonLabel")}
+                      placeholder=""
+                      as="textarea"
+                      rows={3}
+                      isRequired
+                    />
+                  )}
+                </>
+              )}
+              <SelectField
+                name="stockReturnMode"
+                label={t("detail.cancel.stockReturnModeLabel")}
+                isRequired
+                options={[
+                  { value: "RESTOCK_ALL", label: t("detail.cancel.restockAll") },
+                  { value: "NONE", label: t("detail.cancel.noRestock") },
+                ]}
+              />
+              <InputField
+                name="reasonText"
+                label={t("detail.cancel.reasonLabel")}
+                placeholder=""
+                as="textarea"
+                rows={3}
+              />
+            </div>
+          </Form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

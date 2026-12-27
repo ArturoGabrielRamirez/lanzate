@@ -8,7 +8,7 @@
  * that compose into use-case specific schemas.
  */
 
-import { AccountType, InitiatorType, PaymentStatus } from '@prisma/client';
+import { PaymentStatus } from '@prisma/client';
 import * as yup from 'yup';
 
 import { BILLING_VALIDATION_MESSAGES as V } from '@/features/billing/constants/messages';
@@ -17,16 +17,6 @@ import { BILLING_VALIDATION_MESSAGES as V } from '@/features/billing/constants/m
  * Valid payment status values for filtering
  */
 const validPaymentStatuses = Object.values(PaymentStatus);
-
-/**
- * Valid account type values for plan changes
- */
-const validAccountTypes = Object.values(AccountType);
-
-/**
- * Valid initiator type values for plan changes
- */
-const validInitiatorTypes = Object.values(InitiatorType);
 
 /**
  * Payment Filters Schema
@@ -107,43 +97,9 @@ export const paymentIdSchema = yup
   .trim();
 
 /**
- * Plan Change Input Schema
- *
- * Validates input for logPlanChangeAction:
- * - subscriptionId: required string
- * - previousPlan: required AccountType enum value
- * - newPlan: required AccountType enum value
- * - initiatorType: required InitiatorType enum value
- * - initiatorId: optional string (null for SYSTEM initiator)
- */
-export const planChangeInputSchema = yup.object({
-  subscriptionId: yup
-    .string()
-    .required(V.SUBSCRIPTION_ID_REQUIRED)
-    .trim(),
-  previousPlan: yup
-    .mixed<AccountType>()
-    .oneOf(validAccountTypes, V.PREVIOUS_PLAN_INVALID)
-    .required(V.PREVIOUS_PLAN_REQUIRED),
-  newPlan: yup
-    .mixed<AccountType>()
-    .oneOf(validAccountTypes, V.NEW_PLAN_INVALID)
-    .required(V.NEW_PLAN_REQUIRED),
-  initiatorType: yup
-    .mixed<InitiatorType>()
-    .oneOf(validInitiatorTypes, V.INITIATOR_TYPE_INVALID)
-    .required(V.INITIATOR_TYPE_REQUIRED),
-  initiatorId: yup
-    .string()
-    .nullable()
-    .default(null),
-});
-
-/**
  * Inferred TypeScript types from schemas
  *
  * These types are automatically generated from the Yup schemas
  * and ensure type safety when using these schemas in server actions
  */
 export type PaymentFiltersInput = yup.InferType<typeof paymentFiltersSchema>;
-export type PlanChangeInput = yup.InferType<typeof planChangeInputSchema>;

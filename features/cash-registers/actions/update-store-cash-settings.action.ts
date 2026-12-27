@@ -3,7 +3,10 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
-import { CASH_REGISTERS_SCREEN_ROUTE_PATTERN } from '@/features/cash-registers/constants/cash-registers-routes.constants';
+import {
+  CASH_REGISTERS_SCREEN_ROUTE_PATTERN,
+  CASH_SETTINGS_ROUTE_PATTERN,
+} from '@/features/cash-registers/constants/cash-registers-routes.constants';
 import { CASH_REGISTERS_ERROR_MESSAGES, CASH_REGISTERS_SUCCESS_MESSAGES } from '@/features/cash-registers/constants/messages';
 import { updateStoreCashSettingsSchema } from '@/features/cash-registers/schemas/store-cash-settings.schema';
 import { updateStoreCashSettingsService } from '@/features/cash-registers/services/update-store-cash-settings.service';
@@ -38,6 +41,8 @@ export async function updateStoreCashSettingsAction(data: Record<string, unknown
       { userId: dbUser.id },
     );
 
+    // The form lives in settings/pos; the registers screen shows the mode and uses it per row
+    revalidatePath(CASH_SETTINGS_ROUTE_PATTERN, 'page');
     revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page');
 
     return formatSuccess(CASH_REGISTERS_SUCCESS_MESSAGES.SETTINGS_UPDATED, result);

@@ -1,7 +1,6 @@
 "use client";
 
-import { Button } from "@/features/global/components/button/button";
-import { CancelButton } from "@/features/global/components/button/cancel-button";
+import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
 import type { ProductSectionFooterProps } from "@/features/products/types/product-section-footer.types";
 
 /**
@@ -10,11 +9,14 @@ import type { ProductSectionFooterProps } from "@/features/products/types/produc
  */
 export function ProductSectionFooter({ onCancel, onSave, saveDisabled, isSubmitting, labels }: ProductSectionFooterProps) {
   return (
-    <div className="flex items-center justify-end gap-2 border-t border-border px-3 py-3">
-      <CancelButton variant="outline" label={labels.cancel} onClick={onCancel} disabled={isSubmitting} />
-      <Button onClick={onSave} disabled={saveDisabled} isLoading={isSubmitting}>
-        {isSubmitting ? labels.saving : labels.save}
-      </Button>
-    </div>
+    <DialogFormFooter
+      submit="save"
+      submitLabel={isSubmitting ? labels.saving : labels.save}
+      onSubmit={onSave}
+      submitDisabled={saveDisabled}
+      cancelLabel={labels.cancel}
+      onCancel={onCancel}
+      isPending={isSubmitting}
+    />
   );
 }

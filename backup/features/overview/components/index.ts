@@ -1,6 +1,0 @@
-export * from "@/features/overview/components/sales-overview-widget"
-export * from "@/features/overview/components/product-store-count-widget"
-export * from "@/features/overview/components/sales-by-month-widget"
-export * from "@/features/overview/components/top-products-widget"
-export * from "@/features/overview/components/quick-actions-bar"
-export * from "@/features/overview/components/overview-tab"

@@ -75,7 +75,7 @@ export type {
   UseOpenAtStepOptions,
 } from "@/features/global/types/multi-step-form";
 
-export type { BreadcrumbEntry, PageHeaderProps } from "@/features/global/types/page-header.types";
+export type { BreadcrumbEntry } from "@/features/global/types/breadcrumb.types";
 export type { StockBarProps } from "@/features/global/types/stock-bar.types";
 export type { DotColor, MetaItemProps } from "@/features/global/types/meta-item.types";
 

@@ -13,6 +13,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useTranslations } from 'next-intl'
 
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
 import type { StorefrontStockLineProps } from '@/features/storefront/types/storefront-availability.types'
 
 export function StorefrontStockLine({ variantId, availability }: StorefrontStockLineProps) {
@@ -42,9 +43,9 @@ export function StorefrontStockLine({ variantId, availability }: StorefrontStock
               : t('inStock', { quantity: total })}
         </p>
         {!isOut && maxPerOrder < total && (
-          <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
+          <StorefrontText size="xs" muted className="text-xs">
             {t('perOrderLimit', { quantity: maxPerOrder })}
-          </p>
+          </StorefrontText>
         )}
       </motion.div>
     </AnimatePresence>

@@ -102,4 +102,6 @@ export interface ProductAddToCartSectionProps {
   subdomain: string
   /** Pre-selects this variant instead of defaulting to variants[0] — e.g. arriving via a variant card's `?variant=` link. */
   initialVariantId?: string
+  /** Total likes of each variant on first paint (a variant with none is absent) */
+  likeCounts?: Record<string, number>
 }

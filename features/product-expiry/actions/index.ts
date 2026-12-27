@@ -14,6 +14,8 @@ export { handleEnableExpiryTrackingAction } from '@/features/product-expiry/acti
 export { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 export { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
 export { declareUntrackedStockAction } from '@/features/product-expiry/actions/declare-untracked-stock.action';
+export { getExpiryActivationPreviewAction } from '@/features/product-expiry/actions/get-expiry-activation-preview.action';
+export { activateExpiryWithLotsAction } from '@/features/product-expiry/actions/activate-expiry-with-lots.action';
 export { reconcileStockToLotsAction } from '@/features/product-expiry/actions/reconcile-stock-to-lots.action';
 export { rejectBatchAdjustmentAction } from '@/features/product-expiry/actions/reject-batch-adjustment.action';
 export { withdrawBatchReportAction } from '@/features/product-expiry/actions/withdraw-batch-report.action';

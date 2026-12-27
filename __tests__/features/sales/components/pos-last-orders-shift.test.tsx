@@ -136,6 +136,17 @@ describe('PosLastOrders (widget) — skeletons only on the first load', () => {
 
   it('hands the store and the shift id to its hook', async () => {
     await renderWidget('shift-1')
-    expect(widgetHookCalls.at(-1)).toEqual(['store-1', 'shift-1'])
+    expect(widgetHookCalls.at(-1)).toEqual(['store-1', 'shift-1', true])
+  })
+
+  it('not enabled yet (the POS is not ready): skeletons, and the hook is told so', async () => {
+    const { PosLastOrders } = await import('@/features/sales/components/pos-last-orders')
+    const { container } = render(
+      <PosLastOrders storeId="store-1" subdomain="tienda" onViewMore={() => {}} cashShiftId="shift-1" enabled={false} />,
+    )
+
+    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0)
+    expect(container.textContent).not.toContain('Próximamente vas a ver las últimas ventas.')
+    expect(widgetHookCalls.at(-1)).toEqual(['store-1', 'shift-1', false])
   })
 })

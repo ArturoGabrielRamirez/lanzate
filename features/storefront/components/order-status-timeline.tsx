@@ -18,15 +18,15 @@
 import { CheckCircle2, Undo2, XCircle } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 
+import { StorefrontText } from '@/features/storefront/components/ui/storefront-text'
 import {
   FULFILLMENT_SUB_STATUS_PATH,
   ORDER_EVENT_TYPE_KEYS,
   type EventTypeKey,
 } from '@/features/storefront/constants/order-events.constants'
+import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 import type { OrderStatusTimelineProps, OrderTrackingEvent } from '@/features/storefront/types/tracking.types'
 import { getOrderEventContext } from '@/features/storefront/utils/get-order-event-context'
-
-const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
 
 function isKnownEventType(type: string): type is EventTypeKey {
   return (ORDER_EVENT_TYPE_KEYS as readonly string[]).includes(type)
@@ -106,9 +106,9 @@ export function OrderStatusTimeline({ events, fulfillmentType }: OrderStatusTime
                 />
               </div>
               <div className="min-w-0 flex-1 pt-0.5">
-                <p className="text-sm font-medium" style={sfMutedText}>
+                <StorefrontText size="xs" muted className="text-sm font-medium">
                   {t(`fulfillmentSubStatus.${row.subStatus}` as Parameters<typeof t>[0])}
-                </p>
+                </StorefrontText>
               </div>
             </li>
           )
@@ -179,11 +179,11 @@ export function OrderStatusTimeline({ events, fulfillmentType }: OrderStatusTime
                 {t(labelKey)}
               </p>
               {context && (
-                <p className="mt-0.5 text-xs" style={sfMutedText}>
+                <StorefrontText size="xs" muted className="mt-0.5 text-xs">
                   {context}
-                </p>
+                </StorefrontText>
               )}
-              <time className="mt-1 block text-[11px] tabular-nums" style={sfMutedText}>
+              <time className="mt-1 block text-[11px] tabular-nums" style={STOREFRONT_MUTED_TEXT_STYLE}>
                 {formatTime(event.createdAt)}
               </time>
             </div>

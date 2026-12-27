@@ -10,6 +10,7 @@ import { useForeignCashShiftForClose } from '@/features/cash-registers/hooks/use
 import type { CloseForeignCashShiftDialogProps } from '@/features/cash-registers/types/cash-registers.types';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -57,9 +58,11 @@ export function CloseForeignCashShiftDialog({ shiftId, storeId, subdomain, onOpe
             <DialogTitle>{tDialog('title')}</DialogTitle>
             <DialogDescription>{tDialog('loading')}</DialogDescription>
           </DialogHeader>
-          <div className="flex justify-center py-6">
-            <Spinner size="md" />
-          </div>
+          <DialogBody>
+            <div className="flex justify-center py-6">
+              <Spinner size="md" />
+            </div>
+          </DialogBody>
         </DialogContent>
       </Dialog>
     );

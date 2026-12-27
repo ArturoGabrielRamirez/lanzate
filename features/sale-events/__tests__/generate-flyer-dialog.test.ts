@@ -1,5 +1,5 @@
 /**
- * Unit tests for GenerateFlyerDialog and SaleEventDetailSheet behavior.
+ * Unit tests for GenerateFlyerDialog and SaleEventDetailDialog behavior.
  *
  * Tests are scoped to the pure helper functions that back the component logic.
  * The node environment cannot render React components; tests cover the
@@ -9,7 +9,7 @@
  * 1. generateFlyerSchema validates tagline length for the dialog form
  * 2. buildDownloadAnchor helper creates an <a> with the correct attributes
  * 3. canShareFiles returns false when navigator.canShare is not a function (fallback)
- * 4. SaleEventDetailSheet renders correct heading from event name (logic test)
+ * 4. SaleEventDetailDialog renders correct heading from event name (logic test)
  */
 
 import { describe, expect, it, vi } from 'vitest';

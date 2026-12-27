@@ -7,18 +7,19 @@
 
 import { getTranslations } from 'next-intl/server';
 
-import { Container } from '@/features/global/components/container';
-import { Title } from '@/features/global/components/typography/title/title';
 import { getProductsAction } from '@/features/products/actions';
 import { PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { SectionReveal } from '@/features/storefront/components/sections/section-reveal';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container';
+import { StorefrontLink } from '@/features/storefront/components/ui/storefront-link';
+import { StorefrontTitle } from '@/features/storefront/components/ui/storefront-title';
 import { FEATURED_PRODUCTS_MAX_CARDS } from '@/features/storefront/constants/sections.constants';
+import { STOREFRONT_PRIMARY_COLOR } from '@/features/storefront/constants/storefront-ui.constants';
 import { withEventPrices } from '@/features/storefront/services/with-event-prices.service';
 import { withSellableStock } from '@/features/storefront/services/with-sellable-stock.service';
 import type { FeaturedProductsSectionProps } from '@/features/storefront/types/storefront.types';
 import { mapProductsToStorefront } from '@/features/storefront/utils/mapping';
-import { Link } from '@/i18n/navigation';
 
 export async function FeaturedProductsSection({
     storeId,
@@ -62,23 +63,22 @@ export async function FeaturedProductsSection({
     return (
         <section>
             <SectionReveal>
-                <Container innerClassName="py-12">
+                <StorefrontContainer innerClassName="py-12">
                     <div className="mb-6 flex items-center justify-between gap-4">
-                        <Title
+                        <StorefrontTitle
                             size="lg"
-                            style={{ color: 'var(--sf-text)' }}
-                            className="border-none mb-0 pb-0 text-balance"
+                            className="mb-0 text-balance"
                         >
                             {heading}
-                        </Title>
+                        </StorefrontTitle>
                         {products.length > 0 && (
-                            <Link
+                            <StorefrontLink
                                 href={`/s/${storeSubdomain}/products`}
-                                className="shrink-0 text-sm font-medium underline underline-offset-4"
-                                style={{ color: 'var(--sf-primary)' }}
+                                className="shrink-0 underline"
+                                style={{ color: STOREFRONT_PRIMARY_COLOR }}
                             >
                                 {t('viewAll')}
-                            </Link>
+                            </StorefrontLink>
                         )}
                     </div>
                     <StorefrontProductGrid
@@ -87,7 +87,7 @@ export async function FeaturedProductsSection({
                         emptyMessage={t('comingSoon')}
                         maxCards={FEATURED_PRODUCTS_MAX_CARDS}
                     />
-                </Container>
+                </StorefrontContainer>
             </SectionReveal>
         </section>
     );

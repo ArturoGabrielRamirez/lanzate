@@ -4,11 +4,7 @@ import { ClockFading } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { Item } from "@/features/global/components/item/item"
-
-interface StoreComingSoonProps {
-    title: string
-    description?: string
-}
+import type { StoreComingSoonProps } from "@/features/stores/types"
 
 export function StoreComingSoon({
     title,
@@ -18,8 +14,10 @@ export function StoreComingSoon({
     const resolvedDesc = description ?? t('default');
     return (
         <Item
-            className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center mt-4"
+            className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
             variant="default"
+            rounded="control"
+            iconRounded="control"
             layout="vertical"
             icon={<ClockFading className="h-4 w-4" />}
             label={title}

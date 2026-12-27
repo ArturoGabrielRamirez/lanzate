@@ -19,14 +19,16 @@ import {
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
-import { formatTimeAgo } from '@/features/global/utils/date-formatting';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '@/features/shadcn/components/ui/tooltip';
-import { cn } from '@/features/shadcn/utils/cn';
+} from '@/features/global/components/tooltip/tooltip';
+import { Text } from '@/features/global/components/typography/text/text';
+import { ROW_ACTION_BUTTON_SIZE, ROW_ACTION_BUTTON_VARIANT } from '@/features/global/constants/row-actions.constants';
+import { formatTimeAgo } from '@/features/global/utils/date-formatting';
+import { formatDisplayDateTime } from '@/features/global/utils/format-display-date';
 
 export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardProps) {
   const t = useTranslations('activityLog');
@@ -43,7 +45,8 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
   const detailText = useActivityDetailText(entry);
   const badgeVariant = ENTITY_BADGE_VARIANT[entry.entityType] ?? FALLBACK_BADGE_VARIANT;
   const relativeTime = formatTimeAgo(entry.createdAt, locale);
-  const fullDate = new Date(entry.createdAt).toLocaleString(locale);
+  const fullDate = formatDisplayDateTime(entry.createdAt);
+  const expandableId = `activity-log-${entry.id}`;
 
   const entityHref = entry.entityId && ENTITY_ROUTES[entry.entityType]
     ? ENTITY_ROUTES[entry.entityType](subdomain, entry.entityId)
@@ -74,7 +77,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
                   {relativeTime}
                 </time>
               </TooltipTrigger>
-              <TooltipContent><p>{fullDate}</p></TooltipContent>
+              <TooltipContent><Text size="inherit" tone="inherit">{fullDate}</Text></TooltipContent>
             </Tooltip>
           </TooltipProvider>
         }
@@ -89,16 +92,19 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
 
       {/* Desktop: Column 3 — Entity ID */}
       <BaseCardContent className="hidden md:flex items-center">
-        <span
-          className={cn('text-xs text-muted-foreground truncate', !entry.entityName && 'font-mono')}
+        <Text
+          as="span"
+          size="caption"
+          truncate
+          mono={!entry.entityName}
           title={entry.entityName ?? entry.entityId ?? ''}
         >
           {entry.entityName ?? (entry.entityId ? truncateId(entry.entityId) : '—')}
-        </span>
+        </Text>
       </BaseCardContent>
 
       {/* Desktop: Column 4 — Details */}
-      <BaseCardContent className="hidden md:flex items-center">
+      <BaseCardContent className="hidden md:flex items-center justify-center">
         <span className="truncate text-xs text-muted-foreground">
           {detailText ?? '—'}
         </span>
@@ -117,7 +123,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
               </time>
             </TooltipTrigger>
             <TooltipContent>
-              <p>{fullDate}</p>
+              <Text size="inherit" tone="inherit">{fullDate}</Text>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -127,25 +133,29 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
       <BaseCardFooter align="center" className="gap-1.5">
         {entityHref ? (
           <ViewDetailsButton
+            variant={ROW_ACTION_BUTTON_VARIANT}
+            size={ROW_ACTION_BUTTON_SIZE}
             href={entityHref}
             label={t('viewDetailTooltip')}
             data-row-interactive="true"
             onClick={(e) => e.stopPropagation()}
           />
         ) : (
-          <span className="size-7" />
+          <span className="size-6" />
         )}
 
         <ExpandToggleButton
-          variant="outline"
+          variant={ROW_ACTION_BUTTON_VARIANT}
+          size={ROW_ACTION_BUTTON_SIZE}
           isExpanded={expanded}
           onToggle={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
+          aria-controls={expandableId}
           data-row-interactive="true"
         />
       </BaseCardFooter>
 
       {/* Expandable — entity badge + ID + details */}
-      <BaseCardExpandable>
+      <BaseCardExpandable id={expandableId}>
         <div className="flex flex-col gap-2 px-4 pb-3 pt-2 border-t border-border/50">
           <div className="flex items-center gap-2">
             <Badge variant={badgeVariant} size="sm">
@@ -155,13 +165,13 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
               <span className="text-xs font-medium text-foreground">{entry.entityName}</span>
             )}
             {entry.entityId && (
-              <span className="font-mono text-xs text-muted-foreground">
+              <Text as="span" size="caption" mono>
                 {truncateId(entry.entityId)}
-              </span>
+              </Text>
             )}
           </div>
           {detailText && (
-            <p className="text-xs text-muted-foreground">{detailText}</p>
+            <Text size="caption">{detailText}</Text>
           )}
         </div>
       </BaseCardExpandable>

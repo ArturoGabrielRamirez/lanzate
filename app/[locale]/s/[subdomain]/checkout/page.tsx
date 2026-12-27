@@ -17,8 +17,8 @@ import { StoreLegalDocType } from '@prisma/client'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
-import { Container } from '@/features/global/components/container'
 import { CheckoutForm } from '@/features/storefront/components/checkout-form'
+import { StorefrontContainer } from '@/features/storefront/components/ui/storefront-container'
 import type { CheckoutPageParams } from '@/features/storefront/types/checkout.types'
 import { getStorePublicDataAction } from '@/features/stores/actions'
 import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
@@ -69,7 +69,7 @@ export default async function CheckoutPage({
   ])
 
   return (
-    <Container innerClassName="py-8">
+    <StorefrontContainer innerClassName="py-8">
       <CheckoutForm
         storeId={store.id}
         subdomain={subdomain}
@@ -85,6 +85,6 @@ export default async function CheckoutPage({
         reservationMinutesMercadoPago={checkoutSettings.reservationMinutesMercadoPago}
         reservationHoursOther={checkoutSettings.reservationHoursOther}
       />
-    </Container>
+    </StorefrontContainer>
   )
 }

@@ -11,6 +11,10 @@ import {
   PROFILE_SUCCESS_MESSAGES,
 } from '@/features/profile/constants';
 import { updateUserAvatarData } from '@/features/profile/data/update-user-avatar.data';
+import {
+  PROFILE_SETTINGS_REVALIDATE_PATH,
+  PUBLIC_PROFILE_REVALIDATE_PATH,
+} from '@/features/user-profile/constants/public-profile.constants';
 
 const updateAvatarSchema = yup.object({
   avatarUrl: yup
@@ -27,7 +31,9 @@ export async function updateAvatarAction(avatarUrl: string) {
 
     await updateUserAvatarData(dbUser.id, validatedUrl);
 
-    revalidatePath('/profile');
+    // The /profile screen, and the public profile that shows the same picture
+    revalidatePath(PROFILE_SETTINGS_REVALIDATE_PATH);
+    revalidatePath(PUBLIC_PROFILE_REVALIDATE_PATH, 'page');
 
     return formatSuccess(PROFILE_SUCCESS_MESSAGES.AVATAR_UPDATED, undefined);
   });

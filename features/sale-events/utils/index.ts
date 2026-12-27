@@ -12,3 +12,4 @@ export { computeEffectivePrice } from '@/features/sale-events/utils/compute-effe
 export { buildSaleEventTargets } from '@/features/sale-events/utils/build-sale-event-targets';
 export { describeSaleEventTargets } from '@/features/sale-events/utils/describe-sale-event-targets';
 export { formatFlyerDateRange } from '@/features/sale-events/utils/format-flyer-date-range';
+export { parseSaleEventListParams } from '@/features/sale-events/utils/parse-sale-event-list-params';

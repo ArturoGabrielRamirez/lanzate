@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import type { PendingSupplierPaymentsListProps } from '@/features/cash-registers/types/cash-registers.types';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /**
@@ -46,9 +47,9 @@ export function PendingSupplierPaymentsList({ payments, canPay, onPay, cashInReg
         ))}
       </ul>
       {cashInRegister !== undefined && (
-        <p className="text-xs text-muted-foreground">
+        <Text size="caption">
           {t('reserved', { total: formatCurrency(cashInRegister), reserved: formatCurrency(reserved) })}
-        </p>
+        </Text>
       )}
     </div>
   );

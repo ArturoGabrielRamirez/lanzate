@@ -1,36 +1,64 @@
 /**
  * Get Sale Events Data Function
  *
- * Fetches all sale events for a store with optional search and status filters.
+ * Fetches the sale events of a store with optional search and status filters
+ * and sort order (newest first by default). With `page` and `pageSize` it returns
+ * only that page plus the total count of matching events (admin list); without
+ * them it returns every match and `total` is their length.
  * Includes full product and bundle relations for admin display.
  *
  * Also computes expiredEventIds: a Set of event IDs where at least one linked
  * targeted product — or picked variant — has an expired batch (quantity > 0,
- * expiryDate <= now). Uses exactly
- * 2 Prisma queries — no N+1 sub-queries.
+ * expiryDate <= now) — only for the events returned. Uses 2 Prisma queries
+ * (3 when paginated, for the count) — no N+1 sub-queries.
  */
 
 import { prisma } from '@/features/core';
 import { SALE_EVENT_ADMIN_INCLUDE, serializeSaleEventTargets } from '@/features/sale-events/data/sale-event-admin-include';
-import type { GetSaleEventsResult, SaleEventWithProducts } from '@/features/sale-events/types';
+import type { GetSaleEventsResult, SaleEventSort, SaleEventWithProducts } from '@/features/sale-events/types';
 import { type SaleEventStatus } from '@/features/sale-events/types';
+
+import type { Prisma } from '@prisma/client';
+
+/** Ties fall back to the newest first, so the order is stable between renders. */
+const ORDER_BY: Record<SaleEventSort, Prisma.SaleEventOrderByWithRelationInput[]> = {
+  'createdAt-desc': [{ createdAt: 'desc' }],
+  'startAt-asc': [{ startAt: 'asc' }, { createdAt: 'desc' }],
+  'endAt-asc': [{ endAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }],
+  'name-asc': [{ name: 'asc' }, { createdAt: 'desc' }],
+};
 
 export async function getSaleEventsData(
   storeId: string,
-  filters?: { search?: string; status?: SaleEventStatus },
+  filters?: {
+    search?: string;
+    status?: SaleEventStatus;
+    sort?: SaleEventSort;
+    page?: number;
+    pageSize?: number;
+  },
 ): Promise<GetSaleEventsResult> {
+  const where: Prisma.SaleEventWhereInput = {
+    storeId,
+    ...(filters?.search && {
+      name: { contains: filters.search, mode: 'insensitive' },
+    }),
+    ...(filters?.status && { status: filters.status }),
+  };
+  const page = filters?.page;
+  const pageSize = filters?.pageSize;
+  const pagination = page !== undefined && pageSize !== undefined ? { skip: (page - 1) * pageSize, take: pageSize } : null;
+
   // Query 1: fetch events with whole products, picked variants and bundle
-  const rawEvents = await prisma.saleEvent.findMany({
-    where: {
-      storeId,
-      ...(filters?.search && {
-        name: { contains: filters.search, mode: 'insensitive' },
-      }),
-      ...(filters?.status && { status: filters.status }),
-    },
-    include: SALE_EVENT_ADMIN_INCLUDE,
-    orderBy: { createdAt: 'desc' },
-  });
+  const [rawEvents, count] = await Promise.all([
+    prisma.saleEvent.findMany({
+      where,
+      include: SALE_EVENT_ADMIN_INCLUDE,
+      orderBy: ORDER_BY[filters?.sort ?? 'createdAt-desc'],
+      ...pagination,
+    }),
+    pagination ? prisma.saleEvent.count({ where }) : Promise.resolve(null),
+  ]);
 
   // Serialize Decimal prices to numbers for client component compatibility
   const events = rawEvents.map(serializeSaleEventTargets) as unknown as SaleEventWithProducts[];
@@ -62,5 +90,5 @@ export async function getSaleEventsData(
     }
   }
 
-  return { events, expiredEventIds };
+  return { events, expiredEventIds, total: count ?? events.length };
 }

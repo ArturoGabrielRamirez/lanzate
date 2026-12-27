@@ -2,16 +2,11 @@ import { MailIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { ResendConfirmationForm } from "@/features/auth/components/ResendConfirmationForm";
+import { BaseCard, BaseCardContent, BaseCardFooter } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { Text } from "@/features/global/components/typography/text/text";
+import { Title } from "@/features/global/components/typography/title/title";
 import { StatusPageShell } from "@/features/landing/components/industrial/status-page-shell";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/features/shadcn/components/ui/card";
 import { Link } from "@/i18n/navigation";
 
 import type { Metadata } from 'next';
@@ -47,29 +42,25 @@ export default async function SignupConfirmationPage() {
 
   return (
     <StatusPageShell tag={`LANZATE — ${pageTitle.toUpperCase()}`} eyebrow={`01 / ${pageTitle}`}>
-      <Card className="w-full rounded-none border-border shadow-none">
-        <CardHeader className="text-center space-y-4">
+      <BaseCard variant="default" rounded="none" className="w-full">
+        <BaseCardContent className="space-y-4 text-center">
           <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
             <MailIcon className="h-8 w-8 text-primary" />
           </div>
-          <CardTitle className="text-2xl">{t("title")}</CardTitle>
-          <CardDescription className="text-base">
-            {t("description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4 text-center">
-          <p className="text-sm text-muted-foreground">{t("instructions")}</p>
+          <Title as="h1" size="md">{t("title")}</Title>
+          <p className="text-base text-muted-foreground">{t("description")}</p>
+          <Text size="xs">{t("instructions")}</Text>
           <div className="bg-muted/50 p-4 rounded-none flex flex-col gap-3">
             <div>
-              <p className="text-sm font-medium">{t("note.title")}</p>
-              <p className="text-xs text-muted-foreground mt-1">
+              <Text size="xs" tone="inherit" weight="medium">{t("note.title")}</Text>
+              <Text size="caption" className="mt-1">
                 {t("note.message")}
-              </p>
+              </Text>
             </div>
             <ResendConfirmationForm />
           </div>
-        </CardContent>
-        <CardFooter className="flex flex-col gap-3">
+        </BaseCardContent>
+        <BaseCardFooter align="center" className="flex-col">
           <Button asChild className="w-full rounded-sm">
             <Link href="/login">{t("actions.backToLogin")}</Link>
           </Button>
@@ -84,8 +75,8 @@ export default async function SignupConfirmationPage() {
               {t("links.helpLink")}
             </span>
           </div>
-        </CardFooter>
-      </Card>
+        </BaseCardFooter>
+      </BaseCard>
     </StatusPageShell>
   );
 }

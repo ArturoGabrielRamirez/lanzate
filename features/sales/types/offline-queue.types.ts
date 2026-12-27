@@ -15,6 +15,7 @@ import type {
   OfflineCashShiftOperation,
   OfflineCashShiftOperationResult,
 } from '@/features/cash-registers/types/cash-registers.types';
+import type { OfflineStoreScope } from '@/features/offline/constants/offline.constants';
 import type { PosOrderInput } from '@/features/sales/types/order-creation.types';
 
 /**
@@ -209,6 +210,11 @@ export interface SelectSyncCandidatesOptions {
   userId: string | null
   /** Currently selected store. */
   storeId: string | null
+  /**
+   * `selected` (default, the POS): only what belongs to `storeId`. `any` (outside the POS, decision D1): everything
+   * of `userId`, whatever the store.
+   */
+  storeScope?: OfflineStoreScope
 }
 
 export interface SyncCandidates {
@@ -244,6 +250,8 @@ export interface OfflineQueueState {
   retryCashShiftOperationNow?: (id: string) => Promise<void>
   /** Remove a shift operation in review from the device (nothing was recorded on the server). */
   removeCashShiftOperation?: (id: string) => Promise<void>
+  /** The last upload attempt answered "not signed in": the queue waits for the person to sign in again. */
+  needsLogin?: boolean
 }
 
 /**

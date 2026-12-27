@@ -28,7 +28,7 @@ const meta = {
     },
     tags: ["autodocs"],
     argTypes: {
-        responsive: selectControl(["default", "fullscreen-mobile", "drawer-mobile"] as const),
+        responsive: selectControl(["default", "drawer-mobile"] as const),
         open: booleanControl,
         onOpenChange: actionControl("onOpenChange"),
     },
@@ -149,39 +149,6 @@ export const ExtraLargeSize: Story = {
                     <DialogClose asChild>
                         <Button variant="outline">Close</Button>
                     </DialogClose>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    ),
-}
-
-export const FullscreenMobile: Story = {
-    args: {
-        responsive: "fullscreen-mobile",
-    },
-    render: (args) => (
-        <Dialog {...args}>
-            <DialogTrigger asChild>
-                <Button variant="outline">Fullscreen Mobile</Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Fullscreen on Mobile</DialogTitle>
-                    <DialogDescription>
-                        Standard dialog on desktop. Full-screen takeover on mobile (&lt;768px).
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="flex-1 py-4">
-                    <p className="text-sm text-muted-foreground">
-                        Resize the viewport below 768px to see the fullscreen mobile behavior.
-                        The close button (X) appears in the top-right corner.
-                    </p>
-                </div>
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button variant="outline">Cancel</Button>
-                    </DialogClose>
-                    <Button>Save</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

@@ -25,6 +25,7 @@ import {
   USER_PROFILE_ERROR_MESSAGES,
   USER_PROFILE_SUCCESS_MESSAGES,
 } from '@/features/user-profile/constants';
+import { PROFILE_SETTINGS_REVALIDATE_PATH, PUBLIC_PROFILE_REVALIDATE_PATH } from '@/features/user-profile/constants/public-profile.constants';
 import { usernameSchema } from '@/features/user-profile/schemas';
 import { updateUsernameService } from '@/features/user-profile/services';
 
@@ -40,8 +41,8 @@ export async function updateUsernameAction(username: string) {
     await updateUsernameService(dbUser.id, validatedUsername);
 
     // 4. Revalidate settings page and new public profile path
-    revalidatePath('/profile');
-    revalidatePath(`/u/${validatedUsername}`);
+    revalidatePath(PROFILE_SETTINGS_REVALIDATE_PATH);
+    revalidatePath(PUBLIC_PROFILE_REVALIDATE_PATH, 'page');
 
     return formatSuccess(USER_PROFILE_SUCCESS_MESSAGES.USERNAME_UPDATED, undefined);
   });

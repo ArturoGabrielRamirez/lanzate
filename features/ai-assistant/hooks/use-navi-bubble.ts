@@ -3,7 +3,11 @@
 /**
  * useNaviBubble — Proactive Speech Bubble Hook
  *
- * After BUBBLE_DELAY_MS of the panel being closed, shows a proactive message bubble.
+ * After BUBBLE_DELAY_MS without being blocked, shows a proactive message bubble.
+ * `isBlocked` covers every reason not to interrupt: the Navi panel is open, a modal
+ * (dialog / drawer / sheet) is open, or there is no floating trigger to point at.
+ * While blocked the bubble hides, and the delay starts over once it unblocks, so the
+ * bubble never pops up the instant a dialog closes.
  * When `pathname` is provided, selects messages from BUBBLE_MESSAGES_BY_ROUTE for the
  * current route segment; falls back to BUBBLE_MESSAGES when no route key matches.
  * Persists "no mostrar más" to localStorage so dismissed users never see it again.
@@ -15,7 +19,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BUBBLE_DELAY_MS, AUTO_DISMISS_MS, BUBBLE_STORAGE_KEY, BUBBLE_MESSAGES, BUBBLE_MESSAGES_BY_ROUTE } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type { UseNaviBubbleResult } from '@/features/ai-assistant/types/ai-assistant.types';
 
-export function useNaviBubble(isPanelOpen: boolean, pathname?: string): UseNaviBubbleResult {
+export function useNaviBubble(isBlocked: boolean, pathname?: string): UseNaviBubbleResult {
   const [isVisible, setIsVisible] = useState(false);
   const [message, setMessage] = useState<string>(BUBBLE_MESSAGES[0]);
   const [neverShow, setNeverShow] = useState(false);
@@ -28,9 +32,9 @@ export function useNaviBubble(isPanelOpen: boolean, pathname?: string): UseNaviB
     } catch {}
   }, []);
 
-  // Start idle timer when panel closes; clear when panel opens or neverShow
+  // Start idle timer when unblocked; hide and clear when blocked or neverShow
   useEffect(() => {
-    if (isPanelOpen || neverShow) {
+    if (isBlocked || neverShow) {
       setIsVisible(false);
       return;
     }
@@ -52,7 +56,7 @@ export function useNaviBubble(isPanelOpen: boolean, pathname?: string): UseNaviB
     }, BUBBLE_DELAY_MS);
 
     return () => clearTimeout(timer);
-  }, [isPanelOpen, neverShow, pathname]);
+  }, [isBlocked, neverShow, pathname]);
 
   // Auto-dismiss after showing
   useEffect(() => {

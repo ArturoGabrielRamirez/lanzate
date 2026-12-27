@@ -9,28 +9,25 @@ import { useEffect, useMemo, useState } from "react";
 
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
-import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
     Dialog,
     DialogContent,
-    DialogFooter,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import { InputField } from "@/features/global/components/form";
+import { DialogFormFooter } from "@/features/global/components/dialog/dialog-form-footer";
+import { InputField, SwitchField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { MediaGrid } from "@/features/global/components/media/gallery/media-grid";
 import { MediaUploadZone } from "@/features/global/components/media/gallery/media-upload-zone";
+import { Text } from "@/features/global/components/typography/text/text";
 import { useMediaManager } from "@/features/global/hooks/media/use-media-manager";
 import { MEDIA_CONFIGS, type MediaItem } from "@/features/global/types/media.types";
-import { buttonVariants } from "@/features/shadcn/components/ui/button";
-import { Switch } from "@/features/shadcn/components/ui/switch";
-import { cn } from "@/features/shadcn/utils/cn";
 import { AdvancedPaymentSection } from "@/features/stores/components/create-branch-form/advanced-payment-section";
 import { CardBrandSelector } from "@/features/stores/components/create-branch-form/card-brand-selector";
 import { PaymentCollectionDataFields } from "@/features/stores/components/create-branch-form/payment-collection-data-fields";
 import { PosVisibilitySection } from "@/features/stores/components/create-branch-form/pos-visibility-section";
-import { METHOD_META } from "@/features/stores/constants/branch-payment-methods.constants";
 import type {
     BranchPaymentMethodConfig,
     PaymentMethodConfigDialogProps,
@@ -79,8 +76,6 @@ export function PaymentMethodConfigDialog({
     const isPercentage = draft.surchargeType === SurchargeType.PERCENTAGE;
 
     // Derive display name: custom label > translated OTHER > translated method name.
-    const methodKey = isCustom ? OrderPaymentMethod.OTHER : config.method;
-    const { Icon, className: iconClassName } = METHOD_META[methodKey];
     const methodName = isCustom
         ? (config.label || t("methods.OTHER"))
         : t(`methods.${config.method}`);
@@ -129,16 +124,28 @@ export function PaymentMethodConfigDialog({
         >
             <DialogContent size="md">
                 <DialogHeader>
-                    <DialogTitle>
-                        <span className="flex items-center gap-2">
-                            <Icon className={`size-5 shrink-0 ${iconClassName}`} />
-                            {methodName}
-                        </span>
-                    </DialogTitle>
+                    <DialogTitle>{methodName}</DialogTitle>
+                    <DialogDescription>{t("configDialogDescription")}</DialogDescription>
                 </DialogHeader>
 
                 {/* Scrollable config body */}
-                <div className="overflow-y-auto px-6 py-4 space-y-4">
+                <div className="overflow-y-auto py-4 space-y-4 max-lg:px-4">
+                    {missing && (
+                        <Item
+                            layout="horizontal"
+                            size="sm"
+                            padding="sm"
+                            rounded="none"
+                            iconRounded="none"
+                            variant="warning"
+                            icon={<AlertTriangle className="h-4 w-4" />}
+                            iconVariant="warning"
+                            description={tRoot(missing)}
+                            role="alert"
+                            data-testid="config-dialog-missing-data"
+                        />
+                    )}
+
                     {/* 1. Custom label */}
                     <InputField
                         label={isCustom ? t("customMethodLabel") : t("customLabel")}
@@ -166,12 +173,11 @@ export function PaymentMethodConfigDialog({
                             <div className="flex flex-col gap-1">
                                 <span>{t("warnings.mpNotConnected")}</span>
                                 {subdomain && (
-                                    <Link
-                                        href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}
-                                        className={cn(buttonVariants({ variant: "link", size: "xs" }), "h-auto self-start p-0")}
-                                    >
-                                        {t("warnings.connectMp")}
-                                    </Link>
+                                    <Button asChild variant="link" size="xs" className="h-auto self-start p-0">
+                                        <Link href={`/${locale}/stores/${subdomain}/settings/payments`}>
+                                            {t("warnings.connectMp")}
+                                        </Link>
+                                    </Button>
                                 )}
                             </div>
                         </BaseSurface>
@@ -190,7 +196,7 @@ export function PaymentMethodConfigDialog({
                     {/* 3b. QR upload — MERCADOPAGO method only, not custom */}
                     {showQrUpload && (
                         <div className="space-y-2">
-                            <p className="text-sm font-medium">{t("qrUpload.sectionLabel")}</p>
+                            <Text size="xs" tone="inherit" weight="medium">{t("qrUpload.sectionLabel")}</Text>
                             {qrManager.items.length > 0 ? (
                                 <MediaGrid
                                     items={qrManager.items}
@@ -225,39 +231,35 @@ export function PaymentMethodConfigDialog({
 
                     {/* 6. Online store visibility (showInStorefront) — read by the storefront checkout and its server check */}
                     <Item
-                        variant="ghost"
-                        rounded="md"
-                        padding="md"
+                        variant="outline"
+                        rounded="none"
+                        padding="sm"
                         size="sm"
                         icon={<Store />}
+                        iconRounded="none"
+                        iconSize="md"
                         iconVariant="primary"
                         label={t("storefrontVisibility.label")}
                         description={t("storefrontVisibility.description")}
                         suffix={
-                            <Switch
+                            <SwitchField
+                                hideLabel
+                                label={t("storefrontVisibility.label")}
                                 checked={draft.showInStorefront ?? true}
                                 onCheckedChange={(checked) => handleChange({ showInStorefront: checked })}
-                                data-testid="toggle-show-in-storefront"
                             />
                         }
                     />
                 </div>
 
-                <DialogFooter>
-                    {missing && (
-                        <p className="mr-auto self-center text-xs text-destructive" data-testid="config-dialog-missing-data">
-                            {tRoot(missing)}
-                        </p>
-                    )}
-                    <CancelButton
-                        onClick={handleCancel}
-                        type="button"
-                        label={tGlobal("cancel")}
-                    />
-                    <Button variant="default" onClick={handleSave} type="button" disabled={!!missing}>
-                        {tGlobal("confirm")}
-                    </Button>
-                </DialogFooter>
+                <DialogFormFooter
+                  submit="confirm"
+                  submitLabel={tGlobal("confirm")}
+                  onSubmit={handleSave}
+                  submitDisabled={!!missing}
+                  cancelLabel={tGlobal("cancel")}
+                  onCancel={handleCancel}
+                />
             </DialogContent>
         </Dialog>
     );

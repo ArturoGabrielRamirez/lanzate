@@ -2,10 +2,10 @@
 import { Bell, Pencil, Share2, UserPlus } from "lucide-react"
 import * as React from "react"
 
+import { Button } from "@/features/global/components/button/button"
 import { EntityBanner } from "@/features/global/components/entity-banner/entity-banner"
 import { Text } from "@/features/global/components/typography/text/text"
 import { Title } from "@/features/global/components/typography/title/title"
-import type { EntityBannerActionItem } from "@/features/global/types/entity-banner.types"
 import {
     actionControl,
     booleanControl,
@@ -51,7 +51,6 @@ const meta = {
         avatar: { table: { disable: true } },
         titleNode: { table: { disable: true } },
         descriptionNode: { table: { disable: true } },
-        actionItems: { table: { disable: true } },
         actions: { table: { disable: true } },
     },
 } satisfies Meta<EntityBannerPlaygroundArgs>
@@ -65,6 +64,25 @@ const defaultAvatar = {
     fallback: "SO",
 }
 
+type StoryAction = {
+    label: string
+    icon: React.ReactNode
+    buttonProps: { variant: "outline" | "default" }
+}
+
+/** The banner takes its buttons as `actions`; these stories build them from a short list. */
+function renderActions(items: StoryAction[]) {
+    return (
+        <>
+            {items.map((item) => (
+                <Button key={item.label} size="icon-xs" aria-label={item.label} tooltip={item.label} {...item.buttonProps}>
+                    {item.icon}
+                </Button>
+            ))}
+        </>
+    )
+}
+
 const playgroundActions = [
     {
         label: "View public profile",
@@ -76,7 +94,7 @@ const playgroundActions = [
         icon: <Pencil className="h-4 w-4" />,
         buttonProps: { variant: "default" },
     },
-] satisfies EntityBannerActionItem[]
+] satisfies StoryAction[]
 
 function AutoCompactOnScrollPreview(args: React.ComponentProps<typeof EntityBanner>) {
     const anchorRef = React.useRef<HTMLDivElement | null>(null)
@@ -196,7 +214,7 @@ export const WithActions: Story = {
         avatarSrc: defaultAvatar.src,
         avatarAlt: defaultAvatar.alt,
         avatarFallback: defaultAvatar.fallback,
-        actionItems: [
+        actions: renderActions([
             {
                 label: "View public profile",
                 icon: <Bell className="h-4 w-4" />,
@@ -207,7 +225,7 @@ export const WithActions: Story = {
                 icon: <Pencil className="h-4 w-4" />,
                 buttonProps: { variant: "default" },
             },
-        ],
+        ]),
     },
     render: (args) => (
         <div className="w-full p-6">
@@ -227,7 +245,7 @@ export const AvatarOverlapBottom: Story = {
         avatarAlt: defaultAvatar.alt,
         avatarFallback: defaultAvatar.fallback,
         avatar: { status: "success" },
-        actionItems: [
+        actions: renderActions([
             {
                 label: "Share profile",
                 icon: <Share2 className="h-4 w-4" />,
@@ -238,7 +256,7 @@ export const AvatarOverlapBottom: Story = {
                 icon: <UserPlus className="h-4 w-4" />,
                 buttonProps: { variant: "default" },
             },
-        ],
+        ]),
     },
     render: (args) => (
         <div className="w-full p-6">
@@ -279,7 +297,7 @@ export const WithoutAvatar: Story = {
         description: "A generic banner without avatar, useful for system-level screens.",
         size: "base",
         showAvatar: false,
-        actionItems: [
+        actions: renderActions([
             {
                 label: "Export report",
                 icon: <Share2 className="h-4 w-4" />,
@@ -290,7 +308,7 @@ export const WithoutAvatar: Story = {
                 icon: <Pencil className="h-4 w-4" />,
                 buttonProps: { variant: "default" },
             },
-        ],
+        ]),
     },
     render: (args) => (
         <div className="w-full p-6">
@@ -311,7 +329,7 @@ export const AutoCompactOnScroll: Story = {
         avatarFallback: defaultAvatar.fallback,
         autoCompactOnScroll: true,
         compactOnScrollThreshold: 24,
-        actionItems: [
+        actions: renderActions([
             {
                 label: "View public profile",
                 icon: <Bell className="h-4 w-4" />,
@@ -322,7 +340,7 @@ export const AutoCompactOnScroll: Story = {
                 icon: <Pencil className="h-4 w-4" />,
                 buttonProps: { variant: "default" },
             },
-        ],
+        ]),
     },
     render: (args) => <AutoCompactOnScrollPreview {...args} />,
 }
@@ -375,11 +393,11 @@ export const Playground: Story = {
     render: (args) => {
         const { actionItemsPreset, ...bannerArgs } = args
 
-        const actionItems = actionItemsPreset === "twoActions" ? playgroundActions : undefined
+        const actions = actionItemsPreset === "twoActions" ? renderActions(playgroundActions) : undefined
 
         return (
             <div className="w-full p-6">
-                <EntityBanner {...bannerArgs} actionItems={actionItems} />
+                <EntityBanner {...bannerArgs} actions={actions} />
             </div>
         )
     },

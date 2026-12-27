@@ -115,6 +115,29 @@ export type ConnectedAccountsViewProps = {
 };
 
 /**
+ * AccountDetailsSectionProps
+ *
+ * Props for the read-only account facts card of /profile/account.
+ */
+export type AccountDetailsSectionProps = {
+  email: string;
+  emailVerified: boolean;
+  userId: string;
+  createdAt: Date | string;
+  lastSignInAt: Date | string | null;
+};
+
+/**
+ * EmailChangeFormProps
+ *
+ * Props for the email change card: the address in use now and whether it is verified.
+ */
+export type EmailChangeFormProps = {
+  currentEmail: string;
+  emailVerified: boolean;
+};
+
+/**
  * SignupFormProps
  *
  * Props for the SignupForm component.

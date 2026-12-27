@@ -1,10 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 
 import { ErrorState } from "@/features/global/components/error-state/error-state";
-import { getProductsAction } from '@/features/products/actions';
 import { ProductListContainer } from '@/features/products/components/product-list-container';
 import type { ProductListFetcherProps } from '@/features/products/types';
-import { parseProductQueryParams } from '@/features/products/utils';
+import { loadProductsPage } from '@/features/products/utils/load-products-page';
 
 /**
  * ProductListFetcher Component
@@ -31,29 +30,20 @@ export async function ProductListFetcher({
 }: ProductListFetcherProps) {
     const t = await getTranslations('products.fetcher');
 
-    const { search, status, sortBy, sortOrder, page, pageSize } =
-        parseProductQueryParams(searchParams);
+    const { payload, page, pageSize } = await loadProductsPage(storeId, searchParams);
 
-    const productsResult = await getProductsAction({
-        storeId,
-        page,
-        pageSize,
-        search: search || undefined,
-        status,
-        sortBy,
-        sortOrder,
-    });
-
-    if (productsResult.hasError || !productsResult.payload) {
+    if (!payload) {
         return <ErrorState title={t('loadError')} />;
     }
 
     return (
         <div className="flex flex-col gap-3 grow">
             <ProductListContainer
-                products={productsResult.payload.data}
-                total={productsResult.payload.total}
-                totalAll={productsResult.payload.totalAll}
+                products={payload.data}
+                total={payload.total}
+                page={page}
+                pageSize={pageSize}
+                totalAll={payload.totalAll}
                 storeId={storeId}
                 subdomain={subdomain}
                 canCreate={canCreate}

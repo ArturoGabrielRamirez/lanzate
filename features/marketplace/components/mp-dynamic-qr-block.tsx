@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
+import { Text } from '@/features/global/components/typography/text/text'
 import { checkPosMpPaymentAction } from '@/features/marketplace/actions/check-pos-mp-payment.action'
 import { expirePosMpQrAction } from '@/features/marketplace/actions/expire-pos-mp-qr.action'
 import { generatePosMpQrAction } from '@/features/marketplace/actions/generate-pos-mp-qr.action'
@@ -16,7 +17,7 @@ import {
 } from '@/features/marketplace/constants/pos-qr.constants'
 import type { MpDynamicQrBlockProps, QrState } from '@/features/marketplace/types/components'
 
-export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpDynamicQrBlockProps) {
+export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid, offlineNotice }: MpDynamicQrBlockProps) {
   const t = useTranslations('store.sales.pos.payment.mpQr')
   const [state, setState] = useState<QrState>({ status: 'idle' })
   const [notConnected, setNotConnected] = useState(false)
@@ -137,7 +138,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [amount])
 
   useEffect(() => {
@@ -174,7 +175,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
             height={200}
             className="rounded-lg"
           />
-          <p className="text-xs text-muted-foreground">{t('scanHint')}</p>
+          <Text size="caption">{t('scanHint')}</Text>
           <Button
             type="button"
             variant="outline"
@@ -190,10 +191,10 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
       {state.status === 'paid' && (
         <div className="flex flex-col items-center gap-3 py-4">
           <CheckCircle2 size={40} className="text-green-500" />
-          <p className="text-sm font-medium text-green-600">{t('paid')}</p>
-          <p className="text-xs text-muted-foreground">
+          <Text size="xs" tone="success" weight="medium">{t('paid')}</Text>
+          <Text size="caption">
             {t('paidAmount', { amount: state.amount })}
-          </p>
+          </Text>
           <Button
             type="button"
             variant="outline"
@@ -208,7 +209,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
       {state.status === 'expired' && (
         <div className="flex flex-col items-center gap-2 py-4">
           <Timer size={28} className="text-muted-foreground" />
-          <p className="text-xs text-muted-foreground">{t('expired')}</p>
+          <Text size="caption">{t('expired')}</Text>
           <Button
             type="button"
             variant="outline"
@@ -223,7 +224,11 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
 
       {state.status === 'error' && (
         <div className="flex flex-col items-center gap-2 py-4">
-          <p className="text-xs text-destructive">{t('error')}</p>
+          {offlineNotice ? (
+            <Text size="caption" tone="info" align="center" role="status">{offlineNotice}</Text>
+          ) : (
+            <Text size="caption" tone="destructive">{t('error')}</Text>
+          )}
           <Button
             type="button"
             variant="outline"

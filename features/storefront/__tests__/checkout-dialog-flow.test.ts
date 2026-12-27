@@ -72,7 +72,7 @@ function resolveDialogBodyContent(
     return storeLegalContent
   }
 
-  return `Al confirmar tu compra aceptás las condiciones de venta de ${storeName} y la política de devoluciones vigente.`
+  return `Al confirmar tu compra aceptás las condiciones de venta de ${storeName}. Si tenés dudas, escribile a la tienda antes de confirmar.`
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────

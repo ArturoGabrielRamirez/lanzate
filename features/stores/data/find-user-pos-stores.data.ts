@@ -30,6 +30,7 @@ export async function findUserPosStoresData(userId: string) {
       id: true,
       name: true,
       subdomain: true,
+      ownerId: true,
       logoUrl: true,
       taxRate: true,
       posSettings: {

@@ -5,9 +5,10 @@ import * as React from "react"
 
 import { avatarContentVariants, avatarVariants } from "@/features/global/components/avatar/avatar-variants"
 import { Badge } from "@/features/global/components/badge/badge"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/global/components/tooltip/tooltip"
+import { Text } from "@/features/global/components/typography/text/text"
 import { type AvatarProps } from "@/features/global/types/avatar.types"
 import { getCropStyle } from "@/features/global/utils/media/crop-css"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
 import { cn } from "@/features/shadcn/utils/cn"
 
 
@@ -26,7 +27,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
                     <div
                         className={cn(
                             "absolute z-10 -inset-1 border-2",
-                            shape === "circle" ? "rounded-full" : "rounded-lg",
+                            shape === "circle" ? "rounded-full" : "rounded-[4px]",
                             status === "success" && "border-success",
                             status === "error" && "border-destructive"
                         )}
@@ -88,7 +89,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
                             {avatarContent}
                         </TooltipTrigger>
                         <TooltipContent>
-                            <p>{tooltip}</p>
+                            <Text size="inherit" tone="inherit">{tooltip}</Text>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>

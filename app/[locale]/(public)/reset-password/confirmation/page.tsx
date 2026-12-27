@@ -8,6 +8,7 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { Text } from "@/features/global/components/typography/text/text";
 import { StatusPageShell } from "@/features/landing/components/industrial/status-page-shell";
 import { Link } from "@/i18n/navigation";
 
@@ -53,12 +54,12 @@ export default async function ResetPasswordConfirmationPage() {
           <p className="text-base text-muted-foreground">{t("description")}</p>
         </BaseCardHeader>
         <BaseCardContent className="space-y-4 text-center border-t border-border">
-          <p className="text-sm text-muted-foreground">{t("instructions")}</p>
+          <Text size="xs">{t("instructions")}</Text>
           <div className="bg-muted/50 p-4 rounded-none">
-            <p className="text-sm font-medium">{t("note.title")}</p>
-            <p className="text-xs text-muted-foreground mt-1">
+            <Text size="xs" tone="inherit" weight="medium">{t("note.title")}</Text>
+            <Text size="caption" className="mt-1">
               {t("note.message")}
-            </p>
+            </Text>
           </div>
         </BaseCardContent>
         <BaseCardFooter align="start" className="flex-col items-stretch border-t border-border">

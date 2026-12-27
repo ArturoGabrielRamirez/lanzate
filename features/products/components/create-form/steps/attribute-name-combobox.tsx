@@ -1,32 +1,10 @@
 "use client";
 
-import { InfoIcon, Tag } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Tag } from "lucide-react";
+import { useEffect, useState } from "react";
 
+import { AutocompleteField } from "@/features/global/components/form/autocomplete-field";
 import { getStoreAttributeDefinitionsAction } from "@/features/products/actions";
-import {
-  Command,
-  CommandGroup,
-  CommandItem,
-  CommandList,
-} from "@/features/shadcn/components/ui/command";
-import { Field, FieldLabel } from "@/features/shadcn/components/ui/field";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/features/shadcn/components/ui/input-group";
-import {
-  Popover,
-  PopoverAnchor,
-  PopoverContent,
-} from "@/features/shadcn/components/ui/popover";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
 
 import type { AttributeType } from "@prisma/client";
 
@@ -62,7 +40,6 @@ export function AttributeNameCombobox({
   autoFocus,
 }: AttributeNameComboboxProps) {
   const [definitions, setDefinitions] = useState<AttributeDefinitionSuggestion[]>([]);
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (!storeId) return;
@@ -73,75 +50,20 @@ export function AttributeNameCombobox({
     });
   }, [storeId]);
 
-  const suggestions = useMemo(() => {
-    const query = value.trim().toLowerCase();
-    if (!query) return definitions;
-    return definitions.filter((d) => d.name.toLowerCase().includes(query));
-  }, [definitions, value]);
-
-  const showSuggestions = open && suggestions.length > 0;
-
   return (
-    <Field>
-      <FieldLabel>{label}</FieldLabel>
-      <Popover open={showSuggestions} onOpenChange={setOpen}>
-        <PopoverAnchor asChild>
-          <InputGroup className="bg-card!">
-            <InputGroupAddon>
-              <Tag />
-            </InputGroupAddon>
-            <InputGroupInput
-              placeholder={placeholder}
-              value={value}
-              autoFocus={autoFocus}
-              autoComplete="off"
-              onFocus={() => setOpen(true)}
-              onChange={(e) => {
-                onChange(e.target.value);
-                setOpen(true);
-              }}
-            />
-            {tooltip && (
-              <InputGroupAddon align="inline-end">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <InputGroupButton variant="ghost" aria-label={label} size="icon-xs">
-                      <InfoIcon />
-                    </InputGroupButton>
-                  </TooltipTrigger>
-                  <TooltipContent className="max-w-xs">
-                    <p>{tooltip}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </InputGroupAddon>
-            )}
-          </InputGroup>
-        </PopoverAnchor>
-        <PopoverContent
-          align="start"
-          className="w-[--radix-popover-trigger-width] p-0"
-          onOpenAutoFocus={(e) => e.preventDefault()}
-        >
-          <Command shouldFilter={false}>
-            <CommandList>
-              <CommandGroup>
-                {suggestions.map((def) => (
-                  <CommandItem
-                    key={def.id}
-                    value={def.name}
-                    onSelect={() => {
-                      onChange(def.name, def.type);
-                      setOpen(false);
-                    }}
-                  >
-                    {def.name}
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
-    </Field>
+    <AutocompleteField
+      label={label}
+      value={value}
+      placeholder={placeholder}
+      tooltip={tooltip}
+      autoFocus={autoFocus}
+      icon={<Tag />}
+      options={definitions.map((def) => ({ value: def.id, label: def.name }))}
+      onValueChange={(name) => onChange(name)}
+      onSelectOption={(option) => {
+        const definition = definitions.find((def) => def.id === option.value);
+        onChange(option.label, definition?.type);
+      }}
+    />
   );
 }

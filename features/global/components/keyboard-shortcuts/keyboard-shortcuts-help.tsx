@@ -8,9 +8,11 @@ import { Badge } from '@/features/global/components/badge/badge'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
+import { Text } from '@/features/global/components/typography/text/text'
 import { KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
 import type { CategoryHeadingProps, KeyboardShortcutsHelpProps, ShortcutCategory, ShortcutDefinition, ShortcutListProps } from '@/features/global/types/keyboard-shortcuts.types'
 
@@ -51,17 +53,16 @@ function KeyboardShortcutsHelp({ open, onOpenChange, context }: KeyboardShortcut
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-6xl p-0 gap-0 flex flex-col max-h-[90vh]"
+        scroll="own"
+        className="sm:max-w-6xl p-0 gap-0"
         onOpenAutoFocus={(e) => {
           e.preventDefault()
           bodyRef.current?.focus()
         }}
       >
         <DialogHeader className="px-6 pt-5 pb-4 border-b border-border shrink-0">
-          <DialogTitle className="flex items-center gap-2">
-            <kbd className="px-2 py-1 text-xs font-semibold bg-muted border border-border rounded">H</kbd>
-            {t('shortcuts.help.title')}
-          </DialogTitle>
+          <DialogTitle>{t('shortcuts.help.title')}</DialogTitle>
+          <DialogDescription>{t('shortcuts.help.description')}</DialogDescription>
         </DialogHeader>
 
         {/* Body: flex-1 so header stays pinned, scrolls only when content exceeds viewport */}
@@ -74,7 +75,7 @@ function KeyboardShortcutsHelp({ open, onOpenChange, context }: KeyboardShortcut
           <div className="px-6 pt-4 pb-0">
             <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
               <span className="mt-0.5">⚠️</span>
-              <p>{t('shortcuts.help.inputWarning')}</p>
+              <Text size="inherit" tone="inherit">{t('shortcuts.help.inputWarning')}</Text>
             </div>
           </div>
 

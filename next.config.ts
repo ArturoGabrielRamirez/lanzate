@@ -18,6 +18,16 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "3mb",
     },
+    // Barrel-heavy packages: only the icons/components actually imported get compiled
+    // (lucide-react, date-fns, recharts and react-icons are already optimized by default).
+    optimizePackageImports: [
+      "@hugeicons/core-free-icons",
+      "@hugeicons/react",
+      "framer-motion",
+      "radix-ui",
+      "@ui-sdk/react",
+      "react-aria-components",
+    ],
   },
 
   // Image configuration for Supabase storage
@@ -63,6 +73,20 @@ const nextConfig: NextConfig = {
     return [
       { source: "/logo.png", destination: "/brand/logo.png", permanent: true },
       { source: "/logo-mark.png", destination: "/brand/logo.png", permanent: true },
+    ];
+  },
+
+  // The service worker must always be revalidated so a new deploy reaches the devices.
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
     ];
   },
 

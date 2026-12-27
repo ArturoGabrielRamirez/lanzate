@@ -1,5 +1,7 @@
 # Editar imágenes ya subidas — análisis (rama 3 del plan de imágenes)
 
+> **Estado: terminado** (revisado el 2026-11-25). Implementado en las ramas 3a (v0.105.43, permisos de subida y borrado) y 3b (v0.105.45, editar imágenes ya subidas). Ver §7.
+
 Fecha: 2026-10-31, `dev` v0.105.42. Continúa `agent-os/audits/media-unification.md`. Solo lectura: no se cambió código ni datos.
 
 ## 1. Cómo funciona hoy

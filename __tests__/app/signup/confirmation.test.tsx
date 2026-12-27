@@ -34,8 +34,8 @@ describe('SignupConfirmationPage', () => {
     const { container } = render(element as unknown as React.ReactElement);
 
     // With the mock returning the key as value, t("title") === "title"
-    // CardTitle renders as a div with data-slot="card-title"
-    const titleEl = container.querySelector('[data-slot="card-title"]');
+    // The title is the page's h1 inside the card
+    const titleEl = container.querySelector('h1');
     expect(titleEl).not.toBeNull();
     expect(titleEl?.textContent).toContain('title');
   });

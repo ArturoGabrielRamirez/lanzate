@@ -8,4 +8,3 @@ export { ActivityLogFetcher } from '@/features/activity-log/components/activity-
 export { ActivityLogContainer } from '@/features/activity-log/components/activity-log-container';
 export { ActivityLogSkeleton } from '@/features/activity-log/components/activity-log-skeleton';
 export { ActivityLogCardRow } from '@/features/activity-log/components/activity-log-card-row';
-export { ActivityLogCardDefault } from '@/features/activity-log/components/activity-log-card-default';

@@ -7,8 +7,8 @@
  * on the product detail page. Manages selected variant state so that
  * AddToCartButton receives the current selection.
  *
- * This wrapper keeps both ProductVariantSection (price + selector) and
- * AddToCartButton decoupled from each other while sharing selected variant.
+ * This wrapper keeps both the variant selector (and the price that follows it)
+ * and AddToCartButton decoupled from each other while sharing selected variant.
  *
  * When a variant has an activeEventPrice, the event price is displayed
  * in the primary color and the original price is shown with line-through.
@@ -24,8 +24,10 @@ import { useState, useCallback, useMemo } from 'react'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
 import { AddToCartButton } from '@/features/storefront/components/add-to-cart-button'
+import { StorefrontLikeButton } from '@/features/storefront/components/storefront-like-button'
 import { StorefrontStockLine } from '@/features/storefront/components/storefront-stock-line'
 import { StorefrontVariantSelector } from '@/features/storefront/components/storefront-variant-selector'
+import { STOREFRONT_MUTED_TEXT_STYLE } from '@/features/storefront/constants/storefront-ui.constants'
 import { useStorefrontTaxRate } from '@/features/storefront/context/storefront-context'
 import { useLiveStorefrontAvailability } from '@/features/storefront/hooks/use-live-storefront-availability'
 import type { AddToCartVariantProps, ProductAddToCartSectionProps } from '@/features/storefront/types/cart.types'
@@ -36,6 +38,7 @@ export function ProductAddToCartSection({
   productName,
   subdomain,
   initialVariantId,
+  likeCounts,
 }: ProductAddToCartSectionProps) {
   const t = useTranslations('storefront.product')
   // Catalog prices exclude tax; it is added at checkout (same as the POS)
@@ -89,8 +92,9 @@ export function ProductAddToCartSection({
 
   return (
     <>
-      {/* Price display — reactive to selected variant */}
-      <div className="mt-2">
+      {/* Price display — reactive to selected variant — and its own heart: each variant is liked on its own */}
+      <div className="mt-2 flex items-start justify-between gap-3">
+        <div className="min-w-0">
         <AnimatePresence mode="wait">
         {selectedVariant ? (
           <motion.div
@@ -113,7 +117,7 @@ export function ProductAddToCartSection({
                   {/* Original price crossed out */}
                   <span
                     className="text-lg line-through"
-                    style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
+                    style={STOREFRONT_MUTED_TEXT_STYLE}
                     aria-label={t('originalPrice', { price: `$${formatNumber(basePrice!, { minimumFractionDigits: 2 })}` })}
                   >
                     ${formatNumber(basePrice!, { minimumFractionDigits: 2 })}
@@ -130,7 +134,7 @@ export function ProductAddToCartSection({
               </span>
             )}
             {taxRate > 0 && (
-              <span className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}>
+              <span className="text-xs" style={STOREFRONT_MUTED_TEXT_STYLE}>
                 {t('plusTax')}
               </span>
             )}
@@ -138,12 +142,21 @@ export function ProductAddToCartSection({
         ) : (
           <span
             className="text-3xl font-bold"
-            style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
+            style={STOREFRONT_MUTED_TEXT_STYLE}
           >
             {t('priceNotAvailable')}
           </span>
         )}
         </AnimatePresence>
+        </div>
+        {selectedVariant && (
+          <StorefrontLikeButton
+            kind="variant"
+            variantId={selectedVariant.id}
+            initialCount={likeCounts?.[selectedVariant.id] ?? 0}
+            className="shrink-0"
+          />
+        )}
       </div>
 
       {/* Mobile variant selector */}

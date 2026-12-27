@@ -5,6 +5,7 @@
  * shadcn UI, and the project's validation architecture.
  */
 
+export { AutocompleteField } from "@/features/global/components/form/autocomplete-field";
 export { CheckboxField } from "@/features/global/components/form/checkbox-field";
 export { InputField } from "@/features/global/components/form/input-field";
 export { Form } from "@/features/global/components/form/Form";

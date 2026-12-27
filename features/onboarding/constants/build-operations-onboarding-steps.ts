@@ -18,10 +18,12 @@ export const OPERATIONS_TOUR_NAMES = {
  *
  * Both the sidebar and topbar are desktop-only (hidden below the lg
  * breakpoint — see store-side-nav.tsx / store-top-nav.tsx), so the mobile
- * variant points at the floating bottom-nav icons instead (same targets,
- * different chrome). "Empleados" has no mobile equivalent at all — it isn't
- * reachable from the floating toolbar, not even inside a panel — so the
- * mobile tour has 4 steps instead of 5.
+ * variant points at the floating toolbar icons instead (same sections,
+ * different chrome). Each toolbar icon opens a panel with the section's links,
+ * so the mobile copy lists them: "Mi tienda" holds Sucursales and Empleados
+ * (hence its own `home` step, no separate ones) and "Configuración" holds
+ * Historial. The toolbar order is Mi tienda · Productos · Órdenes · Venta ·
+ * Analíticas · Configuración.
  *
  * This only ever runs for store owners: the one place it's triggered from
  * (operations/page.tsx) server-redirects any non-owner away before render.
@@ -62,6 +64,22 @@ export function buildOperationsOnboardingSteps(copy: OperationsOnboardingCopy): 
     side: 'bottom',
   };
 
+  const historyStep: Tour['steps'][number] = {
+    icon: '🕘',
+    title: copy.history.title,
+    content: copy.history.content,
+    selector: `#${ONBOARDING_IDS.operationsHistoryTab}`,
+    side: 'bottom',
+  };
+
+  const analyticsStep: Tour['steps'][number] = {
+    icon: '📊',
+    title: copy.analytics.title,
+    content: copy.analytics.content,
+    selector: `#${ONBOARDING_IDS.operationsAnalyticsTab}`,
+    side: 'bottom',
+  };
+
   const settingsStep: Tour['steps'][number] = {
     icon: '⚙️',
     title: copy.settings.title,
@@ -75,21 +93,39 @@ export function buildOperationsOnboardingSteps(copy: OperationsOnboardingCopy): 
     employeesStep,
     productsStep,
     ordersStep,
+    historyStep,
+    analyticsStep,
     settingsStep,
   ];
 
-  // Bottom-nav icons, measured on a 468px-wide viewport (4 evenly-spaced
-  // icons): "store-operations" center ≈84 (left-of-center) — top-left;
-  // "store-products" ≈159 (left-of-center) — top-left; "store-orders" ≈234
-  // (dead center) — plain 'top' centers cleanly; "store-settings" ≈309
-  // (right-of-center) — top-right. Tapping "store-operations" opens a panel
-  // that includes the Sucursales link, so that's the closest mobile
-  // equivalent for the branches step.
+  // Always side 'top': the toolbar sits at the bottom edge, and the tour card
+  // (onboarding-tour-card.tsx) slides sideways on its own so it never leaves
+  // the screen, whichever icon it points at.
   const mobileSteps: Tour['steps'] = [
-    { ...branchesStep, selector: `#${ONBOARDING_IDS.operationsHomeBottomNav}`, side: 'top-left' },
-    { ...productsStep, selector: `#${ONBOARDING_IDS.operationsProductsBottomNav}`, side: 'top-left' },
+    {
+      icon: '🏪',
+      title: copy.home.title,
+      content: copy.home.content,
+      selector: `#${ONBOARDING_IDS.operationsHomeBottomNav}`,
+      side: 'top',
+    },
+    { ...productsStep, selector: `#${ONBOARDING_IDS.operationsProductsBottomNav}`, side: 'top' },
     { ...ordersStep, selector: `#${ONBOARDING_IDS.operationsOrdersBottomNav}`, side: 'top' },
-    { ...settingsStep, selector: `#${ONBOARDING_IDS.operationsSettingsBottomNav}`, side: 'top-right' },
+    {
+      icon: '🛒',
+      title: copy.newSale.title,
+      content: copy.newSale.content,
+      selector: `#${ONBOARDING_IDS.newSaleBottomNav}`,
+      side: 'top',
+    },
+    { ...analyticsStep, selector: `#${ONBOARDING_IDS.operationsAnalyticsBottomNav}`, side: 'top' },
+    {
+      ...settingsStep,
+      title: copy.settingsMobile.title,
+      content: copy.settingsMobile.content,
+      selector: `#${ONBOARDING_IDS.operationsSettingsBottomNav}`,
+      side: 'top',
+    },
   ];
 
   return [

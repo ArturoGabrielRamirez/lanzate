@@ -19,11 +19,14 @@ export const CATEGORY_LABEL: Record<ShortcutCategory, string> = {
 const H_HINT: ShortcutEntry = { keys: ['H'], label: 'statusBar.help' }
 
 /**
- * Ctrl/⌘+B collapses the store sidebar on every store route, so instead of
- * repeating it in each store group below, resolveShortcuts() adds it to
- * whichever group is active inside a store (right before the H hint).
+ * Ctrl/⌘+B collapses the sidebar on every store and profile route, so instead of
+ * repeating it in each group below, resolveShortcuts() adds it to whichever
+ * group is active inside a store or the profile (right before the H hint).
  */
-export const STORE_SIDEBAR_HINT: ShortcutEntry = { keys: ['Ctrl', 'B'], label: 'statusBar.sidebar', separator: '+' }
+export const SECTION_SIDEBAR_HINT: ShortcutEntry = { keys: ['Ctrl', 'B'], label: 'statusBar.sidebar', separator: '+' }
+
+/** Key that opens the filters dialog of the page (F = Filtros). */
+export const FILTERS_DIALOG_HOTKEY = 'f'
 
 export const checkoutShortcuts: ShortcutEntry[] = [
   { keys: ['Enter'], label: 'statusBar.confirm' },
@@ -94,7 +97,7 @@ export const storeNavShortcuts: ShortcutEntry[] = [
 export const storeProductsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
   { keys: ['1-6'], label: 'statusBar.navigate' },
-  { keys: ['F'], label: 'statusBar.all' },
+  { keys: ['O'], label: 'statusBar.all' },
   { keys: ['E'], label: 'statusBar.expiry' },
   { keys: ['T'], label: 'statusBar.expiryReports' },
   { keys: ['P'], label: 'statusBar.promotions' },
@@ -128,6 +131,8 @@ export const storeOperationsShortcuts: ShortcutEntry[] = [
   { keys: ['L'], label: 'statusBar.employees' },
   { keys: ['V'], label: 'statusBar.suppliers' },
   { keys: ['U'], label: 'statusBar.orders' },
+  { keys: ['C'], label: 'statusBar.cashRegisters' },
+  { keys: ['T'], label: 'statusBar.cashShifts' },
   { keys: ['E'], label: 'statusBar.expiry' },
   { keys: ['B'], label: 'statusBar.add' },
   H_HINT,
@@ -136,7 +141,7 @@ export const storeOperationsShortcuts: ShortcutEntry[] = [
 export const storeSettingsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
   { keys: ['1-6'], label: 'statusBar.navigate' },
-  { keys: ['G', 'C', 'K', 'O', 'Q', 'V', 'L', 'Z'], label: 'statusBar.section', separator: '/' },
+  { keys: ['G', 'V', 'L', 'C', 'E', 'O', 'Q', 'Z'], label: 'statusBar.section', separator: '/' },
   { keys: ['Ctrl', 'S'], label: 'statusBar.save', separator: '+' },
   { keys: ['M'], label: 'statusBar.myStore' },
   H_HINT,
@@ -198,6 +203,9 @@ export const storesListShortcuts: ShortcutEntry[] = [
   H_HINT,
 ]
 
+/** F opens the filters dialog of every list page that has one (FiltersDialog). */
+export const FILTERS_HINT: ShortcutEntry = { keys: ['F'], label: 'statusBar.filter' }
+
 export const productListShortcuts: ShortcutEntry[] = [
   { keys: ['↑', '↓'], label: 'statusBar.navigate', separator: '/' },
   { keys: ['E'], label: 'statusBar.edit' },
@@ -212,7 +220,7 @@ export const orderListShortcuts: ShortcutEntry[] = [
   { keys: ['Enter'], label: 'statusBar.viewDetail' },
   { keys: ['I'], label: 'statusBar.print' },
   { keys: ['B'], label: 'statusBar.search' },
-  { keys: ['F'], label: 'statusBar.filter' },
+  FILTERS_HINT,
   { keys: [',', '.'], label: 'statusBar.pages', separator: '/' },
   H_HINT,
 ]
@@ -559,6 +567,11 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     category: 'profile',
     conditionText: 'conditions.tabBilling',
   },
+  {
+    keyCombo: 'Ctrl+B',
+    descriptionKey: 'shortcuts.profile.toggleSidebar',
+    category: 'profile',
+  },
 
   // ============================================================
   // Store shortcuts (active inside a store dashboard page)
@@ -621,34 +634,10 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     descriptionKey: 'shortcuts.store.tabHelp',
     category: 'store',
   },
-  // Tab 1 — settings (letter keys navigate the six sections)
+  // Tab 1 — settings (letter keys navigate the eight sections, same order as the sidebar)
   {
     keyCombo: 'G',
     descriptionKey: 'shortcuts.store.settingsGeneral',
-    category: 'store',
-    conditionText: 'conditions.tabSettings',
-  },
-  {
-    keyCombo: 'C',
-    descriptionKey: 'shortcuts.store.settingsPayments',
-    category: 'store',
-    conditionText: 'conditions.tabSettings',
-  },
-  {
-    keyCombo: 'K',
-    descriptionKey: 'shortcuts.store.settingsMpAccount',
-    category: 'store',
-    conditionText: 'conditions.tabSettings',
-  },
-  {
-    keyCombo: 'O',
-    descriptionKey: 'shortcuts.store.settingsPos',
-    category: 'store',
-    conditionText: 'conditions.tabSettings',
-  },
-  {
-    keyCombo: 'Q',
-    descriptionKey: 'shortcuts.store.settingsAlerts',
     category: 'store',
     conditionText: 'conditions.tabSettings',
   },
@@ -661,6 +650,30 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   {
     keyCombo: 'L',
     descriptionKey: 'shortcuts.store.settingsLegal',
+    category: 'store',
+    conditionText: 'conditions.tabSettings',
+  },
+  {
+    keyCombo: 'C',
+    descriptionKey: 'shortcuts.store.settingsPayments',
+    category: 'store',
+    conditionText: 'conditions.tabSettings',
+  },
+  {
+    keyCombo: 'E',
+    descriptionKey: 'shortcuts.store.settingsShipping',
+    category: 'store',
+    conditionText: 'conditions.tabSettings',
+  },
+  {
+    keyCombo: 'O',
+    descriptionKey: 'shortcuts.store.settingsPos',
+    category: 'store',
+    conditionText: 'conditions.tabSettings',
+  },
+  {
+    keyCombo: 'Q',
+    descriptionKey: 'shortcuts.store.settingsAlerts',
     category: 'store',
     conditionText: 'conditions.tabSettings',
   },
@@ -698,7 +711,7 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   // Store — Products sub-navigation (active when in /products)
   // ============================================================
   {
-    keyCombo: 'F',
+    keyCombo: 'O',
     descriptionKey: 'shortcuts.store.productsAll',
     category: 'store',
     conditionText: 'conditions.sectionProducts',
@@ -774,6 +787,18 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     conditionText: 'conditions.sectionOperations',
   },
   {
+    keyCombo: 'C',
+    descriptionKey: 'shortcuts.store.operationsCashRegisters',
+    category: 'store',
+    conditionText: 'conditions.sectionOperations',
+  },
+  {
+    keyCombo: 'T',
+    descriptionKey: 'shortcuts.store.operationsCashShifts',
+    category: 'store',
+    conditionText: 'conditions.sectionOperations',
+  },
+  {
     keyCombo: 'E',
     descriptionKey: 'shortcuts.store.operationsExpiry',
     category: 'store',
@@ -837,9 +862,9 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   },
   {
     keyCombo: 'F',
-    descriptionKey: 'shortcuts.store.orderListFilter',
+    descriptionKey: 'shortcuts.store.openFilters',
     category: 'store',
-    conditionText: 'conditions.orderList',
+    conditionText: 'conditions.listWithFilters',
   },
   {
     keyCombo: 'I',

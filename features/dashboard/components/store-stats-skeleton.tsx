@@ -1,22 +1,32 @@
 /**
  * Store Stats Skeleton Component
  *
- * Loading skeleton for the StoreStats component: the section header and the grid of store
- * cards (with the "new store" and Navi cards), in the same frame as the loaded section.
+ * Loading skeleton for the StoreStats component: the real section header (title,
+ * "see more" link and, on mobile, the mode toggle; only the count is a gray bar)
+ * and the grid of store cards (with the "new store" and Navi cards), in the same
+ * frame as the loaded section so nothing shifts when the data arrives.
  */
 
+import { useTranslations } from 'next-intl';
+
+import { DashboardModeToggle } from '@/features/dashboard/components/dashboard-mode-toggle';
+import { SectionHeader } from '@/features/dashboard/components/section-header';
+import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants/routes';
 import type { StoreStatsSkeletonProps } from '@/features/dashboard/types';
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { StoreCardsSkeleton } from '@/features/stores/components/store-cards-skeleton';
 
-export function StoreStatsSkeleton({ storeCards }: StoreStatsSkeletonProps) {
+export function StoreStatsSkeleton({ storeCards, firstStore }: StoreStatsSkeletonProps) {
+  const t = useTranslations('dashboard.sectionHeader');
+
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      <div className="mb-2 flex items-center justify-between">
-        <Skeleton className="h-3 w-28" />
-        <Skeleton className="h-3 w-14" />
-      </div>
-      <StoreCardsSkeleton storeCards={storeCards} showNaviCard />
+      <SectionHeader
+        title={t('storesTitle')}
+        loading
+        href={firstStore ? undefined : DASHBOARD_STORES_ROUTE}
+        mobileAction={<DashboardModeToggle />}
+      />
+      <StoreCardsSkeleton storeCards={storeCards} firstStore={firstStore} showNaviCard />
     </div>
   );
 }

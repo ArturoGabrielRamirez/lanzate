@@ -25,6 +25,7 @@ import { CheckboxField } from '@/features/global/components/form/checkbox-field'
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatNumber } from '@/features/global/utils/format-currency';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
 import { SaleEventProductTargetRow } from '@/features/sale-events/components/sale-event-product-target-row';
@@ -38,10 +39,6 @@ import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-e
 import type { SaleEventFormProps, SelectedProductDetail } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 import { buildSaleEventTargets } from '@/features/sale-events/utils/build-sale-event-targets';
-import { Checkbox } from '@/features/shadcn/components/ui/checkbox';
-import { Field, FieldError, FieldLabel } from '@/features/shadcn/components/ui/field';
-import { Input } from '@/features/shadcn/components/ui/input';
-import { Label } from '@/features/shadcn/components/ui/label';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 function readDraft(key: string): Partial<CreateSaleEventInput> | null {
@@ -115,7 +112,6 @@ export function SaleEventForm({
   });
 
   const {
-    register,
     handleSubmit,
     control,
     setValue,
@@ -249,9 +245,9 @@ export function SaleEventForm({
       {/* Combinable (D1) */}
       <div className="space-y-1">
         <CheckboxField name="combinable" label={t('form.combinable')} disabled={!isPercentage} />
-        <p className="text-xs text-muted-foreground pl-6">
+        <Text size="caption" className="pl-6">
           {isPercentage ? t('form.combinableHelp') : t('form.combinableFixedPrice')}
-        </p>
+        </Text>
       </div>
 
       {/* Scope — "toda la tienda" is never offered for a fixed price (D5) */}
@@ -268,14 +264,10 @@ export function SaleEventForm({
       {/* Product multi-select — only when scope=SPECIFIC_PRODUCTS */}
       {scope === SaleEventScope.SPECIFIC_PRODUCTS && (
         <div className="space-y-1">
-          <Label>
-            {t('form.productIds')} <span className="text-destructive">*</span>
-          </Label>
-
           {/* Search input — drives the lazy product search hook */}
           <InputField
             label={t('form.productIds')}
-            hideLabel
+            isRequired
             value={query}
             onChange={(e) => setQuery(e.currentTarget.value)}
             placeholder={t('form.productSearchPlaceholder')}
@@ -285,9 +277,9 @@ export function SaleEventForm({
           {/* Persistent selected products — always visible when there are selections */}
           {selectedProductDetails.length > 0 && (
             <div className="rounded-md border bg-muted/30 p-2 space-y-1">
-              <p className="text-xs font-medium text-muted-foreground px-1 pb-0.5">
+              <Text size="caption" weight="medium" className="px-1 pb-0.5">
                 {t('form.selectedProductsLabel')} ({selectedProductDetails.length})
-              </p>
+              </Text>
               {selectedProductDetails.map((product) => (
                 <SaleEventProductTargetRow
                   key={product.id}
@@ -304,9 +296,9 @@ export function SaleEventForm({
           {/* Search results — conditional on query state */}
           {query.trim() === '' ? (
             selectedProductDetails.length === 0 && (
-              <p className="text-xs text-muted-foreground px-1">
+              <Text size="caption" className="px-1">
                 {t('form.productSearchPlaceholder')}
-              </p>
+              </Text>
             )
           ) : isSearchPending ? (
             <div className="space-y-2 pt-1">
@@ -317,41 +309,40 @@ export function SaleEventForm({
           ) : (
             <div className="max-h-48 overflow-y-auto rounded-md border bg-background p-2 space-y-1">
               {productOptions.length === 0 ? (
-                <p className="text-xs text-muted-foreground px-1 py-2">
+                <Text size="caption" className="px-1 py-2">
                   {t('form.noProductsInStore')}
-                </p>
+                </Text>
               ) : productOptions.every((p) => selectedProductIds.includes(p.id)) ? (
-                <p className="text-xs text-muted-foreground px-1 py-2">
+                <Text size="caption" className="px-1 py-2">
                   {t('form.allResultsSelected')}
-                </p>
+                </Text>
               ) : (
                 productOptions
                   .filter((p) => !selectedProductIds.includes(p.id))
                   .map((product) => (
-                    <Label
+                    <CheckboxField
                       key={product.id}
-                      className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
+                      label={product.name}
+                      checked={false}
+                      onCheckedChange={() => updateSelection([...selectedProductDetails, product])}
+                      className="rounded px-2 py-1 hover:bg-muted"
                     >
-                      <Checkbox
-                        checked={false}
-                        onCheckedChange={() => updateSelection([...selectedProductDetails, product])}
-                      />
                       <span className="flex-1">{product.name}</span>
                       {product.price !== undefined && (
                         <span className="text-xs text-muted-foreground">
                           ${formatNumber(product.price)}
                         </span>
                       )}
-                    </Label>
+                    </CheckboxField>
                   ))
               )}
             </div>
           )}
 
           {errors.productIds && (
-            <p className="text-xs text-destructive">
+            <Text size="caption" tone="destructive">
               {(errors.productIds as { message?: string }).message}
-            </p>
+            </Text>
           )}
         </div>
       )}
@@ -360,31 +351,8 @@ export function SaleEventForm({
           each one to the start/end of that day in Argentina, never the
           browser's own time zone. */}
       <div className="grid grid-cols-2 gap-3">
-        <Field data-invalid={!!errors.startAt}>
-          <FieldLabel htmlFor="se-startAt">
-            {t('form.startAt')} <span className="text-destructive">*</span>
-          </FieldLabel>
-          <Input
-            id="se-startAt"
-            type="date"
-            aria-invalid={!!errors.startAt}
-            {...register('startAt')}
-            defaultValue={defaultValues?.startAt ?? ''}
-          />
-          <FieldError errors={[errors.startAt]} />
-        </Field>
-
-        <Field data-invalid={!!errors.endAt}>
-          <FieldLabel htmlFor="se-endAt">{t('form.endAt')}</FieldLabel>
-          <Input
-            id="se-endAt"
-            type="date"
-            aria-invalid={!!errors.endAt}
-            {...register('endAt')}
-            defaultValue={defaultValues?.endAt ?? ''}
-          />
-          <FieldError errors={[errors.endAt]} />
-        </Field>
+        <InputField name="startAt" label={t('form.startAt')} placeholder="" type="date" isRequired />
+        <InputField name="endAt" label={t('form.endAt')} placeholder="" type="date" />
       </div>
     </form>
 

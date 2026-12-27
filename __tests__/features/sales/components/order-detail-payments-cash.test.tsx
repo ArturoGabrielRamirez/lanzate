@@ -6,7 +6,7 @@
  *   employee without a shift gets no "Efectivo", the explanation, and the first
  *   method left as the default; "Opcional", the owner, or an employee with a
  *   shift keep "Efectivo" (default "Efectivo", as before).
- * - PaymentCardRow (R6): someone else's open shift hides "Cambiar método" and
+ * - PaymentActions (R6): someone else's open shift hides "Cambiar método" and
  *   "Anular" unless supervising; the viewer's own open shift shows them; a
  *   closed or CONFLICT shift only for a supervisor, whose "Anular" opens the
  *   reason dialog (empty reason not sent, `reason` sent when typed); a payment
@@ -28,6 +28,7 @@ import { afterEach, beforeEach, describe, expect, it, mock, setDefaultTimeout } 
 import { render } from '@/__tests__/helpers/render-with-intl'
 import { formatShiftOpenedAt } from '@/features/cash-registers/utils/format-shift-opened-at'
 import type { ServerResponse } from '@/features/global/types/action-wrapper.types'
+import { ORDER_DETAIL_NO_CASH_CONTEXT } from '@/features/sales/constants/order-detail-cash.constants'
 import type { OrderDetailCashContext, OrderDetailPaymentShift, Payment } from '@/features/sales/types/order-detail.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import messages from '@/messages/es.json'
@@ -178,18 +179,24 @@ describe('AddPaymentDialog + isCounterCashBlocked', () => {
   }
 })
 
-describe('PaymentCardRow: R6 buttons', () => {
+describe('PaymentActions: R6 buttons (the footer of the payments card)', () => {
   async function renderRow(context: OrderDetailCashContext | undefined, overrides: Partial<Payment> = {}, permissions = { canUpdateOrders: true, canProcessRefunds: true }) {
-    const { PaymentCardRow } = await import('@/features/sales/components/order-detail/payment-card-row')
+    const { PaymentActions } = await import('@/features/sales/components/order-detail/payment-actions')
+    const { getPaymentActionFlags } = await import('@/features/sales/utils/get-payment-action-flags')
+    const row = payment(overrides)
+    const flags = getPaymentActionFlags({
+      payment: row,
+      orderLifecycleStatus: 'PROCESSING',
+      cashContext: context ?? ORDER_DETAIL_NO_CASH_CONTEXT,
+      ...permissions,
+    })
     return render(
-      <PaymentCardRow
-        payment={payment(overrides)}
+      <PaymentActions
+        payment={row}
         currency="ARS"
         orderId="order-1"
-        orderLifecycleStatus="PROCESSING"
         branchPaymentMethods={[branchMethod('CASH'), branchMethod('CARD'), branchMethod('TRANSFER')]}
-        {...permissions}
-        {...(context ? { cashContext: context } : {})}
+        flags={flags}
       />,
     )
   }
@@ -354,10 +361,6 @@ describe('PaymentCardRow: the cash line', () => {
       <PaymentCardRow
         payment={payment(overrides)}
         currency="ARS"
-        orderId="order-1"
-        orderLifecycleStatus="PROCESSING"
-        canUpdateOrders
-        canProcessRefunds
         {...(context ? { cashContext: context } : {})}
       />,
     )

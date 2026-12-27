@@ -66,13 +66,167 @@
       "done": "Listo",
       "stepOf": "{current} de {total}"
     },
-    "intro": {
-      "title": "¡Bienvenido a Lanzate!",
-      "content": "Dale, hagamos un recorrido rápido por tu panel."
-    },
-    "firstStore": {
-      "title": "Creá tu primera tienda",
-      "content": "Hacé clic aquí para configurar tu tienda y empezar a vender online."
+    "guides": {
+      "dialog": {
+        "later": "Ahora no",
+        "close": "Entendido"
+      },
+      "welcome": {
+        "title": "¡Qué bueno tenerte en Lanzate!",
+        "body": "Lanzate te ayuda a vender online y en el mostrador, con todo tu negocio en un mismo lugar. Te mostramos cómo empezar.",
+        "point1Title": "Una tienda online para tus clientes",
+        "point1": "Con tu propio link, lista para compartir.",
+        "point2Title": "Un lugar para vender en el mostrador",
+        "point2": "Cobrá en efectivo, con transferencia o con tarjeta.",
+        "point3Title": "Todo tu negocio ordenado en un solo panel",
+        "point3": "Productos, stock, pedidos y ventas, a un clic.",
+        "cta": "Crear mi tienda"
+      },
+      "hero": {
+        "eyebrow": "Tu primer paso",
+        "title": "Empecemos por tu tienda",
+        "subtitle": "Son solo tres pasos y tu negocio ya está en marcha.",
+        "stepTag": "PASO {number}",
+        "step1": "Creá tu tienda",
+        "step1Hint": "Elegí un nombre y dejala a tu gusto.",
+        "step2": "Cargá tus productos",
+        "step2Hint": "Sumá fotos, precios y stock.",
+        "step3": "Empezá a vender",
+        "step3Hint": "Cobrá en el mostrador o por internet.",
+        "ctaHint": "Te lleva menos de un minuto."
+      },
+      "storeBranch": {
+        "note": "Solo el nombre es obligatorio: lo demás lo configurás después desde tu panel. Tu tienda arranca con una <b>sucursal principal</b> (el local desde el que vendés) y una caja principal (opcional). Después podés sumar más.",
+        "helpLabel": "¿Qué es la sucursal principal?"
+      },
+      "concept": {
+        "storeBranch": {
+          "customersTag": "Lo que ven tus clientes",
+          "store": "Tienda",
+          "storeUrl": "tumarca.lanzate.app",
+          "storeHint": "Es la cara visible: tu marca, tu catálogo y tu dirección online. Ahí te compran tus clientes.",
+          "branch": "Sucursal",
+          "mainBadge": "Principal",
+          "branchSubtitle": "Lo que manejás vos",
+          "branchHint": "Es lo operativo: de dónde sale el stock, cuándo atendés y cómo entregás. Tu tienda arranca con una sucursal principal.",
+          "register": "Caja",
+          "optionalBadge": "Opcional",
+          "registerSubtitle": "La abre quien cobra",
+          "registerHint": "Es opcional y lleva la cuenta de la plata: la abre quien cobra, registra lo que entra y sale, y al cerrar te dice cuánto debería haber.",
+          "registerOffTitle": "Sin caja",
+          "registerOffHint": "Vendés igual, online y en el mostrador. Solo no llevás la cuenta de la plata.",
+          "registerToggle": "Ver el ejemplo con caja o sin caja",
+          "exploreHint": "Pasá el mouse o tocá cada parte para ver qué es.",
+          "ledger": {
+            "opening": "Apertura",
+            "sales": "+ Ventas",
+            "supplier": "− Gastos",
+            "expected": "Hay"
+          },
+          "items": {
+            "address": {
+              "name": "Dirección",
+              "hint": "Dónde está la sucursal y dónde te encuentran tus clientes."
+            },
+            "hours": {
+              "name": "Horarios",
+              "hint": "Los días y las horas en que atiende la sucursal."
+            },
+            "stock": {
+              "name": "Stock",
+              "hint": "Cuánto tenés de cada producto en esta sucursal."
+            },
+            "delivery": {
+              "name": "Delivery",
+              "hint": "Si enviás los pedidos a domicilio."
+            },
+            "pickup": {
+              "name": "Retiro",
+              "hint": "Si tus clientes pueden pasar a buscar su pedido."
+            },
+            "counter": {
+              "name": "Mostrador",
+              "hint": "El punto de venta para cobrar en persona. Siempre está activo, con caja o sin caja.",
+              "always": "Siempre"
+            }
+          }
+        },
+        "productModel": {
+          "customersTag": "Lo que ve tu cliente",
+          "product": "Remera",
+          "productBadge": "Producto",
+          "productDescription": "Foto, nombre y descripción",
+          "shelfTag": "Lo que vendés y contás en stock",
+          "variantCount": "{count, plural, one {# variante} other {# variantes}}",
+          "singleVariant": "Única",
+          "createdByLanzate": "La crea Lanzate",
+          "inStock": "{count} en stock",
+          "options": {
+            "size": {
+              "off": "+ Talle",
+              "on": "Talle: S, M"
+            },
+            "color": {
+              "off": "+ Color",
+              "on": "Color: Rojo, Azul"
+            }
+          },
+          "colors": {
+            "red": "Rojo",
+            "blue": "Azul"
+          },
+          "productTitle": "Producto: la ficha",
+          "productHint": "Es la cara visible: foto, nombre y descripción. La cargás una sola vez y no tiene stock propio.",
+          "simpleTitle": "Producto simple: una variante",
+          "simpleHint": "Sin opciones, Lanzate crea una variante sola, «Única». Es la que se vende y la que lleva el stock.",
+          "addingOption": "Le sumás una opción al producto…",
+          "sizeTitle": "Sumás el talle",
+          "sizeHint": "La variante única se abre en una por talle: S y M, cada una con su propio stock.",
+          "colorTitle": "Y después el color",
+          "colorHint": "Cada combinación de talle y color es una variante: 2 × 2 = 4, cada una con su propio precio y su propio stock.",
+          "saleTitle": "Vendiste una remera {variant}",
+          "saleHint": "Baja el stock de esa variante ({from} → {to}), no el de las otras ni el del producto.",
+          "singleVariantHint": "La variante que Lanzate creó sola: {price} y {stock} en stock. Si le sumás opciones, se abre en varias.",
+          "variantHint": "Su propio precio ({price}) y su propio stock ({stock}). Se vende y se cuenta por separado.",
+          "idleSimpleTitle": "Producto simple",
+          "idleSimpleHint": "Sin opciones tiene una sola variante, «Única», que crea Lanzate. Tocá Talle o Color para sumarle opciones.",
+          "idleVariantsTitle": "{count} variantes",
+          "idleVariantsHint": "Cada combinación de las opciones prendidas es una variante con su precio y su stock. Tocá las opciones para sacarlas o sumarlas."
+        }
+      },
+      "storeCreated": {
+        "title": "Tu tienda {name} está lista",
+        "created": "Creamos su sucursal principal {name} y su caja principal.",
+        "onlineTitle": "Tu tienda online",
+        "online": "Ya existe en {url}.",
+        "nextTitle": "Siguiente paso",
+        "next": "Completá la dirección y los horarios de tu sucursal.",
+        "go": "Administrar mi tienda",
+        "view": "Ver tienda online",
+        "copy": "Copiar enlace"
+      },
+      "storeModel": {
+        "title": "Antes de crear tu tienda",
+        "intro": "Así se organiza tu negocio en Lanzate. Son tres piezas y la última es opcional.",
+        "cta": "Crear mi tienda"
+      },
+      "productModel": {
+        "title": "Antes de empezar: producto y variantes",
+        "intro": "Cargás el producto una sola vez y vendés sus variantes.",
+        "cta": "Crear mi primer producto",
+        "helpLabel": "¿Qué es una variante?"
+      },
+      "productCreated": {
+        "title": "Ya cargaste tu primer producto",
+        "message": "Lo que se vende, se cobra y se cuenta en stock son las variantes. Este producto ya tiene la suya; podés sumar más cuando quieras.",
+        "addVariantsAction": "Agregar variantes",
+        "viewAction": "Ver producto"
+      },
+      "firstProduct": {
+        "title": "Cargá tu primer producto",
+        "message": "Todavía no cargaste productos, y es lo que le falta a tu tienda para empezar a vender.",
+        "cta": "Crear producto"
+      }
     },
     "naviCard": {
       "title": "Conocé a Navi",
@@ -87,9 +241,13 @@
       "content": "Activá o desactivá las ayudas de atajos en pantalla cuando quieras navegar más rápido."
     },
     "operations": {
+      "home": {
+        "title": "Mi tienda",
+        "content": "Todo lo de la operación diaria: tu panel, Sucursales, Empleados, Cajas, Historial de turnos, Proveedores y Órdenes a proveedor."
+      },
       "branches": {
         "title": "Sucursales",
-        "content": "Gestioná cada local físico desde el que vende tu tienda."
+        "content": "Gestioná cada local físico desde el que vende tu tienda. En este menú también están Cajas, Historial de turnos, Proveedores y Órdenes a proveedor."
       },
       "employees": {
         "title": "Empleados",
@@ -97,15 +255,31 @@
       },
       "products": {
         "title": "Productos",
-        "content": "Agregá, editá y organizá todo lo que vendés."
+        "content": "Agregá, editá y organizá todo lo que vendés. Desde acá también controlás Lotes y sus reportes, Campañas y Categorías."
       },
       "orders": {
         "title": "Órdenes",
         "content": "Seguí cada venta y gestioná el envío desde aquí."
       },
+      "history": {
+        "title": "Historial",
+        "content": "Consultá todo lo que ya pasó en tu tienda y exportalo cuando lo necesites."
+      },
+      "newSale": {
+        "title": "Nueva venta",
+        "content": "Abrí la caja y registrá una venta en segundos, esté donde esté."
+      },
+      "analytics": {
+        "title": "Analíticas",
+        "content": "Mirá el resumen de cómo vende tu tienda y, si tenés cajas, el Balance."
+      },
       "settings": {
         "title": "Configuración",
-        "content": "Configurá los pagos, la apariencia y otros detalles de tu tienda."
+        "content": "Ajustá General, Apariencia, Legales, Cobros, Envíos y límites, Punto de venta, Alertas y la Zona de peligro."
+      },
+      "settingsMobile": {
+        "title": "Configuración",
+        "content": "Ajustá General, Apariencia, Legales, Cobros, Envíos y límites, Punto de venta, Alertas y la Zona de peligro. Acá también está el Historial de tu tienda."
       }
     }
   },
@@ -239,6 +413,18 @@
           "canResendIn": "Podés reenviar en {seconds}s"
         }
       }
+    },
+    "storeContext": {
+      "signingInFor": "Iniciás sesión para {store}"
+    },
+    "storeContinue": {
+      "title": "¿Con qué cuenta querés entrar a {store}?",
+      "continueAs": "Continuar como {name}",
+      "useOtherAccount": "Usar otra cuenta",
+      "logoutWarning": "Se cerrará tu sesión de Lanzate en este navegador, también la del panel. Después elegís con qué cuenta entrar a {store}.",
+      "backToStore": "Cancelar y volver a la tienda",
+      "logoutError": "No pudimos cerrar tu sesión. Probá de nuevo.",
+      "pageTitle": "Elegir cuenta"
     },
     "login": {
       "page": {
@@ -462,7 +648,18 @@
         "updateError": "No se pudo actualizar el perfil. Intentá de nuevo.",
         "usernameUpdateError": "No se pudo actualizar el nombre de usuario. Intentá de nuevo.",
         "successToast": "Perfil público actualizado correctamente.",
-        "saveButton": "Guardar cambios"
+        "saveButton": "Guardar cambios",
+        "unsaved": "Sin guardar",
+        "identityTag": "IDENTIDAD — 01",
+        "identityTitle": "Cómo te ven",
+        "identityDescription": "Tu nombre, tu usuario y lo que contás de vos en tu perfil público.",
+        "visibilityTag": "VISIBILIDAD — 02",
+        "visibilityTitle": "Qué se muestra",
+        "visibilityDescription": "Elegí quién puede ver tu perfil y qué partes aparecen.",
+        "viewPublicProfile": "Ver mi perfil",
+        "locationPlaceholder": "Ciudad, País",
+        "usernamePlaceholder": "tunombredeusuario",
+        "usernamePrefix": "@"
       },
       "editDialog": {
         "title": "Editar perfil",
@@ -509,7 +706,8 @@
         "uppercase": "Debe contener al menos una letra mayuscula",
         "number": "Debe contener al menos un numero",
         "confirmRequired": "Debés confirmar la contraseña",
-        "mustMatch": "Las contraseñas no coinciden"
+        "mustMatch": "Las contraseñas no coinciden",
+        "mustDiffer": "La contraseña nueva tiene que ser distinta de la actual"
       },
       "profile": {
         "atLeastOneField": "Debés proporcionar al menos un campo para actualizar"
@@ -537,6 +735,8 @@
       "emailChangeNotFound": "No se encontro ninguna solicitud de cambio de correo pendiente.",
       "emailChangeExpired": "La solicitud de cambio de correo ha expirado.",
       "sameEmail": "El nuevo correo debe ser diferente al correo actual.",
+      "samePassword": "La contraseña nueva tiene que ser distinta de la actual",
+      "samePasswordReset": "Elegí una contraseña distinta de la que usabas antes",
       "emailNotConfirmed": "Tu cuenta no esta confirmada. Revisá tu correo y hacé clic en el enlace de confirmacion.",
       "identityUnlinkFailed": "Error al desconectar la cuenta. Por favor intenta nuevamente."
     },
@@ -545,12 +745,14 @@
       "login": "Inicio de sesion exitoso. ¡Bienvenido de nuevo!",
       "logout": "Has cerrado sesion exitosamente",
       "passwordResetRequest": "Correo de restablecimiento enviado. Por favor revisá tu bandeja de entrada.",
-      "passwordReset": "Contraseña restablecida exitosamente. Ya podés iniciar sesion.",
+      "passwordReset": "Contraseña restablecida. Cerramos tus otras sesiones por seguridad. Ya podés iniciar sesión.",
+      "passwordResetShort": "Contraseña restablecida exitosamente. Ya podés iniciar sesión.",
       "profileUpdate": "Perfil actualizado exitosamente",
       "emailUpdate": "Correo electronico actualizado exitosamente",
       "passwordUpdate": "Contraseña actualizada exitosamente",
       "oauthInitiated": "Redirigiendo al proveedor de autenticacion...",
-      "passwordChange": "Contrasena cambiada exitosamente",
+      "passwordChange": "Contraseña actualizada. Cerramos tus otras sesiones por seguridad.",
+      "passwordChangeShort": "Contraseña cambiada exitosamente",
       "passwordSetup": "Contrasena configurada exitosamente. Ahora podés iniciar sesion con tu email y contrasena.",
       "emailChangeRequest": "Solicitud de cambio de correo enviada. Revisá tu bandeja de entrada.",
       "emailChangeCancelled": "Cambio de correo cancelado exitosamente.",
@@ -575,6 +777,8 @@
       "facebookButton": "Continuar con Facebook"
     },
     "security": {
+      "tag": "SEGURIDAD — 01",
+      "passwordRules": "Mínimo 8 caracteres, una letra mayúscula y un número.",
       "title": "Contraseña",
       "changePassword": {
         "description": "Cambia tu contrasena actual. Necesitaras ingresar tu contrasena actual para confirmar el cambio.",
@@ -630,6 +834,8 @@
         }
       },
       "email": {
+        "tag": "CORREO — 01",
+        "current": "Correo actual",
         "title": "Cambiar correo electronico",
         "description": "Cambia el correo electronico asociado a tu cuenta. Necesitaras confirmar el cambio desde ambas direcciones.",
         "form": {
@@ -654,6 +860,9 @@
           }
         },
         "pending": {
+          "badge": "Pendiente",
+          "tag": "CORREO — 01",
+          "expirationLabel": "Vence en",
           "title": "Cambio de correo pendiente",
           "description": "Se enviaron correos de confirmacion a ambas direcciones. Debés confirmar desde ambas para completar el cambio.",
           "steps": {
@@ -693,14 +902,28 @@
         "backToProfile": "Volver al perfil"
       }
     },
+    "accountDetails": {
+      "tag": "CUENTA — 01",
+      "title": "Datos de tu cuenta",
+      "description": "Con qué te identificamos en Lanzate. No se muestran en tu perfil público.",
+      "email": "Correo electrónico",
+      "emailVerified": "Verificado",
+      "emailUnverified": "Sin verificar",
+      "userId": "ID de usuario",
+      "copyUserId": "Copiar ID de usuario",
+      "createdAt": "Cuenta creada",
+      "lastSignIn": "Último acceso"
+    },
     "connectedAccounts": {
+      "tag": "ACCESO — 02",
       "title": "Cuentas conectadas",
-      "description": "Administra las cuentas sociales vinculadas a tu perfil.",
+      "description": "Los métodos con los que podés iniciar sesión.",
       "providers": {
         "google": "Google",
         "facebook": "Facebook",
         "email": "Correo electronico"
       },
+      "connectedSince": "{email} · desde {date}",
       "actions": {
         "unlink": "Desconectar"
       },
@@ -881,7 +1104,7 @@
       "noPermission": "No tenés permiso para hacer esto en esta tienda. Pedíselo al dueño.",
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
-      "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
+      "disabled": "Las operaciones del equipo están en pausa en esta tienda. Contactá al dueño para más información.",
       "closed": "Esta tienda fue cerrada y ya no puede modificarse.",
       "alreadyClosed": "Esta tienda ya está cerrada.",
       "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
@@ -1091,13 +1314,14 @@
       "batchNotFound": "Lote no encontrado",
       "adjustmentNotFound": "No hay un reporte pendiente para este lote. Primero usá 'Reportar para revisión' para solicitar el ajuste.",
       "batchAlreadyApproved": "Este ajuste ya fue aprobado",
+      "batchAlreadyReported": "Este lote ya tiene un reporte pendiente de revisión",
       "batchBranchArchived": "No se puede aprobar este ajuste: la sucursal del lote fue archivada",
       "batchBranchClosed": "Esta sucursal se cerró: no se le pueden cargar lotes.",
       "batchTargetDeleted": "Este producto o variante fue eliminado: no se le pueden cargar lotes.",
       "batchMovedMeanwhile": "El lote cambió mientras lo procesabas (se cerró su sucursal o se movió a otra). Volvé a intentar.",
       "batchNotOnHold": "Este lote no tiene un hold de crédito a proveedor pendiente",
       "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote.",
-      "productHasUntrackedStock": "En alguna sucursal, el stock de este producto no coincide con sus lotes. Ajustá ese stock a cero antes de activar el seguimiento de vencimiento, y después cargalo como lotes.",
+      "productHasUntrackedStock": "En alguna sucursal, el stock de este producto no coincide con sus lotes. Activá el control desde el detalle del producto: ahí se cargan los lotes con sus fechas.",
       "productHasActiveBatches": "No se puede desactivar: el producto tiene lotes con stock activo. Agotalos o ajustalos a cero desde Vencimientos antes de desactivar el control de vencimientos.",
       "unlimitedStockWithLots": "No se puede pasar a stock ilimitado: el producto controla vencimientos y todavía tiene unidades en stock o en lotes. Agotalas o ajustalas a cero desde Vencimientos primero.",
       "productNotTrackingExpiry": "Este producto no tiene el control de vencimientos activado. Activalo antes de cargar lotes.",
@@ -1110,8 +1334,24 @@
       "reportNotYours": "Solo quien hizo el reporte lo puede retirar.",
       "reservedUnitsInUse": "No se puede: {reserved, plural, one {hay # unidad apartada} other {hay # unidades apartadas}} por pedidos que todavía no se retiraron ({orders}). Se pueden sacar hasta {max}. Cancelá esos pedidos o esperá a que los retiren.",
       "stockLotGapChanged": "El stock o los lotes cambiaron mientras tanto (por ejemplo, por una venta). Revisá los números de nuevo.",
+      "productAlreadyTrackingExpiry": "Este producto ya controla vencimientos.",
+      "initialLotsMissing": "Falta cargar lotes para parte del stock sin lote. Cada variante y sucursal con stock sin lote necesita al menos un lote.",
+      "initialLotsSumMismatch": "Los lotes cargados no coinciden con el stock sin lote: tendrían que sumar {expected} y suman {received}.",
+      "initialLotsUnexpected": "Cargaste un lote para una variante y sucursal que no tiene stock sin lote. Revisá los lotes.",
+      "initialLotDateInvalid": "Ingresá una fecha de vencimiento válida.",
+      "initialLotDateInPast": "La fecha de vencimiento no puede ser anterior a hoy.",
+      "initialLotsGapNotDeclarable": "Este stock no se puede cargar como lote acá (hay más lotes que unidades, el stock no es positivo o la variante no controla stock). Ajustá el stock desde el detalle de la variante y volvé a intentar.",
+      "initialLotsInvalidQuantity": "La cantidad de cada lote tiene que ser un número entero mayor a 0.",
+      "initialLotsTooManyPerGap": "Cada variante y sucursal admite hasta {max} lotes. Cargá menos lotes para esa combinación.",
       "untrackedQuantityExceeded": "No hay tantas unidades sin lote: quedan {available}.",
       "reconcileBelowReserved": "No se puede dejar el stock en {lots}: hay {reserved} apartadas por pedidos online."
+    },
+    "withdrawal": {
+      "botDetected": "No pudimos verificar que seas una persona. Probá de nuevo.",
+      "storeNotFound": "No encontramos la tienda.",
+      "tooManyFromIp": "Se mandaron demasiadas solicitudes desde tu conexión. Probá de nuevo más tarde.",
+      "tooManyFromEmail": "Ya se registraron varias solicitudes con este email hoy. Si necesitás ayuda, escribile a la tienda.",
+      "codeGenerationFailed": "No pudimos generar el código. Probá de nuevo."
     }
   },
   "success": {
@@ -1147,7 +1387,8 @@
       "found": "Tienda encontrada",
       "dataLoaded": "Datos de la tienda cargados exitosamente",
       "publicDataFetched": "Datos de la tienda obtenidos exitosamente",
-      "mediaUpdated": "Imágenes de la tienda actualizadas."
+      "mediaUpdated": "Imágenes de la tienda actualizadas.",
+      "basicInfoUpdated": "Datos de la tienda actualizados"
     },
     "guestOrder": {
       "created": "Pedido creado exitosamente."
@@ -1211,13 +1452,19 @@
       "untrackedProductsFetched": "Productos sin seguimiento obtenidos correctamente",
       "untrackedCountFetched": "Productos sin seguimiento contados correctamente",
       "untrackedStockDeclared": "Lote cargado con las unidades que no tenían lote.",
+      "expiryActivatedWithLots": "Control de vencimientos activado. Se {lotsCreated, plural, one {creó # lote} other {crearon # lotes}}.",
       "batchAdjustmentRejected": "Reporte rechazado. El lote se puede volver a vender.",
       "batchReportWithdrawn": "Reporte retirado. El lote se puede volver a vender.",
-      "stockReconciled": "El stock quedó igual a los lotes."
+      "stockReconciled": "El stock quedó igual a los lotes.",
+      "expiryTrackingEnabled": "Seguimiento de vencimientos activado.",
+      "expiryTrackingDisabled": "Seguimiento de vencimientos desactivado."
     },
     "storefrontMp": {
       "linkReady": "Link de pago listo",
       "returnChecked": "Pago verificado"
+    },
+    "withdrawal": {
+      "created": "Solicitud de arrepentimiento registrada."
     }
   },
   "subscriptions": {
@@ -1307,8 +1554,7 @@
           "taxRate": {
             "label": "Cobrar impuestos",
             "description": "Aplica un porcentaje de impuesto sobre tus ventas. Podés dejarlo apagado y activarlo más tarde desde el panel."
-          },
-          "branchSetupHint": "Podés configurar la direccion y horarios de tu sucursal principal mas tarde desde el panel de tu tienda."
+          }
         },
         "fulfillment": {
           "delivery": {
@@ -1334,6 +1580,7 @@
         },
         "messages": {
           "success": "Tienda creada exitosamente. Redirigiendo a tu tienda...",
+          "createdWithBranch": "Tienda creada con su sucursal principal",
           "loading": "Creando tu tienda...",
           "redirecting": "Redirigiendo a tu tienda..."
         },
@@ -1360,8 +1607,7 @@
         },
         "steps": {
           "basicInfo": {
-            "title": "Información Básica",
-            "description": "Solo el nombre de la tienda es obligatorio — todo lo demás se puede configurar después desde tu panel."
+            "title": "Información Básica"
           },
           "media": {
             "title": "Imagen de Tienda",
@@ -1527,7 +1773,8 @@
               "fri": "Viernes",
               "sat": "Sábado",
               "sun": "Domingo"
-            }
+            },
+            "scheduleDescription": "Elegí los días y el horario de este turno de atención."
           },
           "paymentMethods": {
             "title": "Métodos de Pago",
@@ -1626,7 +1873,8 @@
             "storefrontVisibility": {
               "label": "Mostrar en la tienda online",
               "description": "Si lo apagás, se sigue usando en la caja pero los compradores online no lo ven."
-            }
+            },
+            "configDialogDescription": "Configurá cómo se cobra con este método en la sucursal."
           }
         },
         "stepIndicator": {
@@ -1712,10 +1960,10 @@
     },
     "header": {
       "ownerTooltip": "Sos el dueño de la tienda",
-      "ownerBadge": "propietario",
+      "ownerBadge": "dueño",
       "noDescription": "Sin descripción",
-      "disabledTooltip": "Esta tienda está deshabilitada. Solo vos podés verla y reactivarla",
-      "disabledBadge": "deshabilitada"
+      "pausedTooltip": "Las operaciones del equipo están en pausa. Vos seguís operando; reactivalas en Configuración › General.",
+      "pausedBadge": "pausada"
     },
     "disabledScreen": {
       "title": "Esta tienda está deshabilitada",
@@ -1777,15 +2025,24 @@
       "noContact": "Sin contacto",
       "mainTitle": "Sucursal principal",
       "mainBadge": "Principal",
+      "secondaryBadge": "Secundaria",
+      "createdAt": "Creada el {date}",
+      "activitySummary": "Resumen de actividad",
+      "cashRegisters": "Cajas",
+      "activeEmployees": "Empleados activos",
+      "openShifts": "Turnos abiertos",
       "editAria": "Editar sucursal",
       "deleteAria": "Eliminar sucursal",
       "setMainAria": "Marcar como principal",
+      "alreadyMain": "Esta ya es la sucursal principal",
       "setMainSuccess": "Sucursal principal actualizada.",
       "setMainFailed": "No se pudo actualizar la sucursal principal.",
       "moreOptionsAria": "Más opciones",
       "expandAria": "Ver detalles",
       "collapseAria": "Ocultar detalles",
       "viewDetailAria": "Ver sucursal",
+      "bannerNoHoursTitle": "Sucursales sin horario",
+      "bannerNoHoursMessage": "{count, plural, one {# sucursal no tiene horario de atención cargado.} other {# sucursales no tienen horario de atención cargado.}} Editá la sucursal para completarlo.",
       "detailPageTitle": "Detalle de sucursal",
       "hours": {
         "noSchedule": "Sin horario",
@@ -1845,6 +2102,45 @@
         "closedNow": "Cerrada",
         "archivedBadge": "Archivada",
         "archivedBanner": "Esta sucursal fue archivada. Se muestra en modo solo lectura como historial.",
+        "cash": {
+          "sectionTitle": "Cajas",
+          "stateTitle": "Estado",
+          "modeLabel": "Control de cajas",
+          "mode": {
+            "DISABLED": "Desactivado",
+            "OPTIONAL": "Opcional",
+            "REQUIRED": "Obligatorio"
+          },
+          "registersLabel": "Cajas de la sucursal",
+          "registerCount": "{count, plural, one {# caja} other {# cajas}}",
+          "noRegisters": "Sin cajas",
+          "shiftsTitle": "Últimos turnos",
+          "noShifts": "Sin turnos",
+          "shiftOpen": "Abierto desde {date}",
+          "shiftClosed": "Cerrado {date}",
+          "shiftConflict": "Conflicto sin conexión",
+          "viewShifts": "Ver turnos"
+        },
+        "inventory": {
+          "columnProduct": "Producto",
+          "columnStatus": "Estado",
+          "columnStock": "Stock",
+          "empty": "Sin productos cargados en esta sucursal.",
+          "topProduct": "Producto con más stock",
+          "stockState": "Estado del stock",
+          "allGood": "Todo en orden",
+          "needsRestock": "{count, plural, one {# artículo para reponer} other {# artículos para reponer}}"
+        },
+        "summary": {
+          "tag": "Sucursal",
+          "today": "Hoy",
+          "paymentMethods": "{count, plural, one {# medio de pago} other {# medios de pago}}",
+          "stockLabel": "Stock en sucursal",
+          "stockCaption": "{products} productos · {low} bajo · {out} sin stock",
+          "noChannels": "Sin canales",
+          "noEmail": "Sin email",
+          "noPaymentMethods": "Sin medios de pago"
+        },
         "todayActivityArchivedPlaceholder": "Sin actividad — sucursal archivada.",
         "mainBranchBadge": "Principal",
         "goToStore": "Ir a tienda",
@@ -1918,9 +2214,8 @@
         },
         "employees": {
           "sectionTitle": "Empleados",
-          "infoTitle": "Empleados de toda la tienda",
-          "infoDescription": "Los empleados no se asignan a una sucursal: cada uno puede trabajar en cualquiera y rotar entre ellas.",
-          "viewEmployees": "Ver empleados"
+          "viewEmployees": "Ver empleados",
+          "scope": "Toda la tienda"
         },
         "history": {
           "sectionTitle": "Historial de la sucursal",
@@ -2006,7 +2301,27 @@
         "viewShiftAria": "Ver el turno abierto en {name}",
         "closeShiftAria": "Cerrar el turno abierto en {name}",
         "assignSupplierPaymentAria": "Asignar pago a proveedor en {name}",
-        "reserved": "{amount} reservados"
+        "reserved": "{amount} reservados",
+        "lastOpening": "Última apertura: {date}",
+        "neverOpened": "Sin turnos todavía",
+        "noOpenShiftReason": "Esta caja no tiene un turno abierto",
+        "withdrawInUseReason": "Hay un turno abierto: cerralo antes de retirar efectivo",
+        "withdrawNoCashReason": "La caja no tiene efectivo para retirar",
+        "contributeInUseReason": "Hay un turno abierto: cerralo antes de aportar efectivo",
+        "contributeBlockedReason": "Caja bloqueada por el plan",
+        "assignBlockedReason": "Caja bloqueada por el plan",
+        "modeDisabledReason": "La tienda está en modo Sin cajas",
+        "moreOptionsAria": "Más opciones de {name}",
+        "details": {
+          "expand": "Ver detalles",
+          "collapse": "Ocultar detalles",
+          "registerInfo": "Información de la caja",
+          "shiftActivity": "Actividad del turno",
+          "openSince": "Abierto desde el {date}",
+          "supplierPayments": "Pagos pendientes a proveedor",
+          "noSupplierPayments": "Sin pagos pendientes a proveedor",
+          "noOpenShift": "No hay un turno abierto"
+        }
       },
       "actions": {
         "create": "Nueva caja",
@@ -2073,6 +2388,8 @@
         }
       },
       "settings": {
+        "tag": "EFECTIVO — 04",
+        "unsaved": "Sin guardar",
         "title": "Configuración",
         "description": "Cómo usa las cajas esta tienda. Los cambios valen para todas las sucursales.",
         "modeLabel": "Modo de cajas",
@@ -2084,7 +2401,8 @@
         "blindCloseLabel": "Cierre ciego",
         "blindCloseDescription": "El cajero cuenta el efectivo sin ver cuánto debería haber. El dueño y quienes supervisan cajas lo ven siempre.",
         "save": "Guardar",
-        "saved": "Ajustes de caja actualizados"
+        "saved": "Ajustes de caja actualizados",
+        "modeHelp": "Cómo se manejan las cajas en esta tienda."
       },
       "formDialog": {
         "createTitle": "Nueva caja",
@@ -2240,7 +2558,8 @@
         "pendingSupplierPaymentsTitle": "Pagos pendientes a proveedor",
         "income": "Ingreso",
         "expense": "Egreso",
-        "closeRegister": "Cerrar caja"
+        "closeRegister": "Cerrar caja",
+        "description": "Resumen del turno de caja abierto."
       },
       "closeShiftDialog": {
         "title": "Cerrar caja",
@@ -2347,10 +2666,6 @@
       "noBranches": "Esta tienda no tiene sucursales activas.",
       "noRegisters": "Esta sucursal no tiene cajas activas.",
       "branchSectionAria": "Cajas de {name}",
-      "tabs": {
-        "registers": "Cajas",
-        "history": "Historial de turnos"
-      },
       "staleShifts": {
         "title": "Turnos abiertos hace más de 24 h",
         "count": "{count, plural, one {# turno} other {# turnos}}",
@@ -2388,17 +2703,54 @@
         "corrected": "Conteo corregido",
         "autoClosed": "Cerrado sin conteo",
         "conflict": "Choque",
+        "open": "Abierto",
+        "stillOpen": "Abierto",
         "filters": {
           "allBranches": "Todas las sucursales",
           "allRegisters": "Todas las cajas",
           "allCashiers": "Todos los cajeros",
           "from": "Desde",
           "to": "Hasta",
-          "clear": "Limpiar filtros"
+          "branchLabel": "Sucursal",
+          "registerLabel": "Caja",
+          "cashierLabel": "Cajero"
         },
         "loadError": "No se pudo cargar el historial de turnos.",
         "empty": "Todavía no hay turnos cerrados.",
-        "emptyFiltered": "No hay turnos cerrados con estos filtros."
+        "emptyFiltered": "No hay turnos cerrados con estos filtros.",
+        "search": {
+          "label": "Buscar turnos",
+          "placeholder": "Caja, sucursal o cajero",
+          "clear": "Borrar búsqueda"
+        },
+        "detail": {
+          "expected": "Efectivo esperado",
+          "counted": "Efectivo contado",
+          "closingDifference": "Diferencia al cierre",
+          "adjustments": "Ajustes posteriores",
+          "explainedDifference": "Diferencia explicada"
+        },
+        "bannerConflictTitle": "Hay turnos con choque sin cerrar",
+        "bannerConflictMessage": "{count, plural, one {Hay # turno con choque sin conexión sin cerrar.} other {Hay # turnos con choque sin conexión sin cerrar.}} Cerralos desde Cajas para que entren al historial.",
+        "bannerConflictAction": "Ir a Cajas",
+        "export": {
+          "label": "Exportar CSV",
+          "tooMany": "Hay más de {max} turnos con estos filtros. Acotá el rango de fechas y volvé a exportar.",
+          "columns": {
+            "id": "ID",
+            "closedAt": "Cierre",
+            "openedAt": "Apertura",
+            "register": "Caja",
+            "branch": "Sucursal",
+            "cashier": "Cajero",
+            "expected": "Efectivo esperado",
+            "counted": "Efectivo contado",
+            "closingDifference": "Diferencia al cierre",
+            "adjustments": "Ajustes posteriores",
+            "explainedDifference": "Diferencia explicada",
+            "flags": "Estado"
+          }
+        }
       },
       "correctCountDialog": {
         "title": "Corregir conteo",
@@ -2456,7 +2808,41 @@
         "noCorrections": "El conteo no se corrigió.",
         "correctionLine": "{previous} → {corrected}",
         "correctCount": "Corregir conteo",
+        "summary": {
+          "tag": "Turno de caja",
+          "withDifference": "Con diferencia"
+        },
         "print": "Imprimir"
+      },
+      "list": {
+        "search": {
+          "label": "Buscar cajas",
+          "placeholder": "Caja, sucursal o cajero",
+          "clear": "Borrar búsqueda"
+        },
+        "filters": {
+          "branchLabel": "Sucursal",
+          "allBranches": "Todas las sucursales",
+          "statusLabel": "Estado",
+          "allStatuses": "Todos los estados",
+          "pendingLabel": "Pagos a proveedor",
+          "pendingAll": "Con o sin pagos pendientes",
+          "pendingOnly": "Con pagos pendientes",
+          "sortLabel": "Orden"
+        },
+        "sort": {
+          "created": "Orden de creación",
+          "name": "Nombre (A-Z)",
+          "openLongest": "Turno abierto hace más tiempo"
+        },
+        "emptyFiltered": "No hay cajas con estos filtros.",
+        "empty": "Esta tienda no tiene cajas activas.",
+        "mode": {
+          "triggerAria": "Modo de cajas: {mode}. Ver dónde se configura",
+          "configuredIn": "Se cambia en Configuración › Punto de venta y vale para todas las sucursales.",
+          "askManager": "Lo puede cambiar el dueño o quien administra sucursales.",
+          "goToSettings": "Ir a la configuración"
+        }
       }
     },
     "sidebar": {
@@ -2467,12 +2853,15 @@
       "settings": "Configuración",
       "general": "General",
       "appearance": "Apariencia",
-      "payments": "Pagos",
-      "mpAccount": "Cuenta MP",
-      "pos": "Caja / POS",
+      "payments": "Cobros",
+      "shipping": "Envíos y límites",
+      "groupStore": "Tienda",
+      "groupSales": "Ventas",
+      "groupNotices": "Avisos",
+      "pos": "Punto de venta",
       "alerts": "Alertas",
       "legal": "Legales",
-      "danger": "Peligro",
+      "danger": "Zona de peligro",
       "help": "Ayuda & Recursos",
       "docs": "Docs",
       "support": "Soporte",
@@ -2490,6 +2879,7 @@
       "branches": "Sucursales",
       "employees": "Empleados",
       "cashRegisters": "Cajas",
+      "cashShifts": "Historial de turnos",
       "suppliers": "Proveedores",
       "supplierOrders": "Órds. proveedor",
       "purchaseOrders": "Órdenes a Proveedor",
@@ -2504,11 +2894,13 @@
       "exportHistory": "Exportar Historial",
       "analytics": "Analíticas",
       "promotions": "Campañas",
-      "expiry": "Vencimientos",
+      "expiry": "Lotes",
       "expiryReports": "Reportes de lotes",
       "guide": "Guía",
       "collapse": "Contraer menú",
-      "expand": "Expandir menú"
+      "expand": "Expandir menú",
+      "analyticsOverview": "Resumen",
+      "balance": "Balance"
     },
     "notifications": {
       "title": "Notificaciones",
@@ -2523,7 +2915,8 @@
         "EXPIRED": "{productName} venció el {date}",
         "PENDING_CREDIT": "{productName} en crédito pendiente",
         "dismiss": "Descartar"
-      }
+      },
+      "description": "Alertas de esta tienda."
     },
     "comingSoon": {
       "default": "Próximamente"
@@ -2532,26 +2925,6 @@
       "title": "Sin acceso",
       "description": "No tenés permiso para ver esta sección. Pedile al administrador de {storeName} que te habilite el permiso correspondiente.",
       "backToDashboard": "Volver al panel"
-    },
-    "bottomNav": {
-      "back": "Atrás",
-      "general": "General",
-      "home": "Inicio",
-      "myStore": "Mi Tienda",
-      "products": "Productos",
-      "orders": "Órdenes",
-      "operations": "Operaciones",
-      "categories": "Categorías",
-      "branches": "Sucursales",
-      "cashRegisters": "Cajas",
-      "suppliers": "Proveedores",
-      "supplierOrders": "Órdenes de proveedor",
-      "settings": "Configuración",
-      "history": "Historial",
-      "generalSettings": "General",
-      "paymentSettings": "Pagos",
-      "posSettings": "POS",
-      "legalSettings": "Legal"
     },
     "newStoreCard": {
       "title": "Nueva tienda",
@@ -2569,19 +2942,11 @@
       "goToSupplierOrders": "Órdenes de suppliers",
       "goToSettings": "Configuración",
       "goToHistory": "Historial",
-      "disabledBadge": "Deshabilitada",
+      "pausedBadge": "Pausada",
+      "pausedTooltip": "Operaciones del equipo en pausa",
       "employeeBadge": "Empleado",
       "noDescription": "Sin descripción",
       "tag": "TIENDA"
-    },
-    "storeTabs": {
-      "products": "Productos",
-      "publications": "Publicaciones",
-      "reviews": "Reseñas",
-      "comingSoonPublications": "Próximamente: publicaciones de la tienda",
-      "communityReviews": "Reseñas de la comunidad",
-      "noReviews": "Aún no hay reseñas para esta tienda",
-      "unknownUser": "Usuario"
     },
     "storesList": {
       "title": "Tus Tiendas"
@@ -2597,22 +2962,7 @@
       "searchLabel": "Buscar sucursales",
       "searchPlaceholder": "Buscar sucursales...",
       "clearSearch": "Limpiar búsqueda",
-      "openFilters": "Abrir filtros",
-      "filter": "Filtros",
-      "filtersTitle": "Filtros",
-      "closeFilters": "Cerrar filtros",
-      "activeFilterCount": "{count, plural, one {# filtro activo} other {# filtros activos}}",
-      "noFilters": "Sin filtros aplicados",
       "sortSection": "Orden",
-      "sortBy": "Ordenar por",
-      "clearFilters": "Limpiar filtros",
-      "done": "Listo",
-      "clear": "Limpiar",
-      "badgeFiltered": "Filtrado",
-      "badgeTotal": "Total",
-      "badgeLoading": "Cargando",
-      "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista",
       "addBranch": "Nueva sucursal"
     },
     "branchSort": {
@@ -2636,16 +2986,19 @@
       "branches": "Sucursales",
       "settings": "Configuración",
       "settingsGeneral": "Configuración general",
-      "settingsPayments": "Pagos",
-      "settingsMpAccount": "Cuenta MercadoPago",
-      "settingsPos": "Caja / POS",
+      "settingsPayments": "Cobros",
+      "settingsShipping": "Envíos y límites",
+      "settingsPos": "Punto de venta",
       "settingsAlerts": "Alertas",
       "settingsAppearance": "Apariencia",
+      "settingsLegal": "Legales",
       "settingsDanger": "Zona de peligro",
       "categories": "Categorías",
-      "expiry": "Vencimiento",
+      "expiry": "Lotes",
+      "expiryReports": "Reportes de lotes",
       "employees": "Empleados",
       "cashRegisters": "Cajas",
+      "cashShifts": "Historial de turnos",
       "suppliers": "Proveedores",
       "purchaseOrders": "Órdenes de compra"
     },
@@ -2654,36 +3007,81 @@
     },
     "settings": {
       "appearance": {
+        "tag": "APARIENCIA — 01",
+        "viewportLabel": "Tamaño de la vista previa",
         "title": "Apariencia",
-        "description": "Personalizá el tema visual de tu storefront"
+        "description": "Personalizá el tema visual de tu storefront",
+        "metaTitle": "Apariencia",
+        "metaDescription": "Personalizá el aspecto visual de tu storefront",
+        "newTheme": "Nuevo tema",
+        "viewportDesktop": "Escritorio",
+        "viewportMobile": "Móvil",
+        "savedThemes": "Temas guardados",
+        "toasts": {
+          "activateError": "Error al activar el tema",
+          "activateSuccess": "Tema activado en el storefront",
+          "duplicateError": "Error al duplicar el tema",
+          "duplicateSuccess": "Tema duplicado",
+          "deleteError": "Error al eliminar el tema",
+          "deleteSuccess": "Tema eliminado"
+        }
       },
       "general": {
         "title": "Configuración general",
-        "description": "Administrá la disponibilidad de tu tienda y el acceso al storefront",
+        "description": "Controlá qué puede hacer tu equipo y si tu storefront está visible",
         "saveSuccess": "Configuración guardada",
         "saveError": "Error al guardar la configuración",
-        "isEnabled": {
-          "label": "Tienda habilitada",
-          "description": "Si está deshabilitada, la tienda estará inactiva e inaccesible"
+        "pauseTeam": {
+          "label": "Pausar operaciones del equipo",
+          "description": "Frena de inmediato lo que hacen tus empleados en esta tienda (ventas, stock, caja y el resto). Vos seguís operando con normalidad y la tienda online no se ve afectada."
+        },
+        "basicInfo": {
+          "title": "Datos de la tienda",
+          "tag": "DATOS — 01",
+          "unsaved": "Sin guardar",
+          "description": "El nombre y la descripción que ven tus clientes. La dirección (subdominio) no se puede cambiar.",
+          "nameLabel": "Nombre de la tienda",
+          "descriptionLabel": "Descripción",
+          "save": "Guardar",
+          "saveSuccess": "Datos de la tienda guardados",
+          "saveError": "No se pudieron guardar los datos de la tienda"
         },
         "access": {
           "title": "Acceso a la tienda",
-          "description": "Acá administrás el acceso a tu tienda y a tu storefront."
+          "tag": "ACCESO — 02",
+          "description": "Pausá al equipo en una emergencia o ocultá el storefront a tus clientes."
+        },
+        "whatsapp": {
+          "title": "Navi en WhatsApp",
+          "description": "Compartí este QR o link para que tus clientes puedan consultarte por WhatsApp. Cada mensaje usa tu cuota mensual de Navi.",
+          "qrAriaLabel": "Código QR para consultar la tienda {subdomain} por WhatsApp",
+          "directLink": "Link directo",
+          "copyLink": "Copiar link",
+          "copyLinkAriaLabel": "Copiar link de WhatsApp",
+          "copied": "¡Copiado!",
+          "remaining": "{count, plural, one {# mensaje restante este mes} other {# mensajes restantes este mes}}"
         },
         "storefrontEnabled": {
           "label": "Storefront habilitado",
           "description": "Si está deshabilitado, el storefront público estará oculto para los clientes"
         }
       },
+      "shipping": {
+        "title": "Envíos y límites",
+        "description": "Configurá el envío, el mínimo de compra, el máximo y los impuestos de tu tienda"
+      },
       "payments": {
-        "title": "Pagos",
-        "description": "Configurá los medios de pago y el checkout de tu tienda",
+        "title": "Cobros",
+        "description": "Conectá Mercado Pago y configurá los medios de pago y los plazos de reserva de tu tienda",
         "globalSettings": {
+          "tag": "PAGOS — 02",
+          "unsaved": "Sin guardar",
           "title": "Configuración de pagos",
           "description": "Configurá las opciones de pago disponibles para tus clientes al finalizar la compra",
           "save": "Guardar",
           "saveComingSoon": "Próximamente",
           "shipping": {
+            "tag": "ENVÍO — 01",
             "title": "Configuración de envío",
             "description": "Configurá tarifas fijas y umbrales de envío gratis para entregas"
           },
@@ -2726,6 +3124,7 @@
           "cancel": "Cancelar",
           "edit": "Editar",
           "orderLimits": {
+            "tag": "LÍMITES — 02",
             "title": "Límites y envíos",
             "description": "Configurá montos mínimos y máximos de pedido y tasas de impuesto aplicadas al pago"
           },
@@ -2746,18 +3145,13 @@
           "mainBranch": "Principal"
         },
         "taxRate": {
-          "title": "Impuestos",
-          "description": "Tasa impositiva aplicada al total de cada orden",
-          "save": "Guardar",
-          "saveError": "Error al guardar la tasa impositiva",
-          "saveSuccess": "Tasa impositiva actualizada",
-          "invalidValue": "El valor debe estar entre 0 y 100",
           "field": {
             "label": "IVA / alícuota impositiva",
             "description": "Porcentaje de impuesto aplicado sobre el subtotal de la orden"
           }
         },
         "mercadopagoConnect": {
+          "tag": "MERCADO PAGO — 01",
           "title": "MercadoPago",
           "description": "Conectá tu cuenta para cobrar pedidos online directo en tu cuenta de MercadoPago",
           "status": {
@@ -2792,11 +3186,13 @@
           "disconnectConfirmAction": "Desconectar",
           "refreshError": "No pudimos actualizar el estado de la conexión. Intentá de nuevo.",
           "commissionLabel": "Comisión Lanzate",
-          "commissionNoFee": "Sin comisión (plan PRO)",
+          "commissionNoFee": "Sin comisión (plan PRO o superior)",
           "viewAccountButton": "Ver cuenta",
           "commissionTooltip": "Solo aplica al QR generado en caja. Efectivo, transferencia y alias no tienen comisión. Con plan PRO o ENTERPRISE esta comisión no aplica."
         },
         "reservationDeadlines": {
+          "tag": "PLAZOS — 03",
+          "unsaved": "Sin guardar",
           "title": "Plazo de reserva",
           "description": "Cuánto tiempo un pedido online sin pagar aparta el stock. Al vencer, se cancela solo y los productos se liberan. Vale para los pedidos nuevos.",
           "mercadoPago": {
@@ -2815,12 +3211,14 @@
         }
       },
       "pos": {
-        "title": "Caja / POS",
+        "title": "Punto de venta",
         "description": "Configurá el comportamiento del checkout, permisos y opciones de visualización para tu punto de venta",
         "save": "Guardar cambios",
         "saveError": "Error al guardar la configuración de caja",
+        "unsaved": "Sin guardar",
         "saveSuccess": "Configuración de caja actualizada",
         "checkout": {
+          "tag": "COBRO — 01",
           "title": "Comportamiento de cobro",
           "description": "Configurá los modos y el comportamiento predeterminado al abrir una nueva venta",
           "defaultMode": {
@@ -2843,10 +3241,11 @@
           },
           "depositPercent": {
             "label": "Seña por defecto",
-            "description": "Porcentaje del total que se cobra como seña en órdenes reservadas"
+            "description": "Porcentaje del total que se propone como seña al reservar. Se puede cambiar en cada venta."
           }
         },
         "permissions": {
+          "tag": "PERMISOS — 02",
           "title": "Permisos del cajero",
           "description": "Controlá qué acciones pueden realizar los cajeros durante una venta",
           "comingSoon": "Próximamente",
@@ -2877,6 +3276,7 @@
           }
         },
         "display": {
+          "tag": "CAJA — 03",
           "title": "Visualización en caja",
           "description": "Personalizá qué información se muestra en la pantalla de caja",
           "showCost": {
@@ -2895,6 +3295,8 @@
         }
       },
       "alerts": {
+        "tag": "ALERTAS — 01",
+        "unsaved": "Sin guardar",
         "title": "Alertas",
         "description": "Configurá las notificaciones por email para órdenes, stock y resúmenes",
         "save": "Guardar cambios",
@@ -2961,6 +3363,7 @@
         }
       },
       "danger": {
+        "tag": "ZONA DE PELIGRO",
         "title": "Zona de peligro",
         "description": "Estas acciones son irreversibles. Por favor, procede con precaución.",
         "deleteStore": {
@@ -2969,6 +3372,7 @@
         }
       },
       "legal": {
+        "tag": "LEGALES — 01",
         "title": "Términos de venta",
         "description": "Publicá los términos y condiciones de venta de tu tienda. Los compradores los verán antes de confirmar su pedido.",
         "publish": "Publicar",
@@ -2991,10 +3395,25 @@
         "guideHr": "separador horizontal",
         "guideLink": "enlace",
         "guideTable": "tabla",
-        "guideTableNote": "en la 2ª fila"
+        "guideTableNote": "en la 2ª fila",
+        "previewDialogDescription": "Así se verá el documento en tu tienda."
+      },
+      "next": {
+        "label": "Siguiente: {section}"
+      },
+      "index": {
+        "label": "Secciones de esta pantalla",
+        "mercadopago": "MercadoPago",
+        "payments": "Opciones de pago",
+        "deadlines": "Plazos",
+        "checkout": "Cobro",
+        "permissions": "Permisos",
+        "display": "Pantalla",
+        "cash": "Caja"
       }
     },
     "branchSetup": {
+      "tag": "CONFIGURACION",
       "title": "Completa la configuracion de tu sucursal",
       "description": "Tu sucursal principal tiene informacion pendiente. Completa estos pasos para tener tu tienda lista.",
       "titleNamed": "Completa la configuracion de \"{name}\"",
@@ -3111,6 +3530,7 @@
         "addToCart": "Agregar",
         "decreaseQuantity": "Disminuir",
         "increaseQuantity": "Aumentar",
+        "quantityOf": "Cantidad de {name}",
         "removeFromCart": "Eliminar",
         "selectBranch": "Elegir sucursal",
         "changeBranch": "Cambiar sucursal",
@@ -3138,13 +3558,26 @@
           "confirmSave": "Guardar orden",
           "confirm": "Confirmar venta",
           "waitingMpQr": "Esperando confirmación del pago por QR",
+          "blocked": {
+            "customer": "Completá el cliente para continuar",
+            "waitingMpQr": "Esperando que se confirme el pago por QR",
+            "digitalEmail": "Completá el email del cliente para continuar",
+            "deliveryAddress": "Completá la dirección de entrega para continuar",
+            "deposit": "Cobrá una seña para reservar",
+            "payment": "El importe cobrado no cubre el total"
+          },
           "depositRequired": "Para reservar sin \"pagar después\" habilitado, cobrá una seña.",
           "pickupBranchShort": "Sin stock suficiente en {branch} para retirar: {products}. Elegí otra sucursal o ajustá las cantidades.",
           "pickupBranchShortLine": "{product} ({count, plural, =0 {no quedan} one {queda #} other {quedan #}})",
           "addPayment": "Agregar pago",
           "paymentAmount": "Monto",
           "paymentSectionTitle": "Medio de pago",
+          "paymentHelp": "Con qué se paga esta venta.",
           "noPaymentMethodsConfigured": "Sin medios de pago configurados",
+          "methodsError": "No se pudieron cargar los medios de pago de la sucursal",
+          "methodsOffline": "No se pudieron consultar los medios: se muestran todos y se validan al cobrar",
+          "methodsRetry": "Reintentar",
+          "viewCollectionData": "ver datos",
           "removePayment": "Eliminar pago",
           "singleMethod": "Un solo método",
           "noCharge": "Sin cobro",
@@ -3186,14 +3619,18 @@
           },
           "order": {
             "modeLabel": "Tipo de venta",
+            "modeHelp": "Si se cobra ahora, se guarda sin pagar o se reserva.",
             "typeLabel": "Tipo de orden",
             "dateLabel": "Fecha",
             "timeLabel": "Hora",
             "today": "Hoy",
+            "dateHelp": "Elegí cuándo se programa el pedido. Si no elegís nada, queda para hoy.",
             "modalityLabel": "Modalidad",
+            "modalityHelp": "Cómo se entrega o se retira este pedido.",
             "notes": "Notas del pedido",
             "noNotes": "Sin notas",
             "notesPlaceholder": "Instrucciones especiales...",
+            "notesHelp": "Aclaraciones o instrucciones para este pedido.",
             "notesRequired": "Las notas del pedido son obligatorias"
           },
           "digital": {
@@ -3209,6 +3646,7 @@
             "anonymous": "Cliente anónimo",
             "name": "Nombre",
             "namePlaceholder": "Nombre del cliente",
+            "help": "Nombre de quien compra, para identificar esta venta.",
             "phone": "Teléfono",
             "phonePlaceholder": "+54 9 11 1234-5678",
             "email": "Email",
@@ -3227,6 +3665,7 @@
             "optional": "opcional",
             "pickupBranch": "Sucursal de retiro",
             "sameBranch": "Misma sucursal",
+            "branchHelp": "Sucursal donde se retira el pedido.",
             "main": "Principal",
             "address": {
               "title": "Dirección de envío",
@@ -3262,6 +3701,7 @@
             "itemPlural": "artículos"
           },
           "processed": "Venta procesada",
+          "successDone": "Listo",
           "collectionCard": {
             "title": "Datos de cobro",
             "alias": "Alias",
@@ -3289,7 +3729,10 @@
             }
           },
           "surchargeIncluded": "Incluye {amount} de recargo",
-          "rowSurcharge": "+ {amount} de recargo"
+          "rowSurcharge": "+ {amount} de recargo",
+          "description": "Revisá el total y elegí cómo cobrar la venta.",
+          "viewCollectionDataHelp": "Datos para que el cliente pague con este método.",
+          "confirmDescription": "Revisá los datos antes de cobrar la venta."
         },
         "payment": {
           "cash": "Efectivo",
@@ -3312,7 +3755,7 @@
             "tabsLabel": "Método de cobro de Mercado Pago",
             "aliasLabel": "Alias de MercadoPago",
             "paymentLinkLabel": "Link de pago",
-            "commissionNote": "+2% comisión Lanzate",
+            "commissionNote": "+1% comisión Lanzate",
             "noCommissionNote": "Sin comisión de Lanzate",
             "transfersTitle": "Transferencias recibidas",
             "transfersLoading": "Buscando transferencias...",
@@ -3333,7 +3776,8 @@
           "openButton": "Últimas ventas",
           "close": "Cerrar",
           "mpSectionTitle": "Cobros MP",
-          "mpEmpty": "No hay cobros recientes"
+          "mpEmpty": "No hay cobros recientes",
+          "description": "Las ventas más recientes de este punto de venta."
         },
         "stockExpiredExtra": "{count, plural, one {+# vencida} other {+# vencidas}}",
         "stockLimitReached": "{count, plural, one {Solo hay # unidad para vender} other {Solo hay # unidades para vender}}",
@@ -3344,7 +3788,9 @@
           "line": "{product}: {count, plural, one {# unidad sale} other {# unidades salen}} de lotes vencidos.",
           "question": "¿Querés venderlas igual?",
           "confirm": "Vender igual"
-        }
+        },
+        "changeBranchHelp": "Elegí la sucursal desde la que vendés.",
+        "changeStoreHelp": "Elegí la tienda desde la que vendés."
       },
       "offline": {
         "queueWriteFailed": "No se pudo guardar la venta en este dispositivo. No cierres el cobro: anotá la venta o reintentá.",
@@ -3420,7 +3866,8 @@
           "removeTitle": "¿Quitar esta operación?",
           "removeDescription": "{operation}. No se registró en el servidor y se borra de este dispositivo.",
           "removeConfirm": "Quitar"
-        }
+        },
+        "description": "Ventas cobradas sin conexión que todavía no se subieron."
       },
       "stock": {
         "alertTitle": "Avisos de stock de esta venta",
@@ -3582,7 +4029,9 @@
         "all": "Todo el tiempo",
         "custom": "Personalizado",
         "dateFrom": "Desde",
-        "dateTo": "Hasta"
+        "dateTo": "Hasta",
+        "since": "Desde el {date}",
+        "until": "Hasta el {date}"
       },
       "kpi": {
         "revenue": "Ingresos Totales",
@@ -3658,8 +4107,9 @@
           "allCashiers": "Todos los cajeros",
           "archivedRegister": "{name} (archivada)",
           "unknownCashier": "Sin nombre",
-          "clear": "Limpiar filtros",
-          "loading": "Actualizando el balance"
+          "branchLabel": "Sucursal",
+          "registerLabel": "Caja",
+          "cashierLabel": "Cajero"
         },
         "export": {
           "button": "Exportar CSV",
@@ -3806,6 +4256,8 @@
     },
     "saleEvents": {
       "pageTitle": "Campañas",
+      "bannerEndingSoonTitle": "Campañas por terminar",
+      "bannerEndingSoonMessage": "{count, plural, one {# campaña activa termina} other {# campañas activas terminan}} en los próximos {days} días. Revisá si querés extenderlas.",
       "newButton": "Nueva campaña",
       "emptyState": "¡Todavía no tenés campañas! Creá una para empezar.",
       "emptyStateWithFilters": "No se encontraron campañas con los filtros seleccionados.",
@@ -3822,13 +4274,31 @@
         "expiredProductsWarning": "Esta campaña incluye productos con stock vencido",
         "expiredProductsLink": "Ver vencimientos",
         "targetsMore": "y {count} más",
-        "combinable": "Combinable"
+        "combinable": "Combinable",
+        "campaign": "Campaña",
+        "dates": "Vigencia",
+        "moreActions": "Más acciones",
+        "viewDetail": "Ver detalle"
+      },
+      "details": {
+        "expandAria": "Ver detalles",
+        "collapseAria": "Ocultar detalles",
+        "mobileSummary": "Resumen",
+        "configuration": "Configuración",
+        "coverage": "Productos alcanzados",
+        "statusAndDates": "Estado y vigencia",
+        "createdAt": "Creada el {date}",
+        "storeWide": "Todos los productos de la tienda"
       },
       "actions": {
         "edit": "Editar",
         "pause": "Pausar",
         "resume": "Reactivar",
-        "archive": "Archivar"
+        "archive": "Archivar",
+        "editUnavailable": "Una campaña archivada no se puede editar. Reactivala primero.",
+        "flyerUnavailable": "Solo las campañas programadas, en curso o pausadas pueden generar flyer.",
+        "pauseUnavailable": "Una campaña vencida ya no se puede pausar.",
+        "archiveUnavailable": "Esta campaña ya está archivada."
       },
       "discountTypes": {
         "PERCENTAGE": "Porcentaje",
@@ -3854,7 +4324,13 @@
         "statusAll": "Todos los estados",
         "statusActive": "Activo",
         "statusPaused": "Pausado",
-        "statusArchived": "Archivado"
+        "statusArchived": "Archivado",
+        "sortLabel": "Orden",
+        "sortNewest": "Más recientes",
+        "sortStartAt": "Empiezan antes",
+        "sortEndAt": "Terminan antes",
+        "sortEndAtDescription": "Las campañas sin fecha de fin van al final",
+        "sortName": "Nombre A-Z"
       },
       "form": {
         "titleCreate": "Nueva campaña",
@@ -3919,7 +4395,8 @@
         "combinable": "Combinación",
         "combinableYes": "Se combina con otras promos combinables",
         "combinableNo": "No se combina: si hay otra promo, se aplica la de mejor precio"
-      }
+      },
+      "detailDescription": "Detalle y estado de este evento de venta."
     },
     "productExpiry": {
       "reject": {
@@ -3977,6 +4454,59 @@
           "cancel": "Cancelar"
         }
       },
+      "activation": {
+        "title": "Activar el control de vencimientos",
+        "description": "Este producto ya tiene stock. Para controlar vencimientos, cargá lotes con su fecha que sumen exactamente el stock sin lote de cada variante y sucursal. El stock total no cambia.",
+        "stepOrders": "Paso 1 de 2 · Pedidos abiertos",
+        "stepLots": "Paso 2 de 2 · Lotes iniciales",
+        "ordersTitle": "Hay pedidos abiertos con este producto",
+        "ordersIntro": "Leé esto antes de cargar los lotes. Si cancelás, no se cambia nada.",
+        "ordersDescription": "{count, plural, one {Hay # pedido abierto} other {Hay # pedidos abiertos}} con este producto.",
+        "ordersReserved": "{count, plural, one {# unidad está reservada} other {# unidades están reservadas}} hoy por esos pedidos.",
+        "ordersMore": "y {count, plural, one {# pedido más} other {# pedidos más}}",
+        "ordersPoint1": "Los pedidos no se tocan ni se cancelan.",
+        "ordersPoint2": "Las reservas siguen vigentes: los lotes se crean por todo el stock, así que quedan cubiertas.",
+        "ordersPoint3": "Los pedidos por cobrar descontarán sus unidades de los lotes nuevos cuando se cobren (primero el que vence antes).",
+        "ordersPoint4": "El stock no cambia: los lotes solo ponen fecha de vencimiento a las unidades que ya están.",
+        "ordersPoint5": "Los pedidos ya cobrados que se cancelen o reembolsen después devuelven sus unidades como stock sin lote; podés cargarlo como lote desde Lotes.",
+        "ordersContinue": "Entendido, continuar",
+        "cancel": "Cancelar",
+        "blockedTitle": "Todavía no se puede activar",
+        "blockedDescription": "Hay stock que no se puede cargar como lote desde acá. Corregilo y volvé a intentar.",
+        "blockedCause": {
+          "STOCK_NOT_POSITIVE": "El stock es {stock}: tiene que ser mayor a 0 para cargarlo como lote.",
+          "LOTS_EXCEED_STOCK": "Sus lotes suman {lots} unidades y el stock es {stock}: hay más unidades en lotes que en stock.",
+          "BRANCH_CLOSED": "La sucursal está cerrada y esta variante tiene stock ({stock}).",
+          "VARIANT_ARCHIVED": "La variante está archivada y todavía tiene stock ({stock}).",
+          "INVENTORY_NOT_TRACKED": "Esta variante no controla stock pero tiene unidades registradas ({stock}); ajustá el stock."
+        },
+        "blockedAdjustStock": "Ajustá el stock desde el detalle de la variante (opción «Ajustar stock») y volvé a intentar.",
+        "tooManyGaps": "Este producto tiene demasiadas combinaciones de variante y sucursal con stock sin lote para cargarlas desde este asistente.",
+        "close": "Cerrar",
+        "assigned": "Asignadas {assigned} de {total}",
+        "unassigned": "faltan {count, plural, one {# unidad} other {# unidades}}",
+        "exceeded": "sobran {count, plural, one {# unidad} other {# unidades}}",
+        "complete": "completo",
+        "lotsIncomplete": "falta la fecha de algún lote",
+        "pendingUnits": "Sin lote: {count}",
+        "splitLot": "Dividir en otro lote",
+        "removeLot": "Quitar",
+        "sameDateForAll": "Misma fecha para todas",
+        "applyDate": "Aplicar a los lotes sin fecha",
+        "sameDatePast": "Esa fecha ya pasó: elegí una desde hoy.",
+        "quantityLabel": "Unidades",
+        "expiryDateLabel": "Fecha de vencimiento",
+        "batchCodeLabel": "Código de lote",
+        "batchCodePlaceholder": "Opcional",
+        "confirm": "Activar y crear {count, plural, one {# lote} other {# lotes}}",
+        "discardTitle": "¿Descartar los lotes cargados?",
+        "discardDescription": "Se pierden los lotes y las fechas que cargaste. El producto sigue sin controlar vencimientos.",
+        "discardConfirm": "Descartar",
+        "discardKeep": "Seguir cargando",
+        "gapChangedNotice": "El stock cambió mientras cargabas los lotes. Revisá los números.",
+        "gapsClearedNotice": "El stock cambió y ya no quedan unidades sin lote para cargar. Volvé a activar el control.",
+        "noPermission": "No tenés permiso para activar el control de vencimientos de este producto. Si tiene stock sin lote, hacen falta los permisos de editar productos y de gestionar stock."
+      },
       "pageTitle": "Control de Vencimientos",
       "pageDescription": "Monitoreá lotes de inventario con fecha de vencimiento en todos los productos.",
       "table": {
@@ -4002,12 +4532,16 @@
       "filters": {
         "allStatuses": "Todos los estados",
         "allBranches": "Todas las sucursales",
-        "allCategories": "Todas las categorías",
         "statusLabel": "Estado",
-        "statusAll": "Todos",
         "statusExpired": "Vencidos",
         "statusNearExpiry": "Próximos a vencer",
-        "statusOk": "Vigentes"
+        "statusOk": "Vigentes",
+        "branchLabel": "Sucursal",
+        "sortLabel": "Orden",
+        "sortNameAsc": "Nombre A-Z",
+        "sortNameDesc": "Nombre Z-A",
+        "sortExpiryAsc": "Vence antes",
+        "sortExpiryAscDescription": "Primero los productos con el lote más próximo a vencer"
       },
       "reportsPage": {
         "pageTitle": "Reportes de lotes",
@@ -4018,22 +4552,44 @@
         "colReportedBy": "Reportado por",
         "colActions": "Acciones",
         "filterStatusLabel": "Estado",
-        "filterStatusPending": "Pendientes ({count})",
+        "filterStatusPending": "Pendientes",
         "filterStatusApproved": "Aprobados",
         "filterStatusRejected": "Rechazados",
         "filterStatusAll": "Todos",
-        "filterTypeLabel": "Tipo",
-        "filterTypeAll": "Todos",
+        "filterTypeAll": "Todos los tipos",
         "emptyTitle": "Todavía no hay reportes",
-        "emptyDefault": "Cuando un lote venza o esté por vencer, reportalo desde Vencimientos para que se revise y se ajuste el stock.",
-        "goToExpiry": "Ir a Vencimientos",
-        "introHowItWorks": "Un reporte se crea desde un lote vencido o por vencer, con el botón «Reportar». Queda pendiente hasta que se aprueba y, al aprobarlo, se ajusta el stock.",
-        "introCanApprove": "Los pendientes están esperando tu aprobación.",
-        "introWaiting": "Los aprueba el dueño o quien tenga permiso para aprobar.",
+        "emptyDefault": "Un reporte se crea desde un lote vencido o por vencer, con el botón «Reportar» en Lotes. Queda pendiente hasta que se aprueba y, al aprobarlo, se ajusta el stock.",
+        "goToExpiry": "Ir a Lotes",
         "emptyFiltered": "No hay reportes que coincidan con los filtros.",
         "loadError": "No se pudieron cargar los reportes.",
         "batchFilterNotice": "Mostrando el historial de un lote específico.",
-        "clearBatchFilter": "Ver todos los reportes"
+        "clearBatchFilter": "Ver todos los reportes",
+        "emptyCanApprove": "Los pendientes te van a esperar acá para que los apruebes.",
+        "emptyWaiting": "Los aprueba el dueño o quien tenga permiso para aprobar.",
+        "searchLabel": "Buscar reporte",
+        "searchPlaceholder": "Producto o código de lote…",
+        "searchClearAria": "Limpiar búsqueda",
+        "filterTypeLabel": "Tipo",
+        "sortLabel": "Orden",
+        "sortNewest": "Más recientes",
+        "sortOldest": "Más antiguos",
+        "sortHighestLoss": "Mayor pérdida",
+        "sortHighestLossDescription": "Los reportes sin monto de pérdida van al final",
+        "expandAria": "Ver detalle del reporte",
+        "collapseAria": "Ocultar detalle del reporte",
+        "detail": {
+          "reason": "Motivo",
+          "loss": "Monto de la pérdida",
+          "batchQuantity": "Cantidad del lote",
+          "batchQuantityValue": "{count} u.",
+          "reportedBy": "Reportado por",
+          "approvedBy": "Aprobado por",
+          "rejectedBy": "Rechazado por",
+          "withdrawnBy": "Retirado por",
+          "rejectionReason": "Motivo del rechazo",
+          "withdrawalReason": "Motivo del retiro",
+          "whoAndWhen": "{name} · {date}"
+        }
       },
       "recentReports": {
         "statusRejected": "Rechazado",
@@ -4051,8 +4607,10 @@
       },
       "actions": {
         "viewRejected": "Ver reporte cerrado",
+        "moreActions": "Más acciones",
         "report": "Reportar",
         "editReport": "Editar reporte",
+        "editReportClosed": "Solo se puede editar un reporte pendiente.",
         "registerWriteOff": "Registrar baja",
         "addBatch": "Agregar lote",
         "approve": "Aprobar ajuste",
@@ -4061,13 +4619,22 @@
         "viewClaimApproved": "Ver reclamo al proveedor",
         "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
-                "viewBatchHistory": "Ver historial de este lote"
+        "viewBatchHistory": "Ver historial de este lote",
+        "reportMenuDescription": "Elegí qué querés hacer con este reporte.",
+        "batchMenuTitle": "Acciones del lote",
+        "batchMenuDescription": "Elegí qué querés hacer con este lote."
       },
       "pendingNotice": {
         "canApprove": "{count, plural, one {Hay # reporte esperando tu aprobación.} other {Hay # reportes esperando tu aprobación.}}",
         "waiting": "{count, plural, one {Hay # reporte esperando la aprobación del dueño.} other {Hay # reportes esperando la aprobación del dueño.}}",
         "review": "Revisar",
         "view": "Ver reportes"
+      },
+      "banners": {
+        "expiredTitle": "Lotes vencidos",
+        "expiredMessage": "{count, plural, one {Hay # lote vencido con stock. Reportalo para sacarlo del stock.} other {Hay # lotes vencidos con stock. Reportalos para sacarlos del stock.}}",
+        "nearExpiryTitle": "Lotes por vencer",
+        "nearExpiryMessage": "{count, plural, one {Hay # lote que vence pronto: vendelo primero o reportalo.} other {Hay # lotes que vencen pronto: vendelos primero o reportalos.}}"
       },
       "reportState": {
         "pending": "Reporte pendiente"
@@ -4235,7 +4802,7 @@
       },
       "trackedSection": {
         "empty": "No hay productos con seguimiento de vencimientos registrados.",
-        "searchNoResults": "No hay productos que coincidan con la búsqueda.",
+        "searchNoResults": "No hay productos que coincidan con la búsqueda o los filtros.",
         "noBatches": "Sin lotes activos registrados.",
         "clearSearch": "Limpiar búsqueda",
         "searchLabel": "Buscar producto",
@@ -4249,6 +4816,7 @@
         "disable": "Desactivar",
         "disableAria": "Desactivar seguimiento",
         "disableTooltip": "Cerrá todos los lotes activos antes de desactivar",
+        "disablingTracking": "Desactivando seguimiento…",
         "moreActionsAria": "Más acciones",
         "expandAria": "Ver lotes",
         "collapseAria": "Ocultar lotes",
@@ -4272,34 +4840,38 @@
           "branch": "Sucursal",
           "status": "Estado",
           "actions": "Acciones"
-        }
+        },
+        "alertDaysHint": "Avisar N días antes del vencimiento (clic para cambiar)"
+      },
+      "listView": {
+        "label": "Lista",
+        "tracked": "Con seguimiento",
+        "untracked": "Sin seguimiento"
       },
       "untrackedPanel": {
-        "heading": "Sin seguimiento",
         "allTracked": "Todos los productos tienen seguimiento de vencimientos.",
-        "searchLabel": "Buscar producto",
-        "searchPlaceholder": "Buscar por nombre…",
         "searchNoResults": "No hay productos que coincidan con la búsqueda."
       },
       "untrackedRow": {
         "activating": "Activando…",
         "activate": "Activar seguimiento"
-      },
-      "operationsPage": {
-        "trackedHeading": "Con seguimiento",
-        "loading": "Cargando…"
       }
     },
     "pos": {
       "expiryWarning": {
         "expired": "Este producto tiene lotes vencidos — verificá antes de vender.",
-        "nearExpiry": "Este producto tiene lotes próximos a vencer — controlá el lote."
+        "nearExpiry": "Este producto tiene lotes próximos a vencer — controlá el lote.",
+        "dismiss": "Descartar aviso"
       }
     },
     "marketplace": {
       "accountDashboard": {
         "title": "Dashboard de cuenta MP",
+        "backToPayments": "Volver a Cobros",
+        "notConnected": "Mercado Pago no está conectado. Conectalo desde Cobros para ver el saldo y los últimos cobros.",
+        "goToPayments": "Ir a Cobros",
         "balanceCard": {
+          "tag": "SALDO — 01",
           "title": "Balance de cuenta",
           "available": "Disponible",
           "pending": "En proceso",
@@ -4344,23 +4916,25 @@
       "pageTitle": "Empleados",
       "activeCount": "{count, plural, one {# empleado activo} other {# empleados activos}}",
       "inviteButton": "Invitar empleado",
-      "activeSectionTitle": "Empleados activos",
-      "pendingSectionTitle": "Invitaciones pendientes",
       "searchLabel": "Buscar empleados",
       "searchPlaceholder": "Buscar por nombre o email...",
       "clearSearch": "Limpiar búsqueda",
-      "noResultsFiltered": "Ningún empleado coincide con la búsqueda.",
+      "noResultsFiltered": "Ningún empleado coincide con la búsqueda o los filtros.",
+      "bannerExpiringTitle": "Invitaciones por vencer",
+      "bannerExpiringMessage": "{count, plural, one {# invitación vence} other {# invitaciones vencen}} en los próximos {days} días. Reenviala para renovar el vencimiento.",
+      "moreOptionsAria": "Más opciones",
       "columns": {
         "employee": "Empleado",
         "role": "Rol",
         "status": "Estado",
-        "hiredAt": "Fecha de ingreso",
+        "hiredAt": "Fecha",
         "actions": "Acciones",
         "active": "Activo",
         "inactive": "Inactivo",
-        "email": "Email",
-        "sent": "Enviada",
-        "expires": "Vence"
+        "pending": "Pendiente",
+        "invitation": "Invitación enviada",
+        "sentOn": "Enviada el {date}",
+        "expiresOn": "Vence el {date}"
       },
       "editDialog": {
         "title": "Editar empleado",
@@ -4377,18 +4951,17 @@
         "salaryLabel": "Salario",
         "cancel": "Cancelar",
         "savingPending": "Guardando…",
-        "save": "Guardar cambios"
+        "save": "Guardar cambios",
+        "selectAll": "Seleccionar todos",
+        "clearAll": "Quitar todos"
       },
       "rowActions": {
         "editAria": "Editar empleado",
-        "editTooltip": "Editar rol, permisos y datos del empleado",
         "removeAria": "Remover empleado",
-        "removeTooltip": "Quitar del equipo (pierde el acceso a la tienda)",
         "removeDialogTitle": "¿Remover empleado?",
         "removeDialogDescription": "{name} perderá acceso al panel de la tienda.",
         "removeConfirm": "Remover",
         "leaveAria": "Renunciar al equipo",
-        "leaveTooltip": "Salir de este equipo",
         "leaveDialogTitle": "¿Renunciar al equipo?",
         "leaveDialogDescription": "Perderás acceso al panel de la tienda de inmediato. Esta acción es irreversible.",
         "leaveConfirm": "Renunciar"
@@ -4404,13 +4977,14 @@
         "permissionsHint": "Podés ajustar los permisos en cualquier momento desde la tabla de empleados.",
         "cancel": "Cancelar",
         "sendingPending": "Enviando…",
-        "send": "Enviar invitación"
+        "send": "Enviar invitación",
+        "selectAll": "Seleccionar todos",
+        "clearAll": "Quitar todos",
+        "emailPlaceholder": "empleado@ejemplo.com"
       },
       "invitationActions": {
         "resendAria": "Reenviar invitación",
-        "resendTooltip": "Reenviar el email y renovar el vencimiento",
         "cancelAria": "Cancelar invitación",
-        "cancelTooltip": "Cancelar la invitación",
         "cancelDialogTitle": "¿Cancelar invitación?",
         "cancelDialogDescription": "Se cancelará la invitación enviada a {email}.",
         "cancelDialogConfirm": "Cancelar invitación",
@@ -4426,8 +5000,49 @@
         "decliningPending": "Rechazando…",
         "decline": "Rechazar"
       },
-      "noActiveEmployees": "No hay empleados activos en esta tienda.",
-      "noPendingInvitations": "No hay invitaciones pendientes."
+      "noActiveEmployees": "Todavía no hay empleados ni invitaciones en esta tienda.",
+      "filters": {
+        "roleLabel": "Rol",
+        "roleAll": "Todos los roles",
+        "roleManager": "Encargado",
+        "roleEmployee": "Empleado",
+        "statusLabel": "Estado",
+        "statusAll": "Todos los estados",
+        "statusActive": "Activos",
+        "statusInactive": "Inactivos",
+        "statusPending": "Invitación pendiente"
+      },
+      "permissions": {
+        "can_create_orders": "Crear órdenes",
+        "can_update_orders": "Modificar y cancelar órdenes",
+        "can_create_products": "Crear productos",
+        "can_update_products": "Editar y eliminar productos",
+        "can_manage_stock": "Gestionar stock y vencimientos",
+        "can_approve_batch_adjustments": "Aprobar ajustes de lotes y holds de crédito",
+        "can_process_refunds": "Procesar reembolsos",
+        "can_view_reports": "Ver reportes y estadísticas",
+        "can_manage_employees": "Gestionar empleados",
+        "can_manage_branches": "Gestionar sucursales",
+        "can_manage_store": "Configuración general de tienda",
+        "can_manage_promotions": "Gestionar campañas y promociones",
+        "can_operate_cash_register": "Operar caja",
+        "can_record_cash_movements": "Movimientos de caja",
+        "can_supervise_cash_registers": "Supervisar cajas"
+      },
+      "employeeDetails": {
+        "expand": "Ver detalles",
+        "collapse": "Ocultar detalles",
+        "permissionsAssigned": "Permisos asignados",
+        "noPermissions": "Sin permisos asignados",
+        "lastLogin": "Último inicio de sesión",
+        "neverLoggedIn": "Todavía no inició sesión",
+        "recentShifts": "Últimos turnos en caja",
+        "hiredOn": "Contratada el",
+        "noRecentShifts": "Todavía no tomó turnos en caja",
+        "shiftOpen": "Abierto",
+        "shiftClosed": "Cerrado",
+        "shiftConflict": "Conflicto"
+      }
     },
     "appearance": {
       "themeCard": {
@@ -4468,7 +5083,8 @@
         "errorSave": "Error al guardar el tema",
         "errorCreate": "Error al crear el tema",
         "successSave": "Tema guardado",
-        "successCreate": "Tema creado"
+        "successCreate": "Tema creado",
+        "description": "Definí los colores y el estilo de tu tienda."
       }
     },
     "createBranch": {
@@ -4576,7 +5192,16 @@
       "upgradeSectionTitle": "Mejorar plan",
       "viewHistoryLink": "Ver historial de pagos →",
       "viewPlanLink": "Ver mi plan →",
-      "notAvailable": "No disponible"
+      "notAvailable": "No disponible",
+      "tag": "MEMBRESÍA — 03",
+      "heading": "Tu plan",
+      "description": "Qué plan tenés y cuándo se renueva.",
+      "plan": "Plan",
+      "status": "Estado",
+      "nextBilling": "Próximo cobro",
+      "nextBillingNone": "Sin cobros programados",
+      "lastPayment": "Último pago",
+      "lastPaymentNone": "Sin pagos todavía"
     },
     "subscriptionStatus": {
       "authorized": "Autorizada",
@@ -4679,7 +5304,7 @@
       "hookMisuseBottomNav": "useBottomNav debe usarse dentro de un BottomNavProvider",
       "hookMisusePrivateHeader": "usePrivateHeader debe usarse dentro de un PrivateHeaderProvider",
       "hookMisuseStorePageHeader": "useStorePageHeaderOverride debe usarse dentro de un StorePageBlueprintFrame",
-      "hookMisuseStoreSidebar": "useStoreSidebar debe usarse dentro de un StoreSidebarLayout"
+      "hookMisuseSectionSidebar": "useSectionSidebar debe usarse dentro de un SectionSidebarLayout"
     },
     "prisma": {
       "uniqueConstraint": "Ya existe un registro con este {field}",
@@ -4722,6 +5347,15 @@
       "imageProcessFailed": "Error al procesar la imagen",
       "imageLoadFailed": "Error al cargar la imagen"
     },
+    "listBanner": {
+      "dismiss": "Cerrar aviso"
+    },
+    "activeFilters": {
+      "count": "{count, plural, one {# filtro activo} other {# filtros activos}}",
+      "clear": "Limpiar",
+      "clearAria": "Limpiar todos los filtros",
+      "loading": "Actualizando"
+    },
     "filterButtons": {
       "ariaLabel": "Filtrá por {paramName}"
     },
@@ -4736,19 +5370,29 @@
     },
     "entityBanner": {
       "actions": "Acciones",
-      "openActions": "Abrir acciones",
       "editAvatar": "Editar logo",
       "editCover": "Editar portada"
     },
     "dialog": {
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "autocompleteDescription": "Escribí para buscar y elegí una opción de la lista."
     },
     "actions": {
       "cancel": "Cancelar",
       "confirm": "Confirmar",
       "expand": "Expandir",
       "collapse": "Contraer",
-      "viewDetails": "Ver detalle"
+      "viewDetails": "Ver detalle",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "finish": "Finalizar",
+      "save": "Guardar",
+      "create": "Crear",
+      "delete": "Eliminar",
+      "close": "Cerrar",
+      "done": "Listo",
+      "clear": "Limpiar",
+      "retry": "Reintentar"
     },
     "mediaSelector": {
       "avatarTitle": "Cambiar Avatar",
@@ -4764,7 +5408,8 @@
       "uploading": "Subiendo...",
       "deleteConfirmTitle": "¿Eliminar esta imagen?",
       "deleteConfirmDescription": "El archivo se elimina de tu galería de forma permanente y no se puede recuperar.",
-      "deleteConfirmAction": "Eliminar"
+      "deleteConfirmAction": "Eliminar",
+      "description": "Elegí una imagen de tus archivos, subí una nueva o usá la galería."
     },
     "contextualMenu": {
       "edit": "Editar",
@@ -4776,7 +5421,8 @@
       "ariaLabel": "Notificaciones",
       "ariaLabelWithCount": "{count, plural, one {Ver # solicitud pendiente} other {Ver # solicitudes pendientes}}",
       "actionError": "Ha ocurrido un error. Intentá de nuevo.",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "description": "Tus avisos más recientes."
     },
     "accountNotifications": {
       "title": "Notificaciones",
@@ -4787,6 +5433,7 @@
       "close": "Cerrar",
       "viewAll": "Ver todas",
       "categoryAll": "Todas",
+      "categoryLabel": "Categoría",
       "categoryAccount": "Cuenta",
       "categoryOperational": "Operación",
       "types": {
@@ -4821,19 +5468,36 @@
           "SUPPLIER_PAYMENT_DIFFERENCE": "Se pagó a {supplier} desde {register} ({branch}): {difference} respecto de lo asignado (se pagaron {amount}), en el turno de {cashier}.",
           "MOVEMENTS_AFTER_REVEAL": "En el cierre de {register} ({branch}) hubo movimientos cargados después de ver el esperado (turno de {cashier}).",
           "OFFLINE_OPEN_CONFLICT": "Un turno abierto sin conexión en {register} ({branch}) chocó con otro turno y quedó en conflicto: revisalo en Cajas."
-        }
-      }
+        },
+        "WITHDRAWAL_REQUESTED": "Solicitud de arrepentimiento {code} (pedido #{orderNumber}) en {storeName}",
+        "ORDER_RECEIVED_ONLINE": "Nuevo pedido online #{orderNumber} en {storeName}"
+      },
+      "description": "Novedades de tu cuenta."
     },
     "inlineEdit": {
       "save": "Guardar",
       "cancel": "Cancelar",
-      "invalid": "Ingresá un valor válido"
+      "invalid": "Ingresá un valor válido",
+      "description": "Ingresá el nuevo valor y guardá."
     },
     "detailsItem": {
       "editTooltip": "Editar"
     },
     "detailsCard": {
       "noDescription": "Sin descripción"
+    },
+    "filtersDialog": {
+      "button": "Filtros",
+      "buttonAria": "Abrir filtros",
+      "title": "Filtros",
+      "none": "Sin filtros activos",
+      "active": "{count, plural, one {# filtro activo} other {# filtros activos}}",
+      "clear": "Limpiar filtros",
+      "done": "Listo"
+    },
+    "optionSelect": {
+      "title": "Opciones",
+      "description": "Elegí una opción de la lista."
     }
   },
   "layout": {
@@ -4849,6 +5513,7 @@
       "supportPanel": "Panel de soporte",
       "legalEditor": "Editor de legales",
       "loggingOut": "Cerrando sesión...",
+      "loggingOutError": "No se pudo cerrar la sesión.",
       "openMenuTooltip": "Hacé clic para ver más opciones",
       "replayTour": "Repetir Recorrido",
       "logout": "Cerrar Sesión"
@@ -4870,8 +5535,99 @@
       "stores": "Tiendas",
       "profile": "Perfil"
     },
-    "bottomNavSearch": {
-      "placeholder": "Buscar..."
+    "floatingNav": {
+      "label": "Navegación principal",
+      "back": "Volver"
+    }
+  },
+  "offline": {
+    "logout": {
+      "unknownTitle": "No pudimos revisar tus cambios pendientes",
+      "unknownDescription": "Si hay operaciones sin subir en este dispositivo, se conservarán al cerrar sesión.",
+      "pendingTitle": "Hay cambios pendientes",
+      "pendingDescription": "{count, plural, one {Hay # operación pendiente} other {Hay # operaciones pendientes}} en este dispositivo. La cola se conservará al cerrar sesión.",
+      "confirm": "Cerrar sesión igual",
+      "cancel": "Cancelar",
+      "error": "No se pudo cerrar la sesión."
+    },
+    "session": {
+      "accessLost": "Perdiste acceso a «{store}»",
+      "expired": "Tu sesión venció. Volvé a iniciar sesión."
+    },
+    "install": {
+      "menuItem": "Instalar la app",
+      "button": "Instalar la app",
+      "installed": "App instalada",
+      "close": "Entendido",
+      "iosTitle": "Instalá Lanzate en tu iPhone",
+      "iosIntro": "Safari no tiene un botón de instalar. Agregá Lanzate a tu pantalla de inicio en tres pasos.",
+      "iosStep1": "Tocá Compartir",
+      "iosStep2": "Elegí «Agregar a inicio»",
+      "iosStep3": "Tocá Agregar",
+      "iosLoginNote": "La app instalada empieza sin sesión: tenés que entrar de nuevo.",
+      "iosOtherBrowser": "Si no ves «Agregar a inicio», abrí esta página en Safari."
+    },
+    "page": {
+      "title": "Sin conexión",
+      "description": "No pudimos abrir esta pantalla porque no hay conexión y todavía no está guardada en este dispositivo. Volvé a intentar cuando tengas internet.",
+      "retry": "Reintentar",
+      "goSell": "Ir a vender",
+      "goHome": "Ir al inicio",
+      "notSaved": "Esta pantalla todavía no está guardada en este dispositivo.",
+      "noDataYet": "Todavía no hay datos guardados. Conectate una vez para poder usar esto sin conexión."
+    },
+    "pos": {
+      "noDataTitle": "Todavía no hay datos guardados",
+      "noDataDescription": "Conectate una vez para que el punto de venta guarde tus tiendas y productos y puedas vender sin conexión.",
+      "retry": "Reintentar",
+      "retryFailed": "Todavía no hay conexión. Probá de nuevo en unos segundos.",
+      "usingSaved": "Estás usando datos guardados en este dispositivo.",
+      "mpNeedsConnection": "Sin conexión no se puede confirmar un pago con Mercado Pago. Cobrá con otro medio o con el alias, y confirmá a mano que llegó.",
+      "mpOfflineShort": "Sin conexión"
+    },
+    "saved": {
+      "title": "Datos guardados",
+      "copyTitle": "Estás viendo una copia guardada",
+      "updatedAgo": "Actualizado {ago}",
+      "refresh": "Actualizar",
+      "readOnly": "Solo lectura: necesita conexión para guardar cambios",
+      "backOnline": "Ya hay conexión: actualizá para ver lo último",
+      "needsConnection": "Necesita conexión"
+    },
+    "status": {
+      "idle": "Sin pendientes",
+      "offline": "Sin conexión · lo que hagas se guarda y se sube solo",
+      "pending": "{count, plural, one {# pendiente de subir} other {# pendientes de subir}}",
+      "synced": "{count, plural, one {Se subió #} other {Se subieron #}}",
+      "rejected": "{count, plural, one {# rechazada: revisala} other {# rechazadas: revisalas}}",
+      "needsLogin": "{count, plural, =0 {Tu sesión venció: entrá de nuevo} one {Tu sesión venció: entrá de nuevo para subir # pendiente} other {Tu sesión venció: entrá de nuevo para subir # pendientes}}",
+      "signIn": "Entrar de nuevo",
+      "otherOwner": "{count, plural, one {# operación de otro usuario esperando: se sube cuando esa cuenta entre} other {# operaciones de otros usuarios esperando: se suben cuando esas cuentas entren}}",
+      "panelTitle": "Estado sin conexión",
+      "panelDescription": "Qué quedó guardado en este dispositivo y qué falta subir.",
+      "close": "Cerrar",
+      "connectionOnline": "Con conexión",
+      "connectionOffline": "Sin conexión",
+      "connectionUnreachable": "Hay red, pero no llegamos al servidor",
+      "ready": "Listo para trabajar sin conexión",
+      "preparing": "Preparando los datos para trabajar sin conexión…",
+      "notReady": "Todavía no está todo guardado para trabajar sin conexión",
+      "notReadyMissing": "Falta el catálogo de «{stores}»",
+      "emptyQueue": "No hay nada pendiente en este dispositivo",
+      "syncing": "Subiendo",
+      "sectionPending": "Pendientes",
+      "sectionRejected": "Rechazadas",
+      "sectionSynced": "Sincronizadas",
+      "syncedSale": "Venta #{number}",
+      "syncedOpen": "Apertura de turno",
+      "syncedClose": "Cierre de turno · {amount}",
+      "syncedIncome": "Ingreso de caja · {amount}",
+      "syncedExpense": "Egreso de caja · {amount}",
+      "viewOrder": "Ver la orden",
+      "reviewOrderHint": "Revisá la orden por si tiene avisos.",
+      "noSavedData": "Todavía no hay datos guardados",
+      "refresh": "Actualizar",
+      "refreshing": "Actualizando"
     }
   },
   "orders": {
@@ -4888,7 +5644,11 @@
       "noOrdersDescriptionLine1": "Aún no hay órdenes en esta tienda.",
       "noOrdersDescriptionLine2": "Las órdenes aparecerán aquí cuando se creen desde el POS o la tienda.",
       "noResultsFiltered": "No se encontraron órdenes con los filtros aplicados.",
-      "errorLoading": "Error al cargar las órdenes. Por favor, inténtalo de nuevo."
+      "errorLoading": "Error al cargar las órdenes. Por favor, inténtalo de nuevo.",
+      "newSale": "Nueva venta",
+      "bannerUnpaidTitle": "Pagos pendientes",
+      "bannerUnpaidMessage": "{count, plural, one {# orden abierta todavía no recibió ningún pago.} other {# órdenes abiertas todavía no recibieron ningún pago.}}",
+      "bannerUnpaidAction": "Ver órdenes sin pagar"
     },
     "cardRow": {
       "unknownCustomer": "Cliente desconocido",
@@ -4899,6 +5659,13 @@
       "printReceipt": "Imprimir comprobante",
       "expandAria": "Expandir detalles del pedido",
       "collapseAria": "Contraer detalles del pedido",
+      "summary": "Resumen",
+      "purchased": "Compra",
+      "units": "unidades",
+      "paymentSummary": "Pagos",
+      "remaining": "Saldo pendiente:",
+      "customer": "Cliente",
+      "branchLabel": "{branch}",
       "orderIconAlt": "Pedido"
     },
     "lifecycleStatus": {
@@ -4929,21 +5696,7 @@
       "searchLabel": "Buscar órdenes",
       "searchPlaceholder": "Nombre, número...",
       "searchClearAria": "Limpiar búsqueda",
-      "filterButton": "Filtros",
-      "filterButtonAria": "Abrir filtros",
-      "filterTitle": "Filtros",
-      "filterCloseAria": "Cerrar filtros",
-      "filterNone": "Sin filtros activos",
-      "filterClear": "Limpiar filtros",
-      "filterClearShort": "Limpiar",
-      "filterApply": "Aplicar",
-      "activeFilter": "{count} filtro activo",
-      "activeFilters": "{count} filtros activos",
-      "filtered": "Filtrado",
       "total": "Total",
-      "loading": "Cargando",
-      "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista",
       "statusLabel": "Estado",
       "statusAll": "Todos los estados",
       "paymentStatusAll": "Todos los estados de pago",
@@ -4967,6 +5720,14 @@
       "title": "Venta #{number}",
       "titleFallback": "Detalle de venta",
       "detailsCardTitle": "Detalle",
+      "summary": {
+        "tag": "Registro de venta",
+        "orderTitle": "Orden",
+        "customerChip": "Cliente",
+        "reservationActive": "Reserva activa",
+        "productsAndUnits": "{products, plural, one {# producto} other {# productos}} · {units} u.",
+        "total": "Total de orden"
+      },
       "actionsTitle": "Acciones",
       "saleNumber": "Venta #",
       "orderInfo": "Datos de la venta",
@@ -4981,10 +5742,13 @@
       "shipping": "Envío",
       "total": "Total",
       "paid": "Pagado",
+      "balance": "Saldo",
       "customerSection": "Cliente",
       "customerName": "Cliente",
       "customerEmail": "Email",
       "customerPhone": "Teléfono",
+      "noCustomerPhone": "Sin teléfono",
+      "noCustomerEmail": "Sin email",
       "createdBy": "Atendido por",
       "deletedUser": "Usuario eliminado",
       "notes": "Notas del cliente",
@@ -5007,6 +5771,9 @@
       "noPayments": "Sin pagos registrados",
       "fulfillmentSection": "Entrega",
       "scheduledFor": "Programado para",
+      "pickedUpAt": "Retirado el",
+      "dispatchedAt": "Despachado el",
+      "deliveredAt": "Entregado el",
       "trackingNumber": "N° seguimiento",
       "downloads": "Descargas",
       "digital": {
@@ -5020,7 +5787,8 @@
         "resendTitle": "Reenviar link de descarga",
         "resendDescription": "Le mandamos al comprador los links de todos los productos digitales que siguen disponibles. Si cambiás el email, queda guardado en el pedido.",
         "emailLabel": "Email del comprador",
-        "send": "Enviar"
+        "send": "Enviar",
+        "emailPlaceholder": "cliente@ejemplo.com"
       },
       "address": "Dirección",
       "noFulfillment": "Sin entrega",
@@ -5043,6 +5811,11 @@
           "FULFILLMENT_AWAITING_COURIER": "Esperando courier",
           "FULFILLMENT_IN_TRANSIT": "En camino",
           "FULFILLMENT_DELIVERED": "Entregado",
+          "FULFILLMENT_ARRIVING": "Llegando",
+          "FULFILLMENT_PENDING": "Pendiente",
+          "FULFILLMENT_AVAILABLE": "Disponible",
+          "FULFILLMENT_EXPIRED": "Vencido",
+          "FULFILLMENT_REVOKED": "Revocado",
           "CANCELLED": "Orden cancelada",
           "REFUNDED": "Reembolso procesado",
           "NOTE_ADDED": "Nota agregada",
@@ -5253,11 +6026,14 @@
         "OVERPAID": "Mercado Pago cobró {received} y el pedido debía {expected}: un link viejo se pagó después de cobrar en el local. Quedó registrado lo que entró: devolvé la diferencia con \"Reembolsar\"."
       },
       "reservation": {
-        "title": "Reserva hasta {time}",
         "hint": "Si no se paga antes, el pedido se cancela y el stock se libera.",
-        "expiredTitle": "La reserva venció",
         "expiredHint": "El stock ya está liberado y el pedido se va a cancelar en unos minutos. Si el cliente todavía lo quiere, extendé la reserva.",
-        "extend": "Extender reserva"
+        "extend": "Extender reserva",
+        "sectionTitle": "Reserva de stock",
+        "statusLabel": "Estado",
+        "activeStatus": "Vigente",
+        "expiredStatus": "Vencida",
+        "untilLabel": "Hasta"
       }
     },
     "refund": {
@@ -5306,6 +6082,72 @@
       "EXPIRED": "Vencido",
       "REVOKED": "Revocado",
       "COMPLETED": "Completado"
+    },
+    "viewToggle": {
+      "ariaLabel": "Qué ver",
+      "orders": "Pedidos",
+      "withdrawals": "Arrepentimientos",
+      "withdrawalsWithCount": "Arrepentimientos ({count})"
+    },
+    "withdrawals": {
+      "pageTitle": "Arrepentimientos",
+      "orderShort": "Pedido {order}",
+      "moreActions": "Más acciones",
+      "noOrder": "Sin pedido asociado",
+      "scope": {
+        "ariaLabel": "Qué solicitudes ver",
+        "all": "Todas",
+        "linked": "Con pedido",
+        "unlinked": "Sin pedido"
+      },
+      "columns": {
+        "request": "Solicitud",
+        "order": "Pedido",
+        "status": "Estado",
+        "date": "Recibida",
+        "actions": "Acciones"
+      },
+      "status": {
+        "RECEIVED": "Recibida",
+        "IN_PROGRESS": "En curso",
+        "RESOLVED": "Resuelta",
+        "REJECTED": "Rechazada"
+      },
+      "flags": {
+        "unanswered": "Sin respuesta +24 h",
+        "late": "Fuera de plazo",
+        "emailMismatch": "Email distinto al del pedido",
+        "orderUnpaid": "Pedido sin pagar"
+      },
+      "empty": {
+        "title": "Todavía no hay solicitudes de arrepentimiento",
+        "description": "Cuando un comprador pida arrepentirse de una compra, la solicitud aparece acá y te avisamos.",
+        "filtered": "No hay solicitudes con este filtro."
+      },
+      "detail": {
+        "pageTitle": "Solicitud de arrepentimiento",
+        "headerTitle": "Arrepentimiento {code}",
+        "receivedAt": "Recibida el {date}",
+        "buyer": "Comprador",
+        "email": "Email",
+        "orderReference": "Pedido indicado",
+        "comment": "Comentario",
+        "noComment": "Sin comentario",
+        "rejectionReason": "Motivo del rechazo",
+        "unansweredNote": "Pasaron más de 24 horas sin una respuesta. Conviene contestarle al comprador cuanto antes.",
+        "lateNote": "El pedido tiene más de 10 días desde que se hizo o se completó, así que puede estar fuera de plazo. La decisión es tuya.",
+        "emailMismatchNote": "El pedido indicado se hizo con otro email. Revisá que la persona sea la compradora antes de avanzar.",
+        "orderTitle": "Pedido",
+        "orderNumber": "Número",
+        "orderTotal": "Total",
+        "orderDate": "Fecha",
+        "orderCompleted": "Completado",
+        "viewOrder": "Ver pedido",
+        "noOrder": "No encontramos un pedido de este comprador. Podés escribirle para pedirle más datos.",
+        "candidatesTitle": "Pedidos online con este email",
+        "noCandidates": "No hay pedidos online con este email en los 90 días anteriores a la solicitud.",
+        "orderUnpaidNote": "El pedido indicado todavía no se pagó, así que no hay nada para devolver. Si el comprador no llegó a pagar, corresponde cancelar el pedido."
+      }
     }
   },
   "productImport": {
@@ -5638,6 +6480,8 @@
     "inventory": {
       "title": "Gestión de Inventario",
       "searchPlaceholder": "Buscar productos, variantes, SKU...",
+      "searchLabel": "Buscar en el inventario",
+      "searchClear": "Limpiar búsqueda",
       "noResults": "Ningún producto coincide con tu búsqueda",
       "noInventory": "No se encontró inventario",
       "product": "Producto",
@@ -5722,6 +6566,8 @@
       "stepConfigurations": "Configuraciones",
       "noProducts": "No se encontraron productos",
       "noProductsDescription": "Comienza agregando tu primer producto",
+      "noProductsFirstTitle": "Todavía no cargaste productos",
+      "noProductsFirstDescription": "Acá van a estar todos los productos que vendés. Cargá el primero y tu tienda ya puede empezar a vender.",
       "noVariants": "Aun no hay variantes agregadas",
       "noImages": "Aun no hay imagenes agregadas",
       "confirmDelete": "¿Estas seguro que deseas eliminar este producto?",
@@ -5764,7 +6610,7 @@
           "description": "Imágenes y video"
         },
         "optionsVariants": {
-          "label": "Opciones",
+          "label": "Cómo lo vendés",
           "description": "Variantes, tipo y SKUs"
         },
         "configurations": {
@@ -5844,6 +6690,8 @@
           "stockAdjustNoPermission": "Para cambiarlo hace falta el permiso de gestión de stock.",
           "expiryManageLink": "Ir a Vencimientos",
           "expiryStockWarning": "El stock cargado ({stock} u.) no coincide con la suma de lotes activos ({batches} u.). Revisá los lotes en Vencimientos.",
+          "expiryActivateFromDetail": "Este producto todavía no controla vencimientos y este interruptor no lo activa al guardar. Activá el control desde el detalle del producto: ahí se cargan los lotes con sus fechas.",
+          "expiryActivateFromDetailLink": "Ir al detalle del producto",
           "expiryVariantsNotice": "El control de vencimientos se aplica a todas las variantes. Cargá los lotes por variante desde Vencimientos una vez creado el producto.",
           "skuLabel": "SKU",
           "skuPlaceholder": "Ej: PROD-001",
@@ -5914,7 +6762,11 @@
           "kindChoiceDrawerTitle": "¿Producto simple o con variantes?",
           "typeChoiceDrawerTitle": "¿Físico o digital?",
           "cancelButton": "Cancelar",
-          "saveButton": "Guardar"
+          "saveButton": "Guardar",
+          "kindChoiceDrawerDescription": "Elegí qué tipo de opción querés agregar.",
+          "typeChoiceDrawerDescription": "Elegí cómo se va a presentar esta opción.",
+          "variantBatchDrawerDescription": "Cargá los lotes con vencimiento de esta variante.",
+          "optionDialogDescription": "Poné el nombre de la opción y cargá sus valores."
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",
@@ -6003,8 +6855,8 @@
           "subtitle": "Subí las imágenes de tu producto. La primera imagen será la principal."
         },
         "3": {
-          "title": "Opciones, variantes y tipo",
-          "subtitle": "Configurá las opciones del producto (talle, color, sabor, etc.), si es físico o digital, y generá variantes con precios individuales."
+          "title": "¿Cómo lo vendés?",
+          "subtitle": "Elegí si tiene opciones (talle, color, sabor, etc.) y si es físico o digital. Cada variante es lo que vendés, con su propio precio y stock."
         },
         "4": {
           "title": "Configuraciones",
@@ -6021,6 +6873,8 @@
       "createButton": "Crear producto",
       "noResultsFiltered": "No se encontraron productos con los filtros aplicados. Intenta ajustar tu búsqueda o criterios de filtrado.",
       "clearFilters": "Limpiar filtros",
+      "bannerOutOfStockTitle": "Productos sin stock",
+      "bannerOutOfStockMessage": "{count, plural, one {# producto activo se quedó sin stock} other {# productos activos se quedaron sin stock}}. Reponelos para seguir vendiéndolos.",
       "columnProduct": "Producto",
       "columnSku": "SKU",
       "columnStatus": "Estado",
@@ -6046,6 +6900,8 @@
       "moreActionsButton": "Más acciones",
       "editAria": "Editar",
       "copySkuAria": "Copiar SKU",
+      "noSkuToCopy": "Este producto no tiene SKU para copiar",
+      "noVariantsToTransfer": "Este producto no tiene variantes para transferir",
       "editPrice": "Editar precio",
       "priceUpdated": "Precio actualizado",
       "edit": "Editar",
@@ -6057,6 +6913,9 @@
       "outOfStock": "Sin stock",
       "unlimitedStock": "Ilimitado",
       "variantsTitle": "Variantes del producto",
+      "variantsSellTitle": "Variantes (lo que se vende)",
+      "stockLabel": "Stock",
+      "priceLabel": "Precio",
       "noVariants": "Este producto no tiene variantes configuradas.",
       "selectAria": "Seleccionar {name}",
       "unitsAbbr": "{count} uds.",
@@ -6076,7 +6935,8 @@
       "duplicateConfirmTitle": "¿Duplicar producto?",
       "duplicateConfirmDescription": "Se creará una copia del producto con todos sus datos. Podrás editarla después.",
       "duplicateConfirmCancel": "Cancelar",
-      "duplicateConfirmAction": "Duplicar"
+      "duplicateConfirmAction": "Duplicar",
+      "variantMenuDescription": "Elegí qué querés hacer con esta variante."
     },
     "detail": {
       "imagesTitle": "Imágenes",
@@ -6126,6 +6986,29 @@
       "notConfigured": "No configurado",
       "expiryTitle": "Vencimiento"
     },
+    "productSummary": {
+      "tag": "Ficha de producto",
+      "created": "Alta {date}",
+      "variants": "{count, plural, one {# variante} other {# variantes}}",
+      "branchesWithStock": "{count, plural, one {# sucursal con stock} other {# sucursales con stock}}",
+      "expiryBadge": "Vencimientos",
+      "tileLowStock": "Stock bajo",
+      "tileLowStockTooltip": "Variantes con pocas unidades en alguna sucursal.",
+      "tileStockValue": "Valor del stock",
+      "tileStockValueTooltip": "Unidades en stock por su precio de venta (solo variantes con stock contado).",
+      "rowWeekUnits": "Ventas esta semana",
+      "rowWeekRevenue": "Ingresos esta semana",
+      "rowTotalUnits": "Ventas totales",
+      "rowTotalRevenue": "Ingresos totales"
+    },
+    "variantSummary": {
+      "tag": "Variante",
+      "branches": "{count, plural, one {# sucursal} other {# sucursales}}",
+      "lowBranches": "{count} con stock bajo",
+      "outBranches": "{count} sin stock",
+      "margin": "margen {percent}%",
+      "totalStock": "Stock total"
+    },
     "variantDetail": {
       "detailsCardTitle": "Detalle",
       "actionsTitle": "Acciones",
@@ -6137,6 +7020,9 @@
       "totalStockLabel": "Stock total",
       "totalStockTooltip": "Total de unidades disponibles en todas las sucursales",
       "branchesLabel": "Sucursales",
+      "branchColumn": "Sucursal",
+      "statusColumn": "Estado",
+      "stockColumn": "Stock",
       "branchesTooltip": "Sucursales con stock registrado para esta variante",
       "lowStockLabel": "Stock bajo",
       "lowStockTooltip": "Sucursales por debajo del umbral mínimo de stock",
@@ -6179,24 +7065,10 @@
       "searchLabel": "Buscar productos",
       "searchPlaceholder": "Buscar...",
       "searchClearAria": "Limpiar búsqueda",
-      "filterButtonAria": "Abrir filtros",
-      "filterButton": "Filtros",
-      "filterTitle": "Filtros",
-      "filterCloseAria": "Cerrar filtros",
-      "filterClear": "Limpiar filtros",
-      "filterApply": "Listo",
-      "filterNone": "Sin filtros aplicados",
       "statusLabel": "Estado",
       "statusAll": "Todos los estados",
       "sortLabel": "Orden",
-      "activeFilter": "{count} filtro activo",
-      "activeFilters": "{count} filtros activos",
-      "filterClearShort": "Limpiar",
-      "filtered": "Filtrado",
-      "total": "Total",
-      "loading": "Cargando",
-      "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista"
+      "total": "Total"
     },
     "table": {
       "columns": {
@@ -6314,7 +7186,8 @@
       "fileSizeLabel": "Tamaño del archivo",
       "downloadLimitLabel": "Límite de descargas",
       "downloadLimitPlaceholder": "Sin límite",
-      "downloadLimitDescription": "Limita las veces que funciona el link que le mandamos al comprador. Si el comprador comparte la dirección real del archivo, no lo podemos controlar."
+      "downloadLimitDescription": "Limita las veces que funciona el link que le mandamos al comprador. Si el comprador comparte la dirección real del archivo, no lo podemos controlar.",
+      "dialogDescription": "Modificá el precio, el stock y los datos de esta variante."
     },
     "categoriesCard": {
       "title": "Categorías y etiquetas",
@@ -6366,7 +7239,9 @@
       "batchesTitle": "Stock por lotes",
       "batchesDescription": "Este producto controla vencimientos: su stock se maneja por lotes, cada uno con su fecha. En la pestaña «{tab}»: para sumar unidades, usá «{addBatch}»; para corregir un lote ya cargado, usá «{report}».",
       "goToBatches": "Ir a Lotes y Vencimientos",
-      "savesNow": "El ajuste se guarda al instante, no espera al botón \"Guardar cambios\" del formulario."
+      "savesNow": "El ajuste se guarda al instante, no espera al botón \"Guardar cambios\" del formulario.",
+      "description": "Ajustá el stock disponible de esta variante.",
+      "batchesPopoverDescription": "El stock de esta variante se carga por lotes."
     },
     "inventoryCard": {
       "title": "Inventario",
@@ -6448,7 +7323,9 @@
       "back": "Volver",
       "moreOptions": "Más opciones",
       "editProfile": "Editar perfil",
-      "settings": "Configuración"
+      "settings": "Configuración",
+      "moreOptionsHelp": "Acciones de tu perfil.",
+      "editCover": "Editar portada"
     },
     "sidebar": {
       "myProfile": "Mi perfil",
@@ -6475,7 +7352,9 @@
       "dangerZone": "Zona de peligro",
       "settings": "Configuración",
       "myOrders": "Mis pedidos",
-      "myAccount": "Mi cuenta"
+      "myAccount": "Mi cuenta",
+      "expand": "Expandir menú",
+      "collapse": "Contraer menú"
     },
     "pageHeader": {
       "profile": "Perfil",
@@ -6488,13 +7367,6 @@
       "notifications": "Notificaciones",
       "dangerZone": "Zona de peligro",
       "myAccount": "Mi cuenta"
-    },
-    "bottomNav": {
-      "back": "Volver",
-      "myProfile": "Mi perfil",
-      "billing": "Facturación",
-      "security": "Seguridad",
-      "settings": "Configuración"
     },
     "deletionStatus": {
       "meta": {
@@ -6521,11 +7393,19 @@
       "loading": "Cerrando tu sesión…"
     },
     "dangerZone": {
+      "tag": "PELIGRO — 01",
+      "subtitle": "Acciones sobre tu cuenta que no se pueden deshacer.",
+      "graceTitle": "Período de gracia",
+      "deleteTitle": "Eliminar mi cuenta",
       "title": "Zona de Peligro",
       "description": "Eliminar tu cuenta es irreversible. Tu cuenta será programada para eliminación y eliminada permanentemente luego de un período de gracia de 30 días.",
       "deleteButton": "Eliminar cuenta",
       "loadingStatus": "Cargando...",
       "countdown": {
+        "subtitle": "Tu cuenta se elimina cuando termine la cuenta regresiva. Hasta entonces podés cancelar.",
+        "badge": "Programada",
+        "scheduledLabel": "Eliminación programada",
+        "remainingLabel": "Tiempo restante para la eliminación",
         "title": "Eliminación de cuenta programada",
         "days": "días",
         "hours": "horas",
@@ -6557,7 +7437,8 @@
         "loading": "Procesando...",
         "sendingOtp": "Enviando...",
         "verifyingOtp": "Verificando...",
-        "reasonMinLength": "El motivo debe tener al menos {min} caracteres (ingresaste {count})"
+        "reasonMinLength": "El motivo debe tener al menos {min} caracteres (ingresaste {count})",
+        "description": "Esta acción programa la eliminación de tu cuenta y de tus datos."
       },
       "cancelModal": {
         "title": "Cancelar eliminación",
@@ -6566,7 +7447,8 @@
         "reasonPlaceholder": "¿Qué te hizo cambiar de opinión?",
         "closeButton": "Cerrar",
         "confirmButton": "Cancelar eliminación",
-        "loading": "Cancelando..."
+        "loading": "Cancelando...",
+        "description": "Tu cuenta vuelve a estar activa y se cancela la eliminación."
       }
     }
   },
@@ -6872,8 +7754,21 @@
         "title": "Mi cuenta",
         "myOrders": "Mis pedidos",
         "profile": "Perfil",
-        "logout": "Cerrar sesión"
+        "logout": "Cerrar sesión",
+        "login": "Iniciar sesión"
       }
+    },
+    "likes": {
+      "likeProduct": "Dar me gusta a este producto",
+      "unlikeProduct": "Quitar tu me gusta de este producto",
+      "likeStore": "Dar me gusta a esta tienda",
+      "unlikeStore": "Quitar tu me gusta de esta tienda"
+    },
+    "sessionNotice": {
+      "expired": "El enlace para iniciar sesión venció o ya se usó. Tocá «Iniciar sesión» de nuevo.",
+      "failed": "No pudimos iniciar tu sesión en esta tienda. Tocá «Iniciar sesión» de nuevo.",
+      "unavailable": "No se puede iniciar sesión en esta tienda en este momento. Probá más tarde.",
+      "wait": "Esperá un minuto y tocá «Iniciar sesión» de nuevo."
     },
     "product": {
       "startingAt": "Desde",
@@ -6911,7 +7806,8 @@
       "openNow": "Abierto ahora",
       "closedNow": "Cerrado ahora",
       "todayHours": "Hoy {open} a {close}",
-      "salesTermsLink": "Términos de venta"
+      "salesTermsLink": "Términos de venta",
+      "withdrawalLink": "Botón de arrepentimiento"
     },
     "featuredProducts": {
       "comingSoon": "Próximamente habrá productos disponibles.",
@@ -7069,7 +7965,7 @@
       },
       "confirmationDialog": {
         "title": "Confirmar pedido",
-        "fallbackContent": "Al confirmar tu compra aceptás las condiciones de venta de {storeName} y la política de devoluciones vigente.",
+        "fallbackContent": "Al confirmar tu compra aceptás las condiciones de venta de {storeName}. Si tenés dudas, escribile a la tienda antes de confirmar.",
         "acceptButton": "Acepto y confirmo",
         "cancelButton": "Cancelar"
       },
@@ -7090,6 +7986,10 @@
         "expiredAccountRequiredDescription": "Esta tienda pide una cuenta para comprar. Iniciá sesión de nuevo: tu carrito te espera, pero vas a tener que completar tus datos otra vez.",
         "continueAsGuest": "Seguir como invitado",
         "login": "Iniciar sesión de nuevo"
+      },
+      "placingOrder": {
+        "title": "Estamos confirmando tu pedido",
+        "description": "Tu pedido ya está registrado. Te llevamos a su página de seguimiento: guardá ese enlace para ver cómo avanza."
       }
     },
     "digitalDownload": {
@@ -7260,6 +8160,8 @@
         "chooseWhich": "Elegir cuáles",
         "notMine": "No son mis pedidos",
         "linkSelectedCount": "Vincular ({count})",
+        "selectOrder": "Seleccionar pedido #{number}",
+        "orderAlt": "Pedido",
         "cancel": "Cancelar"
       },
       "claimedOrdersBanner": {
@@ -7299,6 +8201,77 @@
       "heading": "Guardá tu historial de compras",
       "body": "Creá una cuenta con el mismo email de esta compra y vas a ver todos tus pedidos en un solo lugar.",
       "ctaButton": "Crear cuenta gratis"
+    },
+    "withdrawal": {
+      "meta": {
+        "title": "Arrepentimiento de compra"
+      },
+      "page": {
+        "title": "Arrepentimiento de compra",
+        "subtitle": "Tienda {name}"
+      },
+      "right": {
+        "title": "Tu derecho",
+        "body": "Si compraste en {name} a distancia (por la tienda online, por teléfono o por mensajería), tenés derecho a arrepentirte de la compra dentro de los 10 días corridos desde que recibiste el producto o desde que contrataste el servicio, lo que ocurra último. No tenés que dar explicaciones y no te cuesta nada. Ninguna cláusula puede dejar sin efecto este derecho."
+      },
+      "how": {
+        "title": "Cómo hacerlo",
+        "step1": "Completá el formulario de esta página. No hace falta tener cuenta ni iniciar sesión.",
+        "step2": "Poné tu nombre, tu email y, si lo tenés, el número de tu pedido.",
+        "step3": "Al enviar, vas a ver en pantalla un código de solicitud y te lo mandamos por email. Guardalo: es tu constancia.",
+        "step4": "La tienda revisa tu solicitud y te dice cómo devolver el producto."
+      },
+      "returns": {
+        "title": "Devolución y reintegro",
+        "body": "Tenés que dejar el producto a disposición de la tienda, tal como lo recibiste. Los gastos de devolución los paga la tienda. Te reintegran todo lo que pagaste, incluido el envío original, por el mismo medio de pago que usaste. Si pagaste con Mercado Pago, el reintegro lo acredita Mercado Pago en sus plazos."
+      },
+      "exceptions": {
+        "title": "Cuándo no aplica",
+        "item1": "Productos perecederos o que ya se usaron o consumieron.",
+        "item2": "Las otras excepciones que prevé la ley, por ejemplo productos hechos a medida o personalizados, o contenido digital que ya descargaste.",
+        "item3": "Compras hechas en persona en el local, salvo que la tienda decida ofrecerlo igual."
+      },
+      "form": {
+        "title": "Pedir el arrepentimiento",
+        "name": "Nombre y apellido",
+        "namePlaceholder": "Tu nombre",
+        "email": "Email",
+        "emailPlaceholder": "El email con el que compraste",
+        "emailHint": "Te mandamos el código de tu solicitud a este email.",
+        "orderReference": "Número de pedido",
+        "orderReferencePlaceholder": "Por ejemplo, 0123",
+        "orderReferenceHint": "Opcional. Lo encontrás en el seguimiento de tu pedido.",
+        "comment": "Comentario",
+        "commentPlaceholder": "Por ejemplo: compré dos remeras rojas hace una semana, pagué con tarjeta",
+        "submit": "Enviar solicitud",
+        "submitting": "Enviando...",
+        "commentHint": "Si no recordás el número de pedido, ayudá a la tienda a encontrarlo: qué producto compraste, la fecha aproximada, el medio de pago y el nombre o email con el que compraste."
+      },
+      "errors": {
+        "nameRequired": "Ingresá tu nombre.",
+        "nameTooLong": "El nombre es demasiado largo.",
+        "emailRequired": "Ingresá tu email.",
+        "emailInvalid": "Ingresá un email válido.",
+        "orderReferenceTooLong": "El número de pedido es demasiado largo.",
+        "commentTooLong": "El comentario es demasiado largo (máximo 1000 caracteres).",
+        "submitFailed": "No pudimos enviar tu solicitud. Probá de nuevo en unos minutos."
+      },
+      "confirmation": {
+        "title": "Recibimos tu solicitud",
+        "codeLabel": "Código de tu solicitud",
+        "keepCode": "Guardá este código: es la constancia de que pediste arrepentirte.",
+        "emailSent": "Te mandamos el código a {email}.",
+        "emailNotSent": "No pudimos mandarte el email, pero tu solicitud quedó registrada. Guardá este código.",
+        "next": "{name} va a revisar tu solicitud y te va a responder para decirte cómo devolver el producto y cómo recibís el reintegro.",
+        "backToStore": "Volver a la tienda",
+        "copyCode": "Copiar código",
+        "copied": "Código copiado"
+      },
+      "responsibility": {
+        "title": "Quién responde",
+        "body": "La venta es entre vos y {name}. Lanzate es la plataforma que le da a la tienda su tienda online: registra tu solicitud y le avisa, pero no vende, no entrega ni hace el reintegro.",
+        "noReply": "Si la tienda no responde, escribinos a {email} y vamos a intentar contactarla. También podés acudir a los organismos de defensa del consumidor."
+      }
     }
   },
   "media": {
@@ -7317,12 +8290,14 @@
         "description": "Ingresá el código manualmente si no podés escanearlo.",
         "placeholder": "Código de barras",
         "submit": "Confirmar"
-      }
+      },
+      "dialogDescription": "Apuntá la cámara al código de barras del producto."
     },
     "camera": {
       "dialogTitle": "Tomar foto",
       "permissionError": "No se pudo acceder a la cámara. Verificá los permisos del navegador.",
-      "deviceNotFoundError": "No se encontró ninguna cámara en este dispositivo."
+      "deviceNotFoundError": "No se encontró ninguna cámara en este dispositivo.",
+      "dialogDescription": "Sacá una foto con la cámara de tu dispositivo."
     },
     "uploadZone": {
       "aria": "Zona de carga de imágenes",
@@ -7377,7 +8352,8 @@
       "titleBgRemoval": "Quitar fondo",
       "tabCrop": "Recortar",
       "tabBgRemoval": "Quitar fondo",
-      "tabFrame": "Encuadre"
+      "tabFrame": "Encuadre",
+      "dialogDescription": "Recortá y ajustá la imagen antes de guardarla."
     },
     "gallery": {
       "removeImage": "Eliminar imagen",
@@ -7390,7 +8366,8 @@
       "moveUp": "Mover antes",
       "moveDown": "Mover después",
       "moreActions": "Más acciones",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "moreActionsDescription": "Acciones para este archivo."
     },
     "canvasEditor": {
       "erase": "Borrar",
@@ -7493,7 +8470,8 @@
       "email": "Cambiar email",
       "password": "Cambiar contraseña",
       "billingPlan": "Mi plan",
-      "billingHistory": "Historial de pagos"
+      "billingHistory": "Historial de pagos",
+      "toggleSidebar": "Contraer o expandir el menú lateral"
     },
     "store": {
       "back": "Volver a tiendas",
@@ -7512,19 +8490,19 @@
       "tabSettings": "Tab: Ajustes (J)",
       "tabHelp": "Tab: Recursos",
       "settingsGeneral": "Configuración general",
-      "settingsPayments": "Métodos de pago",
-      "settingsMpAccount": "Cuenta MercadoPago",
-      "settingsPos": "Configuración POS",
+      "settingsPayments": "Cobros",
+      "settingsShipping": "Envíos y límites",
+      "settingsPos": "Punto de venta",
       "settingsAlerts": "Alertas",
       "settingsAppearance": "Apariencia",
-      "settingsLegal": "Legal",
+      "settingsLegal": "Legales",
       "settingsDanger": "Zona de peligro",
       "settingsSave": "Guardar ajustes",
       "danger": "Zona de peligro",
       "guide": "Centro de ayuda",
       "support": "Soporte",
       "productsAll": "Todos los productos",
-      "productsExpiry": "Vencimientos",
+      "productsExpiry": "Lotes",
       "productsExpiryReports": "Reportes de lotes",
       "productsPromotions": "Campañas",
       "productsCategories": "Categorías de productos",
@@ -7534,7 +8512,7 @@
       "operationsEmployees": "Empleados",
       "operationsSuppliers": "Proveedores",
       "operationsPurchaseOrders": "Órdenes de compra",
-      "operationsExpiry": "Vencimientos",
+      "operationsExpiry": "Lotes",
       "addBranch": "Agregar sucursal",
       "addEmployee": "Agregar empleado",
       "addSupplier": "Agregar proveedor",
@@ -7549,7 +8527,9 @@
       "orderDetailCopy": "Copiar referencia del pedido",
       "orderPrint": "Imprimir comprobante del pedido",
       "orderListSearch": "Enfocar búsqueda en lista de pedidos",
-      "orderListFilter": "Filtrar por estado en lista de pedidos"
+      "openFilters": "Abrir los filtros de la lista",
+      "operationsCashRegisters": "Cajas",
+      "operationsCashShifts": "Historial de turnos"
     },
     "hintModes": {
       "bar": "Barra de atajos",
@@ -7570,7 +8550,8 @@
         "pos": "Solo en Nueva Venta",
         "profile": "Solo en Perfil",
         "store": "Solo en Tienda"
-      }
+      },
+      "description": "Atajos disponibles en esta pantalla. Abrí esta ayuda con la tecla H."
     },
     "statusBar": {
       "help": "Ayuda",
@@ -7613,7 +8594,7 @@
       "employees": "Empleados",
       "suppliers": "Proveedores",
       "orders": "Órdenes",
-      "expiry": "Vencimientos",
+      "expiry": "Lotes",
       "expiryReports": "Reportes",
       "promotions": "Campañas",
       "section": "Sección",
@@ -7636,7 +8617,9 @@
       "viewDetail": "Ver detalle",
       "filter": "Filtrar",
       "pages": "Páginas",
-      "lastOrders": "Últimas ventas"
+      "lastOrders": "Últimas ventas",
+      "cashRegisters": "Cajas",
+      "cashShifts": "Turnos"
     },
     "conditions": {
       "withCartItems": "Con items en carrito",
@@ -7657,13 +8640,14 @@
       "orderList": "Lista de pedidos",
       "orderDetail": "Detalle de pedido",
       "productForm": "Formulario de producto",
-      "branchForm": "Formulario de sucursal"
+      "branchForm": "Formulario de sucursal",
+      "listWithFilters": "Listas con botón de filtros"
     },
     "comingSoon": "Próximamente"
   },
   "cookie": {
     "title": "Usamos cookies",
-    "message": "Usamos cookies propias y de terceros para mejorar tu experiencia y analizar el tráfico de nuestro sitio.",
+    "message": "Usamos cookies y almacenamiento local necesarios para que el sitio funcione (sesión, seguridad, idioma y carrito) y para recordar algunas preferencias. Hoy no usamos cookies de analítica ni de publicidad.",
     "seeOur": "Consulta nuestra",
     "privacyPolicy": "Política de Privacidad",
     "and": "y nuestros",
@@ -7675,7 +8659,9 @@
     "customizeText": "Personalizar",
     "cancel": "Cancelar",
     "savePreferences": "Guardar preferencias",
+    "preferencesLink": "Preferencias de cookies",
     "preferences": {
+      "notUsed": "(No se usan por ahora)",
       "necessary": {
         "title": "Necesarias",
         "description": "Estas cookies son imprescindibles para el correcto funcionamiento del sitio web y no pueden desactivarse.",
@@ -7687,11 +8673,11 @@
       },
       "analytics": {
         "title": "Analíticas",
-        "description": "Nos ayudan a entender cómo interactuás con el sitio para mejorar nuestros servicios."
+        "description": "Servirían para entender cómo se usa el sitio. Hoy no las usamos."
       },
       "marketing": {
         "title": "Marketing",
-        "description": "Se usan para mostrarte publicidad relevante basada en tus intereses."
+        "description": "Servirían para mostrar publicidad. Hoy no las usamos."
       }
     }
   },
@@ -7758,16 +8744,29 @@
   },
   "legal": {
     "acceptTerms": {
+      "birthDateLabel": "Fecha de nacimiento",
+      "birthDateHint": "La usamos solo para comprobar que sos mayor de 18 años. Si sos menor, no se guarda.",
+      "confirmLabel": "Soy mayor de 18 años y acepto los Términos y Condiciones y la Política de Privacidad",
+      "confirmLabelKnownAge": "Acepto los Términos y Condiciones y la Política de Privacidad",
+      "errors": {
+        "invalidDate": "Ingresá una fecha de nacimiento válida.",
+        "underage": "Tenés que ser mayor de 18 años para usar Lanzate.",
+        "mustConfirm": "Tenés que confirmar para continuar."
+      },
       "acceptButton": "Acepto los términos y condiciones",
       "savingPending": "Guardando aceptación...",
       "saveError": "No se pudo guardar la aceptación. Intentá de nuevo.",
       "page": {
         "titleFirstTime": "Bienvenido a Lanzate",
         "titleUpdated": "Términos y condiciones actualizados",
+        "titleAgeCheck": "Confirmá tu edad",
+        "subtitleAgeCheck": "Para seguir usando Lanzate necesitamos tu fecha de nacimiento y que confirmes los Términos y Condiciones.",
         "subtitleFirstTime": "Para comenzar a usar Lanzate, necesitás leer y aceptar nuestros Términos y Condiciones.",
         "subtitleUpdated": "Hemos actualizado nuestros términos y condiciones. Para continuar usando Lanzate, necesitás leerlos y aceptarlos.",
         "versionLabel": "Versión {version}",
         "sectionHeading": "TÉRMINOS Y CONDICIONES",
+        "documentStep": "01 / Términos y condiciones",
+        "acceptanceStep": "02 / Aceptación",
         "fallbackIntro": "Al usar los Servicios de Lanzate, reconocés que leíste, entendiste y aceptás estar obligado por todos estos Términos Legales.",
         "fallbackAgeRequirement": "Los Servicios están destinados a usuarios que tengan al menos 18 años de edad. Las personas menores de 18 años no tienen permitido usar o registrarse en los Servicios.",
         "fallbackFullText": "Para ver el texto completo de nuestros términos, visitá la <link>página de Términos y Condiciones</link>.",
@@ -7790,14 +8789,58 @@
       "charCount": "{count} caracteres",
       "markdownSupported": "Markdown soportado",
       "previewButton": "Vista previa",
-      "previewDialogTitle": "{docType} — vista previa"
+      "previewDialogTitle": "{docType} — vista previa",
+      "previewDialogDescription": "Así se verá el documento publicado."
+    }
+  },
+  "likes": {
+    "success": {
+      "loaded": "Me gusta cargados.",
+      "liked": "Agregado a tus me gusta.",
+      "unliked": "Quitado de tus me gusta."
+    },
+    "errors": {
+      "notAuthenticated": "Iniciá sesión para dar me gusta.",
+      "accountAnonymized": "Esta cuenta ya no puede dar me gusta.",
+      "productNotFound": "No encontramos ese producto.",
+      "storeNotFound": "No encontramos esa tienda.",
+      "notAvailable": "Esto no está disponible por ahora, así que no se puede dar me gusta.",
+      "ownStore": "No podés dar me gusta a tu propia tienda ni a sus productos."
     }
   },
   "userProfile": {
+    "success": {
+      "followed": "Ahora seguís a esta cuenta.",
+      "unfollowed": "Dejaste de seguir a esta cuenta.",
+      "profileUpdated": "Perfil actualizado.",
+      "usernameUpdated": "Nombre de usuario actualizado.",
+      "usernameAvailable": "Ese nombre de usuario está disponible.",
+      "followersLoaded": "Seguidores cargados.",
+      "followingLoaded": "Siguiendo cargados.",
+      "likesLoaded": "Me gusta cargados.",
+      "activityLoaded": "Actividad cargada."
+    },
     "errors": {
+      "alreadyFollowing": "Ya seguís a esta cuenta.",
+      "cannotFollowSelf": "No podés seguirte a vos mismo.",
+      "genericError": "Algo salió mal. Intentá de nuevo.",
+      "notAuthenticated": "Iniciá sesión para continuar.",
+      "notFollowing": "No seguís a esta cuenta.",
+      "profileNotFound": "No encontramos ese perfil.",
+      "updateFailed": "No pudimos guardar tus cambios. Intentá de nuevo.",
+      "usernameInvalid": "Ese nombre de usuario no es válido.",
+      "usernameTaken": "Ese nombre de usuario ya está en uso.",
       "accountAnonymized": "No se puede seguir a una cuenta eliminada."
     },
     "validation": {
+      "bioMax": "La descripción no puede tener más de 500 caracteres.",
+      "displayNameMax": "El nombre no puede tener más de 100 caracteres.",
+      "followingIdRequired": "Elegí a quién seguir.",
+      "locationMax": "La ubicación no puede tener más de 100 caracteres.",
+      "usernameFormat": "Usá solo letras, números y guiones bajos.",
+      "usernameMax": "El nombre de usuario no puede tener más de 30 caracteres.",
+      "usernameMin": "El nombre de usuario debe tener al menos 3 caracteres.",
+      "usernameRequired": "Ingresá un nombre de usuario.",
       "usernameReserved": "Ese nombre de usuario está reservado. Por favor elegí otro."
     },
     "stats": {
@@ -7805,10 +8848,25 @@
       "following": "Siguiendo",
       "likes": "Me gusta",
       "memberSince": "Miembro desde",
+      "viewLikesAriaLabel": "Ver me gusta ({count})",
       "viewFollowersAriaLabel": "Ver {count} seguidores",
       "viewFollowingAriaLabel": "Ver {count} siguiendo"
     },
     "tabs": {
+      "feed": {
+        "review": "Reseñó {product}",
+        "reviewRating": "{rating} de 5 en {store}",
+        "storeCreated": "Abrió la tienda {store}",
+        "purchase": "Compró en {store}",
+        "follow": "Empezó a seguir a @{username}",
+        "loadMore": "Ver más"
+      },
+      "likesList": {
+        "seeAll": "Ver todos ({count})",
+        "products": "Productos",
+        "stores": "Tiendas",
+        "unavailable": "Ya no está disponible"
+      },
       "activity": "Actividad",
       "likes": "Me gusta",
       "comments": "Comentarios",
@@ -7819,8 +8877,8 @@
       "commentsComingSoon": "Próximamente podrás ver los comentarios de este usuario en productos."
     },
     "header": {
-      "memberSince": "Miembro desde {date}",
       "loginToFollow": "Seguir",
+      "editCover": "Editar portada",
       "acceptFollowRequest": "Aceptar",
       "rejectFollowRequest": "Rechazar",
       "updateAvatarError": "Error al actualizar el avatar.",
@@ -7835,6 +8893,7 @@
       "displayNamePlaceholder": "Cómo querés que te vean",
       "bioLabel": "Biografía",
       "bioPlaceholder": "Contanos algo sobre vos…",
+      "bioOverLimit": "La biografía no puede superar los {max} caracteres.",
       "locationLabel": "Ubicación",
       "locationPlaceholder": "Tu ciudad o región",
       "privacyLabel": "Privacidad",
@@ -7851,7 +8910,8 @@
       "cancelButton": "Cancelar",
       "saveButton": "Guardar cambios",
       "updateError": "Error al actualizar el perfil.",
-      "successToast": "Perfil actualizado correctamente."
+      "successToast": "Perfil actualizado correctamente.",
+      "description": "Actualizá los datos que se ven en tu perfil público."
     },
     "followButton": {
       "follow": "Seguir",
@@ -7860,19 +8920,46 @@
       "followError": "No se pudo seguir al usuario.",
       "unfollowError": "No se pudo dejar de seguir."
     },
-    "followersDrawer": {
+    "likesDialog": {
+    "title": "Me gusta",
+    "description": "Todo lo que le gustó a esta persona.",
+    "products": "Productos",
+    "stores": "Tiendas",
+    "emptyProducts": "Todavía no le gustó ningún producto.",
+    "emptyStores": "Todavía no le gustó ninguna tienda.",
+    "loadMore": "Ver más",
+    "closeButton": "Cerrar"
+  },
+  "memberCard": {
+    "addBio": "Agregá una descripción",
+    "noBio": "Todavía sin descripción",
+    "summaryReviews": "{count, plural, one {# reseña} other {# reseñas}}",
+    "summaryPurchases": "{count, plural, one {# compra} other {# compras}}",
+    "summaryStores": "{count, plural, one {# tienda} other {# tiendas}}"
+  },
+  "notFound": {
+    "title": "No encontramos ese perfil",
+    "description": "El perfil que buscás no existe o no está disponible. Verificá que el nombre de usuario esté escrito correctamente."
+  },
+  "followersDrawer": {
+      "loadMore": "Ver más",
+      "total": "{count, plural, one {# seguidor} other {# seguidores}}",
       "title": "Seguidores",
       "loading": "Cargando…",
       "empty": "Aún no hay seguidores.",
       "closeButton": "Cerrar",
-      "deletedAccount": "Cuenta eliminada"
+      "deletedAccount": "Cuenta eliminada",
+      "description": "Las personas que siguen este perfil."
     },
     "followingDrawer": {
+      "loadMore": "Ver más",
+      "total": "Siguiendo a {count}",
       "title": "Siguiendo",
       "loading": "Cargando…",
       "empty": "Aún no sigue a nadie.",
       "closeButton": "Cerrar",
-      "deletedAccount": "Cuenta eliminada"
+      "deletedAccount": "Cuenta eliminada",
+      "description": "Los perfiles que sigue esta persona."
     },
     "privateCard": {
       "title": "Perfil privado",
@@ -7891,28 +8978,29 @@
       "type": "Tipo",
       "entity": "Entidad",
       "details": "Detalles",
-      "date": "Fecha"
+      "date": "Fecha",
+      "actions": "Acciones"
     },
     "viewDetailTooltip": "Ver detalle",
     "deletedUser": "Usuario eliminado",
+    "export": {
+      "label": "Exportar CSV",
+      "tooMany": "Hay más de {max} registros con estos filtros. Acotá el rango de fechas y volvé a exportar.",
+      "columns": {
+        "id": "ID",
+        "date": "Fecha",
+        "user": "Usuario",
+        "action": "Acción",
+        "entityType": "Tipo",
+        "entityName": "Entidad",
+        "entityId": "ID de la entidad",
+        "details": "Detalles"
+      }
+    },
     "filters": {
       "searchLabel": "Buscar actividad",
       "searchPlaceholder": "Buscar actividad...",
       "searchClearAria": "Limpiar búsqueda",
-      "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista",
-      "filterButton": "Filtros",
-      "filterButtonAria": "Abrir filtros",
-      "filterTitle": "Filtros",
-      "filterNone": "Sin filtros aplicados",
-      "activeFilter": "{count} filtro activo",
-      "activeFilters": "{count} filtros activos",
-      "filterClear": "Limpiar filtros",
-      "filterClearShort": "Limpiar",
-      "filterApply": "Listo",
-      "filtered": "Filtrado",
-      "total": "Total",
-      "loading": "Cargando",
       "typeLabel": "Tipo",
       "allTypes": "Todos los tipos",
       "dateFromLabel": "Desde",
@@ -8123,6 +9211,9 @@
     "upgradeButton": "Ver planes",
     "quotaExceeded": "Alcanzaste el límite de mensajes de tu plan este mes. Para seguir usando Navi, actualizá tu plan desde la sección de perfil.",
     "networkError": "No se pudo conectar con el servidor. Intentá de nuevo.",
+    "history": {
+      "loadError": "No se pudo cargar. Probá de nuevo más tarde."
+    },
     "errors": {
       "processing": "Error al procesar tu mensaje.",
       "forbidden": "No tenés acceso a esta tienda.",
@@ -8131,10 +9222,12 @@
       "timeout": "Navi tardó demasiado en responder. Intentá de nuevo; si no se arregla, probá en unos minutos."
     },
     "storeSelector": {
+      "title": "Cambiar tienda",
       "employeeSuffix": "(empleado)",
       "employee": "Empleado",
       "pickerTitle": "¿Con cuál tienda querés hablar?",
-      "pickerSubtitle": "Podés cambiar en cualquier momento desde el selector de arriba"
+      "pickerSubtitle": "Podés cambiar en cualquier momento desde el selector de arriba",
+      "description": "Elegí la tienda sobre la que querés consultar."
     },
     "bubble": {
       "closeAria": "Cerrar sugerencia",

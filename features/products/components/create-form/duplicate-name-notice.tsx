@@ -3,6 +3,7 @@
 import { AlertTriangle, ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { Text } from "@/features/global/components/typography/text/text";
 import type { DuplicateNameNoticeProps } from "@/features/products/types/duplicate-name-notice.types";
 import { Link } from "@/i18n/navigation";
 
@@ -15,7 +16,7 @@ export function DuplicateNameNotice({ count, match, subdomain }: DuplicateNameNo
   const t = useTranslations("products.create.steps.basicInfo");
 
   return (
-    <p role="status" className="flex items-start gap-1.5 text-xs text-yellow-600 dark:text-yellow-400">
+    <Text role="status" size="caption" tone="warning" className="flex items-start gap-1.5">
       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
       <span>
         {t("duplicateNotice", { count })}{" "}
@@ -30,6 +31,6 @@ export function DuplicateNameNotice({ count, match, subdomain }: DuplicateNameNo
         </Link>
         . {t("duplicateNoticeHint")}
       </span>
-    </p>
+    </Text>
   );
 }

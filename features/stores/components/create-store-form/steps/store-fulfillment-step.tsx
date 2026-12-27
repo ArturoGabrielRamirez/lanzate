@@ -1,14 +1,16 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
+import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm, FormProvider } from "react-hook-form";
 
+import { NumberField, SwitchField } from '@/features/global/components/form';
+import { Item } from "@/features/global/components/item/item";
 import { Text } from "@/features/global/components/typography/text/text";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
-import { Input } from "@/features/shadcn/components/ui/input";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
+import { StoreStepHint } from "@/features/stores/components/create-store-form/store-step-hint";
 import { branchFulfillmentSchema } from "@/features/stores/schemas/branch.schema";
 import type { BranchFulfillmentInput } from "@/features/stores/schemas/branch.schema";
 
@@ -66,15 +68,27 @@ export function StoreFulfillmentStep() {
     return (
         <FormProvider {...methods}>
             <div className="space-y-4">
+                <StoreStepHint stepKey="fulfillment" />
+                {toggles.some((toggle) => toggle.locked) && (
+                    <Item
+                        layout="horizontal"
+                        size="sm"
+                        padding="sm"
+                        rounded="none"
+                        iconRounded="none"
+                        variant="warning"
+                        icon={<TriangleAlert className="h-4 w-4" />}
+                        iconVariant="warning"
+                        description={t("atLeastOne")}
+                    />
+                )}
                 {toggles.map((toggle, i) => (
                     <div key={toggle.key}>
                         {i > 0 && <div className="border-t" />}
-                        <div className="flex items-center justify-between gap-4 py-2">
-                            <div className="space-y-0.5">
-                                <Text size="sm" className="font-medium">{toggle.label}</Text>
-                                <Text size="xs" className="text-muted-foreground">{toggle.description}</Text>
-                            </div>
-                            <Switch
+                        <div className="py-2">
+                            <SwitchField
+                                label={toggle.label}
+                                description={toggle.description}
                                 checked={toggle.checked}
                                 disabled={toggle.locked}
                                 onCheckedChange={toggle.onChange}
@@ -83,58 +97,53 @@ export function StoreFulfillmentStep() {
                     </div>
                 ))}
 
-                {toggles.some((toggle) => toggle.locked) && (
-                    <Text size="xs" className="text-muted-foreground">{t("atLeastOne")}</Text>
-                )}
-
                 {supportsDelivery && (
                     <>
                         <div className="border-t pt-4">
                             <div className="flex items-center justify-between gap-4">
                                 <div className="space-y-0.5">
-                                    <Text size="sm" className="font-medium">{t("deliveryRate.label")}</Text>
-                                    <Text size="xs" className="text-muted-foreground">{t("deliveryRate.description")}</Text>
+                                    <Text size="sm" >{t("deliveryRate.label")}</Text>
+                                    <Text size="xs" >{t("deliveryRate.description")}</Text>
                                 </div>
-                                <Input
-                                    type="number"
+                                <div className="w-32 shrink-0">
+                                <NumberField
+                                    hideLabel
+                                    label={t("deliveryRate.label")}
+                                    placeholder="—"
                                     min={0}
                                     step={0.01}
-                                    className="w-28 text-right"
-                                    value={deliveryFlatRate ?? ""}
-                                    onChange={(e) =>
-                                        setValue(
-                                            "deliveryFlatRate",
-                                            e.target.value === "" ? null : parseFloat(e.target.value),
-                                            { shouldValidate: true }
-                                        )
+                                    prefix="$"
+                                    className="w-full"
+                                    value={deliveryFlatRate ?? null}
+                                    controlledOnChange={(value) =>
+                                        setValue("deliveryFlatRate", value, { shouldValidate: true })
                                     }
-                                    placeholder="—"
                                 />
+                                </div>
                             </div>
                         </div>
 
                         <div className="border-t pt-4">
                             <div className="flex items-center justify-between gap-4">
                                 <div className="space-y-0.5">
-                                    <Text size="sm" className="font-medium">{t("deliveryFreeAbove.label")}</Text>
-                                    <Text size="xs" className="text-muted-foreground">{t("deliveryFreeAbove.description")}</Text>
+                                    <Text size="sm" >{t("deliveryFreeAbove.label")}</Text>
+                                    <Text size="xs" >{t("deliveryFreeAbove.description")}</Text>
                                 </div>
-                                <Input
-                                    type="number"
+                                <div data-testid="delivery-free-above-input" className="w-32 shrink-0">
+                                <NumberField
+                                    hideLabel
+                                    label={t("deliveryFreeAbove.label")}
+                                    placeholder="—"
                                     min={0}
                                     step={0.01}
-                                    className="w-28 text-right"
-                                    value={deliveryFreeAbove ?? ""}
-                                    onChange={(e) =>
-                                        setValue(
-                                            "deliveryFreeAbove",
-                                            e.target.value === "" ? null : parseFloat(e.target.value),
-                                            { shouldValidate: true }
-                                        )
+                                    prefix="$"
+                                    className="w-full"
+                                    value={deliveryFreeAbove ?? null}
+                                    controlledOnChange={(value) =>
+                                        setValue("deliveryFreeAbove", value, { shouldValidate: true })
                                     }
-                                    placeholder="—"
-                                    data-testid="delivery-free-above-input"
                                 />
+                                </div>
                             </div>
                         </div>
                     </>

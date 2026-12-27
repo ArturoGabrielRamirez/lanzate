@@ -1,12 +1,17 @@
 
-import type { BaseCardSize } from '@/features/global/types/base-card.types';
 import type { ItemProps } from '@/features/global/types/item.types';
 
 import type * as React from 'react';
 
 export interface DetailHeroCardProps {
-  divided?: boolean;
-  size?: BaseCardSize;
+  /** Mono title in the header strip (no icon). */
+  title: React.ReactNode;
+  /** Right side of the header strip: a pencil or buttons. */
+  action?: React.ReactNode;
+  /** Bottom area under a border, e.g. a "see all" button. */
+  footer?: React.ReactNode;
+  /** Padding around the content. Default true; images and maps go flush with `false`. */
+  padded?: boolean;
   className?: string;
   children: React.ReactNode;
 }

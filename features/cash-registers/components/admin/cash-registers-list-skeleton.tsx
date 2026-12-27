@@ -5,33 +5,29 @@ import {
   CASH_REGISTER_LIST_SKELETON_ROWS,
   CASH_REGISTER_ROW_GRID_CLASSNAME,
 } from '@/features/cash-registers/constants/cash-registers-table.constants';
+import { ListFooter } from '@/features/global/components/list-footer/list-footer';
+import { ListPageLayout } from '@/features/global/components/list-page-layout/list-page-layout';
 import { ListSkeleton } from '@/features/global/components/list-skeleton/list-skeleton';
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
+import { ListToolbarSkeleton } from '@/features/global/components/list-skeleton/list-toolbar-skeleton';
+import { DEFAULT_PAGE_SIZE } from '@/features/global/constants/pagination.constants';
 
 /**
- * Loading state of the cash-registers screen: a block where the settings panel
- * (or the mode line) goes, a branch heading and its registers table. The list
- * isn't paginated, so the skeleton has no pagination either.
+ * Loading state of the cash-registers screen: the page frame with the same
+ * toolbar slots (search, the Filters button, the mode badge and "Nueva caja"
+ * at the right end), the registers table and the footer.
  */
 export function CashRegistersListSkeleton() {
   return (
-    <div aria-hidden="true" className="flex grow flex-col gap-6">
-      <Skeleton className="h-24 w-full rounded-none" />
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <Skeleton className="h-5 w-40 rounded-[4px]" />
-          <Skeleton className="h-8 w-28 rounded-[4px]" />
-        </div>
-        <ListSkeleton
-          header={<CashRegisterListColumnHeader />}
-          rows={CASH_REGISTER_LIST_SKELETON_ROWS}
-          gridClassName={CASH_REGISTER_ROW_GRID_CLASSNAME}
-          columns={5}
-          actionButtons={2}
-          middleCells={['md:flex', 'md:flex', 'xl:flex']}
-          pagination={null}
-        />
-      </div>
-    </div>
+    <ListPageLayout toolbar={<ListToolbarSkeleton trailingActions={1} />}>
+      <ListSkeleton
+        header={<CashRegisterListColumnHeader />}
+        rows={CASH_REGISTER_LIST_SKELETON_ROWS}
+        gridClassName={CASH_REGISTER_ROW_GRID_CLASSNAME}
+        columns={5}
+        actionButtons={8}
+        middleCells={['md:flex', 'md:flex', 'xl:flex']}
+        pagination={<ListFooter currentPage={1} pageSize={DEFAULT_PAGE_SIZE} totalItems={0} isLoading={true} />}
+      />
+    </ListPageLayout>
   );
 }

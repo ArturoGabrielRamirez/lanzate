@@ -13,4 +13,15 @@ export interface NumberStepperProps {
     /** Ref of the inner input (to focus or select it from the parent). */
     inputRef?: React.RefObject<HTMLInputElement | null>
     className?: string
+    /** Plays the odometer flip when the number changes (also while typing). On by default. */
+    animated?: boolean
+    /**
+     * Display only: the number cannot be typed and takes no focus (not even after pressing − or +),
+     * for a place where the surrounding screen owns the keyboard (the POS cart).
+     */
+    readOnly?: boolean
+    disabled?: boolean
+    /** Shortcut hint drawn on the − and + buttons. */
+    decrementShortcut?: string
+    incrementShortcut?: string
 }

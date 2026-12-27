@@ -11,7 +11,8 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
+} from "@/features/global/components/tooltip/tooltip";
+import { Text } from "@/features/global/components/typography/text/text";
 import { ACCOUNT_TYPES, hasReachedEmployeesPerStoreLimit } from "@/features/subscriptions/config";
 
 /**
@@ -67,13 +68,13 @@ export function InviteEmployeeButtonGate({
       <Tooltip>
         <TooltipTrigger asChild>
           <span tabIndex={0} className="cursor-not-allowed">
-            <Button disabled className={className} startIcon={<UserPlus className="size-4" />}>
+            <Button disabled size="field" className={className} startIcon={<UserPlus className="size-4" />} hideTextOnMobile aria-label={t("button")}>
               {t("button")}
             </Button>
           </span>
         </TooltipTrigger>
         <TooltipContent>
-          <p>{getUpgradeTooltip()}</p>
+          <Text size="inherit" tone="inherit">{getUpgradeTooltip()}</Text>
         </TooltipContent>
       </Tooltip>
     );
@@ -83,9 +84,12 @@ export function InviteEmployeeButtonGate({
   return (
     <>
       <Button
+        size="field"
         className={className}
         startIcon={<UserPlus className="size-4" />}
         onClick={() => setIsOpen(true)}
+        hideTextOnMobile
+        aria-label={t("button")}
       >
         {t("button")}
       </Button>

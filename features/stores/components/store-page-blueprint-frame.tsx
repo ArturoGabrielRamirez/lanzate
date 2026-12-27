@@ -3,18 +3,14 @@
 import { useState } from "react"
 
 import { Breadcrumbs } from "@/features/global/components/breadcrumbs"
-import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame"
+import { SectionPageFrame } from "@/features/global/components/section-page-frame/section-page-frame"
 import { StorePageHeaderOverrideContext } from "@/features/stores/contexts/store-page-header-override-context"
 import { useStorePageHeaderData } from "@/features/stores/hooks/use-store-page-header-data"
+import type { StorePageBlueprintFrameProps } from "@/features/stores/types/components"
 import type { StorePageHeaderOverride } from "@/features/stores/types/store-page-header-override.types"
 
-interface StorePageBlueprintFrameProps {
-  subdomain: string
-  children: React.ReactNode
-}
-
 /**
- * Wraps the store admin content column in the industrial BlueprintFrame,
+ * Wraps the store admin content column in the shared SectionPageFrame,
  * using useStorePageHeaderData's title/breadcrumb data for the sheet's tag
  * and rev slots instead of rendering a separate PageHeader above children.
  *
@@ -33,21 +29,10 @@ export function StorePageBlueprintFrame({ subdomain, children }: StorePageBluepr
   const rev = override?.rev ?? (data ? <Breadcrumbs items={data.breadcrumbs} /> : null)
 
   return (
-    <div className="min-w-0">
-      <BlueprintFrame
-        tag={tag}
-        rev={rev}
-        wide
-        fixedPadding
-        fillHeight
-      >
-        <StorePageHeaderOverrideContext.Provider value={{ override, setOverride }}>
-          <div className="min-w-0 flex flex-1 flex-col px-4 py-4 pb-20 md:pb-4">
-            {/* Title/breadcrumbs live in the BlueprintFrame tag/rev above. */}
-            {children}
-          </div>
-        </StorePageHeaderOverrideContext.Provider>
-      </BlueprintFrame>
-    </div>
+    <SectionPageFrame tag={tag} rev={rev}>
+      <StorePageHeaderOverrideContext.Provider value={{ override, setOverride }}>
+        {children}
+      </StorePageHeaderOverrideContext.Provider>
+    </SectionPageFrame>
   )
 }

@@ -56,7 +56,7 @@ export default async function ProductVariantAdminDetailPage({ params }: ProductV
   const storeBase = `/${locale}/stores/${subdomain}`;
 
   return (
-    <ContainerInner className="grow pb-16">
+    <ContainerInner className="grow">
       <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)} currentUserId={dbUser.id}>
         <Suspense fallback={<VariantAdminDetailSkeleton />}>
           <div className="flex flex-col">

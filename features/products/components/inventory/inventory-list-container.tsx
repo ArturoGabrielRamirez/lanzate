@@ -7,9 +7,9 @@ import { parseAsString, useQueryState } from "nuqs";
 import { useMemo } from "react";
 
 import { EmptyState } from "@/features/global/components/empty-state/empty-state";
+import { SearchField } from "@/features/global/components/search-field/search-field";
 import { InventoryTransferRow } from "@/features/products/components/inventory/inventory-transfer-row";
 import type { InventoryListContainerProps, VariantWithInventory } from "@/features/products/types/inventory.types";
-import { Input } from "@/features/shadcn/components/ui/input";
 
 
 // Animation variants
@@ -94,15 +94,17 @@ export function InventoryListContainer({
           </h2>
         </div>
 
-        <Input
-          type="search"
-          placeholder={t("searchPlaceholder", {
-            defaultValue: "Search products, variants, SKU...",
-          })}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full sm:w-64"
-        />
+        <div className="w-full sm:w-64">
+          <SearchField
+            label={t("searchLabel", { defaultValue: "Search inventory" })}
+            placeholder={t("searchPlaceholder", {
+              defaultValue: "Search products, variants, SKU...",
+            })}
+            value={search}
+            onValueChange={setSearch}
+            clearLabel={t("searchClear", { defaultValue: "Clear search" })}
+          />
+        </div>
       </div>
 
       {/* Empty state */}

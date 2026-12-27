@@ -1,0 +1,1 @@
+quiero trabajar sobre offline compliance en la app, tanto para los datos como para la UI para que tambien se transforme en una PWA. Hay una skill de pwa que se puede usar cuando la necesites y tene en cuenta la skill de vercel:nextjs que debe tener sus propias instrucciones sobre trabajo de PWA y offline, sino busca en la documentacion de nextjs tambien.

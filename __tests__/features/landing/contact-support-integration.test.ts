@@ -9,7 +9,12 @@
  * These complement the focused unit tests in the other test files.
  */
 
+import { render } from '@react-email/render';
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
+
+import { mockBarrelExports } from '@/__tests__/helpers/mock-barrel-exports';
+import { ContactNotificationEmail } from '@/features/global/components/email-templates/ContactNotificationEmail';
+import { LANZATE_AGENTS } from '@/features/layout/constants/lanzate-agents';
 
 // ---------------------------------------------------------------------------
 // Mock Resend before any imports to capture all email.send() calls
@@ -26,6 +31,13 @@ mock.module('resend', () => ({
   },
 }));
 
+// The reply action needs an agent session (stage 4 of restrict-unauthenticated-actions)
+const requireAuth = mock(async (): Promise<unknown> => ({
+  dbUser: { id: 'agent-1', email: LANZATE_AGENTS[0] },
+}));
+
+mock.module('@/features/auth/utils', () => mockBarrelExports('features/auth/utils/index.ts', { requireAuth }));
+
 const { sendContactMessageAction } = await import(
   '@/features/landing/actions/send-contact-message.action'
 );
@@ -34,9 +46,6 @@ const { sendSupportReplyAction } = await import(
 );
 const { EMAIL_SUPPORT, EMAIL_SUPPORT_RECIPIENTS } = await import('@/features/global/constants/email.constants');
 const { APP_URL } = await import('@/features/global/components/email-templates/constants');
-import { render } from '@react-email/render';
-
-import { ContactNotificationEmail } from '@/features/global/components/email-templates/ContactNotificationEmail';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -144,6 +153,10 @@ describe('End-to-end: contact form → email dispatch', () => {
 
 describe('End-to-end: reply action → email dispatch', () => {
   beforeEach(() => {
+    requireAuth.mockReset();
+    requireAuth.mockImplementation(async () => ({
+      dbUser: { id: 'agent-1', email: LANZATE_AGENTS[0] },
+    }));
     mockSend.mockReset();
     mockSend.mockImplementation(async (): Promise<unknown> => ({
       data: { id: 'email-id' },

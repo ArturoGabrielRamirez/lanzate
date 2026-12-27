@@ -32,7 +32,6 @@ export function BranchSetMainButton({ branchId, storeId }: BranchSetMainButtonPr
     <Button
       variant="outline"
       size="sm"
-      className="justify-start"
       startIcon={<Star className="size-3.5" />}
       disabled={isPending}
       onClick={handleClick}

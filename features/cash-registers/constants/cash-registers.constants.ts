@@ -64,10 +64,13 @@ export const CASH_ALERT_KINDS: readonly CashAlertKind[] = [
 export const CASH_ALERT_PERMISSION = 'can_supervise_cash_registers';
 
 /** Rows per page of the shift history (spec §6.3, stage 13). */
-export const CASH_SHIFT_HISTORY_PAGE_SIZE = 20;
+export const CASH_SHIFT_HISTORY_PAGE_SIZE = 10;
 
 /** Largest page the history action accepts: the paginator's biggest option (`PAGE_SIZE_OPTIONS`). */
 export const CASH_SHIFT_HISTORY_MAX_PAGE_SIZE = 100;
+
+/** Longest search the shift history accepts (register, branch or cashier name). */
+export const CASH_SHIFT_HISTORY_SEARCH_MAX_LENGTH = 100;
 
 /** Argentine days the balance shows when the URL brings none (stage 17): the last week, today included. */
 export const BALANCE_DEFAULT_RANGE_DAYS = 7;

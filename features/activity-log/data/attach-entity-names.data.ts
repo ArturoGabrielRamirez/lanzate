@@ -10,16 +10,11 @@ type EntryWithEntity = {
 /**
  * Adds `entityName` to activity-log rows: the name saved when the entry was written, or,
  * for older entries, the entity's current name (one query per entity type for the whole page).
- * Entities that were deleted keep `null`. Public profile viewers never get names.
+ * Entities that were deleted keep `null`.
  */
 export async function attachEntityNamesData<T extends EntryWithEntity>(
   items: T[],
-  options: { isPublicView?: boolean } = {},
 ): Promise<(T & { entityName: string | null })[]> {
-  if (options.isPublicView) {
-    return items.map((item) => ({ ...item, entityName: null }));
-  }
-
   const lookedUp = await getEntityLabelsData(
     items
       .filter((item) => !getStoredEntityName(item.metadata))

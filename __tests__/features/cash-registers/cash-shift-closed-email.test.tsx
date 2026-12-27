@@ -132,7 +132,7 @@ describe('buildCashShiftClosedEmailProps: the S12 content', () => {
     expect(props.storeName).toBe('Mi Tienda');
     expect(props.registerName).toBe('Caja 1');
     expect(props.branchName).toBe('Centro');
-    expect(props.detailUrl).toEndWith('/stores/mi-tienda/operations/cash-registers/shifts/shift-1');
+    expect(props.detailUrl).toEndWith('/stores/mi-tienda/operations/cash-shifts/shift-1');
   });
 
   it('shift: cashier, opening and closing time, opening cash', () => {

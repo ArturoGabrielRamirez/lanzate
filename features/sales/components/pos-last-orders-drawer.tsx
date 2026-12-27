@@ -10,9 +10,11 @@ import { Button } from '@/features/global/components/button/button'
 import {
   SheetDrawer,
   SheetDrawerContent,
+  SheetDrawerDescription,
   SheetDrawerHeader,
   SheetDrawerTitle,
 } from '@/features/global/components/sheet-drawer/sheet-drawer'
+import { Text } from '@/features/global/components/typography/text/text'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { formatCurrency } from '@/features/global/utils/format-currency'
@@ -73,7 +75,7 @@ function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: bo
       )}
 
       {!isPending && payments.length === 0 && (
-        <p className="px-4 py-3 text-xs text-muted-foreground">{t('mpEmpty')}</p>
+        <Text size="caption" className="px-4 py-3">{t('mpEmpty')}</Text>
       )}
 
       {!isPending && payments.length > 0 && (
@@ -84,7 +86,7 @@ function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: bo
             const time = format(new Date(p.date_created), 'HH:mm')
             return (
               <div key={p.id} className="flex items-center gap-2 py-2 border-b border-border/40 last:border-0">
-                <span className="text-[10px] text-muted-foreground shrink-0 w-10">{time}</span>
+                <Text as="span" size="2xs" className="shrink-0 w-10">{time}</Text>
                 <div className="flex-1 min-w-0">
                   <Badge variant={badgeVariant} size="sm">
                     {tStatus(statusKey)}
@@ -104,7 +106,14 @@ function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: bo
 
 
 
-function DrawerBody({ storeId, subdomain, open, onClose, cashShiftId = null }: PosLastOrdersDrawerProps) {
+function DrawerBody({
+  storeId,
+  subdomain,
+  open,
+  onClose,
+  cashShiftId = null,
+  isMobile,
+}: PosLastOrdersDrawerProps & { isMobile: boolean }) {
   const t = useTranslations('store.sales.pos.lastOrdersDrawer')
   const tPos = useTranslations('store.sales.pos')
   const tMethod = useTranslations('orders.paymentMethod')
@@ -112,6 +121,41 @@ function DrawerBody({ storeId, subdomain, open, onClose, cashShiftId = null }: P
 
   return (
     <>
+      {isMobile ? (
+        // Phone: the standard sheet header (centered title and description); the buttons sit at its edges
+        <SheetDrawerHeader>
+          <SheetDrawerTitle>{t('title')}</SheetDrawerTitle>
+          <SheetDrawerDescription>{t('description')}</SheetDrawerDescription>
+          <Link
+            href={`/stores/${subdomain}/orders`}
+            className="justify-self-center text-xs text-primary hover:text-primary/80 transition-colors"
+          >
+            {tPos('viewMore')}
+          </Link>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={refresh}
+            tooltip={t('refresh')}
+            aria-label={t('refresh')}
+            className="absolute left-3 top-3"
+          >
+            <RefreshCw size={14} />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={onClose}
+            tooltip={t('close')}
+            aria-label={t('close')}
+            className="absolute right-3 top-3"
+          >
+            <X size={14} />
+          </Button>
+        </SheetDrawerHeader>
+      ) : (
       <div className="flex items-center justify-between px-4 py-3 border-b border-border/60">
         <span className="text-sm font-semibold">{t('title')}</span>
         <div className="flex items-center gap-3">
@@ -143,6 +187,7 @@ function DrawerBody({ storeId, subdomain, open, onClose, cashShiftId = null }: P
           </div>
         </div>
       </div>
+      )}
 
       <div className="flex-1 overflow-y-auto px-4 py-2">
         {isPending && (
@@ -156,7 +201,7 @@ function DrawerBody({ storeId, subdomain, open, onClose, cashShiftId = null }: P
         {!isPending && orders.length === 0 && (
           <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
             <InboxIcon size={28} strokeWidth={1.5} />
-            <p className="text-sm">{cashShiftId ? t('emptyShift') : t('empty')}</p>
+            <Text size="xs" tone="inherit">{cashShiftId ? t('emptyShift') : t('empty')}</Text>
           </div>
         )}
 
@@ -198,13 +243,13 @@ function OrderRow({
 
   return (
     <div className="flex items-center gap-2 py-2.5 border-b border-border/40 last:border-0">
-      <span className="font-mono text-xs font-bold text-primary shrink-0 w-10">
+      <Text as="span" size="caption" mono tone="primary" weight="bold" className="shrink-0 w-10">
         #{String(order.saleNumber).padStart(4, '0')}
-      </span>
+      </Text>
 
       <div className="flex flex-col min-w-0 flex-1">
         <span className="text-xs text-foreground leading-tight truncate">{methodLabel}</span>
-        <span className="text-[10px] text-muted-foreground">{time}</span>
+        <Text as="span" size="2xs">{time}</Text>
       </div>
 
       <div className="flex items-center gap-1 shrink-0">
@@ -220,6 +265,7 @@ function OrderRow({
 }
 
 export function PosLastOrdersDrawer({ storeId, subdomain, open, onClose, cashShiftId = null }: PosLastOrdersDrawerProps) {
+  const t = useTranslations('store.sales.pos.lastOrdersDrawer')
   const isMobile = useIsMobile()
 
   return (
@@ -229,11 +275,15 @@ export function PosLastOrdersDrawer({ storeId, subdomain, open, onClose, cashShi
         hideCloseButton
         className={isMobile ? undefined : 'w-96 p-0 flex flex-col'}
       >
-        <SheetDrawerHeader className="sr-only">
-          <SheetDrawerTitle>Últimas ventas</SheetDrawerTitle>
-        </SheetDrawerHeader>
-        <div className={isMobile ? 'flex flex-col max-h-[80vh]' : 'flex flex-col flex-1 min-h-0'}>
-          <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} cashShiftId={cashShiftId} />
+        {/* Desktop: the visible header is the panel's own bar; this one is only for screen readers */}
+        {!isMobile && (
+          <SheetDrawerHeader className="sr-only">
+            <SheetDrawerTitle>{t('title')}</SheetDrawerTitle>
+            <SheetDrawerDescription>{t('description')}</SheetDrawerDescription>
+          </SheetDrawerHeader>
+        )}
+        <div className={isMobile ? 'flex flex-col max-h-[80dvh]' : 'flex flex-col flex-1 min-h-0'}>
+          <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} cashShiftId={cashShiftId} isMobile={isMobile} />
         </div>
       </SheetDrawerContent>
     </SheetDrawer>

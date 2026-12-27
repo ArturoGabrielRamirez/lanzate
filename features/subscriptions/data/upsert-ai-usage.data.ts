@@ -1,4 +1,3 @@
-"use server";
 /**
  * Increment AI Usage Data Function
  *
