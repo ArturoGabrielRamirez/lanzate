@@ -28,10 +28,19 @@ export async function GET(
   request: NextRequest,
   { params }: RouteParams
 ): Promise<NextResponse> {
+  // Get authenticated user (its own try: a session failure is a 401, not a 500)
+  let userId: string;
   try {
-    // Get authenticated user
-    await requireAuth();
+    const { dbUser } = await requireAuth();
+    userId = dbUser.id;
+  } catch {
+    return NextResponse.json(
+      { error: 'Autenticación requerida' },
+      { status: 401 }
+    );
+  }
 
+  try {
     // Get payment ID from params
     const { paymentId } = await params;
 
@@ -42,8 +51,8 @@ export async function GET(
       );
     }
 
-    // Fetch payment with invoice
-    const payment = await getPaymentWithInvoiceData(paymentId);
+    // Fetch payment with invoice (only if it belongs to the session user)
+    const payment = await getPaymentWithInvoiceData(paymentId, userId);
 
     if (!payment) {
       return NextResponse.json(

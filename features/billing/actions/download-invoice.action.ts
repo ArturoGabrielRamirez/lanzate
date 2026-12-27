@@ -1,5 +1,6 @@
 'use server';
 
+import { requireAuth } from '@/features/auth/utils';
 import { BILLING_ERROR_MESSAGES, BILLING_SUCCESS_MESSAGES } from '@/features/billing/constants';
 import { getPaymentWithInvoiceData } from '@/features/billing/data/getPaymentWithInvoice.data';
 import { paymentIdSchema } from '@/features/billing/schemas/billing.schema';
@@ -40,9 +41,11 @@ export async function downloadInvoiceAction(
   paymentId: string
 ): Promise<ServerResponse<InvoicePdfResult>> {
   return actionWrapper(async () => {
+    const { dbUser } = await requireAuth(BILLING_ERROR_MESSAGES.NOT_AUTHENTICATED);
+
     const validatedPaymentId = await paymentIdSchema.validate(paymentId);
 
-    const payment = await getPaymentWithInvoiceData(validatedPaymentId);
+    const payment = await getPaymentWithInvoiceData(validatedPaymentId, dbUser.id);
 
     if (!payment) {
       throw new Error(BILLING_ERROR_MESSAGES.PAYMENT_NOT_FOUND);
