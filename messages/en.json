@@ -3501,13 +3501,8 @@
         "barcodeNotFound": "Barcode not found",
         "scanBlockedByCashShift": "Open a register to sell: the scanned item wasn't added.",
         "viewMore": "See more →",
-        "topProductsPlaceholderTitle": "Top products",
-        "topProductsPlaceholderDescription": "Coming soon: your best-selling products.",
-        "topProductsEmptySlotTooltip": "Start generating sales to see your best-selling products!",
-        "topProductsEmptySlotLabel": "Empty",
-        "topProductsSoldLabel": "sold",
-        "lastOrdersPlaceholderTitle": "Last orders",
-        "lastOrdersPlaceholderDescription": "Coming soon: your most recent orders.",
+        "topProductsChipsLabel": "Best sellers",
+        "topProductsSoldTooltip": "{count} sold",
         "currentOrderTitle": "Current Order",
         "addedToCart": "Added to cart",
         "removedFromCart": "Removed from cart",
@@ -3534,12 +3529,7 @@
         "checkoutQueued": "Saved offline. Will sync when online.",
         "exitFullscreen": "Exit fullscreen",
         "enterFullscreen": "Fullscreen",
-        "toolbar": {
-          "customer": "Customer",
-          "discount": "Discount",
-          "hold": "Hold",
-          "void": "Void"
-        },
+        "voidCart": "Void",
         "checkout": {
           "title": "Confirm sale",
           "total": "Total",
@@ -3781,7 +3771,31 @@
           "confirm": "Sell anyway"
         },
         "changeBranchHelp": "Choose the branch you sell from.",
-        "changeStoreHelp": "Choose the store you sell from."
+        "changeStoreHelp": "Choose the store you sell from.",
+        "contextBar": {
+          "label": "Sale bar",
+          "selectorLabel": "Store and branch: {store}, {branch}",
+          "menuTitle": "Store and branch",
+          "menuDescription": "Choose where you sell from.",
+          "store": "Store",
+          "branch": "Branch",
+          "noBranch": "No branch",
+          "system": {
+            "trigger": "System status: {status}",
+            "title": "System status",
+            "description": "This device's connection and camera.",
+            "online": "Online",
+            "unreachable": "Server not responding",
+            "offline": "Offline",
+            "cameraFound": "Detected",
+            "cameraMissing": "Not detected"
+          },
+          "more": {
+            "trigger": "More options",
+            "title": "More options",
+            "shortcuts": "Shortcut mode: {mode}"
+          }
+        }
       },
       "offline": {
         "queueWriteFailed": "The sale could not be saved on this device. Don't close the checkout: write the sale down or try again.",

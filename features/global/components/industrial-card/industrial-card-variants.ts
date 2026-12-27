@@ -43,9 +43,17 @@ export const industrialCardHeaderVariants = cva(
         // Own background (data-plate look). The label's hover opacity lives in industrialCardTagVariants.
         raised: "group/header bg-muted/40",
       },
+      size: {
+        // As tall as its content: a text-only strip is shorter than one with a button in `action`
+        auto: "",
+        // Fixed 32px: an `xs` button in `action` fits without growing it, so cards side by side
+        // match with or without one (the POS's search and current order)
+        control: "h-8 py-0",
+      },
     },
     defaultVariants: {
       tone: "default",
+      size: "auto",
     },
   },
 )

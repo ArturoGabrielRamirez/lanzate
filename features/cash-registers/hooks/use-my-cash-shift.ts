@@ -94,8 +94,8 @@ const UNAVAILABLE: MyCashShiftState = { storeId: null, status: 'unavailable', da
  *   it is already closed, the POS drops it and calls `onLocalShiftClosed`
  *   (the provider tells the cashier to open a register).
  *
- * Mounted once by `PosCashShiftProvider`: the selectors that read it remount
- * between the blueprint bar and `PosHeader`, and must not refetch.
+ * Mounted once by `PosCashShiftProvider`: the context bar that reads it remounts
+ * between the blueprint sheet and full screen, and must not refetch.
  */
 export function useMyCashShift(storeId: string | undefined, options?: UseMyCashShiftOptions): UseMyCashShiftResult {
   const available = !!storeId && isCashRegistersAvailable(storeId);

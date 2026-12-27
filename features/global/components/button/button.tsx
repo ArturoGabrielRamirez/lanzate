@@ -12,7 +12,7 @@ import {
 } from "@/features/global/components/tooltip/tooltip";
 import { Text } from "@/features/global/components/typography/text/text";
 import { FIELD_RADIUS_CLASSNAME } from "@/features/global/constants/form-field.constants";
-import { type ButtonProps, type ButtonSize } from "@/features/global/types/button.types";
+import { type ButtonProps, type ButtonSize, type ButtonStatusDot } from "@/features/global/types/button.types";
 import { buttonVariants } from "@/features/shadcn/components/ui/button";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -28,6 +28,13 @@ const MOBILE_SQUARE_CLASSNAMES: Partial<Record<ButtonSize, string>> = {
   xs: "max-md:size-6 max-md:gap-0 max-md:px-0",
   sm: "max-md:size-7 max-md:gap-0 max-md:px-0",
   lg: "max-md:size-9 max-md:gap-0 max-md:px-0",
+};
+
+/** `statusDot`: the colors of the success / warning / muted badges, solid, ringed in the page ground. */
+const STATUS_DOT_CLASSNAMES: Record<ButtonStatusDot, string> = {
+  success: "bg-green-500",
+  warning: "bg-amber-500",
+  muted: "bg-muted-foreground",
 };
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -46,6 +53,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       shortcutKey,
       hideTextOnMobile,
       badge,
+      statusDot,
       disabled,
       children,
 
@@ -138,7 +146,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           // Icon-only on mobile: the same 36x36 square as `icon-field`, not 36px tall and wider
           size === "field" && hideTextOnMobile && "max-md:size-9 max-md:gap-0 max-md:px-0",
           hideTextOnMobile && MOBILE_SQUARE_CLASSNAMES[size ?? "default"],
-          showBadge && "relative",
+          (showBadge || statusDot) && "relative",
           "cursor-pointer",
           "[transition:transform_100ms_ease] active:scale-[0.9]",
           className,
@@ -169,6 +177,16 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         {!isLoading && endIcon && (
           <span className={cn("ml-2", hideTextOnMobile && "max-md:ml-0")}>{endIcon}</span>
+        )}
+        {statusDot && (
+          <span
+            aria-hidden="true"
+            data-status-dot={statusDot}
+            className={cn(
+              "pointer-events-none absolute -right-0.5 -top-0.5 size-2 rounded-full ring-2 ring-background",
+              STATUS_DOT_CLASSNAMES[statusDot],
+            )}
+          />
         )}
         {showBadge && (
           <Badge

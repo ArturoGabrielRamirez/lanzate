@@ -1249,7 +1249,7 @@ export interface PosCashShiftGatePendingProps {
  * panel, the close dialog and the movement dialog. Kept apart from
  * `PosCashShiftContextValue` so the shift's own context keeps its shape.
  * Each overlay is mounted once by the POS page, never inside the bar (which
- * remounts between the blueprint bar and `PosHeader`) nor inside the panel
+ * remounts between the blueprint sheet and full screen) nor inside the panel
  * (closing the panel would unmount it).
  */
 export interface PosCashShiftDialogsContextValue {

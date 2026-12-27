@@ -18,6 +18,11 @@ interface IndustrialCardProps extends Omit<ComponentPropsWithoutRef<"div">, "cla
   tone?: "default" | "raised" | "info" | "warning"
   /** Right side of the strip for buttons or a pencil. Shown next to `rev`. */
   action?: ReactNode
+  /**
+   * The strip's height. `auto` (default): as tall as its content. `control`: fixed 32px, so cards
+   * side by side match whether or not one carries an `xs` button in `action`.
+   */
+  headerSize?: "auto" | "control"
   /** Bottom area, separated by a border (e.g. a "see all" button). */
   footer?: ReactNode
   /** Adds a primary-tinted border on hover. */
@@ -42,6 +47,7 @@ export function IndustrialCard({
   rev,
   tone,
   action,
+  headerSize,
   footer,
   hover,
   interactive,
@@ -67,7 +73,7 @@ export function IndustrialCard({
       <span aria-hidden="true" className="absolute -bottom-px -right-px z-10 h-2 w-2 border-b border-r border-primary/60" />
 
       {(tag || rev || action) && (
-        <div className={industrialCardHeaderVariants({ tone })}>
+        <div className={industrialCardHeaderVariants({ tone, size: headerSize })}>
           <span className={industrialCardTagVariants({ tone })}>{tag}</span>
           {(rev || action) && (
             <span className="flex shrink-0 items-center gap-2 pl-2">

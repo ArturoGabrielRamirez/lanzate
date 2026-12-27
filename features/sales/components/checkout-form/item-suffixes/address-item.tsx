@@ -94,10 +94,10 @@ export function AddressItem({ showDeliveryError }: AddressItemProps) {
   return (
     <Item
       size="sm"
-      variant="ghost"
+      variant="plain"
       hover="primary"
       padding="sm"
-      rounded="md"
+      rounded="control"
       className='py-1 px-1.5'
       icon={<MapPin size={16} />}
       iconVariant={hasError ? 'destructive' : 'primary'}

@@ -93,12 +93,14 @@ function EntityBanner({
 
   // Desktop avatar px — matches the Tailwind class sizes in desktopAvatarSizeClassMap / compactDesktopAvatarSizeClassMap
   const desktopSizePxMap: Record<AvatarSize, number> = {
+    xs: 32,
     sm: 40,
     md: 56,
     lg: 80,
     xl: 128,
   };
   const desktopCompactSizePxMap: Record<AvatarSize, number> = {
+    xs: 12,
     sm: 14,
     md: 24,
     lg: 32,
@@ -119,6 +121,7 @@ function EntityBanner({
         ? "md:pl-[7rem]"
         : "md:pl-[9.5rem]";
   const desktopAvatarSizeClassMap: Record<AvatarSize, string> = {
+    xs: "md:h-8 md:w-8 md:min-h-8 md:min-w-8",
     sm: "md:h-10 md:w-10 md:min-h-10 md:min-w-10",
     md: "md:h-14 md:w-14 md:min-h-14 md:min-w-14",
     lg: "md:h-20 md:w-20 md:min-h-20 md:min-w-20",
@@ -134,6 +137,7 @@ function EntityBanner({
     ],
   );
   const compactDesktopAvatarSizeClassMap: Record<AvatarSize, string> = {
+    xs: "md:h-3 md:w-3 md:min-h-3 md:min-w-3",
     sm: "md:h-6 md:w-6 md:min-h-6 md:min-w-6",
     md: "md:h-10 md:w-10 md:min-h-10 md:min-w-10",
     lg: "md:h-14 md:w-14 md:min-h-14 md:min-w-14",

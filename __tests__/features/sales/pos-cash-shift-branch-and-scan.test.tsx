@@ -5,9 +5,9 @@
  * The branches no longer come from the selector's own request: `PosStartupProvider` (REAL here,
  * with the REAL `SelectedStoreProvider`; only its two server actions are replaced) holds them and
  * `usePosSelectionSync` (REAL) makes the choice, so the selector is a view.
- * - PosBranchSelector: with an open shift it pins the shift's branch, is
- *   disabled and ignores the W shortcut; without one it picks the branch this
- *   person last chose at this store (localStorage), and a remembered branch that
+ * - PosContextSelector (the branch part, `usePosBranchChoice`): with an open shift it pins the
+ *   shift's branch, shows it locked in the menu and ignores the W shortcut; without one it picks
+ *   the branch this person last chose at this store (localStorage), and a remembered branch that
  *   is no longer active (archived) falls back to the main one. Remounting it asks for nothing.
  * - usePosBranchesState: `ready`; `error` when the branches part or the whole store fails;
  *   `reload` asks the branches part again; a failed reload keeps the list; another store's list
@@ -124,9 +124,9 @@ afterEach(() => {
   window.localStorage.clear()
 })
 
-describe('PosBranchSelector', () => {
+describe('PosContextSelector: the branch', () => {
   async function renderSelector(shift: GetMyCashShiftResult['shift']) {
-    const { PosBranchSelector } = await import('@/features/sales/components/pos-branch-selector')
+    const { PosContextSelector } = await import('@/features/sales/components/pos-context-selector')
     const { PosCashShiftContext } = await import('@/features/cash-registers/context/pos-cash-shift-context')
     const { PosStartupProvider } = await import('@/features/sales/context/pos-startup-context')
     const { SelectedStoreProvider } = await import('@/features/sales/context/selected-store-context')
@@ -148,7 +148,7 @@ describe('PosBranchSelector', () => {
             <PosStartupProvider>
               <PosCashShiftContext.Provider value={shiftCtx(shift)}>
                 <Sync />
-                {withSelector && <PosBranchSelector />}
+                {withSelector && <PosContextSelector />}
               </PosCashShiftContext.Provider>
             </PosStartupProvider>
           </SelectedBranchProvider>
@@ -160,18 +160,24 @@ describe('PosBranchSelector', () => {
     return { view, branchRef, setWithSelector }
   }
 
-  function selectorButton(view: ReturnType<typeof render>): HTMLButtonElement {
-    return view.getAllByRole('button')[0] as HTMLButtonElement
+  // The selector's button names the store and the branch it sells from
+  function selectorButton(view: ReturnType<typeof render>, branch: string): HTMLButtonElement {
+    return view.getByRole('button', { name: new RegExp(`, ${branch}$`) }) as HTMLButtonElement
   }
 
-  it('with an open shift pins the shift\'s branch (over the remembered one) and is disabled', async () => {
+  it('with an open shift pins the shift\'s branch (over the remembered one) and shows it locked', async () => {
     window.localStorage.setItem(`pos:lastBranch:${USER_ID}:${STORE_ID}`, 'main')
     startupImpl = async () => okResponse(makeStartup([STORE], STORE_ID))
     const { view, branchRef } = await renderSelector(OPEN_SHIFT_AT_NORTH)
 
     await waitFor(() => expect(branchRef.current?.selectedBranch?.id).toBe('north'))
-    await waitFor(() => expect(selectorButton(view).disabled).toBe(true))
-    expect(view.getByText('Norte')).toBeTruthy()
+    await waitFor(() => expect(selectorButton(view, 'Norte')).toBeTruthy())
+
+    // Q still opens the menu (the store can change); the branch part says why it is fixed
+    act(() => { document.dispatchEvent(new Event('shortcuts:pos:openStore')) })
+    const lockReason = messages.store.sales.pos.branchLockedByShift.replace('{register}', 'Caja 2')
+    await waitFor(() => expect(document.body.textContent).toContain(lockReason))
+    expect(view.queryByText('Centro (Principal)')).toBeNull()
   })
 
   it('with an open shift the W shortcut does not open the branch list', async () => {
@@ -187,7 +193,7 @@ describe('PosBranchSelector', () => {
   it('without a shift: enabled, and the W shortcut opens the branch list', async () => {
     const { view, branchRef } = await renderSelector(null)
     await waitFor(() => expect(branchRef.current?.selectedBranch?.id).toBe('main'))
-    expect(selectorButton(view).disabled).toBe(false)
+    expect(selectorButton(view, 'Centro').disabled).toBe(false)
 
     act(() => { document.dispatchEvent(new Event('shortcuts:pos:openBranch')) })
     await waitFor(() => expect(document.body.textContent).toContain(messages.store.sales.pos.changeBranch))
@@ -217,7 +223,7 @@ describe('PosBranchSelector', () => {
     await waitFor(() => expect(branchRef.current?.selectedBranch?.id).toBe('north'))
   })
 
-  it('remounting the selector (blueprint bar <-> PosHeader) asks for nothing and keeps the branch', async () => {
+  it('remounting the selector (blueprint sheet <-> full screen) asks for nothing and keeps the branch', async () => {
     const { view, branchRef, setWithSelector } = await renderSelector(null)
     await waitFor(() => expect(branchRef.current?.selectedBranch?.id).toBe('main'))
     act(() => { document.dispatchEvent(new Event('shortcuts:pos:openBranch')) })
@@ -229,7 +235,7 @@ describe('PosBranchSelector', () => {
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)) })
 
     expect(branchRef.current?.selectedBranch?.id).toBe('north')
-    expect(view.getByText('Norte')).toBeTruthy()
+    expect(selectorButton(view, 'Norte')).toBeTruthy()
     expect(getPosStartupAction).toHaveBeenCalledTimes(1)
     expect(getPosStoreDataAction).not.toHaveBeenCalled()
   })

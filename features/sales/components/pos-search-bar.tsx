@@ -37,23 +37,26 @@ export function PosSearchBar({ value, onChange, onScan }: PosSearchBarProps) {
         startIcon={<Search className="w-4 h-4 text-zinc-500" />}
         /* tooltip={t('searchTooltip')} */
         endIcon={
-          <div className="flex items-center gap-1 pr-1">
+          // Pulled to the field's edge (input-group-actions): the same air on the sides as above and below
+          <div data-slot="input-group-actions" className="flex items-center gap-1">
             {onScan && (
               <Button
                 variant="outline"
+                size="icon-sm"
                 onClick={onScan}
                 tooltip={t('scanProducts')}
                 aria-label={t('scanBarcode')}
+                shortcutKey="S"
               >
                 <ScanLine />
-                <InlineShortcut keys={['S']} />
               </Button>
             )}
             {value.length > 0 ? (
               <Button
-                onClick={() => onChange('')}
-                aria-label="Clear search"
                 variant="destructive"
+                size="icon-sm"
+                onClick={() => onChange('')}
+                aria-label={t('clearSearch')}
               >
                 <X />
               </Button>

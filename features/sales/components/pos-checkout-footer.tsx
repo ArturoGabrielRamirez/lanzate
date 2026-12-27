@@ -7,7 +7,6 @@ import { Button } from '@/features/global/components/button/button'
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group'
 import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
-import { PosToolbar } from '@/features/sales/components/pos-toolbar'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosCheckoutFooterProps } from '@/features/sales/types'
@@ -24,7 +23,6 @@ export function PosCheckoutFooter({
   onFulfillmentToggle,
   onCheckout,
   onCheckoutIntent,
-  onToolbarAction,
 }: PosCheckoutFooterProps) {
   const t = useTranslations('store.sales.pos')
   const { selectedBranch } = useSelectedBranch()
@@ -135,8 +133,6 @@ export function PosCheckoutFooter({
           )}
         </div>
       )}
-
-      <PosToolbar onAction={onToolbarAction} />
 
       <Button
         variant="default"

@@ -1,7 +1,5 @@
 import type { BadgeVariant } from '@/features/global/types/badge.types';
 
-export const POS_TOP_PRODUCTS_GRID_SIZE = 4
-export const POS_LAST_ORDERS_COUNT = 3
 /** "Top productos" reloads after a sale at most this often (a `groupBy` over every line of the store). A store change always reloads. */
 export const POS_TOP_PRODUCTS_MIN_RELOAD_MS = 5 * 60 * 1000
 /** The checkout's payment methods, settings and sale number are asked again (in the background) when older than this. */

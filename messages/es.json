@@ -3510,13 +3510,8 @@
         "barcodeNotFound": "Código de barras no encontrado",
         "scanBlockedByCashShift": "Abrí una caja para vender: el producto escaneado no se agregó.",
         "viewMore": "Ver más →",
-        "topProductsPlaceholderTitle": "Productos destacados",
-        "topProductsPlaceholderDescription": "Próximamente vas a ver los productos más vendidos.",
-        "topProductsEmptySlotTooltip": "¡Empezá a generar ventas para ver los productos que más se mueven!",
-        "topProductsEmptySlotLabel": "Vacío",
-        "topProductsSoldLabel": "vendidos",
-        "lastOrdersPlaceholderTitle": "Últimas ventas",
-        "lastOrdersPlaceholderDescription": "Próximamente vas a ver las últimas ventas.",
+        "topProductsChipsLabel": "Más vendidos",
+        "topProductsSoldTooltip": "{count} vendidos",
         "currentOrderTitle": "Orden actual",
         "addedToCart": "Agregado al carrito",
         "removedFromCart": "Eliminado del carrito",
@@ -3543,12 +3538,7 @@
         "checkoutQueued": "Guardada offline. Se sincronizará al conectarse.",
         "exitFullscreen": "Salir de pantalla completa",
         "enterFullscreen": "Pantalla completa",
-        "toolbar": {
-          "customer": "Cliente",
-          "discount": "Descuento",
-          "hold": "En espera",
-          "void": "Anular"
-        },
+        "voidCart": "Anular",
         "checkout": {
           "title": "Confirmar venta",
           "total": "Total",
@@ -3790,7 +3780,31 @@
           "confirm": "Vender igual"
         },
         "changeBranchHelp": "Elegí la sucursal desde la que vendés.",
-        "changeStoreHelp": "Elegí la tienda desde la que vendés."
+        "changeStoreHelp": "Elegí la tienda desde la que vendés.",
+        "contextBar": {
+          "label": "Barra de la venta",
+          "selectorLabel": "Tienda y sucursal: {store}, {branch}",
+          "menuTitle": "Tienda y sucursal",
+          "menuDescription": "Elegí desde dónde vendés.",
+          "store": "Tienda",
+          "branch": "Sucursal",
+          "noBranch": "Sin sucursal",
+          "system": {
+            "trigger": "Estado del sistema: {status}",
+            "title": "Estado del sistema",
+            "description": "La conexión y la cámara de este dispositivo.",
+            "online": "En línea",
+            "unreachable": "Sin respuesta del servidor",
+            "offline": "Sin conexión",
+            "cameraFound": "Detectada",
+            "cameraMissing": "No detectada"
+          },
+          "more": {
+            "trigger": "Más opciones",
+            "title": "Más opciones",
+            "shortcuts": "Modo de atajos: {mode}"
+          }
+        }
       },
       "offline": {
         "queueWriteFailed": "No se pudo guardar la venta en este dispositivo. No cierres el cobro: anotá la venta o reintentá.",

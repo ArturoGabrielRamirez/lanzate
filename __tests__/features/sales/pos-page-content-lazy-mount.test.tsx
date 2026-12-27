@@ -62,8 +62,8 @@ mock.module('@/features/sales/components/pos-lazy-dialogs', () => {
   }
 })
 
-mock.module('@/features/sales/components/pos-last-orders', () => ({
-  PosLastOrders: (props: { onViewMore?: () => void }) => { viewMoreLastOrders = props.onViewMore ?? null; return null },
+mock.module('@/features/sales/components/pos-context-bar', () => ({
+  PosContextBar: (props: { onOpenLastOrders: () => void }) => { viewMoreLastOrders = props.onOpenLastOrders; return null },
 }))
 
 // --- The POS's open shift ---
@@ -125,17 +125,12 @@ mock.module('@/features/sales/components/checkout-form/pos-checkout-provider', (
   }),
 }))
 for (const [path, name] of [
-  ['pos-branch-selector', 'PosBranchSelector'],
   ['pos-cart-items', 'PosCartItems'],
   ['pos-checkout-footer', 'PosCheckoutFooter'],
   ['pos-empty-state', 'PosEmptyState'],
-  ['pos-header', 'PosHeader'],
-  ['pos-header-indicators', 'PosHeaderIndicators'],
   ['pos-hide-bottom-nav', 'PosHideBottomNav'],
-  ['pos-sale-number', 'PosSaleNumber'],
   ['pos-scan-fab', 'PosScanFab'],
   ['pos-search-results', 'PosSearchResults'],
-  ['pos-store-selector', 'PosStoreSelector'],
   ['pos-top-products', 'PosTopProducts'],
 ] as const) {
   mock.module(`@/features/sales/components/${path}`, () => ({ [name]: Null }))
@@ -282,7 +277,7 @@ describe('PosPageContent: always-mounted pieces mount on their first request', (
     expect(mounted.panel).toBe(1)
   })
 
-  it('last orders drawer: mounts on the widget\'s "ver más" and stays mounted', async () => {
+  it('last orders drawer: mounts on the context bar\'s "Últimas ventas" and stays mounted', async () => {
     const view = await renderPage()
     expect(mounted.lastOrders).toBe(0)
 

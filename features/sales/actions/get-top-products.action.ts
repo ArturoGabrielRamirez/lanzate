@@ -12,7 +12,7 @@ export async function getTopProductsAction(storeId: string) {
   return actionWrapper<PosTopProduct[]>(async () => {
     const { dbUser } = await requireAuth(SALE_ERROR_MESSAGES.NOT_AUTHENTICATED)
 
-    // Any access to the store (same as getLastOrdersAction): the ranking is sales data of that store.
+    // Any access to the store (same as the last orders drawer): the ranking is sales data of that store.
     await requireStoreAccessForAction(storeId, dbUser.id)
 
     const result = await getTopProductsByStoreData(storeId)

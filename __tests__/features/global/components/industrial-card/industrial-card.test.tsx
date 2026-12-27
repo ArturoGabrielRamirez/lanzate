@@ -57,4 +57,15 @@ describe('IndustrialCard info tone', () => {
     expect(card.className).toContain('border-blue-500/20');
     expect(card.className).not.toContain('bg-card');
   });
+
+  it('headerSize="control" fixes the strip at 32px; by default it grows with its content', () => {
+    render(<IndustrialCard tag="AUTO">x</IndustrialCard>);
+    expect(screen.getByText('AUTO').parentElement!.className).not.toContain('h-8');
+    cleanup();
+
+    render(<IndustrialCard tag="FIJA" headerSize="control">x</IndustrialCard>);
+    const strip = screen.getByText('FIJA').parentElement!;
+    expect(strip.className).toContain('h-8');
+    expect(strip.className).toContain('py-0');
+  });
 });

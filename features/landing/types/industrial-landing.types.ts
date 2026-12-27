@@ -197,8 +197,9 @@ export interface LogoLoopProps {
 
 export interface BlueprintFrameProps {
   children: ReactNode;
-  tag: ReactNode;
-  rev: ReactNode;
+  /** Left of the top bar. Without `tag` and `rev` the sheet draws no bar (the POS draws its own). */
+  tag?: ReactNode;
+  rev?: ReactNode;
   /** Stretches the sheet to the full height of its container instead of sizing to content — for short pages that should still reach the footer with no gap. */
   fillHeight?: boolean;
   /** Uses the app's wide `container` breakpoints (same width as PrivateHeader) instead of the public sheet's fixed max-w-[1280px] — for private/admin pages that need their sheet to align with the wider private header above it. */

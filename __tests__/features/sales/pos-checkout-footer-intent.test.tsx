@@ -43,7 +43,6 @@ function renderFooter(overrides: Partial<PosCheckoutFooterProps> = {}) {
     minimumOrderAmount: null,
     onFulfillmentToggle: () => {},
     onCheckout: () => {},
-    onToolbarAction: () => {},
     ...overrides,
   }
   const view = render(<PosCheckoutFooter {...props} />)

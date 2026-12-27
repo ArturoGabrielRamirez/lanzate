@@ -93,10 +93,10 @@ export function DateItem() {
   return (
     <Item
       size="sm"
-      variant="ghost"
+      variant="plain"
       hover="primary"
       padding="sm"
-      rounded="md"
+      rounded="control"
       className='py-1 px-1.5'
       icon={<CalendarIcon size={16} />}
       layout="horizontal"

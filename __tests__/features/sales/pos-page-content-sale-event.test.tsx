@@ -37,8 +37,7 @@ function Pass({ children }: { children?: ReactNode }) {
 
 // --- What the page hands to its children ---
 let checkoutOnSuccess: ((result?: PosOrderResult) => void) | null = null
-const lastOrdersProps: Array<{ cashShiftId?: string | null }> = []
-let lastOrdersViewMore: (() => void) | null = null
+let openLastOrders: (() => void) | null = null
 const drawerProps: Array<{ cashShiftId?: string | null }> = []
 
 // The lazy dialogs of the page, as synchronous stubs (the real ones are `next/dynamic` chunks)
@@ -56,10 +55,10 @@ mock.module('@/features/sales/components/pos-lazy-dialogs', () => ({
   PaySupplierPaymentDialog: Null,
   preloadPosLazyDialogs: () => {},
 }))
-mock.module('@/features/sales/components/pos-last-orders', () => ({
-  PosLastOrders: (props: { cashShiftId?: string | null; onViewMore?: () => void }) => {
-    lastOrdersProps.push(props)
-    lastOrdersViewMore = props.onViewMore ?? null
+// The context bar's "Últimas ventas" is the only way to the drawer
+mock.module('@/features/sales/components/pos-context-bar', () => ({
+  PosContextBar: (props: { onOpenLastOrders: () => void }) => {
+    openLastOrders = props.onOpenLastOrders
     return null
   },
 }))
@@ -118,18 +117,13 @@ mock.module('@/features/sales/components/checkout-form/pos-checkout-provider', (
   }),
 }))
 for (const [path, name] of [
-  ['pos-branch-selector', 'PosBranchSelector'],
   ['pos-cart-items', 'PosCartItems'],
   ['pos-checkout-footer', 'PosCheckoutFooter'],
   ['pos-empty-state', 'PosEmptyState'],
-  ['pos-header', 'PosHeader'],
-  ['pos-header-indicators', 'PosHeaderIndicators'],
   ['pos-hide-bottom-nav', 'PosHideBottomNav'],
   ['pos-offline-queue-banner', 'PosOfflineQueueBanner'],
-  ['pos-sale-number', 'PosSaleNumber'],
   ['pos-scan-fab', 'PosScanFab'],
   ['pos-search-results', 'PosSearchResults'],
-  ['pos-store-selector', 'PosStoreSelector'],
   ['pos-top-products', 'PosTopProducts'],
 ] as const) {
   mock.module(`@/features/sales/components/${path}`, () => ({ [name]: Null }))
@@ -209,15 +203,14 @@ const onEvent = () => { events += 1 }
 async function renderPage() {
   const { PosPageContentBody } = await import('@/features/sales/components/pos-page-content')
   const view = render(<PosPageContentBody />)
-  // The drawer mounts on its first request: the widget's "ver más"
-  act(() => lastOrdersViewMore?.())
+  // The drawer mounts on its first request: the bar's "Últimas ventas"
+  act(() => openLastOrders?.())
   return view
 }
 
 beforeEach(() => {
   checkoutOnSuccess = null
-  lastOrdersViewMore = null
-  lastOrdersProps.length = 0
+  openLastOrders = null
   drawerProps.length = 0
   shift = null
   events = 0
@@ -253,18 +246,16 @@ describe('PosPageContent → POS_SALE_COMPLETED_EVENT', () => {
     expect(fetchNextSaleNumber).toHaveBeenCalledTimes(1)
   })
 
-  it('passes the open shift id to the widget and the drawer', async () => {
+  it('passes the open shift id to the drawer', async () => {
     shift = { shiftId: 'shift-1' }
     await renderPage()
 
-    expect(lastOrdersProps.at(-1)?.cashShiftId).toBe('shift-1')
     expect(drawerProps.at(-1)?.cashShiftId).toBe('shift-1')
   })
 
-  it('without a shift passes null to both', async () => {
+  it('without a shift passes null to the drawer', async () => {
     await renderPage()
 
-    expect(lastOrdersProps.at(-1)?.cashShiftId).toBeNull()
     expect(drawerProps.at(-1)?.cashShiftId).toBeNull()
   })
 })

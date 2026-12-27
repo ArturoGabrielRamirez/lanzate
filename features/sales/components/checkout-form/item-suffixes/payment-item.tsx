@@ -86,10 +86,10 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
     <Item
       role={mpOffline ? 'status' : undefined}
       size="sm"
-      variant={mpOffline ? 'info' : 'ghost'}
+      variant={mpOffline ? 'info' : 'plain'}
       hover="primary"
       padding="sm"
-      rounded="md"
+      rounded="control"
       className='py-1 px-1.5'
       icon={<PaymentIcon size={16} />}
       iconVariant={mpOffline ? 'info' : 'primary'}

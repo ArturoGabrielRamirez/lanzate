@@ -574,7 +574,7 @@ export function PosCheckoutFormContent({
                 className="py-1 px-1.5 text-destructive"
                 hover="none"
                 padding="sm"
-                rounded="md"
+                rounded="control"
                 label={t('store.sales.pos.checkout.order.notesRequired')}
               />
             )}
