@@ -1,6 +1,8 @@
 'use server';
 
+import { requireAuth } from '@/features/auth/utils';
 import { BILLING_ERROR_MESSAGES, BILLING_SUCCESS_MESSAGES } from '@/features/billing/constants';
+import { getSubscriptionByUserIdData } from '@/features/billing/data';
 import { subscriptionIdSchema } from '@/features/billing/schemas/billing.schema';
 import { getSubscriptionStatus } from '@/features/billing/services';
 import type { SubscriptionStatus } from '@/features/billing/types/billing';
@@ -15,10 +17,11 @@ import { formatSuccess } from '@/features/global/utils/format-response';
  * next billing date, MercadoPago ID, and last payment information.
  *
  * Flow:
- * 1. Validate subscriptionId with Yup schema
- * 2. Call service layer for subscription status
- * 3. Validate subscription was found
- * 4. Return ServerResponse with subscription status
+ * 1. Require a session
+ * 2. Validate subscriptionId with Yup schema and check it is the session user's subscription
+ * 3. Call service layer for subscription status
+ * 4. Validate subscription was found
+ * 5. Return ServerResponse with subscription status
  *
  * @param subscriptionId - The subscription ID to fetch status for
  * @returns ServerResponse with subscription status data
@@ -38,7 +41,15 @@ export async function getSubscriptionStatusAction(
   subscriptionId: string
 ): Promise<ServerResponse<SubscriptionStatus>> {
   return actionWrapper(async () => {
+    const { dbUser } = await requireAuth(BILLING_ERROR_MESSAGES.NOT_AUTHENTICATED);
+
     const validatedSubscriptionId = await subscriptionIdSchema.validate(subscriptionId);
+
+    // Only the session user's own subscription can be read
+    const ownSubscription = await getSubscriptionByUserIdData(dbUser.id);
+    if (!ownSubscription || ownSubscription.id !== validatedSubscriptionId) {
+      throw new Error(BILLING_ERROR_MESSAGES.SUBSCRIPTION_NOT_FOUND);
+    }
 
     const subscriptionStatus = await getSubscriptionStatus(validatedSubscriptionId);
 

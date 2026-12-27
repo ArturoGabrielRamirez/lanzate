@@ -1,7 +1,8 @@
 'use server';
 
-import { BILLING_SUCCESS_MESSAGES } from '@/features/billing/constants';
-import { getPaymentsBySubscriptionData } from '@/features/billing/data';
+import { requireAuth } from '@/features/auth/utils';
+import { BILLING_ERROR_MESSAGES, BILLING_SUCCESS_MESSAGES } from '@/features/billing/constants';
+import { getPaymentsBySubscriptionData, getSubscriptionByUserIdData } from '@/features/billing/data';
 import {
   paymentFiltersSchema,
   subscriptionIdSchema,
@@ -19,10 +20,11 @@ import { formatSuccess } from '@/features/global/utils/format-response';
  * ServerResponse format.
  *
  * Flow:
- * 1. Validate subscriptionId with Yup schema
- * 2. Validate filters with paymentFiltersSchema
- * 3. Call data layer for paginated payments
- * 4. Return ServerResponse with PaginatedPayments
+ * 1. Require a session
+ * 2. Validate subscriptionId with Yup schema and check it is the session user's subscription
+ * 3. Validate filters with paymentFiltersSchema
+ * 4. Call data layer for paginated payments
+ * 5. Return ServerResponse with PaginatedPayments
  *
  * @param subscriptionId - The subscription ID to fetch payments for
  * @param filters - Optional filters for pagination, status, and date range
@@ -47,7 +49,15 @@ export async function getBillingHistoryAction(
   filters?: PaymentFilters
 ): Promise<ServerResponse<PaginatedPayments>> {
   return actionWrapper(async () => {
+    const { dbUser } = await requireAuth(BILLING_ERROR_MESSAGES.NOT_AUTHENTICATED);
+
     const validatedSubscriptionId = await subscriptionIdSchema.validate(subscriptionId);
+
+    // Only the session user's own subscription can be read
+    const ownSubscription = await getSubscriptionByUserIdData(dbUser.id);
+    if (!ownSubscription || ownSubscription.id !== validatedSubscriptionId) {
+      throw new Error(BILLING_ERROR_MESSAGES.SUBSCRIPTION_NOT_FOUND);
+    }
 
     const validatedFilters = await paymentFiltersSchema.validate(filters ?? {});
 
